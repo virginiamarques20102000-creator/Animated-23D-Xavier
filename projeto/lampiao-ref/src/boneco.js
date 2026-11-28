@@ -229,12 +229,13 @@ export function desenharBoneco(g, F, P) {
   g.clearRect(0, 0, CW, CH);
   COR_MEMBRO = F.membro || P.membroCor;
   const R = 118;
-  const hipY = P.sentado ? OY - 205 : OY - 322 + P.agacha * 75;
+  const hipY = (P.sentado ? OY - 205 : OY - 322 + P.agacha * 75) + (P.quadrilY || 0);
   const hipX = OX + P.quadril;
   // pernas (contorno + miolo), pé = bolinha esticada para a frente
   for (const [s, pr] of [[-1, P.pE], [1, P.pD]]) {
     let a1, a2, l1 = 168, l2 = 162;
     if (P.sentado) { a1 = s * 0.95; a2 = -s * 0.95; l1 = 80; l2 = 160; }
+    else if (P.pesAlvo) { const [tx, ty] = P.pesAlvo[s < 0 ? 0 : 1]; [a1, a2] = ik(hipX + s * (P.joelho ? 5 : 22), hipY, OX + tx, OY + ty, l1, l2, P.joelho || s); }
     else { const ag = P.agacha * 0.9; a1 = pr[0] + s * ag * 0.25; a2 = pr[1] - s * ag * 0.4; }
     const [ex, ey] = membro(g, hipX + s * 34, hipY, a1, a2, l1, l2, 12);
     pe(g, ex, ey, P.dir > 0.2 ? 1 : P.dir < -0.2 ? -1 : s);
@@ -317,17 +318,42 @@ export class Boneco {
 }
 
 // ciclos prontos
-export function andar(P, fase, amp = 0.42) {
-  const s = Math.sin(fase), c = Math.cos(fase);
-  P.pE = [s * amp, Math.max(0, -c) * 0.6]; P.pD = [-s * amp, Math.max(0, c) * 0.6];
-  P.bE = [-s * amp * 0.8 + 0.1, -0.3]; P.bD = [s * amp * 0.8 - 0.1, 0.3];
-  P.respira = Math.abs(Math.sin(fase)) * 0.8;
-  return Math.abs(Math.cos(fase)) * 0.03; // sobe e desce (m)
+// ---------- andar e correr como um animador (pé de apoio PLANTADO no chão, sem deslizar) ----------
+// t = tempo (s), v = velocidade no mundo (m/s), dir = -1/+1 de perfil, 0 = de frente/de costas.
+// Ciclo: contato -> apoio (corpo passa por cima do pé, quadril mais alto no meio) -> impulso -> balanço
+// (joelho dobra e o pé sobe em arco). Braços ao contrário das pernas, com atraso de ~0,08 do ciclo.
+export function passo(P, t, v, dir, correndo = false) {
+  const f = correndo ? 2.3 : 1.55;                 // passadas (ciclos) por segundo
+  const apoio = correndo ? 0.38 : 0.62;            // fração do ciclo com o pé no chão
+  const S = Math.min(correndo ? 250 : 215, (v * PX * apoio) / f); // tamanho da passada (px) = velocidade real
+  const ph = (t * f) % 1;
+  const h = correndo ? 70 : 34, perfil = Math.abs(dir) > 0.3 ? Math.sign(dir) : 0;
+  const pe = (q) => {
+    if (q < apoio) { const u = q / apoio; return [perfil * S * (0.5 - u), 0]; }
+    const u = (q - apoio) / (1 - apoio), e = u * u * (3 - 2 * u);
+    return [perfil * S * (-0.5 + e), -h * Math.sin(Math.PI * u) - (perfil ? 0 : 12 * Math.sin(Math.PI * u))];
+  };
+  const q1 = ph, q2 = (ph + 0.5) % 1;
+  const [x1, y1] = pe(q1), [x2, y2] = pe(q2);
+  const lado = perfil ? 0 : 16;                    // de frente: pés afastados, joelho sobe sem cruzar
+  P.pesAlvo = [[x1 - lado - (perfil ? 4 : 0), y1], [x2 + lado + (perfil ? 4 : 0), y2]];
+  P.joelho = perfil || null; // de frente o joelho abre só um pouco
+  // quadril: mais alto na passagem (meio do apoio), mais baixo no contato; de frente balança de lado
+  const passagem = Math.cos(4 * Math.PI * (ph - apoio / 2));
+  // altura do quadril pela geometria da perna (perna quase reta no apoio, desce só no contato)
+  P.quadrilY = perfil ? (correndo ? 14 : 6) - (correndo ? 12 : 6) * passagem : -8 - 3 * passagem;
+  P.quadril = perfil ? 0 : 7 * Math.sin(2 * Math.PI * ph);
+  P.incl = perfil * (correndo ? 0.2 : 0.05) + (perfil ? 0 : 0.03 * Math.sin(2 * Math.PI * ph));
+  P.cab = (P.cab || 0) - perfil * 0.03 * passagem;
+  const sw = Math.sin(2 * Math.PI * (ph - 0.08)), amp = correndo ? 1.0 : 0.42;
+  if (perfil) {
+    P.bE = [perfil * (correndo ? 0.15 : 0) + perfil * amp * 0.8 * sw, perfil * (correndo ? 1.5 : 0.3 + 0.25 * Math.max(0, sw))];
+    P.bD = [perfil * (correndo ? 0.15 : 0) - perfil * amp * 0.8 * sw, perfil * (correndo ? 1.5 : 0.3 + 0.25 * Math.max(0, -sw))];
+  } else {
+    P.bE = [-0.22 - 0.12 * sw, 0.15 + 0.15 * Math.max(0, sw)]; P.bD = [0.22 - 0.12 * sw, -0.15 - 0.15 * Math.max(0, -sw)];
+  }
+  P.respira = 0;
+  return 0;
 }
-export function correr(P, fase, dir) {
-  const s = Math.sin(fase), c = Math.cos(fase);
-  P.pE = [s * 0.85, (0.5 + 0.5 * c) * 1.2 * -dir]; P.pD = [-s * 0.85, (0.5 - 0.5 * c) * 1.2 * -dir];
-  P.bE = [-s * 1.1, -1.4 * dir]; P.bD = [s * 1.1, -1.4 * dir];
-  P.incl = 0.22 * dir;
-  return Math.abs(c) * 0.07;
-}
+export const andar = (P, fase) => passo(P, fase / 7.5, 1.35, 0);
+export const correr = (P, fase, dir) => passo(P, fase / 13, 4.2, dir, true);
