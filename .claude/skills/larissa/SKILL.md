@@ -34,9 +34,21 @@ Projeto de exemplo aprovado: **`projeto/cafe2d/`** (cena da varanda do vídeo "A
 9. **Legenda**: 1–2 palavras por vez, Montserrat 800 branca com contorno preto, a ~69 % da altura.
 10. **Som**: voz na frente; violão/marimba leve por baixo; whoosh em cada golpe de câmera; efeito em cada contato;
     final em −14 LUFS. Exemplo: `projeto/cafe/som/som.py`.
-11. **Voz**: a do usuário (gravada, ele manda o áudio). Sem gravação, voz sintética Piper `pt_BR-faber-medium`
-    (huggingface, rhasspy/piper-voices) só para teste, avisando o usuário. Tempos das palavras com faster-whisper
-    (`HF_HUB_DISABLE_XET=1`, áudio passado como array numpy).
+11. **Voz**: SEMPRE a voz clonada do próprio usuário (amostra de referência: 58 s de fala limpa, enviada por ele em
+    28/11/2026). Como ele faz os vídeos:
+    - **Narração pronta (o jeito de sempre):** ele gera a narração com a voz clonada dele (ElevenLabs) e manda o MP3,
+      como em `projeto/public/trincheiras_narracao.mp3`, `ww2_narracao.mp3` e `narracao.mp3` (Lampião). Usar intocada.
+    - **Eu gero:** ElevenLabs com o ID da voz dele (`templates/palito/ferramentas/voz.py roteiro.txt --voz <ID> --custo`;
+      chave só no `.env`, pedida por formulário seguro, nunca no chat). Uso comercial liberado no plano pago.
+    - **Prévia offline (só teste, licença NÃO comercial):** XTTS-v2 (coqui-tts num venv Python 3.11 com uv,
+      `torch<2.9`, `transformers<4.57`, `HF_HUB_DISABLE_XET=1`, `COQUI_TOS_AGREED=1` só com o ok do usuário) com a
+      amostra de referência em mono 24 kHz. O modo Auto da sessão bloqueia esse comando: pedir para trocar para
+      "Accept edits" e aprovar.
+    - A amostra NÃO vai para o git (repositório público = qualquer um clonaria a voz). Fica fora do repo; se a sessão
+      nova não tiver, pedir para ele mandar o áudio de novo.
+    - Antes do vídeo longo: prévia de ~10 s com a voz (resumo da história) para ele aprovar a narração.
+    - Sem voz nenhuma: Piper `pt_BR-faber-medium` só para acertar a sincronia, avisando, e trocar depois.
+    Tempos das palavras com faster-whisper (`HF_HUB_DISABLE_XET=1`, áudio passado como array numpy).
 
 ## Passo a passo
 1. **História**: fato real e visual; roteiro ~3,2 palavras/s; mostrar ao usuário antes. Fatos conferidos.
