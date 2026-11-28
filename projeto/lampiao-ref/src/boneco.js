@@ -245,9 +245,11 @@ export class Boneco {
     this.g = this.c.getContext("2d");
     this.tex = new THREE.CanvasTexture(this.c); this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.anisotropy = 8;
     const geo = new THREE.PlaneGeometry(CW / PX, CH / PX); geo.translate(0, CH / PX / 2 - 40 / PX, 0);
-    this.mat = new THREE.MeshBasicMaterial({ map: this.tex, alphaTest: 0.5, side: THREE.DoubleSide, toneMapped: false });
+    // o boneco recebe a luz da cena: de frente para o sol fica branco; contra a luz, azulado; na sombra da
+    // árvore, escurece. A parte "emissiva" garante que nunca vire silhueta preta.
+    this.mat = new THREE.MeshLambertMaterial({ map: this.tex, alphaTest: 0.5, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: this.tex, emissiveIntensity: 0.85 });
     this.mesh = new THREE.Mesh(geo, this.mat);
-    this.mesh.castShadow = true;
+    this.mesh.castShadow = true; this.mesh.receiveShadow = true;
     this.mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: this.tex, alphaTest: 0.5 });
     this.mesh.renderOrder = 2;
     scene.add(this.mesh);
@@ -259,7 +261,7 @@ export class Boneco {
     this.tex.needsUpdate = true;
     this.mesh.position.set(pos[0], pos[1], pos[2]);
     this.mesh.rotation.set(0, Math.atan2(cam.x - pos[0], cam.z - pos[2]), rotZ);
-    this.mat.color.setRGB(tinta[0], tinta[1], tinta[2]);
+    this.mat.color.setRGB(tinta[0], tinta[1], tinta[2]); this.mat.emissive.setRGB(tinta[0], tinta[1], tinta[2]);
     this.mesh.visible = true;
   }
   // mão direita em coordenadas do mundo

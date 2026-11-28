@@ -73,3 +73,26 @@ ExtraBold), contorno preto e sombra suave, centralizada a ~69 % da altura. Troca
 - Luz pontual da fogueira em capim com normal para cima vira tapete laranja: alcance curto e intensidade baixa.
 - Manchas de mato pintadas no chão só de longe (some a menos de ~20 m da câmera), escuras e saturadas; claras
   demais parecem neve.
+
+## 8. Luz e cor medidas pixel a pixel (2ª rodada, sem a faixa da legenda)
+| | luma p5/50/95 | saturação média / p90 | sombras (RGB) | meios | luzes |
+|---|---|---|---|---|---|
+| Batida (dia) | 0,14 / 0,50 / 0,86 | 0,31 / 0,63 | 37,40,33 | 128,127,110 | 226,222,212 |
+| Bomba (noite) | 0,13 / 0,26 / 0,65 | 0,37 / 0,66 | 35,32,43 | 76,64,74 | 195,182,162 |
+| Saque (sol/pôr do sol) | 0,17 / 0,55 / 0,83 | 0,44 / 0,78 | 60,43,59 | 127,141,163 | 225,216,198 |
+| Nosso 1º teste | 0,24 / 0,66 / 0,84 | 0,46 / 0,92 | 105,67,24 | 181,166,136 | 232,217,192 |
+| Nosso após ajuste | 0,12 / 0,47 / 0,67 | 0,51 / 0,84 | 58,38,18 | 132,119,95 | 191,179,153 |
+
+**O que faz parecer real (e como fazemos):**
+- **Sombras escuras e frias**, nunca alaranjadas: pouca luz de ambiente (hemisfério ~0,35, IBL ~0,3) e split toning
+  (sombras × [0,8 0,9 1,24]). Ambiente forte demais = imagem lavada, sem volume.
+- **Luz de ambiente fotografada (HDRI)** para reflexos e preenchimento: `quarry_01` (dia) e `spruit_sunrise`
+  (amanhecer), baixados do repositório do three.js no GitHub (a Poly Haven está bloqueada nesta rede).
+- **Perspectiva aérea**: névoa pela profundidade real, quente na direção do sol e fria do lado oposto (`Atmosfera`).
+  Forte demais (>0,6) deixa tudo leitoso.
+- **O boneco recebe luz**: material Lambert + parte emissiva (0,85). De frente para o sol fica branco; contra a luz
+  fica azulado; na sombra da árvore escurece; perto da fogueira, quente. Recebe e projeta sombra.
+- **Poeira no ar** pegando a luz (pontos aditivos perto da câmera), principalmente contra o sol.
+- Tone mapping NEUTRAL + curva em S própria; ACES deixava os brancos do boneco cor de creme.
+- Falta para chegar mais perto: oclusão de ambiente (contato), raios de sol volumétricos e modelos fotoescaneados
+  (precisam de acesso à Poly Haven / ambientCG).

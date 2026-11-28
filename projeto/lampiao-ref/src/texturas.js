@@ -36,7 +36,7 @@ function normalDe(N, alt, forca) {
 // chão do sertão: terra avermelhada, manchas, pedrinhas
 export function texChao() {
   const N = 512, P = 8, c = cv(N, N), g = c.getContext("2d"), im = g.createImageData(N, N);
-  const A = hex("#c48655"), B = hex("#94603c"), C = hex("#d8a874");
+  const A = hex("#b08a68"), B = hex("#7c5c44"), C = hex("#c9ad8c");
   const alt = (x, y) => {
     const u = x / N * P, v = y / N * P;
     const pedras = Math.pow(vnoise(u * 6, v * 6, 9, P * 6), 6) * 1.4;
@@ -61,7 +61,7 @@ export function texChao() {
 // estrada de terra: mais clara, dois sulcos de roda, bordas que somem
 export function texEstrada() {
   const W = 256, H = 1024, c = cv(W, H), g = c.getContext("2d"), im = g.createImageData(W, H);
-  const A = hex("#d8b48a"), B = hex("#b88c62"), R = hex("#a77a52");
+  const A = hex("#cdb497"), B = hex("#a98c6e"), R = hex("#8f7258");
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const u = x / W, v = y / H;
     const f = fbm(u * 6, v * 24, 5, 21, 0) ;
