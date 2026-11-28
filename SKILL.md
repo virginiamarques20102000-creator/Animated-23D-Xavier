@@ -523,3 +523,22 @@ personagens que a referência mostra numa cena também estão na nossa; ritmo do
 - Números do v1 pelo `camera.py`: 7 cortes, 58 movimentos rápidos/min (~12 quadros cada), um evento a cada 0,8 s.
 - Este modo também serve ao fluxo Remotion: `camera.py`, `quadros.py`, `conferir.py` e `lado_a_lado.py` medem e conferem
   qualquer vídeo (referência ou nosso).
+
+
+## Modo realista (estudo 4 — mundo realista + boneco 2D, igual aos 3 MP4 de referência)
+Motor: `projeto/lampiao-ref/` (teste do Lampião) e `projeto/cafe/` (vídeo do café, 20 s). Estudo completo com números:
+`references/estudo_realista_3videos.md`. three.js puro + postprocessing, render com `templates/palito/ferramentas/render_playwright.mjs`
+(use `TMPDIR=/tmp/rt`: caminho longo derruba o Chromium). Recursos reais: `projeto/lampiao-ref/baixar_recursos.sh`
+(Poly Haven CC0 pelo espelho `zuujis-cc0` no GitHub — a Poly Haven direta é bloqueada nesta rede).
+- **Mundo:** sem contorno; céu HDRI real (pure sky) no fundo e na luz de ambiente, terra fotografada, modelos escaneados,
+  capim/folhas instanciados com vento; sol com sombra suave; `Atmosfera` (névoa pela profundidade, quente para o sol).
+- **Luz/cor (medidas):** brilho mediano ~0,50, sombras ~0,13 e frias, saturação p90 ≤ 0,8; ambiente baixo (hemisfério ~0,35,
+  IBL ~0,3); `Grade` com split toning; tone mapping NEUTRAL; exposição por plano (varanda/sombra ~1,6–1,75, sol ~1,15–1,3).
+- **Boneco:** cabeça branca, rosto NORMAL e sério (sem bochecha rosada), olhos com anel preto e pupila, sobrancelhas grossas;
+  braços/pernas = uma curva só (estilo mangueira, sem quina) com contorno preto e miolo escuro; mão de bolinha, pé de bolinha
+  esticada. Material Lambert + emissivo 0,85: recebe a luz e a sombra da cena.
+- **Gestos:** `gestoD/gestoE` = "queixo", "boca", "cabeca", "chapeu" com cinemática inversa; mão do MESMO lado, cotovelo para
+  baixo (pensar/tapar a boca) ou para fora (mãos na cabeça). Teste rápido sem 3D: folha de poses com Playwright.
+- **Andar/correr:** `passo(P, t, v, dir, correndo)` — pé de apoio plantado (passada = velocidade real), contato/apoio/impulso/
+  balanço, quadril pela geometria da perna, braços ao contrário com atraso; de frente o joelho sobe sem cruzar.
+- **Voz:** a do usuário (gravada); sem gravação, Piper `pt_BR-faber-medium` (huggingface) só para teste; tempos com faster-whisper.
