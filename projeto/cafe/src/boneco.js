@@ -7,7 +7,7 @@ import { clamp, lerp, hash } from "./util.js";
 const PX = 512; // pixels por metro no cartão
 const CW = 900, CH = 1100; // canvas: 1,76 m x 2,15 m
 const OX = CW / 2, OY = CH - 40; // pés
-const TINTA = "#1d1c26";
+const TINTA = "#121118";
 
 export const POSE_PADRAO = () => ({
   dir: 0,            // -1 olha para a esquerda, +1 para a direita (rosto vira de lado)
@@ -34,7 +34,7 @@ function membro(g, x, y, a1, a2, l1, l2, w) {
   const cx = 2 * kx - (x + ex) / 2, cy = 2 * ky - (y + ey) / 2;
   g.lineCap = "round"; g.lineJoin = "round";
   g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(cx, cy, ex, ey);
-  g.lineWidth = w + 7; g.strokeStyle = TINTA; g.stroke();
+  g.lineWidth = w + 13; g.strokeStyle = TINTA; g.stroke();
   g.lineWidth = w; g.strokeStyle = COR_MEMBRO; g.stroke();
   return [ex, ey, a1 + a2];
 }
@@ -49,8 +49,8 @@ function ik(x, y, tx, ty, l1, l2, dobra) {
   return [a1, a2];
 }
 const mixA = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
-function mao(g, x, y, r) { g.fillStyle = COR_MEMBRO; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); g.lineWidth = 4.5; g.strokeStyle = TINTA; g.stroke(); }
-function pe(g, x, y, lado) { g.fillStyle = COR_MEMBRO; g.beginPath(); g.ellipse(x + lado * 12, y + 2, 24, 12, 0, 0, Math.PI * 2); g.fill(); g.lineWidth = 4.5; g.strokeStyle = TINTA; g.stroke(); }
+function mao(g, x, y, r) { g.fillStyle = COR_MEMBRO; g.beginPath(); g.arc(x, y, r + 1, 0, Math.PI * 2); g.fill(); g.lineWidth = 8; g.strokeStyle = TINTA; g.stroke(); }
+function pe(g, x, y, lado) { g.fillStyle = COR_MEMBRO; g.beginPath(); g.ellipse(x + lado * 12, y + 2, 25, 13, 0, 0, Math.PI * 2); g.fill(); g.lineWidth = 8; g.strokeStyle = TINTA; g.stroke(); }
 
 // corpo de feijão: mais largo embaixo, ombros arredondados
 function feijao(g, cx, topo, base, wTop, wBot, cor, listras, detalhes) {
@@ -70,7 +70,7 @@ function feijao(g, cx, topo, base, wTop, wBot, cor, listras, detalhes) {
   g.fillStyle = gr; g.fillRect(cx - wBot, topo - 30, wBot * 2, base - topo + 60);
   if (detalhes) detalhes(g);
   g.restore();
-  g.lineWidth = 6; g.strokeStyle = TINTA; g.stroke(p);
+  g.lineWidth = 10.5; g.strokeStyle = TINTA; g.stroke(p);
 }
 
 function cabeca(g, cx, cy, R, P, extra) {
@@ -78,7 +78,7 @@ function cabeca(g, cx, cy, R, P, extra) {
   const gr = g.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.1, cx, cy, R * 1.05);
   gr.addColorStop(0, "#fbfaf6"); gr.addColorStop(0.7, "#f1eee6"); gr.addColorStop(1, "#d9d4c9");
   g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fill();
-  g.lineWidth = 6.5; g.strokeStyle = TINTA; g.stroke();
+  g.lineWidth = 11; g.strokeStyle = TINTA; g.stroke();
   const fx = cx + P.dir * R * 0.32, fy = cy + R * 0.05;
   const ex = R * 0.34 * (1 - Math.abs(P.dir) * 0.25);
   // rubor
@@ -89,7 +89,7 @@ function cabeca(g, cx, cy, R, P, extra) {
   for (const s of [-1, 1]) {
     const x = fx + s * ex, y = fy - R * 0.06;
     if (P.olhos === "choque") {
-      g.fillStyle = "#fff"; g.lineWidth = 7; g.beginPath(); g.arc(x, y, R * 0.21, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.fillStyle = "#fff"; g.lineWidth = 9; g.beginPath(); g.arc(x, y, R * 0.21, 0, Math.PI * 2); g.fill(); g.stroke();
       g.fillStyle = TINTA; g.beginPath(); g.arc(x + P.dir * 3, y, R * 0.06, 0, Math.PI * 2); g.fill();
     } else if (P.olhos === "espiral") {
       g.lineWidth = 3.5; g.beginPath(); for (let a = 0; a < 12; a += 0.3) { const r = a * R * 0.016; g.lineTo(x + Math.cos(a + s) * r, y + Math.sin(a + s) * r); } g.stroke();
@@ -104,11 +104,11 @@ function cabeca(g, cx, cy, R, P, extra) {
       g.fillStyle = TINTA; g.beginPath(); g.arc(x + P.dir * r * 0.35, y + r * 0.1, r * 0.5, 0, Math.PI * 2); g.fill();
       g.fillStyle = "#fff"; g.beginPath(); g.arc(x + P.dir * r * 0.35 - r * 0.18, y - r * 0.12, r * 0.15, 0, Math.PI * 2); g.fill();
       if (P.olhos === "meio") { g.fillStyle = "#ece8de"; g.beginPath(); g.arc(x, y, r + 1, Math.PI, Math.PI * 2); g.fill(); g.lineWidth = 7; g.strokeStyle = TINTA; g.beginPath(); g.moveTo(x - r * 1.15, y); g.lineTo(x + r * 1.15, y); g.stroke(); }
-      g.lineWidth = 5; g.strokeStyle = TINTA; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke();
+      g.lineWidth = 7; g.strokeStyle = TINTA; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke();
     }
   }
   // sobrancelhas (fazem metade da emoção): sobr > 0 bravo, < 0 preocupado
-  g.lineWidth = R * 0.1; g.lineCap = "round";
+  g.lineWidth = R * 0.12; g.lineCap = "round";
   for (const s of [-1, 1]) {
     const x = fx + s * ex, y = fy - R * 0.32 - (P.olhos === "choque" ? R * 0.08 : 0);
     const inc = P.sobr * 0.45 * s;
