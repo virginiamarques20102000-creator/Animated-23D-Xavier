@@ -20,15 +20,37 @@ export const POSE_PADRAO = () => ({
   sentado: false,
   olhos: "ponto", sobr: 0, boca: "sorriso", fala: 0, piscar: 0, suor: 0, estrelas: 0, rubor: 0.35,
   chapeuY: 0, chapeuRot: 0, semChapeu: false, caneca: false, pedra: false,
+  cab: 0,            // giro da cabeça sobre o pescoço (atraso/acompanhamento, rad)
+  gestoD: null, gD: 0, gestoE: null, gE: 0, // gestos com a mão: "boca", "queixo", "cabeca" (0..1 = quanto)
+  membroCor: "#3b3742",
 });
 
+// braço/perna: traço grosso com CONTORNO preto e miolo cinza-escuro (como nas referências)
+let COR_MEMBRO = "#3b3742";
 function membro(g, x, y, a1, a2, l1, l2, w) {
   const kx = x + Math.sin(a1) * l1, ky = y + Math.cos(a1) * l1;
   const ex = kx + Math.sin(a1 + a2) * l2, ey = ky + Math.cos(a1 + a2) * l2;
-  g.lineWidth = w; g.strokeStyle = TINTA; g.lineCap = "round"; g.lineJoin = "round";
-  g.beginPath(); g.moveTo(x, y); g.lineTo(kx, ky); g.lineTo(ex, ey); g.stroke();
+  g.lineCap = "round"; g.lineJoin = "round";
+  // joelho/cotovelo levemente arredondado
+  const mx = kx + (x + ex - 2 * kx) * 0.0, my = ky;
+  g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(kx, ky, (kx + ex) / 2 + (kx - (kx + ex) / 2) * 0.2, (ky + ey) / 2 + (ky - (ky + ey) / 2) * 0.2); g.lineTo(ex, ey);
+  g.lineWidth = w + 7; g.strokeStyle = TINTA; g.stroke();
+  g.lineWidth = w; g.strokeStyle = COR_MEMBRO; g.stroke();
   return [ex, ey, a1 + a2];
 }
+// cinemática inversa de 2 segmentos: ângulos para a mão chegar em (tx, ty)
+function ik(x, y, tx, ty, l1, l2, dobra) {
+  const dx = tx - x, dy = ty - y, d = Math.min(Math.hypot(dx, dy), l1 + l2 - 1);
+  const base = Math.atan2(dx, dy);
+  const c = clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1);
+  const a1 = base + dobra * Math.acos(c);
+  const c2 = clamp((l1 * l1 + l2 * l2 - d * d) / (2 * l1 * l2), -1, 1);
+  const a2 = -dobra * (Math.PI - Math.acos(c2));
+  return [a1, a2];
+}
+const mixA = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
+function mao(g, x, y, r) { g.fillStyle = COR_MEMBRO; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); g.lineWidth = 4.5; g.strokeStyle = TINTA; g.stroke(); }
+function pe(g, x, y, lado) { g.fillStyle = COR_MEMBRO; g.beginPath(); g.ellipse(x + lado * 12, y + 2, 24, 12, 0, 0, Math.PI * 2); g.fill(); g.lineWidth = 4.5; g.strokeStyle = TINTA; g.stroke(); }
 
 // corpo de feijão: mais largo embaixo, ombros arredondados
 function feijao(g, cx, topo, base, wTop, wBot, cor, listras, detalhes) {
@@ -67,21 +89,26 @@ function cabeca(g, cx, cy, R, P, extra) {
   for (const s of [-1, 1]) {
     const x = fx + s * ex, y = fy - R * 0.06;
     if (P.olhos === "choque") {
-      g.fillStyle = "#fff"; g.lineWidth = 4.5; g.beginPath(); g.arc(x, y, R * 0.2, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.fillStyle = "#fff"; g.lineWidth = 7; g.beginPath(); g.arc(x, y, R * 0.21, 0, Math.PI * 2); g.fill(); g.stroke();
       g.fillStyle = TINTA; g.beginPath(); g.arc(x + P.dir * 3, y, R * 0.06, 0, Math.PI * 2); g.fill();
     } else if (P.olhos === "espiral") {
       g.lineWidth = 3.5; g.beginPath(); for (let a = 0; a < 12; a += 0.3) { const r = a * R * 0.016; g.lineTo(x + Math.cos(a + s) * r, y + Math.sin(a + s) * r); } g.stroke();
     } else if (P.olhos === "feliz") {
       g.lineWidth = 5; g.beginPath(); g.arc(x, y + R * 0.05, R * 0.1, Math.PI * 1.1, Math.PI * 1.9); g.stroke();
     } else if (pisc > 0.5 || P.olhos === "fechado") {
-      g.lineWidth = 4.5; g.beginPath(); g.moveTo(x - R * 0.09, y); g.lineTo(x + R * 0.09, y); g.stroke();
-    } else if (P.olhos === "meio") {
-      g.beginPath(); g.arc(x, y + R * 0.02, R * 0.075, 0, Math.PI); g.fill();
-      g.lineWidth = 4.5; g.beginPath(); g.moveTo(x - R * 0.11, y); g.lineTo(x + R * 0.11, y); g.stroke();
-    } else { g.beginPath(); g.ellipse(x, y, R * 0.07, R * 0.085, 0, 0, Math.PI * 2); g.fill(); }
+      g.lineWidth = 6; g.beginPath(); g.arc(x, y - R * 0.04, R * 0.12, Math.PI * 0.15, Math.PI * 0.85); g.stroke();
+    } else {
+      // olho: bolinha branca com anel preto e pupila (dá destaque); "meio" = pálpebra caída
+      const r = R * 0.135;
+      g.fillStyle = "#fff"; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      g.fillStyle = TINTA; g.beginPath(); g.arc(x + P.dir * r * 0.35, y + r * 0.1, r * 0.5, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#fff"; g.beginPath(); g.arc(x + P.dir * r * 0.35 - r * 0.18, y - r * 0.12, r * 0.15, 0, Math.PI * 2); g.fill();
+      if (P.olhos === "meio") { g.fillStyle = "#ece8de"; g.beginPath(); g.arc(x, y, r + 1, Math.PI, Math.PI * 2); g.fill(); g.lineWidth = 7; g.strokeStyle = TINTA; g.beginPath(); g.moveTo(x - r * 1.15, y); g.lineTo(x + r * 1.15, y); g.stroke(); }
+      g.lineWidth = 5; g.strokeStyle = TINTA; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke();
+    }
   }
   // sobrancelhas (fazem metade da emoção): sobr > 0 bravo, < 0 preocupado
-  g.lineWidth = R * 0.075; g.lineCap = "round";
+  g.lineWidth = R * 0.1; g.lineCap = "round";
   for (const s of [-1, 1]) {
     const x = fx + s * ex, y = fy - R * 0.32 - (P.olhos === "choque" ? R * 0.08 : 0);
     const inc = P.sobr * 0.45 * s;
@@ -135,7 +162,7 @@ export function estrela(g, x, y, r, cor, pontas = 5) {
 
 // ---------- figurinos ----------
 export const LAMPIAO = {
-  pele: "#f3efe6", corpo: "#a87a48", listras: "rgba(70,45,20,0.18)", altura: 1,
+  pele: "#f3efe6", corpo: "#a87a48", listras: "rgba(70,45,20,0.18)", altura: 1, membro: "#4a3d33",
   detalhes(g, cx, topo, base, w) {
     // cartucheiras cruzadas com balas de latão
     for (const s of [-1, 1]) {
@@ -173,7 +200,7 @@ export const LAMPIAO = {
 };
 
 export const SOLDADO = (cor, bigode) => ({
-  pele: "#f3efe6", corpo: cor, listras: "rgba(40,40,10,0.14)", altura: 1,
+  pele: "#f3efe6", corpo: cor, listras: "rgba(40,40,10,0.14)", altura: 1, membro: "#46463a",
   detalhes(g, cx, topo, base, w) {
     g.fillStyle = "#4a3320"; g.fillRect(cx - w, base - 50, w * 2, 18);
     g.save(); g.translate(cx, (topo + base) / 2); g.rotate(0.6); g.fillStyle = "#4a3320"; g.fillRect(-w, -9, w * 2, 18); g.restore();
@@ -200,43 +227,53 @@ function shadeHex(h, k) { const c = [1, 3, 5].map((i) => clamp(Math.round(parseI
 
 export function desenharBoneco(g, F, P) {
   g.clearRect(0, 0, CW, CH);
+  COR_MEMBRO = F.membro || P.membroCor;
   const R = 118;
   const hipY = P.sentado ? OY - 205 : OY - 322 + P.agacha * 75;
   const hipX = OX + P.quadril;
-  // pernas
+  // pernas (contorno + miolo), pé = bolinha esticada para a frente
   for (const [s, pr] of [[-1, P.pE], [1, P.pD]]) {
     let a1, a2, l1 = 168, l2 = 162;
     if (P.sentado) { a1 = s * 0.95; a2 = -s * 0.95; l1 = 80; l2 = 160; }
     else { const ag = P.agacha * 0.9; a1 = pr[0] + s * ag * 0.25; a2 = pr[1] - s * ag * 0.4; }
-    const [ex, ey] = membro(g, hipX + s * 34, hipY, a1, a2, l1, l2, 11);
-    const pe = P.dir > 0.2 ? 1 : P.dir < -0.2 ? -1 : s;
-    g.lineWidth = 11; g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex + pe * 26, ey + 2); g.stroke();
+    const [ex, ey] = membro(g, hipX + s * 34, hipY, a1, a2, l1, l2, 12);
+    pe(g, ex, ey, P.dir > 0.2 ? 1 : P.dir < -0.2 ? -1 : s);
   }
   // tronco + cabeça giram juntos pelo quadril
   g.save(); g.translate(hipX, hipY); g.rotate(P.incl); g.translate(-hipX, -hipY);
   const topo = hipY - 238 - P.respira * 5, base = hipY + 14, w = 128;
   const ombroY = topo + 40;
-  // braço de trás
-  const braco = (b, s) => {
-    const [hx, hy] = membro(g, hipX + s * 46, ombroY, b[0], b[1], 118, 108, 10);
-    g.fillStyle = TINTA; g.beginPath(); g.arc(hx, hy, 10, 0, Math.PI * 2); g.fill();
-    return [hx, hy];
+  const cy = topo - R + 22;
+  // alvos dos gestos (no rosto/cabeça), em pixels do cartão
+  const fx = hipX + P.dir * R * 0.32;
+  const alvo = (gesto, s) => gesto === "boca" ? [fx + s * 8, cy + R * 0.45] : gesto === "queixo" ? [fx + s * 14, cy + R * 0.88] : gesto === "cabeca" ? [hipX + s * R * 1.0, cy - R * 0.18] : gesto === "chapeu" ? [hipX + s * R * 0.62, cy - R * 0.62] : null;
+  const angBraco = (b, s, gesto, k) => {
+    const a = alvo(gesto, s); if (!a || k <= 0) return b;
+    return mixA(b, ik(hipX + s * 46, ombroY, a[0], a[1], 118, 108, gesto === "cabeca" ? -s : s), smoothK(k));
   };
-  const maoE = braco(P.bE, -1);
+  const bE = angBraco(P.bE, -1, P.gestoE, P.gE), bD = angBraco(P.bD, 1, P.gestoD, P.gD);
+  const braco = (b, s) => { const [hx, hy] = membro(g, hipX + s * 46, ombroY, b[0], b[1], 118, 108, 11); return [hx, hy]; };
+  const frenteE = P.gestoE && P.gE > 0.3;
+  let maoE = null;
+  if (!frenteE) { maoE = braco(bE, -1); mao(g, maoE[0], maoE[1], 14); }
   feijao(g, hipX, topo, base, w * 0.88, w, F.corpo, F.listras, (gg) => F.detalhes(gg, hipX, topo, base, w));
   F.pescoco(g, hipX, topo + 4);
-  const cy = topo - R + 22;
+  g.save(); g.translate(hipX, topo); g.rotate(P.cab); g.translate(-hipX, -topo);
   cabeca(g, hipX, cy, R, P, F);
   F.chapeu(g, hipX, cy, R, P);
-  const maoD = braco(P.bD, 1);
+  g.restore();
+  if (frenteE) { maoE = braco(bE, -1); mao(g, maoE[0], maoE[1], 14); }
+  const maoD = braco(bD, 1);
   if (P.pedra) { g.fillStyle = "#77706a"; g.beginPath(); g.ellipse(maoD[0], maoD[1] - 4, 22, 18, 0.3, 0, Math.PI * 2); g.fill(); g.lineWidth = 4; g.strokeStyle = TINTA; g.stroke(); }
   if (P.caneca) { g.fillStyle = "#b9c0c6"; g.fillRect(maoD[0] - 20, maoD[1] - 44, 40, 46); g.lineWidth = 4; g.strokeStyle = TINTA; g.strokeRect(maoD[0] - 20, maoD[1] - 44, 40, 46); g.fillStyle = "#4b2e1a"; g.fillRect(maoD[0] - 17, maoD[1] - 41, 34, 8); }
+  mao(g, maoD[0], maoD[1], 14);
   g.restore();
   // posição das mãos em metros no cartão (para soltar objetos no mundo)
   const rot = (x, y) => { const dx = x - hipX, dy = y - hipY, c = Math.cos(P.incl), s = Math.sin(P.incl); return [hipX + dx * c - dy * s, hipY + dx * s + dy * c]; };
   const m = rot(maoD[0], maoD[1]);
   return { maoD: [(m[0] - OX) / PX, (OY - m[1]) / PX] };
 }
+const smoothK = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 
 export class Boneco {
   constructor(F, scene) {

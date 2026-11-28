@@ -175,7 +175,7 @@ export async function criarCena(canvas, raiz) {
     hemi.color.set(dia ? 0x9ec4f0 : 0x6f7fb8); hemi.groundColor.set(dia ? 0x6b5a48 : 0x4a3a40); hemi.intensity = dia ? 0.35 : 0.28;
     scene.background = ceus[modo].bg; scene.backgroundIntensity = dia ? 0.62 : 0.85; scene.environment = ceus[modo].env; scene.environmentIntensity = dia ? 0.32 : 0.3;
     atm.set(d, dia ? 0xfff2dc : 0xffb878, dia ? 0xa9c6e2 : 0x8e86a8, dia ? 0.0022 : 0.003, dia ? 0.55 : 0.6);
-    grade.set(dia ? { uSombra: [0.8, 0.9, 1.24], uLuz: [1.12, 1.09, 1.04], uSat: -0.12, uContraste: 0.5, uExpo: 1.08, uPreto: 0.0 }
+    grade.set(dia ? { uSombra: [0.8, 0.9, 1.24], uLuz: [1.12, 1.09, 1.04], uSat: -0.12, uContraste: 0.5, uExpo: 1.18, uPreto: 0.0 }
                   : { uSombra: [0.82, 0.8, 1.25], uLuz: [1.12, 1.04, 0.94], uSat: -0.08, uContraste: 0.5, uExpo: 1.1, uPreto: 0.0 });
     mundo.atualizar(0, !dia);
   };
@@ -258,7 +258,10 @@ export async function criarCena(canvas, raiz) {
     P.olhos = "meio"; P.sobr = 0.65; P.boca = "sorriso"; P.dir = 0.15; P.piscar = piscar(t, 1);
     P.respira = 0.5 + 0.5 * Math.sin(t * 2.4);
     P.bD = [0.25, -0.5]; P.bE = [-0.2, 0.45];
-    if (t > T_CART + 0.05 && t < 2.45) { P.dir = -0.6; P.sobr = 0.2; P.olhos = "ponto"; P.boca = "reta"; }
+    P.gestoD = "queixo"; P.gD = clamp((t - 0.1) / 0.35) - clamp((t - 1.5) / 0.3); P.cab = 0.07 * P.gD + 0.02 * Math.sin(t * 1.7);
+    if (P.gD > 0) P.sobr = 0.65 + 0.25 * Math.sin(t * 3);
+    if (t > T_CART + 0.05 && t < 2.45) { const u = t - T_CART - 0.05; P.dir = -0.6; P.sobr = -0.3; P.olhos = "ponto"; P.boca = "reta"; P.cab = -0.12 * Math.exp(-u * 6) * Math.cos(u * 18); }
+    if (t > 2.12 && t < 2.75) { P.gestoE = "chapeu"; P.gE = Math.sin(Math.PI * clamp((t - 2.12) / 0.6)); }
     if (t >= 2.45) { P.boca = "sorriso"; P.dir = -0.1; }
     if (t > 2.85) {
       const u = t - 2.85, fase = u * 7.5;
@@ -310,10 +313,11 @@ export async function criarCena(canvas, raiz) {
     P.bE = [-0.5, 0.5]; P.bD = [0.35, -0.4]; P.pE = [-0.25, 0.05]; P.pD = [0.3, -0.1];
     const W0 = 4.95;
     if (tt >= W0 && tt < 5.30) { const u = smooth((tt - W0) / 0.35); P.bD = [lerp(0.35, -2.5, u), lerp(-0.4, -0.7, u)]; P.incl = -0.28 * u; P.agacha = 0.25 + 0.2 * u; P.bE = [lerp(-0.5, 0.9, u), 0.3]; P.boca = "dentes"; P.sobr = 1; }
-    else if (tt >= 5.30 && tt < 5.37) { const u = (tt - 5.30) / 0.07; P.bD = [lerp(-2.5, 2.0, u), lerp(-0.7, 0.15, u)]; P.incl = lerp(-0.28, 0.32, u); P.agacha = 0.45; P.bE = [lerp(0.9, -1.0, u), 0.4]; P.boca = "dentes"; P.sobr = 1; }
+    if (tt >= 5.30) { const u = tt - 5.30; P.cab += 0.22 * Math.exp(-u * 7) * Math.sin(u * 16); }
+    if (tt >= 5.30 && tt < 5.37) { const u = (tt - 5.30) / 0.07; P.bD = [lerp(-2.5, 2.0, u), lerp(-0.7, 0.15, u)]; P.incl = lerp(-0.28, 0.32, u); P.agacha = 0.45; P.bE = [lerp(0.9, -1.0, u), 0.4]; P.boca = "dentes"; P.sobr = 1; }
     else if (tt >= 5.37) { const u = clamp((tt - 5.37) / 0.4); const e = 1 - Math.exp(-u * 5); P.bD = [lerp(2.0, 0.7, e), lerp(0.15, 0.6, e)]; P.incl = lerp(0.32, 0.12, e); P.agacha = lerp(0.45, 0.3, e); P.bE = [-1.0, 0.4]; P.olhos = "ponto"; }
     let lz = LB_Z(tt), ly = 0;
-    if (tt >= TH + 0.02) { P.olhos = "feliz"; P.boca = "riso"; P.sobr = 0.2; const r = Math.abs(Math.sin(tt * 22)); ly += 0.018 * r; P.incl += 0.05 * Math.sin(tt * 22); P.respira = r; }
+    if (tt >= TH + 0.02) { P.olhos = "feliz"; P.boca = "riso"; P.sobr = 0.2; const r = Math.abs(Math.sin(tt * 22)); ly += 0.018 * r; P.incl += 0.05 * Math.sin(tt * 22); P.respira = r; P.cab = -0.12 - 0.05 * r; P.gestoE = "boca"; P.gE = clamp((tt - TH - 0.1) / 0.2) * (tt < 6.05 ? 1 : 0); }
     if (tt >= 6.05) { const fase = (tt - 6.05) * 14; ly = correr(P, fase, -1); P.dir = -1; P.agacha = 0; }
     lamp.pose(P, [LAMP_B[0], ly, lz], camera.position, [1.04, 1.04, 1.04]);
     // soldado 1
@@ -332,7 +336,7 @@ export async function criarCena(canvas, raiz) {
     // soldado 2: freia e se assusta
     const B = poseLamp(); B.dir = -1; B.olhos = "ponto"; B.sobr = 0.8; B.boca = "aberta"; B.piscar = piscar(tt, 5);
     if (tt < TH + 0.1) { const y = correr(B, (tt - 4.5) * 12.5 + 1.3, -1); s2.pose(B, [0.95, y, S2(tt)], camera.position, [1, 1, 1]); }
-    else { const u = clamp((tt - TH - 0.1) / 0.4); B.olhos = "choque"; B.sobr = -1; B.suor = clamp(u * 2); B.incl = 0.25 * (1 - u) - 0.08; B.bE = [-0.9, -1.2]; B.bD = [0.9, 1.2]; B.agacha = 0.3 * (1 - u); B.quadril = Math.sin(tt * 55) * 3 * u; B.piscar = ((tt * 4) % 1) < 0.08 ? 1 : 0; const rec = 0.4 * smooth((tt - TH - 0.65) / 0.35); if (rec > 0 && rec < 0.39) { B.pE = [-0.35, 0.2]; B.pD = [0.2, 0]; } s2.pose(B, [0.95, 0, S2(tt) - rec], camera.position, [1, 1, 1]); }
+    else { const u = clamp((tt - TH - 0.1) / 0.4); B.olhos = "choque"; B.sobr = -1; B.suor = clamp(u * 2); B.incl = 0.25 * (1 - u) - 0.08; B.bE = [-0.9, -1.2]; B.bD = [0.9, 1.2]; B.gestoD = "boca"; B.gestoE = "boca"; B.gD = B.gE = clamp((tt - TH - 0.25) / 0.2); B.cab = 0.1 * Math.exp(-u * 4) * Math.sin(u * 14); B.agacha = 0.3 * (1 - u); B.quadril = Math.sin(tt * 55) * 3 * u; B.piscar = ((tt * 4) % 1) < 0.08 ? 1 : 0; const rec = 0.4 * smooth((tt - TH - 0.65) / 0.35); if (rec > 0 && rec < 0.39) { B.pE = [-0.35, 0.2]; B.pD = [0.2, 0]; } s2.pose(B, [0.95, 0, S2(tt) - rec], camera.position, [1, 1, 1]); }
     // pedra
     const pe = pedraEm(tt);
     if (pe) { pedra.visible = true; pedra.position.set(...pe.p); pedra.rotation.set(pe.ang, pe.ang * 0.6, 0); }
@@ -359,6 +363,7 @@ export async function criarCena(canvas, raiz) {
     P.bD = [0.9, -2.0]; P.bE = [-0.5, 0.8];
     // gole na palavra "julho"
     const g1 = clamp((t - 8.55) / 0.35) - clamp((t - 9.6) / 0.35);
+    P.gestoE = "queixo"; P.gE = clamp((t - 9.7) / 0.35) - clamp((t - 10.9) / 0.1); P.cab = 0.06 * P.gE + 0.02 * Math.sin(t * 1.3);
     if (g1 > 0) { P.bD = [lerp(0.9, 0.5, g1), lerp(-2.0, -2.6, g1)]; P.olhos = g1 > 0.6 ? "fechado" : P.olhos; }
     let pulo = 0;
     if (t >= W.tudo) {
@@ -366,7 +371,7 @@ export async function criarCena(canvas, raiz) {
       pulo = 0.13 * Math.sin(Math.PI * clamp(u / 0.32)); P.quadril = Math.sin(t * 70) * 4 * Math.exp(-u * 2);
       P.olhos = "choque"; P.boca = "grito"; P.sobr = -1; P.caneca = false; P.suor = clamp(u * 4); P.dir = 0;
       P.chapeuY = -110 * Math.exp(-u * 7) * Math.abs(Math.cos(u * 14)); P.chapeuRot = 0.25 * Math.exp(-u * 6) * Math.sin(u * 20);
-      P.bD = [2.2, 0.6]; P.bE = [-2.2, -0.6];
+      P.gestoD = "cabeca"; P.gestoE = "cabeca"; P.gD = P.gE = clamp(u / 0.12); P.cab = 0.14 * Math.exp(-u * 5) * Math.sin(u * 22);
       const q = caneca.em(t); canecaM.visible = true; canecaM.position.set(q.x, q.y, q.z); canecaM.rotation.set(q.ang, 0, q.ang * 0.5);
     }
     lamp.pose(P, [-6.15, pulo, 1.45], camera.position, [1, 1, 1]);

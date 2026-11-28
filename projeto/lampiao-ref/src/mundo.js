@@ -58,7 +58,7 @@ export class Mundo {
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i), z = pos.getZ(i) - 60;
       pos.setZ(i, z); pos.setY(i, altura(x, z));
-      const m = fbm(x * 0.03, z * 0.03, 4, 2), sec = smooth((altura(x, z) - 20) / 60);
+      const m = fbm(x * 0.03, z * 0.03, 4, 2), sec = Math.max(smooth((altura(x, z) - 6) / 30), smooth((Math.hypot(x, z + 60) - 150) / 120));
       const c = new THREE.Color().setRGB(lerp(0.92, 1.08, m), lerp(0.9, 1.04, m), lerp(0.88, 1.0, m));
       secA[i] = sec;
       cor[i * 3] = c.r; cor[i * 3 + 1] = c.g; cor[i * 3 + 2] = c.b;
@@ -83,7 +83,7 @@ export class Mundo {
         float mato = smoothstep(0.47, 0.6, n1) * smoothstep(18., 55., dc) * (1. - smoothstep(-0.5, 4.5, 4.6 - abs(vWP.x)) );
         vec3 verde = mix(vec3(0.2, 0.27, 0.12), vec3(0.33, 0.38, 0.18), n2);
         diffuseColor.rgb = mix(diffuseColor.rgb, verde * 1.4, mato * 0.45);
-        diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.22, 0.3, 0.15), vec3(0.36, 0.4, 0.22), n2), vSec * 0.95);`);
+        diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.13, 0.17, 0.09), vec3(0.24, 0.25, 0.14), n2), vSec * 0.95);`);
     };
     const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; this.grupo.add(m);
   }
