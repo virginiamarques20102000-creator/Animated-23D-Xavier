@@ -309,12 +309,12 @@ export async function criarCena(canvas, raiz) {
     moverMotas(tt, c, 0xfff2d8);
     // Lampião: espera, prepara, arremessa, comemora, foge
     const P = poseLamp(); P.dir = 1; P.olhos = "meio"; P.sobr = 0.75; P.boca = "sorriso"; P.piscar = piscar(tt, 2);
-    P.respira = 0.5 + 0.5 * Math.sin(tt * 3); P.agacha = 0.25; P.pedra = tt < TR;
+    P.respira = 0.5 + 0.5 * Math.sin(tt * 3); P.agacha = 0.25; P.pedra = tt < TR; P.bracoDAtras = tt >= 4.95 && tt < 5.33;
     P.bE = [-0.5, 0.5]; P.bD = [0.35, -0.4]; P.pE = [-0.25, 0.05]; P.pD = [0.3, -0.1];
     const W0 = 4.95;
-    if (tt >= W0 && tt < 5.30) { const u = smooth((tt - W0) / 0.35); P.bD = [lerp(0.35, -2.5, u), lerp(-0.4, -0.7, u)]; P.incl = -0.28 * u; P.agacha = 0.25 + 0.2 * u; P.bE = [lerp(-0.5, 0.9, u), 0.3]; P.boca = "dentes"; P.sobr = 1; }
+    if (tt >= W0 && tt < 5.30) { const u = smooth((tt - W0) / 0.35); P.bD = [lerp(0.35, -1.9, u), lerp(-0.4, -0.5, u)]; P.incl = -0.28 * u; P.agacha = 0.25 + 0.2 * u; P.bE = [lerp(-0.5, 0.9, u), 0.3]; P.boca = "dentes"; P.sobr = 1; }
     if (tt >= 5.30) { const u = tt - 5.30; P.cab += 0.22 * Math.exp(-u * 7) * Math.sin(u * 16); }
-    if (tt >= 5.30 && tt < 5.37) { const u = (tt - 5.30) / 0.07; P.bD = [lerp(-2.5, 2.0, u), lerp(-0.7, 0.15, u)]; P.incl = lerp(-0.28, 0.32, u); P.agacha = 0.45; P.bE = [lerp(0.9, -1.0, u), 0.4]; P.boca = "dentes"; P.sobr = 1; }
+    if (tt >= 5.30 && tt < 5.37) { const u = (tt - 5.30) / 0.07; P.bD = [lerp(-1.9, 2.0, u), lerp(-0.5, 0.15, u)]; P.incl = lerp(-0.28, 0.32, u); P.agacha = 0.45; P.bE = [lerp(0.9, -1.0, u), 0.4]; P.boca = "dentes"; P.sobr = 1; }
     else if (tt >= 5.37) { const u = clamp((tt - 5.37) / 0.4); const e = 1 - Math.exp(-u * 5); P.bD = [lerp(2.0, 0.7, e), lerp(0.15, 0.6, e)]; P.incl = lerp(0.32, 0.12, e); P.agacha = lerp(0.45, 0.3, e); P.bE = [-1.0, 0.4]; P.olhos = "ponto"; }
     let lz = LB_Z(tt), ly = 0;
     if (tt >= TH + 0.02) { P.olhos = "feliz"; P.boca = "riso"; P.sobr = 0.2; const r = Math.abs(Math.sin(tt * 22)); ly += 0.018 * r; P.incl += 0.05 * Math.sin(tt * 22); P.respira = r; P.cab = -0.12 - 0.05 * r; P.gestoE = "boca"; P.gE = clamp((tt - TH - 0.1) / 0.2) * (tt < 6.05 ? 1 : 0); }

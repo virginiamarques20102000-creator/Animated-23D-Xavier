@@ -15,7 +15,7 @@ export const POSE_PADRAO = () => ({
   agacha: 0,         // 0..1 dobra os joelhos
   quadril: 0,        // deslocamento do quadril em x (px)
   respira: 0,
-  bE: [0.15, 0.1], bD: [-0.15, -0.1],   // braços: ângulo do ombro e do cotovelo (rad, 0 = para baixo, + = para a direita)
+  bE: [-0.24, 0.14], bD: [0.24, -0.14],   // braços: ângulo do ombro e do cotovelo (rad, 0 = para baixo, + = para a direita)
   pE: [0.06, 0], pD: [-0.06, 0],        // pernas: ângulo do quadril e do joelho
   sentado: false,
   olhos: "ponto", sobr: 0, boca: "sorriso", fala: 0, piscar: 0, suor: 0, estrelas: 0, rubor: 0.35,
@@ -30,10 +30,10 @@ let COR_MEMBRO = "#3b3742";
 function membro(g, x, y, a1, a2, l1, l2, w) {
   const kx = x + Math.sin(a1) * l1, ky = y + Math.cos(a1) * l1;
   const ex = kx + Math.sin(a1 + a2) * l2, ey = ky + Math.cos(a1 + a2) * l2;
+  // uma curva só (estilo "mangueira", como desenhado à mão): passa pelo cotovelo/joelho sem fazer quina
+  const cx = 2 * kx - (x + ex) / 2, cy = 2 * ky - (y + ey) / 2;
   g.lineCap = "round"; g.lineJoin = "round";
-  // joelho/cotovelo levemente arredondado
-  const mx = kx + (x + ex - 2 * kx) * 0.0, my = ky;
-  g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(kx, ky, (kx + ex) / 2 + (kx - (kx + ex) / 2) * 0.2, (ky + ey) / 2 + (ky - (ky + ey) / 2) * 0.2); g.lineTo(ex, ey);
+  g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(cx, cy, ex, ey);
   g.lineWidth = w + 7; g.strokeStyle = TINTA; g.stroke();
   g.lineWidth = w; g.strokeStyle = COR_MEMBRO; g.stroke();
   return [ex, ey, a1 + a2];
@@ -246,16 +246,22 @@ export function desenharBoneco(g, F, P) {
   const cy = topo - R + 22;
   // alvos dos gestos (no rosto/cabeça), em pixels do cartão
   const fx = hipX + P.dir * R * 0.32;
-  const alvo = (gesto, s) => gesto === "boca" ? [fx + s * 8, cy + R * 0.45] : gesto === "queixo" ? [fx + s * 14, cy + R * 0.88] : gesto === "cabeca" ? [hipX + s * R * 1.0, cy - R * 0.18] : gesto === "chapeu" ? [hipX + s * R * 0.62, cy - R * 0.62] : null;
+  const alvo = (gesto, s) => gesto === "boca" ? [fx + s * R * 0.16, cy + R * 0.5] : gesto === "queixo" ? [hipX + s * R * 0.42, cy + R * 0.86] : gesto === "cabeca" ? [hipX + s * R * 1.0, cy - R * 0.18] : gesto === "chapeu" ? [hipX + s * R * 0.62, cy - R * 0.62] : null;
+  // braço "mangueira": nos gestos ao rosto o antebraço fica mais longo e o cotovelo desce (pose natural)
   const angBraco = (b, s, gesto, k) => {
-    const a = alvo(gesto, s); if (!a || k <= 0) return b;
-    return mixA(b, ik(hipX + s * 46, ombroY, a[0], a[1], 118, 108, gesto === "cabeca" ? -s : s), smoothK(k));
+    const a = alvo(gesto, s); if (!a || k <= 0) return [b, 118, 108];
+    const baixo = gesto === "queixo" || gesto === "boca";
+    const L1 = baixo ? 78 : 118, L2 = baixo ? 168 : 108, u = smoothK(k);
+    const d = baixo ? cotoveloBaixo(hipX + s * 46, ombroY, a, s, L1, L2) : -s;
+    return [mixA(b, ik(hipX + s * 46, ombroY, a[0], a[1], L1, L2, d), u), lerp(118, L1, u), lerp(108, L2, u)];
   };
-  const bE = angBraco(P.bE, -1, P.gestoE, P.gE), bD = angBraco(P.bD, 1, P.gestoD, P.gD);
-  const braco = (b, s) => { const [hx, hy] = membro(g, hipX + s * 46, ombroY, b[0], b[1], 118, 108, 11); return [hx, hy]; };
-  const frenteE = P.gestoE && P.gE > 0.3;
+  const [bE, lE1, lE2] = angBraco(P.bE, -1, P.gestoE, P.gE), [bD, lD1, lD2] = angBraco(P.bD, 1, P.gestoD, P.gD);
+  const braco = (b, s) => { const [l1, l2] = s < 0 ? [lE1, lE2] : [lD1, lD2]; const [hx, hy] = membro(g, hipX + s * 46, ombroY, b[0], b[1], l1, l2, 11); return [hx, hy]; };
+  const frenteE = P.gestoE && P.gE > 0.3, atrasD = P.bracoDAtras;
   let maoE = null;
   if (!frenteE) { maoE = braco(bE, -1); mao(g, maoE[0], maoE[1], 14); }
+  let maoD = null;
+  if (atrasD) { maoD = braco(bD, 1); if (P.pedra) pedraNaMao(g, maoD); mao(g, maoD[0], maoD[1], 14); }
   feijao(g, hipX, topo, base, w * 0.88, w, F.corpo, F.listras, (gg) => F.detalhes(gg, hipX, topo, base, w));
   F.pescoco(g, hipX, topo + 4);
   g.save(); g.translate(hipX, topo); g.rotate(P.cab); g.translate(-hipX, -topo);
@@ -263,15 +269,20 @@ export function desenharBoneco(g, F, P) {
   F.chapeu(g, hipX, cy, R, P);
   g.restore();
   if (frenteE) { maoE = braco(bE, -1); mao(g, maoE[0], maoE[1], 14); }
-  const maoD = braco(bD, 1);
-  if (P.pedra) { g.fillStyle = "#77706a"; g.beginPath(); g.ellipse(maoD[0], maoD[1] - 4, 22, 18, 0.3, 0, Math.PI * 2); g.fill(); g.lineWidth = 4; g.strokeStyle = TINTA; g.stroke(); }
+  if (!atrasD) { maoD = braco(bD, 1); if (P.pedra) pedraNaMao(g, maoD); }
   if (P.caneca) { g.fillStyle = "#b9c0c6"; g.fillRect(maoD[0] - 20, maoD[1] - 44, 40, 46); g.lineWidth = 4; g.strokeStyle = TINTA; g.strokeRect(maoD[0] - 20, maoD[1] - 44, 40, 46); g.fillStyle = "#4b2e1a"; g.fillRect(maoD[0] - 17, maoD[1] - 41, 34, 8); }
-  mao(g, maoD[0], maoD[1], 14);
+  if (!atrasD) mao(g, maoD[0], maoD[1], 14);
   g.restore();
   // posição das mãos em metros no cartão (para soltar objetos no mundo)
   const rot = (x, y) => { const dx = x - hipX, dy = y - hipY, c = Math.cos(P.incl), s = Math.sin(P.incl); return [hipX + dx * c - dy * s, hipY + dx * s + dy * c]; };
   const m = rot(maoD[0], maoD[1]);
   return { maoD: [(m[0] - OX) / PX, (OY - m[1]) / PX] };
+}
+function pedraNaMao(g, m) { g.fillStyle = "#77706a"; g.beginPath(); g.ellipse(m[0], m[1] - 4, 22, 18, 0.3, 0, Math.PI * 2); g.fill(); g.lineWidth = 4; g.strokeStyle = TINTA; g.stroke(); }
+// escolhe o lado do cotovelo que fica MAIS BAIXO (pose natural de pensar / tapar a boca)
+function cotoveloBaixo(x, y, a, s, l1, l2) {
+  const k = (d) => { const [a1] = ik(x, y, a[0], a[1], l1, l2, d); return y + Math.cos(a1) * l1; };
+  return k(s) > k(-s) ? s : -s;
 }
 const smoothK = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 
