@@ -9,6 +9,7 @@ import { Boneco, LAMPIAO, SOLDADO, POSE_PADRAO, andar, correr, desenharQuepe, de
 import * as TX from "./texturas.js";
 import { Atmosfera, Grade } from "./efeitos.js";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 export const DUR = 12.1;
 // tempos das palavras (s) na voz montada
@@ -54,17 +55,30 @@ export async function criarCena(canvas, raiz) {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(40, 1080 / 1920, 0.1, 3000);
-  const mundo = new Mundo(scene);
+  // recursos reais (Poly Haven, CC0, via espelho no GitHub): texturas fotografadas e modelos escaneados
+  const tl = new THREE.TextureLoader(), gl = new GLTFLoader();
+  const tex = (f, srgb) => new Promise((ok) => tl.load(f, (t) => { if (srgb) t.colorSpace = THREE.SRGBColorSpace; ok(t); }));
+  const kit = async (pasta, n) => ({ diff: await tex(`assets/ph/${pasta}/1k/${n}_diff_1k.jpg`, true), nor: await tex(`assets/ph/${pasta}/1k/${n}_nor_gl_1k.jpg`), arm: await tex(`assets/ph/${pasta}/1k/${n}_arm_1k.jpg`) });
+  const mod = (n) => new Promise((ok, erro) => gl.load(`assets/ph/${n}/1k/${n}_1k.gltf`, (g) => ok(g.scene), undefined, erro));
+  const R = { chao: await kit("dry_ground_rocks", "dry_ground_rocks"), areia: await kit("forrest_sand_01", "forrest_sand_01"), mod: {} };
+  [R.mod.pedra, R.mod.tronco, R.mod.toco, R.mod.galhos, R.mod.arbusto] = await Promise.all(["boulder_01", "dead_tree_trunk", "dead_quiver_trunk", "dry_branches_medium_01", "didelta_spinosa"].map(mod));
+  const mundo = new Mundo(scene, R);
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   const ceus = {};
   // luz de ambiente e reflexos vindos de céus FOTOGRAFADOS (HDRI); o fundo continua o céu pintado
   const hdr = new HDRLoader();
   const carregar = (f) => new Promise((ok, erro) => hdr.load(f, ok, undefined, erro));
-  const [hDia, hAur] = await Promise.all([carregar("assets/hdr/quarry_01_1k.hdr"), carregar("assets/hdr/spruit_sunrise_1k.hdr")]);
+  // céus REAIS sem chão (pure sky): fundo e luz de ambiente. O sol do céu do dia já coincide com o nosso sol.
+  hdr.setDataType(THREE.FloatType);
+  const [hDia, hAur] = await Promise.all([carregar("assets/ph/kloofendal_48d_partly_cloudy_puresky/kloofendal_48d_partly_cloudy_puresky_2k.hdr"), carregar("assets/ph/qwantani_dawn_puresky/qwantani_dawn_puresky_2k.hdr")]);
+  const semSol = (h, lim) => { // cópia sem o disco do sol (o sol já é a luz direcional) para a luz de ambiente
+    const d = h.image.data.slice(); for (let i = 0; i < d.length; i++) if (i % 4 !== 3) d[i] = Math.min(d[i], lim);
+    const t = new THREE.DataTexture(d, h.image.width, h.image.height, THREE.RGBAFormat, THREE.FloatType); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.LinearSRGBColorSpace; t.needsUpdate = true; return t;
+  };
   for (const h of [hDia, hAur]) h.mapping = THREE.EquirectangularReflectionMapping;
-  ceus.dia = { bg: TX.texCeu("dia"), env: pmrem.fromEquirectangular(hDia).texture };
-  ceus.aurora = { bg: TX.texCeu("aurora"), env: pmrem.fromEquirectangular(hAur).texture };
+  ceus.dia = { bg: hDia, env: pmrem.fromEquirectangular(semSol(hDia, 8)).texture };
+  ceus.aurora = { bg: hAur, env: pmrem.fromEquirectangular(semSol(hAur, 8)).texture };
 
   const sol = new THREE.DirectionalLight(0xffffff, 3);
   sol.castShadow = true; sol.shadow.mapSize.set(4096, 4096); sol.shadow.bias = -0.0003; sol.shadow.normalBias = 0.025; sol.shadow.radius = 3;
@@ -153,16 +167,16 @@ export async function criarCena(canvas, raiz) {
   // ---------- luz por plano ----------
   const luz = (modo, foco, raio) => {
     const dia = modo === "dia";
-    const d = dia ? new THREE.Vector3(0.55, 0.72, 0.42) : new THREE.Vector3(-0.7, 0.1, -0.71);
+    const d = dia ? new THREE.Vector3(0.554, 0.742, 0.377) : new THREE.Vector3(0.81, 0.167, 0.56); // = sol dos céus fotografados
     d.normalize();
     sol.position.copy(foco).addScaledVector(d, 120); sol.target.position.copy(foco);
     const sc = sol.shadow.camera; sc.left = -raio; sc.right = raio; sc.top = raio; sc.bottom = -raio; sc.near = 1; sc.far = 300; sc.updateProjectionMatrix();
     sol.color.set(dia ? 0xfff0d8 : 0xffa860); sol.intensity = dia ? 3.3 : 3.0;
     hemi.color.set(dia ? 0x9ec4f0 : 0x6f7fb8); hemi.groundColor.set(dia ? 0x6b5a48 : 0x4a3a40); hemi.intensity = dia ? 0.35 : 0.28;
-    scene.background = ceus[modo].bg; scene.environment = ceus[modo].env; scene.environmentIntensity = dia ? 0.32 : 0.3;
+    scene.background = ceus[modo].bg; scene.backgroundIntensity = dia ? 0.62 : 0.85; scene.environment = ceus[modo].env; scene.environmentIntensity = dia ? 0.32 : 0.3;
     atm.set(d, dia ? 0xfff2dc : 0xffb878, dia ? 0xa9c6e2 : 0x8e86a8, dia ? 0.0022 : 0.003, dia ? 0.55 : 0.6);
-    grade.set(dia ? { uSombra: [0.8, 0.9, 1.24], uLuz: [1.12, 1.09, 1.04], uSat: -0.12, uContraste: 0.5, uExpo: 0.92, uPreto: 0.0 }
-                  : { uSombra: [0.82, 0.8, 1.25], uLuz: [1.12, 1.04, 0.94], uSat: -0.08, uContraste: 0.5, uExpo: 0.9, uPreto: 0.0 });
+    grade.set(dia ? { uSombra: [0.8, 0.9, 1.24], uLuz: [1.12, 1.09, 1.04], uSat: -0.12, uContraste: 0.5, uExpo: 1.08, uPreto: 0.0 }
+                  : { uSombra: [0.82, 0.8, 1.25], uLuz: [1.12, 1.04, 0.94], uSat: -0.08, uContraste: 0.5, uExpo: 1.1, uPreto: 0.0 });
     mundo.atualizar(0, !dia);
   };
 
@@ -183,13 +197,15 @@ export async function criarCena(canvas, raiz) {
     { t: W.policiais, d: 0.75, pos: [-1.2, 2.8, -121], look: [0.9, 0.6, -106], fov: 46 },
     { t: 6.9, d: 1, lin: true, pos: [-1.0, 2.9, -120.4], look: [0.9, 0.6, -105.4], fov: 45 },
   ]);
-  const camC = camKeys({ pos: [9, 5.5, 16], look: [-6, 1.6, -2], fov: 50 }, [
-    { t: 7.1, d: 1.0, pos: [8.2, 5.0, 14.8], look: [-6, 1.5, -2], fov: 49 },
-    { t: W.manha - 0.03, d: 0.6, pos: [-1.2, 1.9, 7.4], look: [-5.8, 1.05, 1.6], fov: 40 },
-    { t: W.julho, d: 2.2, pos: [-2.6, 1.55, 5.4], look: [-6.0, 1.1, 1.5], fov: 36 },
-    { t: 9.7, d: 1.3, pos: [-3.5, 1.42, 4.7], look: [-6.1, 1.12, 1.45], fov: 33 },
-    { t: W.tudo - 0.02, d: 0.2, pos: [-4.8, 1.32, 3.3], look: [-6.15, 1.16, 1.4], fov: 27 },
-    { t: 11.5, d: 1, lin: true, pos: [-4.9, 1.31, 3.2], look: [-6.15, 1.16, 1.4], fov: 26 },
+  // amanhecer: a câmera olha para o sol nascente, o Lampião fica contra a luz (como o pôr do sol da referência)
+  const LCx = -6.15, LCz = 1.45, fx = 0.766, fz = 0.643, cpc = (d, y) => [LCx - fx * d, y, LCz - fz * d];
+  const camC = camKeys({ pos: cpc(12.5, 4.6), look: [LCx + 2, 1.9, LCz + 1.6], fov: 48 }, [
+    { t: 7.1, d: 1.0, pos: cpc(12, 4.3), look: [LCx + 2, 1.8, LCz + 1.6], fov: 47 },
+    { t: W.manha - 0.03, d: 0.6, pos: cpc(4.8, 1.7), look: [LCx, 1.05, LCz], fov: 40 },
+    { t: W.julho, d: 2.2, pos: cpc(3.6, 1.5), look: [LCx, 1.1, LCz], fov: 36 },
+    { t: 9.7, d: 1.3, pos: cpc(3.0, 1.42), look: [LCx, 1.12, LCz], fov: 33 },
+    { t: W.tudo - 0.02, d: 0.2, pos: cpc(1.55, 1.3), look: [LCx, 1.16, LCz], fov: 27 },
+    { t: 11.5, d: 1, lin: true, pos: cpc(1.5, 1.3), look: [LCx, 1.16, LCz], fov: 26 },
   ]);
 
   // caneca: sai da mão de verdade no susto (posição da mão calculada pela pose desenhada)

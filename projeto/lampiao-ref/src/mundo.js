@@ -42,11 +42,12 @@ const shaderVento = (mat, uni, forca, comCentro) => {
 };
 
 export class Mundo {
-  constructor(scene) {
+  constructor(scene, R) {
+    this.R = R;
     this.scene = scene;
     this.uT = { value: 0 };
     this.grupo = new THREE.Group(); scene.add(this.grupo);
-    this.chao(); this.estrada(); this.capim(); this.vegetacao(); this.cactos(); this.pedras(); this.cerca(); this.fogueira(); this.serrasLonge();
+    this.chao(); this.estrada(); this.capim(); this.vegetacao(); this.cactos(); this.pedras(); this.cerca(); this.fogueira(); this.reais();
   }
 
   chao() {
@@ -65,9 +66,10 @@ export class Mundo {
     geo.setAttribute("color", new THREE.BufferAttribute(cor, 3));
     geo.setAttribute("aSec", new THREE.BufferAttribute(secA, 1));
     geo.computeVertexNormals();
-    const { map, normal } = TX.texChao();
-    map.repeat.set(S / 9, S / 9); normal.repeat.set(S / 9, S / 9);
-    const mat = new THREE.MeshStandardMaterial({ map, normalMap: normal, normalScale: new THREE.Vector2(1.1, 1.1), roughness: 0.97, metalness: 0, vertexColors: true, envMapIntensity: 0.6 });
+    // terra seca FOTOGRAFADA (Poly Haven, CC0): cor, relevo e rugosidade/oclusão
+    const rep = (t, n) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(n, n); t.anisotropy = 16; return t; };
+    const map = rep(this.R.chao.diff, S / 2.6), normal = rep(this.R.chao.nor, S / 2.6), arm = rep(this.R.chao.arm, S / 2.6);
+    const mat = new THREE.MeshStandardMaterial({ map, normalMap: normal, normalScale: new THREE.Vector2(1.2, 1.2), aoMap: arm, roughnessMap: arm, roughness: 1, metalness: 0, vertexColors: true, envMapIntensity: 0.6 }); mat.color.setRGB(1.45, 1.3, 1.12);
     // de longe: manchas de mato cinza-esverdeado da caatinga; nas serras, verde seco
     mat.onBeforeCompile = (sh) => {
       sh.vertexShader = "attribute float aSec; varying float vSec; varying vec3 vWP;\n" + sh.vertexShader.replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\n vSec = aSec; vWP = (modelMatrix * vec4(transformed, 1.0)).xyz;");
@@ -80,7 +82,7 @@ export class Mundo {
         float n1 = fb(vWP.xz * 0.11), n2 = fb(vWP.xz * 0.9 + 7.);
         float mato = smoothstep(0.47, 0.6, n1) * smoothstep(18., 55., dc) * (1. - smoothstep(-0.5, 4.5, 4.6 - abs(vWP.x)) );
         vec3 verde = mix(vec3(0.2, 0.27, 0.12), vec3(0.33, 0.38, 0.18), n2);
-        diffuseColor.rgb = mix(diffuseColor.rgb, verde, mato * 0.85);
+        diffuseColor.rgb = mix(diffuseColor.rgb, verde * 1.4, mato * 0.45);
         diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.22, 0.3, 0.15), vec3(0.36, 0.4, 0.22), n2), vSec * 0.95);`);
     };
     const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; this.grupo.add(m);
@@ -95,8 +97,10 @@ export class Mundo {
     }
     geo.computeVertexNormals();
     const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * (L / 14));
-    const map = TX.texEstrada();
-    const mat = new THREE.MeshStandardMaterial({ map, transparent: true, roughness: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, envMapIntensity: 0.6 });
+    const alpha = TX.texEstrada(true);
+    const rp = (t, a, b) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(a, b); t.anisotropy = 16; return t; };
+    const map = rp(this.R.areia.diff, 3, 14 / 2.5), normal = rp(this.R.areia.nor, 3, 14 / 2.5);
+    const mat = new THREE.MeshStandardMaterial({ map, normalMap: normal, alphaMap: alpha, transparent: true, roughness: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, envMapIntensity: 0.6, color: 0xe8d2b4 });
     const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; m.renderOrder = 1; this.grupo.add(m);
   }
 
@@ -285,8 +289,6 @@ export class Mundo {
     const im = new THREE.InstancedMesh(geo, mat, 90), M = new THREE.Matrix4(), q = new THREE.Quaternion();
     let k = 0;
     const add = (x, z, s, sy) => { q.setFromEuler(new THREE.Euler(0, hash(k * 3) * 6, 0)); M.compose(new THREE.Vector3(x, altura(x, z) + s * sy * 0.25, z), q, new THREE.Vector3(s, s * sy, s * (0.8 + hash(k) * 0.4))); im.setMatrixAt(k, M); im.setColorAt(k, new THREE.Color().setScalar(0.8 + hash(k * 7) * 0.4)); k++; };
-    add(-6.3, 1.1, 0.55, 0.75); // pedra onde ele senta (cena do amanhecer)
-    add(-7.2, 2.6, 0.35, 0.6);
     for (let i = 0; i < 85; i++) {
       const x = (hash(i * 6.1) * 2 - 1) * 40, z = -60 + (hash(i * 2.9) * 2 - 1) * 90;
       if (Math.abs(x) < 4.2) continue;
@@ -314,7 +316,7 @@ export class Mundo {
   }
 
   fogueira() {
-    const G = new THREE.Group(); G.position.set(-6.9, 0, 2.4);
+    const G = new THREE.Group(); G.position.set(-6.96, 0, 1.95);
     const madeira = new THREE.MeshStandardMaterial({ color: 0x4a3322, roughness: 0.9 });
     for (let i = 0; i < 5; i++) {
       const l = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.7, 7), madeira);
@@ -341,7 +343,22 @@ export class Mundo {
     this.scene.add(G); this.fogo = G;
   }
 
-  serrasLonge() { /* as serras saem do próprio relevo do chão (altura) */ }
+  // modelos ESCANEADOS (Poly Haven, CC0): pedras, troncos secos, galhos, arbusto
+  reais() {
+    const por = (nome, lista) => {
+      const base = this.R.mod[nome];
+      base.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material) o.material.envMapIntensity = 0.6; } });
+      for (const [x, z, s, ry, dy = 0] of lista) {
+        const c = base.clone(); c.position.set(x, altura(x, z) + dy, z); c.scale.setScalar(s); c.rotation.y = ry; this.grupo.add(c);
+      }
+    };
+    por("pedra", [[-5.88, 1.67, 0.62, 0.5, -0.05], [-9.5, 4.0, 1.1, 1.3, -0.1], [-3.0, -6.0, 0.5, 2.1], [6.5, 6.0, 0.9, 0.2], [-12, -5, 1.3, 4], [5.2, -3.5, 0.45, 1],
+      [3.6, -97.5, 0.6, 0.7], [-3.8, -103, 0.85, 2.2], [4.5, -112, 0.7, 3.1], [-4.2, -116, 1.0, 0.4], [-6.5, -98, 1.2, 5.0], [7.5, -106, 1.1, 1.9]]);
+    por("tronco", [[-9.8, 0.0, 1.0, 2.8], [-14, 3, 1.2, 0.3], [4.2, -108.5, 0.9, 4.0], [-4.6, -99.0, 0.8, 0.9]]);
+    por("toco", [[-11, -3, 1.2, 0], [7.8, -1.5, 1.0, 1], [-15, 9, 1.4, 2], [6.0, -101, 1.1, 3], [-6.2, -110, 1.3, 2], [8.5, -122, 1.2, 1], [12, 8, 1.3, 2], [-20, -20, 1.5, 0.4]]);
+    por("galhos", [[-3.6, 3.6, 1.6, 0.5], [-5.2, 0.4, 1.4, 2.0], [3.6, 1.0, 1.5, 1.1], [-3.4, -102, 1.6, 0.7], [3.3, -110, 1.4, 2.5], [-3.5, -114, 1.6, 1.4], [-7.4, 2.6, 1.3, 0.2], [2.9, -96, 1.5, 3.3]]);
+    por("arbusto", [[-10.5, 6.5, 0.9, 0.4], [5.8, -115.5, 0.8, 2.0], [-6.0, -106.5, 0.9, 1.0]]);
+  }
 
   atualizar(t, aceso) {
     this.uT.value = t;

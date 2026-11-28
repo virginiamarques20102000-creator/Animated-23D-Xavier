@@ -59,7 +59,7 @@ export function texChao() {
 }
 
 // estrada de terra: mais clara, dois sulcos de roda, bordas que somem
-export function texEstrada() {
+export function texEstrada(mascara = false) {
   const W = 256, H = 1024, c = cv(W, H), g = c.getContext("2d"), im = g.createImageData(W, H);
   const A = hex("#cdb497"), B = hex("#a98c6e"), R = hex("#8f7258");
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -74,10 +74,11 @@ export function texEstrada() {
     const borda = Math.min(u, 1 - u);
     const a = clamp((borda - 0.02 - fr * 0.1) / 0.12);
     const i = (y * W + x) * 4;
-    im.data[i] = col[0]; im.data[i + 1] = col[1]; im.data[i + 2] = col[2]; im.data[i + 3] = a * 255;
+    if (mascara) { im.data[i] = im.data[i + 1] = im.data[i + 2] = a * 255; im.data[i + 3] = 255; }
+    else { im.data[i] = col[0]; im.data[i + 1] = col[1]; im.data[i + 2] = col[2]; im.data[i + 3] = a * 255; }
   }
   g.putImageData(im, 0, 0);
-  const t = texDe(c);
+  const t = texDe(c, { srgb: !mascara });
   t.wrapS = THREE.ClampToEdgeWrapping;
   return t;
 }

@@ -51,7 +51,7 @@ if (fotos) {
   await mkdir(saida, { recursive: true });
   for (const t of fotos.split(",").map(Number)) {
     await ir(t);
-    await pag.screenshot({ path: path.join(saida, `foto_${t.toFixed(2)}.png`) });
+    await pag.screenshot({ path: path.join(saida, `foto_${t.toFixed(2)}.png`), timeout: 0 });
   }
   console.log(`fotos em ${saida}/`);
 } else {
@@ -64,7 +64,7 @@ if (fotos) {
   const n = Math.round((ate - de) * fps), t0 = Date.now();
   for (let q = 0; q < n; q++) {
     await ir(de + q / fps);
-    const img = await pag.screenshot({ type: "jpeg", quality: 92 });
+    const img = await pag.screenshot({ type: "jpeg", quality: 92, timeout: 0 });
     if (!f.stdin.write(img)) await new Promise((r) => f.stdin.once("drain", r));
     if (q % 60 === 0) process.stdout.write(`quadro ${q}/${n} (${((Date.now() - t0) / 1000).toFixed(0)} s)\n`);
   }
