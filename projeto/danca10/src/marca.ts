@@ -33,6 +33,31 @@ const escudo = (cx: number, cy: number, s: number) => {
 const fundoPerfil = (c1: string, c2: string, c3: string) => { const gr = g.createRadialGradient(W / 2, H * 0.42, 50, W / 2, H / 2, W * 0.75); gr.addColorStop(0, c1); gr.addColorStop(0.5, c2); gr.addColorStop(1, c3); g.fillStyle = gr; g.fillRect(0, 0, W, H); };
 const vinheta = () => { const vg = g.createRadialGradient(W / 2, H / 2, W * 0.3, W / 2, H / 2, W * 0.72); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,0.65)"); g.fillStyle = vg; g.fillRect(0, 0, W, H); };
 const boneco = (o: Outfit, z: number, y: number, f: any) => { g.save(); g.translate(W / 2 - 960, H / 2 - 540); drawAct(g, { x: 0, y: 1.3, z: 0, fov: 40 } as Cam, { o, id: 7, x: 0, y, z, f: { mode: "stand", ...f }, shadow: 0 }); g.restore(); };
+
+/** elmo de cavaleiro (o mesmo da foto de perfil) centrado em (x, y), tamanho s */
+const elmo = (x: number, y: number, s: number, brilho = 1) => {
+  g.save(); g.translate(x, y); g.lineJoin = "round";
+  const aco = g.createLinearGradient(-s, 0, s, 0); aco.addColorStop(0, "#3a4048"); aco.addColorStop(0.3, "#c8d0d8"); aco.addColorStop(0.5, "#f4f8fa"); aco.addColorStop(0.75, "#8a929c"); aco.addColorStop(1, "#2a3038");
+  g.beginPath(); g.moveTo(-s * 0.85, -s * 1.0); g.quadraticCurveTo(0, -s * 1.2, s * 0.85, -s * 1.0); g.lineTo(s * 0.95, s * 0.75); g.quadraticCurveTo(0, s * 1.05, -s * 0.95, s * 0.75); g.closePath();
+  g.shadowColor = "rgba(0,0,0,0.6)"; g.shadowBlur = s * 0.2; g.fillStyle = aco; g.fill(); g.shadowColor = "transparent"; g.lineWidth = Math.max(3, s * 0.06); g.strokeStyle = TINTA; g.stroke();
+  g.fillStyle = "#14080a"; g.fillRect(-s * 0.8, -s * 0.22, s * 1.6, s * 0.16); g.fillRect(-s * 0.06, -s * 0.22, s * 0.12, s * 0.9);
+  for (const k of [-0.42, 0.42]) { glow(g, k * s, -s * 0.14, s * 0.4, "rgba(255,40,20,1)", 0.95 * brilho); g.fillStyle = "#ffd0a0"; g.beginPath(); g.ellipse(k * s, -s * 0.14, s * 0.09, s * 0.035, 0, 0, 7); g.fill(); }
+  g.fillStyle = "#e0b040"; g.strokeStyle = TINTA; g.lineWidth = Math.max(2, s * 0.03); g.beginPath(); g.rect(-s * 0.9, -s * 0.48, s * 1.8, s * 0.09); g.fill(); g.stroke();
+  for (let i = 0; i < 5; i++) for (const k of [-1, 1]) { g.fillStyle = "#14080a"; g.beginPath(); g.arc(k * s * (0.2 + i * 0.13), s * 0.35 + i * s * 0.04, s * 0.025, 0, 7); g.fill(); }
+  g.strokeStyle = "rgba(255,255,255,0.7)"; g.lineWidth = s * 0.04; g.beginPath(); g.moveTo(-s * 0.5, -s * 0.9); g.quadraticCurveTo(-s * 0.62, -s * 0.2, -s * 0.55, s * 0.5); g.stroke();
+  g.restore();
+};
+const espada = (x: number, y: number, L: number, ang: number) => { g.save(); g.translate(x, y); g.rotate(ang); g.lineJoin = "round";
+  const lam = g.createLinearGradient(-L * 0.03, 0, L * 0.03, 0); lam.addColorStop(0, "#8a929c"); lam.addColorStop(0.5, "#f4f8fa"); lam.addColorStop(1, "#5a626c");
+  g.fillStyle = lam; g.strokeStyle = TINTA; g.lineWidth = L * 0.012; g.beginPath(); g.moveTo(-L * 0.028, -L * 0.18); g.lineTo(L * 0.028, -L * 0.18); g.lineTo(L * 0.022, L * 0.55); g.lineTo(0, L * 0.62); g.lineTo(-L * 0.022, L * 0.55); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = "#e0b040"; g.beginPath(); g.rect(-L * 0.13, -L * 0.21, L * 0.26, L * 0.04); g.fill(); g.stroke(); g.fillStyle = "#5a3420"; g.beginPath(); g.rect(-L * 0.02, -L * 0.36, L * 0.04, L * 0.15); g.fill(); g.stroke();
+  g.fillStyle = "#e0b040"; g.beginPath(); g.arc(0, -L * 0.38, L * 0.035, 0, 7); g.fill(); g.stroke(); g.restore(); };
+/** cavaleiro em silhueta: ombros de armadura escura, elmo com olhos acesos e lança */
+const cavaleiro = (x: number, y: number, s: number) => {
+  g.strokeStyle = "#1a0e0e"; g.lineWidth = s * 0.07; g.beginPath(); g.moveTo(x + s * 1.3, y + s * 2); g.lineTo(x + s * 1.1, y - s * 3.2); g.stroke();
+  g.fillStyle = "#2a1a1c"; g.beginPath(); g.moveTo(x + s * 0.9, y - s * 3.2); g.lineTo(x + s * 1.1, y - s * 3.8); g.lineTo(x + s * 1.3, y - s * 3.2); g.fill();
+  g.fillStyle = "#1e1418"; g.beginPath(); g.moveTo(x - s * 1.6, y + s * 2.4); g.quadraticCurveTo(x - s * 1.6, y + s * 0.5, x, y + s * 0.4); g.quadraticCurveTo(x + s * 1.6, y + s * 0.5, x + s * 1.6, y + s * 2.4); g.closePath(); g.fill();
+  elmo(x, y - s * 0.4, s, 0.9); };
 async function perfilExtra() {
   if (modo === "perfil_rei") {
     fundoPerfil("#e8a030", "#8a1a20", "#1a0608"); for (let i = 0; i < 12; i++) puff(g, hash(i) * W, H * (0.75 + hash(i * 3) * 0.3), 220, [40, 10, 14], 0.5);
@@ -78,6 +103,16 @@ async function montar() {
     brasas(120, 0, 0.95);
     // faixa escura central para o texto (área segura 1546x423)
     gr = g.createLinearGradient(0, H / 2 - 260, 0, H / 2 + 260); gr.addColorStop(0, "rgba(10,4,6,0)"); gr.addColorStop(0.3, "rgba(10,4,6,0.6)"); gr.addColorStop(0.7, "rgba(10,4,6,0.6)"); gr.addColorStop(1, "rgba(10,4,6,0)"); g.fillStyle = gr; g.fillRect(0, H / 2 - 260, W, 520);
+    if (modo === "capa_elmo") {
+      g.globalCompositeOperation = "multiply"; g.fillStyle = "rgba(170,40,30,0.5)"; g.fillRect(0, 0, W, H); g.globalCompositeOperation = "source-over";
+      const vg = g.createRadialGradient(W / 2, H / 2, W * 0.15, W / 2, H / 2, W * 0.6); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(8,2,4,0.75)"); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+      for (let i = 0; i < 18; i++) puff(g, hash(i * 9) * W, H * (0.55 + hash(i * 2) * 0.1), 180 + hash(i) * 160, [30, 8, 10], 0.55);
+      // exército de cavaleiros nas laterais (maiores nas bordas)
+      for (const lado of [-1, 1]) for (let i = 0; i < 6; i++) { const t = i / 5, x = W / 2 + lado * (W * 0.46 - t * W * 0.24), s = 105 - t * 50, y = H * 0.84 - t * H * 0.12; cavaleiro(x, y, s); }
+      // brasão central: espadas cruzadas e o elmo
+      glow(g, W / 2, H / 2, 520, "rgba(255,120,50,1)", 0.6); espada(W / 2, H / 2 + 40, 760, Math.PI - 0.6); espada(W / 2, H / 2 + 40, 760, Math.PI + 0.6); elmo(W / 2, H / 2 + 20, 175);
+      brasas(90, 0, 1);
+    }
     if (modo === "capa") {
       coroa(W / 2, H / 2 - 135, 72, -0.18);
       g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
