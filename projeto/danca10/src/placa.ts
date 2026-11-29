@@ -15,7 +15,7 @@ export const fotografar = async (setId: string, c: CamM, zs: number) => {
   R.toneMappingExposure = C.exposicao ?? (setId.includes("noite") ? 1.15 : 1.0);
   if (C.neblina) cena.fog = new THREE.Fog(C.neblina[0], C.neblina[1], C.neblina[2]);
   const sol = new THREE.DirectionalLight(C.corSol, C.forca); sol.position.set(c.x + C.sol[0], C.sol[1], -(zs + C.sol[2])); sol.target.position.set(c.x, 0, -zs); cena.add(sol, sol.target);
-  sol.castShadow = true; sol.shadow.mapSize.set(4096, 4096); Object.assign(sol.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 120 }); sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.03;
+  sol.castShadow = true; sol.shadow.mapSize.set(3072, 3072); Object.assign(sol.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 120 }); sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.03;
   cena.add(new THREE.HemisphereLight(C.interior ? "#ffe8cc" : "#dfe8ff", "#5a4a3a", C.interior ? 0.6 : 0.35));
   if (setId.includes("noite")) { const p = new THREE.PointLight("#ffa850", 40, 22, 1.5); p.position.set(c.x + 1.5, 3.2, -(zs - 1.5)); cena.add(p); }
   if (C.interior) { const p = new THREE.PointLight("#ffb060", 25, 18, 1.6); p.position.set(c.x, 3.2, -(zs - 1)); cena.add(p); }

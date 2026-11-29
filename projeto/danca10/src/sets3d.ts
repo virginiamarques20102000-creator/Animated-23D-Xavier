@@ -117,7 +117,7 @@ const construir = async (id: string): Promise<Cenario> => {
       break; }
     case "estrada": { plano(g, -150, 150, -40, 220, "#4a5a34"); const r = rnd(11);
       const via = new THREE.Mesh(new THREE.PlaneGeometry(5, 220), new THREE.MeshStandardMaterial({ color: "#7a6448", roughness: 1 })); via.rotation.x = -Math.PI / 2; via.position.copy(W3(0, 0.01, 100)); g.add(via);
-      for (let i = 0; i < 70; i++) { const s = r() < 0.5 ? -1 : 1; await arvore(g, r() < 0.7 ? "fir_sapling_medium" : "fir_sapling", s * (4.5 + r() * 30), 4 + r() * 110, 3 + r() * 4, r() * 6); }
+      for (let i = 0; i < 70; i++) { const s = r() < 0.5 ? -1 : 1; await arvore(g, r() < 0.7 ? "fir_sapling_medium" : "fir_sapling", s * (8 + r() * 30), 8 + r() * 110, 2.5 + r() * 2.5, r() * 6); }
       for (let i = 0; i < 10; i++) await arvore(g, "boulder_01", (r() < 0.5 ? -1 : 1) * (4 + r() * 10), 6 + r() * 40, 0.8 + r() * 1.5, r() * 6);
       await torre(g, 18, 120, 3, 2, 1.0); await casa(g, { x: 26, z: 118, giro: -0.5, larg: 2, fundo: 3, andares: 1, seed: 90, base: "tijolo", fechada: true });
       break; }
