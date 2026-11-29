@@ -1,7 +1,8 @@
 """Trilha e efeitos do "Provador de veneno" (29,5 s), sintetizados por código nos tempos das palavras.
 Música medieval leve (alaúde dedilhado + bordão de quinta + tamborzinho), efeitos em cada ação.
 Saída: som/mix.wav (estéreo 48 kHz). O volume final (-14 LUFS) é feito no ffmpeg."""
-import json, re, wave, numpy as np
+import json, re, sys, wave, numpy as np
+SEM_VOZ = "--sem-voz" in sys.argv
 SR = 48000; D = 29.5; N = int(D * SR)
 rng = np.random.default_rng(7)
 L = np.zeros(N); R = np.zeros(N)
@@ -125,8 +126,9 @@ wv = wave.open("som/voz.wav"); v = np.frombuffer(wv.readframes(wv.getnframes()),
 if wv.getnchannels() == 2: v = v[::2]
 vv = np.zeros(N); vv[: min(N, len(v))] = v[:N]
 envv = np.convolve(np.abs(vv), np.ones(4800) / 4800, "same"); duck = 1 - 0.4 * np.clip(envv / (envv.max() + 1e-9) * 3, 0, 1)
+if SEM_VOZ: vv[:] = 0; duck = 1
 L *= duck; R *= duck; L += vv * 1.6; R += vv * 1.6
 pk = max(np.abs(L).max(), np.abs(R).max()); L /= pk / 0.9; R /= pk / 0.9
 out = (np.stack([L, R], 1) * 32767).astype(np.int16)
-o = wave.open("som/mix.wav", "wb"); o.setnchannels(2); o.setsampwidth(2); o.setframerate(SR); o.writeframes(out.tobytes()); o.close()
+o = wave.open("som/mix_sem_voz.wav" if SEM_VOZ else "som/mix.wav", "wb"); o.setnchannels(2); o.setsampwidth(2); o.setframerate(SR); o.writeframes(out.tobytes()); o.close()
 print("ok", D)
