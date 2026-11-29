@@ -1,0 +1,7 @@
+out/
+cena/js/
+node_modules/
+teste/f*/
+teste/*.jpg
+teste/foto_*
+som/*.wav

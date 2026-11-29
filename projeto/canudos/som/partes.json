@@ -1,0 +1,779 @@
+[
+ {
+  "id": 0,
+  "par": 0,
+  "falado": "Como um pequeno povoado no interior da Bahia conseguiu fazer o Exército Brasileiro fracassar três vezes?",
+  "legenda": "Como um pequeno povoado no interior da Bahia conseguiu fazer o Exército Brasileiro fracassar três vezes?",
+  "pausa": 0.6
+ },
+ {
+  "id": 1,
+  "par": 0,
+  "falado": "Como homens, mulheres e até crianças conseguiram resistir a soldados armados, canhões e milhares de militares enviados para destruí-los?",
+  "legenda": "Como homens, mulheres e até crianças conseguiram resistir a soldados armados, canhões e milhares de militares enviados para destruí-los?",
+  "pausa": 0.6
+ },
+ {
+  "id": 2,
+  "par": 0,
+  "falado": "E por que o governo precisou mobilizar uma verdadeira força de guerra para acabar com uma comunidade no meio do sertão?",
+  "legenda": "E por que o governo precisou mobilizar uma verdadeira força de guerra para acabar com uma comunidade no meio do sertão?",
+  "pausa": 1.0
+ },
+ {
+  "id": 3,
+  "par": 1,
+  "falado": "O mais impressionante é que, quanto mais soldados o governo enviava, mais difícil parecia conquistar aquele lugar.",
+  "legenda": "O mais impressionante é que, quanto mais soldados o governo enviava, mais difícil parecia conquistar aquele lugar.",
+  "pausa": 0.85
+ },
+ {
+  "id": 4,
+  "par": 2,
+  "falado": "O nome daquele povoado era Canudos.",
+  "legenda": "O nome daquele povoado era Canudos.",
+  "pausa": 0.45
+ },
+ {
+  "id": 5,
+  "par": 2,
+  "falado": "E o que aconteceu ali, em mil oitocentos e noventa e sete, se transformou em uma das guerras mais sangrentas e controversas da história brasileira.",
+  "legenda": "E o que aconteceu ali, em 1897, se transformou em uma das guerras mais sangrentas e controversas da história brasileira.",
+  "pausa": 0.85
+ },
+ {
+  "id": 6,
+  "par": 3,
+  "falado": "Mas tudo começou com um homem.",
+  "legenda": "Mas tudo começou com um homem.",
+  "pausa": 0.85
+ },
+ {
+  "id": 7,
+  "par": 4,
+  "falado": "Seu nome era Antônio Conselheiro.",
+  "legenda": "Seu nome era Antônio Conselheiro.",
+  "pausa": 0.85
+ },
+ {
+  "id": 8,
+  "par": 5,
+  "falado": "No final do século dezenove, o Brasil havia acabado de passar por uma transformação enorme.",
+  "legenda": "No final do século XIX, o Brasil havia acabado de passar por uma transformação enorme.",
+  "pausa": 0.45
+ },
+ {
+  "id": 9,
+  "par": 5,
+  "falado": "A monarquia tinha sido derrubada, a República havia sido proclamada e a escravidão tinha sido abolida poucos anos antes.",
+  "legenda": "A monarquia tinha sido derrubada, a República havia sido proclamada e a escravidão tinha sido abolida poucos anos antes.",
+  "pausa": 0.85
+ },
+ {
+  "id": 10,
+  "par": 6,
+  "falado": "Mas, enquanto o país mudava de governo, milhões de brasileiros continuavam vivendo em condições extremamente difíceis.",
+  "legenda": "Mas, enquanto o país mudava de governo, milhões de brasileiros continuavam vivendo em condições extremamente difíceis.",
+  "pausa": 0.85
+ },
+ {
+  "id": 11,
+  "par": 7,
+  "falado": "No sertão da Bahia, a pobreza, a seca e a desigualdade faziam parte da realidade de milhares de famílias.",
+  "legenda": "No sertão da Bahia, a pobreza, a seca e a desigualdade faziam parte da realidade de milhares de famílias.",
+  "pausa": 0.45
+ },
+ {
+  "id": 12,
+  "par": 7,
+  "falado": "Muitas pessoas não tinham terras, dinheiro ou qualquer perspectiva de melhorar de vida.",
+  "legenda": "Muitas pessoas não tinham terras, dinheiro ou qualquer perspectiva de melhorar de vida.",
+  "pausa": 0.85
+ },
+ {
+  "id": 13,
+  "par": 8,
+  "falado": "Foi nesse cenário que Antônio Conselheiro começou a chamar a atenção.",
+  "legenda": "Foi nesse cenário que Antônio Conselheiro começou a chamar a atenção.",
+  "pausa": 0.85
+ },
+ {
+  "id": 14,
+  "par": 9,
+  "falado": "Ele caminhava pelo interior do Nordeste, pregava mensagens religiosas, ajudava a reconstruir igrejas e conversava com pessoas que viviam abandonadas pelas autoridades.",
+  "legenda": "Ele caminhava pelo interior do Nordeste, pregava mensagens religiosas, ajudava a reconstruir igrejas e conversava com pessoas que viviam abandonadas pelas autoridades.",
+  "pausa": 0.85
+ },
+ {
+  "id": 15,
+  "par": 10,
+  "falado": "Para muitos sertanejos, ele não era apenas um pregador.",
+  "legenda": "Para muitos sertanejos, ele não era apenas um pregador.",
+  "pausa": 0.45
+ },
+ {
+  "id": 16,
+  "par": 10,
+  "falado": "Era alguém que oferecia esperança em uma região onde quase ninguém parecia se importar com o sofrimento da população.",
+  "legenda": "Era alguém que oferecia esperança em uma região onde quase ninguém parecia se importar com o sofrimento da população.",
+  "pausa": 0.85
+ },
+ {
+  "id": 17,
+  "par": 11,
+  "falado": "Com o passar dos anos, milhares de pessoas começaram a acompanhá-lo.",
+  "legenda": "Com o passar dos anos, milhares de pessoas começaram a acompanhá-lo.",
+  "pausa": 0.85
+ },
+ {
+  "id": 18,
+  "par": 12,
+  "falado": "E então, em mil oitocentos e noventa e três, Conselheiro e seus seguidores se estabeleceram em uma antiga fazenda no sertão baiano.",
+  "legenda": "E então, em 1893, Conselheiro e seus seguidores se estabeleceram em uma antiga fazenda no sertão baiano.",
+  "pausa": 0.85
+ },
+ {
+  "id": 19,
+  "par": 13,
+  "falado": "O lugar recebeu o nome de Belo Monte, mas ficou conhecido como Canudos.",
+  "legenda": "O lugar recebeu o nome de Belo Monte, mas ficou conhecido como Canudos.",
+  "pausa": 0.85
+ },
+ {
+  "id": 20,
+  "par": 14,
+  "falado": "O povoado começou a crescer de maneira impressionante.",
+  "legenda": "O povoado começou a crescer de maneira impressionante.",
+  "pausa": 0.85
+ },
+ {
+  "id": 21,
+  "par": 15,
+  "falado": "Famílias inteiras abandonavam suas antigas moradias e viajavam quilômetros pelo sertão para viver naquela comunidade.",
+  "legenda": "Famílias inteiras abandonavam suas antigas moradias e viajavam quilômetros pelo sertão para viver naquela comunidade.",
+  "pausa": 0.45
+ },
+ {
+  "id": 22,
+  "par": 15,
+  "falado": "Ali, construíam casas, cultivavam alimentos e organizavam suas próprias atividades.",
+  "legenda": "Ali, construíam casas, cultivavam alimentos e organizavam suas próprias atividades.",
+  "pausa": 0.85
+ },
+ {
+  "id": 23,
+  "par": 16,
+  "falado": "Canudos se transformou em um dos maiores povoados do interior da Bahia.",
+  "legenda": "Canudos se transformou em um dos maiores povoados do interior da Bahia.",
+  "pausa": 0.85
+ },
+ {
+  "id": 24,
+  "par": 17,
+  "falado": "Mas havia um problema.",
+  "legenda": "Mas havia um problema.",
+  "pausa": 0.85
+ },
+ {
+  "id": 25,
+  "par": 18,
+  "falado": "O crescimento daquela comunidade começou a incomodar pessoas muito poderosas.",
+  "legenda": "O crescimento daquela comunidade começou a incomodar pessoas muito poderosas.",
+  "pausa": 0.85
+ },
+ {
+  "id": 26,
+  "par": 19,
+  "falado": "Grandes proprietários de terras temiam perder trabalhadores.",
+  "legenda": "Grandes proprietários de terras temiam perder trabalhadores.",
+  "pausa": 0.45
+ },
+ {
+  "id": 27,
+  "par": 19,
+  "falado": "Autoridades locais desconfiavam da influência de Antônio Conselheiro.",
+  "legenda": "Autoridades locais desconfiavam da influência de Antônio Conselheiro.",
+  "pausa": 0.45
+ },
+ {
+  "id": 28,
+  "par": 19,
+  "falado": "E setores do governo republicano passaram a enxergar o povoado como uma ameaça.",
+  "legenda": "E setores do governo republicano passaram a enxergar o povoado como uma ameaça.",
+  "pausa": 0.85
+ },
+ {
+  "id": 29,
+  "par": 20,
+  "falado": "Mas será que aquelas pessoas realmente estavam planejando derrubar a República?",
+  "legenda": "Mas será que aquelas pessoas realmente estavam planejando derrubar a República?",
+  "pausa": 1.0
+ },
+ {
+  "id": 30,
+  "par": 21,
+  "falado": "O governo passou a acreditar que sim.",
+  "legenda": "O governo passou a acreditar que sim.",
+  "pausa": 0.85
+ },
+ {
+  "id": 31,
+  "par": 22,
+  "falado": "A situação ficou ainda mais tensa depois de um conflito envolvendo a compra de madeira para a construção de uma igreja em Canudos.",
+  "legenda": "A situação ficou ainda mais tensa depois de um conflito envolvendo a compra de madeira para a construção de uma igreja em Canudos.",
+  "pausa": 0.85
+ },
+ {
+  "id": 32,
+  "par": 23,
+  "falado": "Os moradores haviam comprado o material, mas ele não foi entregue como esperado.",
+  "legenda": "Os moradores haviam comprado o material, mas ele não foi entregue como esperado.",
+  "pausa": 0.45
+ },
+ {
+  "id": 33,
+  "par": 23,
+  "falado": "A situação acabou provocando uma disputa com autoridades locais.",
+  "legenda": "A situação acabou provocando uma disputa com autoridades locais.",
+  "pausa": 0.85
+ },
+ {
+  "id": 34,
+  "par": 24,
+  "falado": "E foi então que o governo decidiu enviar soldados.",
+  "legenda": "E foi então que o governo decidiu enviar soldados.",
+  "pausa": 0.85
+ },
+ {
+  "id": 35,
+  "par": 25,
+  "falado": "A primeira expedição militar partiu em novembro de mil oitocentos e noventa e seis.",
+  "legenda": "A primeira expedição militar partiu em novembro de 1896.",
+  "pausa": 0.85
+ },
+ {
+  "id": 36,
+  "par": 26,
+  "falado": "Para as autoridades, aquilo parecia simples.",
+  "legenda": "Para as autoridades, aquilo parecia simples.",
+  "pausa": 0.45
+ },
+ {
+  "id": 37,
+  "par": 26,
+  "falado": "Bastava enviar uma tropa, controlar o povoado e prender os responsáveis.",
+  "legenda": "Bastava enviar uma tropa, controlar o povoado e prender os responsáveis.",
+  "pausa": 0.85
+ },
+ {
+  "id": 38,
+  "par": 27,
+  "falado": "Mas os militares estavam prestes a descobrir que Canudos não seria conquistada tão facilmente.",
+  "legenda": "Mas os militares estavam prestes a descobrir que Canudos não seria conquistada tão facilmente.",
+  "pausa": 0.85
+ },
+ {
+  "id": 39,
+  "par": 28,
+  "falado": "Os soldados avançaram pelo sertão, mas encontraram resistência dos seguidores de Conselheiro.",
+  "legenda": "Os soldados avançaram pelo sertão, mas encontraram resistência dos seguidores de Conselheiro.",
+  "pausa": 0.85
+ },
+ {
+  "id": 40,
+  "par": 29,
+  "falado": "Os sertanejos conheciam os caminhos, a vegetação e cada irregularidade daquele terreno.",
+  "legenda": "Os sertanejos conheciam os caminhos, a vegetação e cada irregularidade daquele terreno.",
+  "pausa": 0.45
+ },
+ {
+  "id": 41,
+  "par": 29,
+  "falado": "Enquanto os militares precisavam avançar por regiões difíceis, os defensores conseguiam utilizar o conhecimento local para dificultar o deslocamento da tropa.",
+  "legenda": "Enquanto os militares precisavam avançar por regiões difíceis, os defensores conseguiam utilizar o conhecimento local para dificultar o deslocamento da tropa.",
+  "pausa": 0.85
+ },
+ {
+  "id": 42,
+  "par": 30,
+  "falado": "O resultado foi surpreendente.",
+  "legenda": "O resultado foi surpreendente.",
+  "pausa": 0.85
+ },
+ {
+  "id": 43,
+  "par": 31,
+  "falado": "A primeira expedição recuou.",
+  "legenda": "A primeira expedição recuou.",
+  "pausa": 0.85
+ },
+ {
+  "id": 44,
+  "par": 32,
+  "falado": "Mas o governo não aceitou aquela derrota.",
+  "legenda": "Mas o governo não aceitou aquela derrota.",
+  "pausa": 0.85
+ },
+ {
+  "id": 45,
+  "par": 33,
+  "falado": "Se uma pequena tropa não tinha conseguido resolver o problema, seria necessário enviar mais soldados.",
+  "legenda": "Se uma pequena tropa não tinha conseguido resolver o problema, seria necessário enviar mais soldados.",
+  "pausa": 0.85
+ },
+ {
+  "id": 46,
+  "par": 34,
+  "falado": "Em janeiro de mil oitocentos e noventa e sete, uma segunda expedição foi organizada, dessa vez sob o comando do major Febrônio de Brito.",
+  "legenda": "Em janeiro de 1897, uma segunda expedição foi organizada, dessa vez sob o comando do major Febrônio de Brito.",
+  "pausa": 0.85
+ },
+ {
+  "id": 47,
+  "par": 35,
+  "falado": "Agora, os militares estavam mais preparados e acreditavam que conseguiriam destruir Canudos.",
+  "legenda": "Agora, os militares estavam mais preparados e acreditavam que conseguiriam destruir Canudos.",
+  "pausa": 0.85
+ },
+ {
+  "id": 48,
+  "par": 36,
+  "falado": "Mas cometeram um erro importante: continuaram subestimando a resistência dos moradores.",
+  "legenda": "Mas cometeram um erro importante: continuaram subestimando a resistência dos moradores.",
+  "pausa": 0.85
+ },
+ {
+  "id": 49,
+  "par": 37,
+  "falado": "Os combates foram difíceis.",
+  "legenda": "Os combates foram difíceis.",
+  "pausa": 0.45
+ },
+ {
+  "id": 50,
+  "par": 37,
+  "falado": "O abastecimento se tornou um problema, o terreno prejudicava o avanço e os sertanejos continuavam resistindo.",
+  "legenda": "O abastecimento se tornou um problema, o terreno prejudicava o avanço e os sertanejos continuavam resistindo.",
+  "pausa": 0.85
+ },
+ {
+  "id": 51,
+  "par": 38,
+  "falado": "Mais uma vez, os militares não conseguiram conquistar o povoado.",
+  "legenda": "Mais uma vez, os militares não conseguiram conquistar o povoado.",
+  "pausa": 0.85
+ },
+ {
+  "id": 52,
+  "par": 39,
+  "falado": "Imagine a situação: o governo brasileiro já havia enviado duas expedições, e nenhuma tinha conseguido acabar com Canudos.",
+  "legenda": "Imagine a situação: o governo brasileiro já havia enviado duas expedições, e nenhuma tinha conseguido acabar com Canudos.",
+  "pausa": 0.85
+ },
+ {
+  "id": 53,
+  "par": 40,
+  "falado": "Mas o pior ainda estava por vir.",
+  "legenda": "Mas o pior ainda estava por vir.",
+  "pausa": 0.85
+ },
+ {
+  "id": 54,
+  "par": 41,
+  "falado": "A terceira expedição seria muito diferente.",
+  "legenda": "A terceira expedição seria muito diferente.",
+  "pausa": 0.85
+ },
+ {
+  "id": 55,
+  "par": 42,
+  "falado": "Dessa vez, o comando foi entregue ao coronel Antônio Moreira César, um militar conhecido por sua experiência e por sua atuação em conflitos políticos.",
+  "legenda": "Dessa vez, o comando foi entregue ao coronel Antônio Moreira César, um militar conhecido por sua experiência e por sua atuação em conflitos políticos.",
+  "pausa": 0.85
+ },
+ {
+  "id": 56,
+  "par": 43,
+  "falado": "Ele recebeu uma força militar muito maior e acreditava que conseguiria resolver a situação rapidamente.",
+  "legenda": "Ele recebeu uma força militar muito maior e acreditava que conseguiria resolver a situação rapidamente.",
+  "pausa": 0.85
+ },
+ {
+  "id": 57,
+  "par": 44,
+  "falado": "Para muitos, sua chegada significava que Canudos finalmente seria destruída.",
+  "legenda": "Para muitos, sua chegada significava que Canudos finalmente seria destruída.",
+  "pausa": 0.85
+ },
+ {
+  "id": 58,
+  "par": 45,
+  "falado": "Mas o que aconteceu depois se transformou em uma enorme humilhação para o Exército.",
+  "legenda": "Mas o que aconteceu depois se transformou em uma enorme humilhação para o Exército.",
+  "pausa": 0.85
+ },
+ {
+  "id": 59,
+  "par": 46,
+  "falado": "Em fevereiro de mil oitocentos e noventa e sete, as tropas avançaram em direção ao povoado.",
+  "legenda": "Em fevereiro de 1897, as tropas avançaram em direção ao povoado.",
+  "pausa": 0.85
+ },
+ {
+  "id": 60,
+  "par": 47,
+  "falado": "Os militares tinham armas superiores e estavam confiantes.",
+  "legenda": "Os militares tinham armas superiores e estavam confiantes.",
+  "pausa": 0.45
+ },
+ {
+  "id": 61,
+  "par": 47,
+  "falado": "Entretanto, novamente enfrentaram dificuldades com o terreno e a resistência dos sertanejos.",
+  "legenda": "Entretanto, novamente enfrentaram dificuldades com o terreno e a resistência dos sertanejos.",
+  "pausa": 0.85
+ },
+ {
+  "id": 62,
+  "par": 48,
+  "falado": "Os combates ficaram cada vez mais intensos.",
+  "legenda": "Os combates ficaram cada vez mais intensos.",
+  "pausa": 0.85
+ },
+ {
+  "id": 63,
+  "par": 49,
+  "falado": "Moreira César foi atingido durante a operação e acabou morrendo.",
+  "legenda": "Moreira César foi atingido durante a operação e acabou morrendo.",
+  "pausa": 0.85
+ },
+ {
+  "id": 64,
+  "par": 50,
+  "falado": "A morte do comandante provocou uma desorganização ainda maior entre os soldados.",
+  "legenda": "A morte do comandante provocou uma desorganização ainda maior entre os soldados.",
+  "pausa": 0.85
+ },
+ {
+  "id": 65,
+  "par": 51,
+  "falado": "Sem conseguir controlar a situação, a tropa recuou, deixando para trás armamentos e equipamentos.",
+  "legenda": "Sem conseguir controlar a situação, a tropa recuou, deixando para trás armamentos e equipamentos.",
+  "pausa": 0.85
+ },
+ {
+  "id": 66,
+  "par": 52,
+  "falado": "Canudos havia resistido pela terceira vez.",
+  "legenda": "Canudos havia resistido pela terceira vez.",
+  "pausa": 0.85
+ },
+ {
+  "id": 67,
+  "par": 53,
+  "falado": "Agora, o governo brasileiro estava diante de uma situação que não podia mais ignorar.",
+  "legenda": "Agora, o governo brasileiro estava diante de uma situação que não podia mais ignorar.",
+  "pausa": 0.85
+ },
+ {
+  "id": 68,
+  "par": 54,
+  "falado": "Como um povoado no sertão conseguia derrotar sucessivas expedições militares?",
+  "legenda": "Como um povoado no sertão conseguia derrotar sucessivas expedições militares?",
+  "pausa": 1.0
+ },
+ {
+  "id": 69,
+  "par": 55,
+  "falado": "E o que aconteceria se o governo simplesmente desistisse?",
+  "legenda": "E o que aconteceria se o governo simplesmente desistisse?",
+  "pausa": 1.0
+ },
+ {
+  "id": 70,
+  "par": 56,
+  "falado": "A derrota de Moreira César provocou uma enorme repercussão política.",
+  "legenda": "A derrota de Moreira César provocou uma enorme repercussão política.",
+  "pausa": 0.45
+ },
+ {
+  "id": 71,
+  "par": 56,
+  "falado": "A imprensa e setores republicanos passaram a tratar Canudos como uma ameaça muito maior do que uma simples comunidade sertaneja.",
+  "legenda": "A imprensa e setores republicanos passaram a tratar Canudos como uma ameaça muito maior do que uma simples comunidade sertaneja.",
+  "pausa": 0.85
+ },
+ {
+  "id": 72,
+  "par": 57,
+  "falado": "O governo decidiu que precisava acabar com aquele povoado de qualquer maneira.",
+  "legenda": "O governo decidiu que precisava acabar com aquele povoado de qualquer maneira.",
+  "pausa": 0.85
+ },
+ {
+  "id": 73,
+  "par": 58,
+  "falado": "E dessa vez preparou uma operação muito maior.",
+  "legenda": "E dessa vez preparou uma operação muito maior.",
+  "pausa": 0.85
+ },
+ {
+  "id": 74,
+  "par": 59,
+  "falado": "A quarta expedição mobilizou milhares de soldados de diferentes regiões do Brasil.",
+  "legenda": "A quarta expedição mobilizou milhares de soldados de diferentes regiões do Brasil.",
+  "pausa": 0.45
+ },
+ {
+  "id": 75,
+  "par": 59,
+  "falado": "O Exército organizou reforços, armamentos, munições e uma estrutura de abastecimento para sustentar uma campanha prolongada.",
+  "legenda": "O Exército organizou reforços, armamentos, munições e uma estrutura de abastecimento para sustentar uma campanha prolongada.",
+  "pausa": 0.85
+ },
+ {
+  "id": 76,
+  "par": 60,
+  "falado": "O comando ficou sob responsabilidade do general Artur Oscar de Andrade Guimarães.",
+  "legenda": "O comando ficou sob responsabilidade do general Artur Oscar de Andrade Guimarães.",
+  "pausa": 0.85
+ },
+ {
+  "id": 77,
+  "par": 61,
+  "falado": "Dessa vez, os militares não queriam apenas assustar os moradores ou realizar uma operação rápida.",
+  "legenda": "Dessa vez, os militares não queriam apenas assustar os moradores ou realizar uma operação rápida.",
+  "pausa": 0.85
+ },
+ {
+  "id": 78,
+  "par": 62,
+  "falado": "Queriam destruir Canudos definitivamente.",
+  "legenda": "Queriam destruir Canudos definitivamente.",
+  "pausa": 0.85
+ },
+ {
+  "id": 79,
+  "par": 63,
+  "falado": "As tropas avançaram pelo sertão e começaram a cercar a comunidade.",
+  "legenda": "As tropas avançaram pelo sertão e começaram a cercar a comunidade.",
+  "pausa": 0.85
+ },
+ {
+  "id": 80,
+  "par": 64,
+  "falado": "Mas havia algo que tornava aquela operação especialmente cruel: dentro de Canudos não estavam apenas homens armados.",
+  "legenda": "Mas havia algo que tornava aquela operação especialmente cruel: dentro de Canudos não estavam apenas homens armados.",
+  "pausa": 0.85
+ },
+ {
+  "id": 81,
+  "par": 65,
+  "falado": "Havia famílias inteiras.",
+  "legenda": "Havia famílias inteiras.",
+  "pausa": 0.85
+ },
+ {
+  "id": 82,
+  "par": 66,
+  "falado": "Mulheres, crianças e idosos também viviam naquele povoado.",
+  "legenda": "Mulheres, crianças e idosos também viviam naquele povoado.",
+  "pausa": 0.85
+ },
+ {
+  "id": 83,
+  "par": 67,
+  "falado": "Com o avanço dos soldados, os moradores ficaram cada vez mais encurralados.",
+  "legenda": "Com o avanço dos soldados, os moradores ficaram cada vez mais encurralados.",
+  "pausa": 0.45
+ },
+ {
+  "id": 84,
+  "par": 67,
+  "falado": "Os combates se intensificaram, os alimentos começaram a faltar e as condições de sobrevivência pioraram.",
+  "legenda": "Os combates se intensificaram, os alimentos começaram a faltar e as condições de sobrevivência pioraram.",
+  "pausa": 0.85
+ },
+ {
+  "id": 85,
+  "par": 68,
+  "falado": "Os defensores resistiam como podiam.",
+  "legenda": "Os defensores resistiam como podiam.",
+  "pausa": 0.85
+ },
+ {
+  "id": 86,
+  "par": 69,
+  "falado": "Mas dessa vez a situação era diferente.",
+  "legenda": "Mas dessa vez a situação era diferente.",
+  "pausa": 0.45
+ },
+ {
+  "id": 87,
+  "par": 69,
+  "falado": "O número de soldados e os recursos militares enviados pelo governo eram muito superiores aos das expedições anteriores.",
+  "legenda": "O número de soldados e os recursos militares enviados pelo governo eram muito superiores aos das expedições anteriores.",
+  "pausa": 0.85
+ },
+ {
+  "id": 88,
+  "par": 70,
+  "falado": "E então aconteceu mais uma tragédia.",
+  "legenda": "E então aconteceu mais uma tragédia.",
+  "pausa": 0.85
+ },
+ {
+  "id": 89,
+  "par": 71,
+  "falado": "Antônio Conselheiro morreu em setembro de mil oitocentos e noventa e sete, antes do fim da guerra.",
+  "legenda": "Antônio Conselheiro morreu em setembro de 1897, antes do fim da guerra.",
+  "pausa": 0.85
+ },
+ {
+  "id": 90,
+  "par": 72,
+  "falado": "Sua morte representou um golpe profundo para os moradores.",
+  "legenda": "Sua morte representou um golpe profundo para os moradores.",
+  "pausa": 0.45
+ },
+ {
+  "id": 91,
+  "par": 72,
+  "falado": "O homem que havia reunido milhares de pessoas e se tornado o principal símbolo daquela comunidade já não estava mais ali.",
+  "legenda": "O homem que havia reunido milhares de pessoas e se tornado o principal símbolo daquela comunidade já não estava mais ali.",
+  "pausa": 0.85
+ },
+ {
+  "id": 92,
+  "par": 73,
+  "falado": "Mesmo assim, a resistência continuou.",
+  "legenda": "Mesmo assim, a resistência continuou.",
+  "pausa": 0.85
+ },
+ {
+  "id": 93,
+  "par": 74,
+  "falado": "As tropas avançaram cada vez mais, ocupando posições e destruindo as defesas do povoado.",
+  "legenda": "As tropas avançaram cada vez mais, ocupando posições e destruindo as defesas do povoado.",
+  "pausa": 0.85
+ },
+ {
+  "id": 94,
+  "par": 75,
+  "falado": "Em outubro de mil oitocentos e noventa e sete, depois de meses de combates, Canudos finalmente caiu.",
+  "legenda": "Em outubro de 1897, depois de meses de combates, Canudos finalmente caiu.",
+  "pausa": 0.85
+ },
+ {
+  "id": 95,
+  "par": 76,
+  "falado": "O que restou foi devastador.",
+  "legenda": "O que restou foi devastador.",
+  "pausa": 0.85
+ },
+ {
+  "id": 96,
+  "par": 77,
+  "falado": "As casas foram destruídas, o povoado foi arrasado e milhares de pessoas morreram durante o conflito.",
+  "legenda": "As casas foram destruídas, o povoado foi arrasado e milhares de pessoas morreram durante o conflito.",
+  "pausa": 0.85
+ },
+ {
+  "id": 97,
+  "par": 78,
+  "falado": "A comunidade que havia resistido a três expedições militares foi finalmente esmagada pela quarta.",
+  "legenda": "A comunidade que havia resistido a três expedições militares foi finalmente esmagada pela quarta.",
+  "pausa": 0.85
+ },
+ {
+  "id": 98,
+  "par": 79,
+  "falado": "Mas existe uma pergunta que permanece até hoje: por que foi necessário enviar tantas tropas para destruir um povoado no interior da Bahia?",
+  "legenda": "Mas existe uma pergunta que permanece até hoje: por que foi necessário enviar tantas tropas para destruir um povoado no interior da Bahia?",
+  "pausa": 1.0
+ },
+ {
+  "id": 99,
+  "par": 80,
+  "falado": "A resposta não está apenas nas armas ou no número de soldados.",
+  "legenda": "A resposta não está apenas nas armas ou no número de soldados.",
+  "pausa": 0.85
+ },
+ {
+  "id": 100,
+  "par": 81,
+  "falado": "Canudos representava uma comunidade que havia crescido longe do controle direto das autoridades,",
+  "legenda": "Canudos representava uma comunidade que havia crescido longe do controle direto das autoridades,",
+  "pausa": 0.2
+ },
+ {
+  "id": 101,
+  "par": 81,
+  "falado": "reunindo milhares de pessoas em torno de uma liderança religiosa e social.",
+  "legenda": "reunindo milhares de pessoas em torno de uma liderança religiosa e social.",
+  "pausa": 0.85
+ },
+ {
+  "id": 102,
+  "par": 82,
+  "falado": "O governo interpretou aquele movimento como uma ameaça à República, alimentado também por boatos, disputas políticas e pelo medo de uma possível restauração da monarquia.",
+  "legenda": "O governo interpretou aquele movimento como uma ameaça à República, alimentado também por boatos, disputas políticas e pelo medo de uma possível restauração da monarquia.",
+  "pausa": 0.85
+ },
+ {
+  "id": 103,
+  "par": 83,
+  "falado": "O resultado foi uma guerra que revelou a enorme distância entre o Brasil oficial e a realidade vivida pela população mais pobre.",
+  "legenda": "O resultado foi uma guerra que revelou a enorme distância entre o Brasil oficial e a realidade vivida pela população mais pobre.",
+  "pausa": 0.85
+ },
+ {
+  "id": 104,
+  "par": 84,
+  "falado": "Anos depois, o escritor Euclides da Cunha registraria os acontecimentos em sua obra Os Sertões,",
+  "legenda": "Anos depois, o escritor Euclides da Cunha registraria os acontecimentos em sua obra Os Sertões,",
+  "pausa": 0.2
+ },
+ {
+  "id": 105,
+  "par": 84,
+  "falado": "ajudando a transformar Canudos em um dos episódios mais conhecidos da história nacional.",
+  "legenda": "ajudando a transformar Canudos em um dos episódios mais conhecidos da história nacional.",
+  "pausa": 0.85
+ },
+ {
+  "id": 106,
+  "par": 85,
+  "falado": "E talvez a maior tragédia dessa história seja justamente esta: enquanto o governo acreditava estar combatendo uma ameaça ao país,",
+  "legenda": "E talvez a maior tragédia dessa história seja justamente esta: enquanto o governo acreditava estar combatendo uma ameaça ao país,",
+  "pausa": 0.2
+ },
+ {
+  "id": 107,
+  "par": 85,
+  "falado": "milhares de brasileiros estavam vendo suas casas, suas famílias e suas vidas serem destruídas.",
+  "legenda": "milhares de brasileiros estavam vendo suas casas, suas famílias e suas vidas serem destruídas.",
+  "pausa": 0.85
+ },
+ {
+  "id": 108,
+  "par": 86,
+  "falado": "Canudos desapareceu como povoado, mas sua história nunca foi esquecida.",
+  "legenda": "Canudos desapareceu como povoado, mas sua história nunca foi esquecida.",
+  "pausa": 0.85
+ },
+ {
+  "id": 109,
+  "par": 87,
+  "falado": "E aquele pequeno lugar no sertão da Bahia deixou uma pergunta que continua importante mais de um século depois:",
+  "legenda": "E aquele pequeno lugar no sertão da Bahia deixou uma pergunta que continua importante mais de um século depois:",
+  "pausa": 0.85
+ },
+ {
+  "id": 110,
+  "par": 88,
+  "falado": "Como uma comunidade tão pobre conseguiu resistir por tanto tempo ao poder de um país inteiro?",
+  "legenda": "Como uma comunidade tão pobre conseguiu resistir por tanto tempo ao poder de um país inteiro?",
+  "pausa": 1.0
+ }
+]
