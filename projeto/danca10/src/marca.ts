@@ -1,5 +1,5 @@
 // Foto de perfil (#perfil, 1600x1600) e capa do canal (#capa / #capa_sem, 2560x1440). Estilo medieval da thumbnail.
-import { glow, puff, hash, drawAct, Cam, drawLayer, drawGround, skyGrad } from "../../medieval2d/src/engine";
+import { glow, puff, hash, drawAct, Cam, drawLayer, drawGround, skyGrad, P } from "../../medieval2d/src/engine";
 import { lugar } from "../../medieval3d/src/lugares";
 import type { Outfit } from "../../medieval2d/src/toon";
 const modo = location.hash.slice(1) || "perfil";
@@ -106,18 +106,28 @@ async function montar() {
     gr = g.createLinearGradient(0, H / 2 - 260, 0, H / 2 + 260); gr.addColorStop(0, "rgba(10,4,6,0)"); gr.addColorStop(0.3, "rgba(10,4,6,0.6)"); gr.addColorStop(0.7, "rgba(10,4,6,0.6)"); gr.addColorStop(1, "rgba(10,4,6,0)"); g.fillStyle = gr; g.fillRect(0, H / 2 - 260, W, 520);
     if (modo === "capa2d") {
       g.save(); g.scale(W / 1920, H / 1080);
-      const cam: Cam = { x: 0, y: 2.6, z: -60, fov: 62, shift: 90 }, L = lugar("castelo");
-      skyGrad(g, cam, "#4a1a4a", "#ffb060"); glow(g, 960, 470, 700, "rgba(255,210,120,1)", 0.7);
+      const cam: Cam = { x: 0, y: 2.4, z: -78, fov: 74, shift: 130 }, L = lugar("castelo");
+      skyGrad(g, cam, "#4a1a4a", "#ffb060"); glow(g, 960, 520, 700, "rgba(255,210,120,1)", 0.7);
       drawGround(g, cam, L.ground as any); for (const l of [...L.layers].sort((a, b) => b.z - a.z)) if (l.z > 6) drawLayer(g, cam, l as any);
       const gr = g.createLinearGradient(0, 0, 0, 1080); gr.addColorStop(0, "rgba(160,40,60,0.45)"); gr.addColorStop(0.5, "rgba(255,150,60,0.25)"); gr.addColorStop(1, "rgba(60,20,20,0.35)");
       g.globalCompositeOperation = "soft-light"; g.fillStyle = gr; g.fillRect(0, 0, 1920, 1080); g.globalCompositeOperation = "source-over";
-      const K: Outfit[] = ["#a82a2a", "#2a4a8a", "#a82a2a", "#e0a020"].map((c) => ({ jacket: c, pants: "#3a3a44", boots: "#2a2420", hat: "nasal", belt: "#4a3020", sash: "#7a828c", moustache: "#3a2a1e" }));
-      const lista: [number, number, number][] = []; for (let i = 0; i < 12; i++) { const lado = i % 2 ? 1 : -1, k = Math.floor(i / 2); lista.push([lado * (3.6 + k * 1.2), -52 + k * 1.0, i]); }
-      lista.sort((a, b) => b[1] - a[1]);
-      for (const [x, z, i] of lista) drawAct(g, cam, { o: K[i % 4], id: 50 + i, x, z, f: { mode: "stand", expr: "stern", look: -Math.sign(x) * 0.4, prop: ["spear", 1] as any }, shadow: 0.3 });
+      const [hx, hy, hs] = P(cam, 0, 26.2, 62);
       g.restore();
-      glow(g, W / 2, H / 2 - 40, 360, "rgba(255,200,110,1)", 0.55); espada(W / 2, H / 2 - 10, 600, Math.PI - 0.6); espada(W / 2, H / 2 - 10, 600, Math.PI + 0.6); elmo(W / 2, H / 2 - 30, 140);
-      brasas(40, 0, 0.6);
+      // elmo no topo da torre de menagem, com mastro e brilho
+      const k = W / 1920; g.strokeStyle = TINTA; g.lineWidth = 6; g.beginPath(); g.moveTo(hx * k, hy * k); g.lineTo(hx * k, hy * k - hs * k * 1.2); g.stroke();
+      glow(g, hx * k, hy * k - hs * k * 3.0, hs * k * 8, "rgba(255,200,110,1)", 0.7); elmo(hx * k, hy * k - hs * k * 3.1, hs * k * 2.3);
+      g.save(); g.scale(k, H / 1080);
+      // o povo na frente do castelo: camponeses, mulheres, crianças e alguns cavaleiros
+      const ROUP = ["#6a5040", "#4a5a7a", "#8a6a2a", "#6a2a2a", "#2e5a3a", "#8a5a3a", "#5a3a6a", "#9a4a1a"];
+      const povo = (i: number): Outfit => { const j = ROUP[i % 8]; if (i % 7 === 3) return { jacket: ["#a82a2a", "#2a4a8a", "#e0a020"][i % 3], pants: "#3a3a44", boots: "#2a2420", hat: "nasal", belt: "#4a3020", sash: "#7a828c", moustache: "#3a2a1e" };
+        if (i % 3 === 1) return { jacket: j, pants: j, boots: "#2a2018", hat: "hood", cap: ["#efe8da", "#d8cfbe"][i % 2], dress: j }; if (i % 5 === 4) return { jacket: j, pants: "#3a3028", boots: "#2a2018", hat: "hair", hair: "#6a4a2a", build: "kid" as any };
+        return { jacket: j, pants: "#3a3028", boots: "#2a2018", hat: i % 2 ? "hair" : "hood", hair: ["#3a2a1e", "#6a4a2a", "#2a2420"][i % 3], cap: ["#5a6a3a", "#7a3a2a", "#4a4a6a"][i % 3], beard: i % 4 === 0 ? "#3a2a1e" : undefined }; };
+      const lista: [number, number, number][] = []; for (let i = 0; i < 34; i++) { const x = (hash(i * 3.1) - 0.5) * 30, z = -54 + hash(i * 1.7) * 4; lista.push([x, z, i]); }
+      lista.sort((a, b) => b[1] - a[1]);
+      const ex = ["smile", "grin", "neutral", "laugh", "shock", "stern"] as any[];
+      for (const [x, z, i] of lista) drawAct(g, cam, { o: povo(i), id: 70 + i, x, z, f: { mode: i % 4 === 0 ? "stroll" : "stand", phase: hash(i), expr: ex[i % 6], look: (hash(i + 9) - 0.5) * 1.2, wave: i % 6 === 2 ? 0.7 : undefined, prop: i % 7 === 3 ? ["spear", 1] as any : i % 9 === 5 ? ["torch", 1] as any : undefined }, shadow: 0.3 });
+      g.restore();
+      brasas(30, 0, 0.5);
     }
     if (modo === "capa_elmo") {
       g.globalCompositeOperation = "multiply"; g.fillStyle = "rgba(170,40,30,0.5)"; g.fillRect(0, 0, W, H); g.globalCompositeOperation = "source-over";
