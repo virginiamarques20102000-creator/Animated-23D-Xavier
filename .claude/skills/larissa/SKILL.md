@@ -69,3 +69,21 @@ Projeto de exemplo aprovado: **`projeto/cafe2d/`** (cena da varanda do vídeo "A
 - Personagem em piso elevado precisa do piso desenhado (quadrilátero em perspectiva), senão flutua.
 - Tinta de luz forte deixa a cabeça bronzeada: usar tons claros (`#fff3e4`).
 - Não copiar personagens, cenários ou frases dos MP4 de referência: só o estilo.
+
+## Vídeo longo de exemplo: Canudos (`projeto/canudos/`, ~14 min, 111 frases, 116 planos)
+- Estrutura reaproveitável: `src/sertao.js` (céus por clima, serra, caatinga, mandacaru, casa de taipa, igreja,
+  palácio, bandeira, canhão, fumaça, fogo), `src/figurinos.js` (Conselheiro, sertanejos, soldados, oficiais,
+  políticos), `src/planos.js` (16 tipos de plano: vila, retrato, marcha, procissão, pregação, governo, família,
+  construção, emboscada, batalha, queda, símbolos, papel, cerco, céu, contraste) e `src/filme.js` (ROTEIRO =
+  [parte, tipo, opções, palavra de corte]). Novo vídeo = trocar o roteiro, as partes e a lista ROTEIRO.
+- **Câmera por foco** (`camera()` em `base.js`): cada chave tem `fy, fz, yf` = o ponto (altura fy, profundidade fz)
+  cai na altura yf da tela. Sem isso a câmera alta olha só para o céu.
+- **9:16 é estreito**: a 7 m da câmera só cabem ±1,4 m de largura (fov 40). Grupos: câmera a 8–14 m; retrato a ~3 m
+  com fy ≈ 1,1–1,3 (a cabeça do boneco fica a 1,28 m do chão). A deriva da câmera é proporcional à distância.
+- Multidão: sprite em cache por pose (12 fases do passo) quando o boneco é pequeno na tela.
+- **Voz XTTS frase por frase**: o modelo às vezes fala "ponto" ou inventa sons depois da última palavra.
+  `som/montar_voz.py` alinha a transcrição (faster-whisper) com o roteiro, escolhe a tomada com o texto completo e
+  sem sobra, e corta 0,14 s depois da última palavra. Se ainda sobrar, gerar de novo SEM o ponto final no texto.
+  Anos por extenso no texto falado (1897 → "mil oitocentos e noventa e sete"); a legenda mostra o número.
+- Ordem: partes → voz (2 tomadas, ~7 s cada) → montar_voz → fotos de conferência → `som/som.py` → render em 4
+  pedaços paralelos (`--de/--ate`, ~0,25 s/quadro cada) → juntar com o mix → −14 LUFS.

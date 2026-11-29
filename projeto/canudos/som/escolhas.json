@@ -1,0 +1,668 @@
+{
+ "0": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 6.6,
+  "txt": "Como um pequeno povoado no interior da Bahia conseguiu fazer o exército brasileiro fracassar três vezes."
+ },
+ "1": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 5.96,
+  "txt": "Como homens, mulheres e até crianças conseguiram resistir a soldados armados, canhões e milhares de militares enviados para destruí -los."
+ },
+ "2": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 6.2,
+  "txt": "E por que o governo precisou mobilizar uma verdadeira força de guerra para acabar com uma comunidade no meio do sertão?"
+ },
+ "3": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 3.6,
+  "txt": "O mais impressionante é que quanto mais soldados o governo enviava, mais difícil parecia conquistar aquele lugar."
+ },
+ "4": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 3.84,
+  "txt": "O nome daquele povoado era Canudos."
+ },
+ "5": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 6.53,
+  "txt": "E o que aconteceu ali, em 1897, se transformou em uma das guerras mais sangrentas e controversas da história brasileira .fer. Da história brasileira."
+ },
+ "6": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 5.95,
+  "txt": "Mas tudo começou com um homem."
+ },
+ "7": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 4.29,
+  "txt": "Seu nome era Antônio Conselheiro."
+ },
+ "8": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 5.0,
+  "txt": "No final do século 19, o Brasil havia acabado de passar por uma transformação enorme ponto em."
+ },
+ "9": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 4.6,
+  "txt": "A monarquia tinha sido derrubada. A república havia sido proclamada e a escravidão tinha sido abolida poucos anos antes."
+ },
+ "10": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 6.04,
+  "txt": "Mas enquanto o país mudava de governo, milhões de brasileiros continuavam vivendo em condições extremamente difíceis."
+ },
+ "11": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 3.63,
+  "txt": "No sertão da Bahia, a pobreza, a seca e a desigualdade faziam parte da realidade de milhares de famílias."
+ },
+ "12": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 5.26,
+  "txt": "Muitas pessoas não tinham terras, dinheiro ou qualquer perspectiva de melhorar de vida."
+ },
+ "13": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 5.0,
+  "txt": "Foi nesse cenário que Antônio Conselheiro começou a chamar a atenção."
+ },
+ "14": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 4.85,
+  "txt": "Ele caminhava pelo interior do Nordeste, pregava mensagens religiosas, ajudava a reconstruir igrejas e conversava com pessoas que viviam abandonadas pelas autoridades."
+ },
+ "15": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 4.57,
+  "txt": "Para muitos sertanejos, ele não era apenas um pregador."
+ },
+ "16": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 6.46,
+  "txt": "Era alguém que oferecia esperança em uma região onde quase ninguém parecia se importar com o sofrimento da população."
+ },
+ "17": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 6.2,
+  "txt": "Com o passar dos anos, milhares de pessoas começaram a acompanhá -lo."
+ },
+ "18": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 5.58,
+  "txt": "E então, em 1893, Conselheiro e seus seguidores se estabeleceram em uma antiga fazenda no sertão baiano."
+ },
+ "19": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 4.89,
+  "txt": "O lugar recebeu o nome de Belo Monte, mas ficou conhecido como Canudos."
+ },
+ "20": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 4.6,
+  "txt": "O povoado começou a crescer de maneira impressionante."
+ },
+ "21": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 3.35,
+  "txt": "As famílias inteiras abandonavam suas antigas moradias e viajavam quilômetros pelo sertão para viver naquela comunidade."
+ },
+ "22": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 5.27,
+  "txt": "Ali, construíam casas, cultivavam alimentos e organizavam suas próprias atividades."
+ },
+ "23": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 6.33,
+  "txt": "Canudos se transformou em um dos maiores povoados do interior da Bahia."
+ },
+ "24": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 3.62,
+  "txt": "mas havia um problema."
+ },
+ "25": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 4.79,
+  "txt": "O crescimento daquela comunidade começou a incomodar pessoas muito poderosas."
+ },
+ "26": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 4.29,
+  "txt": "grandes proprietários de terras temiam perder trabalhadores."
+ },
+ "27": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 3.85,
+  "txt": "Autoridades locais desconfiavam da influência de Antônio Conselheiro."
+ },
+ "28": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 4.29,
+  "txt": "e setores do governo republicano passaram a enxergar o povoado como uma ameaça."
+ },
+ "29": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 4.09,
+  "txt": "Mas será que aquelas pessoas realmente estavam planejando derrubar a República?"
+ },
+ "30": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 5.66,
+  "txt": "O governo passou a acreditar que sim."
+ },
+ "31": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 5.09,
+  "txt": "A situação ficou ainda mais tensa depois de um conflito envolvendo a compra de madeira para a construção de uma igreja em Canudos."
+ },
+ "32": {
+  "tomada": 0,
+  "cobertura": 0.923,
+  "tom": 4.63,
+  "txt": "Os moradores haviam comprado material, mas ele não foi entregue como esperado."
+ },
+ "33": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 6.97,
+  "txt": "A situação acabou provocando uma disputa com autoridades locais."
+ },
+ "34": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 4.52,
+  "txt": "E foi então que o governo decidiu enviar soldados."
+ },
+ "35": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 4.66,
+  "txt": "A primeira expedição militar partiu em novembro de 1896."
+ },
+ "36": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 6.1,
+  "txt": "Para as autoridades, aquilo parecia simples."
+ },
+ "37": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 4.94,
+  "txt": "Bastava enviar uma tropa, controlar o povoado e prender os responsáveis."
+ },
+ "38": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 4.05,
+  "txt": "Mas os militares estavam prestes a descobrir que Canudos não seria conquistada tão facilmente."
+ },
+ "39": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 4.19,
+  "txt": "Os soldados avançaram pelo sertão, mas encontraram resistência dos seguidores de conselheiro. Ponto!"
+ },
+ "40": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 4.11,
+  "txt": "Os sertanejos conheciam os caminhos, a vegetação e cada irregularidade daquele terreno."
+ },
+ "41": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 4.63,
+  "txt": "Enquanto os militares precisavam avançar por regiões difíceis, os defensores conseguiam utilizar o conhecimento local para dificultar o deslocamento da tropa."
+ },
+ "42": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 3.4,
+  "txt": "O resultado foi surpreendente."
+ },
+ "43": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 3.1,
+  "txt": "a primeira expedição recuou."
+ },
+ "44": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 2.96,
+  "txt": "Mas o governo não aceitou aquela derrota."
+ },
+ "45": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 5.95,
+  "txt": "Se uma pequena tropa não tinha conseguido resolver o problema, seria necessário enviar mais soldados."
+ },
+ "46": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 5.36,
+  "txt": "Em janeiro de 1897, uma segunda expedição foi organizada, dessa vez sob o comando do Major Febrônio de Brito."
+ },
+ "47": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 4.56,
+  "txt": "Agora, os militares estavam mais preparados e acreditavam que conseguiriam destruir canudos."
+ },
+ "48": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 5.0,
+  "txt": "Mas cometeram um erro importante. Continuaram subestimando a resistência dos moradores."
+ },
+ "49": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 2.75,
+  "txt": "Os combates foram difíceis."
+ },
+ "50": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 6.44,
+  "txt": "O abastecimento se tornou um problema. O terreno prejudicava o avanço e os sertanejos continuavam resistindo."
+ },
+ "51": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 4.86,
+  "txt": "Mais uma vez, os militares não conseguiram conquistar o povoado."
+ },
+ "52": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 4.75,
+  "txt": "Imagine a situação, o governo brasileiro já havia enviado duas expedições e nenhuma tinha conseguido acabar com canudos."
+ },
+ "53": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 5.92,
+  "txt": "Mas o pior ainda estava por vir, ponto."
+ },
+ "54": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 2.24,
+  "txt": "A terceira expedição seria muito diferente."
+ },
+ "55": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 5.68,
+  "txt": "Dessa vez, o comando foi entregue ao coronel Antônio Moreira César, um militar conhecido por sua experiência e por sua atuação em conflitos políticos."
+ },
+ "56": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 5.49,
+  "txt": "Ele recebeu uma força militar muito maior e acreditava que conseguiria resolver a situação rapidamente."
+ },
+ "57": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 3.19,
+  "txt": "Para muitos, sua chegada significava que Canudos, finalmente, seria destruída."
+ },
+ "58": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 4.86,
+  "txt": "Mas o que aconteceu depois se transformou em uma enorme humilhação para o Exército."
+ },
+ "59": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 5.57,
+  "txt": "Em fevereiro de 1897, as tropas avançaram em direção ao povoado ponto ponto."
+ },
+ "60": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 4.67,
+  "txt": "Os militares tinham armas superiores e estavam confiantes. Ponto, ponto, besta, um tom, tom, pado, beises. Conto, conto, ser, conto, ontos."
+ },
+ "61": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 3.96,
+  "txt": "Entretanto, novamente enfrentaram dificuldades com o terreno e a resistência dos sertanejos."
+ },
+ "62": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 2.23,
+  "txt": "Os combates ficaram cada vez mais intensos."
+ },
+ "63": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 5.34,
+  "txt": "Moreira César foi atingido durante a operação e acabou morrendo."
+ },
+ "64": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 6.57,
+  "txt": "A morte do comandante provocou uma desorganização ainda maior entre os soldados."
+ },
+ "65": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 4.46,
+  "txt": "Sem conseguir controlar a situação, a tropa recuou, deixando para trás armamentos e equipamentos."
+ },
+ "66": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 3.95,
+  "txt": "Canudos havia resistido pela terceira vez."
+ },
+ "67": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 5.56,
+  "txt": "Agora, o governo brasileiro estava diante de uma situação que não podia mais ignorar."
+ },
+ "68": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 4.33,
+  "txt": "como um povoado no sertão conseguia derrotar sucessivas expedições militares."
+ },
+ "69": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 6.7,
+  "txt": "E o que aconteceria se o governo simplesmente desistisse?"
+ },
+ "70": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 4.78,
+  "txt": "A derrota de Moreira -César provocou uma enorme repercussão política."
+ },
+ "71": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 5.47,
+  "txt": "A imprensa e setores republicanos passaram a tratar canudos como uma ameaça muito maior do que uma simples comunidade sertaneja."
+ },
+ "72": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 6.43,
+  "txt": "O governo decidiu que precisava acabar com aquele povoado de qualquer maneira. Ponto beita -se, o quer -vo -n -p -a -bo -e -do -to -se -vira -de -vind -e. Kaik -mi -to -si -se -tro -ba -a -ko -fa -pa -h. Kon -k -tu -sho -li -n -pat -ch, asen -fi -kun -k -k -tch."
+ },
+ "73": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 5.94,
+  "txt": "E dessa vez, preparou uma operação muito maior."
+ },
+ "74": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 4.22,
+  "txt": "A quarta expedição mobilizou milhares de soldados de diferentes regiões do Brasil."
+ },
+ "75": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 6.18,
+  "txt": "O exército organizou reforços, armamentos, munições e uma estrutura de abastecimento para sustentar uma campanha prolongada."
+ },
+ "76": {
+  "tomada": 0,
+  "cobertura": 0.917,
+  "tom": 4.36,
+  "txt": "O comando ficou sob responsabilidade do general Arthur Oscar de Andrade Guimarães."
+ },
+ "77": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 3.44,
+  "txt": "Dessa vez, os militares não queriam apenas assustar os moradores ou realizar uma operação rápida."
+ },
+ "78": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 5.08,
+  "txt": "Queriam destruir canudos definitivamente. Ponto, ponto."
+ },
+ "79": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 3.7,
+  "txt": "As tropas avançaram pelo sertão e começaram a cercar a comunidade."
+ },
+ "80": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 5.99,
+  "txt": "Mas havia algo que tornava aquela operação especialmente cruel. Dentro de canudos não estavam apenas homens armados."
+ },
+ "81": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 3.91,
+  "txt": "Havia famílias inteiras."
+ },
+ "82": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 4.27,
+  "txt": "Mulheres, crianças e idosos também viviam naquele povoado."
+ },
+ "83": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 3.54,
+  "txt": "Com o avanço dos soldados, os moradores ficaram cada vez mais encurralados."
+ },
+ "84": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 2.71,
+  "txt": "Os combates se intensificaram, os alimentos começaram a faltar e as condições de sobrevivência pioraram."
+ },
+ "85": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 4.12,
+  "txt": "Os defensores resistiam como podiam."
+ },
+ "86": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 5.18,
+  "txt": "Mas dessa vez, a situação era diferente."
+ },
+ "87": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 6.2,
+  "txt": "O número de soldados e os recursos militares enviados pelo governo eram muito superiores aos das expedições anteriores."
+ },
+ "88": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 4.08,
+  "txt": "E então, aconteceu mais uma tragédia."
+ },
+ "89": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 5.36,
+  "txt": "Antônio Conselheiro morreu em setembro de 1897, antes do fim da guerra."
+ },
+ "90": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 5.6,
+  "txt": "Sua morte representou um golpe profundo para os moradores."
+ },
+ "91": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 5.48,
+  "txt": "O homem que havia reunido milhares de pessoas e se tornado o principal símbolo daquela comunidade, já não estava mais ali."
+ },
+ "92": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 4.04,
+  "txt": "Mesmo assim, a resistência continuou."
+ },
+ "93": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 5.82,
+  "txt": "As tropas avançaram cada vez mais, ocupando posições e destruindo as defesas do povoado."
+ },
+ "94": {
+  "tomada": 2,
+  "cobertura": 1.0,
+  "tom": 6.04,
+  "txt": "Em outubro de 1897, depois de meses de combates, Canudos finalmente caiu."
+ },
+ "95": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 5.53,
+  "txt": "O que restou foi Devastador .blog"
+ },
+ "96": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 5.94,
+  "txt": "As casas foram destruídas, o povoado foi arrasado e milhares de pessoas morreram durante o conflito. Ponto, ponto."
+ },
+ "97": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 4.87,
+  "txt": "A comunidade que havia resistido a três expedições militares foi finalmente esmagada pela 4ª."
+ },
+ "98": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 4.18,
+  "txt": "Mas existe uma pergunta que permanece até hoje. Por que foi necessário enviar tantas tropas para destruir um povoado no interior da Bahia?"
+ },
+ "99": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 1.07,
+  "txt": "A resposta não está apenas nas armas ou no número de soldados .org."
+ },
+ "100": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 4.6,
+  "txt": "Canudos representava uma comunidade que havia crescido longe do controle direto das autoridades."
+ },
+ "101": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 4.31,
+  "txt": "reunindo milhares de pessoas em torno de uma liderança religiosa e social."
+ },
+ "102": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 6.52,
+  "txt": "O governo interpretou aquele movimento como uma ameaça à República, alimentado também por boatos, disputas políticas e pelo medo de uma possível restauração da monarquia."
+ },
+ "103": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 6.14,
+  "txt": "O resultado foi uma guerra que revelou a enorme distância entre o Brasil oficial e a realidade vivida pela população mais pobre."
+ },
+ "104": {
+  "tomada": 0,
+  "cobertura": 0.933,
+  "tom": 3.97,
+  "txt": "Anos depois, o escritor Euclides da Cunha registraria os acontecimentos em sua obra, Os Certões."
+ },
+ "105": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 0,
+  "txt": "ajudando a transformar canudos em um dos episódios mais conhecidos da história nacional."
+ },
+ "106": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 3.77,
+  "txt": "E talvez a maior tragédia dessa história seja justamente esta. Enquanto o governo acreditava estar combatendo uma ameaça ao país..."
+ },
+ "107": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 7.09,
+  "txt": "Milhares de brasileiros estavam vendo suas casas, suas famílias e suas vidas serem destruídas."
+ },
+ "108": {
+  "tomada": 1,
+  "cobertura": 1.0,
+  "tom": 5.35,
+  "txt": "Canudos desapareceu como povoado, mas sua história nunca foi esquecida, ponto."
+ },
+ "109": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 4.84,
+  "txt": "E aquele pequeno lugar no sertão da Bahia deixou uma pergunta que continua importante mais de um século depois."
+ },
+ "110": {
+  "tomada": 0,
+  "cobertura": 1.0,
+  "tom": 3.48,
+  "txt": "Como uma comunidade tão pobre, conseguiu resistir por tanto tempo ao poder de um país inteiro."
+ }
+}

@@ -23,7 +23,7 @@ hz = lambda m: 440 * 2 ** ((m - 69) / 12)
 norm = lambda s: re.sub(r"[^a-z0-9]", "", __import__("unicodedata").normalize("NFD", s.lower()).encode("ascii", "ignore").decode())
 PAL = T["palavras"]; PART = T["partes"]
 planos = []
-for mm in re.finditer(r'^\s*\[(\d+), "(\w+)", (\{.*\})(?:, "([^"]+)")?\],?\s*$', open("src/filme.js").read(), re.M):
+for mm in re.finditer(r'^\s*\[(\d+), "(\w+)", (\{.*\}|R\(.*\))(?:, "([^"]+)")?\],?\s*$', open("src/filme.js").read(), re.M):
     p, tipo, o, w = int(mm.group(1)), mm.group(2), mm.group(3), mm.group(4)
     t0 = 0 if p == 0 else PART[p]["t0"] - 0.12
     if w:

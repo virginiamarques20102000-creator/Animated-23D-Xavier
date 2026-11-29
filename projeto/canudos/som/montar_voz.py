@@ -36,36 +36,44 @@ def analisa(f, texto):
     r = {"sim": sim, "tom": tom, "dur": dur, "sobra": sobra, "palavras": pal, "txt": txt}
     cache[f] = r; json.dump(cache, open(cache_f, "w"), ensure_ascii=False); return r
 
+ANOS = {"1893": "mil oitocentos e noventa e tres", "1896": "mil oitocentos e noventa e seis", "1897": "mil oitocentos e noventa e sete", "19": "dezenove", "4ª": "quarta", "4a": "quarta"}
+def falados(wd):
+    for k, v in ANOS.items(): wd = re.sub(r"\b" + re.escape(k) + r"\b", v, wd) if not k.startswith("4") else wd.replace(k, v)
+    return norm(wd.replace("XIX", "dezenove"))
+def alinhar(p, a):
+    leg = p["legenda"].split(); fal = [max(1, len(falados(wd))) for wd in leg]
+    alvoN = []
+    for wd in leg: alvoN += falados(wd) or [""]
+    wh = []; idx = []
+    for i, x in enumerate(a["palavras"]):
+        for tok in (falados(x[0]) or [""]): wh.append(tok); idx.append(i)
+    sm = difflib.SequenceMatcher(None, alvoN, wh, autojunk=False)
+    tempo = [None] * len(alvoN); ok = 0; ultB = -1
+    for blk in sm.get_matching_blocks():
+        for j in range(blk.size): x = a["palavras"][idx[blk.b + j]]; tempo[blk.a + j] = (x[1], x[2]); ok += 1; ultB = max(ultB, idx[blk.b + j])
+    ult = max([j for j in range(len(tempo)) if tempo[j]], default=-1)
+    fim_fala = tempo[ult][1] if ult >= 0 else a["dur"]
+    if ult < len(alvoN) - 1:  # última palavra do roteiro não reconhecida (ex.: "Sertões" ouvido como "Certões"): fica com as palavras faladas que faltam
+        falta = len(alvoN) - 1 - ult
+        if ultB + 1 < len(a["palavras"]): fim_fala = a["palavras"][min(len(a["palavras"]) - 1, ultB + falta)][2]
+        else: fim_fala = a["dur"]
+    return ok / max(1, len(alvoN)), tempo, leg, fal, fim_fala, ult == len(alvoN) - 1, len(a["palavras"]) - 1 - ultB
+
 saida = []; escolhas = {}; partes = []; palavras = []; t = 0.35
 for p in P:
     cands = []
-    for k in range(4):
+    for k in range(6):
         f = f"{PASTA}/p{p['id']:03d}_t{k}.wav"
-        if os.path.exists(f): cands.append((k, f, analisa(f, p["falado"])))
-    if str(p["id"]) in manual: k, f, a = next(c for c in cands if c[0] == manual[str(p["id"])])
-    else:
-        # texto exato primeiro; sobra longa no fim = murmúrio inventado; depois a entonação mais viva
-        k, f, a = max(cands, key=lambda c: (round(c[2]["sim"], 2) >= 0.97, -max(0, c[2]["sobra"] - 0.6), round(c[2]["sim"], 2), c[2]["tom"]))
-    escolhas[p["id"]] = {"tomada": k, "sim": round(a["sim"], 3), "tom": round(a["tom"], 2), "txt": a["txt"]}
+        if os.path.exists(f): a = analisa(f, p["falado"]); cands.append((k, f, a, alinhar(p, a)))
+    if str(p["id"]) in manual: k, f, a, al = next(c for c in cands if c[0] == manual[str(p["id"])])
+    else: k, f, a, al = max(cands, key=lambda c: (round(c[3][0], 2), c[3][5], c[3][6] == 0, c[2]["tom"]))
+    cov, tempo, leg, fal, fim_fala, fecha, extra = al
+    escolhas[p["id"]] = {"tomada": k, "cobertura": round(cov, 3), "tom": round(a["tom"], 2), "txt": a["txt"]}
     w, _ = sf.read(f); w = w.astype(np.float32); w, _ = apara(w)
-    if a["sobra"] > 0.6:  # corta murmúrio depois da última palavra
-        w = w[: int((a["palavras"][-1][2] + 0.15) * SR)]
+    corte = int(min(len(w) / SR, fim_fala + 0.14) * SR)   # corta "ponto" e murmúrio depois da última palavra
+    w = w[:corte]; fade = min(len(w), int(0.06 * SR)); w[-fade:] *= np.linspace(1, 0, fade)
     ini = t; saida.append((int(t * SR), w)); fim = t + len(w) / SR
     partes.append({"id": p["id"], "t0": round(ini, 3), "t1": round(fim, 3)})
-    # palavras da legenda: alinha as palavras faladas (whisper) com as do roteiro
-    leg = p["legenda"].split(); fal = []  # cada palavra da legenda -> nº de palavras faladas
-    for wd in leg:
-        n = len(norm(re.sub(r"1893|1896|1897", lambda mm: {"1893": "mil oitocentos e noventa e tres", "1896": "mil oitocentos e noventa e seis", "1897": "mil oitocentos e noventa e sete"}[mm.group()], wd.replace("XIX", "dezenove")))) or 1
-        fal.append(n)
-    alvo = [x for wd, n in zip(leg, fal) for x in ([wd] * n)]
-    wh = [(norm(x[0]) or [""])[0] for x in a["palavras"]]
-    alvoN = [];
-    for wd, n in zip(leg, fal): alvoN += norm(re.sub(r"1893|1896|1897", lambda mm: {"1893": "mil oitocentos e noventa e tres", "1896": "mil oitocentos e noventa e seis", "1897": "mil oitocentos e noventa e sete"}[mm.group()], wd.replace("XIX", "dezenove"))) or [""]
-    sm = difflib.SequenceMatcher(None, alvoN, wh, autojunk=False)
-    tempo = [None] * len(alvoN)
-    for blk in sm.get_matching_blocks():
-        for j in range(blk.size): tempo[blk.a + j] = (a["palavras"][blk.b + j][1], a["palavras"][blk.b + j][2])
-    # preenche buracos por interpolação
     dd = fim - ini
     for j in range(len(tempo)):
         if tempo[j] is None:
@@ -73,10 +81,10 @@ for p in P:
             tempo[j] = (prev[1], max(prev[1] + 0.05, nxt[0]))
     q = 0
     for wd, n in zip(leg, fal):
-        a0 = tempo[q][0]; b0 = tempo[q + n - 1][1]; q += n
-        palavras.append({"w": wd, "t0": round(ini + a0, 3), "t1": round(ini + b0, 3), "p": p["id"]})
+        a0 = tempo[q][0]; b0 = tempo[min(len(tempo) - 1, q + n - 1)][1]; q += n
+        palavras.append({"w": wd, "t0": round(ini + a0, 3), "t1": round(ini + min(b0, dd), 3), "p": p["id"]})
     t = fim + p["pausa"]
-    print(p["id"], k, round(a["sim"], 3), round(a["tom"], 2), flush=True)
+    print(p["id"], k, round(cov, 3), fecha, round(a["tom"], 2), flush=True)
 
 N = int((t + 2.0) * SR); voz = np.zeros(N, np.float32)
 for i, w in saida: voz[i:i + len(w)] += w
