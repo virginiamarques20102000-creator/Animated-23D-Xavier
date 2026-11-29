@@ -1,5 +1,6 @@
 // Foto de perfil (#perfil, 1600x1600) e capa do canal (#capa / #capa_sem, 2560x1440). Estilo medieval da thumbnail.
-import { glow, puff, hash, drawAct, Cam } from "../../medieval2d/src/engine";
+import { glow, puff, hash, drawAct, Cam, drawLayer, drawGround, skyGrad } from "../../medieval2d/src/engine";
+import { lugar } from "../../medieval3d/src/lugares";
 import type { Outfit } from "../../medieval2d/src/toon";
 const modo = location.hash.slice(1) || "perfil";
 const W = modo.startsWith("perfil") ? 2048 : 2560, H = modo.startsWith("perfil") ? 2048 : 1440;
@@ -103,6 +104,21 @@ async function montar() {
     brasas(120, 0, 0.95);
     // faixa escura central para o texto (área segura 1546x423)
     gr = g.createLinearGradient(0, H / 2 - 260, 0, H / 2 + 260); gr.addColorStop(0, "rgba(10,4,6,0)"); gr.addColorStop(0.3, "rgba(10,4,6,0.6)"); gr.addColorStop(0.7, "rgba(10,4,6,0.6)"); gr.addColorStop(1, "rgba(10,4,6,0)"); g.fillStyle = gr; g.fillRect(0, H / 2 - 260, W, 520);
+    if (modo === "capa2d") {
+      g.save(); g.scale(W / 1920, H / 1080);
+      const cam: Cam = { x: 0, y: 2.6, z: -60, fov: 62, shift: 90 }, L = lugar("castelo");
+      skyGrad(g, cam, "#4a1a4a", "#ffb060"); glow(g, 960, 470, 700, "rgba(255,210,120,1)", 0.7);
+      drawGround(g, cam, L.ground as any); for (const l of [...L.layers].sort((a, b) => b.z - a.z)) if (l.z > 6) drawLayer(g, cam, l as any);
+      const gr = g.createLinearGradient(0, 0, 0, 1080); gr.addColorStop(0, "rgba(160,40,60,0.45)"); gr.addColorStop(0.5, "rgba(255,150,60,0.25)"); gr.addColorStop(1, "rgba(60,20,20,0.35)");
+      g.globalCompositeOperation = "soft-light"; g.fillStyle = gr; g.fillRect(0, 0, 1920, 1080); g.globalCompositeOperation = "source-over";
+      const K: Outfit[] = ["#a82a2a", "#2a4a8a", "#a82a2a", "#e0a020"].map((c) => ({ jacket: c, pants: "#3a3a44", boots: "#2a2420", hat: "nasal", belt: "#4a3020", sash: "#7a828c", moustache: "#3a2a1e" }));
+      const lista: [number, number, number][] = []; for (let i = 0; i < 12; i++) { const lado = i % 2 ? 1 : -1, k = Math.floor(i / 2); lista.push([lado * (3.6 + k * 1.2), -52 + k * 1.0, i]); }
+      lista.sort((a, b) => b[1] - a[1]);
+      for (const [x, z, i] of lista) drawAct(g, cam, { o: K[i % 4], id: 50 + i, x, z, f: { mode: "stand", expr: "stern", look: -Math.sign(x) * 0.4, prop: ["spear", 1] as any }, shadow: 0.3 });
+      g.restore();
+      glow(g, W / 2, H / 2 - 40, 360, "rgba(255,200,110,1)", 0.55); espada(W / 2, H / 2 - 10, 600, Math.PI - 0.6); espada(W / 2, H / 2 - 10, 600, Math.PI + 0.6); elmo(W / 2, H / 2 - 30, 140);
+      brasas(40, 0, 0.6);
+    }
     if (modo === "capa_elmo") {
       g.globalCompositeOperation = "multiply"; g.fillStyle = "rgba(170,40,30,0.5)"; g.fillRect(0, 0, W, H); g.globalCompositeOperation = "source-over";
       const vg = g.createRadialGradient(W / 2, H / 2, W * 0.15, W / 2, H / 2, W * 0.6); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(8,2,4,0.75)"); g.fillStyle = vg; g.fillRect(0, 0, W, H);
