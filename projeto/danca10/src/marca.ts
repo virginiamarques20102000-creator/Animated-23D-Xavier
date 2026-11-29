@@ -1,7 +1,8 @@
 // Foto de perfil (#perfil, 1600x1600) e capa do canal (#capa / #capa_sem, 2560x1440). Estilo medieval da thumbnail.
-import { glow, puff, hash } from "../../medieval2d/src/engine";
+import { glow, puff, hash, drawAct, Cam } from "../../medieval2d/src/engine";
+import type { Outfit } from "../../medieval2d/src/toon";
 const modo = location.hash.slice(1) || "perfil";
-const W = modo === "perfil" ? 1600 : 2560, H = modo === "perfil" ? 1600 : 1440;
+const W = modo.startsWith("perfil") ? 1600 : 2560, H = modo.startsWith("perfil") ? 1600 : 1440;
 for (const el of [document.documentElement, document.body]) { el.style.width = W + "px"; el.style.height = H + "px"; } const raiz = document.getElementById("raiz")!; raiz.style.width = W + "px"; raiz.style.height = H + "px"; raiz.dataset.duration = "1";
 const cv = document.createElement("canvas"); cv.width = W; cv.height = H; raiz.appendChild(cv); const g = cv.getContext("2d")!;
 const TINTA = "#140a0a", FONTE = '"DejaVu Serif", serif';
@@ -28,7 +29,37 @@ const escudo = (cx: number, cy: number, s: number) => {
   const gr = g.createLinearGradient(0, -s, 0, s * 1.2); gr.addColorStop(0, "#9a1a24"); gr.addColorStop(1, "#4a0a12"); g.fillStyle = gr; g.fill(); g.lineWidth = s * 0.07; g.strokeStyle = "#e0b040"; g.stroke(); g.lineWidth = s * 0.03; g.strokeStyle = TINTA; g.stroke();
   g.restore();
 };
+
+const fundoPerfil = (c1: string, c2: string, c3: string) => { const gr = g.createRadialGradient(W / 2, H * 0.42, 50, W / 2, H / 2, W * 0.75); gr.addColorStop(0, c1); gr.addColorStop(0.5, c2); gr.addColorStop(1, c3); g.fillStyle = gr; g.fillRect(0, 0, W, H); };
+const vinheta = () => { const vg = g.createRadialGradient(W / 2, H / 2, W * 0.3, W / 2, H / 2, W * 0.72); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,0.65)"); g.fillStyle = vg; g.fillRect(0, 0, W, H); };
+const boneco = (o: Outfit, z: number, y: number, f: any) => { g.save(); g.translate(W / 2 - 960, H / 2 - 540); drawAct(g, { x: 0, y: 1.3, z: 0, fov: 40 } as Cam, { o, id: 7, x: 0, y, z, f: { mode: "stand", ...f }, shadow: 0 }); g.restore(); };
+async function perfilExtra() {
+  if (modo === "perfil_rei") {
+    fundoPerfil("#e8a030", "#8a1a20", "#1a0608"); for (let i = 0; i < 12; i++) puff(g, hash(i) * W, H * (0.75 + hash(i * 3) * 0.3), 220, [40, 10, 14], 0.5);
+    glow(g, W / 2, H * 0.4, W * 0.45, "rgba(255,220,140,1)", 0.55);
+    boneco({ jacket: "#9a2230", pants: "#7a1a28", boots: "#3a2220", hat: "crown", hair: "#5a3a22", beard: "#6a4026", moustache: "#5a3620", dress: "#8a1a28", buttons: "#e0b23e", scarf: "#f6f2ea", belt: "#e0b23e" }, 1.55, -0.35, { expr: "grin", look: 0.35, headTilt: 12, facing: 1, wave: undefined });
+    brasas(60, 0, 0.9); vinheta();
+  } else if (modo === "perfil_monge") {
+    fundoPerfil("#c88a40", "#4a2a1a", "#0e0806"); glow(g, W * 0.68, H * 0.62, W * 0.4, "rgba(255,190,100,1)", 0.7);
+    boneco({ jacket: "#5a4030", pants: "#5a4030", boots: "#2a1e16", dress: "#5a4030", hat: "hood", cap: "#4a3424", beard: "#8a7a6a", moustache: "#8a7a6a", belt: "#e8dcc0" }, 1.6, -0.4, { expr: "smile", look: 0.4, headTilt: 6, prop: ["book", 0] });
+    g.fillStyle = "#f6efdc"; g.fillRect(W * 0.66, H * 0.66, 34, 120); g.fillStyle = "#ffd25a"; g.beginPath(); g.ellipse(W * 0.66 + 17, H * 0.66 - 22, 16, 30, 0, 0, 7); g.fill(); glow(g, W * 0.66 + 17, H * 0.66 - 22, 160, "rgba(255,200,100,1)", 0.8);
+    brasas(30, 0, 0.8); vinheta();
+  } else if (modo === "perfil_elmo") {
+    fundoPerfil("#c02a1a", "#5a0a10", "#0a0406"); for (let i = 0; i < 14; i++) puff(g, hash(i) * W, H * (0.7 + hash(i * 3) * 0.35), 240, [20, 6, 8], 0.55);
+    g.save(); g.translate(W / 2, H * 0.5); const s = W * 0.3; g.lineJoin = "round";
+    const aco = g.createLinearGradient(-s, 0, s, 0); aco.addColorStop(0, "#3a4048"); aco.addColorStop(0.3, "#c8d0d8"); aco.addColorStop(0.5, "#f4f8fa"); aco.addColorStop(0.75, "#8a929c"); aco.addColorStop(1, "#2a3038");
+    g.beginPath(); g.moveTo(-s * 0.85, -s * 1.0); g.quadraticCurveTo(0, -s * 1.2, s * 0.85, -s * 1.0); g.lineTo(s * 0.95, s * 0.75); g.quadraticCurveTo(0, s * 1.05, -s * 0.95, s * 0.75); g.closePath();
+    g.shadowColor = "rgba(0,0,0,0.6)"; g.shadowBlur = 60; g.fillStyle = aco; g.fill(); g.shadowColor = "transparent"; g.lineWidth = s * 0.06; g.strokeStyle = TINTA; g.stroke();
+    g.fillStyle = "#14080a"; g.fillRect(-s * 0.8, -s * 0.22, s * 1.6, s * 0.16); g.fillRect(-s * 0.06, -s * 0.22, s * 0.12, s * 0.9); g.strokeRect(-s * 0.8, -s * 0.22, s * 1.6, s * 0.16);
+    for (const x of [-0.42, 0.42]) { glow(g, x * s, -s * 0.14, s * 0.35, "rgba(255,40,20,1)", 0.95); g.fillStyle = "#ffd0a0"; g.beginPath(); g.ellipse(x * s, -s * 0.14, s * 0.09, s * 0.035, 0, 0, 7); g.fill(); }
+    g.fillStyle = "#e0b040"; g.strokeStyle = TINTA; g.lineWidth = s * 0.03; g.beginPath(); g.rect(-s * 0.9, -s * 0.48, s * 1.8, s * 0.09); g.fill(); g.stroke();
+    for (let i = 0; i < 5; i++) for (const k of [-1, 1]) { g.fillStyle = "#14080a"; g.beginPath(); g.arc(k * s * (0.2 + i * 0.13), s * 0.35 + i * s * 0.04, s * 0.025, 0, 7); g.fill(); }
+    g.strokeStyle = "rgba(255,255,255,0.7)"; g.lineWidth = s * 0.04; g.beginPath(); g.moveTo(-s * 0.5, -s * 0.9); g.quadraticCurveTo(-s * 0.62, -s * 0.2, -s * 0.55, s * 0.5); g.stroke();
+    g.restore(); brasas(70, 0, 0.95); vinheta();
+  }
+}
 async function montar() {
+  if (modo.startsWith("perfil_")) { await document.fonts.ready; await perfilExtra(); return; }
   await document.fonts.ready;
   if (modo === "perfil") {
     const gr = g.createRadialGradient(W / 2, H * 0.45, 50, W / 2, H / 2, W * 0.75); gr.addColorStop(0, "#d8481a"); gr.addColorStop(0.45, "#6a1014"); gr.addColorStop(1, "#14060a"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
