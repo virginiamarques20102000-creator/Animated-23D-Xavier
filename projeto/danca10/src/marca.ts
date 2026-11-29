@@ -2,7 +2,7 @@
 import { glow, puff, hash, drawAct, Cam } from "../../medieval2d/src/engine";
 import type { Outfit } from "../../medieval2d/src/toon";
 const modo = location.hash.slice(1) || "perfil";
-const W = modo.startsWith("perfil") ? 1600 : 2560, H = modo.startsWith("perfil") ? 1600 : 1440;
+const W = modo.startsWith("perfil") ? 2048 : 2560, H = modo.startsWith("perfil") ? 2048 : 1440;
 for (const el of [document.documentElement, document.body]) { el.style.width = W + "px"; el.style.height = H + "px"; } const raiz = document.getElementById("raiz")!; raiz.style.width = W + "px"; raiz.style.height = H + "px"; raiz.dataset.duration = "1";
 const cv = document.createElement("canvas"); cv.width = W; cv.height = H; raiz.appendChild(cv); const g = cv.getContext("2d")!;
 const TINTA = "#140a0a", FONTE = '"DejaVu Serif", serif';
