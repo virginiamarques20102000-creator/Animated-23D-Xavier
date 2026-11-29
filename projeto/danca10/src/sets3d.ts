@@ -106,7 +106,7 @@ const construir = async (id: string): Promise<Cenario> => {
       plano(g, -120, 120, -80, 6, "#4a6a34"); const agua = new THREE.Mesh(new THREE.PlaneGeometry(240, 10), new THREE.MeshStandardMaterial({ color: noite ? "#0a1020" : "#3a6a96", roughness: 0.08, metalness: 0.2 })); agua.rotation.x = -Math.PI / 2; agua.position.copy(W3(0, 0.02, 11)); g.add(agua);
       plano(g, -120, 120, 16, 140, "#6a6a5a", -0.02, 0.15); const r = rnd(3);
       for (let j = 0; j < 4; j++) for (let i = 0; i < 9; i++) { const x = -48 + i * 11 + (r() - 0.5) * 2, zz = 22 + j * 13; if (Math.abs(x) < 9 && j < 3) continue; await casa(g, { x, z: zz, giro: (r() - 0.5) * 0.3, larg: r() < 0.5 ? 3 : 4, fundo: 4, andares: 2 + Math.floor(r() * 2), seed: 100 + i + j * 10, chamine: true }); }
-      await torre(g, 0, 38, 16, 4, 1.6);
+      await torre(g, -14, 46, 11, 4, 1.3);
       for (let i = 0; i < 16; i++) await por(g, "Wall_UnevenBrick_Straight", -16 + i * 2, 0, 17.5, 0, 1);
       break; }
     case "campo": { plano(g, -150, 150, -40, 200, nublado ? "#5a6a3e" : "#6a7a3e"); const r = rnd(7);
@@ -132,12 +132,16 @@ const construir = async (id: string): Promise<Cenario> => {
       const tij = base === "capela", fam = tij ? "UnevenBrick" : "Plaster", zf = base === "capela" ? 9 : 6, larg = base === "capela" ? 6 : 5;
       await chao(g, -larg * 2, larg * 2, -12, zf, base === "capela" ? "Floor_Brick" : "Floor_WoodDark");
       for (let i = 0; i < larg * 2; i++) { const x = -larg * 2 + 1 + i * 2; const jan = base === "capela" ? (i === larg - 1 || i === larg ? null : i % 2 ? "Thin_Round" : null) : i % 3 === 1 ? "Wide_Round" : null;
-        for (let f = 0; f < (base === "capela" ? 3 : 2); f++) { const nome = jan && f === (base === "capela" ? 1 : 0) ? `Wall_${fam}_Window_${jan}` : base === "capela" && f === 0 && (i === larg - 1 || i === larg) ? "Wall_Arch" : `Wall_${fam}_Straight`; const o = await por(g, nome, x, f * 3, zf, Math.PI);
+        for (let f = 0; f < (base === "capela" ? 3 : 2); f++) { const fam2 = base !== "capela" && base !== "medicos" && f === 0 && !jan ? "UnevenBrick" : fam; const nome = jan && f === (base === "capela" ? 1 : 0) ? `Wall_${fam}_Window_${jan}` : base === "capela" && f === 0 && (i === larg - 1 || i === larg) ? "Wall_Arch" : `Wall_${fam2}_Straight`; const o = await por(g, nome, x, f * 3, zf, Math.PI);
           if (nome.includes("Window")) await por(g, `Window_${jan}1`, x, f * 3, zf, Math.PI); } }
       for (const s of [-1, 1]) for (let i = 0; i < 7; i++) for (let f = 0; f < 2; f++) await por(g, `Wall_${fam}_Straight`, s * larg * 2, f * 3, zf - 1 - i * 2, s > 0 ? Math.PI / 2 : -Math.PI / 2);
       const teto = new THREE.Mesh(new THREE.PlaneGeometry(larg * 4, 20), new THREE.MeshStandardMaterial({ color: "#3a2a20", roughness: 1 })); teto.rotation.x = Math.PI / 2; teto.position.copy(W3(0, base === "capela" ? 9 : 6, zf - 8)); g.add(teto);
       for (let i = 0; i < 6; i++) { const viga = new THREE.Mesh(new THREE.BoxGeometry(larg * 4, 0.3, 0.3), new THREE.MeshStandardMaterial({ color: "#4a3020", roughness: 0.9 })); viga.position.copy(W3(0, (base === "capela" ? 9 : 6) - 0.2, zf - 1 - i * 2.4)); g.add(viga); }
       if (base === "medicos" || base === "casa") await caixas(g, larg * 2 - 2, zf - 1.5, 3, 21);
+      if (base === "conselho") for (const x of [-6, -2.2, 2.2, 6]) { const c = document.createElement("canvas"); c.width = 128; c.height = 320; const k = c.getContext("2d")!; k.fillStyle = "#2a4a8a"; k.fillRect(0, 0, 128, 300); k.beginPath(); k.moveTo(0, 300); k.lineTo(64, 320); k.lineTo(128, 300); k.fill();
+        k.fillStyle = "#f4efe6"; k.beginPath(); k.moveTo(24, 90); k.lineTo(104, 90); k.lineTo(104, 170); k.lineTo(64, 210); k.lineTo(24, 170); k.closePath(); k.fill(); k.strokeStyle = "#c02a2a"; k.lineWidth = 16; k.beginPath(); k.moveTo(28, 180); k.lineTo(100, 100); k.stroke(); k.fillStyle = "#c9a24a"; k.fillRect(0, 0, 128, 14);
+        const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 3), new THREE.MeshStandardMaterial({ map: t, roughness: 0.9, side: THREE.DoubleSide })); m.position.copy(W3(x, 3.6, zf - 0.35)); g.add(m); }
+      if (base === "casa") { const lar = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.6, 0.6), new THREE.MeshStandardMaterial({ color: "#6a5a50", roughness: 1 })); lar.position.copy(W3(-6, 0.8, zf - 0.5)); g.add(lar); const fogo = new THREE.PointLight("#ff8a30", 18, 8, 1.6); fogo.position.copy(W3(-6, 0.6, zf - 1.2)); g.add(fogo); }
       Object.assign(C, { interior: true, ceu: v === "noite" ? "qwantani_night_puresky" : "kloofendal_48d_partly_cloudy_puresky", sol: [-6, 8, 30], corSol: v === "noite" ? "#8090c0" : "#ffe6c0", forca: v === "noite" ? 0.4 : 2.0, amb: v === "noite" ? 0.15 : 0.35, neblina: undefined });
       break; }
     default: throw new Error("cenário " + id);

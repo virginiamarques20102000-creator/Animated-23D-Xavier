@@ -3,7 +3,7 @@
 SH.forEach((s, i) => { s.t0 = i === 0 ? 0 : F(s.f) - 0.07; });
 SH.forEach((s, i) => { s.t1 = i + 1 < SH.length ? SH[i + 1].t0! : DUR + 1; s.cam = camDe(s, s.t0!, Math.min(s.t1!, DUR)); });
 // câmera da placa: onde a câmera está a 65 % do plano (depois do golpe principal)
-SH.forEach((s) => { const T = Math.min(s.t1!, DUR) - s.t0!, c = s.cam!(0.65, T * 0.65); s.placa = { x: c.x, y: c.y, z: c.z, fov: c.fov, shift: c.shift ?? 0 }; });
+SH.forEach((s) => { const T = Math.min(s.t1!, DUR) - s.t0!, u = s.m === "in" || s.m === "desce" ? 0 : s.m === "out" || s.m === "sobe" ? 1 : 0.5, c = s.cam!(u, T * u); s.placa = { x: c.x, y: c.y, z: c.z, fov: c.fov, shift: c.shift ?? 0 }; });
 export const PLACAS = SH.map((s, i) => ({ i, set: s.set, cam: s.placa!, zs: s.zs ?? s.z }));
 export const MEIOS = SH.map((s) => +((s.t0! + Math.min(s.t1!, DUR)) / 2).toFixed(2));
 
@@ -26,7 +26,7 @@ const desenha = (g: Ctx2, i: number, t: number) => {
   sh.a(A, t, lt);
   A.A.sort((a, b) => b.z - a.z).forEach((it) => it.d(g, c));
   if (sh.wx) weather(g, lt, sh.wx[0], sh.wx[1], sh.wx[2]);
-  if (sh.set?.includes("noite")) tint(g, "#4a5a9a", 0.18, "multiply");
+  if (sh.set?.includes("noite")) tint(g, "#2a3a7a", 0.32, "multiply");
   if (sh.hum) tint(g, sh.hum[0], sh.hum[1], "multiply");
   A.fr.forEach((d) => d(g, c));
 };
