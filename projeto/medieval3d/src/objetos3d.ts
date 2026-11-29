@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { peca, toon } from "./bonecos3d";
 
 const esf = (r: number, s = 18) => new THREE.SphereGeometry(r, s, Math.round(s * 0.75));
-export const coxa = () => { const g = new THREE.Group();
+export const coxa = () => { const g = new THREE.Group(); g.scale.setScalar(0.75);
   const osso = peca(new THREE.CapsuleGeometry(0.018, 0.1, 4, 8), "#f4ecdc", g, 0.006); osso.rotation.z = Math.PI / 2; osso.position.x = -0.06;
   for (const s of [1, -1]) { const n = peca(esf(0.022, 10), "#f4ecdc", g, 0.005); n.position.set(-0.13, 0.015 * s, 0); }
   const carne = peca(esf(0.07, 16), "#b8642e", g, 0.008); carne.scale.set(1.35, 1, 1); carne.position.x = 0.04;
