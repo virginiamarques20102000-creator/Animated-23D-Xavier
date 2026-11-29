@@ -565,7 +565,7 @@ export type Arms = [P2[], P2[]];
 /** held prop; for the hammer the number is the strike 0 (raised) .. 1 (struck) */
 export type Prop = null | "icecream" | "shako" | ["hammer", number] | ["katana", number] | ["pistol", number] | ["spear", number] | ["bow", number] | [string, number];
 /** held props (arm "up" 0..1, -1 = hugged at the chest) */
-const MED = ["coxa", "taca", "pao", "sal", "chifre", "saco", "mao"];
+const MED = ["coxa", "taca", "pao", "sal", "chifre", "saco", "mao", "tambor", "flauta", "frasco", "sapato", "vela"];
 const HOLD: Record<string, number> = { suitcase: 0, portfolio: 0, torch: 1, flag: 1, brush: 0.45, book: -1, paper: -1, baby: -1, ballot: 0.3, fist: 1 };
 
 const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
@@ -776,6 +776,11 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       else if (k === "chifre") { const L = ((prop as any)[2] ?? 1) * 120 * u, ang = rad((prop as any)[3] ?? 70); const ex = hx + Math.cos(ang) * L, ey = hy + Math.sin(ang) * L, nx = -Math.sin(ang), ny = Math.cos(ang);
         p.poly([[hx + nx * 5 * u, hy + ny * 5 * u], [ex, ey], [hx - nx * 5 * u, hy - ny * 5 * u]], "#fbf6ea", 1.6 * u);
         for (let i = 1; i < 9; i++) { const f = i / 9, w0 = 5 * u * (1 - f); p.stroke([[hx + Math.cos(ang) * L * f + nx * w0, hy + Math.sin(ang) * L * f + ny * w0], [hx + Math.cos(ang) * L * (f + 0.05) - nx * w0, hy + Math.sin(ang) * L * (f + 0.05) - ny * w0]], 1.1 * u, "#b8a888"); } }
+      else if (k === "tambor") { p.ell(hx - 6 * u, hy + 22 * u, 24 * u, 9 * u, "#e8dcc0", 1.8 * u); p.poly([[hx - 30 * u, hy + 22 * u], [hx + 18 * u, hy + 22 * u], [hx + 18 * u, hy + 50 * u], [hx - 30 * u, hy + 50 * u]], "#b8323a", 1.8 * u); for (let i = 0; i < 4; i++) p.stroke([[hx - 30 * u + i * 16 * u, hy + 22 * u], [hx - 22 * u + i * 16 * u, hy + 50 * u]], 1.4 * u, "#e8c44a"); p.stroke([[hx, hy], [hx - 10 * u, hy - 22 * u]], 2.4 * u, "#6a4426"); }
+      else if (k === "flauta") { p.band([[hx - 14 * u, hy + 22 * u], [hx + 10 * u, hy - 26 * u]], "#c9a24a", 5 * u, 1.2 * u, "round"); for (let i = 0; i < 4; i++) p.dot(hx - 7 * u + i * 4.5 * u, hy + 8 * u - i * 9 * u, 1.4 * u, "#3a2a1a"); }
+      else if (k === "frasco") { p.ell(hx, hy - 12 * u, 9 * u, 11 * u, "#9ad0e8", 1.6 * u); p.poly([[hx - 3 * u, hy - 22 * u], [hx + 3 * u, hy - 22 * u], [hx + 3 * u, hy - 30 * u], [hx - 3 * u, hy - 30 * u]], "#9a6a3a", 1.2 * u); }
+      else if (k === "sapato") { p.poly([[hx - 4 * u, hy - 4 * u], [hx + 26 * u, hy - 2 * u], [hx + 30 * u, hy + 8 * u], [hx - 6 * u, hy + 8 * u]], "#c0202a", 1.8 * u); }
+      else if (k === "vela") { p.poly([[hx - 4 * u, hy - 30 * u], [hx + 4 * u, hy - 30 * u], [hx + 4 * u, hy + 4 * u], [hx - 4 * u, hy + 4 * u]], "#f6efdc", 1.4 * u); p.ell(hx, hy - 36 * u, 3.5 * u, 6 * u, "#ffd25a", 0.8 * u); }
       else if (k === "saco") { p.poly([[hx - 4 * u, hy + 2 * u], [hx - 16 * u, hy + 14 * u], [hx - 13 * u, hy + 30 * u], [hx, hy + 34 * u], [hx + 13 * u, hy + 30 * u], [hx + 16 * u, hy + 14 * u], [hx + 4 * u, hy + 2 * u]], "#a8844a", 1.8 * u); p.ell(hx, hy + 20 * u, 5 * u, 5 * u, "#ffd24a", 1.2 * u); }
       p.dot(hx, hy, 5.5 * u);
     } else if (Array.isArray(prop) && HOLD[prop[0]] !== undefined) {

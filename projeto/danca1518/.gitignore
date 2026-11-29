@@ -1,0 +1,6 @@
+cena/*.js
+out/
+*.mp4
+som/voz16.wav
+som/voz_bruta.wav
+som/mix.wav

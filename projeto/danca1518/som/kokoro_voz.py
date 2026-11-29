@@ -1,0 +1,1 @@
+../medieval3d/som/kokoro_voz.py
