@@ -22,6 +22,8 @@ const MEDICO = O({ cara: { olho: 0.95, sob: 1.2, nariz: 4, rugas: 2, olheira: fa
 const ODO = O({ cara: { olho: 0.82, vao: 1.0, sob: 1.5, sobI: 2, nariz: 4, cicatriz: 1, rugas: 2, olheira: false, sardas: false }, jacket: "#f4efe2", pants: "#6a6e74", boots: "#3a3028", hat: "coifnasal", cap: "#8a9098", band: "#9aa2ac", beard: "#9a9590", cruz: "#b01e1e", malha: true, cloak: "#f4efe2", shield: "#f4efe2", shieldB: "#141414", shieldP: 6, kite: true, belt: "#3a2a1a" });
 /** Alberto, bispo de Belém, que levou a Vera Cruz em Montgisard */
 const BISPO = O({ cara: { olho: 0.9, sob: 1.0, nariz: 2, rugas: 2, cicatriz: 0 }, jacket: "#e8dcc0", dress: "#f2ecdc", pants: "#e8dcc0", hat: "mitre", cap: "#f2ede0", beard: "#b8b4ae", scarf: "#c9a24a", cross: true });
+/** Inês (Agnes) de Courtenay, mãe de Balduíno: véu, vestido azul */
+const AGNES = O({ cara: { olho: 1.05, sob: 0.8, nariz: 1, rugas: 0, cicatriz: 0, pupila: 1 }, jacket: "#2a3a6a", dress: "#2a3a6a", pants: "#2a3a6a", hat: "veil", cap: "#f2ece0", belt: "#c9a24a", necklace: true });
 /** Balduíno V: menino de 5 anos, louro, coroado */
 const BAL_V = O({ cara: { olho: 1.2, vao: 1.0, sob: 0.7, nariz: 0, rugas: 0, cicatriz: 0, pupila: 1 }, jacket: "#f2ede2", pants: "#e8dcc0", boots: "#c9a24a", hat: "crown", hair: "#e8c870", build: "kid", cruz: "#d8a83a", cloak: "#7a1a2a" });
 /** Sibila, irmã do rei e mãe de Balduíno V: véu, vestido vinho */

@@ -507,8 +507,7 @@ const construir = async (id: string): Promise<Cenario> => {
       Object.assign(C, { sol: [-2, 14, 30], corSol: "#fff0d0", forca: 1.0, amb: 0.25, neblina: ["#1a140e", 18, 50] }); break; }
     case "conselho": { // sala do conselho: mesa comprida, cadeiras, mapa, estandartes, janelas ogivais
       const zf = 13.5, lg = 5.5 + r() * 2; INT(zf, lg, 6, r() < 0.5 ? "calcario" : "calcarioV", r() < 0.5 ? "piso" : "tabua");
-      await nat(g, "dining_table", 0, zf - 5, 1.6, 0); for (let i = 0; i < 4; i++) for (const sx of [-1, 1]) await nat(g, "WoodenChair_01", sx * 1.2, zf - 6.6 + i * 1.1, 1, sx * Math.PI / 2);
-      const mp = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.6), mt("areia")); mp.rotation.x = -Math.PI / 2; mp.position.copy(V(0, 1.27, zf - 5)); g.add(mp);
+      tapeteChao(g, 0, zf - 4, 4, 5);
       for (let i = 0; i < 3; i++) { const j = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 2.2), new THREE.MeshBasicMaterial({ color: "#fff2d4" })); j.position.copy(V((i - 1) * 3.2, 3.6, zf - 0.27)); j.rotation.y = Math.PI; g.add(j); }
       for (const sx of [-1, 1]) { tapecaria(g, sx * (lg - 0.3), 3.4, zf - 4, sx < 0 ? "jerusalem" : "cruzV", undefined, 1, sx * Math.PI / 2); braseiro(g, sx * (lg - 1.2), zf - 2, C, 8); }
       Object.assign(C, { sol: [4, 10, 30], corSol: "#ffecc8", forca: 1.0, amb: 0.3, neblina: ["#1a120a", 14, 40] }); break; }
