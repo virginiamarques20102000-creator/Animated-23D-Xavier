@@ -1,6 +1,6 @@
 # Canal medieval (YouTube, inglês, 16:9): tudo o que foi feito e aprendido
 
-Leia isto primeiro numa sessão nova. Branch: `ccr-f0cdad49-2mzomx`.
+Leia isto primeiro numa sessão nova. Branch mais recente: `ccr-b4423dce-ohvzs9` (tem tudo: danca10 + vikings). O projeto modelo para vídeos novos é **`projeto/vikings/`** (seção logo abaixo).
 
 ## Decisões do dono do canal
 - Canal **100% em inglês**, histórias **medievais**, vídeos **16:9** de ~10 min (+ Shorts cortados deles). Orçamento zero.
@@ -13,6 +13,45 @@ Leia isto primeiro numa sessão nova. Branch: `ccr-f0cdad49-2mzomx`.
 - Thumbnails: estilo **ilustração dramática sem texto** (referência: Agent Flappy): personagem grande no centro com expressão forte,
   multidões dos dois lados, céu vermelho/laranja, fumaça, brasas, estandartes. Exemplo: `projeto/danca10/thumbnail.jpg` (gerada por `src/capa.ts`).
 - Não gastar créditos à toa: conferir com folhas de contato antes de renderizar; render em pedaços.
+
+## Vídeo pronto 2: "The Great Heathen Army" (865–878), v2 aprovada — `projeto/vikings/` (USE ESTE COMO MODELO)
+11 min 15 s, 16:9, **60 FPS** (o YouTube não mostra mais que 60; 120 FPS não vale o render em dobro). Saída: `out/The_Great_Heathen_Army_v2.mp4` (1 GB) e `_envio.mp4` (114 MB).
+Textos: `youtube.md` (títulos, descrição, capítulos, fontes, créditos de música/animações). Capas: `out/thumbnail_com_titulo.jpg`, `out/thumbnail_sem_texto.jpg`.
+
+### O que o dono pediu e aprovou (regras para os próximos vídeos)
+- **Cenários nunca se repetem**: cada plano usa `S(tipo, luz)`, que gera um id único `tipo.semente@luz` e dá erro se repetir. 25 céus HDRI (tabela `LUZ` em `sets3d.ts`).
+- **Personagens únicos**: rosto com traços próprios (olho, vão, sobrancelha, nariz, boca, cicatriz, sardas, rugas, olheira, pintura, tapa-olho) em `toon.ts` (`tracos`/`cara`); figurantes gerados por id (`vkGen`, `ingGen`, `aldGen`), nunca de uma lista curta. Protagonistas com `cara` fixa e capa.
+- **Movimento realista**: todo boneco é animado por captura de movimento (Universal Animation Library 1 e 2, Quaternius, CC0), redesenhado no estilo do canal (`src/mocap.ts`). Nada de boneco parado ou "teleportando".
+- **Ação mostrada, não narrada**: se diz "flechas", mostrar os arqueiros e o voo da flecha com rastro (`arqueiros`, `flechaVoo`); "capturaram" → corda puxando o prisioneiro (`captura`); "destruíram" → machado na porta, lascas, tochas incendiando telhados (`portaQuebra`, `destrocos`, `OverhandThrow`); batalhas = duelos coreografados (`duelo`, `batalha`).
+- **Lugar certo para cada cena**: reis no salão real/conselho ou acampamento de guerra, nunca soltos no gramado.
+- **Câmera**: nada de começar pelos pés (sem `pes`/`sobe` com personagens); movimentos alternados sem repetir em sequência (agendador no topo de `fim.ts`); drone (`voa`) usado com moderação.
+- **Transições variadas** (`tr` no plano): corte, dissolve, chicote (`whip`), clarão (`flash`), escurecer (`escuro`) e **"volta ao passado"** (`passado`: ondulação + sépia + queima de filme + sino) sempre que a narração fala do passado ou de uma fonte antiga.
+- **Visual nostálgico**: tons quentes de filme, bloom suave, poeira e riscos, vazamento de luz, vinheta (fim de `quadro` em `fim.ts`).
+- **Falas curtas** dos personagens quando fizer sentido, com legenda, vozes Kokoro diferentes do narrador (Alfred = `bm_fable` mais fina; chefe viking = `bm_lewis` −3,5 semitons; `bm_daniel`, `bf_emma`…). `som/falas.py` encaixa as falas entre as frases e refaz os tempos das palavras.
+- **Música real, livre de direitos**: Kevin MacLeod (incompetech.com, CC BY 4.0 — crédito na descrição), uma faixa por capítulo, abaixando sob a voz (`som/som.py`).
+- Thumbnail: cena 3D renderizada com bloom (ver "Capa realista"); versões com e sem texto. Título chamativo e honesto (sem números errados).
+
+### Pipeline (vikings)
+1. Roteiro → `roteiro_en.txt` (anos por extenso: "eight sixty-five"; nomes com Æ simplificados para a voz). Conferir fatos; corrigir atribuições (ex.: episódio da missa em Ashdown é do Asser, não da Crônica).
+2. Voz: `python3 som/voz_paragrafos.py roteiro_en.txt som/voz_bruta.wav bm_george 0.86` (parágrafo a parágrafo, pausa entre eles).
+3. Tempos: `ffmpeg -i som/voz_bruta.wav -ar 16000 -ac 1 som/voz16.wav` e `python3 ../../voz_kokoro/tempos.py som/voz16.wav roteiro_en.txt som/palavras_narr.json en`.
+4. Falas: `python3 som/falas.py` (gera `som/voz_dialogos.wav`, `som/palavras.json`, `som/falas.json`); depois filtro de voz → `som/voz.wav` (comando no histórico do git).
+5. Código: `src/cabeca.ts` (imports, tempos F/W), `elenco.ts` (personagens, figurantes, cena `Sc` com `b()`, `p()`, `andar`, `fila`, `tropa`, `duelo`, `batalha`, `arqueiros`, `captura`, `cavaleiro`, `ovelha`), `mapa.ts` (mapa em pergaminho animado), `corpo.ts` (enquadramentos, movimentos, efeitos: fogo, fumaça, brasas, raios de luz, neblina, cartelas, carimbos), `planos.ts` (um `P_`/`M_` por frase ou palavra-chave `w`), `fim.ts` (agendador de câmera/transições, cobertura das placas, quadro final). `./montar.sh` junta tudo e empacota.
+6. Placas 3D: `node placas.mjs 0 100` e `node placas.mjs 100 999` (**2 processos cabem** depois que `liberar()` passou a soltar a memória de cada cenário). `FORCAR=1 LISTA=3,7,9 node placas.mjs 0 999` refaz só algumas.
+7. Conferir: `node meios.mjs cena > meios.json` + `node render.mjs cena pasta --fotos t1,t2,... --pagina video.html` + folha de contato (PIL). Revisar TODAS as cenas antes do render longo.
+8. Som: `node info.mjs` (exporta tipo de cenário/transição de cada plano) e `python3 som/som.py` → `som/mix.wav`.
+9. Vídeo: 3 processos `node render.mjs cena out/p_X.mp4 --fps 60 --de A --ate B` (~5 quadros/s cada, ~50 min para 11 min de vídeo), concat + mix + `loudnorm=I=-14:TP=-1.5:LRA=7`; versão de envio 2 passadas 1200k.
+
+### Lições técnicas (vikings)
+- **Borda preta**: acontecia quando a câmera andava além da placa. Agora `fim.ts` amostra o caminho inteiro da câmera e abre o campo de visão da placa até cobrir (placa mais alta: `MARGEM_V = 1.75`). Movimentos laterais são proporcionais à distância (`0.16 * d`).
+- Modelos do Poly Haven vêm em escala real e grande: falésias têm 40–90 m e campos de rocha 20–60 m — usar escala ~1 e longe; pinheiros `fir_sapling*` têm copa de 5 m × escala: tirar árvores de perto da câmera (`|x| < 16 && z < 18`), senão galhos tapam a cena.
+- UAL1 e UAL2 têm o mesmo esqueleto com nomes de ossos diferentes (`DEF-hips` × `pelvis`); clipes da UAL2 só animam a cena da UAL2. Limitar o deslocamento do quadril (algumas animações andam sozinhas).
+- Cavalos/ovelhas: `Horse.fbx`/`Sheep.fbx` (Quaternius Farm Animals, CC0) renderizados em 3D com a mesma câmera da cena, `MeshToonMaterial` + contorno de tinta 2D; cavaleiro sentado com `Driving_Loop`.
+- Wikimedia bloqueia downloads de áudio (429) neste IP; usar incompetech.com direto. Hosts liberados no ambiente: incompetech.com, opengameart.org, quaternius.com, huggingface.co.
+- Cabeça do boneco: `bodyFront(..., { soCabeca: true })` desenha só a cabeça (rosto, elmo, barba) para colar no corpo animado.
+
+### Capa realista (`src/capa3d.ts` + `node capa3d.mjs saida.jpg [variante]`)
+Three.js com HDRI de pôr do sol, falésias/rochas fotogramétricas, frota, aldeia pegando fogo, guerreiros = manequim da UAL posado (`Sword_Attack` no herói) com elmo, cota de malha, manto, escudo e machado; brasas (sprites aditivos), raios de luz, `UnrealBloomPass`, contraluz e sombras longas; acabamento 2D (céu multiplicado em vermelho, vinheta, grão). Areia **fosca** (senão o sol reflete e estoura). Texto: DejaVu Serif Bold, degradê dourado, contorno escuro e brilho de fogo (PIL). Sem gerador de imagem por IA aqui: realismo vem de render 3D com silhuetas.
 
 ## Vídeo pronto: "The Dancing Plague of 1518" (9 min 29 s) — `projeto/danca10/`
 - `roteiro_en.txt` (1.600 palavras, gancho com perguntas nos 30 s iniciais), `youtube.md` (título, descrição, 14 capítulos, fontes, tags).
@@ -47,7 +86,7 @@ Leia isto primeiro numa sessão nova. Branch: `ccr-f0cdad49-2mzomx`.
 - `projeto/medieval3d/`: testes "The Poison Taster" (bonecos 3D simples e manequim com captura de movimento), descartados.
 - `projeto/provador/`: primeiro teste em português, descartado.
 
-## Lições
+## Lições (gerais)
 - Cenários repetidos incomodam o dono: variar lugar, ângulo e luz em todo plano. Interiores lisos parecem genéricos (usar pedra, estandartes, lareira).
 - A expressão "feliz" de olho branco ficava estranha; nos bonecos 2D, usar fear/shock/shout para drama.
 - Arquivo de vídeo > ~120 MB não chega pelo envio de arquivos: comprimir (2 passadas, 1400k) antes de mandar.

@@ -1,9 +1,12 @@
 # YouTube: The Great Heathen Army
 
-## Título (sugestões)
-1. **The Viking Army That Broke England's Kingdoms (865–878)**
-2. How One Viking Army Brought England to Its Knees
-3. The Great Heathen Army: The Invasion That Created England
+## Título (o mais forte primeiro)
+1. **They Didn't Come for Gold. They Came for England.**
+2. The Viking Army That Refused to Leave (And Broke England Forever)
+3. Three Kingdoms Fell. Only One King Stood in Their Way.
+4. Why England's Kings Were Terrified of This Viking Army
+
+Capa: `out/thumbnail_com_titulo.jpg` ("THEY CAME TO STAY" + 865 AD) ou `out/thumbnail_sem_texto.jpg`.
 
 ## Descrição
 
