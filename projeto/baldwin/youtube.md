@@ -1,10 +1,13 @@
 # Baldwin IV — The Leper King (YouTube)
 
 ## Títulos (escolha um)
-1. The Leper King Who Humiliated Saladin
-2. How a 16-Year-Old Leper King Defeated Saladin
-3. Baldwin IV: The Dying King Who Crushed Saladin's Army
-4. The Teenage King Saladin Underestimated
+1. **The 16-Year-Old Leper King Who Humiliated Saladin (Montgisard 1177)** ← recomendado
+2. The Dying Teenage King Saladin Should Have Feared | Baldwin IV, the Leper King
+3. How a Leper King With 375 Men Defeated Saladin's Army
+4. Baldwin IV: The Leper King Who Crushed Saladin at Montgisard
+
+Por que o 1: tem as palavras que o nicho busca (Leper King, Saladin, Montgisard), um contraste que gera curiosidade (menino doente × sultão mais poderoso) e não repete o texto da thumbnail ("375 vs 26,000"): um completa o outro.
+Thumbnail: `capa/thumbnail_com_titulo.jpg` (2560×1440), `capa/thumbnail_com_titulo_1280.jpg` e `capa/thumbnail_sem_texto.jpg`.
 
 ## Descrição
 In November 1177, a sixteen-year-old king whose body was being destroyed by leprosy rode out against Saladin, the most powerful ruler in the Middle East — and won one of the most surprising victories of the Crusades.
