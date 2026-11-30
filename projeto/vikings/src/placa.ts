@@ -4,9 +4,9 @@
 import * as THREE from "three";
 import { cenario, ceu, ehNoite, liberar } from "./sets3d";
 export type CamM = { x: number; y: number; z: number; fov: number; shift?: number };
-export const MARGEM = 1.3, PW = Math.round(1920 * MARGEM), PH = Math.round(1080 * MARGEM);
+export const MARGEM = 1.3, MARGEM_V = 1.75, PW = Math.round(1920 * MARGEM), PH = Math.round(1080 * MARGEM_V);
 /** extensão (em metros) da placa colocada como plano na profundidade zp */
-export const extensao = (c: CamM, zp: number) => { const d = zp - c.z, t = Math.tan((c.fov * Math.PI) / 360), hw = d * t * MARGEM, hh = hw * (1080 / 1920), f = 960 / t, yc = c.y + ((c.shift ?? 0) * d) / f; return { x0: c.x - hw, x1: c.x + hw, y0: yc - hh, y1: yc + hh }; };
+export const extensao = (c: CamM, zp: number) => { const d = zp - c.z, t = Math.tan((c.fov * Math.PI) / 360), hw = d * t * MARGEM, hh = d * t * MARGEM_V * (1080 / 1920), f = 960 / t, yc = c.y + ((c.shift ?? 0) * d) / f; return { x0: c.x - hw, x1: c.x + hw, y0: yc - hh, y1: yc + hh }; };
 let R: THREE.WebGLRenderer | null = null;
 export const fotografar = async (setId: string, c: CamM, zs: number) => {
   if (!R) { R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.setSize(PW, PH, false); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; }
@@ -20,8 +20,8 @@ export const fotografar = async (setId: string, c: CamM, zs: number) => {
   for (const [lx, ly, lz, lc, li, ld] of C.luzes ?? []) { const p = new THREE.PointLight(lc, li, ld, 1.6); p.position.set(lx, ly, -lz); cena.add(p); }
   if (ehNoite(setId)) { const p = new THREE.PointLight("#ffa850", 40, 22, 1.5); p.position.set(c.x + 1.5, 3.2, -(zs - 1.5)); cena.add(p); }
   if (C.interior) { const p = new THREE.PointLight("#ffb060", 25, 18, 1.6); p.position.set(c.x, 3.2, -(zs - 1)); cena.add(p); }
-  const vf = (2 * Math.atan(Math.tan((c.fov * Math.PI) / 360) * MARGEM * (1080 / 1920)) * 180) / Math.PI;
-  const cam = new THREE.PerspectiveCamera(vf, 16 / 9, 0.1, 2000); cam.position.set(c.x, c.y, -c.z); cam.setViewOffset(PW, PH, 0, -(c.shift ?? 0), PW, PH);
+  const vf = (2 * Math.atan(Math.tan((c.fov * Math.PI) / 360) * MARGEM_V * (1080 / 1920)) * 180) / Math.PI;
+  const cam = new THREE.PerspectiveCamera(vf, PW / PH, 0.1, 2000); cam.position.set(c.x, c.y, -c.z); cam.setViewOffset(PW, PH, 0, -(c.shift ?? 0), PW, PH);
   const d = zs - c.z, corte = Math.max(0.3, d - 0.35);
   // fundo: com céu, só o que está depois do assunto
   cena.background = C.interior ? new THREE.Color("#1a1410") : sky; cam.near = corte; cam.far = 2000; cam.updateProjectionMatrix();

@@ -9,3 +9,6 @@ cena/placas/
 cena/*.js
 src/filme.ts
 cam.mjs
+cena/sonda.*
+cena/boneco.*
+cena/todas.*

@@ -1,9 +1,13 @@
 // "The Great Heathen Army" (865–878) — ~10,5 min. Cenários 3D do século IX (placas pré-renderizadas por plano) + personagens 2.5D.
 import { Cam, VW, VH, P, Act, drawAct, drawLayer, drawSprite, Sprite, Layer, glow, caption, bigText, stamp, post, tint, weather, fire, clamp, lerp, smooth, easeIn, easeOut, hash, puff, beam, smokeCol, boom, mixc, rng } from "../../medieval2d/src/engine";
 import type { Outfit, FrontOpts } from "../../medieval2d/src/toon";
+import { INK } from "../../medieval2d/src/toon";
+import FALAS_J from "../som/falas.json";
 import { dinT, soco } from "../../src/videos/dinamica";
 import { extensao, CamM } from "./placa";
 import { ehNoite } from "./sets3d";
+import { carregarMocap, carregarBichos, desenhaBoneco, desenhaAnimais, comContorno } from "./mocap";
+import type { Boneco, Arma, Animal } from "./mocap";
 import PAL from "../som/palavras.json";
 
 export const OFF = 0.5;

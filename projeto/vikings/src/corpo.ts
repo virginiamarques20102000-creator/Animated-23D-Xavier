@@ -4,7 +4,7 @@ type Enq = "geral" | "medio" | "close" | "rosto" | "alto" | "baixo" | "pes" | "m
 const ENQ: Record<Enq, [number, number, number, number]> = { geral: [10, 2.3, 46, -40], medio: [5.2, 1.55, 38, 0], close: [2.6, 1.5, 32, 0], rosto: [2.9, 1.5, 28, 0], alto: [15, 8, 48, -280], baixo: [4.6, 0.65, 44, 170], pes: [2.3, 0.4, 30, -280], multi: [12, 4.4, 48, -150], drone: [26, 14, 50, -330] };
 type Mov = "in" | "out" | "esq" | "dir" | "sobe" | "desce" | "fixo" | "voa";
 type Plano = { f: number; w?: string; set: string | null; x: number; z: number; e: Enq; m: Mov; k?: string; a: (A: Sc, t: number, lt: number) => void; hum?: [string, number]; wx?: ["rain" | "snow" | "ash" | "dust", number, number]; fade?: number; d?: number; cy?: number; fov?: number; zs?: number; sub?: number; hits?: number[];
-  mapa?: (t: number, lt: number) => EstadoMapa; faixa?: number; flash?: boolean; sepia?: boolean; t0?: number; t1?: number; cam?: (u: number, lt: number) => Cam; placa?: CamM };
+  mapa?: (t: number, lt: number) => EstadoMapa; faixa?: number; tr?: "corte" | "fade" | "flash" | "whip" | "passado" | "escuro"; flash?: boolean; sepia?: boolean; t0?: number; t1?: number; cam?: (u: number, lt: number) => Cam; placa?: CamM };
 const P_ = (f: number, set: string | null, x: number, z: number, e: Enq, m: Mov, a: Plano["a"], o: Partial<Plano> = {}): Plano => ({ f, set, x, z, e, m, a, ...o });
 /** mapa: plano sem cenário 3D */
 const M_ = (f: number, mapa: Plano["mapa"], a: Plano["a"] = () => {}, o: Partial<Plano> = {}): Plano => ({ f, set: null, x: 0, z: 10, e: "medio", m: "fixo", a, mapa, fade: 0.3, ...o });
@@ -14,8 +14,8 @@ const S = (tipo: string, luz: string) => { SEM[tipo] = (SEM[tipo] ?? 0) + 1; con
 const camDe = (p: Plano, t0: number, t1: number): ((u: number, lt: number) => Cam) => {
   const [d0, y0, fov0, sh0] = ENQ[p.e], d = p.d ?? d0, y = (p.cy ?? y0) + (p.sub ?? 0), fov = p.fov ?? fov0;
   const V = (dd: number, dx = 0, dy = 0, df = 0) => [p.x + dx, y + dy, p.z - dd, fov + df, sh0];
-  const [a, b] = p.m === "in" ? [V(d * 1.18), V(d * 0.88, 0, -0.04, -2)] : p.m === "out" ? [V(d * 0.86, 0, 0, -2), V(d * 1.16, 0, 0.1)] : p.m === "esq" ? [V(d, 1.1), V(d * 0.97, -0.9)] : p.m === "dir" ? [V(d, -1.1), V(d * 0.97, 0.9)]
-    : p.m === "sobe" ? [V(d, 0, -0.35), V(d * 1.05, 0, 0.6)] : p.m === "desce" ? [V(d * 1.05, 0, 0.7), V(d * 0.95, 0, -0.2)] : p.m === "voa" ? [V(d * 1.25, -2.5, 1.2), V(d * 0.85, 2.0, -0.6)] : [V(d * 1.02), V(d * 0.98, 0.15)];
+  const [a, b] = p.m === "in" ? [V(d * 1.18), V(d * 0.88, 0, -0.04, -2)] : p.m === "out" ? [V(d * 0.86, 0, 0, -2), V(d * 1.16, 0, 0.1)] : p.m === "esq" ? [V(d, 0.16 * d), V(d * 0.97, -0.14 * d)] : p.m === "dir" ? [V(d, -0.16 * d), V(d * 0.97, 0.14 * d)]
+    : p.m === "sobe" ? [V(d, 0, -0.35), V(d * 1.05, 0, 0.6)] : p.m === "desce" ? [V(d * 1.05, 0, 0.7), V(d * 0.95, 0, -0.2)] : p.m === "voa" ? [V(d * 1.2, -0.12 * d, 0.05 * d), V(d * 0.88, 0.1 * d, -0.02 * d)] : [V(d * 1.02), V(d * 0.98, 0.15)];
   const tk = p.k ? W(p.f, p.k) : t0 + (t1 - t0) * 0.3;
   const c = dinT(t0, a, [[Math.max(t0 + 0.1, tk), b]]);
   return p.hits?.length ? soco(c, p.hits.map((h) => [h - t0, 0.12] as [number, number])) : c;

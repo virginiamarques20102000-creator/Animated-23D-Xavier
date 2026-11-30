@@ -341,6 +341,15 @@ const construir = async (id: string): Promise<Cenario> => {
       for (let i = 0; i < 40; i++) await nat(g, "fern_02", (r() < 0.5 ? -1 : 1) * (3 + r() * 8), r() * 30, 0.8 + r() * 0.6, r() * 6);
       if (r() < 0.6) await nat(g, "dead_tree_trunk_02", (r() - 0.5) * 10, 8 + r() * 10, 1 + r() * 0.5, r() * 6);
       break; }
+    case "florestaM": { // floresta sombria: árvores mortas retorcidas, troncos caídos, pinheiros escuros, chão de lama, névoa
+      terreno(g, -200, 200, -40, 260, "lama", 3, sem, 0.15, 6, 8); plano(g, -2.2, 2.2, -10, 120, "terra", 0.02, 0.3);
+      const morta = (x: number, z: number, h: number) => { const m = cor("#2a241e"); const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.12 * h / 6, 0.32 * h / 6, h, 7), m); tr.position.copy(V(x, h / 2, z)); tr.rotation.z = (r() - 0.5) * 0.25; g.add(tr);
+        for (let k = 0; k < 6; k++) { const L2 = h * (0.25 + r() * 0.3), gb = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.07, L2, 5), m), a2 = r() * 6.28, y = h * (0.45 + r() * 0.5); gb.position.copy(V(x + Math.cos(a2) * L2 * 0.4, y + L2 * 0.3, z + Math.sin(a2) * L2 * 0.4)); gb.rotation.set(Math.sin(a2) * 0.9, 0, Math.cos(a2) * 0.9 + (r() - 0.5)); g.add(gb); } };
+      for (let i = 0; i < 70; i++) { const sd = r() < 0.5 ? -1 : 1, x = sd * (3.5 + r() * 40), z = r() * 120; if (r() < 0.55) morta(x, z, 5 + r() * 6); else await pinheiro(g, x, z, 2.6 + r() * 3, r); }
+      for (let i = 0; i < 12; i++) await nat(g, r() < 0.5 ? "dead_tree_trunk" : "dead_tree_trunk_02", (r() < 0.5 ? -1 : 1) * (3 + r() * 14), 4 + r() * 40, 1 + r() * 0.6, r() * 6);
+      for (let i = 0; i < 14; i++) await nat(g, "boulder_01", (r() < 0.5 ? -1 : 1) * (3 + r() * 10), 4 + r() * 30, 0.6 + r() * 1.2, r() * 6);
+      C.neblina = ["#1c2420", 8, 70];
+      break; }
     case "pantano": { // pântano de Somerset (Athelney): água rasa, juncos, ilhotas, névoa
       terreno(g, -200, 200, -40, 260, "lama", 1.5, sem, 0.12, 10, 10); for (let i = 0; i < 14; i++) { const x = -60 + r() * 120, z = 10 + r() * 80, rx = 4 + r() * 10; const w = new THREE.Mesh(new THREE.CircleGeometry(rx, 20), new THREE.MeshStandardMaterial({ color: lz.mar, roughness: 0.08, metalness: 0.3 })); w.rotation.x = -Math.PI / 2; w.scale.y = 0.5 + r() * 0.5; w.position.copy(V(x, 0.06, z)); g.add(w); }
       for (let i = 0; i < 60; i++) juncos(g, -50 + r() * 100, 2 + r() * 60, 16, r, 1.8); for (let i = 0; i < 10; i++) await nat(g, "dead_tree_trunk", -50 + r() * 100, 10 + r() * 60, 0.8 + r() * 0.8, r() * 6);

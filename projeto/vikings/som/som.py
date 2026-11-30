@@ -90,6 +90,10 @@ for k, s in enumerate(INFO[1:], 1):
     if s["mapa"]: papel(s["t0"] + 0.05)
     if s["flash"]: put(boom(), s["t0"], 0.5); [put(metal(rng.uniform(1800, 3200)), s["t0"] + 0.1 + j * 0.37, 0.18, rng.uniform(-0.6, 0.6)) for j in range(4)]
     if s["faixa"] and not s["flash"]: put(baque(48, 1.2), s["t0"] + 0.1, 0.45)
+    if s.get("tr") == "passado":  # volta ao passado: sopro invertido + sino suave
+        w = whoosh(1.0)[::-1]; put(w, s["t0"] - 0.6, 0.18); put(sino(440) * 0.5, s["t0"] + 0.1, 0.12); put(sino(660) * 0.5, s["t0"] + 0.45, 0.08)
+    if s.get("tr") == "escuro": put(baque(42, 1.6), s["t0"] - 0.1, 0.4)
+    if s.get("tr") == "whip": put(whoosh(0.35), s["t0"] - 0.1, 0.3, rng.uniform(-0.6, 0.6))
 # ambiente por cenário
 for k, s in enumerate(INFO):
     t0 = s["t0"]; t1 = INFO[k + 1]["t0"] if k + 1 < len(INFO) else FIM; st = s["set"] or ""; tipo = st.split(".")[0]; luz = st.split("@")[-1] if st else ""
@@ -105,7 +109,12 @@ for t in [W(0, "hundreds"), F(22) + 0.3, W(23, "great") - 0.1, F(32) + 0.2, F(93
 trompa(W(35, "captured"), 2.2, 87, 0.45)
 cascos(W(2, "horses"), W(2, "absolutely"), 0.12); cascos(F(28), F(29) - 0.3, 0.1, 240); cascos(F(30), W(30, "covering"), 0.13); cascos(F(56), F(57) - 0.2, 0.12)
 for t in [F(3) + 0.8, W(16, "monasteries") + 0.2, F(23) + 0.2, F(77) + 0.3, W(105, "king"), W(122, "baptism")]: put(sino(220), t, 0.22); put(sino(330), t + 1.3, 0.12)
-for i in [44, 76, 90, 92]: [flecha(F(i) + 0.2 + j * 0.13) for j in range(8)]
+for i in [35, 42, 76, 90]: [flecha(F(i) + 0.4 + j * 0.37) for j in range(12)]
+# duelos: choque de espadas no ritmo das lutas
+for i in [9, 35, 42, 43, 44, 90, 96, 97, 98, 121]: [put(metal(rng.uniform(1700, 3300)), F(i) + 0.3 + j * 0.8 + rng.uniform(-0.1, 0.1), 0.16, rng.uniform(-0.7, 0.7)) for j in range(int((F(i + 1) - F(i)) / 0.8))]
+# machado na porta, madeira rachando
+for j in range(6): put(baque(140, 0.25), W(2, 'absolutely') + 0.1 + j * 0.48, 0.3, 0.3)
+for j in range(8): put(baque(160, 0.22), F(114) + 0.3 + j * 0.97, 0.18, -0.3)
 for f in [46, 104]: put(baque(40, 1.6), F(f) + 0.3, 0.5)
 for t in np.arange(F(62), F(63), 0.42): passos(t, t + 0.1, 1, 0.12)
 passos(F(53), F(54), 0.36, 0.1); passos(W(111, "forcing"), F(112), 0.5, 0.08)

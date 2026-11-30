@@ -4,55 +4,57 @@ const lid = (t: number, i: number) => { const per = 2.4 + 1.6 * hash(i), k = Mat
 const O = (o: Partial<Outfit>): Outfit => ({ jacket: "#5a4a3a", pants: "#3a3028", boots: "#2a2018", ...o } as Outfit);
 // --- os protagonistas ingleses ---
 /** você: o aldeão da janela (o espectador dentro da história): ruivo, capuz verde-musgo, gibão mostarda */
-const EDRIC = O({ jacket: "#b08a2a", pants: "#4a3a2a", hat: "hair", hair: "#b0481e", moustache: "#a8441c", belt: "#5a3a20" });
+const EDRIC = O({ cara: { olho: 1.1, vao: 1.0, sob: 1.1, nariz: 2, sardas: true, cicatriz: 0, rugas: 0, unida: false }, jacket: "#b08a2a", pants: "#4a3a2a", hat: "hair", hair: "#b0481e", moustache: "#a8441c", belt: "#5a3a20" });
 /** Osberht, rei da Nortúmbria: barba grisalha, manto roxo, aro de ouro */
-const OSBERHT = O({ jacket: "#5a2a6a", pants: "#3a2a3a", boots: "#1e1418", dress: "#5a2a6a", hat: "fillet", hair: "#a8a8a8", beard: "#c8c8c8", beardLong: true, scarf: "#e8c040", fur: "#d8d0c0" });
+const OSBERHT = O({ cara: { olho: 0.85, sob: 1.5, sobI: 2, nariz: 4, rugas: 2, olheira: true, cicatriz: 0 }, jacket: "#5a2a6a", pants: "#3a2a3a", boots: "#1e1418", dress: "#5a2a6a", hat: "fillet", hair: "#a8a8a8", beard: "#c8c8c8", beardLong: true, scarf: "#e8c040", fur: "#d8d0c0" });
 /** Aella, o outro rei da Nortúmbria: moreno, bigode, túnica vermelha, coroa */
-const AELLA = O({ jacket: "#a8282a", pants: "#3a2a24", boots: "#1e1418", hat: "crown", hair: "#2a1a12", moustache: "#2a1a12", belt: "#e8c040", sword: true });
+const AELLA = O({ cara: { olho: 1.0, vao: 1.12, sob: 1.2, sobI: -2, nariz: 1, cicatriz: 2, rugas: 0 }, jacket: "#a8282a", pants: "#3a2a24", boots: "#1e1418", hat: "crown", hair: "#2a1a12", moustache: "#2a1a12", belt: "#e8c040", sword: true });
 /** Burgred, rei da Mércia: robusto, barba preta cheia, túnica verde-escura */
-const BURGRED = O({ jacket: "#2a5a3a", pants: "#2a3a2a", boots: "#1a1410", hat: "crown", hair: "#141010", beard: "#141010", build: "stout", fur: "#6a4a2a", belt: "#c9a24a" });
+const BURGRED = O({ cara: { olho: 0.8, sob: 1.6, unida: true, nariz: 3, rugas: 1, cicatriz: 0 }, jacket: "#2a5a3a", pants: "#2a3a2a", boots: "#1a1410", hat: "crown", hair: "#141010", beard: "#141010", build: "stout", fur: "#6a4a2a", belt: "#c9a24a" });
 /** Æthelred de Wessex: barba castanha, túnica azul real, aro de ouro, homem de oração */
-const ETHELRED = O({ jacket: "#1e3a7a", pants: "#2a2a3a", boots: "#1a1418", dress: "#1e3a7a", hat: "fillet", hair: "#5a3a22", beard: "#5a3a22", cross: true, scarf: "#e8c040" });
+const ETHELRED = O({ cara: { olho: 0.95, sob: 0.9, sobI: -1, nariz: 1, rugas: 1, olheira: true, cicatriz: 0 }, jacket: "#1e3a7a", pants: "#2a2a3a", boots: "#1a1418", dress: "#1e3a7a", hat: "fillet", hair: "#5a3a22", beard: "#5a3a22", cross: true, scarf: "#e8c040" });
 /** Alfred jovem: sem barba, cabelo castanho-claro, túnica verde-azulada, espada */
-const ALFRED = O({ jacket: "#1e6a6a", pants: "#3a3024", boots: "#2a1a10", hat: "hair", hair: "#8a5a2a", belt: "#c9a24a", sword: true });
+const ALFRED = O({ cara: { olho: 1.18, vao: 0.95, sob: 0.85, nariz: 0, rugas: 0, cicatriz: 0, sardas: false, pupila: 1 }, jacket: "#1e6a6a", pants: "#3a3024", boots: "#2a1a10", hat: "hair", hair: "#8a5a2a", belt: "#c9a24a", sword: true });
 /** Alfred rei: o mesmo rosto, agora com barba curta, coroa e manto de pele */
 const ALFRED_REI = O({ ...ALFRED, hat: "crown", beard: "#8a5a2a", fur: "#e8e0d0", jacket: "#1e5a6a" });
 /** Edmund da Ânglia Oriental: loiro, túnica branca e dourada, coroa */
-const EDMUND = O({ jacket: "#efe6d0", pants: "#6a5a3a", boots: "#3a2a1a", hat: "crown", hair: "#d8b050", beard: "#d8b050", sash: "#c9a24a" });
+const EDMUND = O({ cara: { olho: 1.05, vao: 1.05, sob: 0.8, nariz: 1, rugas: 0, cicatriz: 0, pupila: 1 }, jacket: "#efe6d0", pants: "#6a5a3a", boots: "#3a2a1a", hat: "crown", hair: "#d8b050", beard: "#d8b050", sash: "#c9a24a" });
 /** Asser, o monge galês biógrafo de Alfred: capuz cinza, barba branca, pergaminho */
-const ASSER = O({ jacket: "#6a6a6a", pants: "#5a5a5a", dress: "#6a6a6a", hat: "hood", cap: "#5a5a5a", beard: "#e8e8e0", belt: "#3a2a1a" });
+const ASSER = O({ cara: { olho: 0.75, sob: 1.3, sobI: 2, nariz: 4, rugas: 2, olheira: true, cicatriz: 0 }, jacket: "#6a6a6a", pants: "#5a5a5a", dress: "#6a6a6a", hat: "hood", cap: "#5a5a5a", beard: "#e8e8e0", belt: "#3a2a1a" });
 /** bispo do batismo: mitra branca, casula dourada */
-const BISPO = O({ jacket: "#e8dcc0", pants: "#e8dcc0", dress: "#f2ecdc", hat: "mitre", cap: "#f2ede0", beard: "#9a9a9a", scarf: "#c9a24a", cross: true });
+const BISPO = O({ cara: { olho: 0.9, sob: 1.0, nariz: 2, rugas: 1, cicatriz: 0 }, jacket: "#e8dcc0", pants: "#e8dcc0", dress: "#f2ecdc", hat: "mitre", cap: "#f2ede0", beard: "#9a9a9a", scarf: "#c9a24a", cross: true });
+Object.assign(OSBERHT, { cloak: "#3a1a4a" }); Object.assign(AELLA, { cloak: "#4a1010" }); Object.assign(BURGRED, { cloak: "#1a3a22" }); Object.assign(ETHELRED, { cloak: "#14244a" }); Object.assign(ALFRED_REI, { cloak: "#7a1a1a" }); Object.assign(EDMUND, { cloak: "#c8b070" });
 // --- os vikings ---
 /** Guthrum: trança loira na barba, sem elmo, manto verde, colar; depois batizado de branco */
-const GUTHRUM = O({ jacket: "#3a5a2a", pants: "#3a3024", boots: "#2a1a10", hat: "hair", hair: "#e0c070", mane: "#e0c070", beard: "#e0c070", braid: true, necklace: true, fur: "#5a4030", shield: "#2a5a2a", shieldB: "#e8c040", shieldP: 4 });
-const GUTHRUM_BATIZADO = O({ jacket: "#f4f0e6", pants: "#e8e0d0", boots: "#c8c0b0", dress: "#f4f0e6", hat: "hair", hair: "#e0c070", mane: "#e0c070", beard: "#e0c070", braid: true, cross: true });
+const GUTHRUM = O({ cara: { olho: 0.9, vao: 1.1, sob: 1.3, sobI: 1, nariz: 4, cicatriz: 1, rugas: 0 }, jacket: "#3a5a2a", pants: "#3a3024", boots: "#2a1a10", hat: "hair", hair: "#e0c070", mane: "#e0c070", beard: "#e0c070", braid: true, necklace: true, fur: "#5a4030", shield: "#2a5a2a", shieldB: "#e8c040", shieldP: 4 });
+const GUTHRUM_BATIZADO = O({ cara: { olho: 0.9, vao: 1.1, sob: 1.3, sobI: 1, nariz: 4, cicatriz: 1, rugas: 0 }, jacket: "#f4f0e6", pants: "#e8e0d0", boots: "#c8c0b0", dress: "#f4f0e6", hat: "hair", hair: "#e0c070", mane: "#e0c070", beard: "#e0c070", braid: true, cross: true });
 /** o chefe do grande exército: elmo com óculos de ferro, juba preta, barba trançada, pele cinza, machado dinamarquês */
-const CHEFE = O({ jacket: "#5a1a1a", pants: "#2a2020", boots: "#1a1210", hat: "gjermundbu", cap: "#7a828c", mane: "#141010", beard: "#141010", braid: true, fur: "#8a8a8a", shield: "#141414", shieldB: "#e8c040", shieldP: 4 });
+const CHEFE = O({ cara: { olho: 0.8, sob: 1.7, sobI: 3, nariz: 4, cicatriz: 2, pintura: "rgba(30,40,80,0.6)", rugas: 1 }, jacket: "#5a1a1a", pants: "#2a2020", boots: "#1a1210", hat: "gjermundbu", cap: "#7a828c", mane: "#141010", beard: "#141010", braid: true, fur: "#8a8a8a", shield: "#141414", shieldB: "#e8c040", shieldP: 4 });
 /** o segundo chefe: ruivo, barba longa, elmo de bandas, túnica azul */
-const RUIVO = O({ jacket: "#2a3a6a", pants: "#2a2a2a", boots: "#1a1410", hat: "spangen", cap: "#8a929c", mane: "#c0501e", beard: "#c0501e", beardLong: true, fur: "#6a4a2a", shield: "#e8dcc0", shieldB: "#8a1a1a", shieldP: 1 });
+const RUIVO = O({ cara: { olho: 1.0, sob: 1.2, nariz: 3, sardas: true, cicatriz: 1, rugas: 0 }, jacket: "#2a3a6a", pants: "#2a2a2a", boots: "#1a1410", hat: "spangen", cap: "#8a929c", mane: "#c0501e", beard: "#c0501e", beardLong: true, fur: "#6a4a2a", shield: "#e8dcc0", shieldB: "#8a1a1a", shieldP: 1 });
 /** viking número i: combinação única de elmo, cabelo, barba, túnica e escudo */
-const VK_JAQ = ["#6a3a2a", "#3a4a3a", "#5a4a6a", "#7a5a2a", "#2a3a4a", "#6a2a2a", "#4a4a2a", "#3a2a2a", "#5a5a5a", "#2a4a4a", "#7a3a4a", "#4a3a1a"];
-const VK_CAB = ["#e0c070", "#c0501e", "#2a1a12", "#8a5a2a", "#d8d0b8", "#6a3a1a", "#a07030", "#141010"];
-const VK_ESC: [string, string, number][] = [["#b8282a", "#f0e6d0", 1], ["#e8c040", "#1e2a4a", 4], ["#1e3a6a", "#e8dcc0", 2], ["#2a5a2a", "#e8c040", 3], ["#f0e6d0", "#8a1a1a", 0], ["#3a2a1a", "#c8a040", 4], ["#8a1a1a", "#141414", 1], ["#e8dcc0", "#1e3a6a", 3], ["#6a3a1a", "#e8c040", 2]];
-const VIK: Outfit[] = Array.from({ length: 24 }, (_, i) => { const cab = VK_CAB[(i * 5) % VK_CAB.length], e = VK_ESC[(i * 7) % VK_ESC.length], h = ["nasal", "spangen", "gjermundbu", "hair", "spangen", "nasal"][i % 6];
-  return O({ jacket: VK_JAQ[i % VK_JAQ.length], pants: ["#3a3028", "#2a2a2a", "#4a3a2a", "#3a3a4a"][i % 4], boots: "#2a1a10", hat: h, cap: ["#7a828c", "#9aa2ac", "#6a6a70", "#8a8a7a"][i % 4], hair: cab, mane: i % 3 === 2 ? undefined : cab,
-    beard: i % 5 === 3 ? undefined : cab, moustache: i % 5 === 3 ? cab : undefined, braid: i % 4 === 1, beardLong: i % 4 === 2, fur: i % 3 === 0 ? ["#8a7a6a", "#5a4a3a", "#d8d0c0"][i % 3] : undefined, shield: e[0], shieldB: e[1], shieldP: e[2], belt: i % 2 ? "#3a2a1a" : undefined, build: i % 7 === 3 ? "stout" : undefined }); });
-const vk = (i: number) => VIK[((i % VIK.length) + VIK.length) % VIK.length];
+// --- figurantes: cada id gera um visual próprio (nada de cópias) ---
+const PELE = ["#ffe2c2", "#f5c9a0", "#ecd0b6", "#f2d2b0", "#e8bf98", "#fbe0c8", "#d9a880", "#f0c8a8"];
+const CABELO = ["#e0c070", "#c0501e", "#2a1a12", "#8a5a2a", "#d8d0b8", "#6a3a1a", "#a07030", "#141010", "#5a4a3a", "#b88a4a", "#7a2a10", "#9a9a9a"];
+const pega = <T,>(a: T[], id: number, k: number) => a[Math.floor(hash(id * 3.17 + k * 11.3) * a.length)];
+const VK_ESC: [string, string, number][] = [["#b8282a", "#f0e6d0", 1], ["#e8c040", "#1e2a4a", 4], ["#1e3a6a", "#e8dcc0", 2], ["#2a5a2a", "#e8c040", 3], ["#f0e6d0", "#8a1a1a", 0], ["#3a2a1a", "#c8a040", 4], ["#8a1a1a", "#141414", 1], ["#e8dcc0", "#1e3a6a", 3], ["#6a3a1a", "#e8c040", 2], ["#141414", "#c0c0c0", 0], ["#4a6a8a", "#f0e6d0", 1]];
+const vkGen = (id: number): Outfit => { const r = (k: number) => hash(id * 7.31 + k * 1.93), cab = pega(CABELO, id, 1), e = pega(VK_ESC, id, 2), h = pega(["nasal", "spangen", "gjermundbu", "hair", "spangen", "nasal", "hood", "hair"], id, 3);
+  return O({ jacket: pega(["#6a3a2a", "#3a4a3a", "#5a4a6a", "#7a5a2a", "#2a3a4a", "#6a2a2a", "#4a4a2a", "#3a2a2a", "#5a5a5a", "#2a4a4a", "#7a3a4a", "#4a3a1a", "#6a5a3a", "#3a3a5a"], id, 4), pants: pega(["#3a3028", "#2a2a2a", "#4a3a2a", "#3a3a4a", "#5a4a30"], id, 5), boots: "#2a1a10",
+    hat: h, cap: pega(["#7a828c", "#9aa2ac", "#6a6a70", "#8a8a7a", "#5a5a50"], id, 6), hair: cab, mane: r(7) < 0.65 ? cab : undefined, beard: r(8) < 0.82 ? cab : undefined, moustache: r(8) >= 0.82 ? cab : undefined, braid: r(9) < 0.3, beardLong: r(10) < 0.35,
+    fur: r(11) < 0.4 ? pega(["#8a7a6a", "#5a4a3a", "#d8d0c0", "#3a3028"], id, 12) : undefined, cloak: r(13) < 0.3 ? pega(["#4a2a1a", "#2a2a3a", "#5a1a1a", "#3a4a2a"], id, 14) : undefined, shield: e[0], shieldB: e[1], shieldP: e[2], belt: r(15) < 0.6 ? "#3a2a1a" : undefined,
+    skin: pega(PELE, id, 16), build: r(17) < 0.15 ? "stout" : undefined, cara: { pintura: r(18) < 0.1 ? "rgba(30,40,80,0.55)" : null, tapaolho: r(19) < 0.04 } }); };
+const ingGen = (id: number): Outfit => { const r = (k: number) => hash(id * 5.71 + k * 2.37), cab = pega(CABELO, id, 21);
+  return O({ jacket: pega(["#6a5a3a", "#4a5a6a", "#7a6a4a", "#5a3a3a", "#3e5a44", "#8a6a4a", "#5a4a6a", "#4a4a3a", "#6a6a5a", "#3a4a5a", "#7a4a3a"], id, 22), pants: pega(["#3a3028", "#4a4038", "#2a2a2a", "#5a4a3a"], id, 23), boots: "#2a2018",
+    hat: pega(["nasal", "hair", "spangen", "hood", "hair", "nasal"], id, 24), cap: pega(["#8a929c", "#5a4a30", "#9aa2ac", "#5a6a3a", "#6a3a2a"], id, 25), hair: cab, beard: r(26) < 0.4 ? cab : undefined, moustache: r(26) >= 0.4 && r(27) < 0.5 ? cab : undefined,
+    shield: pega(["#e8dcc0", "#2a3a7a", "#8a1a1a", "#e8c040", "#3a5a3a", "#6a4a2a"], id, 28), shieldB: pega(["#8a1a1a", "#e8c040", "#e8dcc0", "#2a3a7a"], id, 29), shieldP: Math.floor(r(30) * 4), belt: "#4a3020", skin: pega(PELE, id, 31), build: r(32) < 0.15 ? "stout" : undefined }); };
+const aldGen = (id: number): Outfit => { const r = (k: number) => hash(id * 4.13 + k * 3.07), j = pega(["#6a5040", "#4a5a6a", "#7a6a3a", "#5a3a3a", "#3e5a44", "#8a6a4a", "#5a4a6a", "#7a4a2a", "#4a4a3a", "#6a3a2a", "#8a7a5a", "#3a4a5a", "#7a5a5a", "#5a6a4a", "#9a8a6a"], id, 41), cab = pega(CABELO, id, 42);
+  const mulher = r(43) < 0.45, crianca = r(44) < 0.16;
+  if (mulher) return O({ jacket: j, pants: j, dress: j, hat: r(45) < 0.6 ? "hood" : "longhair", cap: pega(["#efe8da", "#d8cfbe", "#e8e0cc", "#c8b898", "#a8b8c8"], id, 46), hair: cab, skin: pega(PELE, id, 47), build: crianca ? "kid" : undefined, belt: r(48) < 0.5 ? "#5a3a20" : undefined });
+  return O({ jacket: j, pants: pega(["#3a3028", "#4a4038", "#5a4a3a"], id, 49), hat: pega(["hair", "hood", "hair", "cap"], id, 50), hair: cab, cap: pega(["#5a6a3a", "#7a3a2a", "#4a4a6a", "#6a5a3a"], id, 51), beard: !crianca && r(52) < 0.45 ? cab : undefined, moustache: !crianca && r(53) < 0.25 ? cab : undefined,
+    skin: pega(PELE, id, 54), build: crianca ? "kid" : r(55) < 0.15 ? "stout" : undefined, belt: r(56) < 0.5 ? "#5a3a20" : undefined }); };
+const vk = (i: number) => vkGen(i + 1000), ing = (i: number) => ingGen(i + 2000), ald = (i: number) => aldGen(i + 3000);
 const ARMA_VK = (i: number): Prop => (["axe", "sword", "spear", "daneaxe", "axe", "sword"] as const).map((k) => [k, 0] as [string, number])[((i % 6) + 6) % 6] as Prop;
-// --- soldados ingleses (o fyrd): elmos simples, escudos com cruz ou dragão de Wessex ---
-const ING: Outfit[] = Array.from({ length: 16 }, (_, i) => O({ jacket: ["#6a5a3a", "#4a5a6a", "#7a6a4a", "#5a3a3a", "#3e5a44", "#8a6a4a", "#5a4a6a", "#4a4a3a"][i % 8], pants: "#3a3028", boots: "#2a2018",
-  hat: ["nasal", "hair", "spangen", "hood"][i % 4], cap: ["#8a929c", "#5a4a30", "#9aa2ac", "#5a6a3a"][i % 4], hair: ["#3a2a1e", "#6a4a2a", "#2a2420", "#9a6a3a"][i % 4], beard: i % 3 === 0 ? ["#3a2a1e", "#6a4a2a"][i % 2] : undefined, moustache: i % 3 === 1 ? "#4a3020" : undefined,
-  shield: ["#e8dcc0", "#2a3a7a", "#8a1a1a", "#e8c040"][i % 4], shieldB: ["#8a1a1a", "#e8c040", "#e8dcc0", "#2a3a7a"][i % 4], shieldP: [3, 0, 2, 1][i % 4], belt: "#4a3020" }));
-const ing = (i: number) => ING[((i % ING.length) + ING.length) % ING.length];
-// --- aldeões, monges, crianças ---
-const ALD: Outfit[] = Array.from({ length: 14 }, (_, i) => { const j = ["#6a5040", "#4a5a6a", "#7a6a3a", "#5a3a3a", "#3e5a44", "#8a6a4a", "#5a4a6a", "#7a4a2a", "#4a4a3a", "#6a3a2a", "#8a7a5a", "#3a4a5a", "#7a5a5a", "#5a6a4a"][i];
-  if (i % 3 === 1) return O({ jacket: j, pants: j, dress: j, hat: "hood", cap: ["#efe8da", "#d8cfbe", "#e8e0cc", "#c8b898"][i % 4] });
-  if (i === 5 || i === 11) return O({ jacket: j, dress: j, hat: "hood", cap: "#e8e0cc", build: "kid" });
-  if (i === 8 || i === 13) return O({ jacket: j, hat: "hair", hair: ["#6a4a2a", "#d8b050"][i % 2], build: "kid" });
-  return O({ jacket: j, hat: i % 2 ? "hair" : "hood", hair: ["#3a2a1e", "#6a4a2a", "#2a2420", "#a07030"][i % 4], cap: ["#5a6a3a", "#7a3a2a", "#4a4a6a"][i % 3], beard: i % 4 === 0 ? "#3a2a1e" : undefined, moustache: i === 7 ? "#3a2a1e" : undefined, build: i === 10 ? "stout" : undefined }); });
-const ald = (i: number) => ALD[((i % ALD.length) + ALD.length) % ALD.length];
-const MONGE = (i: number) => O({ jacket: ["#2a2420", "#5a4030", "#6a6a6a", "#1a1a22"][i % 4], pants: "#2a2420", dress: ["#2a2420", "#5a4030", "#6a6a6a", "#1a1a22"][i % 4], hat: "hood", cap: ["#2a2420", "#5a4030", "#5a5a5a", "#1a1a22"][i % 4], belt: "#e8dcc0", beard: i % 2 ? "#8a8a8a" : undefined });
+const MONGE = (i: number) => O({ jacket: ["#2a2420", "#5a4030", "#6a6a6a", "#1a1a22", "#4a3a2a"][i % 5], pants: "#2a2420", dress: ["#2a2420", "#5a4030", "#6a6a6a", "#1a1a22", "#4a3a2a"][i % 5], hat: "hood", cap: ["#2a2420", "#5a4030", "#5a5a5a", "#1a1a22", "#4a3a2a"][i % 5], belt: "#e8dcc0", beard: i % 2 ? pega(CABELO, i, 61) : undefined, skin: pega(PELE, i, 62) });
 type Prop = FrontOpts["prop"];
 
 // ---------------- objetos 2D (cartões) ----------------
@@ -85,45 +87,106 @@ const SPR = {
   janela: null as any,
 };
 
-// ---------------- vida: ninguém fica parado ----------------
+// ---------------- cena: todo mundo se move com captura de movimento ----------------
 type Item = { z: number; d: (g: CanvasRenderingContext2D, c: Cam) => void };
 type Ctx2 = CanvasRenderingContext2D;
-const vida = (t: number, id: number, f: FrontOpts): FrontOpts => {
-  if ((f as any).parado || f.mode === "fall" || f.mode === "sit") return f;
-  const s = hash(id) * 6.28, r = 0.7 + hash(id + 2) * 0.6;
-  return { tilt: Math.sin(t * 0.9 * r + s) * 2.2, headTilt: Math.sin(t * 0.7 * r + s * 2) * 5, hip: Math.sin(t * 0.5 * r + s) * 1.5,
-    look: (f.look ?? 0) + Math.sin(t * 0.43 * r + s) * 0.25, armB: Math.sin(t * 0.8 * r + s) * 0.18, ...f,
-    ...(f.tilt !== undefined ? { tilt: f.tilt + Math.sin(t * 0.9 * r + s) * 1.5 } : {}), ...(f.headTilt !== undefined ? { headTilt: f.headTilt + Math.sin(t * 0.7 * r + s * 2) * 3 } : {}) };
-};
-/** fala: gestos de quem conversa (mão sobe e desce, cabeça acompanha) */
-const fala = (t: number, id: number, k = 1): FrontOpts => { const s = hash(id + 5) * 6.28; return { wave: Math.sin(t * 2.3 + s) > 0.2 ? 0.2 + 0.5 * k * Math.abs(Math.sin(t * 3.1 + s)) : undefined, armB: 0.3 * k * Math.sin(t * 1.9 + s), headTilt: 6 * Math.sin(t * 2.6 + s) }; };
-/** golpe de arma: sobe e desce a arma no ritmo do id */
+/** fala: gestos de quem conversa */
+const fala = (t: number, id: number, k = 1): FrontOpts => ({ fala: k } as any);
+/** golpe (compatibilidade): ritmo de ataque */
 const golpe = (t: number, id: number, vel = 1.6): number => { const s = hash(id + 9) * 6.28, v = Math.sin(t * vel * 3.2 + s); return v > 0.3 ? 0.05 : 0.2 + 0.8 * clamp(-v); };
+const ARMAS: Record<string, Arma> = { sword: "sword", axe: "axe", daneaxe: "daneaxe", spear: "spear", torch: "torch", flag: "spear", scroll: "scroll", bag: "bag", saco: "bag", crucifix: "crucifix", bow: "bow" };
+/** boca que mexe enquanto o personagem fala (falas gravadas) */
+const FALAS: { t0: number; t1: number; quem: number; texto: string }[] = FALAS_J as any;
+const falando = (id: number, t: number) => FALAS.some((f) => f.quem === id && t >= f.t0 && t <= f.t1);
 class Sc {
-  A: Item[] = []; fr: ((g: Ctx2, c: Cam) => void)[] = [];
+  A: Item[] = []; fr: ((g: Ctx2, c: Cam) => void)[] = []; bichos: Animal[] = [];
   constructor(public t: number) {}
-  p(o: Outfit, id: number, x: number, z: number, f: FrontOpts = {}, ex: Partial<Act> = {}) { const t = this.t, ff = vida(t, id, f); this.A.push({ z, d: (g, c) => drawAct(g, c, { o, id, x, z, f: { mode: "stand", blink: lid(t, id), ...ff }, ...ex }) }); }
-  andar(o: Outfit, id: number, x0: number, z0: number, x1: number, z1: number, t0: number, dur: number, f: FrontOpts = {}, ex: Partial<Act> = {}) {
-    const k = clamp((this.t - t0) / dur), x = lerp(x0, x1, k), z = lerp(z0, z1, k), dd = Math.hypot(x1 - x0, z1 - z0) * k;
-    if (Math.abs(x1 - x0) > Math.abs(z1 - z0) * 1.5 && k > 0 && k < 1) this.lado(o, id, x, z, (x1 - x0) / dur, ex);
-    else this.p(o, id, x, z, { mode: k > 0 && k < 1 ? "stroll" : "stand", phase: ((dd / 1.4) % 1 + 1) % 1, ...f }, ex);
+  /** boneco animado (direto) */
+  b(bn: Partial<Boneco> & { o: Outfit; id: number; x: number; z: number; clip: string }) { const t = this.t, fal = falando(bn.id, t);
+    const full: Boneco = { t: t + hash(bn.id) * 7, blink: lid(t, bn.id), ...bn, expr: fal ? (Math.floor(t * 8 + bn.id) % 2 ? "shout" : (bn.expr === "shout" ? "stern" : bn.expr ?? "neutral")) : bn.expr } as Boneco;
+    if (fal && bn.clip.startsWith("Idle_Loop")) full.clip = "Idle_Talking_Loop";
+    this.A.push({ z: bn.z, d: (g, c) => desenhaBoneco(g, c, full) }); }
+  /** compatível com o desenho antigo: escolhe a animação pelas opções */
+  p(o: Outfit, id: number, x: number, z: number, f: FrontOpts = {}, ex: Partial<Act> = {}) {
+    const ff = f as any, prop = Array.isArray(f.prop) ? f.prop[0] : f.prop, arma = prop ? ARMAS[prop as string] ?? null : null, come = prop === "taca" || prop === "coxa" || prop === "chifre";
+    let clip = "Idle_Loop", t: number | undefined, loop = true, deitado = 0;
+    if (f.mode === "sit") clip = ff.fala ? "Sitting_Talking_Loop" : "Sitting_Idle_Loop";
+    else if (f.mode === "fall") { clip = "Death01"; t = 2.37; loop = false; deitado = 1; }
+    else if (ff.reza) clip = "Fixing_Kneeling";
+    else if (f.crouch && f.crouch > 0.5) clip = "Crouch_Idle_Loop";
+    else if (come) clip = "Consume";
+    else if (ff.fala) clip = "Idle_Talking_Loop";
+    else if (f.wave !== undefined && f.wave > 0.6 && !arma) clip = hash(id) < 0.5 ? "Yes" : "Idle_Rail_Call";
+    else if (f.expr === "fear" || f.expr === "shock") clip = hash(id) < 0.5 ? "Idle_No_Loop" : "Idle_Loop";
+    else if (arma === "sword" || arma === "axe" || arma === "daneaxe") clip = o.shield ? "Idle_Shield_Loop" : "Sword_Idle";
+    else if (arma === "torch") clip = "Idle_Torch_Loop";
+    else if (!arma && (f.expr === "stern" || f.expr === "neutral") && hash(id + 4) < 0.3) clip = "Idle_FoldArms_Loop";
+    const giro = (f.look ?? 0) * 0.7 + (f.facing === -1 ? -0.9 : f.facing === 1 ? 0.9 : 0);
+    this.b({ o, id, x, z, y: ex.y, clip, ...(t !== undefined ? { t, loop } : {}), deitado, giro, expr: f.expr, arma, escudo: !!o.shield && (arma === "sword" || arma === "axe" || arma === "spear"), esc: ex.sc });
   }
-  lado(o: Outfit, id: number, x: number, z: number, v: number, ex: Partial<Act> = {}) { const t = this.t, ph = Math.round((((Math.abs(v) * t) / 1.6 + hash(id)) % 1) * 24) / 24; this.A.push({ z, d: (g, c) => drawAct(g, c, { o, id, x, z, side: true, flip: v < 0, s: { mode: "march", phase: ph, stride: Math.min(1, Math.abs(v) / 1.5), blink: lid(t, id) }, ...ex }) }); }
+  /** caminhada contínua de (x0,z0) a (x1,z1) entre t0 e t0+dur (sem teleporte) */
+  andar(o: Outfit, id: number, x0: number, z0: number, x1: number, z1: number, t0: number, dur: number, f: FrontOpts = {}, ex: Partial<Act> = {}) {
+    const k = clamp((this.t - t0) / dur), x = lerp(x0, x1, k), z = lerp(z0, z1, k), anda = k > 0 && k < 1, giro = Math.atan2(x1 - x0, -(z1 - z0));
+    const prop = Array.isArray(f.prop) ? f.prop[0] : null;
+    this.b({ o, id, x, z, clip: anda ? (dur / Math.hypot(x1 - x0, z1 - z0) < 0.45 ? "Jog_Fwd_Loop" : "Walk_Loop") : "Idle_Loop", giro: anda ? giro : (f.look ?? 0) * 0.7, expr: f.expr, arma: prop ? ARMAS[prop as string] ?? null : null, esc: ex.sc });
+  }
+  /** fila andando de lado com velocidade v (m/s), sem saltos: cada um parte de x0 + i*esp */
+  fila(lado: "vk" | "ing" | "ald", n: number, x0: number, z0: number, v: number, t0: number, seed: number, esp = 1.7, f: (i: number) => Partial<Boneco> = () => ({})) {
+    for (let i = 0; i < n; i++) { const id = 600 + seed + i, o = lado === "vk" ? vkGen(id) : lado === "ing" ? ingGen(id) : aldGen(id), x = x0 - Math.sign(v) * i * esp + v * (this.t - t0);
+      this.b({ o, id, x, z: z0 + (i % 2) * 0.7 + hash(id) * 0.3, clip: Math.abs(v) > 2 ? "Jog_Fwd_Loop" : "Walk_Loop", giro: v > 0 ? Math.PI / 2 : -Math.PI / 2, arma: lado === "ald" ? null : (["spear", "axe", "sword", "spear"] as Arma[])[i % 4], escudo: lado !== "ald", ...f(i) }); }
+  }
   s(sp: Sprite, x: number, y: number, z: number, o: Parameters<typeof drawSprite>[6] = {}) { this.A.push({ z, d: (g, c) => drawSprite(g, c, sp, x, y, z, o) }); }
   fx(z: number, d: (g: Ctx2, c: Cam) => void) { this.A.push({ z, d }); }
   frente(d: (g: Ctx2, c: Cam) => void) { this.fr.push(d); }
-  /** cavaleiro: cavalo de lado + o boneco montado (sentado) */
-  cavaleiro(o: Outfit, id: number, x: number, z: number, v = 0, cav = 0, f: FrontOpts = {}) { const t = this.t, bob = v ? Math.abs(Math.sin(t * 7 + id)) * 0.08 : 0, flip = v < 0;
-    this.s(CAVALOS[((cav % 5) + 5) % 5], x, bob * 0.5, z + 0.02, { flip }); this.p(o, id, x + (flip ? 0.05 : -0.05), z, { mode: "sit", ...f }, { y: 0.95 + bob, sc: 0.95 }); }
-  /** grupo de guerreiros: vikings ou ingleses, com armas e escudos; k = fúria (0 parado, 1 atacando) */
+  /** cavalo 3D (andando, galopando ou parado) com o cavaleiro montado */
+  cavaleiro(o: Outfit, id: number, x: number, z: number, v = 0, cav = 0, f: FrontOpts = {}) { const t = this.t, giro = v > 0 ? Math.PI / 2 : v < 0 ? -Math.PI / 2 : 0.35, clip = Math.abs(v) > 3 ? "Run" : Math.abs(v) > 0.2 ? "Walk" : "Idle";
+    this.bichos.push({ tipo: "Horse", id, x, z, giro, clip, t: t + hash(id) * 5, cor: ["#6a4426", "#2a1e18", "#c8b8a0", "#8a5a30", "#4a4a4a"][((cav % 5) + 5) % 5] });
+    const bob = clip === "Run" ? Math.abs(Math.sin(t * 7.6 + id)) * 0.08 : 0, prop = Array.isArray(f.prop) ? f.prop[0] : null;
+    this.b({ o, id: id + 5000, x: x + Math.sin(giro) * -0.15, z: z - 0.02 - Math.cos(giro) * 0.1, y: 1.12 + bob, clip: "Driving_Loop", giro, expr: f.expr, arma: prop ? ARMAS[prop as string] ?? null : null, sentado: true } as any); }
+  ovelha(id: number, x: number, z: number, giro = 0) { this.bichos.push({ tipo: "Sheep", id, x, z, giro, clip: "Idle", t: this.t + hash(id) * 6 }); }
+  /** grupo de guerreiros: k = 0 parados de guarda, k > 0 em combate (duelos com golpe, bloqueio, queda) */
   tropa(lado: "vk" | "ing", n: number, x0: number, x1: number, z0: number, z1: number, seed: number, k = 0, f: (i: number) => FrontOpts = () => ({}), ex: Partial<Act> = {}) {
-    for (let i = 0; i < n; i++) { const x = lerp(x0, x1, hash(seed + i * 7.1)), z = lerp(z0, z1, hash(seed + i * 3.7)), id = 600 + seed + i, o = lado === "vk" ? vk(i + seed) : ing(i + seed);
-      const arma: Prop = lado === "vk" ? ARMA_VK(i + seed) : (i % 3 === 2 ? ["sword", 0] : ["spear", 0.2]) as Prop;
-      const ar = Array.isArray(arma) ? [arma[0], k ? golpe(this.t, id) * k : (arma[0] === "spear" ? 0.15 : 0.55)] as Prop : arma;
-      this.p(o, id, x, z, { prop: ar, expr: k > 0.5 ? "shout" : "stern", look: 0, ...f(i) }, ex); }
+    for (let i = 0; i < n; i++) { const x = lerp(x0, x1, hash(seed + i * 7.1)), z = lerp(z0, z1, hash(seed + i * 3.7)), id = 600 + seed + i, o = lado === "vk" ? vkGen(id) : ingGen(id), ff = f(i) as any;
+      const arma: Arma = ff.prop ? ARMAS[(Array.isArray(ff.prop) ? ff.prop[0] : ff.prop) as string] ?? null : lado === "vk" ? (["axe", "sword", "spear", "daneaxe", "axe", "sword"] as Arma[])[i % 6] : (i % 3 === 2 ? "sword" : "spear");
+      const clips = k > 0.5 ? ["Sword_Regular_Combo", "Sword_Regular_C", "Melee_Hook", "Sword_Attack", "Shield_OneShot"] : ["Idle_Shield_Loop", "Sword_Idle", "Idle_Loop", "Idle_Shield_Loop"];
+      const clip = ff.wave > 0.6 ? "Yes" : ff.expr === "fear" || ff.expr === "shock" ? "Idle_No_Loop" : clips[Math.floor(hash(id * 1.7) * clips.length)];
+      this.b({ o, id, x, z, clip, giro: (ff.look ?? 0) * 0.7 + (ff.facing === -1 ? -1.2 : 0) + (k > 0.5 ? (lado === "vk" ? -1 : 1) * 0.9 : 0), expr: ff.expr ?? (k > 0.5 ? "shout" : "stern"), arma: arma === "daneaxe" && o.shield ? "axe" : arma, escudo: !!o.shield, esc: ex.sc }); }
   }
+  /** duelo coreografado: atacante e defensor se alternam; no fim um cai */
+  duelo(a: Outfit, ida: number, b: Outfit, idb: number, x: number, z: number, t0: number, cai: "a" | "b" | null = null, tcai = 99) {
+    const t = this.t - t0, ciclo = 1.6, fase = Math.floor(t / ciclo) % 2, lt = t % ciclo, morreA = cai === "a" && this.t > tcai, morreB = cai === "b" && this.t > tcai;
+    const ataque = ["Sword_Regular_A", "Sword_Regular_B", "Melee_Hook", "Sword_Attack"][Math.floor(t / ciclo / 2 + ida) % 4];
+    const cena = (quem: "a" | "b") => { const morre = quem === "a" ? morreA : morreB, ataca = (fase === 0) === (quem === "a");
+      if (morre) return { clip: "Death01", t: Math.min(2.37, this.t - tcai), loop: false, deitado: this.t - tcai > 1.2 ? 1 : 0, expr: "pained" as const };
+      return ataca ? { clip: ataque, t: lt, loop: false, expr: "shout" as const } : { clip: lt < 0.9 ? "Sword_Block" : "Idle_Shield_Loop", t: lt, loop: false, expr: "stern" as const }; };
+    this.b({ o: a, id: ida, x: x - 0.75, z, giro: Math.PI / 2, arma: "sword", escudo: !!a.shield, ...cena("a") });
+    this.b({ o: b, id: idb, x: x + 0.75, z: z + 0.05, giro: -Math.PI / 2, arma: "axe", escudo: !!b.shield, ...cena("b") });
+  }
+  /** batalha: vários duelos espalhados + fileiras de escudos atrás */
+  batalha(n: number, x0: number, x1: number, z0: number, z1: number, seed: number, t0 = 0) {
+    for (let i = 0; i < n; i++) { const x = lerp(x0, x1, (i + 0.5) / n) + (hash(seed + i) - 0.5) * 1.2, z = lerp(z0, z1, hash(seed + i * 5.3)); const a = 700 + seed + i * 2;
+      this.duelo(ingGen(a), a, vkGen(a + 1), a + 1, x, z, t0 + hash(a) * 1.6, hash(a + 3) < 0.25 ? (hash(a + 4) < 0.5 ? "a" : "b") : null, t0 + 1.5 + hash(a + 5) * 3); }
+  }
+  /** arqueiros atirando: puxam, soltam; a flecha voa em arco com rastro até o alvo */
+  arqueiros(lado: "vk" | "ing", n: number, x0: number, x1: number, z: number, alvo: [number, number], seed: number, dir = 1) {
+    for (let i = 0; i < n; i++) { const id = 800 + seed + i, o = lado === "vk" ? vkGen(id) : ingGen(id), x = lerp(x0, x1, (i + 0.5) / n), per = 2.2 + hash(id) * 0.6, ph = ((this.t + hash(id) * per) % per) / per;
+      const arco = ph < 0.7 ? smooth(ph / 0.7) : 0; this.b({ o: { ...o, shield: undefined }, id, x, z: z + (i % 2) * 0.6, clip: "Pistol_Aim_Neutral", giro: dir * Math.PI / 2 - dir * 0.25, armaE: "bow", arco, expr: "stern" });
+      const solta = this.t - (ph - 0.7) * per; if (ph >= 0.7) this.flechaVoo(x + dir * 0.6, 1.45, z + (i % 2) * 0.6, alvo[0] + (hash(id + 2) - 0.5) * 3, alvo[1] + (hash(id + 3) - 0.5) * 2, solta, 1.1); }
+  }
+  /** flecha voando em parábola (com rastro) de (x0,y0,z0) até o chão em (x1,z1) */
+  flechaVoo(x0: number, y0: number, z0: number, x1: number, z1: number, tSolta: number, dur = 1.0) { const k = (this.t - tSolta) / dur; if (k < 0 || k > 1.05) return; const h = 3.2;
+    const pos = (u: number): [number, number, number] => [lerp(x0, x1, u), lerp(y0, 0.2, u) + h * 4 * u * (1 - u), lerp(z0, z1, u)];
+    this.fx(lerp(z0, z1, clamp(k)), (g, c) => { const pts = Array.from({ length: 10 }, (_, i) => P(c, ...pos(clamp(k - 0.12 + (i / 9) * 0.12))));
+      g.strokeStyle = "rgba(240,232,210,0.5)"; g.lineWidth = 2; g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.stroke();
+      const [a, b2] = [pts[8], pts[9]], an = Math.atan2(b2[1] - a[1], b2[0] - a[0]), s = b2[2]; g.save(); g.translate(b2[0], b2[1]); g.rotate(an); g.strokeStyle = "#3a2414"; g.lineWidth = Math.max(1.5, 0.025 * s); g.beginPath(); g.moveTo(-0.7 * s, 0); g.lineTo(0, 0); g.stroke();
+      g.fillStyle = "#9aa2ac"; g.beginPath(); g.moveTo(0.07 * s, 0); g.lineTo(-0.03 * s, -0.035 * s); g.lineTo(-0.03 * s, 0.035 * s); g.fill(); g.fillStyle = "#e8e0d0"; g.fillRect(-0.7 * s, -0.03 * s, 0.12 * s, 0.06 * s); g.restore(); }); }
+  /** captura: o viking anda puxando o prisioneiro amarrado por uma corda */
+  captura(v: Outfit, idv: number, p: Outfit, idp: number, x0: number, x1: number, z: number, t0: number, dur: number) { const k = clamp((this.t - t0) / dur), x = lerp(x0, x1, k), d = Math.sign(x1 - x0), gi = d * Math.PI / 2;
+    this.b({ o: p, id: idp, x: x - d * 1.6, z: z + 0.15, clip: k > 0 && k < 1 ? "Walk_Formal_Loop" : "Idle_No_Loop", giro: gi, expr: "fear" });
+    this.b({ o: v, id: idv, x, z, clip: k > 0 && k < 1 ? "Walk_Loop" : "Idle_Loop", giro: gi, expr: "grin", arma: "rope", corda: [x - d * 1.45, 1.2, z + 0.15] }); }
   multidão(n: number, x0: number, x1: number, z0: number, z1: number, seed: number, f: (i: number) => FrontOpts = () => ({}), ex: Partial<Act> = {}) {
-    for (let i = 0; i < n; i++) { const x = lerp(x0, x1, hash(seed + i * 7.1)), z = lerp(z0, z1, hash(seed + i * 3.7)); this.p(ald(i + seed), 200 + i + seed, x, z, { look: Math.sin(i) * 0.6, ...f(i) }, ex); }
+    for (let i = 0; i < n; i++) { const x = lerp(x0, x1, hash(seed + i * 7.1)), z = lerp(z0, z1, hash(seed + i * 3.7)); this.p(aldGen(3000 + seed + i), 3000 + seed + i, x, z, { look: Math.sin(i) * 0.6, ...f(i) }, ex); }
   }
   monges(n: number, x0: number, x1: number, z0: number, z1: number, seed: number, f: (i: number) => FrontOpts = () => ({})) { for (let i = 0; i < n; i++) this.p(MONGE(i + seed), 400 + seed + i, lerp(x0, x1, hash(seed + i * 7.1)), lerp(z0, z1, hash(seed + i * 3.7)), { ...f(i) }); }
+  dança(o: Outfit, id: number, x: number, z: number) { this.b({ o, id, x, z, clip: "Dance_Loop" }); }
 }
