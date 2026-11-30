@@ -16,7 +16,7 @@ Leia isto primeiro numa sessão nova. Branch mais recente: `ccr-b4423dce-ohvzs9`
 
 ## Vídeo pronto 2: "The Great Heathen Army" (865–878), v2 aprovada — `projeto/vikings/` (USE ESTE COMO MODELO)
 11 min 15 s, 16:9, **60 FPS** (o YouTube não mostra mais que 60; 120 FPS não vale o render em dobro). Saída: `out/The_Great_Heathen_Army_v2.mp4` (1 GB) e `_envio.mp4` (114 MB).
-Textos: `youtube.md` (títulos, descrição, capítulos, fontes, créditos de música/animações). Capas: `out/thumbnail_com_titulo.jpg`, `out/thumbnail_sem_texto.jpg`.
+Textos: `youtube.md` (títulos, descrição, capítulos, fontes, créditos de música/animações). Capas: `capa/thumbnail_com_titulo.jpg`, `capa/thumbnail_sem_texto.jpg`.
 
 ### O que o dono pediu e aprovou (regras para os próximos vídeos)
 - **Cenários nunca se repetem**: cada plano usa `S(tipo, luz)`, que gera um id único `tipo.semente@luz` e dá erro se repetir. 25 céus HDRI (tabela `LUZ` em `sets3d.ts`).
