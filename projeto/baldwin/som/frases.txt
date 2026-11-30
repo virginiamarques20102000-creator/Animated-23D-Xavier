@@ -1,0 +1,183 @@
+0 [0.0-10.4] In November eleven seventy-seven, a sixteen-year-old king rode into battle against one of the most powerful military commanders in the world.
+1 [11.2-14.3] His body was slowly being destroyed by leprosy.
+2 [14.8-17.2] He was losing sensation in his limbs.
+3 [17.8-24.5] And the man waiting on the other side of the battlefield was Saladin, the ruler of Egypt and Syria.
+4 [24.5-34.8] So how did a teenage king with a disease that was slowly taking away his body manage to defeat an army that vastly outnumbered his own?
+5 [35.5-37.7] Why did his enemies underestimate him?
+6 [38.1-45.8] And how did a battle near a small village become one of the most embarrassing military defeats of Saladin's career?
+7 [46.5-51.5] This is the story of Baldwin the Fourth, the Leper King of Jerusalem.
+8 [51.5-57.8] And the strangest part is that his greatest enemy wasn't the man riding toward him.
+9 [58.4-61.5] It was the disease he carried inside his own body.
+10 [62.3-64.4] Jerusalem, eleven sixty-one.
+11 [65.3-70.2] A boy was born into one of the most politically dangerous kingdoms in the world.
+12 [71.0-73.1] His father was King Amalric the First.
+13 [73.9-85.1] His family ruled a Christian kingdom surrounded by powerful Muslim states, and its survival depended on soldiers, castles, alliances, and a lot of luck.
+14 [86.0-87.6] The boy was named Baldwin.
+15 [88.2-92.1] As a child, he seemed perfectly capable of becoming a king.
+16 [92.9-99.3] He was intelligent, remembered what he was taught, and received an education worthy of a royal heir.
+17 [100.0-108.5] One of his teachers was William of Tyre, a churchman and historian who would later write about the boy's extraordinary life.
+18 [109.0-112.1] But one day, William noticed something strange.
+19 [113.1-114.9] Baldwin was playing with other children.
+20 [115.5-120.1] They were pinching and scratching each other's arms, as children sometimes do.
+21 [120.7-122.7] The other boys reacted to the pain.
+22 [123.3-124.5] Baldwin didn't.
+23 [124.5-129.0] At first, William thought the prince was simply unusually patient.
+24 [129.8-131.0] Then he examined him.
+25 [131.5-134.9] Part of Baldwin's right arm and hand had lost sensation.
+26 [135.6-138.6] He could be pinched or bitten without feeling it properly.
+27 [139.5-140.9] His father was informed.
+28 [141.6-142.9] Physicians were consulted.
+29 [143.5-145.8] The suspected illness was leprosy.
+30 [146.4-155.9] In the medieval world, this diagnosis could mean social isolation, fear, and a life treated as though the person were already dead.
+31 [156.5-159.2] And Baldwin was supposed to inherit a kingdom.
+32 [160.0-173.2] Imagine being a father and discovering that your son, the person expected to protect your entire country, is developing a disease that could gradually take away his ability to use his own body.
+33 [173.7-175.4] There was no easy solution.
+34 [175.8-179.0] And there was certainly no cure waiting around the corner.
+35 [179.0-182.0] But Baldwin's education continued.
+36 [182.6-187.3] He learned history, politics, and the skills expected of a nobleman.
+37 [187.8-189.7] He also learned to ride horses.
+38 [190.7-194.6] As his condition progressed, this became increasingly difficult.
+39 [195.4-204.3] According to accounts of his life, he eventually learned to control his horse using his knees and the parts of his body he could still use.
+40 [204.3-209.3] For most children, learning to ride is a childhood milestone.
+41 [210.0-214.9] For Baldwin, it was preparation for a war he might not live long enough to finish.
+42 [215.7-218.6] In eleven seventy-four, everything changed.
+43 [219.2-220.1] His father died.
+44 [220.8-224.9] Baldwin was just thirteen years old when he became King of Jerusalem.
+45 [225.9-226.4] Thirteen.
+46 [226.4-235.6] Most teenagers at that age are worried about school, friends, and whether anyone will notice the terrible haircut they gave themselves.
+47 [236.6-243.1] Baldwin inherited a kingdom surrounded by enemies, political rivals, and military threats.
+48 [243.7-246.7] And he inherited it while suffering from leprosy.
+49 [247.5-250.1] His coronation took place in Jerusalem.
+50 [250.7-256.7] He became Baldwin the Fourth, ruler of a kingdom that desperately needed a strong king.
+51 [256.7-260.3] The problem was that his body was becoming weaker.
+52 [261.2-263.2] His hands were losing sensation.
+53 [263.9-268.0] His face and other parts of his body would eventually be affected.
+54 [268.8-274.4] The disease progressed, and the young king needed help carrying out the duties of government.
+55 [275.0-278.7] But he refused to simply disappear behind palace walls.
+56 [279.3-285.9] And this mattered because, during those same years, another ruler was becoming increasingly powerful.
+57 [285.9-288.3] His name was Saladin.
+58 [289.0-293.9] Saladin had united Egypt and was expanding his influence into Syria.
+59 [294.8-303.5] He was an experienced commander, a skilled politician, and a man with the resources to threaten the Crusader Kingdom of Jerusalem.
+60 [304.5-308.4] Unlike Baldwin, Saladin had spent years building his power.
+61 [308.9-314.2] He had armies, money, experienced commanders, and a growing political network.
+62 [314.2-318.9] Baldwin had a much smaller kingdom and a growing medical problem.
+63 [319.5-321.9] It wasn't exactly a fair matchup.
+64 [321.9-323.5] And Saladin knew it.
+65 [324.3-328.0] By eleven seventy-seven, Saladin saw an opportunity.
+66 [328.7-334.2] Much of the military strength of Jerusalem had moved north with other Crusader forces.
+67 [334.9-336.4] The kingdom was vulnerable.
+68 [336.8-339.0] So Saladin invaded from Egypt.
+69 [339.0-347.3] His troops crossed into the territory of Jerusalem and began raiding settlements, capturing people, and spreading fear.
+70 [348.0-349.8] The city of Ramla was attacked.
+71 [350.3-352.1] Nearby communities were threatened.
+72 [352.7-354.6] Panic reached Jerusalem itself.
+73 [355.6-360.0] For the people living there, this was not an abstract military campaign.
+74 [360.7-365.4] It meant wondering whether the enemy would reach their homes before help arrived.
+75 [366.3-375.1] Baldwin gathered the forces he could find and moved toward Ascalon, a coastal city that could serve as a defensive position.
+76 [375.8-377.7] The situation was desperate.
+77 [378.6-380.6] Saladin had a much larger force.
+78 [381.4-389.2] The king's available army was comparatively small, and some of his most experienced soldiers were away in the north.
+79 [389.9-393.3] At first, Baldwin stayed close to the city's defenses.
+80 [393.3-397.0] Attacking Saladin directly would have been reckless.
+81 [397.6-399.2] But Saladin made a mistake.
+82 [400.2-405.6] He believed the king was too weak and too heavily outnumbered to leave the safety of Ascalon.
+83 [406.3-408.6] So his army spread across the countryside.
+84 [409.5-413.8] Soldiers moved in separate groups, raiding and collecting plunder.
+85 [414.4-418.0] They were no longer concentrated in one organized formation.
+86 [418.5-420.2] And that changed everything.
+87 [420.2-422.9] Baldwin had a decision to make.
+88 [423.4-426.9] He could remain behind the walls and watch his kingdom suffer.
+89 [427.4-429.5] Or he could take the risk of attacking.
+90 [430.2-431.7] He chose to ride out.
+91 [432.5-439.3] The king left Ascalon and moved along the coast, attempting to approach Saladin without being detected.
+92 [440.1-443.9] Along the way, the Templars stationed at Gaza joined him.
+93 [444.6-446.4] These were not ordinary soldiers.
+94 [446.4-454.8] The Knights Templar were a military religious order, trained to fight and accustomed to operating in dangerous territory.
+95 [455.4-459.6] Their presence gave Baldwin's small force a much better chance.
+96 [460.1-462.1] But the enemy was still enormous.
+97 [463.0-466.3] Medieval sources give different numbers for the armies.
+98 [467.1-476.3] William of Tyre described Saladin's force as around twenty-six thousand mounted troops, while other accounts provide different estimates.
+99 [477.1-479.8] The Christian force is also disputed.
+100 [480.2-484.5] One account gives just three hundred and seventy-five men of all ranks.
+101 [485.1-487.3] Another describes five hundred knights.
+102 [488.0-489.9] The exact numbers are uncertain.
+103 [490.5-495.4] What isn't uncertain is that Baldwin was facing a much larger army.
+104 [495.4-503.8] And on November the twenty-fifth, eleven seventy-seven, near Montgisard, the two forces finally met.
+105 [504.7-506.6] It was around the middle of the afternoon.
+106 [507.3-509.4] Saladin's troops were still spread out.
+107 [509.9-514.8] His commanders were trying to bring scattered units together and reorganize their positions.
+108 [515.6-517.2] Then they saw the enemy.
+109 [518.0-521.1] The king of Jerusalem was coming toward them.
+110 [521.6-524.2] Not hiding behind the walls of Ascalon.
+111 [524.2-525.5] Not negotiating.
+112 [526.1-527.1] Coming to fight.
+113 [527.9-532.8] The Christian forces attacked while Saladin's army was still reorganizing.
+114 [533.4-534.8] The timing was devastating.
+115 [535.6-543.8] A military force can be enormous, but size means very little when its soldiers are scattered and its formations are not ready.
+116 [544.7-546.9] The Crusader cavalry struck hard.
+117 [547.6-555.1] According to accounts of the battle, the Muslim forces struggled to respond as the attack disrupted their lines.
+118 [556.0-558.8] Saladin's personal guard fought to protect him.
+119 [559.3-562.7] These were elite soldiers, and many of them were killed.
+120 [563.4-567.2] The sultan himself narrowly escaped capture or death.
+121 [567.8-573.0] And suddenly, the army that had been raiding the countryside was retreating.
+122 [573.5-578.1] The Battle of Montgisard had become a major victory for Jerusalem.
+123 [578.1-580.6] Think about what had just happened.
+124 [581.2-592.7] A teenage king, suffering from a progressive disease, had taken the forces available to him and struck an army led by one of the most powerful rulers in the region.
+125 [593.5-597.4] Saladin had entered the kingdom expecting to exploit its weakness.
+126 [598.1-600.3] Instead, he was forced to flee.
+127 [601.3-602.7] The retreat was disastrous.
+128 [602.7-607.6] His surviving troops headed back toward Egypt through difficult terrain.
+129 [608.3-610.8] Rain and cold made the journey worse.
+130 [611.5-618.1] Some soldiers lost their horses, abandoned equipment, or became separated from the rest of the army.
+131 [619.0-621.8] Saladin eventually reached Cairo in December.
+132 [622.5-624.2] The defeat had been severe.
+133 [625.0-627.4] But there is something important to understand.
+134 [628.2-631.1] Baldwin had not destroyed Saladin's power forever.
+135 [631.1-633.9] Saladin was still a powerful ruler.
+136 [634.3-638.6] He still had resources, armies, and the ability to return.
+137 [639.6-643.7] Montgisard was a remarkable victory, not the end of the war.
+138 [644.2-647.7] And Baldwin's greatest problems were far from over.
+139 [648.5-654.5] In the years that followed, the king continued to rule despite the worsening effects of leprosy.
+140 [655.0-662.3] He faced political rivalries, military campaigns, and the constant question of who would inherit his kingdom.
+141 [663.0-665.8] His health made governing increasingly difficult.
+142 [666.6-674.3] By eleven seventy-nine, Baldwin suffered a serious defeat against Saladin's forces near Marj Ayyun.
+143 [675.0-681.1] The war was not a fairy tale in which the young king won once and lived happily ever after.
+144 [681.7-682.6] There were victories.
+145 [683.3-684.2] There were defeats.
+146 [684.6-687.0] And there was a kingdom struggling to survive.
+147 [687.0-695.4] In eleven eighty-three, Baldwin arranged for his young nephew, also named Baldwin, to be crowned as Baldwin the Fifth.
+148 [696.2-697.8] The reason was simple.
+149 [698.4-703.2] The king knew that his disease was progressing, and he needed to protect the succession.
+150 [704.0-706.9] By then, his condition had become severe.
+151 [707.4-711.1] He could no longer perform many physical tasks without assistance.
+152 [711.7-713.0] But he remained king.
+153 [713.0-716.9] Baldwin the Fourth died in eleven eighty-five.
+154 [717.7-719.6] He was only twenty-four years old.
+155 [720.4-724.2] He had spent much of his life knowing that his body was failing him.
+156 [724.8-734.1] He had become king as a child, fought against one of the most powerful rulers of his age, and won a battle that would be remembered for centuries.
+157 [734.9-737.9] But his death did not bring stability to Jerusalem.
+158 [738.6-742.8] His young nephew, Baldwin the Fifth, died the following year.
+159 [743.4-745.7] The kingdom entered another succession crisis.
+160 [746.6-749.3] And in eleven eighty-seven, Saladin returned.
+161 [750.3-754.2] At the Battle of Hattin, he destroyed the main Crusader army.
+162 [754.7-757.5] Jerusalem itself fell to him later that year.
+163 [758.1-762.5] The kingdom Baldwin had fought so hard to defend was nearly lost.
+164 [763.3-766.0] So did Baldwin really crush Saladin?
+165 [766.5-768.1] At Montgisard, yes.
+166 [768.1-773.6] He defeated him in one of the most remarkable victories of the Crusader era.
+167 [774.2-776.4] But history is rarely that simple.
+168 [777.0-778.3] Saladin would recover.
+169 [778.9-782.7] He would win future battles and eventually capture Jerusalem.
+170 [783.3-786.6] And Baldwin would never live to see the final outcome.
+171 [787.5-791.1] What makes his story remarkable isn't that he was invincible.
+172 [791.9-792.5] He wasn't.
+173 [792.9-795.1] It isn't that he defeated every enemy.
+174 [795.6-796.3] He didn't.
+175 [796.3-806.2] It's that a boy who had every reason to be considered physically unfit to rule became a king who refused to surrender his responsibilities.
+176 [807.3-808.9] He knew his body was failing.
+177 [809.5-811.0] He knew his kingdom was surrounded.
+178 [811.8-815.5] And he knew that, sooner or later, his time would run out.
+179 [816.1-826.9] But for one afternoon in November eleven seventy-seven, near Montgisard, the sixteen-year-old king of Jerusalem changed the course of a battle.
+180 [827.7-830.4] Saladin had come expecting an easy victory.
+181 [830.9-834.1] Instead, he met Baldwin the Fourth.
+182 [834.1-834.6] The Leper King.

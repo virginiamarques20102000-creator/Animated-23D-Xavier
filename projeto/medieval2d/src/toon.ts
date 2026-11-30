@@ -25,11 +25,13 @@ export type Outfit = {
   /** traços do rosto (se faltar algum, sai do id do boneco: cada um fica diferente) */
   cara?: Partial<Tracos>;
   shield?: string; shieldB?: string; shieldP?: number; mane?: string; braid?: boolean; fur?: string; cloak?: string; beardLong?: boolean;
+  /** cruzadas: cor da cruz no peito (Templários/Jerusalém), cota de malha nos braços, luvas, escudo normando (pipa), boné no centro do turbante */
+  cruz?: string; cruzJ?: boolean; malha?: boolean; luva?: string; kite?: boolean; kulah?: string; faixa?: string;
 };
 type P2 = [number, number];
 /** traços do rosto: tamanho e distância dos olhos, sobrancelha (espessura, comprimento, inclinação, altura), nariz, boca, marcas */
 export type Tracos = { olho: number; vao: number; alt: number; sob: number; sobL: number; sobI: number; sobY: number; nariz: number; boca: number; bocaY: number;
-  cicatriz: number; sardas: boolean; rugas: number; olheira: boolean; tapaolho: boolean; pintura: string | null; unida: boolean; pupila: number };
+  cicatriz: number; sardas: boolean; rugas: number; olheira: boolean; tapaolho: boolean; pintura: string | null; unida: boolean; pupila: number; mascara?: string | false };
 const hs = (n: number) => { const x = Math.sin(n * 91.7 + 13.3) * 43758.5453; return x - Math.floor(x); };
 export const tracos = (o: Outfit, seed: number): Tracos => { const r = (k: number) => hs(seed * 7.13 + k * 3.71);
   return { olho: 0.78 + r(1) * 0.5, vao: 0.86 + r(2) * 0.3, alt: (r(3) - 0.5) * 5, sob: 0.7 + r(4) * 0.9, sobL: 0.75 + r(5) * 0.5, sobI: (r(6) - 0.5) * 5, sobY: (r(7) - 0.5) * 5,
@@ -332,6 +334,22 @@ const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr, facing
     if (tr.olheira) for (const sd of [-1, 1]) p.arc(fx + sd * 13 * u, cy + 7 * u, 7 * u, 2.5 * u, 20, 160, 1.4 * u, "rgba(90,50,60,0.5)");
     if (tr.pintura) for (const sd of [-1, 1]) p.stroke([[fx + sd * 6 * u, cy - 6 * u], [fx + sd * 26 * u, cy + 4 * u]], 4 * u, tr.pintura);
   }
+  if (tr?.mascara) { const mc = tr.mascara, mx0 = fx, top0 = cy - 37 * u, bot = cy + 45 * u, esc = mix(mc, "#3a404a", 0.55), luz = "#fbfcfd";
+    const pts: P2[] = []; for (let i = 0; i <= 32; i++) { const a0 = Math.PI * 2 * i / 32, sn = Math.sin(a0), rx = 42 * u * (sn > 0 ? 1 - 0.3 * sn * sn : 1), ry = sn > 0 ? bot - cy : cy - top0; pts.push([mx0 + Math.cos(a0) * rx, cy + sn * ry]); }
+    const g0 = p.g, gr = g0.createLinearGradient(mx0 - 30 * u, top0, mx0 + 34 * u, bot); gr.addColorStop(0, luz); gr.addColorStop(0.35, mc); gr.addColorStop(0.75, mix(mc, "#5a626e", 0.35)); gr.addColorStop(1, mix(mc, "#3a404a", 0.5));
+    p.path(pts, true); g0.fillStyle = gr; g0.fill(); p.poly(pts, null, 2.4 * u);
+    for (const sd of [-1, 1]) { const ex0 = mx0 + sd * 13.5 * u, ey0 = cy + 1 * u;
+      p.arc(ex0, ey0 - 7.5 * u, 11 * u, 4.5 * u, 200, 340, 3 * u, esc); // arco da sobrancelha esculpida
+      const olho: P2[] = []; for (let k = 0; k <= 16; k++) { const a1 = Math.PI * 2 * k / 16; olho.push([ex0 + Math.cos(a1) * 8 * u, ey0 + Math.sin(a1) * (Math.sin(a1) < 0 ? 3.6 : 2.8) * u]); }
+      p.poly(olho, "#161219", 1.4 * u); p.dot(ex0 + look * 2.6 * u, ey0, 2.1 * u, "#cfd8e2"); p.dot(ex0 + look * 2.6 * u, ey0, 1.1 * u, "#161219");
+      p.stroke([[mx0 + sd * 22 * u, cy + 8 * u], [mx0 + sd * 26 * u, cy + 20 * u]], 1.2 * u, "rgba(70,76,88,0.35)"); }
+    p.stroke([[mx0 - 1.5 * u, cy - 4 * u], [mx0 - 2.5 * u, cy + 11 * u]], 2.2 * u, "rgba(255,255,255,0.65)");
+    p.stroke([[mx0 + 2.5 * u, cy - 2 * u], [mx0 + 3.8 * u, cy + 11 * u], [mx0 - 3.5 * u, cy + 13.5 * u]], 1.8 * u, esc);
+    p.arc(mx0, cy + 22 * u, 7 * u, 2.6 * u, 200, 340, 1.8 * u, esc); p.arc(mx0, cy + 21.5 * u, 6 * u, 2.2 * u, 20, 160, 1.6 * u, esc);
+    p.arc(mx0, cy + 31 * u, 6 * u, 2 * u, 20, 160, 1.2 * u, "rgba(60,66,78,0.4)");
+    p.arc(mx0 - 12 * u, cy - 24 * u, 15 * u, 7 * u, 200, 290, 3.2 * u, "rgba(255,255,255,0.75)"); p.arc(mx0 + 20 * u, cy + 18 * u, 10 * u, 10 * u, 300, 380, 2 * u, "rgba(255,255,255,0.35)");
+    for (const sd of [-1, 1]) p.dot(mx0 + sd * 35 * u, cy - 6 * u, 1.8 * u, "#c9a24a");
+    return; }
   const ues = tr ? tr.olho : 1, gapK = tr ? tr.vao : 1;
   if (glasses) { const gx = (F.eye[0] === "shock" ? 12 : 13) * u; for (const sd of [-1, 1]) p.ell(fx + sd * gx, cy, 10.5 * u, 10.5 * u, null, 2.6 * u); p.stroke([[fx - gx + 10 * u, cy - 2 * u], [fx + gx - 10 * u, cy - 2 * u]], 2.4 * u); }
   const ex = (F.eye[0] === "shock" ? 12 : 13) * u * gapK, ey = cy + (tr ? tr.alt * u : 0);
@@ -399,8 +417,8 @@ const hatBehind = (p: Pen, o: Outfit, H: Blob, cx: number, hc: number, light: nu
     }
     return;
   }
-  if (o.hat === "hood") {
-    const u = (2 * H.a) / 100, col = o.cap ?? "#4f6b3a";
+  if (["hood", "coif", "coifnasal", "maskcrown", "coifcrown", "veil", "kufiya"].includes(o.hat ?? "")) {
+    const u = (2 * H.a) / 100, col = o.cap ?? (o.hat!.startsWith("coif") ? "#8a9098" : o.hat === "maskcrown" ? "#ece4d0" : o.hat === "veil" ? "#f2ece0" : "#4f6b3a");
     const bb = blobPts(cx - (side ? 10 * u : 0), hc - 0.06 * H.b, { ...H, a: H.a * 1.24, b: H.b * 1.2, asym: 0, egg: 0.05, seed: H.seed + 5 });
     p.shadedFill(bb, col, mul(col, SH_CLOTH), light, H.a * 1.24); p.inkRing(bb, ow * 0.85, thick);
     const s0 = side ? -1 : 1; p.poly([[cx - s0 * 0.6 * H.a, hc - 0.9 * H.b], [cx - s0 * 1.5 * H.a, hc - 0.2 * H.b], [cx - s0 * 1.15 * H.a, hc - 0.55 * H.b]], col, ow * 0.7);
@@ -535,7 +553,7 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
   }
 };
 
-const NEWHATS = ["stahlhelm", "m1", "pilotka", "fedora", "homburg", "sidepart", "crown", "hood", "nasal", "gjermundbu", "spangen", "fillet", "mitre"];
+const NEWHATS = ["turban", "turbanhelm", "tonsure", "coif", "coifnasal", "maskcrown", "coifcrown", "veil", "kufiya", "stahlhelm", "m1", "pilotka", "fedora", "homburg", "sidepart", "crown", "hood", "nasal", "gjermundbu", "spangen", "fillet", "mitre"];
 const newHat = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, light: number, seed: number, facing: number, side: boolean) => {
   const u = (2 * H.a) / 100, a = H.a, b = H.b, top = hc - b, ow = 4.2 * u, R = (pts: P2[]) => rotPts(pts, H.rot, cx, hc);
   const fill = (pts: P2[], col: string) => { const r = R(pts); p.shadedFill(r, col, shade(col, 0.7), light, a, 0.35); p.poly(r, null, ow); return r; };
@@ -548,12 +566,21 @@ const newHat = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, li
     p.stroke(R([[x0, y0 - 0.02 * b], [x1, y0 - 0.02 * b]]), 1.4 * u, "#a8780a");
     [["#c0283a", -0.45], ["#2a6fd0", 0], ["#2a9a4a", 0.45]].forEach(([c0, k]) => { const [jx, jy] = R([[cx + (k as number) * a, y0 + 0.03 * b]])[0]; p.ell(jx, jy, 5 * u, 5 * u, c0 as string, 1.6 * u); });
     for (let i = 0; i <= n; i += 2) { const [jx, jy] = R([[x0 + ((x1 - x0) * i) / n, y1]])[0]; p.ell(jx, jy, 4 * u, 4 * u, g0, 1.4 * u); }
-  } else if (o.hat === "hood") {
+  } else if (["hood", "coif", "coifnasal", "maskcrown", "coifcrown", "veil", "kufiya"].includes(o.hat ?? "")) {
     // a frente do capuz: moldura em volta do rosto (testa e laterais)
-    const col = o.cap ?? "#4f6b3a", out: P2[] = [], inn: P2[] = [], x0 = cx + (side ? -0.1 * a : 0);
+    const col = o.cap ?? (o.hat!.startsWith("coif") ? "#8a9098" : o.hat === "maskcrown" ? "#ece4d0" : o.hat === "veil" ? "#f2ece0" : "#4f6b3a"), out: P2[] = [], inn: P2[] = [], x0 = cx + (side ? -0.1 * a : 0);
     for (let i = 0; i <= 18; i++) { const t = Math.PI * (1.02 + (0.96 * i) / 18); out.push([x0 + 1.2 * a * Math.cos(t), hc - 0.04 * b + 1.16 * b * Math.sin(t) * 1.0 + (Math.abs(Math.cos(t)) > 0.9 ? 0.25 * b : 0)]); }
     for (let i = 18; i >= 0; i--) { const t = Math.PI * (1.08 + (0.84 * i) / 18); inn.push([x0 + (side ? 0.1 * a : 0) + 0.86 * a * Math.cos(t), hc + 0.12 * b + 0.92 * b * Math.sin(t)]); }
     fill([...out, [x0 + 1.18 * a, hc + 0.5 * b], [x0 + 0.84 * a, hc + 0.45 * b], ...inn, [x0 - 0.84 * a, hc + 0.45 * b], [x0 - 1.18 * a, hc + 0.5 * b]], col);
+    const fr = R(out);
+    if (o.hat!.startsWith("coif")) p.clip(fr, () => { for (let yy = -1.3; yy < 0.6; yy += 0.09) for (let xx = -1.3; xx < 1.3; xx += 0.1) p.arc(...R([[x0 + xx * a + (Math.round(yy / 0.09) % 2) * 0.05 * a, hc + yy * b]])[0], 2.2 * u, 1.6 * u, 20, 160, 0.9 * u, shade(col, 0.6)); });
+    if (o.hat === "kufiya") { p.stroke(R([[x0 - 1.0 * a, hc - 0.62 * b], [x0 + 1.0 * a, hc - 0.62 * b]]), 6 * u, "#1a1614"); p.stroke(R([[x0 - 1.0 * a, hc - 0.5 * b], [x0 + 1.0 * a, hc - 0.5 * b]]), 4 * u, "#1a1614"); }
+    if (o.hat === "coifnasal") { const hc2 = o.band ?? "#9aa2ac"; fill([...dome(hc - 0.42 * b, 1.08 * a, 0.86 * b, x0 + 0.1 * a * (side ? 1 : 0)), [x0 + 1.08 * a, hc - 0.36 * b], [x0 - 1.08 * a, hc - 0.36 * b]], hc2);
+      if (!side) fill([[cx - 0.07 * a, hc - 0.38 * b], [cx + 0.07 * a, hc - 0.38 * b], [cx + 0.06 * a, hc + 0.16 * b], [cx - 0.06 * a, hc + 0.16 * b]], hc2); }
+    if (o.hat === "maskcrown" || o.hat === "coifcrown") { const g0 = "#f0b832", y0 = top + 0.12 * b, y1 = top - 0.36 * b, xa = x0 - 0.86 * a, xb = x0 + 0.86 * a, n = 5, pts: P2[] = [[xa, y0 + 0.12 * b]];
+      for (let k = 0; k <= n; k++) { const x = xa + ((xb - xa) * k) / n; pts.push([x, k % 2 ? y0 - 0.1 * b : y1]); if (k < n) pts.push([x + (xb - xa) / (2 * n), y0 - 0.04 * b]); }
+      pts.push([xb, y0 + 0.12 * b]); fill(pts, g0); for (const [c0, k] of [["#c0283a", -0.45], ["#2a6fd0", 0], ["#c0283a", 0.45]] as [string, number][]) { const [jx, jy] = R([[x0 + k * a, y0 + 0.04 * b]])[0]; p.ell(jx, jy, 4.5 * u, 4.5 * u, c0, 1.4 * u); }
+      for (let k = 0; k <= n; k += 2) { const [jx, jy] = R([[xa + ((xb - xa) * k) / n, y1]])[0]; p.ell(jx, jy, 3.6 * u, 3.6 * u, g0, 1.2 * u); } }
   } else if (o.hat === "nasal") {
     const col = o.cap ?? "#9aa2ac";
     fill([...dome(hc - 0.28 * b, 1.06 * a, 0.9 * b, cx + (side ? -0.04 * a : 0)), [cx + 1.06 * a, hc - 0.2 * b], [cx - 1.06 * a, hc - 0.2 * b]], col);
@@ -579,6 +606,19 @@ const newHat = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, li
     const col = o.cap ?? "#f2ede0";
     fill([[cx - 0.8 * a, top + 0.4 * b], [cx - 0.7 * a, top - 0.5 * b], [cx, top - 1.1 * b], [cx + 0.7 * a, top - 0.5 * b], [cx + 0.8 * a, top + 0.4 * b]], col);
     p.stroke(R([[cx, top - 1.05 * b], [cx, top + 0.38 * b]]), 4 * u, "#c9a24a"); p.stroke(R([[cx - 0.78 * a, top + 0.3 * b], [cx + 0.78 * a, top + 0.3 * b]]), 4 * u, "#c9a24a");
+  } else if (o.hat === "turban" || o.hat === "turbanhelm") {
+    const col = o.cap ?? "#f2ece0", x0 = cx + (side ? -0.05 * a : 0), dobra = shade(col, 0.78);
+    if (o.hat === "turbanhelm") { const st = o.band ?? "#9aa2ac"; fill([[x0 - 0.86 * a, hc - 0.5 * b], [x0 - 0.62 * a, top - 0.25 * b], [x0, top - 1.0 * b], [x0 + 0.62 * a, top - 0.25 * b], [x0 + 0.86 * a, hc - 0.5 * b]], st);
+      p.stroke(R([[x0, top - 1.0 * b], [x0, top - 1.28 * b]]), 3 * u, shade(st, 0.55)); p.ell(...R([[x0, top - 1.3 * b]])[0], 3 * u, 3 * u, shade(st, 0.7), 1 * u);
+      const anel = fill([[x0 - 1.12 * a, hc - 0.66 * b], [x0 - 0.9 * a, hc - 0.98 * b], [x0 + 0.9 * a, hc - 0.98 * b], [x0 + 1.12 * a, hc - 0.66 * b], [x0 + 1.08 * a, hc - 0.3 * b], [x0 - 1.08 * a, hc - 0.3 * b]], col);
+      p.clip(anel, () => { for (let k = -6; k <= 6; k++) p.stroke(R([[x0 + k * 0.2 * a - 0.2 * a, hc - 1.0 * b], [x0 + k * 0.2 * a + 0.2 * a, hc - 0.28 * b]]), 2 * u, dobra); }); }
+    else { if (o.kulah) fill([...dome(top + 0.05 * b, 0.5 * a, 0.62 * b, x0), [x0 + 0.5 * a, top + 0.2 * b], [x0 - 0.5 * a, top + 0.2 * b]], o.kulah);
+      const tb = fill([...dome(hc - 0.36 * b, 1.2 * a, o.kulah ? 0.62 * b : 0.9 * b, x0), [x0 + 1.18 * a, hc - 0.22 * b], [x0 + 0.95 * a, hc - 0.16 * b], [x0, hc - 0.3 * b], [x0 - 0.95 * a, hc - 0.16 * b], [x0 - 1.18 * a, hc - 0.22 * b]], col);
+      p.clip(tb, () => { for (let k = -7; k <= 7; k++) { p.stroke(R([[x0 + k * 0.22 * a - 0.5 * a, top - 0.6 * b], [x0 + k * 0.22 * a + 0.5 * a, hc - 0.1 * b]]), 2.2 * u, dobra); } p.stroke(R([[x0 - 1.2 * a, hc - 0.5 * b], [x0 + 1.2 * a, hc - 0.62 * b]]), 2.4 * u, dobra); });
+      if (o.faixa) p.stroke(R([[x0 - 1.15 * a, hc - 0.32 * b], [x0 + 1.15 * a, hc - 0.32 * b]]), 4 * u, o.faixa);
+      p.ell(...R([[x0 + 0.25 * a, hc - 0.55 * b]])[0], 5 * u, 5 * u, "#c9a24a", 1.4 * u); p.dot(...R([[x0 + 0.25 * a, hc - 0.55 * b]])[0], 2.2 * u, "#2a8a5a"); }
+  } else if (o.hat === "tonsure") {
+    hair(); p.ell(...R([[cx, top + 0.16 * b]])[0], 0.5 * a, 0.24 * b, o.skin ?? "#f2d2b0", 2 * u);
   } else if (o.hat === "sidepart") {
     hair();
     if (side) fill([[cx + 0.1 * a, top + 0.04 * b], [cx + 0.85 * a, hc - 0.72 * b], [cx + 0.86 * a, hc - 0.36 * b], [cx + 0.45 * a, hc - 0.52 * b]], o.hair ?? "#2a1d16");

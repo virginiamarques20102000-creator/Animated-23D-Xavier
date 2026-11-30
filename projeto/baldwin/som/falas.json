@@ -1,0 +1,98 @@
+[
+ {
+  "t0": 121.48,
+  "t1": 122.821,
+  "quem": 11,
+  "texto": "Ow! That hurts!"
+ },
+ {
+  "t0": 123.171,
+  "t1": 124.709,
+  "quem": 12,
+  "texto": "Your turn, Baldwin!"
+ },
+ {
+  "t0": 129.409,
+  "t1": 131.262,
+  "quem": 3,
+  "texto": "Baldwin... doesn't it hurt?"
+ },
+ {
+  "t0": 131.612,
+  "t1": 133.231,
+  "quem": 1,
+  "texto": "No. I don't feel anything."
+ },
+ {
+  "t0": 155.221,
+  "t1": 157.722,
+  "quem": 6,
+  "texto": "My lord... I fear it is leprosy."
+ },
+ {
+  "t0": 158.072,
+  "t1": 159.375,
+  "quem": 2,
+  "texto": "God help us."
+ },
+ {
+  "t0": 239.315,
+  "t1": 241.088,
+  "quem": 0,
+  "texto": "Long live the King!"
+ },
+ {
+  "t0": 340.108,
+  "t1": 344.325,
+  "quem": 4,
+  "texto": "A sick boy on the throne... and his army far away."
+ },
+ {
+  "t0": 427.715,
+  "t1": 430.332,
+  "quem": 4,
+  "texto": "The leper will never leave those walls."
+ },
+ {
+  "t0": 456.442,
+  "t1": 458.902,
+  "quem": 1,
+  "texto": "Open the gates. We ride."
+ },
+ {
+  "t0": 471.732,
+  "t1": 474.101,
+  "quem": 5,
+  "texto": "The Temple rides with you, my king."
+ },
+ {
+  "t0": 548.221,
+  "t1": 550.311,
+  "quem": 21,
+  "texto": "The Christians! The king is coming!"
+ },
+ {
+  "t0": 560.781,
+  "t1": 562.468,
+  "quem": 1,
+  "texto": "For Jerusalem!"
+ },
+ {
+  "t0": 595.028,
+  "t1": 596.526,
+  "quem": 22,
+  "texto": "Protect the Sultan!"
+ },
+ {
+  "t0": 741.406,
+  "t1": 744.848,
+  "quem": 1,
+  "texto": "Crown the boy. Protect the kingdom."
+ },
+ {
+  "t0": 755.268,
+  "t1": 758.558,
+  "quem": 1,
+  "texto": "While I still breathe... I am king."
+ }
+]
