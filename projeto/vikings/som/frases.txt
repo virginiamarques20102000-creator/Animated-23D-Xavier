@@ -1,0 +1,136 @@
+0 0.0-7.8 Imagine waking up one morning, looking out your window, and seeing hundreds of Viking warriors arriving on your coastline.
+1 8.4-12.5 And these weren't tourists looking for a nice place to spend the weekend.
+2 13.4-19.9 They had swords, axes, horses, and absolutely no interest in respecting your property.
+3 20.3-24.9 But here's the terrifying part: they weren't just coming to steal your gold.
+4 25.3-27.7 They were coming to take your entire kingdom.
+5 28.3-36.0 And in the year eight sixty-five, England was about to discover that these Vikings had a very different plan.
+6 36.9-42.1 So how did a group of Scandinavian warriors manage to bring entire kingdoms to their knees?
+7 42.7-45.0 Why were English kings so terrified of them?
+8 45.4-51.8 And how did one Viking army change the future of a country that didn't even exist as a united nation yet?
+9 52.3-64.4 To understand what happened, we need to go back to a time when England was divided, its kings were fighting each other, and the coastline was about to become the worst place to live in Europe.
+10 65.2-68.8 In the ninth century, England was divided into several kingdoms.
+11 69.6-75.7 Northumbria in the north, Mercia in the middle, East Anglia in the east, and Wessex in the south.
+12 76.4-79.5 Each had its own king, army, and political problems.
+13 80.0-85.5 In other words, England was basically a neighborhood where everyone thought they were in charge.
+14 85.9-88.9 And that division would become a serious problem.
+15 89.8-93.8 For decades, Viking raiders had been attacking English settlements.
+16 94.5-104.8 They arrived in longships, attacked monasteries, stole valuables, captured people, and disappeared before local forces could organize a response.
+17 105.7-107.7 Their ships were incredibly useful.
+18 107.7-115.6 They could travel across the open sea, enter rivers, and reach places that traditional armies couldn't easily defend.
+19 116.4-127.6 Imagine having a castle, a wall, and a hundred soldiers, only to discover that your enemy can simply sail past your defenses and attack somewhere else.
+20 128.2-130.8 Not exactly a great security system.
+21 130.8-135.3 But in eight sixty-five, the situation changed.
+22 135.9-139.1 A much larger Viking force arrived in England.
+23 139.8-143.2 The Anglo-Saxon Chronicle called it the Great Heathen Army.
+24 143.7-149.8 And unlike the raiders who came before them, these men weren't interested in leaving after a quick attack.
+25 150.4-151.6 They intended to stay.
+26 152.5-155.9 The army established winter quarters in East Anglia.
+27 156.5-160.6 The local people eventually made peace with them and provided horses.
+28 161.5-164.2 That small detail was extremely important.
+29 164.8-168.4 Until then, Viking warriors were famous for their ships.
+30 169.0-176.2 Now they could move inland on horseback, covering much greater distances and attacking places far from the coast.
+31 176.9-179.5 England wasn't dealing with a group of pirates anymore.
+32 180.2-182.2 It was dealing with an invading army.
+33 182.7-188.4 And its first major target would be one of the richest and most important cities in the north.
+34 189.2-189.5 York.
+35 190.5-195.0 In eight sixty-six, the Vikings moved into Northumbria and captured York.
+36 195.6-197.5 But they had something working in their favor.
+37 198.0-200.7 The kingdom was already divided by a political struggle.
+38 201.3-206.0 Two rival kings, Osberht and Aella, were fighting over control of Northumbria.
+39 206.6-212.3 Instead of presenting a united defense, the English rulers had spent time fighting each other.
+40 212.7-218.6 Which is probably the worst possible moment to discover that an entire foreign army has arrived.
+41 219.5-223.6 Eventually, both kings put aside their rivalry and joined forces.
+42 224.3-228.5 They gathered their troops and attacked York in an attempt to drive the Vikings out.
+43 229.0-231.3 For a moment, the English had a chance.
+44 231.8-233.8 But the attack ended in disaster.
+45 234.7-240.2 According to the Anglo-Saxon Chronicle, the Northumbrian army suffered a terrible defeat.
+46 240.7-242.2 Both kings were killed.
+47 242.6-245.4 And the Vikings remained in control of the city.
+48 246.3-247.5 Think about what that meant.
+49 247.5-253.4 A major kingdom had lost its capital, its rulers, and much of its ability to resist.
+50 254.0-259.1 And the Vikings had accomplished this without needing to conquer every village in the country.
+51 259.8-261.7 They had struck at the heart of the kingdom.
+52 262.1-267.4 But if the English thought this was the end of their problems, they were about to be disappointed.
+53 267.8-272.1 Because the Viking army was already moving toward its next target.
+54 272.9-278.1 In eight sixty-eight, the invaders entered Mercia and established themselves at Nottingham.
+55 278.7-281.4 King Burgred knew he couldn't handle the situation alone.
+56 281.7-283.4 So he asked for help from Wessex.
+57 283.9-285.7 Two important men answered the call.
+58 286.2-288.2 King Ethelred and his younger brother Alfred.
+59 288.8-292.7 Yes, the same Alfred who would later become known as Alfred the Great.
+60 293.3-297.4 At this point, however, he was not yet the legendary king people remember.
+61 297.4-302.0 He was simply a young royal facing an extremely dangerous enemy.
+62 302.7-305.2 The English forces marched toward Nottingham.
+63 305.7-309.4 The two sides confronted each other, but a major battle never happened.
+64 309.9-313.7 Instead, the Mercians eventually negotiated peace with the Vikings.
+65 314.2-317.6 And this reveals something interesting about the Great Heathen Army.
+66 318.0-319.5 They didn't always need to fight.
+67 320.0-322.6 Sometimes, the threat of their presence was enough.
+68 323.2-329.4 They could force kingdoms into negotiations, secure advantages, and move on to their next target.
+69 329.9-332.8 It was a strategy that worked surprisingly well.
+70 333.5-337.5 And in eight sixty-nine, they turned their attention toward East Anglia.
+71 338.0-340.6 This time, the situation would be much worse.
+72 341.3-343.7 The Viking army established itself at Thetford.
+73 344.1-346.3 King Edmund faced a terrible decision.
+74 346.8-350.2 He could attempt to fight the invaders or try to reach an agreement with them.
+75 350.6-356.9 The English historical tradition remembers Edmund as a king who resisted the Vikings and died because of it.
+76 357.3-359.9 His kingdom was defeated, and he was killed.
+77 360.5-363.6 Later Christian accounts transformed him into a martyr.
+78 364.5-367.0 But the military consequences were undeniable.
+79 367.7-370.1 East Anglia had fallen under Viking control.
+80 370.7-372.8 Northumbria was already under their influence.
+81 373.5-375.3 Mercia had been forced to negotiate.
+82 375.8-380.4 And now only one major Anglo-Saxon kingdom remained outside their control.
+83 381.1-381.6 Wessex.
+84 381.6-385.3 And this was where the story became even more interesting.
+85 385.8-392.5 Because the Vikings were about to encounter a ruler who would eventually become one of their most persistent enemies.
+86 393.4-396.7 In eight seventy-one, the Great Army entered Wessex.
+87 397.1-400.1 The English were no longer fighting over distant territory.
+88 400.6-402.3 They were defending their own kingdom.
+89 402.8-407.6 The Vikings established a position at Reading and began fighting the West Saxons.
+90 408.2-409.5 Several battles followed.
+91 409.9-413.0 At Englefield, the English achieved a victory.
+92 413.6-416.4 But the Vikings responded with another attack.
+93 416.8-419.0 Then came the Battle of Ashdown.
+94 420.0-423.9 The English army was led by King Ethelred and his brother Alfred.
+95 424.7-432.6 According to Alfred's biographer, Asser, Alfred attacked before his brother had completed his religious preparations.
+96 433.5-441.1 Imagine being in the middle of a war, surrounded by enemy warriors, and your brother is still taking care of his prayers.
+97 441.7-444.6 Not exactly the ideal moment to check your schedule.
+98 445.1-449.2 But the battle was fierce, and the West Saxons managed to win.
+99 449.8-451.1 It was an important victory.
+100 451.8-454.0 However, it didn't end the invasion.
+101 454.7-459.7 More battles followed, including defeats for the English at Basing and Meretun.
+102 460.3-462.8 The situation was becoming desperate.
+103 463.6-467.3 And then something happened that changed the leadership of Wessex.
+104 467.8-469.0 King Ethelred died.
+105 469.6-471.2 His brother Alfred became king.
+106 471.7-478.5 He inherited a kingdom exhausted by war, facing an enemy that had already defeated several neighboring kingdoms.
+107 479.3-485.0 He was not taking over a peaceful country with a comfortable treasury and a well-organized army.
+108 485.6-487.1 He was inheriting a crisis.
+109 487.7-489.4 And the Vikings were not finished.
+110 490.3-493.6 Over the following years, their campaigns continued.
+111 494.1-501.2 In eight seventy-four, the Viking army moved against Mercia again, forcing King Burgred to leave his kingdom.
+112 501.9-507.1 By then, large areas of England had fallen under Scandinavian control.
+113 507.5-509.6 But something unexpected happened.
+114 510.3-512.6 The Vikings began settling permanently.
+115 513.3-520.4 They farmed the land, established communities, traded, and built new lives in territories they had once invaded.
+116 520.9-527.5 Their presence would leave a lasting mark on English language, culture, place names, and politics.
+117 528.3-535.7 The lands under Scandinavian influence would eventually become associated with a region known as the Danelaw.
+118 536.4-537.7 And what about Alfred?
+119 538.3-541.3 He refused to accept the destruction of Wessex.
+120 541.8-547.9 After suffering further setbacks, he eventually reorganized his forces and returned to fight.
+121 548.5-554.4 In eight seventy-eight, he defeated the Viking leader Guthrum at the Battle of Edington.
+122 554.9-560.1 The conflict ended with an agreement, and Guthrum later accepted Christian baptism.
+123 560.9-563.3 For Alfred, this was a turning point.
+124 564.0-574.0 He would become one of the most important rulers in English history, strengthening his kingdom and laying foundations for the later unification of England.
+125 574.9-580.4 But the real lesson of the Great Viking Invasion is much bigger than the story of one king.
+126 581.1-584.2 These warriors had arrived in England as outsiders.
+127 585.0-593.3 They had defeated kings, captured cities, destroyed political power, and transformed the map of an entire island.
+128 593.8-596.5 Yet they didn't simply disappear after the fighting.
+129 597.3-597.8 They stayed.
+130 598.6-603.1 Their descendants became part of the population they had once fought against.
+131 603.6-612.4 And over generations, the enemies who had arrived in longships became part of the society that eventually helped shape England.
+132 613.3-619.4 The Viking invasion wasn't just a story about warriors with axes and terrifying ships.
+133 620.0-628.1 It was a story about how an army divided kingdoms, changed the course of history, and helped create the country we know today.
+134 628.6-630.8 And perhaps the most surprising thing?
+135 630.8-635.1 The Vikings didn't need to conquer all of England to change it forever.
