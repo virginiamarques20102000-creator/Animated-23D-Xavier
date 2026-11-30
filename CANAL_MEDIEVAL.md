@@ -80,6 +80,15 @@ Three.js com HDRI de pôr do sol, falésias/rochas fotogramétricas, frota, alde
 - Cenários prontos em `sets3d.ts`: rua, praca (+palco), catedral, cidade, campo, estrada, rio (ponte), conselho, casa, capela, medicos (+ variantes :noite :tarde :nublado :quente).
 - **Universal Animation Library** (manequim com captura de movimento, testado e descartado): `J-Ponzo/gltf-universal-animation-library`.
 
+## Vídeo pronto: "Baldwin IV — The Leper King" (14 min 46 s) — `projeto/baldwin/`
+- Roteiro do dono (Montgisard 1177), 277 planos, 16 falas curtas (`som/falas.py`: vozes Kokoro por personagem, Baldwin com eco abafado da máscara).
+- Baldwin com **máscara de prata** (`Tracos.mascara` em `medieval2d/src/toon.ts`). A máscara vem do filme *Kingdom of Heaven*; as fontes medievais não citam (está em `youtube.md`).
+- Cenários do Levante em `src/levante.ts` (substitui `sets3d.ts`): Jerusalém, Ascalon, Gaza, Cairo, Montgisard, deserto, acampamento, interiores. `S()` dá um id único por plano; `Sc.fig()` faz figurantes únicos.
+- Animações: `ehLoop()`. Um golpe só toca uma vez e depois volta para a pose de repouso (acabou o "abaixa e sobe"). Andar só com `anda:true`, e a velocidade do passo é medida (sem "andar parado"). Clipes novos: UAL2 (opengameart) e Horse/Sheep (Farm Animals, opengameart). O itch.io é bloqueado aqui.
+- Oclusão 2.5D: um móvel 3D perto do boneco vai para a camada da frente e o esconde. Mesas e tronos perto do boneco = sprite 2D.
+- Render: placas em 2 processos (com 3 navegadores a memória estoura e as placas saem brancas; apague as `_b.jpg` < 40 KB e refaça). Vídeo em 60 fps com 3 processos ≈ 75 min.
+- Saída: `out/Baldwin_IV_The_Leper_King.mp4` (1,4 GB) e `out/Baldwin_IV_envio.mp4` (2 passadas, 950k, ~115 MB).
+
 ## Outros projetos desta sessão
 - `projeto/medieval2d/`: motor 2D com chapéus medievais (crown, hood, nasal) e objetos de mão (coxa, taça, chifre, saco, tambor, flauta, frasco, sapato, vela). É o motor dos bonecos.
 - `projeto/danca1518/`: versão de 3 min do mesmo tema, 100% 2D.
