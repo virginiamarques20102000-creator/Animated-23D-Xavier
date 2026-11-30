@@ -15,18 +15,18 @@ This is the story of the invasion that broke England's kingdoms apart and helped
 
 ### Chapters
 0:00 Vikings on your coastline
-0:52 A divided England
-1:30 Decades of raids
-2:11 865: The Great Heathen Army
-3:10 The fall of York
-4:33 Nottingham and the price of peace
-5:33 King Edmund of East Anglia
-6:33 The invasion of Wessex
-6:57 The Battle of Ashdown
-7:44 Alfred becomes king
-8:30 The Vikings settle: the Danelaw
-8:56 Edington and Guthrum's baptism
-9:35 How the Vikings changed England
+0:55 A divided England
+1:33 Decades of raids
+2:14 865: The Great Heathen Army
+3:22 The fall of York
+4:49 Nottingham and the price of peace
+5:53 King Edmund of East Anglia
+6:53 The invasion of Wessex
+7:16 The Battle of Ashdown
+8:08 Alfred becomes king
+8:59 The Vikings settle: the Danelaw
+9:25 Edington and Guthrum's baptism
+10:09 How the Vikings changed England
 
 ### Sources
 - The Anglo-Saxon Chronicle (entries for 865–878)
@@ -40,7 +40,8 @@ Music by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By At
 http://creativecommons.org/licenses/by/4.0/
 Tracks: Lord of the Land · Teller of the Tales · Black Vortex · Crossing the Chasm · The Pyre · Achaidh Cheide · Dark Times · Celtic Impulse · Moonlight Hall · Village Consort · Thatched Villagers
 
-Narration voice: Kokoro TTS (Apache 2.0).
+Narration and character voices: Kokoro TTS (Apache 2.0).
+Character animations: Universal Animation Library 1 & 2 by Quaternius (CC0). Horse and sheep models: Quaternius (CC0).
 
 ## Tags
 vikings, great heathen army, viking invasion of england, alfred the great, anglo saxons, medieval history, ivar the boneless, guthrum, battle of edington, battle of ashdown, danelaw, king edmund, york 866, wessex, history animation, animated history, viking history, england history
