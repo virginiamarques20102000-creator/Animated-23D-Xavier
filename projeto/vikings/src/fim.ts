@@ -6,7 +6,7 @@ SH.forEach((s, i) => { s.t1 = i + 1 < SH.length ? SH[i + 1].t0! : DUR + 1; s.cam
 // câmera da placa: o ponto mais aberto do movimento
 SH.forEach((s) => { const T = Math.min(s.t1!, DUR) - s.t0!, u = s.m === "in" || s.m === "desce" ? 0 : s.m === "out" || s.m === "sobe" ? 1 : 0.5, c = s.cam!(u, T * u); s.placa = { x: c.x, y: c.y, z: c.z, fov: c.fov + (s.m === "esq" || s.m === "dir" || s.m === "voa" ? 6 : 0), shift: c.shift ?? 0 }; });
 export const PLACAS = SH.map((s, i) => ({ i, set: s.set, cam: s.placa!, zs: s.zs ?? s.z }));
-export const INFO = SH.map((s) => ({ t0: +s.t0!.toFixed(3), set: s.set, flash: !!s.flash, wx: s.wx?.[0] ?? null, mapa: !!s.mapa, faixa: !!s.faixa, hits: (s.hits ?? []).length }));
+export const INFO = SH.map((s) => ({ t0: +s.t0!.toFixed(3), set: s.set, e: s.e, flash: !!s.flash, wx: s.wx?.[0] ?? null, mapa: !!s.mapa, faixa: !!s.faixa, hits: (s.hits ?? []).length }));
 export const MEIOS = SH.map((s) => +((s.t0! + Math.min(s.t1!, DUR)) / 2).toFixed(2));
 
 const IMG = new Map<string, Promise<HTMLImageElement>>();

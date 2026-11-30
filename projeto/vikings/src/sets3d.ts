@@ -360,7 +360,7 @@ const construir = async (id: string): Promise<Cenario> => {
       for (let i = 0; i < 8; i++) salao(g, -45 + i * 12 + r() * 3, -6 - r() * 4, 6, 4, r() * 0.4, 2.3);
       break; }
     case "colina": { // alto de uma colina, vista larga do campo inglês, vilarejos ao longe (panorama para títulos)
-      const fundoV = 22 + r() * 14; terreno(g, -500, 500, -40, 520, gram, fundoV, sem, 0.08, 16, 10, "vale"); for (let i = 0; i < 50; i++) { const x = -300 + r() * 600, z = 60 + r() * 300; if (r() < 0.4) await pinheiro(g, x, z, 3 + r() * 3, r); else carvalho(g, x, z, 1 + r() * 0.8, sem * 40 + i, outono); }
+      const fundoV = 30 + r() * 16; terreno(g, -500, 500, -40, 520, gram, fundoV, sem, 0.08, 9, 10, "vale"); C.neblina = [lz.neblina![0], 150, 1400]; for (let i = 0; i < 50; i++) { const x = -300 + r() * 600, z = 60 + r() * 300; if (r() < 0.4) await pinheiro(g, x, z, 3 + r() * 3, r); else carvalho(g, x, z, 1 + r() * 0.8, sem * 40 + i, outono); }
       const vy = -fundoV * 0.9; for (let i = 0; i < 6; i++) { const h = new THREE.Group(); h.position.y = vy; g.add(h); salao(h, -120 + r() * 240, 90 + r() * 140, 10, 5, r() * 3, 2.4); } if (r() < 0.6) { const h = new THREE.Group(); h.position.y = vy; g.add(h); await igreja(h, -50 + r() * 100, 120 + r() * 60, 14, 7, r(), true); }
       if (r() < 0.6) mar(g, -600, 600, 380 + r() * 60, 900, lz.mar, sem, vy + 1, 0.1); for (let i = 0; i < 8; i++) carvalho(g, (r() < 0.5 ? -1 : 1) * (10 + r() * 20), 2 + r() * 14, 0.8 + r() * 0.5, sem * 90 + i, outono);
       break; }
