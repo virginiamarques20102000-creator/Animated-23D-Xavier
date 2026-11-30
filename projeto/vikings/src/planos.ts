@@ -32,7 +32,7 @@ const SH: Plano[] = [
     carimbo(A, "NOT TOURISTS", T(1, "tourists") + 0.3, VW * 0.7, VH * 0.24); }, { k: "tourists", hits: [] }),
   // armas, machados, cavalos, propriedade
   P_(2, S("costa", "manha"), 0, 6, "close", "in", (A, t) => { A.p(RUIVO, ID.RUI, 0, 6, { prop: ["sword", t > T(2, "swords") ? 0.05 : 0.6], expr: "shout", look: 0 }); A.tropa("vk", 6, -5, 5, 10, 14, 30, 0.5); }, { k: "swords", hits: [0] }),
-  P_(2, S("costa", "tarde"), 0, 5, "rosto", "in", (A, t) => { A.p(CHEFE, ID.CHE, 0, 5, { prop: ["daneaxe", 0.1], expr: "stern", look: 0 }); }, { w: "axes", hits: [] }),
+  P_(2, S("costa", "tarde"), 0, 5, "close", "in", (A, t) => { A.p(CHEFE, ID.CHE, 0, 5, { prop: ["daneaxe", 0.1], expr: "stern", look: 0 }); }, { w: "axes", hits: [] }),
   P_(2, S("costa", "dia"), 0, 9, "medio", "esq", (A, t) => { for (let i = 0; i < 4; i++) A.cavaleiro(vk(10 + i), 720 + i, -3 + i * 2.2 - (t - T(2, "horses")) * 1.8, 9 + (i % 2) * 1.2, -1, i, { expr: "stern", look: -0.6 }); poeira(A, 9.5, -6, 6, 0.3); }, { w: "horses" }),
   P_(2, S("aldeia", "campo"), 0, 9, "medio", "in", (A, t) => { A.p(vk(2), 730, -1.2, 9, { prop: ["bag", 0.4], expr: "grin", look: 0.4 }); A.p(vk(5), 731, 1.0, 10, { prop: ["axe", 0.2], expr: "laugh" }); A.p(ald(0), 732, 2.8, 11, { expr: "shock", wave: 0.9 }); A.s(SPR.ouro, -2.4, 0, 9.4); carimbo(A, "YOUR PROPERTY", T(2, "property") + 0.1, VW * 0.3, VH * 0.22, 0.1, 80); }, { w: "absolutely", k: "property" }),
   // o ouro... e o reino
@@ -43,9 +43,9 @@ const SH: Plano[] = [
   P_(5, S("mar", "belfast"), 0, 20, "geral", "dir", (A, t) => { for (let i = 0; i < 6; i++) drakkar2d(A, -36 + i * 12, -28 + i * 12, 40 + i * 9, 0, 40, -0.7, 1.4); titulo(A, "865 AD", T(5, "eight") + 0.1, 3.2, VH * 0.3, 150); }, { d: 18, cy: 3 }),
   P_(5, S("salao", "noite"), 0, 4, "medio", "in", (A, t) => { A.p(CHEFE, ID.CHE, -1.1, 4.4, { expr: "grin", ...fala(t, ID.CHE), look: 0.3 }); A.p(RUIVO, ID.RUI, 1.2, 4.6, { expr: "stern", look: -0.3 }); A.s(SPR.mesa, 0, 0, 3.7); A.s(SPR.livro, 0, 0.82, 3.6, { sc: 0.5 }); }, { w: "different", k: "plan", cy: 1.3 }),
   // as perguntas
-  P_(6, S("deque", "nevoa"), 0, 8, "medio", "fixo", (A, t) => { A.tropa("vk", 8, -1.5, 1.5, 5, 13, 70, 0); A.p(vk(1), 760, 0, 4.4, { expr: "stern", prop: ["spear", 0.2] }); neblinaBaixa(A, 0.3); }, { d: 4.6 }),
+  P_(6, S("deque", "nevoa"), 0, 7.4, "medio", "fixo", (A, t) => { A.tropa("vk", 8, -6, 3, 8, 10.4, 70, 0); A.p(vk(1), 760, 0, 7.4, { expr: "stern", prop: ["spear", 0.2] }); neblinaBaixa(A, 0.3); }),
   P_(6, S("batalha", "fogo"), 0, 7, "close", "in", (A, t) => { A.p(AELLA, ID.AEL, 0, 7, { crouch: 1, expr: "pained", look: 0, headTilt: -12 }); A.p(CHEFE, ID.CHE, 1.6, 8, { prop: ["daneaxe", 0.3], expr: "stern", look: -0.6 }); brasas(A, 50, 0.8); }, { w: "kingdoms", k: "knees" }),
-  P_(7, S("salaoR", "noite"), 0, 6.5, "medio", "in", (A, t) => { A.p(BURGRED, ID.BUR, 0, 7.6, { mode: "sit", expr: "fear", look: 0 }, { y: 0.55 }); A.s(SPR.trono, 0, 0, 7.8); A.p(ald(3), 770, -2, 6, { expr: "nervous", look: 0.5 }); raio(A, t, 0.9); }, { k: "terrified", hum: ["#3a3a6a", 0.25] }),
+  P_(7, S("salaoR", "noite"), 0, 6.5, "medio", "in", (A, t) => { A.p(BURGRED, ID.BUR, 0, 7.6, { mode: "sit", expr: "fear", look: 0 }, { y: 0.55 }); A.s(SPR.trono, 0, 0, 7.8); A.p(ald(3), 770, -2, 6, { expr: "nervous", look: 0.5 }); vela(A, 1.6, 1.0, 7.0); }, { k: "terrified", hum: ["#3a3a6a", 0.25] }),
   M_(8, (t) => ({ cx: -1.8, cy: 53.6, zoom: 0.95, rotulos: 0, reinos: { nortumbria: { a: 0.25 }, mercia: { a: 0.25 }, anglia: { a: 0.25 }, wessex: { a: 0.25 } }, titulo: "ENGLAND?", tt: T(8, "country") })),
   // de volta no tempo
   P_(9, S("igreja", "nevoa"), 0, 5.5, "close", "in", (A, t) => { A.p(MONGE(2), 780, 0, 5.8, { prop: ["scroll", 0.6], expr: "neutral", look: 0 }); vela(A, -0.8, 1.1, 5.4); vela(A, 0.9, 1.1, 5.5); luzRaios(A, 0, 6, 9); }, { sepia: true, k: "back", cy: 1.4 }),
@@ -58,8 +58,8 @@ const SH: Plano[] = [
   M_(11, (t) => ({ cx: 0.7, cy: 52.5, zoom: 1.9, rotulos: 1, reinos: { anglia: { brilho: 0.4 } } }), () => {}, { w: "east" }),
   M_(11, (t) => ({ cx: -2.0, cy: 51.1, zoom: 1.6, rotulos: 1, reinos: { wessex: { brilho: 0.4 } } }), () => {}, { w: "wessex" }),
   P_(12, S("batalha", "colinas"), 0, 9, "medio", "dir", (A, t) => { const R = [OSBERHT, BURGRED, EDMUND, ETHELRED], ids = [ID.OSB, ID.BUR, ID.EDM, ID.ETH]; R.forEach((o, i) => rei(A, o, ids[i], -3.3 + i * 2.2, 9 + (i % 2) * 0.4, { expr: "stern", look: (i - 1.5) * 0.4 }));
-    A.s(SPR.estandarteDragao, 4.4, 0, 10); }, { k: "king" }),
-  P_(12, S("salaoR", "tarde"), 0, 5, "close", "in", (A, t) => { A.p(OSBERHT, ID.OSB, -0.8, 5, { expr: "shout", ...fala(t, ID.OSB, 1.2), look: 0.6 }); A.p(AELLA, ID.AEL, 0.8, 5, { expr: "shout", ...fala(t, ID.AEL, 1.2), look: -0.6 }); }, { w: "political", k: "problems" }),
+    A.s(SPR.estandarteDragao, 4.4, 0, 10); }, { k: "king", e: "geral", d: 9, cy: 1.8 }),
+  P_(12, S("salaoR", "tarde"), 0, 5, "close", "in", (A, t) => { A.p(OSBERHT, ID.OSB, -0.8, 5, { expr: "shout", ...fala(t, ID.OSB, 1.2), look: 0.6 }); A.p(AELLA, ID.AEL, 0.8, 5, { expr: "shout", ...fala(t, ID.AEL, 1.2), look: -0.6 }); }, { w: "political", k: "problems", e: "medio", d: 4 }),
   P_(13, S("aldeia", "manha"), 0, 10, "geral", "dir", (A, t) => { const R = [OSBERHT, BURGRED, EDMUND, ETHELRED], ids = [ID.OSB, ID.BUR, ID.EDM, ID.ETH]; R.forEach((o, i) => rei(A, o, ids[i] + 100, -5 + i * 3.3, 10 + (i % 2), { expr: "grin", wave: 0.6 + 0.3 * Math.sin(t * 3 + i), look: 0 }));
     carimbo(A, "EVERYONE IN CHARGE", T(13, "charge") - 0.2, VW * 0.5, VH * 0.2, -0.05, 84); }, { k: "neighborhood" }),
   M_(14, (t) => ({ ...MAPA0, zoom: 1.05, reinos: { nortumbria: { brilho: 0.25 }, mercia: { brilho: 0.25 }, anglia: { brilho: 0.25 }, wessex: { brilho: 0.25 } }, barcos: [{ de: [4.5, 54.5], para: [2.2, 53.4], t0: T(14) + 0.5, dur: 3 }, { de: [4.5, 52.5], para: [2.3, 52.2], t0: T(14) + 0.9, dur: 3 }] })),
@@ -68,7 +68,7 @@ const SH: Plano[] = [
   P_(16, S("mar", "manha"), 0, 19, "geral", "dir", (A, t) => { drakkar2d(A, -10, 6, 25, T(16), 5, -0.6, 1.1); }, { d: 15, cy: 2.6, k: "longships" }),
   P_(16, S("mosteiro", "nevoa"), 0, 9, "medio", "in", (A, t) => { A.tropa("vk", 5, -4, -1, 8, 11, 120, 1); A.monges(3, 1, 4, 9, 12, 60, () => ({ expr: "fear", look: -0.8 })); legenda(A, "LINDISFARNE · 793", T(16, "monasteries") + 0.2, 2.6); neblinaBaixa(A, 0.25); }, { w: "attacked" }),
   P_(16, S("igreja", "dia"), 0, 5.5, "close", "in", (A, t) => { A.p(vk(9), 790, 0, 5.6, { prop: ["bag", 0.3], expr: "grin", look: 0.5 }); A.s(SPR.calice, 1.0, 1.06, 7.4); A.s(SPR.cruzOuro, -0.9, 1.06, 7.4); }, { w: "stole" }),
-  P_(16, S("costa", "nublado"), 0, 8, "medio", "esq", (A, t) => { A.andar(vk(4), 800, 2, 8, -2, 9, T(16, "captured"), 3, { prop: ["spear", 0.2] }); A.andar(ald(6), 801, 3.4, 8, -0.6, 9, T(16, "captured"), 3, { expr: "sad" }); }, { w: "captured" }),
+  P_(16, S("costa", "nublado"), 0, 8, "medio", "esq", (A, t) => { A.andar(vk(4), 800, 3, 8, -3, 8.2, T(16, "captured"), 2.6, { prop: ["spear", 0.2] }); A.andar(ald(6), 801, 4.4, 8, -1.6, 8.2, T(16, "captured"), 2.6, { expr: "sad" }); }, { w: "captured" }),
   P_(16, S("costa", "por"), 0, 7, "geral", "in", (A, t) => { A.tropa("ing", 7, -5, 5, 6, 9, 130, 0, () => ({ expr: "shock", look: 0 })); for (let i = 0; i < 3; i++) drakkar2d(A, -8 + i * 10, -14 + i * 10, 60 + i * 10, T(16, "disappeared"), 6, -0.7, 1.4); }, { w: "disappeared", k: "response" }),
   // os barcos
   P_(17, S("mar", "rocha"), 0, 18, "medio", "esq", (A, t) => {}, { d: 9, cy: 2.2, k: "useful" }),
@@ -90,8 +90,8 @@ const SH: Plano[] = [
   P_(25, S("acampamento", "crepusculo"), 0, 8, "medio", "in", (A, t) => { A.p(CHEFE, ID.CHE, -1, 8, { mode: "sit", expr: "grin", look: 0.3 }, { y: 0.0 }); fogo(A, 0.4, 0.1, 8.2, 0.5, 7); A.p(RUIVO, ID.RUI, 1.8, 8.6, { expr: "laugh", prop: ["coxa", 1] }); carimbo(A, "TO STAY", T(25, "stay") + 0.1, VW * 0.72, VH * 0.25); }, { cy: 1.3 }),
   P_(26, S("acampamento", "neve"), 0, 10, "alto", "in", (A, t) => { A.tropa("vk", 14, -8, 8, 9, 14, 230, 0); legenda(A, "EAST ANGLIA · WINTER 865", T(26) + 0.3, 3.2); }, { wx: ["snow", 200, 0.6] }),
   P_(27, S("aldeia", "nevoa"), 0, 9, "medio", "dir", (A, t) => { A.p(EDRIC, ID.EDRIC + 50, -1.4, 9, { expr: "nervous", wave: 0.3, look: 0.6 }); A.s(CAVALOS[2], 0.4, 0, 9.3); A.p(vk(12), 830, 2.2, 9.2, { expr: "grin", look: -0.6, prop: ["axe", 0.5] }); A.multidão(5, -6, -3, 11, 14, 240, () => ({ expr: "sad" })); }, { k: "peace" }),
-  P_(28, S("fazenda", "nevoa"), 0, 6, "close", "in", (A, t) => { A.cavaleiro(CHEFE, ID.CHE, 0, 6, 0, 1, { expr: "grin", prop: ["daneaxe", 0.5] }); carimbo(A, "IMPORTANT", T(28, "important") - 0.2, VW * 0.74, VH * 0.26); }, { k: "small" }),
-  P_(29, S("mar", "tarde"), 0, 18, "geral", "esq", () => {}, { sepia: true, d: 12, cy: 2.2 }),
+  P_(28, S("fazenda", "nevoa"), 0, 6, "medio", "in", (A, t) => { A.cavaleiro(CHEFE, ID.CHE, 0, 6, 0, 1, { expr: "grin", prop: ["daneaxe", 0.5] }); carimbo(A, "IMPORTANT", T(28, "important") - 0.2, VW * 0.74, VH * 0.26); }, { k: "small" }),
+  P_(29, S("mar", "tarde"), 0, 18, "geral", "esq", (A, t) => { for (let i = 0; i < 3; i++) drakkar2d(A, -16 + i * 9, -8 + i * 9, 30 + i * 8, T(29), 6, -0.7, 1.2); }, { sepia: true, d: 12, cy: 2.2 }),
   P_(30, S("floresta", "manha"), 0, 9, "medio", "dir", (A, t) => { for (let i = 0; i < 5; i++) A.cavaleiro(vk(14 + i), 840 + i, -9 + i * 3.2 + (t - T(30)) * 2.2, 8 + (i % 2) * 1.5, 1, i + 1, { expr: "stern", look: 0.5 }); poeira(A, 9, -8, 8, 0.25); }, { k: "inland" }),
   M_(30, (t) => ({ cx: -0.4, cy: 52.8, zoom: 1.4, rotulos: 0.6, cidades: [{ n: "thetford", t0: T(30, "covering") }], setas: [{ de: [0.75, 52.41], para: [-1.08, 53.96], t0: T(30, "covering"), dur: 2.2 }, { de: [0.75, 52.41], para: [-1.15, 52.95], t0: T(30, "covering") + 0.4, dur: 2.2 }, { de: [0.75, 52.41], para: [-0.97, 51.45], t0: T(30, "covering") + 0.8, dur: 2.2 }] }), () => {}, { w: "covering" }),
   P_(31, S("costa", "tumulos"), 0, 6, "medio", "in", (A, t) => { A.p(vk(16), 850, -1, 6, { expr: "laugh", prop: ["bag", 0.5] }); A.p(vk(17), 851, 1, 6.3, { expr: "grin", prop: ["taca", 0.45] }); A.s(SPR.ouro, 0, 0, 6.6); carimbo(A, "PIRATES?", T(31, "pirates"), VW * 0.68, VH * 0.24, -0.1, 110, "#6a6a6a"); }, { sepia: true }),
@@ -238,7 +238,7 @@ const SH: Plano[] = [
     A.p(vk(18), 1182, -3, 10, { expr: "smile", look: 0.5 }); A.p(ald(6), 1183, 3, 10, { expr: "smile", look: -0.5 }); }, { k: "descendants" }),
   P_(131, S("costa", "neblina"), 0, 8, "geral", "in", (A, t) => { neblinaBaixa(A, 0.35); }, { k: "generations" }),
   P_(131, S("mercado", "kloppen"), 0, 9, "geral", "dir", (A, t) => { A.multidão(10, -8, 8, 8, 14, 870); A.tropa("vk", 5, -7, 7, 9, 13, 880, 0, () => ({ expr: "smile" })); }, { w: "society" }),
-  P_(132, S("deque", "tarde"), 0, 4.2, "rosto", "in", (A, t) => { A.p(vk(0), 1190, 0, 4.2, { prop: ["axe", 0.3], expr: "stern", look: 0 }); }, { sepia: true, k: "axes" }),
+  P_(132, S("deque", "tarde"), 0, 7.2, "close", "in", (A, t) => { A.p(vk(0), 1190, 0, 7.2, { prop: ["axe", 0.3], expr: "stern", look: 0 }); }, { sepia: true, k: "axes" }),
   P_(133, S("mar", "por"), 0, 18, "geral", "dir", (A, t) => { for (let i = 0; i < 4; i++) drakkar2d(A, -26 + i * 12, -14 + i * 12, 36 + i * 8, T(133), 12, -0.7, 1.3); }, { d: 14, cy: 2.4, k: "divided" }),
   M_(133, (t) => { const k = smooth((t - T(133, "create")) / 2); return { ...MAPA0, zoom: 1.0, rotulos: 1 - k, reinos: { nortumbria: { cor: mixc("#6a8ab8", "#c9a24a", k) }, mercia: { cor: mixc("#7aa86a", "#c9a24a", k) }, anglia: { cor: mixc("#d8b04a", "#c9a24a", k) }, wessex: { cor: mixc("#c86a5a", "#c9a24a", k) } } }; }, () => {}, { w: "helped" }),
   P_(134, S("costa", "por"), 0, 30, "geral", "in", (A, t) => { janela(A, 1); }, { d: 26, cy: 4, fade: 0.4 }),

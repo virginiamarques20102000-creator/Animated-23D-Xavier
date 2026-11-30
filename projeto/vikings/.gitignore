@@ -8,3 +8,4 @@ out/
 cena/placas/
 cena/*.js
 src/filme.ts
+cam.mjs
