@@ -349,7 +349,7 @@ const SH: Plano[] = [
   P_(252, S("latrao", "kl1"), 0, 18, "geral", "in", (A) => { luzRaios(A, 0, 9, 18, Math.PI / 2, 0.3); }, { k: "verdict", cy: 2.4, d: 9 }),
   P_(253, S("latrao", "kl2"), 0, 9.5, "medio", "in", (A) => { A.s(SPR.tronoMorto, 0, 0, 9.78); }, { cy: 1.6 }),
   // ===================== A RESTAURAÇÃO =====================
-  P_(254, S("latrao", "kl3"), 0, 10.4, "medio", "dir", (A) => { const papas = [BONIFACIO, ESTEVAO, TEODORO], ids = [ID.BON, ID.EST, ID.TEO], k = Math.min(2, Math.floor((A.t - T(254)) / 1.6)); trono(A, papas[k], ids[k], 0, 10.6, { expr: "neutral" }); }, { k: "rapid", cy: 1.6 }),
+  P_(254, S("latrao", "kl3"), 0, 10.4, "medio", "dir", (A) => { const papas = [BONIFACIO, ESTEVAO, TEODORO], ids = [ID.BON, ID.EST, ID.TEO], k = Math.max(0, Math.min(2, Math.floor((A.t - T(254)) / 1.6))); trono(A, papas[k], ids[k], 0, 10.6, { expr: "neutral" }); }, { k: "rapid", cy: 1.6 }),
   P_(255, S("latrao", "kl5"), 0, 10.4, "medio", "in", (A) => { trono(A, TEODORO, ID.TEO, 0, 10.6, { expr: "neutral" }); cartela(A, "THEODORE II", "897", T(255, "theodore") + 0.1, 3.0); }, { cy: 1.6 }),
   P_(256, S("latrao", "kl6"), 0, 10.6, "close", "in", (A) => { trono(A, TEODORO, ID.TEO, 0, 10.6, { expr: "sad" }); titulo(A, "20 DAYS", T(256, "twenty"), 2.8, VH * 0.2, 130); }, { k: "twenty", cy: 1.75 }),
   P_(257, S("latrao", "kl7"), 0, 10.4, "medio", "in", (A) => { pp(A, TEODORO, ID.TEO, 0, 10.4, { clip: "Idle_Talking_Loop", expr: "neutral" }); }, { k: "step", cy: 1.6 }),
