@@ -31,7 +31,7 @@ export type Outfit = {
 type P2 = [number, number];
 /** traços do rosto: tamanho e distância dos olhos, sobrancelha (espessura, comprimento, inclinação, altura), nariz, boca, marcas */
 export type Tracos = { olho: number; vao: number; alt: number; sob: number; sobL: number; sobI: number; sobY: number; nariz: number; boca: number; bocaY: number;
-  cicatriz: number; sardas: boolean; rugas: number; olheira: boolean; tapaolho: boolean; pintura: string | null; unida: boolean; pupila: number; mascara?: string | false };
+  cicatriz: number; sardas: boolean; rugas: number; olheira: boolean; tapaolho: boolean; pintura: string | null; unida: boolean; pupila: number; mascara?: string | false; morto?: boolean };
 const hs = (n: number) => { const x = Math.sin(n * 91.7 + 13.3) * 43758.5453; return x - Math.floor(x); };
 export const tracos = (o: Outfit, seed: number): Tracos => { const r = (k: number) => hs(seed * 7.13 + k * 3.71);
   return { olho: 0.78 + r(1) * 0.5, vao: 0.86 + r(2) * 0.3, alt: (r(3) - 0.5) * 5, sob: 0.7 + r(4) * 0.9, sobL: 0.75 + r(5) * 0.5, sobI: (r(6) - 0.5) * 5, sobY: (r(7) - 0.5) * 5,
@@ -349,6 +349,13 @@ const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr, facing
     p.arc(mx0, cy + 31 * u, 6 * u, 2 * u, 20, 160, 1.2 * u, "rgba(60,66,78,0.4)");
     p.arc(mx0 - 12 * u, cy - 24 * u, 15 * u, 7 * u, 200, 290, 3.2 * u, "rgba(255,255,255,0.75)"); p.arc(mx0 + 20 * u, cy + 18 * u, 10 * u, 10 * u, 300, 380, 2 * u, "rgba(255,255,255,0.35)");
     for (const sd of [-1, 1]) p.dot(mx0 + sd * 35 * u, cy - 6 * u, 1.8 * u, "#c9a24a");
+    return; }
+  if (tr?.morto) { // cadáver: órbitas fundas e escuras, pálpebras fechadas, maçãs encovadas, lábios secos entreabertos
+    for (const sd of [-1, 1]) { const ex0 = fx + sd * 13 * u, ey0 = cy + 1 * u; p.ell(ex0, ey0 + 1 * u, 10.5 * u, 8.5 * u, "rgba(46,30,44,0.55)", 0); p.ell(ex0, ey0 + 1.5 * u, 7.5 * u, 5.5 * u, "rgba(24,14,22,0.72)", 0);
+      p.arc(ex0, ey0, 6.5 * u, 2.4 * u, 20, 160, 2.2 * u, INK); p.stroke([[fx + sd * 21 * u, cy + 11 * u], [fx + sd * 17 * u, cy + 27 * u]], 2.2 * u, "rgba(50,34,46,0.5)");
+      p.stroke([[ex0 - 9 * u, ey0 - 9 * u], [ex0 + 8 * u, ey0 - 10 * u - sd * 1.5 * u]], 2.6 * u, "rgba(60,44,50,0.7)"); }
+    p.stroke([[fx + 1 * u, cy + 4 * u], [fx + 3 * u, cy + 14 * u], [fx - 2 * u, cy + 15 * u]], 1.8 * u, "rgba(50,34,40,0.6)");
+    p.ell(fx, cy + 25 * u, 6 * u, 2.4 * u, "#2a1618", 1.6 * u); for (let k = -2; k <= 2; k++) p.stroke([[fx + k * 2.2 * u, cy + 23.5 * u], [fx + k * 2.2 * u, cy + 26.5 * u]], 0.8 * u, "rgba(220,210,190,0.6)");
     return; }
   const ues = tr ? tr.olho : 1, gapK = tr ? tr.vao : 1;
   if (glasses) { const gx = (F.eye[0] === "shock" ? 12 : 13) * u; for (const sd of [-1, 1]) p.ell(fx + sd * gx, cy, 10.5 * u, 10.5 * u, null, 2.6 * u); p.stroke([[fx - gx + 10 * u, cy - 2 * u], [fx + gx - 10 * u, cy - 2 * u]], 2.4 * u); }

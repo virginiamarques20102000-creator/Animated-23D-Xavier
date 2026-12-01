@@ -1,0 +1,348 @@
+0 [0.0-5.9] Can you imagine being so hated that even death couldn't protect you from your enemies?
+1 [6.8-16.3] What if, instead of being allowed to rest in your grave, your body was dug up, dressed in expensive religious clothing, and dragged into a courtroom?
+2 [17.0-22.1] What if the people judging you were members of the very institution you once commanded?
+3 [22.8-27.7] And what if the man responsible for this entire spectacle was another pope?
+4 [28.4-39.1] In the year eight ninety-seven, something happened in Rome that sounds less like history and more like the plot of a particularly disturbing horror movie.
+5 [39.9-40.9] A pope was dead.
+6 [41.5-43.4] His body had been buried for months.
+7 [43.8-46.0] But his enemies weren't finished with him.
+8 [46.4-47.4] They wanted revenge.
+9 [48.0-51.0] And apparently, ordinary revenge wasn't enough.
+10 [51.4-53.2] They wanted him to stand trial.
+11 [53.9-62.0] So they dug up his corpse, placed it on a throne, accused him of crimes, and waited for a dead man to defend himself.
+12 [62.8-65.9] The case would become known as the Cadaver Synod.
+13 [66.6-73.9] But here's the strangest part: this wasn't simply the story of a religious leader who had completely lost his mind.
+14 [74.7-89.7] Behind this bizarre trial was a brutal political struggle involving powerful families, rival emperors, betrayals, and a desperate fight for control over the most influential religious office in Western Europe.
+15 [90.3-96.7] And to understand why an entire court gathered around a dead body, we need to go back to the beginning.
+16 [97.1-103.2] Because the man at the center of this nightmare had spent his entire life fighting for power.
+17 [103.9-105.7] His name was Formosus.
+18 [106.3-110.0] In the late ninth century, Europe was a very different place.
+19 [110.8-117.2] The mighty Carolingian Empire, once ruled by Charlemagne, had fractured into competing kingdoms.
+20 [118.1-122.5] Its rulers fought over territories, titles, wealth, and influence.
+21 [123.4-125.4] Italy was especially unstable.
+22 [126.2-135.9] Powerful nobles controlled large territories, armies moved across the peninsula, and political alliances could disappear almost overnight.
+23 [136.6-140.5] And right in the middle of all this chaos stood the papacy.
+24 [141.3-145.5] Today, people often think of the pope primarily as a religious leader.
+25 [146.0-150.0] But in the ninth century, the position was also deeply political.
+26 [150.7-159.6] The pope controlled territories, negotiated with kings, crowned emperors, and could influence the fate of entire kingdoms.
+27 [160.5-164.3] Being pope meant having enormous religious authority.
+28 [164.9-170.7] It also meant becoming a very attractive target for anyone who wanted political power.
+29 [171.4-177.3] And Formosus was about to discover just how dangerous that position could be.
+30 [178.0-182.3] Formosus was born around the year eight sixteen, probably in Rome.
+31 [183.0-189.2] He entered the Church and gradually became an important figure in its political and diplomatic affairs.
+32 [190.0-195.9] In eight sixty-four, he was appointed bishop of Porto, a diocese near Rome.
+33 [196.7-203.8] This position gave him considerable influence, but his ambitions and abilities quickly attracted attention.
+34 [204.6-214.5] One of his most important assignments came in eight sixty-six, when Pope Nicholas the First sent him to Bulgaria as a papal representative.
+35 [215.3-217.0] The mission was successful.
+36 [217.7-226.6] Formosus impressed the Bulgarian ruler, Boris the First, so much that Boris wanted him appointed as the country's archbishop.
+37 [227.1-228.8] That might sound like a compliment.
+38 [229.3-230.0] And it was.
+39 [230.6-233.1] But it also created a serious problem.
+40 [233.9-242.1] Church rules made it difficult for a bishop to simply abandon his existing diocese and take control of another one.
+41 [242.7-251.0] Formosus had become valuable to powerful people outside Rome, and that was precisely what made him politically dangerous.
+42 [251.9-255.6] His relationship with the papacy eventually deteriorated.
+43 [256.2-261.2] Under Pope John the Eighth, Formosus became involved in a serious conflict.
+44 [261.6-266.5] He was accused of political disloyalty, ambition, and other misconduct.
+45 [267.0-272.4] In eight seventy-six, he was excommunicated and removed from his position.
+46 [273.1-275.0] He was also forced to leave Rome.
+47 [276.0-289.1] Imagine spending years building a career inside one of the most powerful institutions in Europe, only to be thrown out because your political relationships have become inconvenient.
+48 [290.0-293.6] For several years, Formosus remained away from Rome.
+49 [293.9-295.0] But he wasn't finished.
+50 [295.5-302.5] In eight eighty-three, Pope Marinus the First restored him to his former position as bishop of Porto.
+51 [303.1-304.5] Formosus had returned.
+52 [305.1-308.3] And eventually, he would return to something much bigger.
+53 [309.0-312.2] In eight ninety-one, Pope Stephen the Fifth died.
+54 [313.0-317.7] The cardinals and other influential members of the Church needed a successor.
+55 [318.0-322.7] And the man chosen for the position was none other than Formosus.
+56 [323.4-329.9] After years of political conflict, exile, and humiliation, he had finally reached the top.
+57 [330.4-331.4] He was now pope.
+58 [332.0-335.0] But becoming pope didn't mean he had escaped his enemies.
+59 [335.7-340.2] If anything, it meant that his enemies had become even more powerful.
+60 [340.9-346.0] Because Italy was currently controlled by a dangerous political rivalry.
+61 [346.7-349.8] And Formosus was about to choose a side.
+62 [350.4-354.3] The most influential family in the region was the House of Spoleto.
+63 [355.0-360.1] Its leading figure was Guy the Third, also known as Guido, Duke of Spoleto.
+64 [360.9-364.8] Guy was an ambitious ruler with enormous political influence.
+65 [365.4-370.7] He wanted to control Italy and secure the imperial crown for himself and his family.
+66 [371.2-376.2] And he had the military strength to make those ambitions very difficult to ignore.
+67 [376.9-381.5] In eight ninety-one, Guy became emperor with the support of the papacy.
+68 [382.0-384.1] But his ambitions didn't stop there.
+69 [384.6-388.4] He also wanted his son, Lambert, to inherit his position.
+70 [389.1-393.4] In eight ninety-two, Formosus crowned Lambert as co-emperor.
+71 [394.1-399.2] At first glance, this might seem like a perfectly reasonable political arrangement.
+72 [399.9-402.3] A father secures his son's future.
+73 [402.7-405.7] A powerful family strengthens its position.
+74 [406.3-408.4] Everyone smiles for the ceremony.
+75 [409.1-415.8] Except Formosus was becoming increasingly uncomfortable with the power of the Spoletan family.
+76 [416.3-421.1] He feared that Guy and Lambert were gaining too much influence over Rome.
+77 [421.7-428.0] And when a pope begins to fear the people who control the surrounding territory, he has a serious problem.
+78 [428.9-431.0] Formosus needed an alternative.
+79 [431.7-434.9] Someone powerful enough to challenge the House of Spoleto.
+80 [435.4-436.7] Someone with an army.
+81 [437.3-441.5] Someone who could march into Italy and change the balance of power.
+82 [442.1-444.6] That someone was Arnulf of Carinthia.
+83 [445.3-448.8] Arnulf was a Frankish ruler from the Carolingian dynasty.
+84 [449.5-455.6] He had military ambitions, political influence, and a claim to imperial authority.
+85 [456.4-460.3] Formosus secretly encouraged him to intervene in Italy.
+86 [461.0-463.0] This was a dangerous decision.
+87 [463.6-472.2] He was effectively inviting a foreign military power into the region to weaken a family that already controlled much of the country.
+88 [472.8-475.9] But Formosus believed he had little choice.
+89 [476.7-482.5] If he did nothing, Guy and Lambert could continue strengthening their control over Rome.
+90 [482.9-487.4] If he acted, he might finally free the papacy from their influence.
+91 [488.2-492.6] In eight ninety-four, Arnulf launched his first campaign into Italy.
+92 [493.3-497.7] Guy died later that year, but the situation didn't become peaceful.
+93 [498.5-501.9] His son Lambert continued to claim the imperial title.
+94 [502.5-510.2] And his mother, Ageltrude, remained a powerful political figure who was determined to protect her family's interests.
+95 [511.0-512.5] The conflict continued.
+96 [513.2-516.5] In eight ninety-five, Arnulf returned to Italy.
+97 [517.2-520.4] By February eight ninety-six, he had reached Rome.
+98 [521.1-527.1] Ageltrude and her supporters attempted to resist him, but Arnulf managed to enter the city.
+99 [527.8-531.5] And then came the moment Formosus had been working toward.
+100 [532.4-536.6] The pope crowned Arnulf emperor in Saint Peter's Basilica.
+101 [537.3-539.1] Think about what had just happened.
+102 [539.8-550.9] Formosus had helped bring a powerful rival into Italy, weakened the position of the House of Spoleto, and placed a new emperor at the center of European politics.
+103 [551.6-554.9] For a moment, it looked like his strategy had worked.
+104 [555.6-558.1] But history has a cruel sense of timing.
+105 [558.9-565.1] Arnulf soon suffered a serious illness, described in historical accounts as paralysis.
+106 [565.8-570.7] He was unable to continue his campaign against Lambert and Ageltrude.
+107 [571.1-576.2] He eventually returned north, leaving the political situation unresolved.
+108 [577.0-579.1] And Formosus was now exposed.
+109 [579.9-581.8] His most powerful ally was gone.
+110 [582.4-584.0] His enemies were still alive.
+111 [584.5-587.0] And the pope himself was growing old.
+112 [587.7-591.8] On April the fourth, eight ninety-six, Formosus died.
+113 [592.4-594.1] He was around eighty years old.
+114 [594.1-602.0] He had spent decades navigating religious politics, surviving exile, and fighting for control over the papacy.
+115 [602.6-608.0] But he would never know that his most humiliating experience was still waiting for him.
+116 [608.6-614.5] Because death, in this particular political environment, was not the end of the story.
+117 [615.0-618.0] It was simply the beginning of another chapter.
+118 [618.9-623.4] After Formosus died, the papacy entered another period of instability.
+119 [624.1-626.9] His successor was Boniface the Sixth.
+120 [627.1-630.7] But Boniface's reign lasted only fifteen days.
+121 [631.4-632.2] Fifteen days.
+122 [632.8-636.1] Some people spend longer deciding what to order for dinner.
+123 [636.9-643.8] The next pope was Stephen the Sixth, sometimes numbered Stephen the Seventh in older historical accounts.
+124 [644.4-648.0] And this is where things become especially interesting.
+125 [648.9-655.1] Stephen was not simply a random religious official who happened to inherit the papal throne.
+126 [655.8-663.9] He had his own political connections, his own ambitions, and his own reasons to support the enemies of Formosus.
+127 [664.7-667.8] The political situation had changed dramatically.
+128 [668.5-670.2] Arnulf was no longer in Italy.
+129 [670.9-672.3] Formosus was dead.
+130 [672.8-676.2] And the House of Spoleto had recovered much of its influence.
+131 [677.1-683.7] Lambert and his mother, Ageltrude, were once again in a position to influence events in Rome.
+132 [684.5-689.4] The family had not forgotten that Formosus had crowned their rival emperor.
+133 [690.0-693.9] They had not forgotten that he had invited Arnulf into Italy.
+134 [694.4-701.6] And they certainly had not forgotten that Formosus had helped undermine their family's political ambitions.
+135 [702.4-703.8] But there was a problem.
+136 [704.3-706.1] Formosus was already buried.
+137 [706.6-708.4] He couldn't be removed from office.
+138 [708.4-710.6] He couldn't be forced to apologize.
+139 [711.4-714.5] And he couldn't be punished through the normal political methods.
+140 [715.0-715.7] Or could he?
+141 [716.5-722.8] The answer would become one of the most disturbing episodes in the history of the papacy.
+142 [723.5-731.4] At the beginning of eight ninety-seven, Pope Stephen the Sixth decided to organize an extraordinary religious gathering.
+143 [732.0-736.0] The purpose was to investigate the actions of his predecessor.
+144 [736.5-739.7] But this would not be an ordinary investigation.
+145 [740.5-744.0] Stephen wanted Formosus himself to appear before the court.
+146 [744.8-751.5] And since Formosus had been dead for approximately nine months, there was only one way to make that happen.
+147 [752.0-753.9] Someone had to open the grave.
+148 [754.8-757.1] Imagine the instructions being given.
+149 [757.6-758.5] Find the tomb.
+150 [759.0-759.9] Remove the body.
+151 [760.4-763.0] Prepare it for a formal religious proceeding.
+152 [763.4-766.7] And make sure the former pope is dressed appropriately.
+153 [767.3-771.5] Because apparently, even a corpse needed to follow the dress code.
+154 [772.4-778.8] Formosus's remains were removed from his burial place and taken to the Lateran Basilica in Rome.
+155 [779.5-781.7] This was no ordinary building.
+156 [782.3-789.1] The Archbasilica of Saint John Lateran was one of the most important churches in Western Christianity.
+157 [789.6-794.4] It was closely associated with the authority of the bishop of Rome.
+158 [795.1-801.3] And now, inside this important religious setting, an unbelievable scene was being prepared.
+159 [802.0-805.6] The dead pope was dressed in his former papal vestments.
+160 [806.2-808.8] His body was placed on a throne or chair.
+161 [809.5-812.6] A formal gathering of church officials was assembled.
+162 [813.2-816.4] And Stephen the Sixth presided over the proceedings.
+163 [817.2-820.6] The accused was seated directly in front of the court.
+164 [821.1-822.5] Except he couldn't move.
+165 [823.0-823.9] He couldn't speak.
+166 [824.5-826.2] He couldn't explain his decisions.
+167 [826.8-830.5] He couldn't even look particularly interested in what was happening.
+168 [830.5-832.2] Because he was a corpse.
+169 [833.0-834.9] This was the Cadaver Synod.
+170 [835.4-838.6] A trial in which the accused had been dead for months.
+171 [839.0-842.3] And the man presiding over it was the current pope.
+172 [843.0-849.9] Now, you might be wondering what kind of charges could possibly be brought against someone who had already been buried.
+173 [850.7-853.2] Well, the accusations were not random.
+174 [853.7-859.0] They were connected to a controversy that had followed Formosus throughout his career.
+175 [859.9-863.1] Remember his earlier position as bishop of Porto?
+176 [863.7-871.5] His enemies argued that he had violated church rules by leaving that position and later accepting the papacy.
+177 [872.3-879.0] They also revived accusations associated with his earlier conflict with Pope John the Eighth.
+178 [879.7-886.4] The central argument was that Formosus had been unworthy of becoming pope in the first place.
+179 [887.0-892.8] And if his election had been invalid, then his actions as pope could also be challenged.
+180 [893.6-895.5] This was extremely important.
+181 [895.5-902.9] Because Formosus had crowned emperors, appointed church officials, and performed religious ceremonies.
+182 [903.7-909.2] His decisions had helped shape the political and religious landscape of Europe.
+183 [910.0-918.0] If Stephen could invalidate his pontificate, he could potentially undermine the legitimacy of everything Formosus had done.
+184 [918.7-923.2] It was a legal and religious weapon disguised as a trial.
+185 [923.8-929.0] And the body sitting in the courtroom was the symbol of everything they wanted to destroy.
+186 [929.7-933.0] But the proceedings had another extraordinary detail.
+187 [933.8-937.0] Formosus was reportedly assigned a defender.
+188 [937.8-945.0] A deacon was positioned beside the corpse and expected to answer the accusations on the dead pope's behalf.
+189 [945.9-948.3] Just stop and think about that for a moment.
+190 [948.9-954.2] Somewhere in Rome, a man was given the responsibility of defending a dead pope.
+191 [954.6-956.0] His client couldn't speak.
+192 [956.6-957.9] Couldn't provide evidence.
+193 [957.9-960.1] Couldn't explain his intentions.
+194 [960.8-964.3] And couldn't even tell him whether the defense was going well.
+195 [965.0-969.6] This was probably the worst legal assignment in medieval history.
+196 [970.2-976.6] And the person controlling the entire proceeding was the very man who wanted Formosus condemned.
+197 [977.6-984.9] The historical accounts describe Stephen questioning the corpse about the alleged violations of church law.
+198 [985.5-993.8] One accusation focused on why Formosus, already bishop of Porto, had supposedly pursued the papal office.
+199 [994.6-1005.2] The exact dialogue reported in later accounts should be treated cautiously, since the surviving descriptions were written in a deeply political environment.
+200 [1005.8-1008.2] But the overall outcome is clear.
+201 [1009.0-1011.2] The court found Formosus guilty.
+202 [1011.9-1014.3] His pontificate was declared invalid.
+203 [1014.9-1016.9] His decisions were annulled.
+204 [1017.2-1021.8] And the religious orders he had conferred were declared invalid as well.
+205 [1022.7-1024.2] The implications were enormous.
+206 [1024.8-1029.8] Imagine being a bishop or priest who had received your position through Formosus.
+207 [1030.4-1035.2] You had spent years serving the Church, believing that your appointment was legitimate.
+208 [1036.1-1043.6] Now, suddenly, a new pope was declaring that the man who appointed you had never been a legitimate pope at all.
+209 [1044.2-1045.5] What did that make you?
+210 [1045.9-1047.6] What did that mean for your position?
+211 [1048.2-1055.0] And what did it mean for the people who had received religious ceremonies from someone appointed by Formosus?
+212 [1055.7-1058.5] The trial had created a religious crisis.
+213 [1059.4-1061.6] But Stephen the Sixth wasn't finished.
+214 [1062.3-1065.2] The verdict was only the beginning of the punishment.
+215 [1065.9-1069.3] The papal vestments were removed from Formosus's body.
+216 [1069.8-1071.5] Then came the mutilation.
+217 [1072.4-1083.4] Historical accounts describe the cutting off of fingers from his right hand, particularly those associated with the blessings and consecrations he had performed.
+218 [1084.3-1090.4] The number of fingers differs between some accounts, but the symbolism was unmistakable.
+219 [1091.3-1096.7] Those were the fingers with which Formosus had exercised his religious authority.
+220 [1097.2-1098.4] They had blessed people.
+221 [1098.9-1100.9] They had participated in ceremonies.
+222 [1101.5-1104.1] They had represented the power of the papacy.
+223 [1104.8-1107.9] Now they were being cut from a dead man's hand.
+224 [1108.6-1112.0] This was no longer simply a dispute about church law.
+225 [1112.6-1114.2] It was a public humiliation.
+226 [1115.0-1121.3] A deliberate attempt to strip Formosus of every symbol of the authority he had once possessed.
+227 [1122.3-1132.2] His body was then dressed in ordinary clothing and buried in a cemetery intended for people outside the usual papal burial tradition.
+228 [1132.9-1134.8] But even that was not the end.
+229 [1135.5-1140.1] Some accounts say that the body was later thrown into the Tiber River.
+230 [1140.8-1146.7] Other historical evidence complicates the details of exactly who removed it and when.
+231 [1147.3-1150.5] But the image became inseparable from the story.
+232 [1151.4-1158.7] A former pope, dragged out of his grave, publicly condemned, mutilated, and cast into the river.
+233 [1159.1-1162.9] And all of this had happened under the authority of another pope.
+234 [1163.7-1169.2] If you thought the medieval Church had reached its lowest point, there was still one more problem.
+235 [1169.9-1179.8] The man who had organized this entire spectacle was about to discover that humiliating a dead pope could be a dangerous political decision.
+236 [1180.5-1189.3] Because while Stephen the Sixth had been busy punishing Formosus, he had also managed to anger a considerable number of living people.
+237 [1190.0-1194.0] And unlike Formosus, those people could actually fight back.
+238 [1194.8-1198.1] The Cadaver Synod had been an extraordinary display of power.
+239 [1198.5-1202.6] But it had also exposed just how unstable the papacy had become.
+240 [1203.3-1209.1] The Church was supposed to represent spiritual authority, continuity, and religious order.
+241 [1209.6-1217.9] Instead, people had witnessed a pope turning a dead predecessor into the central figure of a political revenge campaign.
+242 [1218.4-1220.4] And the consequences were coming.
+243 [1221.1-1224.0] In Rome, opposition to Stephen the Sixth grew.
+244 [1224.6-1232.3] The exact political details surrounding the uprising are not entirely clear, but his position became increasingly dangerous.
+245 [1233.2-1235.3] Eventually, Stephen was overthrown.
+246 [1235.9-1239.8] He was arrested, removed from the papal office, and imprisoned.
+247 [1240.4-1244.1] And then he died in prison, reportedly strangled.
+248 [1244.8-1251.5] The pope who had ordered a dead man to be dragged before a court had now been removed from power himself.
+249 [1252.4-1254.5] His reign had ended in disgrace.
+250 [1255.4-1257.1] But what about Formosus?
+251 [1257.6-1260.8] What happened to the body that had been thrown into the Tiber?
+252 [1261.2-1266.5] And more importantly, would the Church continue to recognize the verdict against him?
+253 [1267.0-1268.7] The answer was complicated.
+254 [1269.6-1274.5] After Stephen's fall, the papacy passed through another period of rapid changes.
+255 [1275.3-1279.1] In eight ninety-seven, Pope Theodore the Second took office.
+256 [1279.8-1284.6] His pontificate was extremely short, lasting only about twenty days.
+257 [1285.1-1288.5] But during that brief period, he took an important step.
+258 [1289.2-1295.7] He restored the memory of Formosus and recognized the legitimacy of his actions as pope.
+259 [1296.1-1301.3] He also arranged for Formosus's remains to receive a dignified burial.
+260 [1302.0-1309.1] According to later accounts, the body had been recovered from the Tiber and was brought back with religious honors.
+261 [1309.9-1318.3] There are even stories describing a dramatic storm and a monk who supposedly received a vision involving the dead pope.
+262 [1318.9-1323.6] Whether every detail of those accounts is accurate is difficult to establish.
+263 [1324.4-1333.9] What matters historically is that Formosus was restored to honor, and the condemnation carried out during the Cadaver Synod was rejected.
+264 [1334.7-1337.6] The Church was attempting to undo the damage.
+265 [1338.0-1340.0] But there was still a major problem.
+266 [1340.5-1348.7] If the decisions of the Cadaver Synod were invalid, what should happen to the people whose religious positions had been challenged?
+267 [1349.2-1353.6] And how could the Church prevent another pope from doing something similar?
+268 [1354.3-1358.8] In eight ninety-eight, Pope John the Ninth convened further synods.
+269 [1359.4-1369.5] These meetings condemned the proceedings against Formosus and reinforced the principle that a dead person should not be subjected to a criminal trial in this manner.
+270 [1370.1-1373.0] The decisions of Stephen the Sixth were rejected.
+271 [1373.8-1380.0] The Church was trying to establish some order after months of political and religious chaos.
+272 [1380.7-1382.9] But the controversy would not disappear.
+273 [1383.4-1388.3] Because the struggle over Formosus was never simply about one dead pope.
+274 [1388.9-1392.4] It was about who had the authority to decide what was legitimate.
+275 [1393.1-1394.3] Who could appoint bishops?
+276 [1394.8-1396.3] Who could crown emperors?
+277 [1396.7-1399.1] Who could erase the decisions of a predecessor?
+278 [1399.8-1404.4] And, perhaps most importantly, who controlled the history of the papacy?
+279 [1405.0-1408.1] Even years later, the controversy returned.
+280 [1408.7-1417.5] During the pontificate of Sergius the Third, beginning in nine oh four, the actions of Formosus were once again challenged.
+281 [1418.1-1423.0] The conflict surrounding his ordinations and legitimacy resurfaced.
+282 [1423.8-1434.0] This meant that the story of the Cadaver Synod was not a simple case of one crazy pope doing something outrageous and then being immediately corrected.
+283 [1434.7-1436.7] It was part of a much longer struggle.
+284 [1437.3-1447.8] Different factions continued fighting over the legacy of Formosus, and the religious decisions connected to his pontificate remained politically sensitive.
+285 [1448.8-1450.9] The dead pope had become a symbol.
+286 [1451.4-1453.4] And symbols are difficult to bury.
+287 [1454.1-1458.7] Especially when powerful people are still arguing over what they mean.
+288 [1459.3-1464.9] By this point, you might be wondering what happened to the actual man behind all these political battles.
+289 [1464.9-1467.1] Who was Formosus, really?
+290 [1467.6-1468.5] Was he a good pope?
+291 [1469.2-1473.4] Was he simply a politician who used religion to strengthen his position?
+292 [1474.0-1482.2] Or was he a victim of a political system in which survival depended on choosing the right allies at exactly the right moment?
+293 [1482.9-1486.1] The truth is that history doesn't give us a simple answer.
+294 [1486.9-1490.4] Formosus was clearly an influential political figure.
+295 [1491.0-1498.8] He made alliances, supported powerful rulers, and participated in the struggles that shaped ninth-century Italy.
+296 [1499.5-1500.8] He also made enemies.
+297 [1501.8-1508.9] Some of the accusations against him came from genuine disputes over church rules and political conduct.
+298 [1509.7-1515.1] Others were revived by people who had powerful reasons to destroy his reputation.
+299 [1515.6-1517.5] And that distinction matters.
+300 [1518.3-1523.4] Because the Cadaver Synod was not simply an unusual religious ceremony.
+301 [1524.1-1533.8] It was a demonstration of what happens when political power becomes so important that even the memory of a dead person becomes a threat.
+302 [1534.7-1536.2] Think about the people involved.
+303 [1537.0-1541.3] Formosus had once been the most powerful religious leader in Western Europe.
+304 [1541.9-1543.3] He could crown emperors.
+305 [1543.8-1545.1] He could influence kings.
+306 [1545.8-1547.6] He could appoint religious officials.
+307 [1548.3-1553.3] But after his death, his enemies could still use his name as a political weapon.
+308 [1554.1-1563.4] Stephen the Sixth believed that condemning Formosus would strengthen his own position and satisfy the powerful people who supported him.
+309 [1564.1-1571.8] Instead, it helped destroy his reputation and contributed to the instability of his own pontificate.
+310 [1572.5-1576.8] The House of Spoleto eventually lost its political dominance.
+311 [1577.5-1580.7] The papacy continued through years of conflict.
+312 [1581.2-1588.4] And the Cadaver Synod became one of the most infamous episodes in the history of medieval Christianity.
+313 [1589.4-1597.0] But perhaps the most fascinating part of this story is not the corpse, the courtroom, or even the mutilation.
+314 [1597.7-1599.4] It's the reason all of it happened.
+315 [1599.9-1603.8] Because the people involved weren't fighting over something insignificant.
+316 [1604.5-1607.2] They were fighting over the future of Europe.
+317 [1607.9-1614.7] In the ninth century, the pope was not simply a religious figure who lived behind the walls of a church.
+318 [1615.4-1617.1] He was a political power broker.
+319 [1617.8-1626.4] His decisions could legitimize an emperor, undermine a dynasty, and change the balance of power across entire regions.
+320 [1627.2-1632.8] And when the wrong person occupied that position, powerful families could lose everything.
+321 [1633.4-1635.8] That made the papacy worth fighting for.
+322 [1636.2-1642.0] And sometimes, worth doing things that seem almost impossible to believe today.
+323 [1642.8-1646.0] The Cadaver Synod showed how far that struggle could go.
+324 [1646.6-1648.6] A dead man was removed from his grave.
+325 [1649.3-1651.7] His body was dressed in religious clothing.
+326 [1652.2-1653.7] He was placed before a court.
+327 [1654.3-1656.4] A representative spoke in his defense.
+328 [1657.1-1659.4] His pontificate was declared invalid.
+329 [1660.3-1661.7] His fingers were cut off.
+330 [1662.1-1665.1] And his remains were eventually thrown into a river.
+331 [1665.6-1670.1] All because the people in power wanted to control what his name represented.
+332 [1670.8-1674.7] But there's something deeply ironic about the entire episode.
+333 [1675.4-1678.9] Stephen the Sixth wanted to erase Formosus from history.
+334 [1679.5-1685.3] He wanted to destroy his authority, invalidate his decisions, and humiliate his memory.
+335 [1686.0-1690.8] Yet nearly twelve centuries later, most people remember Stephen for one reason.
+336 [1691.4-1694.3] He was the pope who put a dead pope on trial.
+337 [1694.9-1702.5] The man who tried to destroy another man's legacy became permanently attached to the very scandal he created.
+338 [1703.1-1704.3] And Formosus?
+339 [1704.7-1708.8] Despite everything that was done to his body, his name survived.
+340 [1709.9-1712.4] His enemies couldn't bury the controversy.
+341 [1713.0-1714.9] They couldn't erase the story.
+342 [1715.4-1721.6] And they certainly couldn't prevent people from remembering what happened in Rome in eight ninety-seven.
+343 [1722.5-1729.7] Because sometimes, the most powerful thing a person leaves behind isn't an army, a kingdom, or a crown.
+344 [1730.5-1732.7] It's a story that refuses to die.
+345 [1733.2-1738.6] And in this case, the story involved a pope who had already been dead for nine months.
+346 [1739.2-1741.3] Welcome to the Cadaver Synod.
+347 [1741.9-1751.9] The trial where the defendant couldn't speak, the judge was another pope, and apparently, being dead was not a valid excuse for missing your court date.
