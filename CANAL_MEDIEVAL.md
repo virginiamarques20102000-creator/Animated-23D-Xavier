@@ -1,6 +1,6 @@
 # Canal medieval (YouTube, inglês, 16:9): tudo o que foi feito e aprendido
 
-Leia isto primeiro numa sessão nova. Branch mais recente: `ccr-b4423dce-ohvzs9` (tem tudo: danca10 + vikings). O projeto modelo para vídeos novos é **`projeto/vikings/`** (seção logo abaixo).
+Leia isto primeiro numa sessão nova. Branch mais recente: `ccr-257545c9-hkyeuv` (tem tudo: danca10, vikings, baldwin, sinodo). O projeto modelo para vídeos novos é **`projeto/vikings/`** (seção logo abaixo).
 
 ## Decisões do dono do canal
 - Canal **100% em inglês**, histórias **medievais**, vídeos **16:9** de ~10 min (+ Shorts cortados deles). Orçamento zero.
@@ -88,6 +88,21 @@ Three.js com HDRI de pôr do sol, falésias/rochas fotogramétricas, frota, alde
 - Oclusão 2.5D: um móvel 3D perto do boneco vai para a camada da frente e o esconde. Mesas e tronos perto do boneco = sprite 2D.
 - Render: placas em 2 processos (com 3 navegadores a memória estoura e as placas saem brancas; apague as `_b.jpg` < 40 KB e refaça). Vídeo em 60 fps com 3 processos ≈ 75 min.
 - Saída: `out/Baldwin_IV_The_Leper_King.mp4` (1,4 GB) e `out/Baldwin_IV_envio.mp4` (2 passadas, 950k, ~115 MB).
+
+## Vídeo 4: "The Cadaver Synod" (Roma, 897; ~30 min) — `projeto/sinodo/` (branch `ccr-257545c9-hkyeuv`, tem tudo dos anteriores)
+- Roteiro do dono (3.800 palavras → 29 min de narração, George 0.86). 398 planos, 15 falas (Estêvão VI com eco de basílica, o diácono "defensor", Bóris, Ageltrude, coveiro, multidão, monge, João IX).
+- Recursos: `./baixar_recursos.sh` baixa tudo de novo (Poly Haven pelo espelho zuujis-cc0 lendo o `MANIFEST.tsv` de cada repo, 36 céus, MegaKit, UAL1 `.glb` e UAL2 = `UAL2_Standard.glb` da pasta Unreal-Godot do zip — o primeiro .glb do zip é o manequim sem animações).
+  Repos do espelho que existem: polyhaven-models-{nature,nature-2..5,furniture,architecture,lighting,weapons}, polyhaven-hdris-pure-skies.
+- Cenários em `src/roma.ts`: basílica de Latrão (colunatas com arcos redondos, abside de mosaico dourado — meia-esfera com phiStart = π para ficar do lado de dentro), São Pedro antiga (baldaquino), palácio com afrescos, quarto, cripta, prisão, salão de Spoleto, salão de Plisca, cela, scriptorium, capela; Roma panorâmica (Coliseu em ruína, campanários, Tibre), ruínas do Fórum, rua noturna, Tibre, cemitério, cova aberta, praça de Latrão, muralha Aureliana, Spoleto no morro, Alpes com neve, acampamento franco, campanha romana, via romana, Plisca, Porto.
+- `pine_tree_01`/`fir_tree_01` do Poly Haven levam 7 min por placa: usar `abeto()` feito por código. Móvel 3D perto do boneco esconde o boneco (cama do quarto virou sprite `SPR.cama`).
+- Elenco: papas com casula de cor própria (Formoso, Estêvão VI, Nicolau I, João VIII, Marino, Estêvão V, Bonifácio VI, Teodoro II, João IX, Sérgio III); Formoso em 4 fases (bispo, exílio, papa, cadáver). Rosto de cadáver = `Tracos.morto` em `medieval2d/src/toon.ts` (órbitas fundas, boca seca).
+- Armas novas em `mocap.ts`: pá, lanterna, báculo, corrente; bandeiras papal, Spoleto, franca, búlgara. Clipes UAL2 úteis: `Idle_Lantern_Loop`, `TreeChopping_Loop` (cavar), `Push_Loop`, `Walk_Carry_Loop`, `Spell_Simple_Shoot` (apontar/acusar), `Spell_Simple_Idle_Loop` (bênção).
+- Mapa novo (`src/mapa.ts`): velino escuro, costa em tinta dourada, montanhas a pena, rotas em tinta vermelha que escorre, cidades como selos de cera com chama, mancha de sangue que se espalha.
+- Efeitos macabros (`corpo.ts`): moscas, sangue, poeira no feixe de luz, relâmpago, pulso vermelho, desabamento com nuvem de poeira (a Latrão desabou em 897), sombra na parede, luz de vela tremendo, reflexos de água.
+- Gradação mais escura que os vídeos anteriores (pedido "macabro"): noites multiplicadas por azul 0.62, nublado/tempestade acinzentados, vinheta 0.95. Os efeitos sonoros ficam bem abaixo da voz (ducking 0.62).
+- Plano "alto" com câmera reta não mostra quem está no chão: para o tribunal visto de cima usar "multi" (d 13, cy 3.6).
+- Thumbnail: plano extra no fim de `planos.ts` com `at: DUR + 4` (fora do vídeo), fotografado em 2560×1440 com `--escala`.
+- Ritmo: placas ~15 s cada (a Latrão é pesada), 2 processos ≈ 2 h para 398 placas.
 
 ## Outros projetos desta sessão
 - `projeto/medieval2d/`: motor 2D com chapéus medievais (crown, hood, nasal) e objetos de mão (coxa, taça, chifre, saco, tambor, flauta, frasco, sapato, vela). É o motor dos bonecos.
