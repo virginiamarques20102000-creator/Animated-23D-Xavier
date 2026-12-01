@@ -37,11 +37,12 @@ const rotulo = (g: Ctx2, txt: string, x: number, y: number, tam: number, cor0 = 
 const drawMapa = (g: Ctx2, t: number, e: EstadoMapa) => {
   const pr = proj(e), T0 = TERRA.map(pr), IL = ILHAS.map((p) => p.map(pr));
   g.drawImage(velino(), 0, 0);
-  // mar: hachuras de pena, escuro
+  // mar: escuro, quase negro-azulado, com hachuras de pena
+  g.save(); g.fillStyle = "rgba(8,14,22,0.72)"; g.fillRect(0, 0, VW, VH); g.restore();
   g.save(); g.strokeStyle = "rgba(150,170,190,0.07)"; g.lineWidth = 1.2; for (let y = 10; y < VH; y += 18) { g.beginPath(); for (let x = 0; x <= VW; x += 14) { const yy = y + Math.sin(x * 0.025 + y * 0.3 + t * 0.4) * 3; x ? g.lineTo(x, yy) : g.moveTo(x, yy); } g.stroke(); } g.restore();
   // terra
   const terra = () => { caminho(g, T0); IL.forEach((p) => { p.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.closePath(); }); };
-  g.save(); terra(); g.shadowColor = "rgba(0,0,0,0.8)"; g.shadowBlur = 30; g.fillStyle = "#5a4430"; g.fill("evenodd"); g.restore();
+  g.save(); terra(); g.shadowColor = "rgba(0,0,0,0.9)"; g.shadowBlur = 30; g.fillStyle = "#a08460"; g.fill("evenodd"); g.restore();
   g.save(); terra(); g.clip("evenodd"); const r = rng(43); for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(${150 + r() * 60},${110 + r() * 40},${60 + r() * 30},${r() * 0.12})`; g.fillRect(r() * VW, r() * VH, 2 + r() * 5, 2 + r() * 5); }
     for (const [k, R] of Object.entries(REINOS)) { const st = e.reinos?.[k]; const a = st?.a ?? 0.22, br = st?.brilho ?? 0; caminho(g, R.pol.map(pr)); g.fillStyle = st?.cor ?? R.cor; g.globalAlpha = Math.min(0.85, a + br * 0.45 * (0.85 + 0.15 * Math.sin(t * 3))); g.fill(); g.globalAlpha = 1;
       if (st?.vk) { g.save(); caminho(g, R.pol.map(pr)); g.clip(); g.strokeStyle = `rgba(10,2,2,${0.55 * st.vk})`; g.lineWidth = 3; for (let x = -VH; x < VW; x += 12) { g.beginPath(); g.moveTo(x + (t * 20) % 12, 0); g.lineTo(x + VH + (t * 20) % 12, VH); g.stroke(); } g.restore(); }

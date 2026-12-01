@@ -12,7 +12,7 @@ for p in P:
 F = lambda i: FR[i][0]["s"] + OFF
 def W(i, k, n=0):
     l = [p for p in FR[i] if re.sub(r"[^a-z]", "", p["w"].lower()) == k]; return l[min(n, len(l) - 1)]["s"] + OFF
-FIM = FR[-1][-1]["e"] + OFF; D = float(int(FIM + 5) + 1); N = int(D * SR)
+FIM = FR[-1][-1]["e"] + OFF; INFO = [s for s in INFO if s["t0"] < FIM]; D = float(int(FIM + 5) + 1); N = int(D * SR)
 rng = np.random.default_rng(1177)
 L = np.zeros(N); R = np.zeros(N)
 def put(x, t0, g=1.0, pan=0.0):

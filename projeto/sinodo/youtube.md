@@ -7,6 +7,7 @@
 4. A Corpse on a Throne: The True Story of the Cadaver Synod
 
 Por que o 1: diz o fato chocante em palavras simples (desenterraram, papa morto, julgamento), traz o nome que o nicho busca (Cadaver Synod) e o ano, e não repete o texto da thumbnail.
+Thumbnail: `capa/thumbnail_com_titulo.jpg` (2560×1440, "DEAD POPE ON TRIAL"), `capa/thumbnail_com_titulo_1280.jpg` e `capa/thumbnail_sem_texto.jpg`.
 
 ## Descrição
 In January 897, in the Lateran Basilica of Rome, a pope who had been dead for nine months was dug up, dressed in his papal vestments, placed on a throne — and put on trial by the man who had taken his place.

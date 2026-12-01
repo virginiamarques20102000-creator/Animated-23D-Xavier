@@ -90,7 +90,7 @@ export const quadro = (g: Ctx2, t: number) => {
   const fl = FALAS.find((x) => t >= x.t0 - 0.05 && t <= x.t1 + 0.35); if (fl) { const a = clamp((t - fl.t0 + 0.05) / 0.2) * clamp((fl.t1 + 0.35 - t) / 0.25); g.save(); g.globalAlpha = a; g.font = 'italic bold 46px "DejaVu Serif", serif'; g.textAlign = "center"; g.textBaseline = "middle";
     const w = g.measureText(fl.texto).width; g.fillStyle = "rgba(12,8,6,0.62)"; g.fillRect(VW / 2 - w / 2 - 34, VH - 196, w + 68, 76); g.fillStyle = "#f4e6c4"; g.fillText("“" + fl.texto + "”", VW / 2, VH - 158); g.restore(); }
   if (t < 0.5) { g.fillStyle = `rgba(0,0,0,${1 - t / 0.5})`; g.fillRect(0, 0, VW, VH); }
-  if (t > FIM_VOZ + 1.2) { g.fillStyle = `rgba(0,0,0,${clamp((t - FIM_VOZ - 1.2) / 2.5)})`; g.fillRect(0, 0, VW, VH); }
+  if (t > FIM_VOZ + 1.2 && t < DUR) { g.fillStyle = `rgba(0,0,0,${clamp((t - FIM_VOZ - 1.2) / 2.5)})`; g.fillRect(0, 0, VW, VH); }
 };
 /** antes de desenhar o quadro t, garante as placas do plano (e já pede as do próximo) */
 export const preparar = async (t: number) => { await carregarMocap(); await carregarBichos(); let i = SH.findIndex((s) => t >= s.t0! && t < s.t1!); if (i < 0) i = SH.length - 1; await carregar(i); if (i > 0 && t - SH[i].t0! < 0.2) await carregar(i - 1); carregar(i + 1); };
