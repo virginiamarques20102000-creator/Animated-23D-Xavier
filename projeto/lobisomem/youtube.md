@@ -17,7 +17,16 @@ But four hundred years earlier, in a forest in Ireland, a wolf walked out of the
 This is the true history of werewolves in medieval Europe: Gerald of Wales and the wolves of Ossory, Marie de France's Bisclavret, Gervase of Tilbury and the moon, the trials of Poligny and Dole, Peter Stumpp of Bedburg, and the boy the judges of Bordeaux refused to burn.
 
 CHAPTERS
-(ajustar com os tempos finais do vídeo)
+0:00 The Man Executed for Being a Wolf
+1:14 The Wolf Who Asked for a Priest
+3:21 The Neighbour at the Edge of the Forest
+5:08 The Skin and the Curse
+7:09 The Knight Who Hid His Clothes
+10:05 The Moon
+12:40 The Man in Black
+14:28 The Devil's Belt
+16:49 The Boy the Judges Refused to Burn
+18:57 What They Were Really Afraid Of
 
 SOURCES
 - Gerald of Wales, Topographia Hibernica (c. 1188)
