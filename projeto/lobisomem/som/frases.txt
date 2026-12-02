@@ -1,224 +1,264 @@
-0	Ireland, around the year eleven eighty-two.
-1	A priest is travelling through a forest on the border of Meath, with only a young boy for company.
-2	Night falls.
-3	They light a fire under the trees.
-4	Out of the darkness, a wolf walks toward them.
-5	And then the wolf speaks.
-6	The wolf tells the priest that his wife is dying, just a little further into the woods.
-7	And he asks for one thing.
-8	When the priest hesitates, the wolf walks over to the dying she-wolf, and peels back her skin with his paw, from her head down to her belly.
-9	Underneath, there is an old woman.
-10	This is not a fairy tale.
-11	It was written down as fact by one of the best-known churchmen of the twelfth century.
-12	Why did a knight's wife lose her nose to a wolf — and why, it was said, were her daughters born without noses?
-13	Who first wrote that men turn into wolves with the changing of the moon?
-14	And why did a farmer in Germany swear the Devil had given him a magic belt, a belt no one has ever found?
-15	For more than a thousand years, people in Europe believed that a man could become a wolf.
-16	At first, they pitied him.
-17	Then they burned him.
-18	What were they really afraid of?
-19	The word is older than England itself.
-20	In Old English, "wer" meant man.
-21	You can still hear it in "wergild" — the man-price, the money a killer paid to a dead man's family.
-22	Wer.
-23	Wulf.
-24	The man-wolf.
-25	Around the year ten twenty, the laws of King Cnut, who ruled England and Denmark, used the word in a warning to bishops.
-26	They were shepherds, the law said, and they must guard their flock, so that the ravenous werewolf would not tear too many of the sheep.
-27	The werewolf in that law was not a monster in the woods.
-28	It was the Devil, hunting souls.
-29	But the fear behind the word was real, and it had teeth.
-30	In medieval Europe, the wolf was not a picture in a book.
-31	It was the neighbour at the edge of the forest.
-32	It took sheep in winter.
-33	It dug into graves.
-34	And sometimes, when the snow was deep and the hunger was worse, it took people.
-35	In the fifteenth century, an anonymous man in Paris kept a diary of his city.
-36	In the autumn of fourteen thirty-nine, he wrote, wolves came so close that in a single week they killed fourteen people between Montmartre and the gate of Saint-Antoine.
-37	In England, the wolf was hunted so hard that in twelve eighty-one, King Edward the First hired a man named Peter Corbet to destroy every wolf he could find in five counties of the west.
-38	So when someone vanished in the forest, or a child was found dead at the edge of a field, people had two questions.
-39	Was it a wolf?
-40	Or was it something wearing a wolf?
-41	Let's go back to that forest in Ireland.
-42	The man who told the story was Gerald of Wales — a proud, clever, ambitious churchman who spent most of his life trying to become a bishop, and never quite managing it.
-43	In the eleven eighties, he travelled through Ireland with the English court, and he wrote a book about the island, full of wonders.
-44	Islands where no one could die.
-45	Birds that grew on trees.
-46	And the wolves of Ossory.
-47	The wolf, Gerald says, explained everything to the priest.
-48	He and the dying she-wolf were people from Ossory, in the south.
-49	Long ago, a saint named Natalis had cursed their people.
-50	And because of that curse, every seven years, a man and a woman had to leave their human bodies, put on the shape of wolves, and live in the forest.
-51	If they survived the seven years, they could go home.
-52	Another couple would take their place.
-53	The priest gave the old woman communion.
-54	The wolf rolled her skin back into place.
-55	Then he stayed by the fire with them all night, like a guard, and in the morning he showed them the way out of the forest.
-56	Gerald says that the matter later reached churchmen in Meath, and that he himself was asked what should be done.
-57	Had the priest given the body of Christ to an animal?
-58	Or to a woman?
-59	Because this is the first thing to understand about the medieval werewolf.
-60	Most churchmen did not believe a human body could truly become a wolf.
-61	Saint Augustine had written centuries earlier that only God can create, and that the Devil can only deceive — making people see what is not there.
-62	So the theologians argued.
-63	Was the wolf real?
-64	Was the skin a disguise?
-65	Was it all an illusion?
-66	But notice something about Gerald's werewolf.
-67	He is polite.
-68	He is a Christian.
-69	He asks for a priest for his dying wife.
-70	The first werewolves of medieval stories were not villains.
-71	They were victims.
-72	Around the same years, at the English court of King Henry the Second, a woman known only as Marie de France wrote short poems in French, to be sung before lords and ladies.
-73	One of them is about a werewolf.
-74	In the Breton language, a "bisclavret".
-75	A knight in Brittany, she says, loved by his king and his wife, disappeared every week for three days.
-76	No one knew where he went.
-77	His wife begged him until he told her the truth.
-78	And there was one more secret.
-79	He took off all his clothes and hid them under a hollow stone.
-80	If anyone ever stole them, he would stay a wolf forever.
-81	His wife was terrified.
-82	So she went to another knight, one who had loved her for years, and she told him where the stone was.
-83	The next time her husband went into the forest, his clothes were gone.
-84	He never came home.
-85	His wife married the other knight.
-86	A year later, the king was hunting, and his dogs cornered a wolf.
-87	But the wolf ran to the king, took hold of his stirrup, and kissed his foot, like a man begging for mercy.
-88	The king took the wolf home.
-89	It slept by his bed.
-90	It was gentle with everyone at court.
-91	Except one man.
-92	The knight who had married the wife.
-93	Every time it saw him, the wolf leapt at him.
-94	Then one day the king went hunting near the old castle, and the wife came to greet him with gifts.
-95	The wolf saw her.
-96	And before anyone could stop it, it tore off her nose.
-97	Under questioning, she confessed everything.
-98	The clothes were brought back.
-99	The wolf was left alone in the king's own room, so that he could change with dignity.
-100	When the king came back, a man was asleep on his bed.
-101	The wife and her new husband were sent into exile.
-102	And Marie adds one last, cruel detail.
-103	Many of the women born of that family, she says, came into the world without noses.
-104	That is the answer to our first question.
-105	And in that story, again, who is the monster?
-106	Not the werewolf.
-107	The werewolf is loyal, noble, betrayed.
-108	The monster is the person who stole his clothes.
-109	Around twelve ten, an Englishman named Jervase of Tilbury wrote a huge book of marvels for the German emperor, Otto the Fourth.
-110	He called it "Recreation for an Emperor".
-111	And in it is one sentence that would echo for eight hundred years.
-112	The French, he says, call them garoolfs.
-113	The English call them werewolves.
-114	This is one of the oldest links between the werewolf and the moon.
-115	It is not a Hollywood invention.
-116	A scholar wrote it for an emperor, around twelve ten.
-117	Jervase also tells the story of a knight from the Auvergne, in France, named Rahm-boh of Poojay.
-118	Rahm-boh lost his lands, was driven from his home, and wandered into the wild.
-119	Alone, half-mad, he began to live like an animal — and then, Jervase says, as an animal.
-120	A wolf that attacked travellers and children.
-121	One day, a woodcutter fought him off with an axe and cut off one of his feet.
-122	In that moment, the wolf was gone.
-123	On the ground lay a wounded man.
-124	Look at what Jervase is really describing.
-125	A man who loses everything.
-126	Who is pushed out of human society.
-127	Who goes into the forest and becomes something people no longer recognise as human.
-128	Some modern historians think stories like this were the Middle Ages talking about exile, madness, and hunger — in the only language they had.
-129	Doctors had another explanation.
-130	Since late antiquity, physicians had described a sickness called lycanthropy, a kind of melancholy.
-131	A Greek doctor of the seventh century, Paul of Ay-jeena, wrote that its victims went out at night, wandered among tombs and howled until dawn, with pale faces, dry eyes, and legs full of wounds.
-132	To a doctor, it was a disease.
-133	To a theologian, it was a trick of the Devil.
-134	To a frightened peasant at night, it was a wolf with a man's eyes.
-135	And for centuries, those three answers lived side by side.
-136	Until one of them won.
-137	At the end of the Middle Ages, something changed.
-138	The werewolf stopped being a cursed man who deserved pity.
-139	He became the Devil's servant.
-140	And that meant he could be put on trial.
-141	In fifteen twenty-one, in Polinyee, in the Burgundian mountains, two men named Pierre Boorgo and Michel Vairdun stood before an inquisitor.
-142	The story they told, retold later by a doctor named Johann Weyer, was always the same kind of story.
-143	Years earlier, Boorgo said, he had been looking for his lost sheep in a storm, when a stranger dressed in black offered to help him.
-144	In return, Boorgo gave up God.
-145	The stranger gave them an ointment.
-146	When they rubbed it on their skin, they became wolves.
-147	And as wolves, they confessed, they had killed.
-148	They were burned.
-149	Fifty years later, in fifteen seventy-three, the authorities of Dole, in Franche-Comté, did something remarkable.
-150	They gave the villagers official permission to hunt a werewolf.
-151	Children had been killed near the town.
-152	A hermit named Gilles Garnyay was arrested.
-153	He confessed — to killing children, and worse.
-154	In January fifteen seventy-four, he was burned alive.
-155	Notice how different this is from the forest in Ireland.
-156	No curse of a saint.
-157	No polite wolf asking for a priest.
-158	Now the werewolf makes a pact with the Devil.
-159	And the only cure is fire.
-160	Bedboorg, near Cologne, fifteen eighty-nine.
-161	The region had just been torn apart by war between Catholics and Protestants.
-162	Villages had been burned, fields abandoned, and wolves were everywhere.
-163	That year, a farmer named Peter Stump was arrested.
-164	Under torture, he confessed to twenty-five years as a werewolf, and to killing more than a dozen people, including children, and his own son.
-165	And he said one more thing.
-166	He told them where he had left it, in a valley.
-167	They searched.
-168	The belt was never found.
-169	The judges' answer was simple: the Devil had taken it back.
-170	On the thirty-first of October, fifteen eighty-nine, Peter Stump was executed — together with his daughter and his mistress — in one of the most brutal public executions recorded in that century.
-171	Afterwards, a pole was raised in Bedboorg.
-172	On it, a wooden figure of a wolf.
-173	And above it, his head.
-174	That is the answer to our third question.
-175	But here is the strange part.
-176	Almost everything we know about Peter Stump comes from one pamphlet, printed in London a year later and sold as sensational news.
-177	The local court records do not survive.
-178	Some historians suspect the story was shaped by the religious war, or exaggerated to sell copies.
-179	What was real?
-180	A murderer?
-181	A scapegoat?
-182	A man broken by torture?
-183	We will never know for certain.
-184	But we do know what had changed.
-185	In the age of the printing press, a werewolf story could cross the sea in weeks, with pictures.
-186	The man-wolf had become a best-seller.
-187	And then, just as the fires were at their highest, someone said: enough.
-188	In fifteen ninety-eight, a beggar named Jacques Roolay was sentenced to death near Angers as a werewolf.
-189	But the highest court in Paris reviewed the case.
-190	The judges decided he was not a monster.
-191	He was a poor, simple-minded man.
-192	Instead of the fire, they sent him to a hospital.
-193	Five years later, in Gascony, in the southwest of France, a shepherd boy named Jean Grenyay, about thirteen or fourteen years old, began telling the girls in the fields that he was a werewolf.
-194	Children had disappeared in the area.
-195	A girl said a wolf-like creature had attacked her.
-196	Jean was arrested and taken to the Parliament of Bordeaux.
-197	The prosecutor wanted death.
-198	But the judges looked at the boy in front of them — dirty, abandoned by his family, barely able to think clearly.
-199	They ruled that lycanthropy was an illusion — a sickness of the mind — and that Jean Grenyay was not a werewolf.
-200	They sent him to live in a monastery in Bordeaux, for the rest of his life.
-201	Seven years later, in sixteen ten, a judge named Pierre de Lonkr went to visit him.
-202	He found a young man who still moved on all fours, with long nails and sharp teeth, who said he still longed for the taste of raw flesh, and who did not understand much of the world around him.
-203	Not long after that visit, Jean Grenyay died.
-204	He was about twenty years old.
-205	The doctors' answer had won.
-206	The werewolf was not a pact with the Devil.
-207	It was a person who had fallen through the cracks.
-208	So what were they really afraid of?
-209	They were afraid of the wolf, of course.
-210	A real animal, with real teeth, at the edge of a real forest.
-211	But they were also afraid of something closer.
-212	That the man next door might not be what he seemed.
-213	That a husband could be one person in the house and another in the woods.
-214	That hunger, exile, madness or grief could turn any of us into something we no longer recognise.
-215	And today, when we watch a werewolf on screen, with silver bullets and a full moon, most of those rules come from much later — from nineteenth-century folklore and twentieth-century films.
-216	The silver bullet is not medieval.
-217	But the moon is.
-218	A scholar wrote it down for an emperor, eight hundred years ago.
-219	And somewhere in Ireland, in a story written down around eleven eighty-two, a wolf still walks out of the dark — not to kill, but to ask a stranger to pray for the woman he loves.
-220	The first werewolf was not a monster.
-221	We made him one.
-222	But werewolves were not the only things medieval courts put on trial.
-223	In eight ninety-seven, in Rome, they dug up a dead pope, and made him stand trial.
+0	On the last day of October, in the year fifteen eighty-nine, a court in Germany put a man to death.
+1	Not for stealing.
+2	Not for heresy.
+3	Not even for murder.
+4	The official reason, printed and sold across Europe, was that he had spent twenty-five years, as a wolf.
+5	He confessed to it.
+6	He told the judges exactly how he did it.
+7	And he told them where to find the proof: a belt, he said, given to him by the Devil himself.
+8	Put it on, and you become a wolf.
+9	Take it off, and you are a man again.
+10	The judges sent men to search for that belt.
+11	What they found, and what they didn't, is one of the strangest stories in European history.
+12	But to understand how a court could sentence a man for being a wolf, we have to go back four hundred years earlier.
+13	To a forest in Ireland.
+14	To a priest sitting by a fire.
+15	And to a wolf that walked out of the dark, and started to talk.
+16	Ireland, around the year eleven eighty-two.
+17	Imagine you are a priest.
+18	You are travelling through the forests on the border of Meath, with only a young boy beside you.
+19	The road is gone.
+20	The light is gone.
+21	So you do the only thing you can do.
+22	You light a fire, you pull your cloak tight, and you wait for morning.
+23	Then you hear something moving between the trees.
+24	A wolf steps into the light of your fire.
+25	And before you can reach for a stick, or a prayer, it speaks.
+26	The wolf tells you that his wife is dying, just a little further into the woods.
+27	And he asks you for one thing.
+28	You follow him.
+29	You find a she-wolf lying on the ground, breathing slowly.
+30	You hesitate.
+31	How can you give the body of Christ to an animal?
+32	So the wolf walks over to her.
+33	And with his paw, he pulls back her skin, from her head, all the way down to her belly.
+34	Underneath, there is an old woman.
+35	Now, here is the part that should make you sit up.
+36	This is not a fairy tale someone told children.
+37	It was written down, as fact, by Gerald of Wales, one of the most famous churchmen of the twelfth century.
+38	A man who travelled with princes.
+39	A man who wrote for kings.
+40	And he was not the only one.
+41	For more than a thousand years, ordinary people across Europe believed that a human being could become a wolf.
+42	At first, they pitied him.
+43	Then they hunted him.
+44	And finally, they burned him.
+45	So what were they really afraid of?
+46	And why did the werewolf go from a creature people prayed for, to a creature they set on fire?
+47	To understand that fear, you have to forget the wolf you know today.
+48	In medieval Europe, the wolf was the neighbour at the edge of the forest.
+49	It took the sheep in winter.
+50	It dug into fresh graves.
+51	And sometimes, when the snow was deep and the hunger was worse, it took people.
+52	In the autumn of fourteen thirty-nine, a man living in Paris kept a diary of his city.
+53	And he wrote that the wolves came so close, that in a single week they killed fourteen people, between Montmartre and the gate of Saint-Antoine.
+54	Not in a forest.
+55	In Paris.
+56	In England, the wolf was hunted so hard that in twelve eighty-one, King Edward the First hired a man named Peter Corbet with a single job: find every wolf in five counties of the west, and kill it.
+57	People asked two questions.
+58	Was it a wolf?
+59	Or was it something wearing a wolf?
+60	Even the word carries that fear.
+61	In Old English, "wer" meant man.
+62	You can still hear it in "wergild", the price a killer had to pay to a dead man's family.
+63	Wer.
+64	Wulf.
+65	The man-wolf.
+66	Around the year ten twenty, the laws of King Canute used that word in a warning to bishops.
+67	You are shepherds, the law said.
+68	Guard your flock, so that the ravenous werewolf does not tear apart too many of your sheep.
+69	But in the villages, the fear had fur.
+70	And teeth.
+71	So let's go back to that fire in Ireland.
+72	Because the wolf had more to say.
+73	He and the dying she-wolf, he explained, were people.
+74	Human beings, from Ossory, in the south.
+75	Long ago, a saint named Natalis had cursed their people.
+76	And because of that curse, every seven years, one man and one woman had to leave their human bodies, put on the shape of wolves, and live in the forest.
+77	If they survived the seven years, they could go home.
+78	And two others would take their place.
+79	The priest gave the old woman communion.
+80	The wolf rolled her skin back into place, gently, the way you would tuck in a child.
+81	And then he did something no one expects from a monster.
+82	He stayed by the fire all night.
+83	Like a guard.
+84	And in the morning, he showed them the way out of the forest.
+85	Gerald writes that the story later reached churchmen in Meath, and that he himself was asked what should be done.
+86	Had the priest just given the body of Christ, to an animal?
+87	Or to a woman?
+88	Most churchmen did not believe that a human body could truly turn into a wolf.
+89	Centuries earlier, Saint Augustine had written that only God can create, and that the Devil can only deceive.
+90	He makes you see what is not there.
+91	But notice something about Gerald's werewolf.
+92	He is polite.
+93	He is a Christian.
+94	He walks through the dark to find a priest for the woman he loves.
+95	The first werewolves of the Middle Ages were not villains.
+96	They were victims.
+97	And the next story proves it, in the cruellest way possible.
+98	Around the same years, a woman we know only as Marie de France wrote short stories in verse for the court of King Henry the Second of England.
+99	One of them tells the story of a knight from Brittany.
+100	A good knight, loved by his king, loved by his wife.
+101	But every week, for three days, he disappeared.
+102	No one knew where he went.
+103	His wife begged him, again and again, until finally, he told her the truth.
+104	And then he told her the one secret that could destroy him.
+105	Before he changed, he took off all his clothes and hid them under a hollow stone.
+106	If anyone ever stole those clothes, he would stay a wolf forever.
+107	His wife was terrified.
+108	So she went to another knight, one who had wanted her for years, and she told him exactly where that stone was.
+109	The next time her husband went into the forest, His clothes were gone.
+110	He never came home.
+111	And his wife married the other man.
+112	A year later, the king was hunting, and his hounds cornered a wolf.
+113	But instead of fighting, the wolf ran straight to the king, took hold of his stirrup, and kissed his foot.
+114	Like a man begging for his life.
+115	The king took the wolf home.
+116	It slept beside his bed.
+117	Except one man.
+118	The knight who had married the wife.
+119	Every time the wolf saw him, it leapt at him, teeth bared.
+120	Then one day, the king went hunting near the old castle, and the wife came to greet him, carrying gifts.
+121	The wolf saw her.
+122	And before anyone could stop it, it tore off her nose.
+123	Under questioning, she confessed everything.
+124	The clothes were brought back.
+125	And the king, out of respect, left the wolf alone in his own room, so that it could change with dignity.
+126	When the king came back, there was a man asleep on his bed.
+127	The wife and her new husband were sent into exile.
+128	And Marie adds one last, cruel detail: many of the women born into that family, she says, came into the world, without noses.
+129	So, in this story, who is the monster?
+130	Not the werewolf.
+131	The werewolf is loyal.
+132	Noble.
+133	Betrayed.
+134	The monster is the person who stole his clothes.
+135	Now, you might be wondering: where does the moon come into all of this?
+136	Isn't that just something from Hollywood?
+137	Around the year twelve ten, an Englishman named Jervase of Tilbury wrote a huge book of wonders for the German emperor, Otto the Fourth.
+138	And in it, there is one sentence that has echoed for eight hundred years.
+139	The French, he says, call them garoolfs.
+140	The English call them werewolves.
+141	And Jervase tells another story, one that feels less like a legend and more like a confession.
+142	A knight from the Auvergne, in France, named Rahm-boh of Poojay, lost everything.
+143	His lands.
+144	His home.
+145	His place in the world.
+146	He wandered into the wild.
+147	Alone.
+148	Half-mad.
+149	He began to live like an animal, And then, Jervase says, as an animal.
+150	A wolf that attacked travellers.
+151	Until one day, a woodcutter fought him off with an axe, and cut off one of his feet.
+152	In that moment, the wolf was gone.
+153	On the ground lay a wounded man.
+154	Listen to what that story is really describing.
+155	A man who loses everything.
+156	Who is pushed out of human society.
+157	Who goes into the forest, and becomes something people no longer recognise as human.
+158	Historians think stories like this were the Middle Ages talking about exile, madness and hunger.
+159	And doctors had their own explanation.
+160	As far back as the seventh century, a Greek physician named Paul of Ay-jeena described a sickness called lycanthropy, a kind of melancholy.
+161	Its victims, he wrote, went out at night, wandered among the tombs and howled until dawn.
+162	So for centuries, there were three answers.
+163	To a doctor, it was a disease.
+164	To a theologian, it was a trick of the Devil.
+165	To a frightened peasant at night, it was a wolf with a man's eyes.
+166	And then, one of those answers won.
+167	The wrong one.
+168	At the end of the Middle Ages, something changed.
+169	The werewolf stopped being a cursed man who deserved pity.
+170	He became the Devil's servant.
+171	And that meant he could be put on trial.
+172	In fifteen twenty-one, in Polinyee, in the mountains of Burgundy, two men named Pierre Boorgo and Michel Vairdun stood before an inquisitor.
+173	Years earlier, he said, he had been searching for his lost sheep in a storm, when a stranger dressed in black appeared, and offered to help him.
+174	The price was simple.
+175	Boorgo gave up God.
+176	The stranger gave them an ointment.
+177	When they rubbed it on their skin, they said, they became wolves.
+178	And as wolves, they confessed, they had killed.
+179	They were burned.
+180	Fifty years later, in fifteen seventy-three, the authorities of Dole, in Franche-Comté, did something remarkable.
+181	They gave the villagers official permission to hunt a werewolf.
+182	Children had been killed near the town.
+183	A hermit named Gilles Garnyay was arrested.
+184	He confessed, to killing children, and worse.
+185	In January fifteen seventy-four, he was burned alive.
+186	Notice how far we have travelled from that fire in Ireland.
+187	No curse of a saint.
+188	No gentle wolf asking for a priest.
+189	Now the werewolf makes a pact with the Devil.
+190	And the only cure, is fire.
+191	Which brings us back to where we started.
+192	Bedboorg, near Cologne.
+193	fifteen eighty-nine.
+194	The region had just been torn apart by war between Catholics and Protestants.
+195	Villages burned.
+196	Fields abandoned.
+197	And with the people gone, the wolves came.
+198	That year, a farmer named Peter Stump was arrested.
+199	Under torture, he confessed to twenty-five years as a werewolf, and to killing more than a dozen people, including children, and his own son.
+200	And then he told them about the belt.
+201	He told them exactly where he had left it.
+202	In a valley outside the town.
+203	So they went to look.
+204	They searched the valley.
+205	They found nothing.
+206	The belt was never found.
+207	And the judges' answer was simple: the Devil had taken it back.
+208	On the thirty-first of October, fifteen eighty-nine, Peter Stump was executed, together with his daughter and his mistress, in one of the most brutal public executions recorded in that century.
+209	Afterwards, a pole was raised in Bedboorg.
+210	On it, a wooden figure of a wolf.
+211	And above it, his head.
+212	But here is the twist.
+213	Almost everything we know about Peter Stump comes from a single pamphlet, printed in London a year later, and sold as sensational news.
+214	The local court records do not survive.
+215	So what was real?
+216	A murderer?
+217	A scapegoat?
+218	A man who would say anything to make the pain stop?
+219	We will never know for certain.
+220	But we do know this.
+221	In the age of the printing press, a werewolf story could cross the sea in a few weeks, with pictures.
+222	The man-wolf had become a best-seller.
+223	And then, just as the fires were at their highest, someone said: enough.
+224	In fifteen ninety-eight, a beggar named Jacques Roolay was sentenced to death near Angers, as a werewolf.
+225	But the highest court in Paris reviewed his case.
+226	And the judges decided he was not a monster.
+227	He was a poor, simple-minded man.
+228	Instead of the fire, they sent him to a hospital.
+229	Five years later, in Gascony, in the south-west of France, a shepherd boy named Jean Grenyay, about thirteen or fourteen years old, began telling the girls in the fields that he was a werewolf.
+230	Jean was arrested, and taken to the Parliament of Bordeaux.
+231	The prosecutor wanted death.
+232	But the judges looked at the boy standing in front of them.
+233	Dirty.
+234	Abandoned by his family.
+235	Barely able to understand what was happening.
+236	They ruled that lycanthropy was an illusion, a sickness of the mind.
+237	Jean Grenyay was not a werewolf.
+238	They sent him to live in a monastery in Bordeaux, for the rest of his life.
+239	Seven years later, in sixteen ten, a judge named Pierre de Lonkr went to visit him.
+240	He found a young man who still moved on all fours.
+241	Who said he still longed for the taste of raw flesh, and who understood very little of the world around him.
+242	Not long after that visit, Jean Grenyay died.
+243	He was about twenty years old.
+244	The doctors' answer had finally won.
+245	The werewolf was not a pact with the Devil.
+246	It was a person who had fallen through the cracks.
+247	So, why were medieval people so terrified of werewolves?
+248	Yes, they were afraid of the wolf.
+249	But they were also afraid of something much closer.
+250	That the man next door might not be what he seemed.
+251	That a husband could be one person in the house, and another in the woods.
+252	That hunger, exile, madness or grief could turn any one of us into something we no longer recognise.
+253	Today, when we watch a werewolf on screen, with silver bullets and a full moon, most of those rules come from much later, from nineteenth-century folklore and twentieth-century films.
+254	The silver bullet is not medieval.
+255	But the moon is.
+256	A scholar wrote it down for an emperor, eight hundred years ago.
+257	And somewhere in Ireland, in a story written down around eleven eighty-two, a wolf still walks out of the dark.
+258	Not to kill.
+259	But to ask a stranger to pray for the woman he loves.
+260	The first werewolf was not a monster.
+261	We made him one.
+262	But werewolves were not the only strange things medieval courts put on trial.
+263	In eight ninety-seven, in Rome, they dug up a dead pope, and made him stand trial.

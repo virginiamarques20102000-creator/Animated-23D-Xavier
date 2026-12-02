@@ -3,3 +3,5 @@ out/
 cena/assets
 cena/placas/
 cena/*.js
+som/musica/*
+!som/musica/creditos_cc0.txt
