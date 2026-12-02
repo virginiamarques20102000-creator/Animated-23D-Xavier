@@ -1,10 +1,11 @@
 # The Cadaver Synod — The Pope Who Was Dug Up and Put on Trial (YouTube)
 
 ## Títulos (escolha um)
-1. **They Dug Up a Dead Pope… and Put His Corpse on Trial** ← recomendado
-2. The Most Insane Trial in History: A Rotting Pope on the Throne
-3. Rome Put a 9-Month-Old Corpse on Trial — And It Was the Pope
-4. The Pope Who Was Dug Up and Put on Trial (The Cadaver Synod)
+1. **They Dug Up a Dead Pope and Put Him on Trial (The Cadaver Synod)** ← recomendado (curiosidade + palavra-chave)
+2. They Dug Up a Dead Pope… and Put His Corpse on Trial
+3. The Most Insane Trial in History: A Rotting Pope on the Throne
+4. Rome Put a 9-Month-Old Corpse on Trial — And It Was the Pope
+5. The Pope Who Was Dug Up and Put on Trial (The Cadaver Synod)
 
 Por que o 1: em menos de 60 caracteres conta o absurdo (papa morto, desenterrado, cadáver julgado), as reticências criam suspense e não repete o texto da thumbnail ("DEAD POPE ON TRIAL"). "Cadaver Synod" e o ano entram na descrição e nas tags, para a busca.
 Thumbnail: `capa/thumbnail_com_titulo.jpg` (2560×1440, "DEAD POPE ON TRIAL"), `capa/thumbnail_com_titulo_1280.jpg` e `capa/thumbnail_sem_texto.jpg`.
