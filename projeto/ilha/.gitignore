@@ -1,0 +1,4 @@
+out/
+som/*.wav
+cena/assets
+cena/*.js
