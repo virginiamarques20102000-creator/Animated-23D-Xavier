@@ -2,6 +2,11 @@
 import * as THREE from "three";
 import { carregar, ator, posa, bicho, desenha3D, g, u, ui, tela, LW, LH, VW, VH, tex, Visual } from "./ps1";
 import { cenario, Clima } from "./cenas";
+import { sprite2D, roupa, carregarMocap } from "./bonecos2d";
+let camYaw = 0, clima: Clima = "dia";
+const TINTA: Record<string, string> = { dia: "#ffffff", manha: "#f8ece0", tarde: "#f8e0c8", nublado: "#e4e4e4", chuva: "#c0c8d4", noite: "#8890c0", interior: "#f8e4d0" };
+const EXPR: Record<string, string> = { Idle_No_Loop: "fear", Hit_Chest: "fear", Hit_Knockback: "fear", Spell_Simple_Shoot: "shout", Punch_Jab: "shout", Punch_Cross: "shout", Idle_Talking_Loop: "neutral", Consume: "smile", Yes: "smile", Dance_Loop: "smile", Zombie_Scratch: "nervous", Sprint_Loop: "fear", Idle_FoldArms_Loop: "stern", Idle_Rail_Call: "sad", Fixing_Kneeling: "sad" };
+const IDS = new Map<string, number>(); const idDe = (k: string) => { let i = IDS.get(k); if (i === undefined) { i = 500 + IDS.size * 7; IDS.set(k, i); } return i; };
 import PAL from "../som/palavras.json";
 import FALAS_J from "../som/falas.json";
 
@@ -32,7 +37,12 @@ type Cmd = (S: Sc, t: number, lt: number) => void;
 class Sc { objs: THREE.Object3D[] = []; constructor(public cena: THREE.Scene, public t: number, public lt: number) {}
   p(k: string, v: Visual, clip: string, x: number, z: number, rot = 0, ex: { y?: number; anda?: [number, number, number, number?]; tc?: number } = {}) { let px = x, pz = z, cl = clip, tt = this.t + hash(k.length) * 3;
     if (ex.anda) { const [x1, z1, t0, vel = 1.25] = ex.anda, L = Math.hypot(x1 - x, z1 - z), k2 = clamp((this.lt - t0) * vel / L); px = lerp(x, x1, k2); pz = lerp(z, z1, k2); if (k2 > 0 && k2 < 1) { cl = vel > 2 ? "Sprint_Loop" : "Walk_Loop"; rot = Math.atan2(x1 - x, z1 - z); tt = this.lt * (vel > 2 ? 1.2 : 1); } }
-    if (ex.tc !== undefined) tt = this.lt - ex.tc; const a = ator(k, v, cl); posa(a, cl, tt); a.obj.position.set(px, ex.y ?? 0, pz); a.obj.rotation.y = rot; this.add(a.obj); }
+    if (ex.tc !== undefined) tt = this.lt - ex.tc; const id = idDe(k); const giro = rot - camYaw;
+    const b: any = { o: roupa(v, id), id, clip: cl, t: tt, loop: /Loop$/.test(cl), giro, expr: EXPR[cl] ?? "neutral", y: 0, wx: px, wy: 0, wz: pz };
+    if (cl === "LayToIdle") Object.assign(b, { clip: "Death01", t: 2.36, loop: false, deitado: 1, giro: Math.PI / 2, expr: "dazed", wy: Math.max(0, (ex.y ?? 0)) });
+    else if (cl.startsWith("Sitting")) Object.assign(b, { sentado: true, y: 0.46, wy: Math.max(0, (ex.y ?? 0) + 0.46) - 0.46 });
+    else if (/Loop$/.test(cl) === false && ex.tc === undefined) b.t = (tt % 1.2);
+    const s2 = sprite2D(k, b, TINTA[clima] ?? "#ffffff"); this.add(s2.spr); this.add(s2.sombra); }
   b(k: string, tipo: string, clip: string, x: number, z: number, rot = 0, corP?: string) { const a = bicho(k, tipo, corP); const c = a.clips.get(clip) ?? [...a.clips.values()][0]; if (a.acao?.getClip() !== c) { a.mixer.stopAllAction(); a.acao = a.mixer.clipAction(c); a.acao.play(); } a.acao!.time = (this.t + hash(k.length)) % c.duration; a.mixer.update(0); a.obj.position.set(x, 0, z); a.obj.rotation.y = rot; this.add(a.obj); }
   add(o: THREE.Object3D) { if (o.parent !== this.cena) this.cena.add(o); o.visible = true; this.objs.push(o); }
   povo(n: number, x0: number, x1: number, z0: number, z1: number, seed: number, clip = "Idle_Loop", rot = 0, f?: (i: number) => string) { for (let i = 0; i < n; i++) this.p("pv" + seed + "_" + i, povo(seed + i), f ? f(i) : clip, lerp(x0, x1, hash(seed + i * 7.1)), lerp(z0, z1, hash(seed + i * 3.3)), rot + (hash(i * 5 + seed) - 0.5) * 0.8); } }
@@ -250,14 +260,13 @@ const quadro = (t: number) => { const i = Math.max(0, SH.findIndex((s) => t >= s
   u.clearRect(0, 0, LW, LH);
   if (p.mapa) { p.mapa(t); g.imageSmoothingEnabled = false; g.drawImage(ui, 0, 0, VW, VH); u.clearRect(0, 0, LW, LH); }
   else { const C0 = cenario(p.c![0], p.c![1]); const cena = C0.grupo; if (ultCena && ultCena !== cena) ultCena.children.forEach((o) => { if ((o as any).__ator) o.visible = false; }); ultCena = cena;
-    cena.children.forEach((o) => { if ((o as any).__ator) o.visible = false; }); const S = new Sc(cena, t, lt); p.a(S, t, lt); S.objs.forEach((o) => ((o as any).__ator = true));
+    cena.children.forEach((o) => { if ((o as any).__ator) o.visible = false; }); clima = p.c![1]; poeCam(p, k); camYaw = Math.atan2(cam.position.x - p.alvo[0], cam.position.z - p.alvo[2]); const S = new Sc(cena, t, lt); p.a(S, t, lt); S.objs.forEach((o) => ((o as any).__ator = true));
     C0.anima?.(t); C0.luzes.forEach((l, j) => { if ((l as THREE.PointLight).isPointLight) (l as THREE.PointLight).intensity = (l.userData.base ??= (l as THREE.PointLight).intensity) * (0.85 + 0.15 * Math.sin(t * 17 + j * 3)); });
     CHAMAS.forEach((s, j) => { const f = C0.fogos[j % Math.max(1, C0.fogos.length)]; if (!f || j >= C0.fogos.length * 4) { s.visible = false; return; } const ph = (t * 2 + j * 0.37) % 1; s.position.set(f.x + Math.sin(j * 2.3) * 0.12, f.y + ph * 0.6, f.z + Math.cos(j * 1.7) * 0.12); s.scale.set(0.3 * (1 - ph) + 0.08, 0.45 * (1 - ph) + 0.1, 1); s.visible = true; if (s.parent !== cena) cena.add(s); });
     if (p.c![1] === "chuva") { chuva.position.set(cam.position.x, -((t * 14) % 16) + 4, cam.position.z - 6); if (chuva.parent !== cena) cena.add(chuva); chuva.visible = true; } else chuva.visible = false;
-    poeCam(p, k); if (p.mov === "fixo" && i === 0) { cam.position.y += Math.sin(t * 1.3) * 0.02; } desenha3D(cena, cam); }
+    if (p.mov === "fixo" && i === 0) { cam.position.y += Math.sin(t * 1.3) * 0.02; } desenha3D(cena, cam); }
   // tremidinha de câmera de mão + transições
-  if (p.flash && lt < 0.25) { g.fillStyle = `rgba(255,255,255,${(1 - lt / 0.25) * 0.8})`; g.fillRect(0, 0, VW, VH); }
-  if (lt < 0.18 && i > 0) { g.fillStyle = `rgba(0,0,0,${1 - lt / 0.18})`; g.fillRect(0, 0, VW, VH); }
+  if (false && p.flash && lt < 0.25) { g.fillStyle = `rgba(255,255,255,${(1 - lt / 0.25) * 0.8})`; g.fillRect(0, 0, VW, VH); }
   // interface
   const dia = p.dia ?? 0; hud(dia, t); if (dia && primeiroDia.get(dia) !== undefined) carimboDia(dia, t - primeiroDia.get(dia)!); fala(t);
   if (i === 0 && t < 0.8) { g.fillStyle = `rgba(0,0,0,${1 - t / 0.8})`; g.fillRect(0, 0, VW, VH); }
@@ -269,6 +278,6 @@ const quadro = (t: number) => { const i = Math.max(0, SH.findIndex((s) => t >= s
   const vg = g.createRadialGradient(VW / 2, VH / 2, VH * 0.4, VW / 2, VH / 2, VW * 0.65); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,0.5)"); g.fillStyle = vg; g.fillRect(0, 0, VW, VH);
   if (t > DUR - 1) { g.fillStyle = `rgba(0,0,0,${clamp(t - DUR + 1)})`; g.fillRect(0, 0, VW, VH); }
 };
-(window as any).iniciar = async () => { await carregar(); return { DUR, planos: SH.length }; };
+(window as any).iniciar = async () => { await carregar(); await carregarMocap(); return { DUR, planos: SH.length }; };
 (window as any).quadro = (t: number) => { quadro(t); return tela.toDataURL("image/jpeg", 0.9); };
 (window as any).meios = () => SH.map((s) => +(((s.t0! + s.t1!) / 2).toFixed(2)));

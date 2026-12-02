@@ -13,16 +13,16 @@ const RT = new THREE.WebGLRenderTarget(LW, LH, { magFilter: THREE.NearestFilter,
 const POS = new THREE.ShaderMaterial({ uniforms: { tex: { value: RT.texture }, bits: { value: 32.0 } }, vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }",
   fragmentShader: `uniform sampler2D tex; uniform float bits; varying vec2 vUv;
     float bayer(vec2 p){ int x = int(mod(p.x, 4.)), y = int(mod(p.y, 4.)); int i = x + y * 4; float m[16] = float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.); return m[i] / 16. - 0.5; }
-    void main(){ vec3 c = texture2D(tex, vUv).rgb; c += bayer(gl_FragCoord.xy) / bits; c = floor(c * bits + 0.5) / bits; gl_FragColor = vec4(c, 1.); }` });
+    void main(){ vec3 c = texture2D(tex, vUv).rgb; c = pow(c, vec3(0.82)) * 1.12; c += bayer(gl_FragCoord.xy) / bits; c = floor(c * bits + 0.5) / bits; gl_FragColor = vec4(c, 1.); }` });
 const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), POS); const cenaPos = new THREE.Scene(); cenaPos.add(quad); const camPos = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 /** faz qualquer material "tremer" como no PS1 (vértices presos a uma grade da tela) */
-export const ps1 = <T extends THREE.Material>(m: T): T => { m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
+export const ps1 = <T extends THREE.Material>(m: T): T => m; export const ps1Tremor = <T extends THREE.Material>(m: T): T => { m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
     vec2 grade = vec2(${LW / 2}.0, ${LH / 2}.0); gl_Position.xy = floor(gl_Position.xy / gl_Position.w * grade + 0.5) / grade * gl_Position.w;`); }; m.customProgramCacheKey = () => "ps1"; return m; };
 // ---------------- texturas pixeladas ----------------
 const rnd = (s: number) => () => ((s = (s * 16807) % 2147483647) / 2147483647);
 const TX = new Map<string, THREE.Texture>();
 export const tex = (k: string, w: number, h: number, f: (c: CanvasRenderingContext2D, r: () => number) => void, rx = 1, ry = 1) => { const kk = k + rx + ry; let t = TX.get(kk); if (t) return t; const c = document.createElement("canvas"); c.width = w; c.height = h; f(c.getContext("2d")!, rnd(k.length * 77 + 3));
-  t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.colorSpace = THREE.SRGBColorSpace; TX.set(kk, t); return t; };
+  t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.colorSpace = THREE.SRGBColorSpace; TX.set(kk, t); return t; };
 const ruido = (c: CanvasRenderingContext2D, r: () => number, w: number, h: number, cores: string[], n: number, tam = 1) => { for (let i = 0; i < n; i++) { c.fillStyle = cores[Math.floor(r() * cores.length)]; c.fillRect(Math.floor(r() * w), Math.floor(r() * h), tam, tam); } };
 export const T = {
   palha: (rx = 1, ry = 1) => tex("palha", 32, 32, (c, r) => { c.fillStyle = "#9a8040"; c.fillRect(0, 0, 32, 32); for (let i = 0; i < 90; i++) { c.fillStyle = r() < 0.5 ? "#7a6030" : "#b89a50"; c.fillRect(Math.floor(r() * 32), Math.floor(r() * 32), 1, 3 + Math.floor(r() * 4)); } }, rx, ry),
