@@ -298,7 +298,7 @@ class Sc {
   /** multidão parada com reações variadas (cada um a sua) */
   /** lobo 3D (Quaternius, CC0): parado, andando de (x,z) até (x1,z1), correndo, uivando (cabeça para cima), saltando, deitado */
   lobo(id: number, x: number, z: number, ex: { giro?: number; x1?: number; z1?: number; t0?: number; corre?: boolean; uiva?: number; salto?: number; deita?: number; cor?: string; esc?: number; tipo?: "Wolf" | "Dog"; y?: number } = {}) {
-    const t = this.t, tipo = ex.tipo ?? "Wolf", cor = ex.cor ?? (tipo === "Wolf" ? ["#6e6a66", "#5a5450", "#8a8278", "#4a4642", "#7a7064"][id % 5] : ["#6a4426", "#c8b8a0", "#2a1e18", "#8a6a4a"][id % 4]);
+    const t = this.t, tipo = ex.tipo ?? "Wolf", cor = ex.cor ?? (tipo === "Wolf" ? ["#3e3a36", "#2e2a28", "#4a4440", "#26221e", "#463e36"][id % 5] : ["#6a4426", "#c8b8a0", "#2a1e18", "#8a6a4a"][id % 4]);
     if (ex.x1 !== undefined && ex.z1 !== undefined) { const v = ex.corre ? 4.2 : 1.1, L = Math.hypot(ex.x1 - x, ex.z1 - z), u = this.lt - (ex.t0 ?? 0), k = clamp(u * v / Math.max(L, 0.01)), dir = Math.atan2(ex.x1 - x, -(ex.z1 - z));
       const anda = k > 0 && k < 1; this.bichos.push({ tipo, id, x: lerp(x, ex.x1, k), z: lerp(z, ex.z1, k), giro: ex.giro ?? dir, clip: anda ? "Walking" : "Idle", t: anda ? u * (ex.corre ? 2.6 : 1) : t + hash(id) * 3, cor, esc: ex.esc, y: ex.y, salto: ex.corre && anda ? Math.abs(Math.sin(u * 7)) * 0.25 : 0 }); return; }
     this.bichos.push({ tipo, id, x, z, giro: ex.giro ?? 0, clip: ex.deita ? "Idle" : "Idle", t: t + hash(id) * 3, cor, esc: ex.esc, uiva: ex.uiva, salto: ex.salto, deita: ex.deita, y: ex.y }); }

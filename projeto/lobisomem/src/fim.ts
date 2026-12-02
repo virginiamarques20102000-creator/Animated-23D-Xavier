@@ -88,7 +88,8 @@ export const quadro = (g: Ctx2, t: number) => {
   if (sh.faixa) { const kk = sh.faixa * smooth(clamp(lt / 0.5)); g.fillStyle = "#000"; g.fillRect(0, 0, VW, 130 * kk); g.fillRect(0, VH - 130 * kk, VW, 130 * kk); }
   // legenda das falas dos personagens
   const fl = FALAS.find((x) => t >= x.t0 - 0.05 && t <= x.t1 + 0.35); if (fl) { const a = clamp((t - fl.t0 + 0.05) / 0.2) * clamp((fl.t1 + 0.35 - t) / 0.25); g.save(); g.globalAlpha = a; g.font = 'italic bold 46px "DejaVu Serif", serif'; g.textAlign = "center"; g.textBaseline = "middle";
-    const w = g.measureText(fl.texto).width; g.fillStyle = "rgba(12,8,6,0.62)"; g.fillRect(VW / 2 - w / 2 - 34, VH - 196, w + 68, 76); g.fillStyle = "#f4e6c4"; g.fillText("“" + fl.texto + "”", VW / 2, VH - 158); g.restore(); }
+    const txt = "“" + fl.texto + "”", pal = txt.split(" "), lin: string[] = []; let cur = ""; for (const w0 of pal) { const tt = cur ? cur + " " + w0 : w0; if (g.measureText(tt).width > VW * 0.72 && cur) { lin.push(cur); cur = w0; } else cur = tt; } lin.push(cur);
+    const w = Math.max(...lin.map((l) => g.measureText(l).width)), h = 58 * lin.length + 18, y0 = VH - 120 - h; g.fillStyle = "rgba(12,8,6,0.62)"; g.fillRect(VW / 2 - w / 2 - 34, y0, w + 68, h); g.fillStyle = "#f4e6c4"; lin.forEach((l, i) => g.fillText(l, VW / 2, y0 + 38 + i * 58)); g.restore(); }
   if (t < 0.5) { g.fillStyle = `rgba(0,0,0,${1 - t / 0.5})`; g.fillRect(0, 0, VW, VH); }
   if (t > FIM_VOZ + 1.2 && t < DUR) { g.fillStyle = `rgba(0,0,0,${clamp((t - FIM_VOZ - 1.2) / 2.5)})`; g.fillRect(0, 0, VW, VH); }
 };
