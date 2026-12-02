@@ -29,7 +29,7 @@ const papel = () => { if (PAPEL) return PAPEL; const c = document.createElement(
   g.strokeStyle = "#1a1410"; g.lineWidth = 6; g.strokeRect(30, 30, VW - 60, VH - 60); g.lineWidth = 1.5; g.strokeRect(44, 44, VW - 88, VH - 88);
   for (let x = 44; x < VW - 44; x += 24) { g.fillStyle = ((x / 24) | 0) % 2 ? "#1a1410" : "#e6d8b8"; g.fillRect(x, 36, 24, 6); g.fillRect(x, VH - 42, 24, 6); } PAPEL = c; return c; };
 const projM = (e: EstadoMapa) => { const k = 92 * e.zoom, cl = Math.cos((50 * Math.PI) / 180); return (p: LL): [number, number] => [VW / 2 + (p[0] - e.cx) * cl * k, VH / 2 - (p[1] - e.cy) * k]; };
-const contorno = (g: Ctx2, pts: [number, number][]) => { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); };
+const contorno = (g: Ctx2, pts: [number, number][], novo = true) => { if (novo) g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); };
 const letra = (g: Ctx2, txt: string, x: number, y: number, tam: number, cor0 = "#1a1410", a = 1, it = false) => { g.save(); g.globalAlpha = a; g.font = `${it ? "italic " : ""}bold ${tam}px "DejaVu Serif", serif`; g.textAlign = "center"; g.textBaseline = "middle"; (g as any).letterSpacing = `${tam * 0.22}px`;
   g.lineWidth = tam * 0.28; g.strokeStyle = "rgba(230,216,184,0.9)"; g.strokeText(txt, x, y); g.fillStyle = cor0; g.fillText(txt, x, y); g.restore(); };
 const pegada = (g: Ctx2, x: number, y: number, an: number, s: number, a: number) => { g.save(); g.translate(x, y); g.rotate(an + Math.PI / 2); g.globalAlpha = a; g.fillStyle = "#7a1410"; g.beginPath(); g.ellipse(0, 2 * s, 3.2 * s, 2.8 * s, 0, 0, 7); g.fill();
@@ -42,9 +42,9 @@ const loboGravura = (g: Ctx2, x: number, y: number, s: number, a: number) => { g
 const drawMapa = (g: Ctx2, t: number, e: EstadoMapa) => {
   const pr = projM(e), C0 = CONT.map(pr), IL = ILHAS.map((p) => p.map(pr)), s = Math.sqrt(e.zoom);
   g.drawImage(papel(), 0, 0);
-  const terra = () => { contorno(g, C0); IL.forEach((p) => { p.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.closePath(); }); };
+  const terra = (novo = true) => { contorno(g, C0, novo); IL.forEach((p) => { p.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.closePath(); }); };
   // mar: hachura horizontal de buril, mais densa longe da costa
-  g.save(); g.beginPath(); g.rect(0, 0, VW, VH); terra(); g.clip("evenodd"); g.strokeStyle = "rgba(26,20,16,0.55)"; g.lineWidth = 1.1; for (let y = 48; y < VH - 44; y += 7) { g.beginPath(); for (let x = 48; x <= VW - 44; x += 16) { const yy = y + Math.sin(x * 0.02 + y * 0.11) * 1.4; x > 48 ? g.lineTo(x, yy) : g.moveTo(x, yy); } g.stroke(); } g.restore();
+  g.save(); g.beginPath(); g.rect(0, 0, VW, VH); terra(false); g.clip("evenodd"); g.strokeStyle = "rgba(26,20,16,0.55)"; g.lineWidth = 1.1; for (let y = 48; y < VH - 44; y += 7) { g.beginPath(); for (let x = 48; x <= VW - 44; x += 16) { const yy = y + Math.sin(x * 0.02 + y * 0.11) * 1.4; x > 48 ? g.lineTo(x, yy) : g.moveTo(x, yy); } g.stroke(); } g.restore();
   // linhas d'água acompanhando a costa (papel aparece perto da terra)
   g.save(); terra(); for (const [w, a] of [[34, 0.9], [22, 0.0], [14, 0.0]] as [number, number][]) { g.lineWidth = w; g.strokeStyle = `rgba(230,216,184,${a})`; g.stroke(); } g.lineWidth = 16; g.strokeStyle = "rgba(26,20,16,0.5)"; g.setLineDash([2, 5]); g.stroke(); g.setLineDash([]); g.restore();
   // terra: papel com pontilhado, florestas e montes em glifos
