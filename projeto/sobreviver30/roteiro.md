@@ -89,6 +89,24 @@ Day two. Still alive.
 
 ---
 
+## DAY 3 — WHAT YOU EAT
+
+[The fire. A black iron pot. Grey, thick soup. A small, dark loaf.]
+
+Day three, and you are hungry. You will be hungry for the next twenty-seven days.
+
+Your main meal is pottage — a thick stew of beans, peas, oats, onions and whatever grows in the garden behind your house. It sits on the fire all day. Whatever is left tomorrow goes back in the pot.
+
+Meat? Rarely. A bit of bacon, maybe, on a feast day. The deer in the forest belong to the king and the lords. Get caught poaching one, and you face heavy fines — or prison.
+
+Your bread is dark and heavy — rye, barley, sometimes beans when the harvest is bad. White bread is for the rich.
+
+But here's what surprises historians: a hard-working peasant could burn and eat three or four thousand calories a day. You are thin, yes. But you are very, very strong.
+
+You'll need to be.
+
+---
+
 ## DAY 4 — THE WATER, THE LICE AND THE TEETH
 
 [A stream at the edge of the village. A woman washing clothes. A boy drinking upstream from a pig.]
@@ -159,6 +177,26 @@ And luck, in 1348, is about to run out.
 
 ---
 
+## DAY 10 — THE LORD'S MILL
+
+[A water mill. A big wheel turning. The miller, fat and smiling. Peasants with sacks waiting in line.]
+
+On day ten, your hand is healing, and the harvest is in. Now you need flour.
+
+You can't grind your own grain. Well, you could — with a small hand mill at home. But on many manors, that was forbidden.
+
+You must take your grain to the lord's mill. And the miller keeps a share of it, for the lord and for himself.
+
+>> MILLER: "Twentieth part for the lord. And a little for my trouble."
+
+Millers had a terrible reputation. Every village joke was about the miller with a thumb on the scale.
+
+On some manors, the lords went even further. They confiscated the hand mills that peasants hid in their homes — and in one famous case, at St Albans, the monks used the millstones they had seized to pave the floor of their abbey.
+
+Every time you ate bread, you paid the lord.
+
+---
+
 ## DAY 12 — THE MANOR COURT
 
 [A hall. The lord's steward behind a table. Villagers waiting. A clerk writing on a long roll.]
@@ -178,6 +216,30 @@ You pay. Grain, coins, a chicken. Everything here has a price.
 Then the clerk writes your name on the court roll.
 
 Nearly seven hundred years later, rolls like these still survive. Ordinary names. Ordinary fines. The only trace many of these people ever left.
+
+---
+
+## DAY 13 — THE ALEHOUSE
+
+[A cottage with a branch hanging over the door. Inside: benches, a barrel, dice, a woman pouring ale.]
+
+Day thirteen. After the court, you need a drink.
+
+There's no pub sign as you know it. Just a broom or a branch hanging over a door. That means: ale for sale here.
+
+The brewer is a woman — most ale was brewed by women, the alewives — and the village ale-taster comes by to check that her ale is good, and that her measures are honest. The price of bread and ale was fixed by law.
+
+You sit down. Someone pulls out dice.
+
+>> GAMBLER: "One throw. Your knife against my hood."
+
+You lose your knife.
+
+Then someone accuses someone else of cheating. A bench goes over. Fists fly.
+
+And then the shout goes up — the hue and cry — and half the village comes running.
+
+By sunrise, three men will be fined at the next court. One of them is you.
 
 ---
 
@@ -260,6 +322,24 @@ The priest goes from house to house, giving the last rites — until he catches 
 The churchyard fills up. Then they dig a pit.
 
 >> NEIGHBOUR: "Don't go near them. Don't touch anything."
+
+---
+
+## DAY 26 — THE PIT
+
+[Rain. A long trench in the churchyard. Bodies wrapped in cloth. Men with shovels and cloths over their faces.]
+
+On day twenty-six, you are asked to help with the dead.
+
+There is no time for coffins. No time for a priest at every grave. The bodies are wrapped in cloth and laid side by side in a long trench, layer after layer.
+
+Archaeologists have found pits like this, from the Black Death, in London — hundreds of people buried in careful rows, even in the middle of the catastrophe. People were terrified. But they still tried to bury their dead with dignity.
+
+You cover your face with a cloth soaked in vinegar. Some people carry sweet herbs, because they believe the sickness travels on bad air.
+
+It won't protect you.
+
+But it's all you have.
 
 ---
 

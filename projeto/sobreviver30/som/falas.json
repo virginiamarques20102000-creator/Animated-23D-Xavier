@@ -1,0 +1,50 @@
+[
+ {
+  "t0": 97.7,
+  "t1": 99.592,
+  "quem": 1,
+  "texto": "Eat. The bell will ring soon."
+ },
+ {
+  "t0": 163.602,
+  "t1": 166.17,
+  "quem": 2,
+  "texto": "You! The lord's barley won't cut itself."
+ },
+ {
+  "t0": 352.89,
+  "t1": 357.996,
+  "quem": 3,
+  "texto": "Pay your tithe. Confess your sins. The day comes like a thief in the night."
+ },
+ {
+  "t0": 418.846,
+  "t1": 420.641,
+  "quem": 4,
+  "texto": "Too much blood. We'll let some out."
+ },
+ {
+  "t0": 464.231,
+  "t1": 467.443,
+  "quem": 5,
+  "texto": "Twentieth part for the lord. And a little for my trouble."
+ },
+ {
+  "t0": 593.933,
+  "t1": 596.335,
+  "quem": 6,
+  "texto": "One throw. Your knife against my hood."
+ },
+ {
+  "t0": 652.435,
+  "t1": 657.049,
+  "quem": 7,
+  "texto": "In Dorset, they're dying in the streets. The priests can't bury them fast enough."
+ },
+ {
+  "t0": 831.479,
+  "t1": 833.718,
+  "quem": 8,
+  "texto": "Don't go near them. Don't touch anything."
+ }
+]

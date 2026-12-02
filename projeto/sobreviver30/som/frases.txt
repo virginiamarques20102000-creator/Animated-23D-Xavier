@@ -1,0 +1,271 @@
+0	You wake up in the dark.
+1	The air is thick with smoke.
+2	Something large is breathing right next to your bed.
+3	It's a cow.
+4	You are in England.
+5	It is the autumn of the year thirteen forty-eight.
+6	And you are a peasant.
+7	Your challenge is simple.
+8	Survive thirty days.
+9	No money.
+10	No doctor.
+11	No police.
+12	No way to leave.
+13	Sounds easy?
+14	Here is what you don't know yet.
+15	Somewhere on the south coast, a ship arrived a few months ago.
+16	Since then, something has been moving inland, from village to village, faster than any army.
+17	Within two years, between a third and half of the people around you will be dead.
+18	And it is coming here.
+19	So, let's find out.
+20	Day by day.
+21	Could you survive thirty days as a medieval peasant?
+22	First, your home.
+23	It is one long room, made of timber, wattle and daub, woven sticks covered in mud, straw and dung.
+24	The roof is thatch.
+25	There is no chimney.
+26	The smoke from the fire just finds its way out through the roof.
+27	Your animals sleep at the other end of the house.
+28	In winter, their body heat helps keep you alive.
+29	Their smell is the price.
+30	You sleep on a straw mattress on the floor, next to your whole family.
+31	Privacy does not exist.
+32	You can't understand her.
+33	Not really.
+34	She is speaking English, but the English of thirteen forty-eight.
+35	The language of Chaucer's grandparents.
+36	You catch one word in three.
+37	Breakfast, if there is any, is a lump of dark bread and a cup of ale.
+38	Not because people are drunk all day, but because ale is made by boiling, and it gives you calories.
+39	And calories are the only thing that matters.
+40	Because today, you work.
+41	Here is your first shock.
+42	You are not free.
+43	You are a villein, a serf.
+44	You belong to the manor, and the manor belongs to a lord you will almost never see.
+45	You can't leave the village without permission.
+46	You can't marry without paying him.
+47	When you die, your family must give him your best animal.
+48	And several days a week, you don't work your own land.
+49	You work his.
+50	That's the reeve, a peasant like you, chosen to make sure everyone works.
+51	He knows every family, every debt, every lazy afternoon.
+52	The fields around the village are divided into long thin strips.
+53	Yours are scattered between your neighbours'.
+54	If they fail, you fail.
+55	If you cheat, everyone knows by evening.
+56	By the end of the day, your hands are bleeding, your back is on fire, and you have earned nothing.
+57	Day two.
+58	Still alive.
+59	Day three, and you are hungry.
+60	You will be hungry for the next twenty-seven days.
+61	Your main meal is pottage, a thick stew of beans, peas, oats, onions and whatever grows in the garden behind your house.
+62	It sits on the fire all day.
+63	Whatever is left tomorrow goes back in the pot.
+64	Meat?
+65	Rarely.
+66	A bit of bacon, maybe, on a feast day.
+67	The deer in the forest belong to the king and the lords.
+68	Get caught poaching one, and you face heavy fines, or prison.
+69	Your bread is dark and heavy, rye, barley, sometimes beans when the harvest is bad.
+70	White bread is for the rich.
+71	But here's what surprises historians: a hard-working peasant could burn and eat three or four thousand calories a day.
+72	You are thin, yes.
+73	But you are very, very strong.
+74	You'll need to be.
+75	By day four, your body starts to notice where you are.
+76	You itch.
+77	Everyone itches.
+78	Lice live in your hair and in the seams of your clothes, and there is nothing you can do about them.
+79	You wash, sometimes, face and hands, in cold water.
+80	A full bath is a luxury.
+81	Your teeth are another story.
+82	There are no toothbrushes.
+83	People rub their teeth with a cloth or a twig, and chew herbs for their breath.
+84	But here is the surprise.
+85	Your teeth are probably better than you expect.
+86	Medieval peasants ate almost no sugar.
+87	What wears their teeth down is grit, tiny pieces of stone from the millstones, baked into every loaf of bread.
+88	And the water?
+89	You drink it, carefully, upstream from the animals.
+90	But whenever you can, you drink ale.
+91	Day six is Sunday.
+92	And on Sunday, everyone goes to church.
+93	You can't read.
+94	Almost no one in the village can.
+95	The service is in Latin, which you don't understand either.
+96	So the church speaks to you in pictures.
+97	On the wall in front of you is the Doom, the Last Judgement.
+98	Angels lift the saved into heaven.
+99	And demons drag everyone else into the mouth of a monster.
+100	The priest points at it.
+101	The tithe is a tenth of everything you produce.
+102	Your grain.
+103	Your eggs.
+104	Your lambs.
+105	You pay the lord.
+106	You pay the Church.
+107	And whatever is left, is yours.
+108	On day nine, you make a mistake.
+109	You cut your hand on a sickle.
+110	In your world, that's nothing.
+111	Here, it could kill you.
+112	There are no antibiotics.
+113	No one knows what germs are.
+114	Doctors believe your body is ruled by four humours, blood, phlegm, yellow bile and black bile, and that sickness comes when they fall out of balance.
+115	A physician would cost more than your family earns in a year.
+116	So you get what everyone gets.
+117	The wise woman in the village, with her herbs and her honey, which, as it happens, is not a bad idea for a wound.
+118	Or the barber.
+119	He cuts your arm and drains your blood into a bowl, to "rebalance" you.
+120	You survive.
+121	Not because of the treatment.
+122	But because you got lucky.
+123	And luck, in thirteen forty-eight, is about to run out.
+124	On day ten, your hand is healing, and the harvest is in.
+125	Now you need flour.
+126	You can't grind your own grain.
+127	Well, you could, with a small hand mill at home.
+128	But on many manors, that was forbidden.
+129	You must take your grain to the lord's mill.
+130	And the miller keeps a share of it, for the lord and for himself.
+131	Millers had a terrible reputation.
+132	Every village joke was about the miller with a thumb on the scale.
+133	On some manors, the lords went even further.
+134	They confiscated the hand mills that peasants hid in their homes, and in one famous case, at St Albans, the monks used the millstones they had seized to pave the floor of their abbey.
+135	Every time you ate bread, you paid the lord.
+136	On day twelve, you are summoned to the manor court.
+137	Your pig got into the lord's field.
+138	That's a fine.
+139	Your neighbour says you moved the boundary stone between your strips.
+140	That's a bigger problem.
+141	The court is run by the lord's steward, but the people who decide are your own neighbours, a jury of villagers who know exactly who you are.
+142	And if you see a crime, you have a duty.
+143	You must raise the "hue and cry", shout, and chase the criminal, with the whole village.
+144	If you don't, you can be fined too.
+145	You pay.
+146	Grain, coins, a chicken.
+147	Everything here has a price.
+148	Then the clerk writes your name on the court roll.
+149	Nearly seven hundred years later, rolls like these still survive.
+150	Ordinary names.
+151	Ordinary fines.
+152	The only trace many of these people ever left.
+153	Day thirteen.
+154	After the court, you need a drink.
+155	There's no pub sign as you know it.
+156	Just a broom or a branch hanging over a door.
+157	That means: ale for sale here.
+158	The brewer is a woman, most ale was brewed by women, the alewives, and the village ale-taster comes by to check that her ale is good, and that her measures are honest.
+159	The price of bread and ale was fixed by law.
+160	You sit down.
+161	Someone pulls out dice.
+162	You lose your knife.
+163	Then someone accuses someone else of cheating.
+164	A bench goes over.
+165	Fists fly.
+166	And then the shout goes up, the hue and cry, and half the village comes running.
+167	By sunrise, three men will be fined at the next court.
+168	One of them is you.
+169	On day fifteen, you get a rare day off.
+170	You walk to the market town, eight miles away.
+171	On foot, it takes you most of the morning.
+172	The road is mud and stones, and travellers move in groups, because outlaws know which days are market days.
+173	The town is overwhelming.
+174	Noise.
+175	Smells.
+176	Butchers throwing waste into the street.
+177	Merchants from places you've never heard of.
+178	And that's where you hear it for the first time.
+179	People talk about a sickness.
+180	Swellings in the armpits and the groin.
+181	Black spots on the skin.
+182	Death in three days.
+183	Some say it's the air.
+184	Some say it's the stars.
+185	Some say it's God's punishment.
+186	You walk home faster than you came.
+187	By day eighteen, autumn is turning cold, and the village is preparing for winter.
+188	There won't be enough food to keep all the animals alive until spring.
+189	So, around Martinmas, many of them are slaughtered, and every piece is salted, smoked or dried.
+190	This is the closest thing you have to a supermarket.
+191	If you get this wrong, your family starves in February.
+192	Your grandparents remember the Great Famine, thirty years ago, when the rain didn't stop for three summers, the crops rotted in the fields, and people ate their seed corn, their animals, and worse, if the stories are true.
+193	So nothing is wasted.
+194	Not the blood.
+195	Not the fat.
+196	Not the bones.
+197	Day twenty-one.
+198	Night falls at five o'clock.
+199	There are no streetlights.
+200	Candles are expensive.
+201	When the sun goes down, the world goes black.
+202	So you go to sleep early.
+203	And, as historians have noticed in old records, people often woke in the middle of the night, an hour or two, to pray, to talk, to tend the fire, before a "second sleep" until dawn.
+204	You lie there in the dark, listening.
+205	To the animals.
+206	To the wind in the thatch.
+207	To your neighbour coughing.
+208	And this time, you notice something.
+209	The coughing doesn't stop.
+210	On day twenty-four, it arrives.
+211	It starts in one house.
+212	A man with a fever.
+213	By evening, there's a swelling under his arm, the size of an egg.
+214	By the second day, he can't stand.
+215	By the third, he's gone.
+216	Then his wife.
+217	Then the family next door.
+218	Today we know what it was: a bacterium, carried by fleas on rats, and in some forms spread from person to person through the air.
+219	But in thirteen forty-eight, no one in the world knew that.
+220	The priest goes from house to house, giving the last rites, until he catches it too.
+221	In some places, so many priests died that the bishop of Bath and Wells told people they could confess to each other, even to a woman, if no priest could be found.
+222	The churchyard fills up.
+223	Then they dig a pit.
+224	On day twenty-six, you are asked to help with the dead.
+225	There is no time for coffins.
+226	No time for a priest at every grave.
+227	The bodies are wrapped in cloth and laid side by side in a long trench, layer after layer.
+228	Archaeologists have found pits like this, from the Black Death, in London, hundreds of people buried in careful rows, even in the middle of the catastrophe.
+229	People were terrified.
+230	But they still tried to bury their dead with dignity.
+231	You cover your face with a cloth soaked in vinegar.
+232	Some people carry sweet herbs, because they believe the sickness travels on bad air.
+233	It won't protect you.
+234	But it's all you have.
+235	By day twenty-seven, you have a choice to make.
+236	Some families run, to the woods, to relatives in other villages.
+237	But running is against the law, and you may simply be carrying the sickness with you.
+238	Some lock their doors and refuse to open them, even for family.
+239	Some keep working, because if no one harvests, everyone starves anyway.
+240	Someone is knocking on your door.
+241	It's your neighbour.
+242	The one who helped you with your strip on day two.
+243	What do you do?
+244	There is no right answer.
+245	That's what made it so terrifying.
+246	Day thirty.
+247	If you are still here, you survived.
+248	You beat the odds, for now.
+249	But look around.
+250	Fewer people are working the fields.
+251	Some houses are silent.
+252	The reeve is gone.
+253	The priest is gone.
+254	Over the next year, the Black Death killed somewhere between a third and half of the people of England.
+255	And then something strange happened.
+256	With so many people dead, there weren't enough hands to work the land.
+257	And for the first time in their lives, peasants could ask for more.
+258	Higher wages.
+259	Better terms.
+260	Some simply left for another manor that paid more.
+261	The lords panicked.
+262	In thirteen fifty-one, Parliament passed a law to force wages back down, the Statute of Labourers.
+263	It didn't work.
+264	Thirty years later, in thirteen eighty-one, the peasants of England rose up in revolt and marched on London.
+265	The world you survived in for thirty days, was about to end.
+266	So, could you survive thirty days as a medieval peasant?
+267	Maybe.
+268	But remember: you only had to survive for thirty days.
+269	They had to do it for a lifetime.
+270	Now, if you think plague and famine were the scariest things in the medieval night, you haven't met the werewolves.
