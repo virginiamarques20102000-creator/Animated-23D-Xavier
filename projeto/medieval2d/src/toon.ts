@@ -31,7 +31,7 @@ export type Outfit = {
 type P2 = [number, number];
 /** traços do rosto: tamanho e distância dos olhos, sobrancelha (espessura, comprimento, inclinação, altura), nariz, boca, marcas */
 export type Tracos = { olho: number; vao: number; alt: number; sob: number; sobL: number; sobI: number; sobY: number; nariz: number; boca: number; bocaY: number;
-  cicatriz: number; sardas: boolean; rugas: number; olheira: boolean; tapaolho: boolean; pintura: string | null; unida: boolean; pupila: number; mascara?: string | false; morto?: boolean };
+  cicatriz: number; sardas: boolean; rugas: number; olheira: boolean; tapaolho: boolean; pintura: string | null; unida: boolean; pupila: number; mascara?: string | false; morto?: boolean; olhudo?: boolean };
 const hs = (n: number) => { const x = Math.sin(n * 91.7 + 13.3) * 43758.5453; return x - Math.floor(x); };
 export const tracos = (o: Outfit, seed: number): Tracos => { const r = (k: number) => hs(seed * 7.13 + k * 3.71);
   return { olho: 0.78 + r(1) * 0.5, vao: 0.86 + r(2) * 0.3, alt: (r(3) - 0.5) * 5, sob: 0.7 + r(4) * 0.9, sobL: 0.75 + r(5) * 0.5, sobI: (r(6) - 0.5) * 5, sobY: (r(7) - 0.5) * 5,
@@ -364,6 +364,10 @@ const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr, facing
     const x = fx + side * ex;
     const kind = eyeKind(F.eye[(facing ? side === facing : side > 0) ? 1 : 0], lid);
     if (tr?.tapaolho && side < 0) { p.ell(x, ey, 10 * u, 9 * u, INK, 0); p.stroke([[x - 16 * u, ey - 14 * u], [x + 30 * u, ey - 22 * u]], 2.2 * u); }
+    else if (tr?.olhudo && kind !== "dash" && kind !== "squeeze" && kind !== "spiral") { // olho esbugalhado de desenho: globo branco grande, pupila pequena, pálpebra conforme a expressão
+      const k2 = ues * (side > 0 ? 1.06 : 0.94), rx = 9.5 * u * k2, ry = 11.5 * u * k2, sh = kind === "shock" || kind === "shockHalf"; p.ell(x, ey - 2 * u, rx * (sh ? 1.12 : 1), ry * (sh ? 1.12 : 1), "#fbf8f2", 2.2 * u);
+      p.dot(x + look * 4 * u * k2, ey - 1 * u + (sh ? 0 : 1.5 * u), (sh ? 2.2 : 3.4) * u * k2, INK); p.dot(x + look * 4 * u * k2 - 1.2 * u, ey - 2.6 * u, 1 * u * k2, "#ffffff");
+      const lidK = kind === "slit" ? 0.62 : kind === "lid" || kind === "shockHalf" ? 0.38 : kind === "happy" ? 0.3 : kind === "small" ? 0.2 : 0; if (lidK > 0) { const yl = ey - 2 * u - ry + 2 * ry * lidK; p.poly([[x - rx - u, ey - 2 * u - ry - 2 * u], [x + rx + u, ey - 2 * u - ry - 2 * u], [x + rx + u, yl - side * 2 * u], [x - rx - u, yl + side * 2 * u]], skin, 0); p.stroke([[x - rx, yl + side * 2 * u], [x + rx, yl - side * 2 * u]], 2.2 * u); } }
     else { eye(p, kind, x, ey, u * ues, side, look, skin); if (tr?.pupila && (kind === "dot" || kind === "lid")) p.dot(x + look * 3 * u - 1.2 * u * ues, ey - 1.8 * u * ues, 1.1 * u * ues, "#f4efe6"); }
     const [dI, dO] = F.brow, by = ey - (brim ? 17 : 20) * u + (tr ? tr.sobY * u : 0), bl = 8.5 * u * (tr ? tr.sobL : 1), bi = tr ? tr.sobI : 0;
     if (kind === "shock" || kind === "shockHalf") p.arc(x, by - 6 * u, 9 * u, 3 * u, 200, 340, 4 * u);

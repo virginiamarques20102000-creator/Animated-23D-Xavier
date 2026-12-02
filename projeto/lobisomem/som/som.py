@@ -1,5 +1,5 @@
-"""Trilha e efeitos de "The Cadaver Synod".
-Música: Kevin MacLeod (incompetech.com, CC BY 4.0), uma faixa por capítulo, com transições cruzadas e abaixando sob a voz.
+"""Trilha e efeitos de "Why Medieval People Were Terrified of Werewolves".
+Música: faixas CC0 (domínio público) do OpenGameArt (lista em som/musica/creditos_cc0.txt), uma por capítulo, com transições cruzadas e abaixando sob a voz.
 Efeitos sintetizados por código nos cortes e nos tipos de cenário de cada plano, sempre mais baixos que a narração.
 Saída: som/mix.wav (estéreo 48 kHz); o volume final (-14 LUFS) é feito no ffmpeg."""
 import json, wave, numpy as np, re
@@ -38,13 +38,11 @@ def musica(nome, t0, t1, inicio=0.0, fi=2.0, fo=3.0, g=1.0):
         seg = np.concatenate(reps)
     k = np.ones(len(seg)); tt = np.arange(len(seg)) / SR; k *= np.minimum(1, tt / fi) * np.minimum(1, (len(seg) / SR - tt) / fo)
     i = int(t0 * SR); j = min(N, i + len(seg)); ML[i:j] += seg[: j - i, 0] * k[: j - i] * g; MR[i:j] += seg[: j - i, 1] * k[: j - i] * g
-CAP = [("Ossuary_1_A_Beginning", 0, F(18), 0, 0.95), ("Death_of_Kings", F(18) - 1.5, F(30), 0, 0.85), ("Lord_of_the_Land", F(30) - 1.5, F(36), 0, 0.85), ("Village_Consort", F(36) - 1.0, F(42), 10, 0.8),
-       ("Lasting_Hope", F(42) - 1.5, F(53), 0, 0.85), ("Gregorian_Chant", F(53) - 1.5, F(62), 0, 0.95), ("Tempting_Secrets", F(62) - 1.5, F(78), 0, 0.85), ("Teller_of_the_Tales", F(78) - 1.0, F(91), 0, 0.85),
-       ("Five_Armies", F(91) - 1.0, F(104), 0, 0.85), ("Hero_Down", F(104) - 1.5, F(112), 0, 0.9), ("Ossuary_5_Rest", F(112) - 1.5, F(118), 0, 0.95), ("Oppressive_Gloom", F(118) - 1.5, F(142), 0, 0.9),
-       ("Ghost_Story", F(142) - 1.5, F(158), 0, 0.95), ("Phantasm", F(158) - 1.5, F(172), 0, 0.9), ("Penumbra", F(172) - 1.5, F(186), 0, 0.9), ("Darkest_Child", F(186) - 1.5, F(205), 0, 0.85),
-       ("Dark_Times", F(205) - 1.5, F(216), 0, 0.9), ("Ossuary_6_Air", F(216) - 1.0, F(234), 0, 1.0), ("Killers", F(234) - 1.5, F(250), 0, 0.85), ("Stormfront", F(250) - 1.5, F(254), 20, 0.85),
-       ("Moonlight_Hall", F(254) - 1.5, F(272), 0, 0.85), ("Virtutes_Instrumenti", F(272) - 1.5, F(288), 0, 0.85), ("Unanswered_Questions", F(288) - 1.5, F(302), 0, 0.85), ("Echoes_of_Time", F(302) - 1.5, F(323), 0, 0.85),
-       ("Despair_and_Triumph", F(323) - 1.5, F(332), 0, 0.9), ("Gregorian_Chant", F(332) - 1.5, D, 40, 0.95)]
+CAP = [("m_night_of_the_streets_horrorsuspense", 0, F(12), 0, 0.9), ("m_echoes_of_the_past", F(12) - 1.0, F(16), 0, 0.95), ("m_dark_forest_theme", F(16) - 1.0, F(35), 0, 0.9), ("m_haunting_piano", F(35) - 1.0, F(47), 0, 0.85),
+       ("m_forgoten_tomb_ambience", F(47) - 1.5, F(71), 0, 1.0), ("m_fantasy_lament_for_a_warriors_soul", F(71) - 1.5, F(98), 0, 0.85), ("m_medieval_minstrel_dance", F(98) - 1.5, F(120), 0, 0.75), ("m_creepy", F(120) - 1.0, F(127), 0, 0.9),
+       ("m_medieval_defeat_theme", F(127) - 1.0, F(135), 0, 0.85), ("m_ambient_horror_track_01", F(135) - 1.5, F(141), 0, 1.0), ("m_medieval_exploration", F(141) - 1.5, F(159), 0, 0.8), ("m_horror_atmosphere", F(159) - 1.5, F(168), 0, 1.0),
+       ("m_dungeon_ambience", F(168) - 1.5, F(191), 0, 1.0), ("m_at_the_end_of_hope", F(191) - 1.5, F(212), 0, 0.85), ("m_historic_renaissance_music_from_1597_if_", F(212) - 1.5, F(223), 0, 0.85), ("m_medieval_theme", F(223) - 1.5, F(238), 0, 0.8),
+       ("m_haunting_piano", F(238) - 1.5, F(247), 20, 0.85), ("m_echoes_of_the_past", F(247) - 1.5, F(257), 0, 0.95), ("m_celtic_loop", F(257) - 1.5, F(262), 0, 0.85), ("m_medieval_standoff", F(262) - 1.0, D, 0, 0.9)]
 for nome, t0, t1, ini, g in CAP: musica(nome, max(0, t0), t1 + 1.5, ini, 0.3 if t0 <= 0 else 2.0, 3.5, g)
 
 # ---------------- efeitos ----------------
@@ -113,31 +111,35 @@ for k, s in enumerate(INFO[1:], 1):
     if s.get("tr") == "passado": w = whoosh(1.0)[::-1]; put(w, s["t0"] - 0.6, 0.1); put(sino(440) * 0.5, s["t0"] + 0.1, 0.07); put(sino(660) * 0.5, s["t0"] + 0.45, 0.05)
     if s.get("tr") == "escuro": put(baque(42, 1.6), s["t0"] - 0.1, 0.22)
     if s.get("tr") == "whip": put(whoosh(0.35), s["t0"] - 0.1, 0.16, rng.uniform(-0.6, 0.6))
+def uivo(t0, g=0.09):  # uivo de lobo: glissando com vibrato e sopro
+    d = 2.8; n = int(d * SR); x = np.arange(n) / SR; f = 330 + 180 * np.sin(np.pi * np.minimum(1, x / d)) ** 0.7 + 6 * np.sin(2 * np.pi * 5.5 * x); ph = 2 * np.pi * np.cumsum(f) / SR
+    y = (np.sin(ph) + 0.3 * np.sin(2 * ph) + 0.08 * lp(rng.normal(0, 1, n), 6)) * np.minimum(1, x / 0.4) * np.minimum(1, (d - x) / 0.9); put(y, t0, g, rng.uniform(-0.5, 0.5))
+def rosnado(t0, d=1.6, g=0.12):
+    n = int(d * SR); x = np.arange(n) / SR; y = lp(rng.normal(0, 1, n), 30) * (0.6 + 0.4 * np.sin(2 * np.pi * 23 * x)) * np.minimum(1, x / 0.15) * np.minimum(1, (d - x) / 0.4); put(y / (np.abs(y).max() + 1e-9), t0, g)
 # ambiente por cenário
 for k, s in enumerate(INFO):
     t0 = s["t0"]; t1 = INFO[k + 1]["t0"] if k + 1 < len(INFO) else FIM; st = s["set"] or ""; tipo = st.split(".")[0]; luz = st.split("@")[-1] if st else ""
-    if tipo in ("latrao", "saopedro", "capela"): vento(t0, t1 + 0.3, 0.015); fogo_som(t0, t1 + 0.2, 0.012)
-    if tipo in ("palacio", "quarto", "salaoSpoleto", "pliskaSalao", "scriptorium", "cela", "acampamento"): fogo_som(t0, t1 + 0.2, 0.02)
-    if tipo in ("cripta", "prisao"): drone(t0, t1 + 0.3, 49, 0.035); [gota(t) for t in np.arange(t0 + 0.4, t1, rng.uniform(1.1, 1.9))]
-    if tipo in ("cemiterio", "cova"): vento(t0, t1 + 0.3, 0.035); [corvo(t) for t in np.arange(t0 + 0.8, t1, 3.1)]
-    if tipo in ("tibre", "porto"): agua(t0, t1 + 0.3, 0.04)
-    if tipo in ("alpes", "campanha", "estrada", "spoleto", "roma", "muralha", "pliska"): vento(t0, t1 + 0.3, 0.03)
-    if tipo in ("rua", "latraoExt"): multidao(t0, t1, 0.018)
-    if luz == "tempestade" or s["wx"] == "rain": chuva(t0, t1 + 0.2, 0.03); put(trovao(), t0 + 0.5, 0.14)
+    if tipo in ("florestaIrl",): fogo_som(t0, t1 + 0.2, 0.025); vento(t0, t1 + 0.3, 0.012)
+    if tipo in ("salaoSaxao", "camara", "estudo", "corteRei", "corteImp", "medico"): fogo_som(t0, t1 + 0.2, 0.014)
+    if tipo in ("masmorra", "tribunal", "celaMosteiro"): drone(t0, t1 + 0.3, 47, 0.03); [gota(t) for t in np.arange(t0 + 0.5, t1, rng.uniform(1.3, 2.2))]
+    if tipo in ("tumulos2", "colinaLua", "vale", "execucao"): vento(t0, t1 + 0.3, 0.03); [corvo(t) for t in np.arange(t0 + 1.2, t1, 3.7)]
+    if tipo in ("vilaNeve", "auvergne", "montanhaB", "campoIngles", "costaIrl", "castelo", "cacaReal", "clareira", "gasconha"): vento(t0, t1 + 0.3, 0.026)
+    if tipo in ("bordeaux", "costaIrl", "dole"): agua(t0, t1 + 0.3, 0.03)
+    if tipo in ("ruaTudor", "parisPorta", "praca", "parlamento"): multidao(t0, t1, 0.012)
+    if tipo == "praca": fogo_som(t0, t1 + 0.2, 0.05)
+    if luz == "tempestade" or s["wx"] == "rain": chuva(t0, t1 + 0.2, 0.03); put(trovao(), t0 + 0.5, 0.12)
 # momentos
-for f in [1, 11, 232, 324]: [pa(F(f) + 0.3 + j * 0.62) for j in range(int((F(f + 1) - F(f)) / 0.62))]
-for f in [147, 149]: raspar(F(f) + 0.6)
-for f in [0, 5, 115, 141, 164, 216, 223, 247, 285]: coracao(F(f), F(f + 1) - 0.2, 54, 0.14)
-for f in [229, 232]: splash(W(f, "river") + 0.3 if f == 229 else W(f, "cast") + 0.5, 0.18)
-put(boom(3.0), W(239, "unstable") - 0.2, 0.3); put(boom(2.4), W(239, "unstable") + 0.5, 0.22)
-for t in [F(4) + 1.0, F(12) + 0.3, F(56) + 0.4, F(100) + 0.5, F(169) + 0.3, F(255) + 0.3, F(346) + 0.2]: put(sino(196), t, 0.1); put(sino(294), t + 1.4, 0.06)
-for i in [20, 95]: [put(metal(rng.uniform(1700, 3300)), F(i) + 0.3 + j * 0.8 + rng.uniform(-0.1, 0.1), 0.06, rng.uniform(-0.7, 0.7)) for j in range(max(1, int((F(i + 1) - F(i)) / 0.8)))]
-for f in [217, 223]: put(metal(3600), F(f) + 2.2 if f == 217 else W(f, "cut") + 0.6, 0.12)
-for f in [80, 91, 96, 97, 107]: passos(F(f), F(f + 1) - 0.2, 0.36, 0.035)
-multidao(F(243), F(246), 0.08, True); multidao(F(236), F(238), 0.05, True); multidao(F(71), F(75), 0.04, False); multidao(F(103), F(104), 0.05, True)
-for f in [98]: [put(metal(rng.uniform(1700, 3300)), F(f) + 2 + j * 0.5, 0.05) for j in range(6)]
-for f in [8, 124, 183, 213, 233]: put(baque(46, 1.4), F(f) + 0.3, 0.2)
+for f in [12, 45, 95, 135, 253, 261]: uivo(F(f) + 0.8)
+for f in [4, 24, 59, 70, 136, 170, 177, 189]: rosnado(F(f) + 0.3)
+for f in [0, 33, 122, 199, 240]: coracao(F(f), F(f + 1) - 0.2, 54, 0.12)
+for f in [44, 179, 185, 190]: fogo_som(F(f), F(f + 1) + 0.5, 0.06)
+for f in [0, 208]: multidao(F(f), F(f + 1), 0.05, False)
+for f in [181]: multidao(F(f), F(f + 1), 0.06, True)
+for f in [43, 112]: cascos(F(f), F(f + 1) - 0.2, 0.06)
+for f in [7, 70, 122, 211]: put(baque(46, 1.4), F(f) + 0.3, 0.18)
+for t in [F(12) + 0.3, F(98) + 0.4, F(223) + 0.3]: put(sino(196), t, 0.08); put(sino(294), t + 1.4, 0.05)
 put(baque(45, 1.4), FIM - 0.4, 0.3)
+
 # música entra na mixagem
 L += ML * 0.85; R += MR * 0.85
 

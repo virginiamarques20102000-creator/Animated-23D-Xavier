@@ -1,4 +1,4 @@
-// "The Cadaver Synod" (Roma, 897) — ~29 min. Cenários 3D de Roma no século IX (placas pré-renderizadas por plano) + personagens 2.5D com captura de movimento.
+// "Why Medieval People Were Terrified of Werewolves" — ~20 min. Cenários 3D (placas pré-renderizadas) + personagens 2D com captura de movimento + lobos/lobisomem 3D com contorno.
 import { Cam, VW, VH, P, Act, drawAct, drawLayer, drawSprite, Sprite, Layer, glow, caption, bigText, stamp, post, tint, weather, fire, clamp, lerp, smooth, easeIn, easeOut, hash, puff, beam, smokeCol, boom, mixc, rng } from "../../medieval2d/src/engine";
 import type { Outfit, FrontOpts } from "../../medieval2d/src/toon";
 import { INK } from "../../medieval2d/src/toon";

@@ -84,7 +84,7 @@ const nobreGen = (id: number): Outfit => { const r = (k: number) => hash(id * 8.
   return O({ jacket: j, dress: r(67) < 0.5 ? j : undefined, pants: pega(["#3a3028", "#2a2a3a", "#4a3a2a"], id, 68), hat: r(69) < 0.25 ? "fillet" : "hair", hair: cab, beard: r(70) < 0.6 ? cab : undefined, cloak: pega(["#3a1a1a", "#1a2a4a", "#2a3a1a", "#4a2a4a", "#6a4a1a"], id, 71), fur: r(72) < 0.3 ? "#e8e0d0" : undefined, belt: "#c9a24a", skin: pega(PELE, id, 73), build: r(74) < 0.2 ? "stout" : undefined }); };
 type Prop = FrontOpts["prop"];
 // ---------------- "Werewolves": o elenco (ninguém repete os vídeos anteriores) ----------------
-const C_ = (o: number, v: number, s: number, si: number, n: number, b: number, ru: number, ex: any = {}) => ({ olho: o, vao: v, sob: s, sobI: si, nariz: n, boca: b, rugas: ru, cicatriz: 0, sardas: false, olheira: false, pupila: 1, unida: false, ...ex });
+const C_ = (o: number, v: number, s: number, si: number, n: number, b: number, ru: number, ex: any = {}) => ({ olhudo: true, olho: Math.min(1.5, o * 1.2), vao: v, sob: s, sobI: si, nariz: n, boca: b, rugas: ru, cicatriz: 0, sardas: false, olheira: false, pupila: 1, unida: false, ...ex });
 // Irlanda, 1182
 const PADRE = O({ cara: C_(0.92, 1.02, 1.1, -1, 3, 0.9, 2, { olheira: true }), jacket: "#6a5236", dress: "#6a5236", pants: "#6a5236", boots: "#2a1e14", hat: "tonsure", hair: "#8a8274", beard: "#8a8274", belt: "#d8ccb0", cross: true, skin: "#f0caa4" });
 const MENINO = O({ cara: C_(1.2, 1.0, 0.8, 1, 1, 0.8, 0, { sardas: true }), jacket: "#3a5a3a", pants: "#4a3a2a", boots: "#2a1e14", hat: "hood", cap: "#2e4a2e", hair: "#a8642a", build: "kid", skin: "#ffe0c4", belt: "#5a3a20" });
@@ -201,6 +201,9 @@ type B2 = Partial<Boneco> & { o: Outfit; id: number; x: number; z: number; clip:
 /** passos de uma coreografia: [animação, duração] — cada passo emenda no próximo com mistura suave */
 type Passo = [string, number];
 const escDe = (o: Outfit, esc?: number) => esc ?? (o.build === "kid" ? 0.78 : o.build === "stout" ? 1.02 : 1);
+const OLHUDOS = new Map<string, Outfit>();
+/** todo figurante ganha olhos esbugalhados (cada um de um tamanho, sobrancelha e nariz próprios) */
+const olhudo = (o: Outfit, id: number) => { const k = id + "|" + o.jacket + (o.hat ?? ""); let r = OLHUDOS.get(k); if (!r) { r = { ...o, cara: { ...(o.cara ?? {}), olhudo: true, olho: 1.0 + hash(id * 5.31) * 0.4, sob: 0.8 + hash(id * 2.7) * 1.0, sobI: (hash(id * 3.9) - 0.5) * 6 } }; OLHUDOS.set(k, r); } return r; };
 class Sc {
   A: Item[] = []; fr: ((g: Ctx2, c: Cam) => void)[] = []; bichos: Animal[] = [];
   constructor(public t: number, public lt = 0, public base = 0) {}
@@ -210,7 +213,7 @@ class Sc {
   fig(k: number) { return 100000 + this.base * 1000 + k; }
   /** boneco animado. Animações de uma vez só tocam a partir de `atraso` (s no plano) e depois passam suavemente para `depois`;
    *  animações de andar só valem com deslocamento real (anda: true) — nada de andar parado no lugar */
-  b(bn: B2) { const t = this.t, fal = falando(bn.id, t);
+  b(bn: B2) { if (bn.o.cara?.olho === undefined) bn = { ...bn, o: olhudo(bn.o, bn.id) }; const t = this.t, fal = falando(bn.id, t);
     let clip = bn.clip, tt = bn.t, loop = bn.loop ?? ehLoop(clip), clip2 = bn.clip2, t2 = bn.t2, k2 = bn.k2;
     if (LOCO.has(clip) && !bn.anda) { clip = bn.o.shield ? "Idle_Shield_Loop" : "Idle_Loop"; loop = true; tt = undefined; }
     const idle = bn.depois ?? (bn.antes ?? (bn.o.shield && bn.escudo ? "Idle_Shield_Loop" : "Idle_Loop"));
@@ -231,7 +234,7 @@ class Sc {
   pose(bn: Omit<B2, "clip">, clip: string, quadro: number) { this.b({ ...bn, clip, t: quadro + Math.sin(this.t * 1.6 + bn.id) * 0.02, loop: false }); }
   /** caminhada de (x0,z0) a (x1,z1) começando em t0 (tempo do filme). A velocidade é a do passo da animação: o pé não patina */
   andar(o: Outfit, id: number, x0: number, z0: number, x1: number, z1: number, t0: number, ex: Partial<B2> & { corre?: boolean; lookFim?: number } = {}) {
-    const clip = ex.clip ?? (ex.corre ? "Jog_Fwd_Loop" : "Walk_Loop"), v = velPasso(clip) * escDe(o, ex.esc), L = Math.hypot(x1 - x0, z1 - z0), dur = L / v, u = this.t - t0, k = clamp(u / dur);
+    const clip = ex.clip ?? (ex.corre ? "Jog_Fwd_Loop" : "Walk_Loop"), v = velPasso(clip) * escDe(o, ex.esc), L = Math.hypot(x1 - x0, z1 - z0), dur = L / v, u = this.lt - t0, k = clamp(u / dur);
     const x = lerp(x0, x1, k), z = lerp(z0, z1, k), dir = Math.atan2(x1 - x0, -(z1 - z0)), fim = ex.lookFim ?? 0;
     if (u <= 0) { this.b({ ...ex, o, id, x, z, clip: o.shield ? "Idle_Shield_Loop" : "Idle_Loop", giro: ex.giro ?? dir * 0.5 }); return; }
     if (u < dur) { const ini = clamp(u / 0.3); this.b({ ...ex, o, id, x, z, clip, t: u, loop: true, anda: true, giro: dir, clip2: ini < 1 ? "Idle_Loop" : undefined, t2: this.t, k2: 1 - ini }); return; }
@@ -299,6 +302,12 @@ class Sc {
     if (ex.x1 !== undefined && ex.z1 !== undefined) { const v = ex.corre ? 4.2 : 1.1, L = Math.hypot(ex.x1 - x, ex.z1 - z), u = this.lt - (ex.t0 ?? 0), k = clamp(u * v / Math.max(L, 0.01)), dir = Math.atan2(ex.x1 - x, -(ex.z1 - z));
       const anda = k > 0 && k < 1; this.bichos.push({ tipo, id, x: lerp(x, ex.x1, k), z: lerp(z, ex.z1, k), giro: ex.giro ?? dir, clip: anda ? "Walking" : "Idle", t: anda ? u * (ex.corre ? 2.6 : 1) : t + hash(id) * 3, cor, esc: ex.esc, y: ex.y, salto: ex.corre && anda ? Math.abs(Math.sin(u * 7)) * 0.25 : 0 }); return; }
     this.bichos.push({ tipo, id, x, z, giro: ex.giro ?? 0, clip: ex.deita ? "Idle" : "Idle", t: t + hash(id) * 3, cor, esc: ex.esc, uiva: ex.uiva, salto: ex.salto, deita: ex.deita, y: ex.y }); }
+  /** o lobisomem 3D (CC0): andar, correr, atacar, farejar, mostrar os dentes, morrer */
+  lobisomem(id: number, x: number, z: number, ex: { clip?: string; giro?: number; x1?: number; z1?: number; t0?: number; corre?: boolean; atraso?: number; esc?: number } = {}) {
+    if (ex.x1 !== undefined && ex.z1 !== undefined) { const v = ex.corre ? 4.6 : 1.3, L = Math.hypot(ex.x1 - x, ex.z1 - z), u = this.lt - (ex.t0 ?? 0), k = clamp(u * v / Math.max(L, 0.01)), dir = Math.atan2(ex.x1 - x, -(ex.z1 - z)), anda = k > 0 && k < 1;
+      this.bichos.push({ tipo: "Lobisomem", id, x: lerp(x, ex.x1, k), z: lerp(z, ex.z1, k), giro: ex.giro ?? dir, clip: anda ? (ex.corre ? "run-loop" : "walk-loop") : "idle_sniff", t: anda ? u : this.t + hash(id) * 3, esc: ex.esc }); return; }
+    const clip = ex.clip ?? "idle-loop", loop = clip.endsWith("loop") || clip === "idle_sniff" || clip === "idle_bare_teeth"; const u = this.lt - (ex.atraso ?? 0);
+    this.bichos.push({ tipo: "Lobisomem", id, x, z, giro: ex.giro ?? 0, clip, t: loop ? this.t + hash(id) * 3 : Math.max(0, Math.min(u, 0.66)), esc: ex.esc }); }
   /** matilha: n lobos espalhados (alguns andando, um uivando) */
   matilha(n: number, x0: number, x1: number, z0: number, z1: number, seed: number, ex: { anda?: number; giro?: number; uiva?: boolean; cor?: string } = {}) {
     for (let i = 0; i < n; i++) { const x = lerp(x0, x1, hash(seed + i * 7.3)), z = lerp(z0, z1, hash(seed + i * 3.9)), id = 300 + seed + i; const gi = ex.giro ?? (hash(id * 1.9) - 0.5) * 2.4;

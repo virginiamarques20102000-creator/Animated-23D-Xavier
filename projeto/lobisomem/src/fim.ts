@@ -47,7 +47,7 @@ const desenha = (g: Ctx2, i: number, t: number) => {
   if (A.bichos.length) { const zb = A.bichos.reduce((s, b) => s + b.z, 0) / A.bichos.length + 0.05; A.A.push({ z: zb, d: (gg, cc) => comContorno(gg, desenhaAnimais(A.bichos, cc), 3) }); }
   A.A.sort((a, b) => b.z - a.z).forEach((it) => it.d(g, c));
   if (sh.wx) weather(g, lt, sh.wx[0], sh.wx[1], sh.wx[2]);
-  if (sh.set && ehNoite(sh.set)) { tint(g, "#1c2650", 0.62, "multiply"); tint(g, "#0a1030", 0.18, "lighten"); }
+  if (sh.set && ehNoite(sh.set)) { tint(g, "#3a4a80", 0.42, "multiply"); tint(g, "#141c40", 0.22, "lighten"); }
   else if (sh.set) { const lz = sh.set.split("@")[1]; if (lz === "tempestade" || lz === "cinza" || lz === "nublado" || lz === "nevoa" || lz === "misto") tint(g, "#5a6478", 0.28, "multiply"); if (lz === "sangue" || lz === "sangue2") tint(g, "#7a2a22", 0.22, "multiply"); }
   if (sh.hum) tint(g, sh.hum[0], sh.hum[1], "multiply");
   if (sh.sepia) { tint(g, "#c8a070", 0.42, "color"); tint(g, "#f0d8a8", 0.18, "multiply"); }

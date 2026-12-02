@@ -7,15 +7,15 @@ if not os.path.exists(vp): np.savez(vp, **{f[:-4]: np.fromfile(os.path.join(D, f
 K = Kokoro(os.path.join(D, "model.onnx"), vp); SR = 24000; OFF = 0.5
 # (depois da frase, quem (id no filme), voz, velocidade, semitons, eco, texto)
 FALAS = [
-  (5, 1, "am_fenrir", 0.78, -4.5, 3, "Do not be afraid. I mean you no harm."),
-  (7, 1, "am_fenrir", 0.78, -4.5, 3, "She needs a priest. Give her the last rites."),
-  (77, 3, "am_eric", 0.86, -1, 0, "I become a wolf. I live in the forest... and I hunt."),
-  (87, 4, "am_onyx", 0.86, -1.5, 1, "This beast has the mind of a man. No one touches him."),
-  (111, 5, "am_adam", 0.86, -1, 0, "In England we have often seen men changed into wolves, at the changes of the moon."),
-  (123, 6, "am_puck", 0.84, -2, 0, "Thank you. You have set me free."),
-  (165, 7, "bm_lewis", 0.84, -4, 2, "The Devil gave me a belt. When I put it on, I became a wolf. When I took it off, I was a man again."),
-  (193, 8, "bf_lily", 0.98, -1.5, 0, "The Lord of the Forest gave me a wolf skin. I've eaten dogs... and children too."),
-  (198, 9, "am_liam", 0.86, -2.5, 1, "This is not a wolf. This is a child who has lost his mind."),
+  (25, 1, "am_fenrir", 0.76, -5, 3, "Do not be afraid. I mean you no harm."),
+  (27, 1, "am_fenrir", 0.76, -5, 3, "She needs a priest. Give her the last rites."),
+  (103, 3, "am_eric", 0.84, -1, 0, "I become a wolf. I live in the forest... and I hunt."),
+  (114, 4, "am_onyx", 0.84, -1.5, 1, "This beast has the mind of a man. No one touches him."),
+  (138, 5, "am_adam", 0.84, -1, 0, "In England we have often seen men changed into wolves, at the changes of the moon."),
+  (153, 6, "am_puck", 0.82, -2, 0, "Thank you. You have set me free."),
+  (200, 7, "bm_lewis", 0.82, -4, 2, "The Devil gave me a belt. When I put it on, I became a wolf. When I took it off, I was a man again."),
+  (229, 8, "bf_lily", 0.96, -1.5, 0, "The Lord of the Forest gave me a wolf skin. I've eaten dogs... and children too."),
+  (235, 9, "am_liam", 0.84, -2.5, 1, "This is not a wolf. This is a child who has lost his mind."),
 ]
 def gera(txt, voz, vel, st, eco, n):
     if voz == "multi":  # várias vozes juntas (multidão)

@@ -744,6 +744,28 @@ const bosque = async (g: THREE.Object3D, r: () => number, n: number, zMin: numbe
     else if (q < 0.84) await nat(g, r() < 0.5 ? "pine_sapling_medium" : "fir_sapling", x, z, 1 + r() * 0.8, r() * 6); else if (q < 0.92) await nat(g, ["fern_02", "root_cluster_02", "single_root", "tree_stump_02", "bark_debris_01"][Math.floor(r() * 5)], x, z, 1 + r() * 0.8, r() * 6); else await nat(g, "rock_moss_set_02", x, z, 0.8 + r() * 0.6, r() * 6); } };
 const tabuleiro = (g: THREE.Object3D, x: number, z: number, C: Cenario, w = 3) => { caixa(g, w, 0.1, 1.1, mt("tabuaEsc"), x, 0.78, z); for (const sx of [-1, 1]) for (const sz of [-1, 1]) caixa(g, 0.1, 0.78, 0.1, mt("tabuaEsc"), x + sx * (w / 2 - 0.15), 0, z + sz * 0.4); vela3(g, x - w * 0.3, 0.88, z, C, 2.2); vela3(g, x + w * 0.3, 0.88, z, C, 2.2); };
 
+// ---------------- casarões Tudor (Medieval House Pack 01, OpenGameArt, CC0) com materiais pintados aqui ----------------
+const CASAS = new Map<string, Promise<THREE.Object3D>>();
+const casaGlb = (n: string) => { let p = CASAS.get(n); if (!p) { p = L.loadAsync(`assets/casas/${n}.glb`).then((g) => g.scene); CASAS.set(n, p); } return p; };
+const REBOCOS = ["#d8ccb0", "#c8b48a", "#e0d6c0", "#b8a888", "#cfc0a0", "#bca07a", "#d4c4a4"], TELHAS = ["ardosia", "telha", "palha"];
+const matCasa = (nome: string, v: number, noite: boolean) => { const b = nome.replace(/\.\d+$/, "").replace(/\d+$/, ""), k = b + v + noite; let m = MAT.get("casa" + k); if (m) return m;
+  if (v < 0) { m = b.startsWith("Window") ? cor("#0a0806") : mt(b.startsWith("Plaster") || b.startsWith("DarkPlaster") ? "cinza" : "madeiraV", 1, { color: new THREE.Color("#3a3028") } as any); MAT.set("casa" + k, m); return m; }
+  if (b.startsWith("DarkPlaster")) m = mt("reboco2", 1, { color: new THREE.Color(REBOCOS[(v + 3) % 7]).multiplyScalar(0.72) } as any);
+  else if (b.startsWith("Plaster")) m = mt("reboco2", 1, { color: new THREE.Color(REBOCOS[v % 7]) } as any);
+  else if (b.startsWith("Wood") || b.startsWith("Door")) m = mt("madeiraV", 1, { color: new THREE.Color(v % 3 === 0 ? "#6a4a32" : v % 3 === 1 ? "#3a2618" : "#2a1c14") } as any);
+  else if (b.startsWith("RoofTiles")) m = mt(TELHAS[v % 3], 1, { color: new THREE.Color(TELHAS[v % 3] === "palha" ? "#c8b080" : "#ffffff") } as any);
+  else if (b.startsWith("Stone")) m = mt("pedra", 1);
+  else if (b.startsWith("Window")) m = noite && (v + b.length) % 3 !== 0 ? new THREE.MeshBasicMaterial({ color: "#ffb24a" }) : cor("#1a1e24", { roughness: 0.2, metalness: 0.3 });
+  else m = cor("#3a3632", { metalness: 0.5, roughness: 0.6 });
+  MAT.set("casa" + k, m); return m; };
+/** casarão Tudor de 2–3 andares (16 modelos): n = 1..16; v = variação de cor */
+const casaTudor = async (g: THREE.Object3D, x: number, z: number, n: number, ry = 0, s = 1, v = 0, noite = false) => { const nn = String(((n - 1) % 16) + 1).padStart(2, "0"); const o = (await casaGlb("mhp_house" + nn)).clone(true);
+  o.traverse((m: any) => { if (m.isMesh) m.material = Array.isArray(m.material) ? m.material.map((q: any) => matCasa(q.name, v, noite)) : matCasa(m.material.name, v, noite); });
+  const b = new THREE.Box3().setFromObject(o); o.position.set(-(b.min.x + b.max.x) / 2, -b.min.y - 2.0, -(b.min.z + b.max.z) / 2); const h = new THREE.Group(); h.add(o); h.position.copy(V(x, 0, z)); h.rotation.y = ry; h.scale.setScalar(s); g.add(h); return h; };
+/** rua de casarões dos dois lados */
+const ruaTudor = async (g: THREE.Object3D, r: () => number, z0: number, n: number, sem: number, noite: boolean, larg = 7) => { for (let i = 0; i < n; i++) { const lado = i % 2 ? 1 : -1, z = z0 + Math.floor(i / 2) * 10.5 + r() * 1.5;
+  await casaTudor(g, lado * (larg + 4 + r()), z, 1 + Math.floor(r() * 16), lado * Math.PI / 2 + (r() - 0.5) * 0.1, 0.9 + r() * 0.15, sem + i, noite); } };
+
 const lobo = async (tipo: string, g: THREE.Group, C: Cenario, r: () => number, sem: number, nomeLuz: string, noite: boolean, lz: { mar: string },
   INT: (zf: number, lg: number, alt: number, tex: string, piso: string, rep?: number) => THREE.Material, INTERIOR: (sol: [number, number, number], corSol: string, forca: number, amb: number, neb: [string, number, number]) => void): Promise<boolean> => {
   switch (tipo) {
@@ -800,7 +822,7 @@ const lobo = async (tipo: string, g: THREE.Group, C: Cenario, r: () => number, s
       INTERIOR([0, 14, 2], "#e8e0d0", 1.0, 0.6, ["#1a1612", 8, 50]); break; }
     // ===================== EXTERIORES =====================
     case "florestaIrl": { // floresta da Irlanda à noite: abetos, troncos mortos, samambaias, musgo, fogueira na clareira, neblina
-      terreno(g, -200, 200, -40, 160, "musgoChao", 1.4 + r(), sem, 0.14, 10, 10); await bosque(g, r, 110, 6, 80, 5.5); fogueira(g, (r() - 0.5) * 2, 9 + r() * 2, C, 20); montes(g, 150, 40, sem + 3, "musgoChao");
+      terreno(g, -200, 200, -40, 160, "musgoChao", 1.4 + r(), sem, 0.14, 10, 10); await bosque(g, r, 110, 6, 80, 5.5); fogueira(g, 0, 10, C, 20); montes(g, 150, 40, sem + 3, "musgoChao");
       for (let i = 0; i < 4; i++) await nat(g, "fern_02", (r() < 0.5 ? -1 : 1) * (3 + r() * 3), 7 + r() * 6, 1.2, r() * 6); C.neblina = noite ? ["#0c1018", 8, 60] : ["#7a8478", 10, 80]; break; }
     case "vilaNeve": { // aldeia na neve (lobos no inverno): cabanas de palha com neve, cercado de ovelhas, pegadas, abetos nevados
       neveChao(g, -200, 200, -40, 160, sem); for (let i = 0; i < 9; i++) { const x = (r() - 0.5) * 50, z = 16 + r() * 30; if (Math.abs(x) < 6) continue; cabana(g, x, z, r, r() * 6, true); } cerca(g, -5, 8, 5, 8); cerca(g, -5, 14, 5, 14); cerca(g, -5, 8, -5, 14); cerca(g, 5, 8, 5, 14);
@@ -808,7 +830,7 @@ const lobo = async (tipo: string, g: THREE.Group, C: Cenario, r: () => number, s
       for (let i = 0; i < 30; i++) { const x = (r() - 0.5) * 140, z = 30 + r() * 60; if (Math.abs(x) < 12) continue; abeto(g, x, z, 7 + r() * 7, r, true); } montes(g, 140, 50, sem + 2, "neve"); break; }
     case "parisPorta": { // Paris, 1439: muralha com a porta Saint-Antoine, torres redondas, casas de enxaimel, neve suja, lobos
       terreno(g, -200, 200, -40, 160, r() < 0.5 ? "neve" : "lama", 1, sem, 0.12, 12, 10); muralha(g, -60, 30, -5, 30, 10, 3, "calcario"); muralha(g, 5, 30, 60, 30, 10, 3, "calcario"); torreQ(g, -6.5, 30, 6, 16, "calcario"); torreQ(g, 6.5, 30, 6, 16, "calcario");
-      for (let i = 0; i < 6; i++) await casaMK(g, (i < 3 ? -1 : 1) * (10 + (i % 3) * 9), 16 + r() * 6, 3, 3, 2, sem * 7 + i, (r() - 0.5) * 0.3); for (let i = 0; i < 5; i++) cabana(g, (r() - 0.5) * 60, 40 + r() * 10, r, r() * 6, nomeLuz.startsWith("neve"));
+      for (let i = 0; i < 6; i++) await casaTudor(g, (i < 3 ? -1 : 1) * (11 + (i % 3) * 11), 16 + r() * 6, 1 + Math.floor(r() * 16), (r() - 0.5) * 0.3, 1, sem + i, noite); for (let i = 0; i < 5; i++) cabana(g, (r() - 0.5) * 60, 40 + r() * 10, r, r() * 6, nomeLuz.startsWith("neve"));
       tocha(g, -3.6, 4, 28.8, C, 9); tocha(g, 3.6, 4, 28.8, C, 9); break; }
     case "campoIngles": { // condados do oeste da Inglaterra (1281): colinas verdes, cercas de pedra, carvalhos, caçadores
       terreno(g, -300, 300, -40, 160, "capimVerde", 3, sem, 0.1, 18, 10); montes(g, 120, 50 + r() * 40, sem + 4); for (let i = 0; i < 4; i++) { const z = 14 + i * 10; muralha(g, -80, z, -8 - r() * 4, z + r() * 3, 1.0, 0.6, "pedra"); }
@@ -839,24 +861,27 @@ const lobo = async (tipo: string, g: THREE.Group, C: Cenario, r: () => number, s
       for (let i = 0; i < 40; i++) { const z = 12 + r() * 70, x = (r() - 0.5) * (20 + z * 2); if (Math.abs(x) < 7 && z < 24) continue; abeto(g, x, z, 7 + r() * 9, r); } for (let i = 0; i < 14; i++) { const x = (r() - 0.5) * 40, z = 8 + r() * 26; if (Math.abs(x) < 4 && z < 14) continue; await nat(g, r() < 0.5 ? "boulder_01" : "rock_moss_set_01", x, z, 0.7 + r() * 1.2, r() * 6); } cerca(g, -12, 16, -4, 18); montes(g, 160, 80, sem + 1); break; }
     case "praca": { // praça de execução (Dole/Poligny): estaca com lenha, casas de enxaimel, multidão, igreja ao fundo
       terreno(g, -200, 200, -40, 160, "lama", 0.6, sem, 0.14, 12, 10); plano(g, -14, 14, -6, 34, "lajes", 0.02, 0.25); estaca(g, (r() - 0.5) * 2, 12 + r() * 2, C, noite || r() < 0.5);
-      for (let i = 0; i < 8; i++) { const sx = i % 2 ? 1 : -1; await casaMK(g, sx * (13 + r() * 2), 6 + Math.floor(i / 2) * 9, 3, 3, 2 + Math.floor(r() * 2), sem * 11 + i, sx * Math.PI / 2); } await igreja(g, (r() - 0.5) * 10, 40, 16, 8, 0, true, false); break; }
+      await ruaTudor(g, r, 4, 8, sem, noite, 8); await igreja(g, (r() - 0.5) * 10, 40, 16, 8, 0, true, false); break; }
     case "dole": { // Dole e o Franco-Condado: rio, ponte de pedra, colina com igreja, aldeões com forcados e tochas
       terreno(g, -300, 300, -40, 160, "capim", 2, sem, 0.1, 14, 10); mar(g, -300, 300, 24, 34, "#2a3a44", sem, -0.4, 0.05); ponteRomana(g, (r() < 0.5 ? -1 : 1) * (30 + r() * 10), 29, 5, 6, 5);
-      for (let i = 0; i < 9; i++) await casaMK(g, (r() - 0.5) * 80, 44 + r() * 14, 3, 3, 2 + Math.floor(r() * 2), sem * 13 + i, r() * 6); await igreja(g, (r() - 0.5) * 20, 62, 18, 8, 0, true, false); montes(g, 140, 40, sem + 2); for (let i = 0; i < 10; i++) carvalho(g, (r() < 0.5 ? -1 : 1) * (8 + r() * 30), 10 + r() * 12, 0.8 + r() * 0.5, Math.floor(r() * 999)); break; }
+      for (let i = 0; i < 9; i++) await casaTudor(g, (r() - 0.5) * 90, 44 + r() * 16, 1 + Math.floor(r() * 16), r() * 6, 1, sem + i, noite); await igreja(g, (r() - 0.5) * 20, 62, 18, 8, 0, true, false); montes(g, 140, 40, sem + 2); for (let i = 0; i < 10; i++) carvalho(g, (r() < 0.5 ? -1 : 1) * (8 + r() * 30), 10 + r() * 12, 0.8 + r() * 0.5, Math.floor(r() * 999)); break; }
     case "bedburg": { // Bedburg depois da guerra: casas queimadas, ruínas, lama, cinzas, fumaça, campo abandonado
-      terreno(g, -200, 200, -40, 160, r() < 0.5 ? "cinza" : "lama", 1, sem, 0.12, 12, 10); for (let i = 0; i < 12; i++) { const sx = i % 2 ? 1 : -1, x = sx * (8 + r() * 26), z = 12 + r() * 34; await casaMK(g, x, z, 3, 3, 1 + Math.floor(r() * 2), sem * 17 + i, r() * 6, r() < 0.75); } for (let i = 0; i < 14; i++) { const v = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 2 + r() * 3), cor("#16100c")); v.position.copy(V((r() - 0.5) * 24, 0.15, 8 + r() * 20)); v.rotation.set(0, r() * 3, 0); g.add(v); }
-      for (let i = 0; i < 6; i++) await nat(g, "dead_tree_trunk_02", (r() - 0.5) * 60, 10 + r() * 40, 1 + r() * 0.4, r() * 6); cerca(g, -6, 9, -2, 10); fogueira(g, 8 + r() * 4, 16, C, 10); C.neblina = ["#5a5450", 10, 70]; break; }
+      terreno(g, -200, 200, -40, 160, r() < 0.5 ? "cinza" : "lama", 1, sem, 0.12, 12, 10); for (let i = 0; i < 12; i++) { const sx = i % 2 ? 1 : -1, x = sx * (8 + r() * 26), z = 12 + r() * 34; await casaTudor(g, x, z, 1 + Math.floor(r() * 16), r() * 6, 1, r() < 0.75 ? -1 : sem + i, false); } for (let i = 0; i < 14; i++) { const v = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 2 + r() * 3), cor("#16100c")); v.position.copy(V((r() - 0.5) * 24, 0.15, 8 + r() * 20)); v.rotation.set(0, r() * 3, 0); g.add(v); }
+      for (let i = 0; i < 6; i++) await nat(g, "dead_tree_trunk_02", (r() - 0.5) * 60, 10 + r() * 40, 1 + r() * 0.4, r() * 6); cerca(g, -6, 9, -2, 10); fogueira(g, 8 + r() * 4, 16, C, 10); C.neblina = ["#3a3836", 16, 95]; break; }
     case "vale": { // o vale onde Stumpp disse ter deixado o cinto: riacho, pedras, juncos, homens com tochas procurando
       terreno(g, -300, 300, -40, 200, "musgoChao", 6, sem, 0.08, 10, 12, "lados"); mar(g, -2, 2, -40, 200, "#1a2430", sem, -0.3, 0.03); juncos(g, -2.4, 10, 14, r); juncos(g, 2.6, 16, 12, r);
       for (let i = 0; i < 12; i++) await nat(g, r() < 0.5 ? "rock_moss_set_01" : "boulder_01", (r() < 0.5 ? -1 : 1) * (3 + r() * 10), 6 + r() * 40, 0.5 + r() * 0.6, r() * 6); await bosque(g, r, 40, 20, 90, 12); break; }
     case "execucao": { // campo de execução fora de Bedburg: mastro com roda e a figura do lobo, multidão, céu escuro
-      terreno(g, -300, 300, -40, 160, "lama", 1.5, sem, 0.1, 14, 10); mastroRoda(g, (r() - 0.5) * 2, 18 + r() * 4); for (let i = 0; i < 5; i++) await casaMK(g, (r() - 0.5) * 80, 50 + r() * 10, 3, 3, 2, sem * 19 + i, r() * 6); montes(g, 140, 30, sem + 3); break; }
+      terreno(g, -300, 300, -40, 160, "lama", 1.5, sem, 0.1, 14, 10); mastroRoda(g, (r() - 0.5) * 2, 18 + r() * 4); for (let i = 0; i < 5; i++) await casaTudor(g, (r() - 0.5) * 90, 50 + r() * 12, 1 + Math.floor(r() * 16), r() * 6, 1, sem + i, noite); montes(g, 140, 30, sem + 3); break; }
     case "gasconha": { // Gasconha (1603): campos dourados, rebanho, pinheiros-bravos, casa de pedra, céu de verão
       terreno(g, -300, 300, -40, 160, "trigo", 1.6, sem, 0.1, 14, 10); for (let i = 0; i < 20; i++) { const x = (r() - 0.5) * 140, z = 30 + r() * 60; if (Math.abs(x) < 10) continue; await nat(g, r() < 0.5 ? "pine_sapling_medium" : "island_tree_02", x, z, 1.6 + r(), r() * 6); }
       cabana(g, (r() < 0.5 ? -1 : 1) * (12 + r() * 6), 26, r, r()); cerca(g, -14, 12, -6, 12); montes(g, 140, 30, sem + 4, "trigo"); break; }
     case "bordeaux": { // Bordeaux: cais do Garona, navios, casas de pedra, igreja grande ao fundo
       terreno(g, -200, 200, -40, 22, "lajes", 0.3, sem, 0.2, 12, 4); mar(g, -400, 400, 22, 400, "#3a4a50", sem, -0.3, 0.12); for (let i = 0; i < 3; i++) barco(g, (r() - 0.5) * 40, 28 + r() * 12, r() * 6);
-      for (let i = 0; i < 6; i++) await casaMK(g, (i < 3 ? -1 : 1) * (9 + (i % 3) * 8), 8 + r() * 4, 3, 3, 3, sem * 23 + i, Math.PI / 2 * (i < 3 ? 1 : -1)); break; }
+      for (let i = 0; i < 6; i++) await casaTudor(g, (i < 3 ? -1 : 1) * (11 + (i % 3) * 10), 6 + r() * 4, 1 + Math.floor(r() * 16), Math.PI / 2 * (i < 3 ? 1 : -1), 1, sem + i, noite); break; }
+    case "ruaTudor": { // rua de casarões Tudor (cidade alemã/francesa, séc. XVI): lama, lanternas, poço, neblina entre as casas
+      terreno(g, -200, 200, -40, 160, r() < 0.5 ? "lama" : "lajes", 0.4, sem, 0.14, 12, 10); await ruaTudor(g, r, 2, 10, sem, noite, 6.5); for (let k = 0; k < 4; k++) tocha(g, (k % 2 ? 1 : -1) * 5.6, 3, 6 + k * 9, C, noite ? 9 : 3);
+      if (r() < 0.6) await nat(g, "stone_fire_pit", (r() - 0.5) * 3, 20, 1, 0); C.neblina = noite ? ["#141826", 10, 70] : ["#9a9890", 14, 90]; break; }
     case "colinaLua": { // colina nua com uma árvore morta contra a lua (abertura e final)
       terreno(g, -300, 300, -40, 200, "gramaSeca", 3, sem, 0.08, 10, 14); await nat(g, "dead_tree_trunk", (r() - 0.5) * 6, 20 + r() * 6, 1.6, r() * 6); for (let i = 0; i < 20; i++) { const x = (r() - 0.5) * 160, z = 40 + r() * 60; abeto(g, x, z, 6 + r() * 8, r); } montes(g, 160, 40, sem + 7, "gramaSeca"); break; }
     default: return false;
