@@ -35,10 +35,10 @@ const povo = (i: number): Visual => ({ tunica: POVO[i % 8], pele: ["#e8b890", "#
 // ---------------- cena do plano ----------------
 type Cmd = (S: Sc, t: number, lt: number) => void;
 class Sc { objs: THREE.Object3D[] = []; constructor(public cena: THREE.Scene, public t: number, public lt: number) {}
-  p(k: string, v: Visual, clip: string, x: number, z: number, rot = 0, ex: { y?: number; anda?: [number, number, number, number?]; tc?: number } = {}) { let px = x, pz = z, cl = clip, tt = this.t + hash(k.length) * 3;
+  p(k: string, v: Visual, clip: string, x: number, z: number, rot = 0, ex: { y?: number; anda?: [number, number, number, number?]; tc?: number; expr?: string } = {}) { let px = x, pz = z, cl = clip, tt = this.t + hash(k.length) * 3;
     if (ex.anda) { const [x1, z1, t0, vel = 1.25] = ex.anda, L = Math.hypot(x1 - x, z1 - z), k2 = clamp((this.lt - t0) * vel / L); px = lerp(x, x1, k2); pz = lerp(z, z1, k2); if (k2 > 0 && k2 < 1) { cl = vel > 2 ? "Sprint_Loop" : "Walk_Loop"; rot = Math.atan2(x1 - x, z1 - z); tt = this.lt * (vel > 2 ? 1.2 : 1); } }
     if (ex.tc !== undefined) tt = this.lt - ex.tc; const id = idDe(k); const giro = rot - camYaw;
-    const b: any = { o: roupa(v, id), id, clip: cl, t: tt, loop: /Loop$/.test(cl), giro, expr: EXPR[cl] ?? "neutral", y: 0, wx: px, wy: 0, wz: pz };
+    const b: any = { o: roupa(v, id), id, clip: cl, t: tt, loop: /Loop$/.test(cl), giro, expr: ex.expr ?? EXPR[cl] ?? "neutral", y: 0, wx: px, wy: 0, wz: pz };
     if (cl === "LayToIdle") Object.assign(b, { clip: "Death01", t: 2.36, loop: false, deitado: 1, giro: Math.PI / 2, expr: "dazed", wy: Math.max(0, (ex.y ?? 0)) });
     else if (cl.startsWith("Sitting")) Object.assign(b, { sentado: true, y: 0.46, wy: Math.max(0, (ex.y ?? 0) + 0.46) - 0.46 });
     else if (/Loop$/.test(cl) === false && ex.tc === undefined) b.t = (tt % 1.2);
@@ -67,7 +67,7 @@ const mapa = (t: number, prog: number, rotulos: string[], navio = false) => { u.
 const pix = (txt: string, x: number, y: number, esc = 1, corT = "#f0e8d0", sombra = true) => { u.save(); u.font = `${8 * esc}px "DejaVu Sans Mono", monospace`; u.textBaseline = "top"; if (sombra) { u.fillStyle = "#000"; u.fillText(txt, x + esc, y + esc); } u.fillStyle = corT; u.fillText(txt, x, y); u.restore(); };
 const BARRAS: Record<number, [number, number, number]> = { 1: [80, 100, 70], 2: [65, 90, 70], 3: [50, 90, 65], 4: [55, 85, 65], 6: [60, 85, 60], 9: [55, 45, 60], 10: [70, 70, 60], 12: [65, 75, 55], 13: [70, 62, 55], 15: [45, 70, 60], 18: [75, 75, 45], 21: [60, 75, 30], 24: [50, 60, 35], 26: [40, 45, 30], 27: [35, 50, 30], 30: [40, 55, 35] };
 let barAtual = [80, 100, 70];
-const hud = (dia: number, t: number) => { if (!dia) return; const alvo = BARRAS[dia] ?? barAtual; barAtual = barAtual.map((v, i) => lerp(v, alvo[i], 0.04)) as any;
+const hud = (dia: number, t: number) => { if (!dia) return; const alvo = BARRAS[dia] ?? barAtual; barAtual = barAtual.map((v, i) => lerp(v, alvo[i], 0.04)) as any; if (t > 1990) barAtual = t > 2005 ? [12, 15, 8] : [100, 100, 100];
   u.fillStyle = "rgba(0,0,0,0.55)"; u.fillRect(6, 6, 96, 44); u.strokeStyle = "#c8b080"; u.lineWidth = 1; u.strokeRect(6.5, 6.5, 95, 43); pix(`DAY ${String(dia).padStart(2, " ")}/30`, 10, 9, 1, "#ffe040");
   const nomes = ["HUNGER", "HEALTH", "WARMTH"], cores = ["#e0a030", "#d03030", "#40a0e0"]; for (let i = 0; i < 3; i++) { pix(nomes[i], 10, 20 + i * 9, 0.8, "#d8d0c0", false); u.fillStyle = "#2a2a2a"; u.fillRect(48, 21 + i * 9, 50, 5); u.fillStyle = cores[i]; u.fillRect(48, 21 + i * 9, Math.round(barAtual[i] / 2), 5); } };
 const carimboDia = (dia: number, k: number) => { if (k < 0 || k > 2.2) return; const s = k < 0.2 ? 3 - k * 10 : 1, a = clamp((2.2 - k) / 0.4); u.save(); u.globalAlpha = a; u.translate(LW / 2, LH * 0.42); u.scale(s, s); u.fillStyle = "#a01818"; u.fillRect(-58, -18, 116, 36); u.strokeStyle = "#f0e8d0"; u.lineWidth = 2; u.strokeRect(-56, -16, 112, 32); u.font = 'bold 20px "DejaVu Sans Mono", monospace'; u.textAlign = "center"; u.textBaseline = "middle"; u.fillStyle = "#f0e8d0"; u.fillText(`DAY ${dia}`, 0, 1); u.restore(); };
@@ -250,8 +250,11 @@ const SH: Plano[] = [
   { f: 266, c: C("vila", "manha"), alvo: [0, 1.4, -4], d: 3.4, h: 1.6, mov: "in", a: (S) => S.p("voce", V.voce, "Idle_Loop", 0, -4, 0) },
   { f: 268, c: C("campos", "tarde"), alvo: [0, 1, -6], d: 14, h: 3, mov: "out", a: (S) => { campoTrab(S, 6, 310); S.p("voce", V.voce, "Farm_Harvest", 0, -4, Math.PI); } },
   { f: 270, c: C("riacho", "noite"), alvo: [0, 1.2, -10], d: 12, h: 3, mov: "in", a: () => {} },
+  // ===== CAPA (fora do vídeo) =====
+  { f: 270, at: 2000, c: C("campos", "dia"), alvo: [0, 1.45, -4], d: 2.3, h: 1.5, yaw: 0.15, mov: "fixo", a: (S) => S.p("voceC1", V.voce, "Idle_Loop", 0, -4, 0.15, { expr: "laugh" }), dia: 1 },
+  { f: 270, at: 2010, c: C("cemiterio", "chuva"), alvo: [0, 1.45, -1], d: 2.3, h: 1.5, mov: "fixo", a: (S) => { S.p("voceC2", { ...V.voce, tunica: "#4a5030", corCab: "#3a3020" }, "Idle_No_Loop", 0, -1, 0, { expr: "shock" }); S.p("covC", povo(240), "TreeChopping_Loop", -2.2, -3.4, 0.6); }, dia: 30 },
 ];
-SH.forEach((s, i) => { s.t0 = i === 0 ? 0 : s.at ?? (s.w ? W(s.f, s.w) : F(s.f)) - 0.05; }); SH.forEach((s, i) => { s.t1 = i + 1 < SH.length ? SH[i + 1].t0! : DUR; });
+SH.forEach((s, i) => { s.t0 = i === 0 ? 0 : s.at ?? (s.w ? W(s.f, s.w) : F(s.f)) - 0.05; }); SH.forEach((s, i) => { s.t1 = i + 1 < SH.length ? SH[i + 1].t0! : Math.max(DUR, s.t0! + 30); });
 for (let i = 1; i < SH.length; i++) if (SH[i].t0! <= SH[i - 1].t0!) throw new Error("plano fora de ordem " + i);
 // ---------------- quadro ----------------
 const primeiroDia = new Map<number, number>(); SH.forEach((s) => { if (s.dia && !primeiroDia.has(s.dia)) primeiroDia.set(s.dia, s.t0!); });
@@ -276,7 +279,7 @@ const quadro = (t: number) => { const i = Math.max(0, SH.findIndex((s) => t >= s
   // scanlines leves e vinheta de CRT
   g.fillStyle = "rgba(0,0,0,0.12)"; for (let y = 0; y < VH; y += 4) g.fillRect(0, y, VW, 1);
   const vg = g.createRadialGradient(VW / 2, VH / 2, VH * 0.4, VW / 2, VH / 2, VW * 0.65); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,0.5)"); g.fillStyle = vg; g.fillRect(0, 0, VW, VH);
-  if (t > DUR - 1) { g.fillStyle = `rgba(0,0,0,${clamp(t - DUR + 1)})`; g.fillRect(0, 0, VW, VH); }
+  if (t > DUR - 1 && t < DUR + 1) { g.fillStyle = `rgba(0,0,0,${clamp(t - DUR + 1)})`; g.fillRect(0, 0, VW, VH); }
 };
 (window as any).iniciar = async () => { await carregar(); await carregarMocap(); return { DUR, planos: SH.length }; };
 (window as any).quadro = (t: number) => { quadro(t); return tela.toDataURL("image/jpeg", 0.9); };
