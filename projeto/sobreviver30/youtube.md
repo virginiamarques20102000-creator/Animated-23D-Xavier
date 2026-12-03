@@ -1,9 +1,11 @@
 # Could You Survive 30 Days as a Medieval Peasant? (YouTube)
 
 ## Títulos
-1. **Could You Survive 30 Days as a Medieval Peasant?** ← recomendado
-2. I Survived 30 Days as a Medieval Peasant (England, 1348)
-3. Surviving 30 Days in the Middle Ages… Right Before the Black Death
+1. **30 Days as a Medieval Peasant… Then the Black Death Arrived** ← recomendado
+2. I Survived 30 Days as a Medieval Peasant (It Got Worse Every Day)
+3. You Wake Up in 1348 England. Survive 30 Days.
+4. Could You Survive 30 Days as a Medieval Peasant?
+5. Why 30 Days as a Medieval Peasant Would Break You
 
 ## Descrição
 You wake up in the dark. Something large is breathing next to your bed. It's a cow. You are in England, autumn 1348 — and you are a peasant. Your challenge: survive thirty days. No money, no doctor, no police, no way to leave. And something is coming from the south coast…
