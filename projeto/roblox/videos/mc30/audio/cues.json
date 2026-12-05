@@ -1,0 +1,236 @@
+[
+ {
+  "t": 0.0,
+  "name": "zombie",
+  "vol": 0.9,
+  "shot": 1
+ },
+ {
+  "t": 0.6,
+  "name": "wind",
+  "vol": 0.6,
+  "shot": 1
+ },
+ {
+  "t": 1.88,
+  "name": "zombie",
+  "vol": 0.8,
+  "shot": 2
+ },
+ {
+  "t": 2.1,
+  "name": "boom",
+  "vol": 0.8,
+  "shot": 2
+ },
+ {
+  "t": 2.93,
+  "name": "boom",
+  "vol": 0.7000000000000001,
+  "shot": 2
+ },
+ {
+  "t": 3.33,
+  "name": "boom",
+  "vol": 0.6000000000000001,
+  "shot": 2
+ },
+ {
+  "t": 5.22,
+  "name": "whoosh",
+  "vol": 0.6,
+  "shot": 3
+ },
+ {
+  "t": 5.27,
+  "name": "thud",
+  "vol": 0.9,
+  "shot": 3
+ },
+ {
+  "t": 5.48,
+  "name": "whoosh",
+  "vol": 0.6,
+  "shot": 3
+ },
+ {
+  "t": 5.53,
+  "name": "thud",
+  "vol": 0.9,
+  "shot": 3
+ },
+ {
+  "t": 6.13,
+  "name": "whoosh",
+  "vol": 0.6,
+  "shot": 3
+ },
+ {
+  "t": 6.18,
+  "name": "thud",
+  "vol": 0.9,
+  "shot": 3
+ },
+ {
+  "t": 6.45,
+  "name": "glitch",
+  "vol": 0.5,
+  "shot": 3
+ },
+ {
+  "t": 7.04,
+  "name": "buzzer",
+  "vol": 0.35,
+  "shot": 3
+ },
+ {
+  "t": 7.82,
+  "name": "zombie",
+  "vol": 1.0,
+  "shot": 4
+ },
+ {
+  "t": 8.72,
+  "name": "crowd",
+  "vol": 0.6,
+  "shot": 4
+ },
+ {
+  "t": 10.26,
+  "name": "hammer",
+  "vol": 0.7,
+  "shot": 5
+ },
+ {
+  "t": 10.65,
+  "name": "hammer",
+  "vol": 0.7,
+  "shot": 5
+ },
+ {
+  "t": 10.84,
+  "name": "hammer",
+  "vol": 0.7,
+  "shot": 5
+ },
+ {
+  "t": 12.41,
+  "name": "whoosh",
+  "vol": 0.9,
+  "shot": 6
+ },
+ {
+  "t": 12.61,
+  "name": "rise",
+  "vol": 0.6,
+  "shot": 6
+ },
+ {
+  "t": 13.08,
+  "name": "hiss",
+  "vol": 1.0,
+  "shot": 6
+ },
+ {
+  "t": 13.321,
+  "name": "hiss",
+  "vol": 0.5,
+  "shot": 6
+ },
+ {
+  "t": 14.64,
+  "name": "rise",
+  "vol": 0.5,
+  "shot": 7
+ },
+ {
+  "t": 14.64,
+  "name": "sparkle",
+  "vol": 0.5,
+  "shot": 7
+ },
+ {
+  "t": 14.79,
+  "name": "place",
+  "vol": 0.5,
+  "shot": 7
+ },
+ {
+  "t": 14.971,
+  "name": "place",
+  "vol": 0.5,
+  "shot": 7
+ },
+ {
+  "t": 15.152,
+  "name": "place",
+  "vol": 0.5,
+  "shot": 7
+ },
+ {
+  "t": 15.333,
+  "name": "place",
+  "vol": 0.5,
+  "shot": 7
+ },
+ {
+  "t": 15.514,
+  "name": "place",
+  "vol": 0.5,
+  "shot": 7
+ },
+ {
+  "t": 15.695,
+  "name": "place",
+  "vol": 0.5,
+  "shot": 7
+ },
+ {
+  "t": 15.876,
+  "name": "place",
+  "vol": 0.5,
+  "shot": 7
+ },
+ {
+  "t": 16.057,
+  "name": "place",
+  "vol": 0.5,
+  "shot": 7
+ },
+ {
+  "t": 16.238,
+  "name": "place",
+  "vol": 0.5,
+  "shot": 7
+ },
+ {
+  "t": 16.419,
+  "name": "place",
+  "vol": 0.5,
+  "shot": 7
+ },
+ {
+  "t": 17.015,
+  "name": "hiss",
+  "vol": 0.5,
+  "shot": 8
+ },
+ {
+  "t": 17.22,
+  "name": "boom",
+  "vol": 1.4,
+  "shot": 8
+ },
+ {
+  "t": 17.3,
+  "name": "window",
+  "vol": 0.6,
+  "shot": 8
+ },
+ {
+  "t": 17.65,
+  "name": "thud",
+  "vol": 0.8,
+  "shot": 8
+ }
+]

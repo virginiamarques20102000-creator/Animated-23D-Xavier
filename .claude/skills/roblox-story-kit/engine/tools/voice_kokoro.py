@@ -43,6 +43,12 @@ def main():
     lines = [l.strip() for l in open(os.path.join(vdir, "script.txt"), encoding="utf-8")
              if l.strip() and not l.lstrip().startswith("#")]
     text = " ".join(lines)
+    # videos/<slug>/pron.json {"Creeper": "Críper"}: how to SAY a word (captions keep the script's spelling).
+    pp = os.path.join(vdir, "pron.json")
+    if os.path.exists(pp):
+        import json, re
+        for a, b in json.load(open(pp, encoding="utf-8")).items():
+            text = re.sub(r"(?<!\w)" + re.escape(a) + r"(?!\w)", b, text)
     k = Kokoro(model, vp)
     os.makedirs(os.path.join(vdir, "audio"), exist_ok=True)
     out = os.path.join(vdir, "audio", "raw.wav")

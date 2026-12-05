@@ -8,3 +8,4 @@ videos/*/audio/trimmed.wav
 videos/*/audio/whisper.json
 src/
 __pycache__/
+frames_hud/

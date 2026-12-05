@@ -1,6 +1,6 @@
 ---
 name: roblox-story-kit
-description: Make an original Roblox-style 3D animated story video ("In this world, X makes you Y" format, first-person narrator) end to end, for free - Kokoro narrator voice (offline), blocky 3D characters, sets and camera animated in Blender from Python, silences cut, sound effects, fast cuts, captions and music. 16:9 or 9:16, any length (20 s test to 20 min). Default look: golden hour (sun very low, long shadows, pale clear sky, warm colours). Use when the user says "roblox story", "roblox animation video", "make a story video about X", "make a roblox short about X", sends a script to turn into this kind of video, asks for story ideas for this format, or asks to set up / update the kit.
+description: Make an original Roblox-style 3D animated story video ("In this world, X makes you Y" format, first-person narrator) end to end, for free - Kokoro narrator voice (offline), blocky 3D characters, sets and camera animated in Blender from Python, silences cut, sound effects, fast cuts, captions and music. 16:9 or 9:16, any length (20 s test to 20 min). Default look: golden hour (sun very low, long shadows, pale clear sky, warm colours). Also a block-world mode (cube terrain, pixel textures, blocky mobs, a game HUD - "as if I were playing" survival videos) and Brazilian Portuguese narration (Kokoro pm_santa or Piper jeff). Use when the user says "roblox story", "roblox animation video", "make a story video about X", "make a roblox short about X", sends a script to turn into this kind of video, asks for story ideas for this format, or asks to set up / update the kit.
 ---
 
 # Roblox story kit (free edition: Kokoro + Blender, no paid services)
@@ -198,6 +198,42 @@ exec /usr/bin/python3.11 "$script" "${rest[@]}"
 - `W.golden_hour(elev, az, strength, sky_strength, sky_light)` in `rbx/world.py`: the golden-hour light.
 - `tools/analyze_inspo.py <folder> <out>`: pacing/cut/word-timing analysis of reference videos
   the user sends, to learn a pattern (never to copy a plot).
+
+## Block-world mode ("as if I were playing" survival videos)
+
+Example: `videos/mc30/` (20 s test, Portuguese, 16:9). Everything is painted by code: never
+download textures, sounds or music from a commercial game; the world, mobs and HUD here are our own.
+- `rbx/vtex.py`: 16x16 block tiles (grass, stone, cobble, bricks, ores, lava, obsidian, netherrack,
+  end stone, chests...) packed in `assets/voxel/atlas.png`; skins painted per kind (`hero` = the
+  user's character: red bandana with a gem, ginger beard, big pink nose, angry brows, grin, olive
+  outfit with backpack straps; `zombie`, `skeleton`, `creeper`). Edit `_hero` for a new face.
+- `rbx/voxel.py` (`VX`, already imported by shotkit): `Grid` (g[x,y,z] = "stone", `fill`,
+  `clear`), `terrain(...)` hills + trees with `flat=(cx, cy, r, h)`, `fortress(...)`, `build(g)`
+  = one culled mesh per material on the pixel atlas, `cube` (loose animated block), `torch`,
+  `Mob(name, kind, loc, yaw)` with `walk(zombie=True)`, `swing`, `pose`, `rot`, `hurt(t)` (red
+  flash), `fuse(t0, t1)` (white pulses + swelling), `vanish`, `hold(item)`; `item("sword")`
+  pixel items; `debris`, `puffs` (explosion smoke), `flash_light`; `sky("night"|"day"|"dusk")`
+  with a square moon/sun and distance haze.
+- A block at height h fills h..h+1: **the ground surface is z = h + 1** (z=1 on flat terrain).
+  Mobs or cameras at z=0 end up inside the ground.
+- In `videos/mc30/shots.py`: `blast(g, cells, t, center)` (blocks leave the grid and fly at t),
+  `shake(cam, t0, t1, amp)` (camera shake on delta channels), `pound` (zombies hammering),
+  `pov_arm(cam)` (first-person arm + sword) and a layer-by-layer build time-lapse (shot 7).
+- `tools/hud.py <slug>`: hotbar, hearts (jiggle when low, white blink on `hurt_at`), food,
+  armour, xp/level, durability, crosshair, from `videos/<slug>/hud.json`; writes `frames_hud/`,
+  which `finish.py` uses automatically. Put `"caption_y": 0.66` in video.json so captions sit
+  above the HUD.
+- `tools/make_music.py out.wav seconds [bpm] [stop_at]`: original tense synth bed made by code
+  (no licence, no credit needed); pass it with `finish.py --music ... --music-speed 1.0`.
+
+### Portuguese narration
+- `tools/voice_piper.py <slug> pt_BR-jeff-medium` (also cadu, faber, edresson-low) or
+  `tools/voice_kokoro.py <slug> pm_santa 0.9 pt-br` (pm_alex, pf_dora).
+- `videos/<slug>/pron.json` maps how to SAY English game words ({"Creeper": "Críper",
+  "Nether": "Néder", "Ender Dragon": "Énder Drégon", "Minecraft": "Máincraft"}); captions keep
+  the script's spelling. Without it Kokoro reads "Creeper" as "crepeiro".
+- Timing: `WHISPER_MODEL=small` (multilingual) with `voice_run.py --speed 1.08`.
+- Render cost in block mode on a CPU: about 12 s per frame at `final all 10 67`.
 
 ## Traps already hit (check these in every preview)
 

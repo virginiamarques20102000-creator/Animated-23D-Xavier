@@ -20,7 +20,7 @@ if STUDIO not in sys.path:
 import rbx
 rbx.ASSETS = os.path.join(STUDIO, "assets")
 from rbx.core import *          # noqa: F401,F403  (reset, setup_render, Cam, mat, box, light, sfx, ...)
-from rbx import core, chars, sets, locs, fx, acting, world as W, world2 as W2   # noqa: F401
+from rbx import core, chars, sets, locs, fx, acting, world as W, world2 as W2, voxel as VX   # noqa: F401
 from rbx.core import CUES, fix_euler, ensure_motion
 
 norm = lambda w: re.sub(r"[^a-z0-9]", "", w.lower())
@@ -96,6 +96,7 @@ class Video:
     def build(self, i, samples=24, pct=100, look="AgX - Punchy"):
         S = self.shots[i]
         reset()
+        VX.reset_cache()
         CUES.clear()
         setup_render(F(S["t0"]), F(S["t1"]) - 1, res=self.res, samples=samples, pct=pct)
         S["fn"]()

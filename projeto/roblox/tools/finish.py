@@ -94,14 +94,16 @@ for i, w in enumerate(words):
     lines.append(f"Dialogue: 0,{ts(s)},{ts(e)},Word,,0,0,0,,{{\\pos(@CX@,@CY@)}}{txt}")
 head = (head.replace("{FONT}", kit.caption_font(CFG)).replace("{RW}", str(RW)).replace("{RH}", str(RH))
         .replace("{FSIZE}", "118" if WIDE else "150"))
-lines = [l.replace("@CX@", str(RW // 2)).replace("@CY@", str(int(RH * (0.85 if WIDE else 0.837)))) for l in lines]
+CY = float(VCFG.get("caption_y", 0.85 if WIDE else 0.837))   # video.json "caption_y": move captions above a HUD
+lines = [l.replace("@CX@", str(RW // 2)).replace("@CY@", str(int(RH * CY))) for l in lines]
 open(os.path.join(vdir, "captions.ass"), "w", encoding="utf-8").write(head + "\n".join(lines) + "\n")
 
 # 3. mux
 os.chdir(vdir)
 dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
                             os.path.join("audio", "mix.m4a")], capture_output=True, text=True).stdout)
-base = ["ffmpeg", "-v", "error", "-y", "-framerate", "30", "-i", os.path.join("frames", "%04d.png"),
+FR = "frames_hud" if os.path.isdir("frames_hud") and os.listdir("frames_hud") else "frames"   # tools/hud.py output
+base = ["ffmpeg", "-v", "error", "-y", "-framerate", "30", "-i", os.path.join(FR, "%04d.png"),
         "-i", os.path.join("audio", "mix.m4a")]
 enc = ["-c:v", "libx264", "-preset", "slow", "-crf", "16", "-pix_fmt", "yuv420p", "-c:a", "copy", "-t", f"{dur:.3f}",
        "-movflags", "+faststart"]
