@@ -133,7 +133,10 @@ def main():
     for name, k in missing.items(): print(f'warning: no sound "{name}" in the pack ({k} cue{"s" if k > 1 else ""} skipped)')
 
     n = max([len(voice)] + [a + len(s) for a, s in placed])
-    if o.video: n = len(voice); placed = [(a, s[:max(0, n - a)]) for a, s in placed if a < n]   # the video is as long as its voice
+    if o.video:   # the video is as long as its voice, or video.json "length" when that is longer (an ending after the last word)
+        vj = os.path.join(ROOT, 'videos', o.video, 'video.json')
+        L = json.load(open(vj)).get('length', 0) if os.path.exists(vj) else 0
+        n = max(len(voice), int(float(L or 0) * SR)); placed = [(a, s[:max(0, n - a)]) for a, s in placed if a < n]   # the video is as long as its voice
     mix = np.zeros((n, 2)); mix[:len(voice)] += voice
     bus = np.zeros(n)
     for a, s in placed:
