@@ -31,7 +31,7 @@ export type Outfit = {
 type P2 = [number, number];
 /** traços do rosto: tamanho e distância dos olhos, sobrancelha (espessura, comprimento, inclinação, altura), nariz, boca, marcas */
 export type Tracos = { olho: number; vao: number; alt: number; sob: number; sobL: number; sobI: number; sobY: number; nariz: number; boca: number; bocaY: number;
-  cicatriz: number; sardas: boolean; rugas: number; olheira: boolean; tapaolho: boolean; pintura: string | null; unida: boolean; pupila: number; mascara?: string | false; morto?: boolean; olhudo?: boolean };
+  cicatriz: number; sardas: boolean; rugas: number; olheira: boolean; tapaolho: boolean; pintura: string | null; unida: boolean; pupila: number; mascara?: string | false; morto?: boolean; olhudo?: boolean; zumbi?: number };
 const hs = (n: number) => { const x = Math.sin(n * 91.7 + 13.3) * 43758.5453; return x - Math.floor(x); };
 export const tracos = (o: Outfit, seed: number): Tracos => { const r = (k: number) => hs(seed * 7.13 + k * 3.71);
   return { olho: 0.78 + r(1) * 0.5, vao: 0.86 + r(2) * 0.3, alt: (r(3) - 0.5) * 5, sob: 0.7 + r(4) * 0.9, sobL: 0.75 + r(5) * 0.5, sobI: (r(6) - 0.5) * 5, sobY: (r(7) - 0.5) * 5,
@@ -349,6 +349,18 @@ const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr, facing
     p.arc(mx0, cy + 31 * u, 6 * u, 2 * u, 20, 160, 1.2 * u, "rgba(60,66,78,0.4)");
     p.arc(mx0 - 12 * u, cy - 24 * u, 15 * u, 7 * u, 200, 290, 3.2 * u, "rgba(255,255,255,0.75)"); p.arc(mx0 + 20 * u, cy + 18 * u, 10 * u, 10 * u, 300, 380, 2 * u, "rgba(255,255,255,0.35)");
     for (const sd of [-1, 1]) p.dot(mx0 + sd * 35 * u, cy - 6 * u, 1.8 * u, "#c9a24a");
+    return; }
+  if (tr?.zumbi) { // morto-vivo: órbitas fundas, olhos abertos leitosos (ou vermelhos nos mutantes), veias, boca aberta com dentes e sangue
+    const zv = tr.zumbi, iris = zv >= 3 ? "#ff3a1a" : zv === 2 ? "#e8d870" : "#d8e0dc", abre = 0.55 + 0.45 * Math.abs(Math.sin(tr.vao * 37 + tr.sob * 11));
+    for (const sd of [-1, 1]) { const ex0 = fx + sd * 13 * u + look * 2 * u, ey0 = cy + 1 * u + (sd > 0 ? 1.2 * u * (zv % 2) : 0); p.ell(ex0, ey0 + 0.5 * u, 11 * u, 9 * u, "rgba(40,24,30,0.6)", 0); p.ell(ex0, ey0, 7.6 * u * (sd > 0 ? 1.08 : 0.94), 6.2 * u, iris, 1.8 * u);
+      p.dot(ex0 + look * 2.4 * u, ey0 + 0.6 * u, (zv >= 3 ? 2.4 : 1.2) * u, zv >= 3 ? "#ffe0a0" : "#5a1a14");
+      p.stroke([[ex0 - 9 * u, ey0 - 8 * u], [ex0 + 8 * u, ey0 - 10 * u + sd * 3 * u]], 3 * u, INK);
+      p.stroke([[ex0 + sd * 7 * u, ey0 + 4 * u], [ex0 + sd * 11 * u, ey0 + 9 * u], [ex0 + sd * 9 * u, ey0 + 14 * u]], 1 * u, "rgba(90,20,30,0.55)");
+      p.stroke([[fx + sd * 21 * u, cy + 10 * u], [fx + sd * 17 * u, cy + 26 * u]], 2.2 * u, "rgba(40,30,30,0.5)"); }
+    p.stroke([[fx + 1 * u, cy + 4 * u], [fx + 3 * u, cy + 13 * u], [fx - 2 * u, cy + 14 * u]], 1.8 * u, "rgba(40,26,30,0.7)");
+    const mh = 5 * u * abre; p.ell(fx, cy + 25 * u, 8 * u, mh, "#1a0608", 2 * u); for (let k = -3; k <= 3; k++) { p.stroke([[fx + k * 2.1 * u, cy + 25 * u - mh + 0.5 * u], [fx + k * 2.1 * u, cy + 25 * u - mh + 3 * u]], 1.1 * u, "#d8ccb0"); p.stroke([[fx + k * 2.1 * u, cy + 25 * u + mh - 0.5 * u], [fx + k * 2.1 * u, cy + 25 * u + mh - 2.6 * u]], 1.1 * u, "#c8bc9c"); }
+    p.stroke([[fx + 6 * u, cy + 28 * u], [fx + 7 * u, cy + 34 * u], [fx + 6.4 * u, cy + 38 * u]], 2 * u, "#6a0a0a");
+    if (tr.cicatriz) p.stroke([[fx - 18 * u, cy - 12 * u], [fx - 6 * u, cy + 8 * u]], 2.4 * u, "#5a0e0e");
     return; }
   if (tr?.morto) { // cadáver: órbitas fundas e escuras, pálpebras fechadas, maçãs encovadas, lábios secos entreabertos
     for (const sd of [-1, 1]) { const ex0 = fx + sd * 13 * u, ey0 = cy + 1 * u; p.ell(ex0, ey0 + 1 * u, 10.5 * u, 8.5 * u, "rgba(46,30,44,0.55)", 0); p.ell(ex0, ey0 + 1.5 * u, 7.5 * u, 5.5 * u, "rgba(24,14,22,0.72)", 0);

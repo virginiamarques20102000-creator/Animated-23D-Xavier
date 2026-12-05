@@ -1,0 +1,10 @@
+cena/assets/
+cena/placas/
+saida/
+node_modules/
+som/musica/
+som/*.wav
+*.mp4
+som/*.mp3
+cena/*.js
+src/filme.ts
