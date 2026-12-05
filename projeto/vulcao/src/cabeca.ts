@@ -16,4 +16,7 @@ const FR: Pw[][] = []; { let cur: Pw[] = []; for (const p of PAL as Pw[]) { cur.
 export const F = (i: number) => FR[i][0].s + OFF;
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]/g, "");
 export const W = (i: number, k: string, n = 0) => { const lst = FR[i].filter((p) => norm(p.w) === k); if (!lst.length) throw new Error(`palavra "${k}" não está na frase ${i}`); return lst[Math.min(n, lst.length - 1)].s + OFF; };
+export const FIMF = (i: number) => FR[i][FR[i].length - 1].e + OFF;
+export const NFR = FR.length;
+export const PALS = (i: number) => FR[i].map((p) => ({ w: norm(p.w), s: p.s + OFF }));
 export const FIM_VOZ = FR[FR.length - 1].slice(-1)[0].e + OFF, DUR = Math.ceil(FIM_VOZ + 5);

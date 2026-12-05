@@ -172,6 +172,8 @@ class Sc {
   s(sp: Sprite, x: number, y: number, z: number, o: Parameters<typeof drawSprite>[6] = {}) { this.A.push({ z, d: (g, c) => drawSprite(g, c, sp, x, y, z, o) }); }
   fx(z: number, d: (g: Ctx2, c: Cam) => void) { this.A.push({ z, d }); }
   frente(d: (g: Ctx2, c: Cam) => void) { this.fr.push(d); }
+  /** animal 3D parado ou andando (vaca, porco, ovelha) */
+  bicho(tipo: Animal["tipo"], id: number, x: number, z: number, giro: number, clip = "Idle", t?: number) { this.bichos.push({ tipo, id, x, z, giro, clip, t: t ?? this.t + hash(id) * 5 }); }
   /** cavalo 3D com o cavaleiro montado. v = velocidade em x (m/s); a passada do cavalo acompanha a velocidade */
   cavaleiro(o: Outfit, id: number, x: number, z: number, v = 0, cav = 0, ex: Partial<B2> & { vz?: number } = {}) { const t = this.t, sp = Math.hypot(v, ex.vz ?? 0), giro = sp < 0.05 ? (ex.giro ?? 0.35) : Math.atan2(v, -(ex.vz ?? 0)) ;
     const clip = sp > 2.2 ? "Run" : sp > 0.05 ? "Walk" : "Idle", passo = clip === "Run" ? 3.2 : clip === "Walk" ? 0.42 : 1, ta = clip === "Idle" ? t + hash(id) * 5 : (t * sp) / passo + hash(id) * 3;

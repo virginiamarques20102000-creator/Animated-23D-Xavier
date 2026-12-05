@@ -208,9 +208,9 @@ type Bicho = { modelo: THREE.Group; mixer: THREE.AnimationMixer; clips: Map<stri
 const BICHOS = new Map<string, Promise<THREE.Group>>(), PRONTOS = new Map<string, THREE.Group>();
 let R3: THREE.WebGLRenderer | null = null, CENA3: THREE.Scene | null = null, CAM3: THREE.PerspectiveCamera | null = null;
 const modelo = (n: string) => { let p = BICHOS.get(n); if (!p) { p = new FBXLoader().loadAsync(`assets/anim/${n}.fbx`).then((m) => { m.traverse((o: any) => { if (o.isMesh) { const mats = Array.isArray(o.material) ? o.material : [o.material]; o.material = mats.map((mm: any) => new THREE.MeshToonMaterial({ color: mm.color ?? new THREE.Color("#8a6a4a") })); if (o.material.length === 1) o.material = o.material[0]; } }); PRONTOS.set(n, m); return m; }); BICHOS.set(n, p); } return p; };
-export const carregarBichos = async () => { await Promise.all(["Horse", "Sheep"].map(modelo)); };
+export const carregarBichos = async () => { await Promise.all(["Horse", "Sheep", "Cow", "Pig"].map(modelo)); };
 const INST = new Map<string, Bicho>();
-export type Animal = { tipo: "Horse" | "Sheep"; id: number; x: number; z: number; giro: number; clip: string; t: number; esc?: number; cor?: string };
+export type Animal = { tipo: "Horse" | "Sheep" | "Cow" | "Pig"; id: number; x: number; z: number; giro: number; clip: string; t: number; esc?: number; cor?: string };
 /** desenha um grupo de animais (renderizado em 3D com a mesma câmera da cena) num canvas transparente */
 export const desenhaAnimais = (lista: Animal[], cam: Cam) => {
   if (!R3) { R3 = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); R3.setPixelRatio(1); R3.setSize(VW, VH, false); R3.outputColorSpace = THREE.SRGBColorSpace;
@@ -219,7 +219,7 @@ export const desenhaAnimais = (lista: Animal[], cam: Cam) => {
       if (a.cor) cl.traverse((o: any) => { if (o.isMesh && !Array.isArray(o.material)) { o.material = o.material.clone(); if (o.material.color.getHSL({ h: 0, s: 0, l: 0 }).l < 0.6) o.material.color.set(a.cor); } });
       bi = { modelo: cl, mixer: new THREE.AnimationMixer(cl), clips: new Map(m.animations.map((c) => [c.name.replace("Armature|", ""), c])) }; INST.set(k, bi); }
     const c = bi.clips.get(a.clip)!; if (bi.acao?.getClip() !== c) { bi.mixer.stopAllAction(); bi.acao = bi.mixer.clipAction(c); bi.acao.play(); } bi.acao!.time = ((a.t % c.duration) + c.duration) % c.duration; bi.mixer.update(0);
-    const e = (a.esc ?? 1) * (a.tipo === "Horse" ? 0.0024 : 0.0021); bi.modelo.scale.setScalar(e); bi.modelo.position.set(a.x, 0, -a.z); bi.modelo.rotation.y = a.giro; CENA3!.add(bi.modelo); }
+    const e = (a.esc ?? 1) * (a.tipo === "Horse" ? 0.0024 : a.tipo === "Cow" ? 0.0023 : a.tipo === "Pig" ? 0.0019 : 0.0021); bi.modelo.scale.setScalar(e); bi.modelo.position.set(a.x, 0, -a.z); bi.modelo.rotation.y = a.giro; CENA3!.add(bi.modelo); }
   const vf = (2 * Math.atan(Math.tan((cam.fov * Math.PI) / 360) * (VH / VW)) * 180) / Math.PI; CAM3!.fov = vf; CAM3!.position.set(cam.x, cam.y, -cam.z); CAM3!.lookAt(cam.x, cam.y, -cam.z - 10); CAM3!.setViewOffset(VW, VH, 0, -(cam.shift ?? 0), VW, VH); CAM3!.updateProjectionMatrix();
   R3!.setClearColor(0x000000, 0); R3!.render(CENA3!, CAM3!); for (const a of lista) { const bi = INST.get(a.tipo + a.id); if (bi) CENA3!.remove(bi.modelo); }
   return R3!.domElement;

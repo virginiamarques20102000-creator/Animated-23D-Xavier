@@ -14921,6 +14921,180 @@ var BoxGeometry = class _BoxGeometry extends BufferGeometry {
     return new _BoxGeometry(data.width, data.height, data.depth, data.widthSegments, data.heightSegments, data.depthSegments);
   }
 };
+var PolyhedronGeometry = class _PolyhedronGeometry extends BufferGeometry {
+  /**
+   * Constructs a new polyhedron geometry.
+   *
+   * @param {Array<number>} [vertices] - A flat array of vertices describing the base shape.
+   * @param {Array<number>} [indices] - A flat array of indices describing the base shape.
+   * @param {number} [radius=1] - The radius of the shape.
+   * @param {number} [detail=0] - How many levels to subdivide the geometry. The more detail, the smoother the shape.
+   */
+  constructor(vertices = [], indices = [], radius = 1, detail = 0) {
+    super();
+    this.type = "PolyhedronGeometry";
+    this.parameters = {
+      vertices,
+      indices,
+      radius,
+      detail
+    };
+    const vertexBuffer = [];
+    const uvBuffer = [];
+    subdivide(detail);
+    applyRadius(radius);
+    generateUVs();
+    this.setAttribute("position", new Float32BufferAttribute(vertexBuffer, 3));
+    this.setAttribute("normal", new Float32BufferAttribute(vertexBuffer.slice(), 3));
+    this.setAttribute("uv", new Float32BufferAttribute(uvBuffer, 2));
+    if (detail === 0) {
+      this.computeVertexNormals();
+    } else {
+      this.normalizeNormals();
+    }
+    function subdivide(detail2) {
+      const a = new Vector3();
+      const b = new Vector3();
+      const c = new Vector3();
+      for (let i = 0; i < indices.length; i += 3) {
+        getVertexByIndex(indices[i + 0], a);
+        getVertexByIndex(indices[i + 1], b);
+        getVertexByIndex(indices[i + 2], c);
+        subdivideFace(a, b, c, detail2);
+      }
+    }
+    function subdivideFace(a, b, c, detail2) {
+      const cols = detail2 + 1;
+      const v = [];
+      for (let i = 0; i <= cols; i++) {
+        v[i] = [];
+        const aj = a.clone().lerp(c, i / cols);
+        const bj = b.clone().lerp(c, i / cols);
+        const rows = cols - i;
+        for (let j = 0; j <= rows; j++) {
+          if (j === 0 && i === cols) {
+            v[i][j] = aj;
+          } else {
+            v[i][j] = aj.clone().lerp(bj, j / rows);
+          }
+        }
+      }
+      for (let i = 0; i < cols; i++) {
+        for (let j = 0; j < 2 * (cols - i) - 1; j++) {
+          const k = Math.floor(j / 2);
+          if (j % 2 === 0) {
+            pushVertex(v[i][k + 1]);
+            pushVertex(v[i + 1][k]);
+            pushVertex(v[i][k]);
+          } else {
+            pushVertex(v[i][k + 1]);
+            pushVertex(v[i + 1][k + 1]);
+            pushVertex(v[i + 1][k]);
+          }
+        }
+      }
+    }
+    function applyRadius(radius2) {
+      const vertex2 = new Vector3();
+      for (let i = 0; i < vertexBuffer.length; i += 3) {
+        vertex2.x = vertexBuffer[i + 0];
+        vertex2.y = vertexBuffer[i + 1];
+        vertex2.z = vertexBuffer[i + 2];
+        vertex2.normalize().multiplyScalar(radius2);
+        vertexBuffer[i + 0] = vertex2.x;
+        vertexBuffer[i + 1] = vertex2.y;
+        vertexBuffer[i + 2] = vertex2.z;
+      }
+    }
+    function generateUVs() {
+      const vertex2 = new Vector3();
+      for (let i = 0; i < vertexBuffer.length; i += 3) {
+        vertex2.x = vertexBuffer[i + 0];
+        vertex2.y = vertexBuffer[i + 1];
+        vertex2.z = vertexBuffer[i + 2];
+        const u = azimuth(vertex2) / 2 / Math.PI + 0.5;
+        const v = inclination(vertex2) / Math.PI + 0.5;
+        uvBuffer.push(u, 1 - v);
+      }
+      correctUVs();
+      correctSeam();
+    }
+    function correctSeam() {
+      for (let i = 0; i < uvBuffer.length; i += 6) {
+        const x0 = uvBuffer[i + 0];
+        const x1 = uvBuffer[i + 2];
+        const x2 = uvBuffer[i + 4];
+        const max = Math.max(x0, x1, x2);
+        const min = Math.min(x0, x1, x2);
+        if (max > 0.9 && min < 0.1) {
+          if (x0 < 0.2) uvBuffer[i + 0] += 1;
+          if (x1 < 0.2) uvBuffer[i + 2] += 1;
+          if (x2 < 0.2) uvBuffer[i + 4] += 1;
+        }
+      }
+    }
+    function pushVertex(vertex2) {
+      vertexBuffer.push(vertex2.x, vertex2.y, vertex2.z);
+    }
+    function getVertexByIndex(index, vertex2) {
+      const stride = index * 3;
+      vertex2.x = vertices[stride + 0];
+      vertex2.y = vertices[stride + 1];
+      vertex2.z = vertices[stride + 2];
+    }
+    function correctUVs() {
+      const a = new Vector3();
+      const b = new Vector3();
+      const c = new Vector3();
+      const centroid = new Vector3();
+      const uvA = new Vector2();
+      const uvB = new Vector2();
+      const uvC = new Vector2();
+      for (let i = 0, j = 0; i < vertexBuffer.length; i += 9, j += 6) {
+        a.set(vertexBuffer[i + 0], vertexBuffer[i + 1], vertexBuffer[i + 2]);
+        b.set(vertexBuffer[i + 3], vertexBuffer[i + 4], vertexBuffer[i + 5]);
+        c.set(vertexBuffer[i + 6], vertexBuffer[i + 7], vertexBuffer[i + 8]);
+        uvA.set(uvBuffer[j + 0], uvBuffer[j + 1]);
+        uvB.set(uvBuffer[j + 2], uvBuffer[j + 3]);
+        uvC.set(uvBuffer[j + 4], uvBuffer[j + 5]);
+        centroid.copy(a).add(b).add(c).divideScalar(3);
+        const azi = azimuth(centroid);
+        correctUV(uvA, j + 0, a, azi);
+        correctUV(uvB, j + 2, b, azi);
+        correctUV(uvC, j + 4, c, azi);
+      }
+    }
+    function correctUV(uv, stride, vector, azimuth2) {
+      if (azimuth2 < 0 && uv.x === 1) {
+        uvBuffer[stride] = uv.x - 1;
+      }
+      if (vector.x === 0 && vector.z === 0) {
+        uvBuffer[stride] = azimuth2 / 2 / Math.PI + 0.5;
+      }
+    }
+    function azimuth(vector) {
+      return Math.atan2(vector.z, -vector.x);
+    }
+    function inclination(vector) {
+      return Math.atan2(-vector.y, Math.sqrt(vector.x * vector.x + vector.z * vector.z));
+    }
+  }
+  copy(source) {
+    super.copy(source);
+    this.parameters = Object.assign({}, source.parameters);
+    return this;
+  }
+  /**
+   * Factory method for creating an instance of this class from the given
+   * JSON object.
+   *
+   * @param {Object} data - A JSON object representing the serialized geometry.
+   * @return {PolyhedronGeometry} A new instance.
+   */
+  static fromJSON(data) {
+    return new _PolyhedronGeometry(data.vertices, data.indices, data.radius, data.detail);
+  }
+};
 var Curve = class {
   /**
    * Constructs a new curve.
@@ -16872,6 +17046,133 @@ function addContour(vertices, contour) {
     vertices.push(contour[i].y);
   }
 }
+var IcosahedronGeometry = class _IcosahedronGeometry extends PolyhedronGeometry {
+  /**
+   * Constructs a new icosahedron geometry.
+   *
+   * @param {number} [radius=1] - Radius of the icosahedron.
+   * @param {number} [detail=0] - Setting this to a value greater than `0` adds vertices making it no longer a icosahedron.
+   */
+  constructor(radius = 1, detail = 0) {
+    const t = (1 + Math.sqrt(5)) / 2;
+    const vertices = [
+      -1,
+      t,
+      0,
+      1,
+      t,
+      0,
+      -1,
+      -t,
+      0,
+      1,
+      -t,
+      0,
+      0,
+      -1,
+      t,
+      0,
+      1,
+      t,
+      0,
+      -1,
+      -t,
+      0,
+      1,
+      -t,
+      t,
+      0,
+      -1,
+      t,
+      0,
+      1,
+      -t,
+      0,
+      -1,
+      -t,
+      0,
+      1
+    ];
+    const indices = [
+      0,
+      11,
+      5,
+      0,
+      5,
+      1,
+      0,
+      1,
+      7,
+      0,
+      7,
+      10,
+      0,
+      10,
+      11,
+      1,
+      5,
+      9,
+      5,
+      11,
+      4,
+      11,
+      10,
+      2,
+      10,
+      7,
+      6,
+      7,
+      1,
+      8,
+      3,
+      9,
+      4,
+      3,
+      4,
+      2,
+      3,
+      2,
+      6,
+      3,
+      6,
+      8,
+      3,
+      8,
+      9,
+      4,
+      9,
+      5,
+      2,
+      4,
+      11,
+      6,
+      2,
+      10,
+      8,
+      6,
+      7,
+      9,
+      8,
+      1
+    ];
+    super(vertices, indices, radius, detail);
+    this.type = "IcosahedronGeometry";
+    this.parameters = {
+      radius,
+      detail
+    };
+  }
+  /**
+   * Factory method for creating an instance of this class from the given
+   * JSON object.
+   *
+   * @param {Object} data - A JSON object representing the serialized geometry.
+   * @return {IcosahedronGeometry} A new instance.
+   */
+  static fromJSON(data) {
+    return new _IcosahedronGeometry(data.radius, data.detail);
+  }
+};
 var PlaneGeometry = class _PlaneGeometry extends BufferGeometry {
   /**
    * Constructs a new plane geometry.
@@ -17051,6 +17352,98 @@ function toJSON(shapes, data) {
   }
   return data;
 }
+var SphereGeometry = class _SphereGeometry extends BufferGeometry {
+  /**
+   * Constructs a new sphere geometry.
+   *
+   * @param {number} [radius=1] - The sphere radius.
+   * @param {number} [widthSegments=32] - The number of horizontal segments. Minimum value is `3`.
+   * @param {number} [heightSegments=16] - The number of vertical segments. Minimum value is `2`.
+   * @param {number} [phiStart=0] - The horizontal starting angle in radians.
+   * @param {number} [phiLength=Math.PI*2] - The horizontal sweep angle size.
+   * @param {number} [thetaStart=0] - The vertical starting angle in radians.
+   * @param {number} [thetaLength=Math.PI] - The vertical sweep angle size.
+   */
+  constructor(radius = 1, widthSegments = 32, heightSegments = 16, phiStart = 0, phiLength = Math.PI * 2, thetaStart = 0, thetaLength = Math.PI) {
+    super();
+    this.type = "SphereGeometry";
+    this.parameters = {
+      radius,
+      widthSegments,
+      heightSegments,
+      phiStart,
+      phiLength,
+      thetaStart,
+      thetaLength
+    };
+    widthSegments = Math.max(3, Math.floor(widthSegments));
+    heightSegments = Math.max(2, Math.floor(heightSegments));
+    const thetaEnd = Math.min(thetaStart + thetaLength, Math.PI);
+    let index = 0;
+    const grid = [];
+    const vertex2 = new Vector3();
+    const normal = new Vector3();
+    const indices = [];
+    const vertices = [];
+    const normals = [];
+    const uvs = [];
+    for (let iy = 0; iy <= heightSegments; iy++) {
+      const verticesRow = [];
+      const v = iy / heightSegments;
+      const theta = thetaStart + v * thetaLength;
+      const y = radius * Math.cos(theta);
+      const ringRadius = Math.sqrt(radius * radius - y * y);
+      let uOffset = 0;
+      if (iy === 0 && thetaStart === 0) {
+        uOffset = 0.5 / widthSegments;
+      } else if (iy === heightSegments && thetaEnd === Math.PI) {
+        uOffset = -0.5 / widthSegments;
+      }
+      for (let ix = 0; ix <= widthSegments; ix++) {
+        const u = ix / widthSegments;
+        const phi = phiStart + u * phiLength;
+        vertex2.x = -ringRadius * Math.cos(phi);
+        vertex2.y = y;
+        vertex2.z = ringRadius * Math.sin(phi);
+        vertices.push(vertex2.x, vertex2.y, vertex2.z);
+        normal.copy(vertex2).normalize();
+        normals.push(normal.x, normal.y, normal.z);
+        uvs.push(u + uOffset, 1 - v);
+        verticesRow.push(index++);
+      }
+      grid.push(verticesRow);
+    }
+    for (let iy = 0; iy < heightSegments; iy++) {
+      for (let ix = 0; ix < widthSegments; ix++) {
+        const a = grid[iy][ix + 1];
+        const b = grid[iy][ix];
+        const c = grid[iy + 1][ix];
+        const d = grid[iy + 1][ix + 1];
+        if (iy !== 0 || thetaStart > 0) indices.push(a, b, d);
+        if (iy !== heightSegments - 1 || thetaEnd < Math.PI) indices.push(b, c, d);
+      }
+    }
+    this.setIndex(indices);
+    this.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+    this.setAttribute("normal", new Float32BufferAttribute(normals, 3));
+    this.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
+  }
+  copy(source) {
+    super.copy(source);
+    this.parameters = Object.assign({}, source.parameters);
+    return this;
+  }
+  /**
+   * Factory method for creating an instance of this class from the given
+   * JSON object.
+   *
+   * @param {Object} data - A JSON object representing the serialized geometry.
+   * @return {SphereGeometry} A new instance.
+   */
+  static fromJSON(data) {
+    return new _SphereGeometry(data.radius, data.widthSegments, data.heightSegments, data.phiStart, data.phiLength, data.thetaStart, data.thetaLength);
+  }
+};
 function cloneUniforms(src) {
   const dst = {};
   for (const u in src) {
@@ -35823,9 +36216,9 @@ var texLava = (k, crosta) => pinta("lava" + k + crosta, 1024, 1024, (c, r) => {
     }
     const e = (f2 - f1) / cel, n = ruido(x, y), quente = Math.max(0, 1 - e / (lim * (0.8 + 0.4 * n))), q2 = quente * quente;
     const crR = 34 + 22 * n + 30 * Math.max(0, 0.3 - e), i = (y * N + x) * 4;
-    d[i] = Math.min(255, crR + q2 * 230);
-    d[i + 1] = Math.min(255, crR * 0.62 + q2 * q2 * 200 + quente * 30);
-    d[i + 2] = Math.min(255, crR * 0.5 + q2 * q2 * q2 * 90);
+    d[i] = Math.min(255, crR * 0.9 + q2 * 225 + quente * 20);
+    d[i + 1] = Math.min(255, crR * 0.4 + q2 * q2 * 95 + quente * 8);
+    d[i + 2] = Math.min(255, crR * 0.32 + q2 * q2 * q2 * 30);
     d[i + 3] = 255;
   }
   c.putImageData(img, 0, 0);
@@ -35918,7 +36311,7 @@ var lava = (g, C, x0, x1, z0, z1, y, seed, crosta = 1, rep = 0.05, luz = 1) => {
   m.userData.lava = 1;
   g.add(m);
   const nx = Math.min(3, Math.max(1, Math.round((x1 - x0) / 30))), nz = Math.min(2, Math.max(1, Math.round((z1 - z0) / 30)));
-  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) (C.luzes ??= []).push([x0 + (i + 0.5) * (x1 - x0) / nx, y + 1.6, z0 + (j + 0.5) * (z1 - z0) / nz, "#ff7a2a", 60 * luz, 26]);
+  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) (C.luzes ??= []).push([x0 + (i + 0.5) * (x1 - x0) / nx, y + 1.6, z0 + (j + 0.5) * (z1 - z0) / nz, "#ff3a14", 60 * luz, 26]);
   return m;
 };
 var cascata = (g, C, x, z, y0, h, w, seed) => {
@@ -35929,7 +36322,7 @@ var cascata = (g, C, x, z, y0, h, w, seed) => {
   m.position.copy(V(x, y0 + h / 2, z));
   m.userData.lava = 1;
   g.add(m);
-  (C.luzes ??= []).push([x, y0 + h * 0.3, z - 1.5, "#ff6a20", 45, 20]);
+  (C.luzes ??= []).push([x, y0 + h * 0.3, z - 1.5, "#ff3a14", 45, 20]);
   return m;
 };
 var FACES = ["rock_face_01", "rock_face_02", "mountainside", "namaqualand_cliff_01", "namaqualand_cliff_02", "coastal_cliff_01"];
@@ -35974,6 +36367,118 @@ var buraco = (g, x, y, z, w, h) => {
   const aro = new Mesh(new ShapeGeometry(s2), new MeshBasicMaterial({ color: "#1a1412", transparent: true, opacity: 0.7 }));
   aro.position.copy(V(x, y, z + 0.02));
   g.add(aro);
+};
+var arvore = async (g, r, x, z, h) => {
+  const n = ["island_tree_02", "island_tree_03", "tree_small_02", "island_tree_01"][Math.floor(r() * 4)];
+  const o = await rocha(g, n, x, z, h, { ry: r() * 6, cor: "#9a9488" });
+  return o;
+};
+var texBloco = (k, tons) => pinta("bloco" + k, 256, 256, (c, r) => {
+  c.fillStyle = `rgb(${tons[0]},${tons[1]},${tons[2]})`;
+  c.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2500; i++) {
+    const d = (r() - 0.5) * 40;
+    c.fillStyle = `rgba(${tons[0] + d | 0},${tons[1] + d | 0},${tons[2] + d | 0},0.85)`;
+    const s = 2 + r() * 7;
+    c.fillRect(r() * 256, r() * 256, s, s);
+  }
+  for (let i = 0; i < 14; i++) {
+    c.strokeStyle = `rgba(10,8,8,${0.25 + r() * 0.3})`;
+    c.lineWidth = 1 + r() * 1.5;
+    c.beginPath();
+    let x = r() * 256, y = r() * 256;
+    c.moveTo(x, y);
+    for (let j = 0; j < 4; j++) {
+      x += (r() - 0.5) * 50;
+      y += (r() - 0.5) * 50;
+      c.lineTo(x, y);
+    }
+    c.stroke();
+  }
+  c.strokeStyle = "rgba(12,10,10,0.75)";
+  c.lineWidth = 6;
+  c.strokeRect(0, 0, 256, 256);
+  c.strokeStyle = "rgba(255,240,220,0.08)";
+  c.lineWidth = 3;
+  c.strokeRect(5, 5, 246, 246);
+});
+var matBloco = (k, tons) => {
+  const id = "bl" + k;
+  let m = MAT.get(id);
+  if (!m) {
+    m = new MeshStandardMaterial({ map: texBloco(k, tons), roughness: 0.95 });
+    m.userData.compartilhado = 1;
+    MAT.set(id, m);
+  }
+  return m;
+};
+var GEO_BLOCO = new BoxGeometry(1, 1, 1);
+var muroBlocos = (g, r, x0, x1, z, alt, tam = 0.8, falhas = 0, tons = [58, 54, 52], ry = 0) => {
+  const n = Math.max(1, Math.round((x1 - x0) / tam)), grp = new Group();
+  for (let j = 0; j < alt; j++) for (let i = 0; i < n; i++) {
+    if (falhas && r() < falhas * (0.4 + j / alt)) continue;
+    const m = new Mesh(GEO_BLOCO, matBloco(String((i + j) % 3), [tons[0] + (i * 7 + j * 3) % 5 * 3, tons[1] + (i * 5 + j) % 5 * 3, tons[2] + (i + j * 5) % 5 * 3]));
+    m.scale.setScalar(tam * 0.995);
+    m.position.set(-(x1 - x0) / 2 + (i + 0.5) * tam + (j % 2 ? tam * 0.15 : 0), tam * (j + 0.5), 0);
+    m.castShadow = m.receiveShadow = true;
+    grp.add(m);
+  }
+  grp.position.copy(V((x0 + x1) / 2, 0, z));
+  grp.rotation.y = ry;
+  g.add(grp);
+  return grp;
+};
+var caixa = (g, x, y, z, w, h, d, cor, ry = 0, emis) => {
+  const m = new Mesh(new BoxGeometry(w, h, d), new MeshStandardMaterial({ color: cor, roughness: 0.9, emissive: emis ?? "#000000", emissiveIntensity: emis ? 1.2 : 0 }));
+  m.position.copy(V(x, y + h / 2, z));
+  m.rotation.y = ry;
+  m.castShadow = m.receiveShadow = true;
+  g.add(m);
+  return m;
+};
+var bau3d = (g, x, z, ry = 0) => {
+  caixa(g, x, 0, z, 0.9, 0.55, 0.6, "#6a4424", ry);
+  caixa(g, x, 0.55, z, 0.92, 0.18, 0.62, "#5a3a1e", ry);
+  caixa(g, x, 0.25, z - 0.31, 0.12, 0.14, 0.03, "#b8a070", ry);
+};
+var fornalha3d = (g, C, x, z) => {
+  muroBlocos(g, rnd(x * 13 + z), x - 0.6, x + 0.6, z, 2, 0.6, 0, [70, 66, 62]);
+  caixa(g, x, 0.12, z - 0.31, 0.5, 0.34, 0.02, "#ff7a2a", 0, "#ff5a10");
+  (C.luzes ??= []).push([x, 0.5, z - 0.8, "#ff7a30", 12, 7]);
+};
+var cama3d = (g, x, z, ry = 0) => {
+  caixa(g, x, 0, z, 1, 0.3, 2, "#5a3a20", ry);
+  caixa(g, x, 0.3, z + 0.2, 0.95, 0.12, 1.5, "#8a2a22", ry);
+  caixa(g, x, 0.3, z - 0.75, 0.8, 0.14, 0.4, "#d8ccb0", ry);
+};
+var tocha3d = (g, C, x, y, z) => {
+  caixa(g, x, y, z, 0.07, 0.5, 0.07, "#5a3a20");
+  const f = new Mesh(new SphereGeometry(0.1, 8, 6), new MeshBasicMaterial({ color: "#ffc060" }));
+  f.position.copy(V(x, y + 0.58, z));
+  g.add(f);
+  (C.luzes ??= []).push([x, y + 0.7, z - 0.4, "#ffa040", 10, 9]);
+};
+var minerio = (g, r, x, y, z, cor, n = 6, brilho = false) => {
+  for (let i = 0; i < n; i++) {
+    const m = new Mesh(new IcosahedronGeometry(0.03 + r() * 0.05, 0), brilho ? new MeshBasicMaterial({ color: cor }) : new MeshStandardMaterial({ color: cor, roughness: 0.6, metalness: 0.5 }));
+    m.position.copy(V(x + (r() - 0.5) * 0.8, y + (r() - 0.5) * 0.6, z + (r() - 0.5) * 0.1));
+    m.rotation.set(r() * 6, r() * 6, 0);
+    g.add(m);
+  }
+};
+var plantas3d = async (g, r, x0, x1, z0, z1, seca = 0) => {
+  const mt2 = new MeshStandardMaterial({ color: "#4a3020", roughness: 1 });
+  const solo = new Mesh(new BoxGeometry(x1 - x0, 0.12, z1 - z0), mt2);
+  solo.position.copy(V((x0 + x1) / 2, 0.04, (z0 + z1) / 2));
+  solo.receiveShadow = true;
+  g.add(solo);
+  for (let z = z0 + 0.35; z < z1; z += 0.7) for (let x = x0 + 0.3; x < x1; x += 0.6) {
+    if (seca && r() < seca * 0.45) continue;
+    await rocha(g, ["grass_medium_01", "fern_02", "shrub_04"][Math.floor(r() * 3)], x + (r() - 0.5) * 0.15, z, (0.3 + r() * 0.2) * (1 - seca * 0.4), { ry: r() * 6, y: 0.08, cor: seca > 0.5 ? "#a08a50" : "#7aa050" });
+  }
+};
+var coluna = async (g, r, x, z, alt, cor = "#4a423e") => {
+  await rocha(g, FACES[Math.floor(r() * FACES.length)], x, z, alt, { eixo: "h", ry: r() * 6, y: -1, cor, esticaY: 1.6 });
 };
 var L0 = (ceu2, sol, corSol, forca, amb, neb, extra = {}) => ({ ceu: ceu2 + "_puresky", sol, corSol, forca, amb, neblina: neb, ...extra });
 var LUZ = {
@@ -36051,7 +36556,6 @@ var construir = async (id) => {
       for (let i = 0; i < 9; i++) await rocha(g, BLOCOS[i % BLOCOS.length], -55 + r() * 110, 70 + r() * 110, 4 + r() * 7, { eixo: "w", ry: r() * 6, y: -0.8, cor: "#3e3834" });
       await anel(g, r, 0, 125, 120, 85, 22, 0, "#4e4642");
       await anel(g, r, 0, 125, 165, 120, 20, 10, "#5a504a");
-      for (let i = 0; i < 4; i++) cascata(g, C, -80 + i * 50 + r() * 20, 230 + r() * 15, 4, 50, 5, sem + i);
       terreno(g, -30, 30, -10, 40, chao(), 2.5, sem + 1, 0, 14, 6, 0, (x, z) => -Math.max(0, z - 24) * 0.9);
       await pedregulho(g, r, 26, -24, 24, 4, 26, [0.4, 1.8], 2.2);
       break;
@@ -36090,12 +36594,13 @@ var construir = async (id) => {
       break;
     }
     case "ponte": {
-      const zb = 16 + r() * 2, lg = 7 + r() * 1.5;
+      const zb = 16.5, lg = 7.5;
+      void r();
       terreno(g, -lg, lg, -10, 160, chao(QUEIMADO), 0.4, sem, 0, 10, 2, -9);
       lava(g, C, -lg, lg, -10, 200, -8.2, sem, 0.25 + r() * 0.2, 0.08, 1.8);
       for (const s of [-1, 1]) {
         for (let k = 0; k < 7; k++) await rocha(g, FACES[Math.floor(r() * FACES.length)], s * (lg + 4 + r() * 3), -4 + k * 24 + r() * 8, 22 + r() * 10, { ladoX: s, ry: -s * (Math.PI / 2) + (r() - 0.5) * 0.3, y: -10, cor: "#4e4642" });
-        await rocha(g, BLOCOS[Math.floor(r() * BLOCOS.length)], s * (lg - 1.6), zb, 4.5, { eixo: "w", ry: r() * 6, y: -1.2, cor: "#4a423e" });
+        await rocha(g, BLOCOS[Math.floor(r() * BLOCOS.length)], s * (lg - 1.6), zb, 4.5, { eixo: "w", ry: r() * 6, y: -2.6, cor: "#4a423e" });
       }
       await paredao(g, r, -80, 80, 170, 70, -9, 0, "#4e4642");
       break;
@@ -36118,6 +36623,181 @@ var construir = async (id) => {
       await paredao(g, r, -120, 120, 70 + r() * 10, 55, 0, 0, "#4e4642");
       for (let i = 0; i < 2; i++) await rocha(g, ["dead_quiver_trunk", "dead_tree_trunk_02"][i], (i ? 6 : -5) + r() * 2, 12 + r() * 6, i ? 3.6 : 2.8, { ry: r() * 6, cor: "#5a4a40" });
       await pedregulho(g, r, 30, -18, 18, 1, 40, [0.3, 2.2], 1.8);
+      break;
+    }
+    case "caverna":
+    case "minas": {
+      C.interior = true;
+      C.neblina = ["#0c0807", 6, 40];
+      const lg = 2.6 + r() * 1.4;
+      terreno(g, -20, 20, -6, 60, chao(), 0.25, sem, 0, 9, 3);
+      for (const s2 of [-1, 1]) for (let k = 0; k < 7; k++) await rocha(g, FACES[Math.floor(r() * FACES.length)], s2 * (lg - 0.6 + r() * 0.6), -4 + k * 7 + r() * 3, 8 + r() * 4, { ladoX: s2, ry: -s2 * (Math.PI / 2) + (r() - 0.5) * 0.3, y: -0.5, cor: "#3e3834" });
+      await paredao(g, r, -20, 20, 34 + r() * 10, 12, 0, 0, "#3a3430");
+      for (let k = 0; k < 4; k++) tocha3d(g, C, (k % 2 ? 1 : -1) * (lg - 0.1), 1.3, 5 + k * 6 + r() * 2);
+      const cores = tipo === "minas" ? ["#5ae8f0", "#2a2a2a"] : ["#8a6a50", "#141414", "#7a6a60"];
+      for (let k = 0; k < 10; k++) minerio(g, r, (r() < 0.5 ? -1 : 1) * (lg - 0.05), 0.4 + r() * 2.2, 4 + r() * 22, cores[k % cores.length], 5, tipo === "minas" && k % 2 === 0);
+      await pedregulho(g, r, 14, -lg + 0.4, lg - 0.4, 2, 30, [0.15, 0.6], 1);
+      if (r() < 0.6) lava(g, C, -lg, lg, 26 + r() * 6, 60, -0.3, sem, 0.6, 0.1, 0.8);
+      break;
+    }
+    case "camara": {
+      C.interior = true;
+      C.neblina = ["#1e0e08", 20, 140];
+      terreno(g, -30, 30, -6, 14, chao(), 0.6, sem, 0, 8, 4, 0, (x, z) => -Math.max(0, z - 11) * 2);
+      lava(g, C, -120, 120, 10, 140, -2.5, sem, 0.5 + r() * 0.3, 0.06, 1.8);
+      for (let i = 0; i < 9; i++) await rocha(g, BLOCOS[i % BLOCOS.length], -30 + r() * 60, 16 + r() * 50, 3 + r() * 5, { eixo: "w", ry: r() * 6, y: -3.2, cor: "#3a3430", esticaY: 0.45 });
+      for (let i = 0; i < 6; i++) await coluna(g, r, -40 + r() * 80, 24 + r() * 60, 30 + r() * 15);
+      await paredao(g, r, -140, 140, 110, 60, -3, 0, "#3a3430");
+      await pedregulho(g, r, 16, -12, 12, 1, 10, [0.2, 0.9], 1.4);
+      break;
+    }
+    case "base1":
+    case "base2":
+    case "base3":
+    case "base4":
+    case "base5": {
+      const est = +tipo[4], zp = 12 + r() * 2;
+      terreno(g, -40, 40, -6, zp + 6, chao(), 0.4, sem, 0, 9, 5);
+      for (const [dx, s2] of [[-7, 1], [-2.2, 0.85], [2.6, 0.9], [7.5, 1.1]]) await rocha(g, FACES[Math.floor(r() * 3)], dx * 1.4 + (r() - 0.5), zp + 0.4 + r() * 0.5, 12 * s2, { frente: true, ry: (r() - 0.5) * 0.2, cor: "#5a524c", y: -0.5 });
+      buraco(g, 0.2, -0.05, zp - 0.1, 3, 2.6);
+      if (est >= 1) {
+        muroBlocos(g, r, -2.4, -0.9, zp - 0.5, est >= 2 ? 3 : 2, 0.7, est >= 4 ? 0.35 : 0);
+        muroBlocos(g, r, 1.3, 2.8, zp - 0.5, est >= 2 ? 3 : 2, 0.7, est >= 4 ? 0.35 : 0);
+      }
+      if (est >= 2) {
+        muroBlocos(g, r, -6, -2.6, zp - 0.4, est >= 3 ? 4 : 3, 0.8, est >= 4 ? 0.3 : 0);
+        muroBlocos(g, r, 3, 6.5, zp - 0.4, est >= 3 ? 4 : 3, 0.8, est >= 4 ? 0.3 : 0);
+        tocha3d(g, C, -1.1, 1.6, zp - 0.9);
+        tocha3d(g, C, 1.5, 1.6, zp - 0.9);
+      }
+      if (est >= 3) {
+        muroBlocos(g, r, -2.4, 2.8, zp - 0.5, 1, 0.7, 0, [54, 52, 50]).position.y = 2.6;
+      }
+      if (est >= 4) {
+        for (let i = 0; i < 10; i++) {
+          const m = new Mesh(GEO_BLOCO, matBloco("x" + i % 3, [58, 54, 52]));
+          m.scale.setScalar(0.7);
+          m.position.copy(V(-4 + r() * 8, 0.3, zp - 2 - r() * 4));
+          m.rotation.set(r(), r() * 6, r());
+          g.add(m);
+        }
+      }
+      if (est >= 5) lava(g, C, -3, 9, zp - 4, zp + 1, 0.05, sem, 0.35, 0.12, 1.2);
+      else lava(g, C, 14, 90, zp - 8, zp + 30, -1.4, sem, 0.6, 0.06, 1);
+      await paredao(g, r, -120, 120, zp + 40, 60, 0, 0, "#4e4642");
+      await pedregulho(g, r, 16, -16, 16, 2, zp - 2, [0.25, 1.2], 1.8, 0.2);
+      break;
+    }
+    case "dentro1":
+    case "dentro2":
+    case "dentro3":
+    case "dentro4": {
+      C.interior = true;
+      C.neblina = ["#120a08", 8, 40];
+      const est = +tipo[6];
+      terreno(g, -20, 20, -6, 30, chao(CINZA), 0.1, sem, 0, 9, 6);
+      await paredao(g, r, -20, 20, 13 + r(), 10, 0, 0, "#4a423e");
+      muroBlocos(g, r, -6, 6, 12, 5, 0.8, est >= 4 ? 0.25 : 0, [60, 56, 52]);
+      for (const s2 of [-1, 1]) muroBlocos(g, r, -4, 4, 8, 5, 0.8, est >= 4 ? 0.2 : 0, [56, 52, 50], s2 * Math.PI / 2).position.copy(V(s2 * 6, 0, 8));
+      const nb = est >= 3 ? 4 : est >= 2 ? 2 : 1;
+      for (let i = 0; i < nb; i++) bau3d(g, -4.6 + i * 1.05, 11.2);
+      if (est >= 2) fornalha3d(g, C, 3.6, 11.3);
+      if (est >= 2) cama3d(g, 4.6, 8.5, Math.PI / 2);
+      tocha3d(g, C, -2, 2.2, 11.5);
+      tocha3d(g, C, 2, 2.2, 11.5);
+      if (est >= 3) {
+        muroBlocos(g, r, -1, 1, 11.9, 2, 0.5, 0, [74, 110, 120]);
+      }
+      if (est >= 4) {
+        lava(g, C, 1, 6, 9.5, 11.6, 0.03, sem, 0.3, 0.2, 0.8);
+        for (let i = 0; i < 8; i++) {
+          const m = new Mesh(GEO_BLOCO, matBloco("y" + i % 3, [58, 54, 52]));
+          m.scale.setScalar(0.8);
+          m.position.copy(V(-4 + r() * 8, 0.35, -(-8 - r() * 3)));
+          m.position.z = -(7 + r() * 4);
+          m.rotation.set(r(), r() * 6, r());
+          g.add(m);
+        }
+      }
+      break;
+    }
+    case "plantacao":
+    case "plantasub": {
+      const sub = tipo === "plantasub";
+      if (sub) {
+        C.interior = true;
+        C.neblina = ["#120a08", 8, 45];
+      }
+      terreno(g, -30, 30, -6, 60, chao(), 0.4, sem, 0, 9, 6);
+      const seca = sub ? 0 : sem % 3 * 0.4;
+      await plantas3d(g, r, -3.5, 3.5, 9.4, 13.5, seca);
+      if (sub) {
+        await paredao(g, r, -20, 20, 16, 10, 0, 0, "#4a423e");
+        for (const xx of [-4, 0, 4]) tocha3d(g, C, xx, 1.8, 15.2);
+        const ag = new Mesh(new BoxGeometry(2, 0.1, 1.2), new MeshStandardMaterial({ color: "#2a5a8a", roughness: 0.15, metalness: 0.3 }));
+        ag.position.copy(V(5, 0.08, 10.5));
+        g.add(ag);
+        muroBlocos(g, r, 3.8, 6.2, 9.8, 1, 0.4, 0);
+      } else {
+        await paredao(g, r, -60, 60, 24 + r() * 6, 30, 0, 0, "#4e4642");
+        for (let i = 0; i < 3; i++) await arvore(g, r, -8 + i * 7 + r() * 2, 17 + r() * 4, 3 + r() * 1.5);
+        lava(g, C, 10, 80, 12, 40, -0.8, sem, 0.6, 0.06, 0.8);
+      }
+      await pedregulho(g, r, 12, -14, 14, 2, 20, [0.2, 0.8], 4.5);
+      break;
+    }
+    case "bosque": {
+      terreno(g, -40, 40, -6, 80, matChao("terra" + sem % 3, [70, 56, 40], 1), 0.8, sem, 0, 9, 5);
+      for (let i = 0; i < 7; i++) await arvore(g, r, (i - 3) * 4 + (r() - 0.5) * 2, 11 + r() * 9, 4.5 + r() * 3);
+      for (let i = 0; i < 5; i++) await rocha(g, ["shrub_01", "shrub_02", "fern_02", "grass_medium_01", "shrub_04"][i], -8 + r() * 16, 9 + r() * 10, 0.6 + r() * 0.5, { ry: r() * 6, cor: "#8a9070" });
+      await paredao(g, r, -80, 80, 40 + r() * 10, 40, 0, 0, "#4e4642");
+      lava(g, C, -100, -20, 30, 90, -1.2, sem, 0.6, 0.06, 0.8);
+      await pedregulho(g, r, 14, -16, 16, 2, 28, [0.3, 1.4], 2.5);
+      break;
+    }
+    case "tunel": {
+      C.interior = true;
+      C.neblina = ["#0e0806", 6, 36];
+      terreno(g, -10, 10, -6, 50, chao(CINZA), 0.1, sem, 0, 9, 3);
+      for (const s2 of [-1, 1]) {
+        muroBlocos(g, r, -20, 26, 0, 4, 0.8, 0.12, [50, 46, 44], s2 * Math.PI / 2).position.copy(V(s2 * 1.9, 0, 3 + 23));
+      }
+      for (let k = 0; k < 5; k++) tocha3d(g, C, k % 2 ? 1.8 : -1.8, 1.4, 4 + k * 5);
+      const luzF = new Mesh(new PlaneGeometry(3.6, 3.6), new MeshBasicMaterial({ color: "#c86a3a" }));
+      luzF.position.copy(V(0, 1.6, 34));
+      g.add(luzF);
+      break;
+    }
+    case "alto":
+    case "alto2": {
+      const dano = tipo === "alto2";
+      terreno(g, -14, 14, -6, 18, chao(), 0.3, sem, 0, 9, 4, 0, (x, z) => -Math.max(0, Math.abs(x) - 9) * 3 - Math.max(0, z - 15) * 3);
+      lava(g, C, -200, 200, 10, 260, -22, sem, 0.5, 0.03, 2.2);
+      muroBlocos(g, r, -3.2, 3.2, 13, 4, 0.8, dano ? 0.25 : 0);
+      muroBlocos(g, r, -3.2, 0, 10.5, 2, 0.8, dano ? 0.3 : 0, [60, 56, 52], Math.PI / 2).position.copy(V(-3.6, 0, 11.6));
+      bau3d(g, 1.6, 12.2);
+      fornalha3d(g, C, -2.2, 12.2);
+      tocha3d(g, C, 0, 2, 12.5);
+      await anel(g, r, 0, 90, 110, 120, 18, -25, "#4e4642");
+      for (let i = 0; i < 8; i++) await rocha(g, BLOCOS[i % BLOCOS.length], -60 + r() * 120, 40 + r() * 80, 6 + r() * 10, { eixo: "w", ry: r() * 6, y: -23, cor: "#3a3430" });
+      break;
+    }
+    case "subida": {
+      terreno(g, -30, 30, -6, 70, chao(), 0.8, sem, 0, 9, 3, 0, (x, z) => Math.max(0, z - 10) * 0.9);
+      for (const s2 of [-1, 1]) for (let k = 0; k < 6; k++) await rocha(g, FACES[Math.floor(r() * FACES.length)], s2 * (5 + r() * 3), 6 + k * 9, 16 + r() * 8, { ladoX: s2, ry: -s2 * (Math.PI / 2) + (r() - 0.5) * 0.3, y: -1 + Math.max(0, k * 9 - 4) * 0.9, cor: "#4e4642" });
+      for (let k = 0; k < 4; k++) tocha3d(g, C, k % 2 ? 1.6 : -1.6, 0.2 + Math.max(0, 8 + k * 4 - 10) * 0.9, 8 + k * 4);
+      const ab = new Mesh(new PlaneGeometry(10, 8), new MeshBasicMaterial({ color: "#d88a5a" }));
+      ab.position.copy(V(0, 50, 66));
+      g.add(ab);
+      await pedregulho(g, r, 16, -4, 4, 3, 40, [0.2, 0.9], 1);
+      break;
+    }
+    case "externo": {
+      terreno(g, -200, 200, -10, 400, chao(QUEIMADO), 1.5, sem, 0, 10, 8, 0, (x, z) => Math.max(0, z - 40) * 0.12);
+      await rocha(g, "mountainside", (r() - 0.5) * 40, 260, 150, { frente: true, cor: "#3e3634", esticaY: 0.8 });
+      for (let i = 0; i < 3; i++) cascata(g, C, -25 + i * 22 + r() * 6, 238, 40 + r() * 20, 50, 4, sem + i);
+      for (let i = 0; i < 6; i++) await rocha(g, FACES[Math.floor(r() * FACES.length)], (r() < 0.5 ? -1 : 1) * (20 + r() * 40), 40 + r() * 60, 14 + r() * 10, { ry: r() * 6, cor: "#4e4642" });
+      await pedregulho(g, r, 30, -24, 24, 3, 40, [0.3, 1.6], 2);
       break;
     }
     default:

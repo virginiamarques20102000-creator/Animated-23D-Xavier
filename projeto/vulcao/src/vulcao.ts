@@ -102,6 +102,40 @@ const buraco = (g: THREE.Object3D, x: number, y: number, z: number, w: number, h
 const arvore = async (g: THREE.Object3D, r: () => number, x: number, z: number, h: number) => { const n = ["island_tree_02", "island_tree_03", "tree_small_02", "island_tree_01"][Math.floor(r() * 4)];
   const o = await rocha(g, n, x, z, h, { ry: r() * 6, cor: "#9a9488" }); return o; };
 
+
+// ---------------- blocos, baús, fornalha, tochas (a base que ele constrói) ----------------
+const texBloco = (k: string, tons: [number, number, number]) => pinta("bloco" + k, 256, 256, (c, r) => { c.fillStyle = `rgb(${tons[0]},${tons[1]},${tons[2]})`; c.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2500; i++) { const d = (r() - 0.5) * 40; c.fillStyle = `rgba(${tons[0] + d | 0},${tons[1] + d | 0},${tons[2] + d | 0},0.85)`; const s = 2 + r() * 7; c.fillRect(r() * 256, r() * 256, s, s); }
+  for (let i = 0; i < 14; i++) { c.strokeStyle = `rgba(10,8,8,${0.25 + r() * 0.3})`; c.lineWidth = 1 + r() * 1.5; c.beginPath(); let x = r() * 256, y = r() * 256; c.moveTo(x, y); for (let j = 0; j < 4; j++) { x += (r() - 0.5) * 50; y += (r() - 0.5) * 50; c.lineTo(x, y); } c.stroke(); }
+  c.strokeStyle = "rgba(12,10,10,0.75)"; c.lineWidth = 6; c.strokeRect(0, 0, 256, 256); c.strokeStyle = "rgba(255,240,220,0.08)"; c.lineWidth = 3; c.strokeRect(5, 5, 246, 246); });
+const matBloco = (k: string, tons: [number, number, number]) => { const id = "bl" + k; let m = MAT.get(id); if (!m) { m = new THREE.MeshStandardMaterial({ map: texBloco(k, tons), roughness: 0.95 }); m.userData.compartilhado = 1; MAT.set(id, m); } return m; };
+const GEO_BLOCO = new THREE.BoxGeometry(1, 1, 1);
+/** parede de blocos de pedra (de x0 a x1 na profundidade z), altura em blocos; falhas = chance de faltar bloco (parede danificada) */
+const muroBlocos = (g: THREE.Object3D, r: () => number, x0: number, x1: number, z: number, alt: number, tam = 0.8, falhas = 0, tons: [number, number, number] = [58, 54, 52], ry = 0) => {
+  const n = Math.max(1, Math.round((x1 - x0) / tam)), grp = new THREE.Group();
+  for (let j = 0; j < alt; j++) for (let i = 0; i < n; i++) { if (falhas && r() < falhas * (0.4 + j / alt)) continue; const m = new THREE.Mesh(GEO_BLOCO, matBloco(String((i + j) % 3), [tons[0] + ((i * 7 + j * 3) % 5) * 3, tons[1] + ((i * 5 + j) % 5) * 3, tons[2] + ((i + j * 5) % 5) * 3]));
+    m.scale.setScalar(tam * 0.995); m.position.set(-(x1 - x0) / 2 + (i + 0.5) * tam + (j % 2 ? tam * 0.15 : 0), tam * (j + 0.5), 0); m.castShadow = m.receiveShadow = true; grp.add(m); }
+  grp.position.copy(V((x0 + x1) / 2, 0, z)); grp.rotation.y = ry; g.add(grp); return grp; };
+const caixa = (g: THREE.Object3D, x: number, y: number, z: number, w: number, h: number, d: number, cor: string, ry = 0, emis?: string) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: cor, roughness: 0.9, emissive: emis ?? "#000000", emissiveIntensity: emis ? 1.2 : 0 }));
+  m.position.copy(V(x, y + h / 2, z)); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+/** baú de madeira com cintas de ferro */
+const bau3d = (g: THREE.Object3D, x: number, z: number, ry = 0) => { caixa(g, x, 0, z, 0.9, 0.55, 0.6, "#6a4424", ry); caixa(g, x, 0.55, z, 0.92, 0.18, 0.62, "#5a3a1e", ry); caixa(g, x, 0.25, z - 0.31, 0.12, 0.14, 0.03, "#b8a070", ry); };
+/** fornalha de pedra com fogo dentro (registra uma luz) */
+const fornalha3d = (g: THREE.Object3D, C: Cenario, x: number, z: number) => { muroBlocos(g, rnd(x * 13 + z), x - 0.6, x + 0.6, z, 2, 0.6, 0, [70, 66, 62]); caixa(g, x, 0.12, z - 0.31, 0.5, 0.34, 0.02, "#ff7a2a", 0, "#ff5a10"); (C.luzes ??= []).push([x, 0.5, z - 0.8, "#ff7a30", 12, 7]); };
+/** cama simples: estrado de madeira e manta */
+const cama3d = (g: THREE.Object3D, x: number, z: number, ry = 0) => { caixa(g, x, 0, z, 1.0, 0.3, 2.0, "#5a3a20", ry); caixa(g, x, 0.3, z + 0.2, 0.95, 0.12, 1.5, "#8a2a22", ry); caixa(g, x, 0.3, z - 0.75, 0.8, 0.14, 0.4, "#d8ccb0", ry); };
+/** tocha de parede: cabo e chama com luz */
+const tocha3d = (g: THREE.Object3D, C: Cenario, x: number, y: number, z: number) => { caixa(g, x, y, z, 0.07, 0.5, 0.07, "#5a3a20"); const f = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), new THREE.MeshBasicMaterial({ color: "#ffc060" })); f.position.copy(V(x, y + 0.58, z)); g.add(f); (C.luzes ??= []).push([x, y + 0.7, z - 0.4, "#ffa040", 10, 9]); };
+/** minério incrustado: pontos coloridos na rocha */
+const minerio = (g: THREE.Object3D, r: () => number, x: number, y: number, z: number, cor: string, n = 6, brilho = false) => { for (let i = 0; i < n; i++) { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.03 + r() * 0.05, 0), brilho ? new THREE.MeshBasicMaterial({ color: cor }) : new THREE.MeshStandardMaterial({ color: cor, roughness: 0.6, metalness: 0.5 }));
+  m.position.copy(V(x + (r() - 0.5) * 0.8, y + (r() - 0.5) * 0.6, z + (r() - 0.5) * 0.1)); m.rotation.set(r() * 6, r() * 6, 0); g.add(m); } };
+/** canteiro: fileiras de mudas (verdes ou secas) */
+const plantas3d = async (g: THREE.Object3D, r: () => number, x0: number, x1: number, z0: number, z1: number, seca = 0) => { const mt2 = new THREE.MeshStandardMaterial({ color: "#4a3020", roughness: 1 });
+  const solo = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 0.12, z1 - z0), mt2); solo.position.copy(V((x0 + x1) / 2, 0.04, (z0 + z1) / 2)); solo.receiveShadow = true; g.add(solo);
+  for (let z = z0 + 0.35; z < z1; z += 0.7) for (let x = x0 + 0.3; x < x1; x += 0.6) { if (seca && r() < seca * 0.45) continue; await rocha(g, ["grass_medium_01", "fern_02", "shrub_04"][Math.floor(r() * 3)], x + (r() - 0.5) * 0.15, z, (0.3 + r() * 0.2) * (1 - seca * 0.4), { ry: r() * 6, y: 0.08, cor: seca > 0.5 ? "#a08a50" : "#7aa050" }); } };
+/** coluna de pedra (do chão ao teto) */
+const coluna = async (g: THREE.Object3D, r: () => number, x: number, z: number, alt: number, cor = "#4a423e") => { await rocha(g, FACES[Math.floor(r() * FACES.length)], x, z, alt, { eixo: "h", ry: r() * 6, y: -1, cor, esticaY: 1.6 }); };
+
 // ---------------- luzes (céus vistos da boca da cratera) ----------------
 type Luz = { ceu: string; sol: [number, number, number]; corSol: string; forca: number; amb: number; neblina?: [string, number, number]; exposicao?: number; noite?: boolean };
 const L0 = (ceu: string, sol: [number, number, number], corSol: string, forca: number, amb: number, neb: [string, number, number], extra: Partial<Luz> = {}): Luz => ({ ceu: ceu + "_puresky", sol, corSol, forca, amb, neblina: neb, ...extra });
@@ -189,6 +223,71 @@ const construir = async (id: string): Promise<Cenario> => {
       await paredao(g, r, -120, 120, 70 + r() * 10, 55, 0, 0, "#4e4642");
       for (let i = 0; i < 2; i++) await rocha(g, ["dead_quiver_trunk", "dead_tree_trunk_02"][i], (i ? 6 : -5) + r() * 2, 12 + r() * 6, i ? 3.6 : 2.8, { ry: r() * 6, cor: "#5a4a40" });
       await pedregulho(g, r, 30, -18, 18, 1, 40, [0.3, 2.2], 1.8); break; }
+
+    case "caverna": case "minas": { // túnel natural escuro, tochas, minério nas paredes (minas: diamantes)
+      C.interior = true; C.neblina = ["#0c0807", 6, 40]; const lg = 2.6 + r() * 1.4; terreno(g, -20, 20, -6, 60, chao(), 0.25, sem, 0, 9, 3);
+      for (const s2 of [-1, 1]) for (let k = 0; k < 7; k++) await rocha(g, FACES[Math.floor(r() * FACES.length)], s2 * (lg - 0.6 + r() * 0.6), -4 + k * 7 + r() * 3, 8 + r() * 4, { ladoX: s2, ry: -s2 * (Math.PI / 2) + (r() - 0.5) * 0.3, y: -0.5, cor: "#3e3834" });
+      await paredao(g, r, -20, 20, 34 + r() * 10, 12, 0, 0, "#3a3430");
+      for (let k = 0; k < 4; k++) tocha3d(g, C, (k % 2 ? 1 : -1) * (lg - 0.1), 1.3, 5 + k * 6 + r() * 2);
+      const cores = tipo === "minas" ? ["#5ae8f0", "#2a2a2a"] : ["#8a6a50", "#141414", "#7a6a60"]; for (let k = 0; k < 10; k++) minerio(g, r, (r() < 0.5 ? -1 : 1) * (lg - 0.05), 0.4 + r() * 2.2, 4 + r() * 22, cores[k % cores.length], 5, tipo === "minas" && k % 2 === 0);
+      await pedregulho(g, r, 14, -lg + 0.4, lg - 0.4, 2, 30, [0.15, 0.6], 1.0); if (r() < 0.6) lava(g, C, -lg, lg, 26 + r() * 6, 60, -0.3, sem, 0.6, 0.1, 0.8); break; }
+    case "camara": { // câmara subterrânea enorme: lago de lava, plataformas de pedra, colunas, teto invisível no escuro
+      C.interior = true; C.neblina = ["#1e0e08", 20, 140]; terreno(g, -30, 30, -6, 14, chao(), 0.6, sem, 0, 8, 4, 0, (x, z) => -Math.max(0, z - 11) * 2);
+      lava(g, C, -120, 120, 10, 140, -2.5, sem, 0.5 + r() * 0.3, 0.06, 1.8);
+      for (let i = 0; i < 9; i++) await rocha(g, BLOCOS[i % BLOCOS.length], -30 + r() * 60, 16 + r() * 50, 3 + r() * 5, { eixo: "w", ry: r() * 6, y: -3.2, cor: "#3a3430", esticaY: 0.45 });
+      for (let i = 0; i < 6; i++) await coluna(g, r, -40 + r() * 80, 24 + r() * 60, 30 + r() * 15);
+      await paredao(g, r, -140, 140, 110, 60, -3, 0, "#3a3430"); await pedregulho(g, r, 16, -12, 12, 1, 10, [0.2, 0.9], 1.4); break; }
+    case "base1": case "base2": case "base3": case "base4": case "base5": { // a base dele por fora, evoluindo (1 buraco + barreira ... 5 condenada, lava entrando)
+      const est = +tipo[4], zp = 12 + r() * 2; terreno(g, -40, 40, -6, zp + 6, chao(), 0.4, sem, 0, 9, 5);
+      for (const [dx, s2] of [[-7, 1], [-2.2, 0.85], [2.6, 0.9], [7.5, 1.1]] as [number, number][]) await rocha(g, FACES[Math.floor(r() * 3)], dx * 1.4 + (r() - 0.5), zp + 0.4 + r() * 0.5, 12 * s2, { frente: true, ry: (r() - 0.5) * 0.2, cor: "#5a524c", y: -0.5 });
+      buraco(g, 0.2, -0.05, zp - 0.1, 3.0, 2.6);
+      if (est >= 1) { muroBlocos(g, r, -2.4, -0.9, zp - 0.5, est >= 2 ? 3 : 2, 0.7, est >= 4 ? 0.35 : 0); muroBlocos(g, r, 1.3, 2.8, zp - 0.5, est >= 2 ? 3 : 2, 0.7, est >= 4 ? 0.35 : 0); }
+      if (est >= 2) { muroBlocos(g, r, -6, -2.6, zp - 0.4, est >= 3 ? 4 : 3, 0.8, est >= 4 ? 0.3 : 0); muroBlocos(g, r, 3, 6.5, zp - 0.4, est >= 3 ? 4 : 3, 0.8, est >= 4 ? 0.3 : 0); tocha3d(g, C, -1.1, 1.6, zp - 0.9); tocha3d(g, C, 1.5, 1.6, zp - 0.9); }
+      if (est >= 3) { muroBlocos(g, r, -2.4, 2.8, zp - 0.5, 1, 0.7, 0, [54, 52, 50]).position.y = 2.6; }
+      if (est >= 4) { for (let i = 0; i < 10; i++) { const m = new THREE.Mesh(GEO_BLOCO, matBloco("x" + (i % 3), [58, 54, 52])); m.scale.setScalar(0.7); m.position.copy(V(-4 + r() * 8, 0.3, zp - 2 - r() * 4)); m.rotation.set(r(), r() * 6, r()); g.add(m); } }
+      if (est >= 5) lava(g, C, -3, 9, zp - 4, zp + 1, 0.05, sem, 0.35, 0.12, 1.2); else lava(g, C, 14, 90, zp - 8, zp + 30, -1.4, sem, 0.6, 0.06, 1.0);
+      await paredao(g, r, -120, 120, zp + 40, 60, 0, 0, "#4e4642"); await pedregulho(g, r, 16, -16, 16, 2, zp - 2, [0.25, 1.2], 1.8, 0.2); break; }
+    case "dentro1": case "dentro2": case "dentro3": case "dentro4": { // dentro da base: blocos, baús, fornalha, cama, tochas (4 = rachado e destruído)
+      C.interior = true; C.neblina = ["#120a08", 8, 40]; const est = +tipo[6]; terreno(g, -20, 20, -6, 30, chao(CINZA), 0.1, sem, 0, 9, 6);
+      await paredao(g, r, -20, 20, 21 + r(), 10, 0, 0, "#4a423e"); muroBlocos(g, r, -6, 6, 12, 5, 0.8, est >= 4 ? 0.25 : 0, [60, 56, 52]);
+      for (const s2 of [-1, 1]) muroBlocos(g, r, -4, 4, 8, 5, 0.8, est >= 4 ? 0.2 : 0, [56, 52, 50], s2 * Math.PI / 2).position.copy(V(s2 * 6, 0, 8));
+      const nb = est >= 3 ? 4 : est >= 2 ? 2 : 1; for (let i = 0; i < nb; i++) bau3d(g, -4.6 + i * 1.05, 11.2);
+      if (est >= 2) fornalha3d(g, C, 3.6, 11.3); if (est >= 2) cama3d(g, 4.6, 8.5, Math.PI / 2); tocha3d(g, C, -2, 2.2, 11.5); tocha3d(g, C, 2, 2.2, 11.5);
+      if (est >= 3) { muroBlocos(g, r, -1, 1, 11.9, 2, 0.5, 0, [74, 110, 120]); }
+      if (est >= 4) { lava(g, C, 1, 6, 9.5, 11.6, 0.03, sem, 0.3, 0.2, 0.8); for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(GEO_BLOCO, matBloco("y" + (i % 3), [58, 54, 52])); m.scale.setScalar(0.8); m.position.copy(V(-4 + r() * 8, 0.35, -(-8 - r() * 3))); m.position.z = -(7 + r() * 4); m.rotation.set(r(), r() * 6, r()); g.add(m); } }
+      break; }
+    case "plantacao": case "plantasub": case "plantaseca": { // canteiro de terra perto da base (sub = subterrâneo, iluminado por tochas, com reservatório de água)
+      const sub = tipo === "plantasub"; if (sub) { C.interior = true; C.neblina = ["#120a08", 8, 45]; }
+      terreno(g, -30, 30, -6, 60, chao(), 0.4, sem, 0, 9, 6); const seca = sub ? 0 : tipo === "plantaseca" ? 0.85 : 0; await plantas3d(g, r, -3.5, 3.5, 9.4, 13.5, seca);
+      if (sub) { await paredao(g, r, -20, 20, 16, 10, 0, 0, "#4a423e"); for (const xx of [-4, 0, 4]) tocha3d(g, C, xx, 1.8, 15.2); const ag = new THREE.Mesh(new THREE.BoxGeometry(2, 0.1, 1.2), new THREE.MeshStandardMaterial({ color: "#2a5a8a", roughness: 0.15, metalness: 0.3 })); ag.position.copy(V(5, 0.08, 10.5)); g.add(ag); muroBlocos(g, r, 3.8, 6.2, 9.8, 1, 0.4, 0); }
+      else { await paredao(g, r, -60, 60, 24 + r() * 6, 30, 0, 0, "#4e4642"); for (let i = 0; i < 3; i++) await arvore(g, r, -8 + i * 7 + r() * 2, 17 + r() * 4, 3 + r() * 1.5); lava(g, C, 10, 80, 12, 40, -0.8, sem, 0.6, 0.06, 0.8); }
+      await pedregulho(g, r, 12, -14, 14, 2, 20, [0.2, 0.8], 4.5); break; }
+    case "bosque": { // área de terra entre as rochas com árvores pequenas (madeira, animais)
+      terreno(g, -40, 40, -6, 80, matChao("terra" + (sem % 3), [70, 56, 40], 1), 0.8, sem, 0, 9, 5);
+      for (let i = 0; i < 7; i++) await arvore(g, r, (i - 3) * 4 + (r() - 0.5) * 2, 11 + r() * 9, 4.5 + r() * 3);
+      for (let i = 0; i < 5; i++) await rocha(g, ["shrub_01", "shrub_02", "fern_02", "grass_medium_01", "shrub_04"][i], -8 + r() * 16, 9 + r() * 10, 0.6 + r() * 0.5, { ry: r() * 6, cor: "#8a9070" });
+      await paredao(g, r, -80, 80, 40 + r() * 10, 40, 0, 0, "#4e4642"); lava(g, C, -100, -20, 30, 90, -1.2, sem, 0.6, 0.06, 0.8); await pedregulho(g, r, 14, -16, 16, 2, 28, [0.3, 1.4], 2.5); break; }
+    case "tunel": { // túnel escavado por ele: paredes de blocos e rocha, tochas, saída clara ao fundo
+      C.interior = true; C.neblina = ["#0e0806", 6, 36]; terreno(g, -10, 10, -6, 50, chao(CINZA), 0.1, sem, 0, 9, 3);
+      for (const s2 of [-1, 1]) { muroBlocos(g, r, -20, 26, 0, 4, 0.8, 0.12, [50, 46, 44], s2 * Math.PI / 2).position.copy(V(s2 * 1.9, 0, 3 + 23)); }
+      for (let k = 0; k < 5; k++) tocha3d(g, C, (k % 2 ? 1.8 : -1.8), 1.4, 4 + k * 5);
+      const luzF = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6), new THREE.MeshBasicMaterial({ color: "#c86a3a" })); luzF.position.copy(V(0, 1.6, 34)); g.add(luzF); break; }
+    case "alto": case "alto2": { // plataforma alta, longe da lava: o abrigo de emergência (alto2 = rachado)
+      const dano = tipo === "alto2"; terreno(g, -14, 14, -6, 18, chao(), 0.3, sem, 0, 9, 4, 0, (x, z) => -Math.max(0, Math.abs(x) - 9) * 3 - Math.max(0, z - 15) * 3);
+      lava(g, C, -200, 200, 10, 260, -22, sem, 0.5, 0.03, 2.2); muroBlocos(g, r, -3.2, 3.2, 13, 4, 0.8, dano ? 0.25 : 0); muroBlocos(g, r, -3.2, 0, 10.5, 2, 0.8, dano ? 0.3 : 0, [60, 56, 52], Math.PI / 2).position.copy(V(-3.6, 0, 11.6));
+      bau3d(g, 1.6, 12.2); fornalha3d(g, C, -2.2, 12.2); tocha3d(g, C, 0, 2.0, 12.5);
+      await anel(g, r, 0, 90, 110, 120, 18, -25, "#4e4642"); for (let i = 0; i < 8; i++) await rocha(g, BLOCOS[i % BLOCOS.length], -60 + r() * 120, 40 + r() * 80, 6 + r() * 10, { eixo: "w", ry: r() * 6, y: -23, cor: "#3a3430" }); break; }
+    case "subida": { // subida íngreme até a abertura lá em cima; céu claro no alto
+      terreno(g, -30, 30, -6, 70, chao(), 0.8, sem, 0, 9, 3, 0, (x, z) => Math.max(0, z - 10) * 0.9);
+      for (const s2 of [-1, 1]) for (let k = 0; k < 6; k++) await rocha(g, FACES[Math.floor(r() * FACES.length)], s2 * (5 + r() * 3), 6 + k * 9, 16 + r() * 8, { ladoX: s2, ry: -s2 * (Math.PI / 2) + (r() - 0.5) * 0.3, y: -1 + Math.max(0, k * 9 - 4) * 0.9, cor: "#4e4642" });
+      for (let k = 0; k < 4; k++) tocha3d(g, C, (k % 2 ? 1.6 : -1.6), 0.2 + Math.max(0, 8 + k * 4 - 10) * 0.9, 8 + k * 4);
+      const ab = new THREE.Mesh(new THREE.PlaneGeometry(10, 8), new THREE.MeshBasicMaterial({ color: "#d88a5a" })); ab.position.copy(V(0, 50, 66)); g.add(ab); await pedregulho(g, r, 16, -4, 4, 3, 40, [0.2, 0.9], 1.0); break; }
+    case "externo": { // do lado de fora, na encosta: o céu aberto e o vulcão atrás
+      terreno(g, -200, 200, -10, 400, chao(QUEIMADO), 1.5, sem, 0, 10, 8, 0, (x, z) => Math.max(0, z - 40) * 0.12);
+      await rocha(g, "mountainside", (r() - 0.5) * 40, 260, 150, { frente: true, cor: "#3e3634", esticaY: 0.8 });
+      for (let i = 0; i < 3; i++) cascata(g, C, -25 + i * 22 + r() * 6, 238, 40 + r() * 20, 50, 4, sem + i);
+      for (let i = 0; i < 6; i++) await rocha(g, FACES[Math.floor(r() * FACES.length)], (r() < 0.5 ? -1 : 1) * (20 + r() * 40), 40 + r() * 60, 14 + r() * 10, { ry: r() * 6, cor: "#4e4642" });
+      await pedregulho(g, r, 30, -24, 24, 3, 40, [0.3, 1.6], 2.0); break; }
     default: throw new Error("cenário " + tipo);
   }
   return C;

@@ -39,7 +39,8 @@ const nav = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-
 const pag = await nav.newPage({ viewport: { width: +opt("largura", 1080), height: +opt("altura", 1920) }, deviceScaleFactor: escala });
 const erros = [];
 pag.on("pageerror", (e) => erros.push(String(e)));
-pag.on("console", (m) => { if (m.type() === "error") erros.push(m.text()); });
+pag.on("console", (m) => { if (m.type() === "error" && !/404/.test(m.text())) erros.push(m.text()); });
+pag.on("response", (r) => { if (r.status() >= 400 && !/_l\.jpg$/.test(r.url())) erros.push("HTTP " + r.status() + " " + r.url()); });
 await pag.goto(`http://127.0.0.1:${porta}/${opt("pagina", "index.html")}`);
 await pag.waitForFunction(() => window.__hf && window.__hf.buildReady && window.__hf.buildReady.cena, null, { timeout: 120000 });
 await pag.evaluate(() => window.__hf.buildReady.cena);
@@ -72,6 +73,6 @@ if (fotos) {
   await new Promise((r) => f.on("close", r));
   console.log(`pronto: ${saida} (${n} quadros, ${((Date.now() - t0) / 1000).toFixed(0)} s)`);
 }
-if (erros.length) console.error(`${erros.length} erro(s) no console da página`);
+if (erros.length) console.error(`${erros.length} erro(s) no console da página:\n` + [...new Set(erros)].join("\n"));
 await nav.close();
 srv.close();

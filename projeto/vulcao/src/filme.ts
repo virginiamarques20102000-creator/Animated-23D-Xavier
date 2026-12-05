@@ -16,6 +16,9 @@ const FR: Pw[][] = []; { let cur: Pw[] = []; for (const p of PAL as Pw[]) { cur.
 export const F = (i: number) => FR[i][0].s + OFF;
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]/g, "");
 export const W = (i: number, k: string, n = 0) => { const lst = FR[i].filter((p) => norm(p.w) === k); if (!lst.length) throw new Error(`palavra "${k}" não está na frase ${i}`); return lst[Math.min(n, lst.length - 1)].s + OFF; };
+export const FIMF = (i: number) => FR[i][FR[i].length - 1].e + OFF;
+export const NFR = FR.length;
+export const PALS = (i: number) => FR[i].map((p) => ({ w: norm(p.w), s: p.s + OFF }));
 export const FIM_VOZ = FR[FR.length - 1].slice(-1)[0].e + OFF, DUR = Math.ceil(FIM_VOZ + 5);
 // ---------------- elenco: os personagens históricos caracterizados como nas fontes, figurantes únicos ----------------
 const lid = (t: number, i: number) => { const per = 2.4 + 1.6 * hash(i), k = Math.floor(((t + hash(i + 3) * per) % per) * 30); return k < 4 ? [0.5, 1, 1, 0.5][k] : 0; };
@@ -191,6 +194,8 @@ class Sc {
   s(sp: Sprite, x: number, y: number, z: number, o: Parameters<typeof drawSprite>[6] = {}) { this.A.push({ z, d: (g, c) => drawSprite(g, c, sp, x, y, z, o) }); }
   fx(z: number, d: (g: Ctx2, c: Cam) => void) { this.A.push({ z, d }); }
   frente(d: (g: Ctx2, c: Cam) => void) { this.fr.push(d); }
+  /** animal 3D parado ou andando (vaca, porco, ovelha) */
+  bicho(tipo: Animal["tipo"], id: number, x: number, z: number, giro: number, clip = "Idle", t?: number) { this.bichos.push({ tipo, id, x, z, giro, clip, t: t ?? this.t + hash(id) * 5 }); }
   /** cavalo 3D com o cavaleiro montado. v = velocidade em x (m/s); a passada do cavalo acompanha a velocidade */
   cavaleiro(o: Outfit, id: number, x: number, z: number, v = 0, cav = 0, ex: Partial<B2> & { vz?: number } = {}) { const t = this.t, sp = Math.hypot(v, ex.vz ?? 0), giro = sp < 0.05 ? (ex.giro ?? 0.35) : Math.atan2(v, -(ex.vz ?? 0)) ;
     const clip = sp > 2.2 ? "Run" : sp > 0.05 ? "Walk" : "Idle", passo = clip === "Run" ? 3.2 : clip === "Walk" ? 0.42 : 1, ta = clip === "Idle" ? t + hash(id) * 5 : (t * sp) / passo + hash(id) * 3;
@@ -487,6 +492,128 @@ const poeiraCai = (A: Sc, x0: number, x1: number, z: number, y0: number, t0: num
     g.fillStyle = `rgba(160,140,120,${0.55 * fade})`; g.fillRect(sx, sy, Math.max(1.2, 0.025 * s), Math.max(1.2, 0.025 * s)); } const [px, py, ps] = P(c, x, 0.2, z); if (k > 0.9) puff(g, px, py, 0.4 * ps * (1 + k * 0.3), [150, 130, 112], 0.25 * fade); } });
 /** suor escorrendo do rosto (gota) */
 const suor = (A: Sc, x: number, y: number, z: number, t0: number) => A.fx(z - 0.06, (g, c) => { const k = ((A.t - t0) % 1.8) / 1.8; if (A.t < t0) return; const [sx, sy, s] = P(c, x, y - k * 0.12, z); g.fillStyle = `rgba(190,225,255,${0.85 * (1 - k)})`; g.strokeStyle = INK; g.lineWidth = 1; g.beginPath(); g.ellipse(sx, sy, 0.012 * s, 0.02 * s, 0, 0, 7); g.fill(); g.stroke(); });
+// ---------------- ações do sobrevivente: cada frase vira uma ação mostrada na tela ----------------
+/** contexto de um plano: frase, tempos (absolutos), palavra-chave, onde ele está, dia, direção do movimento da câmera */
+type Cx = { f: number; t0: number; t1: number; tk: number; x: number; z: number; dia: number; dir: number; set: string; seed: number; noite: boolean };
+/** o sobrevivente ao longo dos dias: armadura de ferro (dia 6) e de diamante (dia 12); no fim, sujo de fuligem */
+const HEROI = (dia: number): Outfit => {
+  if (dia >= 26) return { ...SOBREVIVENTE, jacket: dia >= 12 ? "#2e6e76" : "#56583a", pants: "#24484e", boots: "#1a1410", skin: "#c89a78" } as Outfit;
+  if (dia >= 12) return { ...SOBREVIVENTE, jacket: "#3a96a2", pants: "#2a6a72", boots: "#1e3a40", belt: "#1e4a52" } as Outfit;
+  if (dia >= 6) return { ...SOBREVIVENTE, jacket: "#7a7e86", pants: "#4c4e54", boots: "#2a2a2e", belt: "#3a3a40" } as Outfit;
+  return SOBREVIVENTE; };
+const ZUMBI = (i: number) => O({ cara: { olho: 0.7, vao: 1.1, sob: 1.6, sobI: 3, nariz: 1, boca: 1.1, rugas: 2, cicatriz: 1, olheira: true, sardas: false, pupila: 0, morto: true } as any, skin: ["#7a9a72", "#6a8a70", "#8a9a6a"][i % 3], jacket: ["#3a3a34", "#2e3436", "#463a2e"][i % 3], pants: "#26262a", boots: "#1a1a1a", hat: "hair", hair: "#22221e" });
+const ATRITO = (A: Sc, c: Cx, ex: Partial<B2>) => A.b({ o: HEROI(c.dia), id: EU, x: c.x, z: c.z, clip: "Idle_Loop", expr: "stern", ...ex });
+/** expressão que muda na palavra-chave */
+const ex2 = (A: Sc, c: Cx, a: FrontOpts["expr"], b: FrontOpts["expr"]) => (A.t >= c.tk ? b : a);
+/** olhar que procura (micro-movimento da cabeça) */
+const procura = (A: Sc, k = 0.6) => Math.sin(A.t * 1.3) * k * (0.6 + 0.4 * Math.sin(A.t * 0.37));
+/** anda atravessando o quadro no sentido da câmera; para perto do fim */
+const atravessa = (A: Sc, c: Cx, ex: Partial<B2> & { corre?: boolean; dist?: number; t?: number } = {}) => { const L = ex.dist ?? (ex.corre ? 7 : 3.2), x0 = c.x - c.dir * L * 0.55, x1 = c.x + c.dir * L * 0.45;
+  A.andar(HEROI(c.dia), EU, x0, c.z + 0.3, x1, c.z, ex.t ?? c.t0 - 0.2, { expr: "stern", lookFim: c.dir * 0.4, ...ex }); };
+
+// ---------------- objetos 2D animados ----------------
+/** bloco de pedra (cubo com textura de rocha), caindo de cima até o lugar no instante t0 */
+const bloco2d = (A: Sc, x: number, y: number, z: number, tam: number, t0: number, seed = 1) => A.fx(z - 0.01, (g, c) => { const k = A.t - t0; if (k < 0) return; const e = clamp(k / 0.28), yy = y + (1 - e * e) * 0.9 + (e >= 1 ? 0 : 0);
+  const [ax, ay, s] = P(c, x - tam / 2, yy + tam, z), [bx, by] = P(c, x + tam / 2, yy, z), w = bx - ax, h = by - ay, tp = h * 0.22, pad = padRocha(g);
+  g.save(); g.globalAlpha = clamp(k / 0.08); g.fillStyle = pad ?? "#4a4440"; g.fillRect(ax, ay, w, h); g.fillStyle = "rgba(0,0,0,0.28)"; g.fillRect(ax, ay, w, h);
+  g.fillStyle = "rgba(150,140,130,0.55)"; g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax + tp * 0.6, ay - tp); g.lineTo(bx + tp * 0.6, ay - tp); g.lineTo(bx, ay); g.closePath(); g.fill();
+  g.fillStyle = "rgba(20,16,14,0.5)"; g.beginPath(); g.moveTo(bx, ay); g.lineTo(bx + tp * 0.6, ay - tp); g.lineTo(bx + tp * 0.6, by - tp); g.lineTo(bx, by); g.closePath(); g.fill();
+  g.strokeStyle = INK; g.lineWidth = Math.max(1.5, s * 0.025); g.strokeRect(ax, ay, w, h); g.restore();
+  if (k > 0.28 && k < 0.9) { const u = (k - 0.28) / 0.62; for (let i = 0; i < 6; i++) { const [px, py, ps] = P(c, x + (hash(i + seed) - 0.5) * tam * 1.6 * (0.4 + u), yy + 0.05 + u * 0.3 * hash(i * 3), z - 0.05); puff(g, px, py, ps * (0.12 + u * 0.25), [120, 110, 100], 0.35 * (1 - u)); } } });
+/** faíscas e lascas de pedra no golpe da picareta */
+const faiscas = (A: Sc, x: number, y: number, z: number, t0: number, cor0 = "255,200,120", n = 10) => A.fx(z - 0.04, (g, c) => { const k = A.t - t0; if (k < 0 || k > 0.5) return; const [sx, sy, s] = P(c, x, y, z); g.save(); g.globalCompositeOperation = "lighter";
+  for (let i = 0; i < n; i++) { const a = -Math.PI * (0.1 + 0.8 * hash(i + t0)), v = s * (0.6 + hash(i * 3 + t0) * 1.4), px = sx + Math.cos(a) * v * k * 2, py = sy + Math.sin(a) * v * k * 2 + 4 * s * k * k; g.strokeStyle = `rgba(${cor0},${1 - k * 2})`; g.lineWidth = 2; g.beginPath(); g.moveTo(px, py); g.lineTo(px - Math.cos(a) * 6, py - Math.sin(a) * 6); g.stroke(); }
+  g.restore(); for (let i = 0; i < 4; i++) { const a = -Math.PI * hash(i * 5 + t0), px = sx + Math.cos(a) * s * k * 1.2, py = sy + Math.sin(a) * s * k * 0.8 + 5 * s * k * k; pedra2d(g, px, py, s * 0.035, k * 9 + i, i, 0); } });
+/** brilho do minério (ferro, carvão, diamante) na parede */
+const minerio2d = (A: Sc, x: number, y: number, z: number, tipo: "ferro" | "carvao" | "diamante", n = 7, seed = 1) => A.fx(z + 0.02, (g, c) => { for (let i = 0; i < n; i++) { const [px, py, s] = P(c, x + (hash(i + seed) - 0.5) * 1.1, y + (hash(i * 3 + seed) - 0.5) * 0.9, z), r = s * (0.035 + hash(i * 7) * 0.035);
+  g.fillStyle = tipo === "ferro" ? "#c8946a" : tipo === "carvao" ? "#151212" : "#6af0f8"; g.strokeStyle = INK; g.lineWidth = 1.2; g.beginPath(); g.moveTo(px, py - r); g.lineTo(px + r, py); g.lineTo(px, py + r); g.lineTo(px - r, py); g.closePath(); g.fill(); g.stroke();
+  if (tipo === "diamante" && Math.sin(A.t * 4 + i * 2) > 0.6) { g.save(); g.globalCompositeOperation = "lighter"; glow(g, px, py, r * 4, "rgba(120,240,255,0.9)", 0.5); g.restore(); } } });
+/** baú 2D que abre (k = 0 fechado, 1 aberto) */
+const bau2d = (A: Sc, x: number, z: number, tAbre: number) => A.fx(z + 0.01, (g, c) => { const k = clamp((A.t - tAbre) / 0.4), [ax, ay, s] = P(c, x - 0.45, 0.55, z), [bx, by] = P(c, x + 0.45, 0, z);
+  g.save(); g.fillStyle = "#6a4424"; g.fillRect(ax, ay, bx - ax, by - ay); g.fillStyle = "#4a2e16"; for (let i = 1; i < 4; i++) g.fillRect(ax, ay + (by - ay) * i / 4, bx - ax, 2); g.strokeStyle = INK; g.lineWidth = 2.5; g.strokeRect(ax, ay, bx - ax, by - ay);
+  const th = (by - ay) * 0.35; g.translate(ax, ay); g.scale(1, 1 - 1.6 * k); g.fillStyle = "#5a3a1e"; g.fillRect(0, -th, bx - ax, th); g.strokeRect(0, -th, bx - ax, th); g.fillStyle = "#c8b070"; g.fillRect((bx - ax) / 2 - 4, -th * 0.4, 8, th * 0.6); g.restore();
+  if (k > 0.5) { g.save(); g.globalCompositeOperation = "lighter"; glow(g, (ax + bx) / 2, ay, s * 0.4, "rgba(255,210,120,0.7)", 0.3 * k); g.restore(); } });
+/** rachadura no chão que corre e brilha de lava */
+const rachadura = (A: Sc, x0: number, x1: number, z: number, t0: number, seed = 1, dur = 1.2) => A.fx(z + 0.3, (g, c) => { const k = clamp((A.t - t0) / dur); if (k <= 0) return; const n = 14, pts: [number, number][] = [];
+  for (let i = 0; i <= n * k; i++) { const u = i / n, [px, py] = P(c, lerp(x0, x1, u), 0.01, z + Math.sin(u * 9 + seed) * 0.6 + (hash(i + seed) - 0.5) * 0.5); pts.push([px, py]); }
+  if (pts.length < 2) return; g.save(); g.lineCap = "round"; g.lineJoin = "round"; g.globalCompositeOperation = "lighter"; g.strokeStyle = "rgba(255,70,20,0.5)"; g.lineWidth = 16; g.beginPath(); pts.forEach(([a, b], i) => (i ? g.lineTo(a, b) : g.moveTo(a, b))); g.stroke();
+  g.globalCompositeOperation = "source-over"; g.strokeStyle = "#140806"; g.lineWidth = 6; g.stroke(); g.strokeStyle = `rgba(255,${90 + 40 * Math.sin(A.t * 5)},30,0.95)`; g.lineWidth = 2.5; g.stroke(); g.restore(); });
+/** frente de lava avançando na direção da câmera (de zA até zB entre t0 e t0+dur) */
+const lavaAvanca = (A: Sc, x0: number, x1: number, zA: number, zB: number, t0: number, dur = 5, y = 0.02) => A.fx(zA + 0.5, (g, c) => { const k = clamp((A.t - t0) / dur), zf = lerp(zA, zB, k); if (k <= 0) return;
+  const pts: [number, number][] = []; for (let i = 0; i <= 24; i++) { const u = i / 24, xx = lerp(x0, x1, u), zz = zf + Math.sin(u * 11 + A.t * 0.8) * 0.35 + Math.sin(u * 5.3) * 0.5; pts.push(P(c, xx, y, zz).slice(0, 2) as [number, number]); }
+  const [, yfundo] = P(c, 0, y, zA); g.save(); g.beginPath(); g.moveTo(pts[0][0], yfundo); pts.forEach(([a, b]) => g.lineTo(a, b)); g.lineTo(pts[pts.length - 1][0], yfundo); g.closePath();
+  const gr = g.createLinearGradient(0, yfundo, 0, pts[12][1]); gr.addColorStop(0, "#5a0e06"); gr.addColorStop(0.7, "#c82a0c"); gr.addColorStop(1, "#ff6a1a"); g.fillStyle = gr; g.fill(); g.clip();
+  g.globalCompositeOperation = "lighter"; const pl = padraoLava(); g.globalAlpha = 0.55; for (let yy = yfundo - 600; yy < pts[12][1] + 50; yy += 256) for (let xx = -256 + ((A.t * 30) % 256); xx < VW; xx += 256) g.drawImage(pl, xx, yy, 256, 256); g.restore();
+  g.save(); g.strokeStyle = "rgba(255,200,90,0.9)"; g.lineWidth = 3; g.beginPath(); pts.forEach(([a, b], i) => (i ? g.lineTo(a, b) : g.moveTo(a, b))); g.stroke(); g.globalCompositeOperation = "lighter"; for (const [a, b] of pts.filter((_, i) => i % 4 === 0)) glow(g, a, b, 60, "rgba(255,80,20,0.8)", 0.25); g.restore(); });
+/** fumaça tomando o ambiente (camada da frente) */
+const fumacaDensa = (A: Sc, t0: number, a = 0.55) => A.frente((g) => { const k = clamp((A.t - t0) / 2.5); if (k <= 0) return; for (let i = 0; i < 9; i++) { const x = ((hash(i) * VW + A.t * (20 + 30 * hash(i * 3))) % (VW + 600)) - 300, y = VH * (0.25 + 0.6 * hash(i * 7)); puff(g, x, y, 260 + 200 * hash(i * 5), [46, 38, 36], a * k * 0.6); } });
+/** monstros (zumbis das cavernas) vindo na direção dele */
+const monstros = (A: Sc, n: number, xs: number, zs: number, xAlvo: number, zAlvo: number, t0: number, seed: number) => { for (let i = 0; i < n; i++) { const id = A.fig(seed + i), u = A.t - t0 - i * 0.35, v = 1.1, L = Math.hypot(xAlvo - xs, zAlvo - zs) - 1.1 - i * 0.6, d = clamp(u * v, 0, Math.max(0, L)),
+  ang = Math.atan2(xAlvo - xs, -(zAlvo - zs)), x = xs + Math.sin(ang) * d + (i - (n - 1) / 2) * 0.9, z = zs - Math.cos(ang) * d + i * 0.4;
+  if (d < L && u > 0) A.b({ o: ZUMBI(i + seed), id, x, z, clip: "Zombie_Walk_Fwd_Loop", t: u + hash(id) * 3, loop: true, anda: true, giro: ang, expr: "shout" }); else A.b({ o: ZUMBI(i + seed), id, x, z, clip: u > 0 ? "Zombie_Scratch" : "Zombie_Idle_Loop", giro: ang, expr: "shout" }); }
+  A.fx(zs, (g, c) => { for (let i = 0; i < n; i++) { const [px, py, s] = P(c, xs + (i - (n - 1) / 2) * 0.9, 1.62, zs + i * 0.4); if (A.t < t0) { g.save(); g.globalCompositeOperation = "lighter"; glow(g, px - s * 0.05, py, s * 0.05, "rgba(255,60,30,1)", 0.9); glow(g, px + s * 0.05, py, s * 0.05, "rgba(255,60,30,1)", 0.9); g.restore(); } } }); };
+/** ziguezague de "zzz" e lua: dormir */
+const zzz = (A: Sc, x: number, y: number, z: number) => A.fx(z - 0.1, (g, c) => { const [sx, sy, s] = P(c, x, y, z); g.save(); g.font = `bold ${Math.round(s * 0.18)}px "DejaVu Serif", serif`; g.fillStyle = "rgba(240,230,210,0.8)"; g.strokeStyle = INK; g.lineWidth = 3;
+  for (let i = 0; i < 3; i++) { const k = ((A.t * 0.5 + i / 3) % 1); g.globalAlpha = Math.sin(Math.PI * k); g.strokeText("z", sx + k * s * 0.5 + i * 6, sy - k * s * 0.6); g.fillText("z", sx + k * s * 0.5 + i * 6, sy - k * s * 0.6); } g.restore(); });
+/** fogueira/fornalha acesa no chão */
+const fogueira = (A: Sc, x: number, z: number, tam = 0.5) => { fogo(A, x, 0.05, z, tam, 3); A.fx(z + 0.02, (g, c) => { const [sx, sy, s] = P(c, x, 0, z); g.save(); g.globalCompositeOperation = "lighter"; glow(g, sx, sy - s * 0.2, s * 1.6, "rgba(255,120,40,0.8)", 0.35 + 0.08 * Math.sin(A.t * 9)); g.restore(); }); };
+
+// ---------------- o catálogo de ações (uma por frase) ----------------
+const ACOES: Record<string, (A: Sc, c: Cx) => void> = {
+  // "Dia N." — contador grande e o lugar do dia, ele parado olhando ao redor
+  dia: (A, c) => { contador(A, c.dia, c.t0 + 0.1, Math.min(2.8, c.t1 - c.t0 + 1.2), VW * 0.5, VH * 0.4, c.dia >= 25 ? "#ff5a2a" : c.dia >= 15 ? "#f08a3a" : "#e8a23a"); ATRITO(A, c, { giro: Math.PI * 0.85 + procura(A, 0.4), look: procura(A, 0.6), expr: c.dia >= 25 ? "nervous" : "stern" }); brasas(A, 40, 0.6); },
+  anda: (A, c) => { atravessa(A, c, { arma: c.set.match(/caverna|minas|tunel|camara/) ? "torch" : null }); brasas(A, 30, 0.5); },
+  explora: (A, c) => { atravessa(A, c, { arma: "torch", look: procura(A, 0.7), expr: "nervous" }); A.fx(c.z, (g, cc) => { const [sx, sy, s] = P(cc, c.x, 1.6, c.z); g.save(); g.globalCompositeOperation = "lighter"; glow(g, sx, sy, s * 2.2, "rgba(255,170,80,0.7)", 0.25 + 0.05 * Math.sin(A.t * 13)); g.restore(); }); },
+  corre: (A, c) => { atravessa(A, c, { clip: "Sprint_Loop", corre: true, dist: 9, expr: "fear" }); pedrasCaem(A, c.x - 4, c.x + 4, c.z + 1, c.z + 5, c.tk, 6, 8, [0.2, 0.6], 0, 1.2); },
+  minera: (A, c) => { const lado = c.dir, D = duracao("TreeChopping_Loop"), u = A.t - c.t0; A.b({ o: HEROI(c.dia), id: EU, x: c.x, z: c.z, clip: "TreeChopping_Loop", t: u, loop: true, giro: lado * Math.PI / 2, arma: "pickaxe", expr: "stern" });
+    const tipo = c.set === "minas" ? "diamante" : c.dia >= 5 && hash(c.seed) > 0.4 ? "ferro" : "carvao"; minerio2d(A, c.x + lado * 1.05, 1.2, c.z + 0.2, tipo, 8, c.seed);
+    for (let k = 0; k < 12; k++) { const th = c.t0 + D * (k + 0.55); if (th > c.t1 + 2) break; faiscas(A, c.x + lado * 0.95, 1.1, c.z, th, tipo === "diamante" ? "140,240,255" : "255,200,120"); } },
+  corta: (A, c) => { const D = duracao("TreeChopping_Loop"); A.b({ o: HEROI(c.dia), id: EU, x: c.x, z: c.z, clip: "TreeChopping_Loop", t: A.t - c.t0, loop: true, giro: c.dir * Math.PI / 2, arma: "axe", expr: "stern" });
+    for (let k = 0; k < 10; k++) { const th = c.t0 + D * (k + 0.55); A.fx(c.z - 0.05, (g, cc) => { const q = A.t - th; if (q < 0 || q > 0.6) return; for (let i = 0; i < 5; i++) { const [px, py, s] = P(cc, c.x + c.dir * (0.9 + q * hash(i) * 1.2), 1.0 + q * 1.5 * hash(i * 3) - 3 * q * q, c.z - 0.05); g.fillStyle = "#c89a60"; g.fillRect(px, py, s * 0.05, s * 0.025); } }); } },
+  constroi: (A, c) => { const lado = c.dir; A.seq({ o: HEROI(c.dia), id: EU, x: c.x, z: c.z, giro: lado * 0.9, expr: "stern", arma: "hammer" }, [["PickUp_Table", 1.0], ["Fixing_Kneeling", 2.2], ["Interact", 1.0], ["Fixing_Kneeling", 6]], A.em(c.t0));
+    const n = Math.min(9, Math.max(3, Math.round((c.t1 - c.t0) / 0.5))); for (let i = 0; i < n; i++) bloco2d(A, c.x + lado * (1.0 + (i % 3) * 0.62), (Math.floor(i / 3)) * 0.62, c.z + 0.6, 0.6, c.t0 + 0.6 + i * ((c.t1 - c.t0) / n), c.seed + i); },
+  coloca: (A, c) => { const n = 7, dt = Math.max(0.35, (c.t1 - c.t0 - 0.6) / n); A.seq({ o: HEROI(c.dia), id: EU, x: c.x - c.dir * 2.4, z: c.z, giro: c.dir * Math.PI / 2, expr: "nervous" }, [["Interact", 1.1], ["Crouch_Idle_Loop", 2], ["Interact", 1.1], ["Crouch_Idle_Loop", 8]], A.em(c.t0));
+    for (let i = 0; i < n; i++) bloco2d(A, c.x - c.dir * 1.6 + c.dir * i * 0.7, -0.7, c.z, 0.7, c.t0 + 0.4 + i * dt, c.seed + i); },
+  planta: (A, c) => { A.seq({ o: HEROI(c.dia), id: EU, x: c.x, z: c.z - 0.6, giro: Math.PI * 0.85, expr: "relief" }, [["Farm_PlantSeed", duracao("Farm_PlantSeed")], ["Farm_Watering", duracao("Farm_Watering")], ["Farm_PlantSeed", duracao("Farm_PlantSeed")], ["Farm_Harvest", 9]], A.em(c.t0)); },
+  rega: (A, c) => { A.b({ o: HEROI(c.dia), id: EU, x: c.x, z: c.z - 0.5, clip: "Farm_Watering", t: (A.t - c.t0) % duracao("Farm_Watering"), loop: false, giro: Math.PI * 0.8, expr: "neutral" });
+    A.fx(c.z - 0.2, (g, cc) => { for (let i = 0; i < 12; i++) { const k = ((A.t * 1.6 + i / 12) % 1), [px, py, s] = P(cc, c.x + c.dir * (0.5 + k * 0.3), 0.9 - k * 0.85, c.z + 0.1); g.fillStyle = "rgba(140,200,255,0.8)"; g.fillRect(px, py, 2, s * 0.04); } }); },
+  come: (A, c) => { A.seq({ o: HEROI(c.dia), id: EU, x: c.x, z: c.z, giro: 0.3, expr: "relief" }, [["Sitting_Enter", duracao("Sitting_Enter")], ["Consume", duracao("Consume")], ["Sitting_Idle_Loop", 9]], A.em(c.t0)); fogueira(A, c.x + c.dir * 1.2, c.z - 0.4, 0.45); },
+  bau: (A, c) => { const xb = c.x + c.dir * 0.9; bau2d(A, xb, c.z + 0.5, c.t0 + 0.9); A.seq({ o: HEROI(c.dia), id: EU, x: c.x, z: c.z, giro: Math.PI * 0.75 * c.dir, expr: "stern" }, [["Idle_Loop", 0.4], ["Chest_Open", duracao("Chest_Open")], ["PickUp_Table", 1.3], ["Idle_Loop", 9]], A.em(c.t0)); },
+  fabrica: (A, c) => { fogueira(A, c.x + c.dir * 1.3, c.z + 0.6, 0.5); A.seq({ o: HEROI(c.dia), id: EU, x: c.x, z: c.z, giro: c.dir * 1.2, expr: "stern", arma: "hammer" }, [["Sword_Regular_A", duracao("Sword_Regular_A")], ["Sword_Regular_B", duracao("Sword_Regular_B")], ["Sword_Regular_A", duracao("Sword_Regular_A")], ["Idle_Loop", 9]], A.em(c.t0));
+    for (let k = 0; k < 6; k++) faiscas(A, c.x + c.dir * 0.8, 0.95, c.z, c.t0 + 0.45 + k * 0.75, "255,220,140", 8); },
+  carrega: (A, c) => { atravessa(A, c, { clip: "Walk_Carry_Loop", dist: 4, expr: "pained" }); },
+  dorme: (A, c) => { A.pose({ o: HEROI(c.dia), id: EU, x: c.x, z: c.z, giro: 0.6, expr: "dazed" } as any, "LayToIdle", 0.05); zzz(A, c.x + 0.3, 0.7, c.z); fogueira(A, c.x + 1.4, c.z - 0.3, 0.35); },
+  acorda: (A, c) => { const u = A.t - c.t0 - 0.3, D = duracao("LayToIdle"); if (u < D) A.b({ o: HEROI(c.dia), id: EU, x: c.x, z: c.z, giro: 0.4, clip: "LayToIdle", t: clamp(u, 0, D - 0.001), loop: false, expr: "dazed" }); else ATRITO(A, c, { giro: 0.3, look: procura(A), expr: "nervous" }); },
+  pensa: (A, c) => { ATRITO(A, c, { clip: "Idle_FoldArms_Loop", giro: -0.25 * c.dir + 0.1 * Math.sin(A.t * 0.7), look: procura(A, 0.5), expr: ex2(A, c, "stern", "sad") }); brasas(A, 20, 0.4); },
+  olha: (A, c) => { ATRITO(A, c, { giro: Math.PI * 0.9 + procura(A, 0.3), look: procura(A, 0.8), expr: ex2(A, c, "stern", "nervous") }); calor(A, 0.8, 0.4); brasas(A, 30, 0.6); },
+  vitoria: (A, c) => { A.seq({ o: HEROI(c.dia), id: EU, x: c.x, z: c.z, giro: 0.2, expr: "grin" }, [["Idle_Loop", 0.3], ["Yes", duracao("Yes")], ["Idle_Loop", 9]], A.em(c.tk - 0.3)); minerio2d(A, c.x + 0.35, 1.15, c.z - 0.2, c.dia >= 10 ? "diamante" : "ferro", 3, c.seed); },
+  cansado: (A, c) => { A.seq({ o: HEROI(c.dia), id: EU, x: c.x, z: c.z, giro: 0.35, expr: "sad" }, [["Sitting_Enter", duracao("Sitting_Enter")], ["Sitting_Idle_Loop", 12]], A.em(c.t0)); suor(A, c.x + 0.15, 1.05, c.z - 0.1, c.t0 + 1); },
+  susto: (A, c) => { A.seq({ o: HEROI(c.dia), id: EU, x: c.x, z: c.z, giro: Math.PI * 0.85, expr: ex2(A, c, "stern", "shock") }, [["Idle_Loop", A.em(c.tk) + 0.05 - A.em(c.t0)], ["Hit_Chest", 0.8], ["Idle_Loop", 9]], A.em(c.t0)); clarao(A, c.tk, 0.25, "255,150,80", 0.4); },
+  tremor: (A, c) => { A.seq({ o: HEROI(c.dia), id: EU, x: c.x, z: c.z, giro: 0.4 * c.dir, look: -0.5, expr: ex2(A, c, "nervous", "fear") }, [["Idle_Loop", Math.max(0.05, A.em(c.tk) - A.em(c.t0))], ["Hit_Head", 0.8], ["Crouch_Idle_Loop", 9]], A.em(c.t0));
+    poeiraCai(A, c.x - 3, c.x + 3, c.z + 1.2, 6, c.tk - 0.1, 7); pedrasCaem(A, c.x - 3, c.x + 3, c.z + 1, c.z + 4, c.tk + 0.1, 6, 7, [0.1, 0.35]); },
+  desaba: (A, c) => { A.seq({ o: HEROI(c.dia), id: EU, x: c.x - c.dir * 1.2, z: c.z - 0.5, giro: Math.PI * 0.8, expr: ex2(A, c, "nervous", "shock") }, [["Idle_Loop", Math.max(0.05, A.em(c.tk) + 0.1 - A.em(c.t0))], ["Hit_Chest", 0.6], ["Crouch_Idle_Loop", 9]], A.em(c.t0));
+    pedrasCaem(A, c.x + c.dir * 0.8 - 1.5, c.x + c.dir * 0.8 + 1.5, c.z + 1.5, c.z + 2.5, c.tk - 0.45, 12, 8, [0.25, 0.8], 0, 0.6); desaba(A, c.x + c.dir * 0.8, 0, c.z + 2.2, c.tk + 0.05, 1.5); clarao(A, c.tk, 0.35, "200,170,140", 0.3); },
+  racha: (A, c) => { rachadura(A, c.x - 6 * c.dir, c.x + 5 * c.dir, c.z + 1.6, c.tk - 0.3, c.seed); ATRITO(A, c, { x: c.x - c.dir * 0.8, giro: Math.PI * 0.9, look: 0.6, expr: ex2(A, c, "stern", "fear") }); fumaca(A, c.x + 2, 0, c.z + 3, 0.5, c.seed, [70, 60, 56]); },
+  lava: (A, c) => { lavaAvanca(A, c.x - 9, c.x + 9, c.z + 9, c.z + 2.2, c.t0 - 0.5, (c.t1 - c.t0) + 1.5); A.seq({ o: HEROI(c.dia), id: EU, x: c.x - c.dir * 0.6, z: c.z - 0.3, giro: Math.PI * 0.9, expr: ex2(A, c, "nervous", "fear") }, [["Idle_Loop", Math.max(0.05, A.em(c.tk) - A.em(c.t0))], ["Hit_Chest", 0.6], ["Crouch_Idle_Loop", 9]], A.em(c.t0)); calor(A, 1.3, 0.35); brasas(A, 70, 0.8); },
+  explosao: (A, c) => { explosaoLava(A, c.x + c.dir * 3.5, 0, c.z + 7, c.tk, 2.6, c.seed); A.seq({ o: HEROI(c.dia), id: EU, x: c.x - c.dir * 0.8, z: c.z, giro: -c.dir * 0.6, expr: ex2(A, c, "nervous", "shock") }, [["Idle_Loop", Math.max(0.05, A.em(c.tk) + 0.08 - A.em(c.t0))], ["Hit_Chest", 0.7], ["Crouch_Idle_Loop", 9]], A.em(c.t0)); brasas(A, 90, 0.9); },
+  lancado: (A, c) => { explosaoLava(A, c.x + c.dir * 2.4, 0, c.z + 4, c.tk - 0.2, 2.4, c.seed); A.seq({ o: HEROI(c.dia), id: EU, x: c.x - c.dir * 0.2, z: c.z, giro: c.dir * Math.PI / 2, expr: ex2(A, c, "nervous", "pained") }, [["Idle_Loop", Math.max(0.05, A.em(c.tk) - A.em(c.t0))], ["Hit_Knockback", duracao("Hit_Knockback")], ["LayToIdle", 9]], A.em(c.t0)); pulsoVermelho(A, c.tk + 0.2, 1.4, 0.5); },
+  luta: (A, c) => { monstros(A, 3, c.x + c.dir * 5, c.z + 4, c.x, c.z, c.t0 - 1.5, c.seed); A.seq({ o: HEROI(c.dia), id: EU, x: c.x, z: c.z, giro: c.dir * 1.1, arma: "sword", expr: "shout" }, [["Sword_Regular_A", duracao("Sword_Regular_A")], ["Sword_Regular_B", duracao("Sword_Regular_B")], ["Sword_Block", duracao("Sword_Block")], ["Sword_Regular_C", duracao("Sword_Regular_C")], ["Sword_Idle", 9]], A.em(c.t0)); },
+  monstros: (A, c) => { monstros(A, 4, c.x + c.dir * 6, c.z + 6, c.x, c.z, c.tk, c.seed); ATRITO(A, c, { giro: c.dir * 1.2, arma: c.dia >= 6 ? "sword" : "pickaxe", clip: "Sword_Idle", expr: ex2(A, c, "nervous", "fear") }); },
+  foge: (A, c) => { atravessa(A, { ...c, dir: -c.dir }, { clip: "Sprint_Loop", corre: true, dist: 10, expr: "fear" }); monstros(A, 3, c.x + c.dir * 4, c.z + 1, c.x - c.dir * 6, c.z, c.t0 - 0.2, c.seed); },
+  escala: (A, c) => { const D = duracao("ClimbUp_1m_RM"), u = A.t - c.t0, n = Math.floor(u / (D + 0.3)), y = Math.min(4, n) * 1.0; for (let i = 0; i < 5; i++) bloco2d(A, c.x + 0.6, i * 1.0 - 1, c.z + 0.6, 1.0, c.t0 - 2 + i * 0.01, c.seed + i);
+    A.b({ o: HEROI(c.dia), id: EU, x: c.x, z: c.z, y, clip: "ClimbUp_1m_RM", t: clamp(u - n * (D + 0.3), 0, D - 0.001), loop: false, giro: Math.PI, expr: "pained" } as any); },
+  ponteCai: (A, c) => { ponteVao(A, -7.2, 7.2, c.z + 0.2, 0, 1.3, c.tk, -8.2); ATRITO(A, c, { x: 5.0, giro: -Math.PI / 2 - 0.3, expr: ex2(A, c, "fear", "shock") }); bombas(A, 0, -8, c.z, c.tk + 1.0, 10, 0.6, c.seed); },
+  atravessa: (A, c) => { const L = 8, u = A.t - c.t0, v = velPasso("Crouch_Fwd_Loop"), x = -L / 2 + Math.min(L, u * v); A.b({ o: HEROI(c.dia), id: EU, x, z: c.z, y: 0, clip: "Crouch_Fwd_Loop", t: u, loop: true, anda: true, giro: Math.PI / 2, expr: "nervous" }); ponteVao(A, -7.2, 7.2, c.z + 0.2, 0, 1.3, 1e9, -8.2); },
+  animais: (A, c) => { for (let i = 0; i < 4; i++) A.bicho(i % 2 ? "Pig" : "Cow", A.fig(c.seed + i), c.x + c.dir * (2 + i * 1.6), c.z + 2 + (i % 2) * 1.5, -c.dir * 1.2 + hash(i) * 1.5); atravessa(A, c, { dist: 2.4, expr: "relief" }); },
+  diamante: (A, c) => { minerio2d(A, c.x + c.dir * 1.0, 1.25, c.z + 0.2, "diamante", 10, c.seed); A.seq({ o: HEROI(c.dia), id: EU, x: c.x, z: c.z, giro: c.dir * Math.PI / 2, expr: ex2(A, c, "stern", "grin"), arma: "pickaxe" }, [["TreeChopping_Loop", Math.max(0.3, A.em(c.tk) - A.em(c.t0))], ["Yes", duracao("Yes")], ["Idle_Loop", 9]], A.em(c.t0));
+    A.fx(c.z - 0.1, (g, cc) => { const k = A.t - c.tk; if (k < 0) return; const [sx, sy, s] = P(cc, c.x + c.dir * 0.3, 1.9 + Math.min(0.2, k * 0.3), c.z - 0.1); g.save(); g.globalCompositeOperation = "lighter"; glow(g, sx, sy, s * 0.4, "rgba(120,240,255,0.9)", 0.7); g.restore(); g.fillStyle = "#7af4ff"; g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.moveTo(sx, sy - s * 0.08); g.lineTo(sx + s * 0.06, sy); g.lineTo(sx, sy + s * 0.08); g.lineTo(sx - s * 0.06, sy); g.closePath(); g.fill(); g.stroke(); }); },
+  // a erupção (dia 30)
+  erupcao: (A, c) => { for (let i = 0; i < 3; i++) explosaoLava(A, c.x + (i - 1) * 7, -2, c.z + 18 + i * 6, c.tk + i * 0.45, 4, c.seed + i); A.seq({ o: HEROI(c.dia), id: EU, x: c.x - c.dir * 1.5, z: c.z, giro: Math.PI * 0.9, expr: "shock" }, [["Idle_Loop", Math.max(0.05, A.em(c.tk) - A.em(c.t0))], ["Hit_Chest", 0.7], ["Crouch_Idle_Loop", 9]], A.em(c.t0));
+    pedrasCaem(A, c.x - 6, c.x + 6, c.z + 2, c.z + 10, c.tk + 0.4, 14, 12, [0.3, 1.0], 0, 1.5); fumacaDensa(A, c.tk, 0.5); brasas(A, 110, 1); },
+  quebra: (A, c) => { for (let i = 0; i < 4; i++) bloco2d(A, c.x + c.dir * 1.1, i * 0.62, c.z + 0.3, 0.62, -1e9, c.seed + i); ACOES.minera(A, c); fumacaDensa(A, c.t0, 0.35); },
+  fumaca: (A, c) => { ACOES.olha(A, c); fumacaDensa(A, c.t0 + 0.3, 0.6); },
+  vista: (A, c) => { ATRITO(A, c, { giro: Math.PI, look: procura(A, 0.4), expr: ex2(A, c, "stern", "sad") }); brasas(A, 50, 0.6); calor(A, 1, 0.45); },
+};
 // ---------------- o sobrevivente ----------------
 const LEGENDA_FALAS = false;
 /** o sobrevivente: jaqueta verde-oliva gasta, calça de lona, botas, bandana vermelha, barba por fazer, mochila e alças */
@@ -556,6 +683,700 @@ const SH: Plano[] = [
     A.fx(8.0, (g, c) => { const [sx, sy, s] = P(c, 0.2, 0.02, 8.2); g.fillStyle = "rgba(0,0,0,0.25)"; g.beginPath(); g.ellipse(sx, sy, 0.9 * s, 0.15 * s, 0, 0, 7); g.fill(); }); brasas(A, 18, 0.35); },
     { tr: "escuro", k: "zero", cy: 1.0, d: 6, ox: -1.0 }),
 ];
+
+// ---------------- os planos gerados (gerar_planos.py): um por frase, do dia 1 ao 30 ----------------
+let SEMQ = 0;
+/** ambiente vivo de cada lugar (bolhas na lava, fumaça, tremor de luz) */
+const ambiente = (A: Sc, lugar: string, c: Cx) => {
+  if (lugar === "lagoa") bolhas(A, -8, 10, 9.5, 22, -0.9, 10); else if (lugar === "borda") bolhas(A, -14, 16, 18, 40, -5.5, 10); else if (lugar === "camara") bolhas(A, -12, 12, 12, 40, -2.5, 12);
+  if (/caverna|minas|tunel|dentro|plantasub/.test(lugar)) { tremeLuz(A, 0.07, "255,150,70"); poeira(A, c.z - 0.5, c.x - 4, c.x + 4, 0.25); }
+  if (/corredor|externo|base5|dentro4/.test(lugar) || c.dia >= 28) { fumacaLonge(A, [-18, 14], 60, 0, 2.2); calor(A, 0.9, 0.4); }
+  if (lugar === "externo") fumaca(A, 0, 30, 240, 9, 7, [60, 50, 48]); };
+const Q = (f: number, lugar: string, luz: string, enq: Enq, mov: Mov, ac: string, x: number, z: number, o: { dia: number; ox: number; w?: string; ate?: string; k?: string; tr?: string; d?: number; cy?: number }): Plano => {
+  const seed = ++SEMQ, t0 = o.w ? W(f, o.w) : F(f), t1 = o.ate ? W(f, o.ate) : FIMF(f), tk = o.k ? W(f, o.k) : t0 + (t1 - t0) * 0.4, dir = mov === "esq" ? -1 : mov === "dir" ? 1 : o.ox >= 0 ? 1 : -1;
+  const forte = ["tremor", "desaba", "explosao", "erupcao", "lancado", "racha"].includes(ac), hits = forte ? tremor(tk - 0.05, ac === "erupcao" ? 2.6 : 1.2, ac === "erupcao" ? 0.1 : 0.13) : undefined;
+  const wx: Plano["wx"] = o.dia >= 22 || ["erupcao", "explosao", "lancado"].includes(ac) ? ["ash", 120, 0.45] : o.dia >= 14 ? ["ash", 60, 0.3] : undefined;
+  if (!ACOES[ac]) throw new Error("ação " + ac);
+  return P_(f, S(lugar, luz), x, z, enq, mov, (A) => { const c: Cx = { f, t0, t1, tk, x, z, dia: o.dia, dir, set: lugar, seed, noite: luz === "noite" }; ACOES[ac](A, c); ambiente(A, lugar, c); },
+    { w: o.w, k: o.k, ox: o.ox, tr: o.tr as any, d: o.d, cy: o.cy, hits, wx }); };
+// gerado por gerar_planos.py — um plano por frase (dois nas longas), do dia 1 ao dia 30
+const GERADOS: Plano[] = [
+  // E o meu primeiro problema era simples: eu estava preso dentro de um vulcão,
+  Q(6, "fundo", "brasa", "geral", "dir", "anda", 0.2, 8.4, {"dia": 1, "ox": 1.8, "ate": "sem"}),
+  // sem abrigo, sem comida e cercado por lava.
+  Q(6, "fundo", "brasa2", "medio", "dir", "anda", 0.2, 8.4, {"dia": 1, "ox": 0.95, "w": "sem"}),
+  // A primeira coisa que fiz foi procurar madeira e pedra.
+  Q(7, "bosque", "poente", "medio", "dir", "corta", 0, 9.0, {"dia": 1, "ox": 0.95}),
+  // Eu precisava fabricar ferramentas antes que a temperatura e os perigos daquele lugar acabassem comigo.
+  Q(8, "bosque", "belfast", "medio", "esq", "fabrica", 0, 9.0, {"dia": 1, "ox": -0.95}),
+  // Encontrei algumas árvores crescendo em uma pequena área de terra entre as rochas.
+  Q(9, "bosque", "crepusculo", "geral", "esq", "corta", 0, 9.0, {"dia": 1, "ox": -1.8}),
+  // Parecia pouco, mas era o suficiente para começar.
+  Q(10, "bosque", "cinza", "rosto", "in", "pensa", 0, 9.0, {"dia": 1, "ox": -0.5}),
+  // Consegui fazer minhas primeiras ferramentas e encontrei uma pequena abertura na parede do vulcão.
+  Q(11, "abrigo", "fumaca", "geral", "in", "olha", 1.2, 11.4, {"dia": 1, "ox": 1.8}),
+  // Decidi transformar aquele buraco no meu primeiro abrigo.
+  Q(12, "abrigo", "rocha", "close", "in", "pensa", 1.2, 11.4, {"dia": 1, "ox": -0.6}),
+  // Não era bonito.
+  Q(13, "dentro1", "tumulos", "medio", "out", "pensa", 0, 9.2, {"dia": 1, "ox": 0.95}),
+  // Não era confortável.
+  Q(14, "dentro1", "estrada", "rosto", "out", "pensa", 0, 9.2, {"dia": 1, "ox": -0.5}),
+  // Mas, pelo menos, tinha paredes entre mim e a lava.
+  Q(15, "dentro1", "kl2", "medio", "in", "olha", 0, 9.2, {"dia": 1, "ox": 0.95}),
+  // E eu ainda nem sabia o que estava vivendo ali dentro.
+  Q(16, "dentro1", "kl6", "close", "esq", "pensa", 0, 9.2, {"dia": 1, "ox": -0.6}),
+  // Dia dois.
+  Q(17, "base1", "madrugada", "alto", "dir", "dia", 0.5, 10, {"dia": 2, "ox": 2.4, "tr": "escuro"}),
+  // Acordei com um barulho estranho.
+  Q(18, "dentro1", "nublado", "medio", "dir", "acorda", 0, 9.2, {"dia": 2, "ox": 0.95}),
+  // Parecia que alguma coisa estava se quebrando do outro lado da parede.
+  Q(19, "dentro1", "brasa", "medio", "esq", "pensa", 0, 9.2, {"dia": 2, "ox": -0.95}),
+  // Quando saí do abrigo, percebi que uma pequena parte do terreno havia desabado durante a noite.
+  Q(20, "base1", "noite", "geral", "voa", "desaba", 0.5, 10, {"dia": 2, "ox": -1.8, "k": "desabado"}),
+  // A lava estava muito mais próxima do que antes.
+  Q(21, "base1", "brasa2", "geral", "out", "lava", 0.5, 10, {"dia": 2, "ox": 1.8, "k": "lava"}),
+  // Eu precisava de recursos para construir uma proteção melhor.
+  Q(22, "base1", "poente", "rosto", "in", "pensa", 0.5, 10, {"dia": 2, "ox": -0.5}),
+  // Passei o dia minerando pedra e procurando ferro.
+  Q(23, "caverna", "belfast", "medio", "out", "minera", 0, 8, {"dia": 2, "ox": 0.95}),
+  // Depois de muito procurar, finalmente encontrei algumas unidades do minério.
+  Q(24, "caverna", "crepusculo", "geral", "dir", "minera", 0, 8, {"dia": 2, "ox": 1.8}),
+  // Era uma pequena vitória,
+  Q(25, "caverna", "cinza", "medio", "in", "vitoria", 0, 8, {"dia": 2, "ox": 0.95, "ate": "mas", "k": "vitoria"}),
+  // mas naquele lugar qualquer recurso poderia fazer a diferença entre continuar vivo ou virar churrasco.
+  Q(25, "caverna", "fumaca", "close", "dir", "vitoria", 0, 8, {"dia": 2, "ox": 0.6, "w": "mas", "k": "vivo"}),
+  // Antes de anoitecer, construí uma barreira de pedra na entrada do abrigo.
+  Q(26, "base1", "noite", "geral", "esq", "constroi", 0.5, 10, {"dia": 2, "ox": -1.8}),
+  // Pela primeira vez, comecei a sentir que talvez fosse possível sobreviver ali.
+  Q(27, "base1", "rocha", "alto", "esq", "anda", 0.5, 10, {"dia": 2, "ox": -2.4}),
+  // Dia três.
+  Q(28, "borda", "tumulos", "alto", "desce", "dia", 0.4, 9, {"dia": 3, "ox": 2.4, "tr": "escuro"}),
+  // Eu precisava de comida.
+  Q(29, "dentro1", "estrada", "close", "in", "pensa", 0, 9.2, {"dia": 3, "ox": -0.6}),
+  // Até aquele momento, estava vivendo com o pouco que havia encontrado, e isso não duraria muito.
+  Q(30, "dentro1", "kl2", "medio", "dir", "come", 0, 9.2, {"dia": 3, "ox": 0.95}),
+  // Decidi explorar uma região mais baixa do vulcão, onde havia pequenas áreas de terra e alguns animais.
+  Q(31, "borda", "kl6", "geral", "esq", "explora", 0.4, 9, {"dia": 3, "ox": -1.8}),
+  // O problema era que o caminho até lá passava por uma ponte natural de pedra, suspensa sobre um rio de lava.
+  Q(32, "ponte", "madrugada", "alto", "dir", "atravessa", 5.0, 16.3, {"dia": 3, "ox": 0, "d": 22, "cy": 3}),
+  // Atravessei com muito cuidado.
+  Q(33, "ponte", "nublado", "alto", "esq", "atravessa", 5.0, 16.3, {"dia": 3, "ox": 0, "d": 22, "cy": 3}),
+  // Encontrei alguns animais e consegui comida suficiente para não morrer de fome nos próximos dias.
+  Q(34, "bosque", "brasa", "geral", "dir", "animais", 0, 9.0, {"dia": 3, "ox": 1.8}),
+  // Mas, quando estava voltando, ouvi um estrondo.
+  Q(35, "bosque", "brasa2", "geral", "out", "tremor", 0, 9.0, {"dia": 3, "ox": -1.8, "k": "estrondo"}),
+  // Olhei para trás e vi uma parte da ponte desmoronar.
+  Q(36, "ponte", "poente", "alto", "desce", "ponteCai", 5.0, 16.3, {"dia": 3, "ox": -5.0, "k": "desmoronar", "d": 22, "cy": 3}),
+  // Eu tinha acabado de perder o caminho mais fácil para chegar até aquela região.
+  Q(37, "borda", "belfast", "geral", "dir", "anda", 0.4, 9, {"dia": 3, "ox": 1.8}),
+  // E agora precisava encontrar outra rota.
+  Q(38, "borda", "crepusculo", "medio", "esq", "pensa", 0.4, 9, {"dia": 3, "ox": -0.95}),
+  // Dia quatro.
+  Q(39, "ponte", "cinza", "alto", "dir", "dia", 5.0, 16.3, {"dia": 4, "ox": -5.0, "tr": "escuro", "d": 22, "cy": 3}),
+  // Passei boa parte do dia tentando construir uma nova passagem.
+  Q(40, "ponte", "fumaca", "alto", "esq", "constroi", 5.0, 16.3, {"dia": 4, "ox": -5.0, "d": 22, "cy": 3}),
+  // Usei blocos de pedra para criar uma pequena ponte, colocando cada bloco com cuidado.
+  Q(41, "ponte", "rocha", "alto", "desce", "coloca", 5.0, 16.3, {"dia": 4, "ox": -5.0, "d": 22, "cy": 3}),
+  // Um erro e eu cairia diretamente na lava.
+  Q(42, "ponte", "tumulos", "alto", "dir", "coloca", 5.0, 16.3, {"dia": 4, "ox": -5.0, "d": 22, "cy": 3}),
+  // Quando terminei, percebi que a ponte estava longe de ser perfeita, mas pelo menos funcionava.
+  Q(43, "ponte", "estrada", "alto", "esq", "atravessa", 5.0, 16.3, {"dia": 4, "ox": 0, "d": 22, "cy": 3}),
+  // Aproveitei para reforçar a entrada do meu abrigo e construir um pequeno espaço para guardar meus recursos.
+  Q(44, "base2", "kl2", "geral", "esq", "constroi", 0.5, 10, {"dia": 4, "ox": -1.8}),
+  // Eu estava começando a organizar minha sobrevivência.
+  Q(45, "dentro2", "kl6", "medio", "out", "bau", 0, 9.2, {"dia": 4, "ox": -0.95}),
+  // Mas ainda faltava uma coisa muito importante: descobrir o que existia nas profundezas daquele vulcão.
+  Q(46, "borda", "madrugada", "rosto", "out", "olha", 0.4, 9, {"dia": 4, "ox": 0.5}),
+  // Dia cinco.
+  Q(47, "base2", "nublado", "alto", "desce", "dia", 0.5, 10, {"dia": 5, "ox": -2.4, "tr": "escuro"}),
+  // Hoje decidi explorar uma caverna que havia encontrado perto da minha base.
+  Q(48, "caverna", "brasa", "medio", "esq", "explora", 0, 8, {"dia": 5, "ox": -0.95}),
+  // A entrada era estreita, escura e parecia não ter fim.
+  Q(49, "caverna", "brasa2", "rosto", "in", "pensa", 0, 8, {"dia": 5, "ox": -0.5}),
+  // Levei tochas, ferramentas e comida.
+  Q(50, "caverna", "poente", "geral", "dir", "carrega", 0, 8, {"dia": 5, "ox": 1.8}),
+  // No começo, encontrei apenas pedra e carvão.
+  Q(51, "caverna", "belfast", "close", "esq", "minera", 0, 8, {"dia": 5, "ox": -0.6}),
+  // Mas, quanto mais descia, mais quente o ambiente ficava.
+  Q(52, "caverna", "crepusculo", "medio", "dir", "anda", 0, 8, {"dia": 5, "ox": 0.95}),
+  // Até que encontrei uma enorme câmara subterrânea.
+  Q(53, "camara", "cinza", "geral", "voa", "olha", 0, 8.5, {"dia": 5, "ox": -1.8}),
+  // No meio dela havia uma quantidade absurda de lava, além de pequenas plataformas de pedra espalhadas pelo local
+  Q(54, "camara", "fumaca", "geral", "esq", "anda", 0, 8.5, {"dia": 5, "ox": -1.8}),
+  // E foi ali que encontrei uma coisa que poderia mudar completamente minha sobrevivência: ferro.
+  Q(55, "camara", "rocha", "medio", "esq", "minera", 0, 8.5, {"dia": 5, "ox": -0.95}),
+  // Consegui minerar bastante minério antes de decidir voltar.
+  Q(56, "caverna", "tumulos", "geral", "dir", "minera", 0, 8, {"dia": 5, "ox": 1.8}),
+  // Agora eu poderia fabricar equipamentos melhores e parar de depender apenas de ferramentas básicas.
+  Q(57, "dentro2", "estrada", "close", "dir", "fabrica", 0, 9.2, {"dia": 5, "ox": 0.6}),
+  // Mas aquela caverna tinha alguma coisa estranha.
+  Q(58, "caverna", "kl2", "geral", "esq", "explora", 0, 8, {"dia": 5, "ox": -1.8}),
+  // O chão tremia de vez em quando, como se o vulcão estivesse respirando.
+  Q(59, "caverna", "kl6", "medio", "out", "tremor", 0, 8, {"dia": 5, "ox": -0.95, "k": "tremia"}),
+  // Dia seis.
+  Q(60, "dentro2", "madrugada", "geral", "in", "dia", 0, 9.2, {"dia": 6, "ox": 1.8, "tr": "escuro"}),
+  // Com o ferro que consegui encontrar, fabriquei uma armadura e ferramentas melhores.
+  Q(61, "dentro2", "nublado", "medio", "in", "fabrica", 0, 9.2, {"dia": 6, "ox": -0.95}),
+  // Isso me deixou muito mais confiante para explorar.
+  Q(62, "base2", "brasa", "medio", "dir", "explora", 0.5, 10, {"dia": 6, "ox": 0.95}),
+  // Decidi voltar à caverna e procurar uma passagem que havia visto no fundo da câmara.
+  Q(63, "camara", "brasa2", "geral", "dir", "explora", 0, 8.5, {"dia": 6, "ox": 1.8}),
+  // Depois de quebrar alguns blocos, encontrei um corredor estreito que levava a uma área completamente diferente.
+  Q(64, "caverna", "poente", "close", "in", "minera", 0, 8, {"dia": 6, "ox": 0.6}),
+  // Havia minerais espalhados pelas paredes e uma grande quantidade de pedra.
+  Q(65, "minas", "belfast", "medio", "esq", "minera", 0, 8, {"dia": 6, "ox": -0.95}),
+  // Mas o verdadeiro problema apareceu quando ouvi um barulho atrás de mim.
+  Q(66, "caverna", "crepusculo", "medio", "out", "susto", 0, 8, {"dia": 6, "ox": 0.95, "k": "barulho"}),
+  // Um grupo de monstros havia surgido na escuridão.
+  Q(67, "caverna", "cinza", "geral", "out", "monstros", 0, 8, {"dia": 6, "ox": -1.8, "k": "monstros"}),
+  // Tentei lutar, mas o espaço era apertado e eu estava cercado.
+  Q(68, "caverna", "fumaca", "medio", "in", "luta", 0, 8, {"dia": 6, "ox": 0.95}),
+  // Consegui escapar por pouco, levando alguns recursos comigo.
+  Q(69, "caverna", "rocha", "geral", "dir", "foge", 0, 8, {"dia": 6, "ox": 1.8}),
+  // Aquela exploração me ensinou uma coisa: dentro daquele vulcão, nem sempre o perigo estava na lava.
+  Q(70, "borda", "tumulos", "close", "esq", "pensa", 0.4, 9, {"dia": 6, "ox": -0.6}),
+  // Dia sete.
+  Q(71, "base2", "estrada", "geral", "esq", "dia", 0.5, 10, {"dia": 7, "ox": -1.8, "tr": "escuro"}),
+  // Eu precisava transformar meu pequeno abrigo em uma base de verdade.
+  Q(72, "dentro2", "kl2", "medio", "dir", "pensa", 0, 9.2, {"dia": 7, "ox": 0.95}),
+  // Passei o dia expandindo o espaço,
+  Q(73, "dentro2", "kl6", "medio", "esq", "constroi", 0, 9.2, {"dia": 7, "ox": -0.95, "ate": "construindo", "cy": 1.0}),
+  // construindo paredes mais resistentes e criando uma área para guardar comida, minérios e ferramentas.
+  Q(73, "dentro2", "madrugada", "geral", "in", "constroi", 0, 9.2, {"dia": 7, "ox": 1.8, "w": "construindo"}),
+  // Também construí uma fornalha e organizei meus recursos.
+  Q(74, "dentro2", "nublado", "close", "dir", "fabrica", 0, 9.2, {"dia": 7, "ox": 0.6}),
+  // Pela primeira vez, minha base parecia um lugar onde eu poderia realmente viver.
+  Q(75, "dentro3", "brasa", "rosto", "out", "pensa", 0, 9.2, {"dia": 7, "ox": 0.5}),
+  // Mas, durante a construção, aconteceu algo assustador.
+  Q(76, "dentro3", "brasa2", "medio", "out", "constroi", 0, 9.2, {"dia": 7, "ox": -0.95, "cy": 1.0}),
+  // Um tremor fez vários blocos caírem do teto.
+  Q(77, "dentro3", "poente", "geral", "voa", "desaba", 0, 9.2, {"dia": 7, "ox": 1.8, "k": "blocos"}),
+  // Uma pequena rachadura apareceu perto da entrada.
+  Q(78, "dentro3", "belfast", "geral", "out", "racha", 0, 9.2, {"dia": 7, "ox": -1.8, "k": "rachadura"}),
+  // Não parecia grave, mas era a primeira vez que eu percebia que o próprio vulcão poderia destruir meu abrigo.
+  Q(79, "dentro3", "crepusculo", "close", "in", "pensa", 0, 9.2, {"dia": 7, "ox": 0.6}),
+  // Dia oito.
+  Q(80, "base3", "cinza", "alto", "dir", "dia", 0.5, 10, {"dia": 8, "ox": 2.4, "tr": "escuro"}),
+  // Decidi que precisava encontrar uma saída alternativa.
+  Q(81, "dentro3", "fumaca", "medio", "in", "pensa", 0, 9.2, {"dia": 8, "ox": 0.95}),
+  // Se a entrada principal fosse bloqueada por um deslizamento, eu poderia ficar preso ali dentro.
+  Q(82, "dentro3", "rocha", "geral", "dir", "anda", 0, 9.2, {"dia": 8, "ox": 1.8}),
+  // Comecei a escavar um túnel atrás da minha base.
+  Q(83, "tunel", "tumulos", "geral", "esq", "minera", 0, 7.5, {"dia": 8, "ox": -0.3}),
+  // O trabalho foi demorado,
+  Q(84, "tunel", "estrada", "close", "esq", "minera", 0, 7.5, {"dia": 8, "ox": -0.3, "ate": "porque"}),
+  // porque encontrei várias camadas de pedra e precisei tomar cuidado para não abrir caminho diretamente para a la
+  Q(84, "tunel", "kl2", "medio", "dir", "minera", 0, 7.5, {"dia": 8, "ox": 0.3, "w": "porque"}),
+  // Depois de algumas horas, consegui criar uma passagem que levava até uma pequena área externa.
+  Q(85, "subida", "kl6", "medio", "esq", "explora", 0, 8.6, {"dia": 8, "ox": -0.95}),
+  // Era perfeita como rota de emergência.
+  Q(86, "subida", "madrugada", "medio", "esq", "anda", 0, 8.6, {"dia": 8, "ox": -0.95}),
+  // Também aproveitei para esconder alguns recursos naquele caminho.
+  Q(87, "tunel", "nublado", "geral", "in", "bau", 0, 7.5, {"dia": 8, "ox": -0.3}),
+  // Agora eu tinha uma segunda saída.
+  Q(88, "subida", "brasa", "alto", "esq", "anda", 0, 8.6, {"dia": 8, "ox": -2.4}),
+  // E, pela primeira vez, comecei a pensar que talvez pudesse me preparar para qualquer coisa.
+  Q(89, "subida", "brasa2", "rosto", "in", "pensa", 0, 8.6, {"dia": 8, "ox": -0.5}),
+  // Dia nove.
+  Q(90, "plantacao", "poente", "alto", "desce", "dia", 0, 8.4, {"dia": 9, "ox": 2.4, "tr": "escuro"}),
+  // Hoje eu precisava conseguir mais comida.
+  Q(91, "bosque", "belfast", "close", "dir", "pensa", 0, 9.0, {"dia": 9, "ox": 0.6}),
+  // A região onde havia encontrado os animais estava ficando cada vez mais difícil de acessar.
+  Q(92, "bosque", "crepusculo", "geral", "dir", "animais", 0, 9.0, {"dia": 9, "ox": 1.8}),
+  // Então decidi montar uma pequena plantação perto da minha base.
+  Q(93, "plantacao", "cinza", "medio", "in", "planta", 0, 8.4, {"dia": 9, "ox": -0.95, "cy": 1.0}),
+  // Preparei a terra, plantei sementes e organizei um sistema simples para produzir alimentos.
+  Q(94, "plantacao", "fumaca", "geral", "out", "planta", 0, 8.4, {"dia": 9, "ox": 1.8}),
+  // Não era muita coisa, mas significava que eu não precisaria sair para procurar comida o tempo todo.
+  Q(95, "plantacao", "rocha", "medio", "dir", "rega", 0, 8.4, {"dia": 9, "ox": 0.95}),
+  // Enquanto trabalhava, percebi que a temperatura estava aumentando.
+  Q(96, "plantacao", "tumulos", "medio", "esq", "olha", 0, 8.4, {"dia": 9, "ox": -0.95}),
+  // Alguns blocos próximos à plantação pareciam estar muito mais quentes.
+  Q(97, "plantacao", "estrada", "rosto", "out", "olha", 0, 8.4, {"dia": 9, "ox": -0.5}),
+  // Eu não sabia se era impressão minha.
+  Q(98, "plantacao", "kl2", "medio", "out", "pensa", 0, 8.4, {"dia": 9, "ox": 0.95}),
+  // Mas alguma coisa estava mudando.
+  Q(99, "plantacao", "kl6", "geral", "dir", "anda", 0, 8.4, {"dia": 9, "ox": 1.8}),
+  // Dia dez.
+  Q(100, "cratera", "madrugada", "drone", "voa", "dia", 0, 20, {"dia": 10, "ox": 3.0, "tr": "escuro", "d": 16, "cy": 5}),
+  // Dez dias.
+  Q(101, "cratera", "nublado", "drone", "in", "vista", 0, 20, {"dia": 10, "ox": -3.0, "d": 16, "cy": 5}),
+  // Eu havia começado praticamente sem nada e agora tinha uma base,
+  Q(102, "dentro3", "brasa", "medio", "in", "bau", 0, 9.2, {"dia": 10, "ox": 0.95, "ate": "armadura"}),
+  // armadura, ferramentas de ferro, comida e até uma rota de emergência.
+  Q(102, "dentro3", "brasa2", "geral", "esq", "bau", 0, 9.2, {"dia": 10, "ox": -1.8, "w": "armadura"}),
+  // Mas ainda estava longe de estar seguro.
+  Q(103, "base3", "poente", "medio", "dir", "anda", 0.5, 10, {"dia": 10, "ox": 0.95}),
+  // Decidi fazer uma expedição maior para encontrar diamantes.
+  Q(104, "dentro3", "belfast", "rosto", "in", "pensa", 0, 9.2, {"dia": 10, "ox": -0.5}),
+  // Levei comida, tochas, equipamentos e vários blocos de construção.
+  Q(105, "dentro3", "crepusculo", "medio", "esq", "carrega", 0, 9.2, {"dia": 10, "ox": -0.95}),
+  // Desci por uma passagem que ainda não havia explorado.
+  Q(106, "caverna", "cinza", "geral", "esq", "explora", 0, 8, {"dia": 10, "ox": -1.8}),
+  // Depois de muito minerar, finalmente encontrei diamantes.
+  Q(107, "minas", "fumaca", "medio", "out", "diamante", 0, 8, {"dia": 10, "ox": 0.95, "k": "diamantes"}),
+  // Consegui pegar alguns antes de ouvir um barulho gigantesco.
+  Q(108, "minas", "rocha", "geral", "voa", "tremor", 0, 8, {"dia": 10, "ox": -1.8, "k": "barulho"}),
+  // O chão tremeu tão forte que várias pedras começaram a cair.
+  Q(109, "minas", "tumulos", "medio", "in", "tremor", 0, 8, {"dia": 10, "ox": 0.95, "k": "tremeu"}),
+  // Uma parte do caminho que eu havia usado para entrar ficou completamente bloqueada.
+  Q(110, "minas", "estrada", "geral", "out", "olha", 0, 8, {"dia": 10, "ox": -1.8}),
+  // Fiquei preso na caverna.
+  Q(111, "minas", "kl2", "medio", "dir", "cansado", 0, 8, {"dia": 10, "ox": 0.95}),
+  // E agora precisava encontrar outro caminho para voltar à superfície.
+  Q(112, "minas", "kl6", "close", "in", "pensa", 0, 8, {"dia": 10, "ox": -0.6}),
+  // Dia onze.
+  Q(113, "minas", "madrugada", "geral", "dir", "dia", 0, 8, {"dia": 11, "ox": 1.8, "tr": "escuro"}),
+  // Passei o dia tentando sair daquela caverna.
+  Q(114, "caverna", "nublado", "medio", "esq", "explora", 0, 8, {"dia": 11, "ox": -0.95}),
+  // Comecei a escavar uma passagem lateral, mas encontrei uma parede de rocha muito resistente.
+  Q(115, "caverna", "brasa", "geral", "esq", "minera", 0, 8, {"dia": 11, "ox": -1.8}),
+  // Continuei quebrando blocos até encontrar uma pequena abertura.
+  Q(116, "caverna", "brasa2", "close", "esq", "minera", 0, 8, {"dia": 11, "ox": -0.6}),
+  // Quando finalmente consegui sair, percebi que havia voltado para uma região que eu nunca tinha visto.
+  Q(117, "camara", "poente", "medio", "out", "olha", 0, 8.5, {"dia": 11, "ox": 0.95}),
+  // Era uma enorme área subterrânea, com várias colunas de pedra e rios de lava.
+  Q(118, "camara", "belfast", "geral", "dir", "anda", 0, 8.5, {"dia": 11, "ox": 1.8}),
+  // E, no meio daquele lugar, encontrei uma estrutura natural que parecia uma ponte.
+  Q(119, "ponte", "crepusculo", "alto", "dir", "atravessa", 5.0, 16.3, {"dia": 11, "ox": 0, "d": 22, "cy": 3}),
+  // Atravessei e encontrei mais diamantes.
+  Q(120, "ponte", "cinza", "alto", "esq", "atravessa", 5.0, 16.3, {"dia": 11, "ox": 0, "d": 22, "cy": 3}),
+  // A exploração havia sido perigosa, mas pelo menos não tinha sido em vão.
+  Q(121, "camara", "fumaca", "medio", "in", "vitoria", 0, 8.5, {"dia": 11, "ox": 0.95, "k": "vao"}),
+  // Agora eu tinha recursos suficientes para começar a fabricar equipamentos muito melhores.
+  Q(122, "camara", "rocha", "medio", "dir", "pensa", 0, 8.5, {"dia": 11, "ox": 0.95}),
+  // Dia doze.
+  Q(123, "base3", "tumulos", "alto", "desce", "dia", 0.5, 10, {"dia": 12, "ox": 2.4, "tr": "escuro"}),
+  // Voltei para a base e usei os diamantes para melhorar meu equipamento.
+  Q(124, "dentro3", "estrada", "medio", "esq", "fabrica", 0, 9.2, {"dia": 12, "ox": -0.95}),
+  // Também comecei a construir uma sala protegida para guardar os itens mais importantes.
+  Q(125, "dentro3", "kl2", "geral", "voa", "constroi", 0, 9.2, {"dia": 12, "ox": 1.8}),
+  // Não queria perder tudo caso alguma coisa acontecesse.
+  Q(126, "dentro3", "kl6", "rosto", "out", "pensa", 0, 9.2, {"dia": 12, "ox": -0.5}),
+  // Reforcei as paredes com pedra e criei uma entrada mais estreita, que seria mais fácil de defender.
+  Q(127, "dentro3", "madrugada", "medio", "out", "constroi", 0, 9.2, {"dia": 12, "ox": 0.95, "cy": 1.0}),
+  // Mas, quando terminei, percebi que a pequena plantação estava começando a morrer.
+  Q(128, "plantaseca", "nublado", "rosto", "in", "olha", 0, 8.4, {"dia": 12, "ox": -0.5}),
+  // Algumas partes da terra estavam secas e a temperatura parecia estar afetando o crescimento das plantas.
+  Q(129, "plantaseca", "brasa", "close", "dir", "pensa", 0, 8.4, {"dia": 12, "ox": 0.6}),
+  // Minha fonte de comida estava ameaçada.
+  Q(130, "plantaseca", "brasa2", "geral", "esq", "anda", 0, 8.4, {"dia": 12, "ox": -1.8}),
+  // Eu precisava encontrar uma maneira de produzir alimentos em outro lugar.
+  Q(131, "plantaseca", "poente", "medio", "in", "pensa", 0, 8.4, {"dia": 12, "ox": 0.95}),
+  // Dia treze.
+  Q(132, "plantasub", "belfast", "geral", "dir", "dia", 0, 8.4, {"dia": 13, "ox": 1.8, "tr": "escuro"}),
+  // Decidi construir uma plantação subterrânea.
+  Q(133, "plantasub", "crepusculo", "geral", "esq", "constroi", 0, 8.4, {"dia": 13, "ox": -1.8}),
+  // Escolhi uma área próxima à base, mas longe das regiões mais quentes.
+  Q(134, "plantasub", "cinza", "medio", "dir", "anda", 0, 8.4, {"dia": 13, "ox": 0.95}),
+  // Iluminei o espaço, preparei a terra e comecei a plantar novamente.
+  Q(135, "plantasub", "fumaca", "medio", "esq", "planta", 0, 8.4, {"dia": 13, "ox": -0.95, "cy": 1.0}),
+  // Também construí um pequeno reservatório de água.
+  Q(136, "plantasub", "rocha", "medio", "out", "constroi", 0, 8.4, {"dia": 13, "ox": -0.95, "cy": 1.0}),
+  // Depois de algumas tentativas, consegui deixar tudo funcionando.
+  Q(137, "plantasub", "tumulos", "medio", "in", "rega", 0, 8.4, {"dia": 13, "ox": 0.95}),
+  // Era uma solução simples, mas muito importante.
+  Q(138, "plantasub", "estrada", "geral", "in", "planta", 0, 8.4, {"dia": 13, "ox": -1.8}),
+  // Agora eu tinha uma fonte de comida protegida dentro da própria base.
+  Q(139, "plantasub", "kl2", "close", "in", "come", 0, 8.4, {"dia": 13, "ox": 0.6}),
+  // Só que, enquanto trabalhava, ouvi um estrondo vindo do lado de fora.
+  Q(140, "base3", "kl6", "geral", "voa", "tremor", 0.5, 10, {"dia": 13, "ox": -1.8, "k": "estrondo"}),
+  // Quando fui olhar, encontrei uma nova rachadura atravessando o terreno.
+  Q(141, "base3", "madrugada", "medio", "dir", "racha", 0.5, 10, {"dia": 13, "ox": 0.95, "k": "rachadura"}),
+  // E havia lava aparecendo entre as pedras.
+  Q(142, "base3", "nublado", "geral", "out", "lava", 0.5, 10, {"dia": 13, "ox": -1.8, "k": "lava"}),
+  // Dia catorze.
+  Q(143, "fundo", "brasa", "alto", "dir", "dia", 0.2, 8.4, {"dia": 14, "ox": 2.4, "tr": "escuro"}),
+  // A lava estava começando a alcançar regiões que antes eram seguras.
+  Q(144, "lagoa", "brasa2", "geral", "dir", "lava", -0.8, 6.6, {"dia": 14, "ox": 1.8, "k": "lava"}),
+  // Precisava descobrir de onde ela estava vindo.
+  Q(145, "lagoa", "poente", "rosto", "out", "pensa", -0.8, 6.6, {"dia": 14, "ox": 0.5}),
+  // Segui a rachadura pelo terreno até encontrar uma abertura no chão.
+  Q(146, "lagoa", "belfast", "geral", "esq", "racha", -0.8, 6.6, {"dia": 14, "ox": -1.8, "k": "rachadura"}),
+  // Era uma passagem que levava a uma área muito mais profunda do vulcão.
+  Q(147, "borda", "crepusculo", "geral", "dir", "explora", 0.4, 9, {"dia": 14, "ox": 1.8}),
+  // De lá, consegui enxergar um enorme lago de lava.
+  Q(148, "borda", "cinza", "geral", "voa", "olha", 0.4, 9, {"dia": 14, "ox": -1.8}),
+  // A quantidade era assustadora.
+  Q(149, "borda", "fumaca", "medio", "esq", "olha", 0.4, 9, {"dia": 14, "ox": -0.95}),
+  // E o pior: parecia que o nível estava subindo.
+  Q(150, "borda", "rocha", "geral", "out", "lava", 0.4, 9, {"dia": 14, "ox": -1.8, "k": "subindo"}),
+  // Voltei para a base e comecei a construir uma barreira ao redor da região mais vulnerável.
+  Q(151, "base3", "tumulos", "geral", "dir", "constroi", 0.5, 10, {"dia": 14, "ox": 1.8}),
+  // Mas eu sabia que não conseguiria impedir o avanço da lava para sempre.
+  Q(152, "base3", "estrada", "close", "esq", "pensa", 0.5, 10, {"dia": 14, "ox": -0.6}),
+  // Dia quinze.
+  Q(153, "cratera", "kl2", "drone", "voa", "dia", 0, 20, {"dia": 15, "ox": 3.0, "tr": "escuro", "d": 16, "cy": 5}),
+  // Metade do desafio havia passado.
+  Q(154, "base3", "kl6", "alto", "esq", "anda", 0.5, 10, {"dia": 15, "ox": -2.4}),
+  // Eu tinha uma base razoavelmente protegida, comida, equipamentos e recursos.
+  Q(155, "base3", "madrugada", "medio", "out", "pensa", 0.5, 10, {"dia": 15, "ox": 0.95}),
+  // Mas o vulcão estava ficando cada vez mais instável.
+  Q(156, "base3", "nublado", "rosto", "in", "olha", 0.5, 10, {"dia": 15, "ox": -0.5}),
+  // Decidi que precisava construir um abrigo de emergência em uma região mais alta.
+  Q(157, "subida", "brasa", "medio", "in", "constroi", 0, 8.6, {"dia": 15, "ox": 0.95, "cy": 1.0}),
+  // Comecei a procurar um local seguro e encontrei uma plataforma de pedra distante da área principal de lava.
+  Q(158, "subida", "brasa2", "medio", "dir", "explora", 0, 8.6, {"dia": 15, "ox": 0.95}),
+  // Passei o dia construindo uma pequena estrutura reforçada.
+  Q(159, "alto", "poente", "geral", "esq", "constroi", 0, 10.4, {"dia": 15, "ox": -1.8}),
+  // Coloquei baús, uma fornalha, camas e alguns recursos básicos.
+  Q(160, "alto", "belfast", "medio", "esq", "bau", 0, 10.4, {"dia": 15, "ox": -0.95}),
+  // Não seria minha casa principal.
+  Q(161, "alto", "crepusculo", "rosto", "out", "pensa", 0, 10.4, {"dia": 15, "ox": 0.5}),
+  // Seria meu último refúgio caso tudo desse errado.
+  Q(162, "alto", "cinza", "geral", "esq", "anda", 0, 10.4, {"dia": 15, "ox": -1.8}),
+  // E eu tinha a sensação de que precisaria dele.
+  Q(163, "alto", "fumaca", "close", "dir", "pensa", 0, 10.4, {"dia": 15, "ox": 0.6}),
+  // Dia dezesseis.
+  Q(164, "caverna", "rocha", "geral", "voa", "dia", 0, 8, {"dia": 16, "ox": -1.8, "tr": "escuro"}),
+  // Hoje voltei à caverna dos diamantes para procurar mais recursos.
+  Q(165, "minas", "tumulos", "geral", "dir", "explora", 0, 8, {"dia": 16, "ox": 1.8}),
+  // Eu queria fabricar equipamentos melhores antes que fosse tarde demais.
+  Q(166, "minas", "estrada", "medio", "out", "minera", 0, 8, {"dia": 16, "ox": -0.95}),
+  // A exploração começou bem, mas logo encontrei uma passagem que estava completamente diferente.
+  Q(167, "minas", "kl2", "medio", "esq", "explora", 0, 8, {"dia": 16, "ox": -0.95}),
+  // Vários blocos haviam desabado.
+  Q(168, "minas", "kl6", "geral", "dir", "desaba", 0, 8, {"dia": 16, "ox": 1.8, "k": "blocos"}),
+  // O caminho estava bloqueado e o chão tinha novas rachaduras.
+  Q(169, "minas", "madrugada", "medio", "dir", "racha", 0, 8, {"dia": 16, "ox": 0.95, "k": "rachaduras"}),
+  // Tentei contornar o desabamento e encontrei uma pequena sala natural cheia de minério.
+  Q(170, "minas", "nublado", "geral", "esq", "desaba", 0, 8, {"dia": 16, "ox": -1.8, "k": "desabamento"}),
+  // Consegui pegar alguns recursos, mas ouvi um som muito alto vindo de baixo.
+  Q(171, "camara", "brasa", "medio", "esq", "tremor", 0, 8.5, {"dia": 16, "ox": -0.95, "k": "som"}),
+  // Uma explosão de lava lançou partículas pelo corredor.
+  Q(172, "camara", "brasa2", "geral", "in", "explosao", 0, 8.5, {"dia": 16, "ox": -1.8, "k": "explosao"}),
+  // Saí correndo.
+  Q(173, "caverna", "poente", "geral", "dir", "corre", 0, 8, {"dia": 16, "ox": 1.8}),
+  // Não queria descobrir o que aconteceria se aquela passagem inteira desabasse.
+  Q(174, "caverna", "belfast", "geral", "out", "desaba", 0, 8, {"dia": 16, "ox": -1.8, "k": "desabasse"}),
+  // Dia dezessete.
+  Q(175, "base4", "crepusculo", "alto", "desce", "dia", 0.5, 9.6, {"dia": 17, "ox": 2.4, "tr": "escuro"}),
+  // Quando voltei para a base, encontrei uma surpresa terrível.
+  Q(176, "base4", "cinza", "geral", "dir", "olha", 0.5, 9.6, {"dia": 17, "ox": 1.8}),
+  // Parte da minha parede havia sido destruída.
+  Q(177, "dentro4", "fumaca", "medio", "out", "olha", 0, 9.0, {"dia": 17, "ox": 0.95}),
+  // Alguns blocos estavam espalhados pelo chão e um dos baús havia sido atingido.
+  Q(178, "dentro4", "rocha", "geral", "esq", "bau", 0, 9.0, {"dia": 17, "ox": -1.8}),
+  // Felizmente, consegui salvar meus itens mais importantes.
+  Q(179, "dentro4", "tumulos", "medio", "in", "bau", 0, 9.0, {"dia": 17, "ox": 0.95}),
+  // Mas aquilo significava que minha base não era tão segura quanto eu imaginava.
+  Q(180, "dentro3", "estrada", "medio", "dir", "pensa", 0, 9.2, {"dia": 17, "ox": 0.95}),
+  // Passei o dia reconstruindo a área danificada e reforçando o teto.
+  Q(181, "dentro3", "kl2", "medio", "esq", "constroi", 0, 9.2, {"dia": 17, "ox": -0.95, "cy": 1.0}),
+  // Também criei uma segunda camada de proteção.
+  Q(182, "dentro3", "kl6", "geral", "in", "constroi", 0, 9.2, {"dia": 17, "ox": -1.8}),
+  // Agora minha base estava muito mais resistente.
+  Q(183, "dentro3", "madrugada", "medio", "esq", "anda", 0, 9.2, {"dia": 17, "ox": -0.95}),
+  // Mas eu precisava aceitar uma realidade: o vulcão estava ficando cada vez mais perigoso.
+  Q(184, "dentro3", "nublado", "rosto", "in", "pensa", 0, 9.2, {"dia": 17, "ox": -0.5}),
+  // Dia dezoito.
+  Q(185, "camara", "brasa", "geral", "voa", "dia", 0, 8.5, {"dia": 18, "ox": 1.8, "tr": "escuro"}),
+  // Hoje decidi investigar uma região que ficava atrás da grande câmara de lava.
+  Q(186, "camara", "brasa2", "geral", "dir", "explora", 0, 8.5, {"dia": 18, "ox": 1.8}),
+  // Eu ainda não sabia até onde aquele lugar se estendia.
+  Q(187, "camara", "poente", "close", "in", "pensa", 0, 8.5, {"dia": 18, "ox": 0.6}),
+  // Preparei equipamentos e comecei a atravessar uma série de plataformas naturais.
+  Q(188, "camara", "belfast", "medio", "esq", "explora", 0, 8.5, {"dia": 18, "ox": -0.95}),
+  // Depois de muito caminhar, encontrei uma passagem enorme.
+  Q(189, "camara", "crepusculo", "geral", "dir", "explora", 0, 8.5, {"dia": 18, "ox": 1.8}),
+  // Ela levava a uma caverna com várias formações de pedra e uma quantidade impressionante de lava.
+  Q(190, "camara", "cinza", "medio", "dir", "explora", 0, 8.5, {"dia": 18, "ox": 0.95}),
+  // Mas havia algo ainda mais estranho.
+  Q(191, "fundo", "fumaca", "alto", "dir", "anda", 0.2, 8.4, {"dia": 18, "ox": 2.4}),
+  // O chão estava coberto por blocos diferentes,
+  Q(192, "fundo", "rocha", "rosto", "out", "olha", 0.2, 8.4, {"dia": 18, "ox": -0.5, "ate": "como"}),
+  // como se aquela região tivesse sido completamente modificada por uma erupção antiga.
+  Q(192, "fundo", "tumulos", "geral", "esq", "olha", 0.2, 8.4, {"dia": 18, "ox": -1.8, "w": "como"}),
+  // Talvez aquele lugar já tivesse passado por algo parecido antes.
+  Q(193, "fundo", "estrada", "geral", "dir", "anda", 0.2, 8.4, {"dia": 18, "ox": 1.8}),
+  // Continuei explorando e encontrei uma saída que levava para uma parte mais alta do vulcão.
+  Q(194, "subida", "kl2", "geral", "esq", "explora", 0, 8.6, {"dia": 18, "ox": -1.8}),
+  // Era uma descoberta importante.
+  Q(195, "subida", "kl6", "medio", "esq", "anda", 0, 8.6, {"dia": 18, "ox": -0.95}),
+  // Eu finalmente tinha encontrado um caminho alternativo para atravessar aquela região.
+  Q(196, "subida", "madrugada", "medio", "dir", "explora", 0, 8.6, {"dia": 18, "ox": 0.95}),
+  // Dia dezenove.
+  Q(197, "corredor", "nublado", "geral", "out", "dia", 0, 9, {"dia": 19, "ox": -1.8, "tr": "escuro"}),
+  // Decidi usar a nova passagem para transportar alguns recursos até meu abrigo de emergência.
+  Q(198, "corredor", "brasa", "geral", "dir", "carrega", 0, 9, {"dia": 19, "ox": 1.8}),
+  // A ideia era deixar comida, ferramentas e materiais de construção nos dois lugares.
+  Q(199, "corredor", "brasa2", "geral", "esq", "bau", 0, 9, {"dia": 19, "ox": -1.8}),
+  // Assim, se minha base principal fosse destruída, eu não perderia tudo.
+  Q(200, "corredor", "poente", "medio", "in", "pensa", 0, 9, {"dia": 19, "ox": 0.95}),
+  // Passei boa parte do dia fazendo viagens entre os abrigos.
+  Q(201, "corredor", "belfast", "medio", "dir", "carrega", 0, 9, {"dia": 19, "ox": 0.95}),
+  // Mas, durante uma delas, aconteceu algo que me deixou desesperado.
+  Q(202, "corredor", "crepusculo", "medio", "esq", "olha", 0, 9, {"dia": 19, "ox": -0.95}),
+  // Uma parte da passagem desabou bem na minha frente.
+  Q(203, "corredor", "cinza", "geral", "in", "desaba", 0, 9, {"dia": 19, "ox": -1.8, "k": "desabou"}),
+  // Fiquei preso do outro lado com poucos blocos e quase nenhuma comida.
+  Q(204, "corredor", "fumaca", "close", "esq", "cansado", 0, 9, {"dia": 19, "ox": -0.6}),
+  // Tive que improvisar uma escada de pedra para conseguir subir por uma abertura.
+  Q(205, "subida", "rocha", "geral", "voa", "escala", 0, 8.6, {"dia": 19, "ox": -1.8}),
+  // Demorei muito, mas consegui voltar.
+  Q(206, "subida", "tumulos", "alto", "esq", "anda", 0, 8.6, {"dia": 19, "ox": -2.4}),
+  // Aquela rota já não era tão confiável quanto parecia.
+  Q(207, "corredor", "estrada", "rosto", "in", "pensa", 0, 9, {"dia": 19, "ox": -0.5}),
+  // Dia vinte.
+  Q(208, "cratera", "kl2", "drone", "in", "dia", 0, 20, {"dia": 20, "ox": 3.0, "tr": "escuro", "d": 16, "cy": 5}),
+  // Vinte dias.
+  Q(209, "cratera", "kl6", "drone", "voa", "vista", 0, 20, {"dia": 20, "ox": -3.0, "d": 16, "cy": 5}),
+  // Faltavam apenas dez dias para terminar o desafio.
+  Q(210, "base3", "madrugada", "close", "dir", "pensa", 0.5, 10, {"dia": 20, "ox": 0.6}),
+  // Eu estava muito mais preparado do que no começo,
+  Q(211, "dentro3", "nublado", "geral", "out", "vista", 0, 9.2, {"dia": 20, "ox": -1.8, "ate": "mas"}),
+  // mas também estava cercado por sinais de que o vulcão poderia entrar em erupção.
+  Q(211, "dentro3", "brasa", "geral", "dir", "vista", 0, 9.2, {"dia": 20, "ox": 1.8, "w": "mas"}),
+  // Hoje decidi fazer uma última grande preparação.
+  Q(212, "dentro3", "brasa2", "medio", "out", "pensa", 0, 9.2, {"dia": 20, "ox": -0.95}),
+  // Reforcei a base principal, organizei os baús e separei os equipamentos que levaria caso precisasse fugir.
+  Q(213, "dentro3", "poente", "medio", "in", "bau", 0, 9.2, {"dia": 20, "ox": 0.95}),
+  // Também construí uma passagem mais larga entre o abrigo e a saída de emergência.
+  Q(214, "tunel", "belfast", "medio", "dir", "constroi", 0, 7.5, {"dia": 20, "ox": 0.3, "cy": 1.0}),
+  // Queria conseguir atravessá-la rapidamente, mesmo carregando meus itens.
+  Q(215, "tunel", "crepusculo", "geral", "esq", "carrega", 0, 7.5, {"dia": 20, "ox": -0.3}),
+  // Quando terminei, ouvi um rugido vindo das profundezas.
+  Q(216, "base3", "cinza", "geral", "in", "tremor", 0.5, 10, {"dia": 20, "ox": -1.8, "k": "rugido"}),
+  // Não parecia um simples tremor.
+  Q(217, "base3", "fumaca", "medio", "esq", "tremor", 0.5, 10, {"dia": 20, "ox": -0.95, "k": "tremor"}),
+  // Era um som contínuo, como se alguma coisa gigantesca estivesse se movendo lá embaixo.
+  Q(218, "base3", "rocha", "rosto", "out", "olha", 0.5, 10, {"dia": 20, "ox": -0.5}),
+  // E eu estava começando a ficar sem tempo.
+  Q(219, "base3", "tumulos", "rosto", "in", "pensa", 0.5, 10, {"dia": 20, "ox": 0.5}),
+  // Dia vinte e um.
+  Q(220, "plantaseca", "estrada", "alto", "desce", "dia", 0, 8.4, {"dia": 21, "ox": -2.4, "tr": "escuro"}),
+  // Acordei e encontrei uma parte da minha plantação destruída.
+  Q(221, "plantaseca", "kl2", "geral", "voa", "olha", 0, 8.4, {"dia": 21, "ox": 1.8}),
+  // Alguns blocos haviam sido quebrados e a água tinha desaparecido.
+  Q(222, "plantaseca", "kl6", "medio", "out", "olha", 0, 8.4, {"dia": 21, "ox": -0.95}),
+  // A temperatura estava tão alta que manter aquela área funcionando estava se tornando impossível.
+  Q(223, "plantaseca", "madrugada", "close", "in", "pensa", 0, 8.4, {"dia": 21, "ox": 0.6}),
+  // Tentei reconstruir tudo, mas percebi que não valia mais a pena.
+  Q(224, "plantaseca", "nublado", "medio", "in", "pensa", 0, 8.4, {"dia": 21, "ox": -0.95}),
+  // Decidi recolher o que ainda restava e guardar toda a comida nos baús.
+  Q(225, "plantaseca", "brasa", "geral", "out", "bau", 0, 8.4, {"dia": 21, "ox": 1.8}),
+  // A partir daquele momento, minha prioridade seria economizar recursos.
+  Q(226, "alto", "brasa2", "rosto", "out", "pensa", 0, 10.4, {"dia": 21, "ox": -0.5}),
+  // Também comecei a transportar materiais para o abrigo de emergência.
+  Q(227, "alto", "poente", "medio", "dir", "carrega", 0, 10.4, {"dia": 21, "ox": 0.95}),
+  // Eu não queria esperar o vulcão destruir minha casa para começar a fugir.
+  Q(228, "alto", "belfast", "rosto", "in", "olha", 0, 10.4, {"dia": 21, "ox": -0.5}),
+  // Dia vinte e dois.
+  Q(229, "base4", "crepusculo", "geral", "dir", "dia", 0.5, 9.6, {"dia": 22, "ox": 1.8, "tr": "escuro"}),
+  // Hoje aconteceu algo que eu não esperava.
+  Q(230, "base4", "cinza", "close", "esq", "pensa", 0.5, 9.6, {"dia": 22, "ox": -0.6}),
+  // Uma grande parte do terreno perto da entrada principal simplesmente desabou.
+  Q(231, "base4", "fumaca", "geral", "esq", "desaba", 0.5, 9.6, {"dia": 22, "ox": -1.8, "k": "desabou"}),
+  // Quando a poeira baixou, encontrei uma enorme abertura no chão.
+  Q(232, "base4", "rocha", "geral", "in", "olha", 0.5, 9.6, {"dia": 22, "ox": -1.8}),
+  // Era possível enxergar a lava muito mais perto da superfície.
+  Q(233, "base4", "tumulos", "medio", "esq", "olha", 0.5, 9.6, {"dia": 22, "ox": -0.95}),
+  // A passagem que eu usava para sair da base estava quase destruída.
+  Q(234, "base4", "estrada", "rosto", "out", "olha", 0.5, 9.6, {"dia": 22, "ox": -0.5}),
+  // Tentei construir uma ponte improvisada, mas o terreno continuava desmoronando.
+  Q(235, "base4", "kl2", "geral", "voa", "desaba", 0.5, 9.6, {"dia": 22, "ox": 1.8, "k": "desmoronando"}),
+  // Então tomei uma decisão: abandonaria aquela saída.
+  Q(236, "tunel", "kl6", "medio", "out", "pensa", 0, 7.5, {"dia": 22, "ox": -0.3}),
+  // Passei o resto do dia reforçando o túnel de emergência.
+  Q(237, "tunel", "madrugada", "geral", "out", "constroi", 0, 7.5, {"dia": 22, "ox": 0.3}),
+  // A partir de agora, ele seria minha principal rota de fuga.
+  Q(238, "tunel", "nublado", "geral", "dir", "anda", 0, 7.5, {"dia": 22, "ox": 0.3}),
+  // Dia vinte e três.
+  Q(239, "alto", "brasa", "alto", "dir", "dia", 0, 10.4, {"dia": 23, "ox": 2.4, "tr": "escuro"}),
+  // Eu precisava descobrir se o abrigo de emergência realmente conseguiria me proteger.
+  Q(240, "alto", "brasa2", "rosto", "in", "pensa", 0, 10.4, {"dia": 23, "ox": -0.5}),
+  // Levei alguns recursos até lá e comecei a reforçar a estrutura.
+  Q(241, "alto", "poente", "medio", "in", "constroi", 0, 10.4, {"dia": 23, "ox": 0.95, "cy": 1.0}),
+  // Construí paredes mais grossas, protegi a entrada e criei um pequeno espaço para guardar comida.
+  Q(242, "alto", "belfast", "geral", "esq", "constroi", 0, 10.4, {"dia": 23, "ox": -1.8}),
+  // Também deixei uma cama e uma fornalha.
+  Q(243, "alto", "crepusculo", "medio", "dir", "bau", 0, 10.4, {"dia": 23, "ox": 0.95}),
+  // Mas, enquanto terminava a construção, um tremor fez parte do teto cair.
+  Q(244, "alto2", "cinza", "geral", "in", "tremor", 0, 10.4, {"dia": 23, "ox": -1.8, "k": "tremor"}),
+  // Um bloco enorme atingiu a entrada e quase me deixou preso.
+  Q(245, "alto2", "fumaca", "geral", "voa", "desaba", 0, 10.4, {"dia": 23, "ox": 1.8, "k": "bloco"}),
+  // Consegui remover os escombros, mas percebi que até aquele lugar poderia ser destruído.
+  Q(246, "alto2", "rocha", "medio", "esq", "constroi", 0, 10.4, {"dia": 23, "ox": -0.95, "cy": 1.0}),
+  // Eu precisava de um plano ainda melhor.
+  Q(247, "alto2", "tumulos", "close", "dir", "pensa", 0, 10.4, {"dia": 23, "ox": 0.6}),
+  // Dia vinte e quatro.
+  Q(248, "subida", "estrada", "alto", "esq", "dia", 0, 8.6, {"dia": 24, "ox": -2.4, "tr": "escuro"}),
+  // Passei o dia procurando uma rota que levasse para fora da região mais perigosa do vulcão.
+  Q(249, "subida", "kl2", "geral", "esq", "explora", 0, 8.6, {"dia": 24, "ox": -1.8}),
+  // Voltei à passagem que havia descoberto no dia dezoito e comecei a explorar o caminho além dela.
+  Q(250, "subida", "kl6", "medio", "dir", "explora", 0, 8.6, {"dia": 24, "ox": 0.95}),
+  // Encontrei uma subida estreita que levava até uma área externa.
+  Q(251, "subida", "madrugada", "geral", "dir", "olha", 0, 8.6, {"dia": 24, "ox": 1.8}),
+  // Era difícil de atravessar, mas parecia ser a melhor chance de escapar caso o vulcão entrasse em erupção.
+  Q(252, "subida", "nublado", "medio", "in", "olha", 0, 8.6, {"dia": 24, "ox": -0.95}),
+  // Marquei o caminho com tochas e coloquei blocos para facilitar a subida.
+  Q(253, "subida", "brasa", "geral", "esq", "constroi", 0, 8.6, {"dia": 24, "ox": -1.8}),
+  // Depois voltei para a base e comecei a separar meus equipamentos.
+  Q(254, "dentro3", "brasa2", "geral", "in", "bau", 0, 9.2, {"dia": 24, "ox": -1.8}),
+  // Eu já não estava construindo para viver confortavelmente.
+  Q(255, "dentro3", "poente", "medio", "dir", "constroi", 0, 9.2, {"dia": 24, "ox": 0.95, "cy": 1.0}),
+  // Estava construindo para conseguir fugir.
+  Q(256, "dentro3", "belfast", "medio", "esq", "pensa", 0, 9.2, {"dia": 24, "ox": -0.95}),
+  // Dia vinte e cinco.
+  Q(257, "base5", "crepusculo", "geral", "voa", "dia", 0.5, 9.4, {"dia": 25, "ox": 1.8, "tr": "escuro"}),
+  // Hoje o vulcão finalmente mostrou que alguma coisa muito séria estava acontecendo.
+  Q(258, "dentro4", "cinza", "rosto", "out", "olha", 0, 9.0, {"dia": 25, "ox": -0.5}),
+  // Um tremor gigantesco sacudiu toda a região.
+  Q(259, "dentro4", "fumaca", "medio", "out", "tremor", 0, 9.0, {"dia": 25, "ox": 0.95, "k": "tremor"}),
+  // O teto da base rachou e vários blocos caíram.
+  Q(260, "dentro4", "rocha", "geral", "out", "desaba", 0, 9.0, {"dia": 25, "ox": -1.8, "k": "blocos"}),
+  // A lava começou a invadir uma das passagens que levavam até minha casa.
+  Q(261, "dentro4", "tumulos", "geral", "dir", "lava", 0, 9.0, {"dia": 25, "ox": 1.8, "k": "lava"}),
+  // Corri para retirar os recursos mais importantes.
+  Q(262, "base5", "estrada", "geral", "esq", "corre", 0.5, 9.4, {"dia": 25, "ox": -1.8}),
+  // Consegui salvar comida, ferramentas, armadura e os diamantes.
+  Q(263, "base5", "kl2", "medio", "in", "bau", 0.5, 9.4, {"dia": 25, "ox": 0.95}),
+  // Mas perdi boa parte dos materiais que havia armazenado.
+  Q(264, "base5", "kl6", "rosto", "in", "pensa", 0.5, 9.4, {"dia": 25, "ox": -0.5}),
+  // Minha base estava praticamente condenada.
+  Q(265, "base5", "madrugada", "geral", "in", "olha", 0.5, 9.4, {"dia": 25, "ox": 1.8}),
+  // Não havia mais sentido em tentar reconstruí-la.
+  Q(266, "base5", "nublado", "close", "in", "pensa", 0.5, 9.4, {"dia": 25, "ox": -0.6}),
+  // Eu precisava aceitar que aquele lugar deixaria de ser minha casa.
+  Q(267, "base5", "brasa", "medio", "dir", "pensa", 0.5, 9.4, {"dia": 25, "ox": 0.95}),
+  // Dia vinte e seis.
+  Q(268, "corredor", "brasa2", "alto", "desce", "dia", 0, 9, {"dia": 26, "ox": -2.4, "tr": "escuro"}),
+  // Abandonei a base principal.
+  Q(269, "corredor", "poente", "medio", "esq", "anda", 0, 9, {"dia": 26, "ox": -0.95}),
+  // Levei tudo o que consegui salvar até o abrigo de emergência.
+  Q(270, "corredor", "belfast", "geral", "esq", "carrega", 0, 9, {"dia": 26, "ox": -1.8}),
+  // Foi uma viagem complicada, porque algumas partes do caminho já estavam cobertas por lava.
+  Q(271, "corredor", "crepusculo", "geral", "out", "lava", 0, 9, {"dia": 26, "ox": 1.8, "k": "lava"}),
+  // Tive que construir pequenas pontes e improvisar passagens para conseguir atravessar.
+  Q(272, "corredor", "cinza", "geral", "dir", "coloca", 0, 9, {"dia": 26, "ox": 1.8}),
+  // Quando finalmente cheguei, organizei meus recursos e preparei os equipamentos.
+  Q(273, "alto2", "fumaca", "geral", "esq", "bau", 0, 10.4, {"dia": 26, "ox": -1.8}),
+  // Ainda faltavam quatro dias.
+  Q(274, "alto2", "rocha", "rosto", "out", "pensa", 0, 10.4, {"dia": 26, "ox": -0.5}),
+  // Eu estava cansado, com poucos recursos e sem uma casa de verdade.
+  Q(275, "alto2", "tumulos", "medio", "out", "cansado", 0, 10.4, {"dia": 26, "ox": 0.95}),
+  // Mas pelo menos ainda estava vivo.
+  Q(276, "alto2", "estrada", "close", "esq", "vitoria", 0, 10.4, {"dia": 26, "ox": -0.6, "k": "vivo"}),
+  // E agora só precisava resistir até o final.
+  Q(277, "alto2", "kl2", "close", "dir", "pensa", 0, 10.4, {"dia": 26, "ox": 0.6}),
+  // Dia vinte e sete.
+  Q(278, "alto2", "kl6", "alto", "dir", "dia", 0, 10.4, {"dia": 27, "ox": 2.4, "tr": "escuro"}),
+  // A situação ficou ainda pior.
+  Q(279, "alto2", "madrugada", "medio", "in", "olha", 0, 10.4, {"dia": 27, "ox": 0.95}),
+  // Durante a noite, um tremor abriu uma rachadura perto do abrigo de emergência.
+  Q(280, "alto2", "noite", "geral", "in", "tremor", 0, 10.4, {"dia": 27, "ox": -1.8, "k": "tremor"}),
+  // A entrada ficou parcialmente bloqueada e algumas pedras começaram a cair do teto.
+  Q(281, "alto2", "nublado", "geral", "voa", "desaba", 0, 10.4, {"dia": 27, "ox": 1.8, "k": "cair"}),
+  // Tentei reforçar a estrutura, mas percebi que não seria seguro permanecer ali por muito tempo.
+  Q(282, "alto2", "brasa", "geral", "out", "constroi", 0, 10.4, {"dia": 27, "ox": -1.8}),
+  // Então decidi levar parte dos meus recursos até a saída externa.
+  Q(283, "subida", "brasa2", "medio", "dir", "carrega", 0, 8.6, {"dia": 27, "ox": 0.95}),
+  // Construí um pequeno esconderijo perto da subida e deixei comida, ferramentas e blocos de construção.
+  Q(284, "subida", "poente", "medio", "esq", "constroi", 0, 8.6, {"dia": 27, "ox": -0.95, "cy": 1.0}),
+  // Se precisasse fugir, não teria que carregar tudo de uma vez.
+  Q(285, "subida", "belfast", "medio", "out", "pensa", 0, 8.6, {"dia": 27, "ox": 0.95}),
+  // Eu estava praticamente vivendo com uma mochila pronta para escapar.
+  Q(286, "subida", "crepusculo", "geral", "dir", "carrega", 0, 8.6, {"dia": 27, "ox": 1.8}),
+  // Dia vinte e oito.
+  Q(287, "borda", "cinza", "geral", "esq", "dia", 0.4, 9, {"dia": 28, "ox": -1.8, "tr": "escuro"}),
+  // Hoje decidi fazer uma última exploração antes do final.
+  Q(288, "camara", "fumaca", "geral", "dir", "explora", 0, 8.5, {"dia": 28, "ox": 1.8}),
+  // Queria encontrar mais recursos e verificar se a rota de fuga ainda estava aberta.
+  Q(289, "camara", "rocha", "rosto", "in", "pensa", 0, 8.5, {"dia": 28, "ox": 0.5}),
+  // Atravessei a passagem externa e cheguei a uma região com várias plataformas de pedra.
+  Q(290, "camara", "tumulos", "medio", "esq", "explora", 0, 8.5, {"dia": 28, "ox": -0.95}),
+  // O cenário estava completamente diferente.
+  Q(291, "camara", "estrada", "rosto", "out", "olha", 0, 8.5, {"dia": 28, "ox": 0.5}),
+  // Havia fumaça, rachaduras e lava escorrendo por lugares onde antes existia apenas pedra.
+  Q(292, "camara", "kl2", "geral", "voa", "racha", 0, 8.5, {"dia": 28, "ox": -1.8, "k": "rachaduras"}),
+  // Encontrei alguns minérios e consegui recolher materiais suficientes para construir uma última ponte.
+  Q(293, "borda", "kl6", "geral", "out", "minera", 0.4, 9, {"dia": 28, "ox": 1.8}),
+  // Mas, quando estava voltando, uma explosão aconteceu perto de mim.
+  Q(294, "borda", "madrugada", "geral", "dir", "explosao", 0.4, 9, {"dia": 28, "ox": 1.8, "k": "explosao"}),
+  // Fui lançado contra a parede e perdi parte da minha vida.
+  Q(295, "borda", "nublado", "geral", "esq", "lancado", 0.4, 9, {"dia": 28, "ox": -1.8, "k": "lancado"}),
+  // Consegui escapar, mas não havia mais dúvidas.
+  Q(296, "borda", "brasa", "close", "in", "pensa", 0.4, 9, {"dia": 28, "ox": -0.6}),
+  // O vulcão estava prestes a entrar em erupção.
+  Q(297, "borda", "brasa2", "alto", "esq", "vista", 0.4, 9, {"dia": 28, "ox": -2.4}),
+  // Dia vinte e nove.
+  Q(298, "alto2", "poente", "alto", "desce", "dia", 0, 10.4, {"dia": 29, "ox": -2.4, "tr": "escuro"}),
+  // Esse era o último dia antes de completar o desafio.
+  Q(299, "alto2", "belfast", "medio", "dir", "pensa", 0, 10.4, {"dia": 29, "ox": 0.95}),
+  // Passei o dia inteiro preparando minha fuga.
+  Q(300, "alto2", "crepusculo", "medio", "esq", "bau", 0, 10.4, {"dia": 29, "ox": -0.95}),
+  // Organizei a comida, coloquei minha melhor armadura e separei as ferramentas mais importantes.
+  Q(301, "alto2", "cinza", "close", "esq", "fabrica", 0, 10.4, {"dia": 29, "ox": -0.6}),
+  // Também fui até a entrada da rota externa para verificar se ainda conseguia atravessar.
+  Q(302, "subida", "fumaca", "geral", "dir", "explora", 0, 8.6, {"dia": 29, "ox": 1.8}),
+  // A passagem estava parcialmente destruída, mas ainda era possível passar.
+  Q(303, "subida", "rocha", "medio", "esq", "explora", 0, 8.6, {"dia": 29, "ox": -0.95}),
+  // Voltei ao abrigo e esperei.
+  Q(304, "alto2", "tumulos", "close", "dir", "cansado", 0, 10.4, {"dia": 29, "ox": 0.6}),
+  // Então aconteceu.
+  Q(305, "corredor", "estrada", "geral", "voa", "olha", 0, 9, {"dia": 29, "ox": 1.8}),
+  // Um estrondo gigantesco fez tudo tremer.
+  Q(306, "corredor", "kl2", "medio", "in", "tremor", 0, 9, {"dia": 29, "ox": -0.95, "k": "estrondo"}),
+  // Olhei para a entrada e vi uma enorme quantidade de lava avançando pelo corredor.
+  Q(307, "corredor", "kl6", "geral", "out", "lava", 0, 9, {"dia": 29, "ox": 1.8, "k": "lava"}),
+  // A fumaça começou a tomar conta do ambiente.
+  Q(308, "corredor", "madrugada", "geral", "dir", "fumaca", 0, 9, {"dia": 29, "ox": 1.8}),
+  // O teto estava rachando.
+  Q(309, "corredor", "nublado", "medio", "dir", "racha", 0, 9, {"dia": 29, "ox": 0.95, "k": "rachando"}),
+  // Eu tinha passado vinte e nove dias tentando sobreviver naquele vulcão.
+  Q(310, "corredor", "brasa", "rosto", "in", "pensa", 0, 9, {"dia": 29, "ox": -0.5}),
+  // E agora precisava enfrentar o pior momento de todos.
+  Q(311, "corredor", "brasa2", "close", "in", "pensa", 0, 9, {"dia": 29, "ox": 0.6}),
+  // Dia trinta.
+  Q(312, "cratera", "poente", "drone", "in", "dia", 0, 20, {"dia": 30, "ox": -3.0, "tr": "escuro", "d": 16, "cy": 5}),
+  // O vulcão entrou em erupção.
+  Q(313, "corredor", "belfast", "geral", "esq", "erupcao", 0, 9, {"dia": 30, "ox": -1.8, "k": "erupcao"}),
+  // Não era mais um tremor isolado ou uma pequena rachadura.
+  Q(314, "corredor", "crepusculo", "geral", "in", "tremor", 0, 9, {"dia": 30, "ox": -1.8, "k": "tremor"}),
+  // O chão inteiro estava desabando.
+  Q(315, "corredor", "cinza", "geral", "voa", "desaba", 0, 9, {"dia": 30, "ox": 1.8, "k": "desabando"}),
+  // A lava começou a invadir o abrigo e eu tive que abandonar tudo.
+  Q(316, "alto2", "fumaca", "geral", "out", "lava", 0, 10.4, {"dia": 30, "ox": -1.8, "k": "lava"}),
+  // Peguei apenas meus equipamentos, comida e alguns recursos.
+  Q(317, "alto2", "rocha", "geral", "dir", "bau", 0, 10.4, {"dia": 30, "ox": 1.8}),
+  // Corri em direção à passagem de emergência.
+  Q(318, "corredor", "tumulos", "geral", "esq", "corre", 0, 9, {"dia": 30, "ox": -1.8}),
+  // Mas o caminho que eu havia preparado estava parcialmente destruído.
+  Q(319, "corredor", "estrada", "medio", "esq", "olha", 0, 9, {"dia": 30, "ox": -0.95}),
+  // Tentei atravessar os escombros enquanto pedras caíam ao meu redor.
+  Q(320, "corredor", "kl2", "geral", "in", "desaba", 0, 9, {"dia": 30, "ox": -1.8, "k": "escombros"}),
+  // Em determinado momento, a passagem ficou completamente bloqueada.
+  Q(321, "corredor", "kl6", "rosto", "out", "olha", 0, 9, {"dia": 30, "ox": 0.5}),
+  // Eu estava preso.
+  Q(322, "corredor", "madrugada", "geral", "voa", "olha", 0, 9, {"dia": 30, "ox": -1.8}),
+  // A lava continuava avançando e não havia tempo para voltar.
+  Q(323, "corredor", "nublado", "geral", "out", "lava", 0, 9, {"dia": 30, "ox": 1.8, "k": "lava"}),
+  // Comecei a quebrar os blocos que estavam na minha frente, abrindo uma pequena passagem entre as rochas.
+  Q(324, "subida", "brasa", "medio", "out", "quebra", 0, 8.6, {"dia": 30, "ox": -0.95}),
+  // Consegui atravessar, mas havia outro problema.
+  Q(325, "subida", "brasa2", "alto", "dir", "anda", 0, 8.6, {"dia": 30, "ox": 2.4}),
+  // A subida até a saída estava desmoronando.
+  Q(326, "subida", "poente", "geral", "dir", "desaba", 0, 8.6, {"dia": 30, "ox": 1.8, "k": "desmoronando"}),
+  // Coloquei blocos rapidamente para criar uma escada improvisada e comecei a subir.
+  Q(327, "subida", "belfast", "medio", "in", "escala", 0, 8.6, {"dia": 30, "ox": 0.95}),
+  // A lava estava logo atrás de mim.
+  Q(328, "subida", "crepusculo", "geral", "esq", "lava", 0, 8.6, {"dia": 30, "ox": -1.8, "k": "lava"}),
+  // Quando finalmente alcancei a parte externa, uma explosão gigantesca aconteceu dentro do vulcão.
+  Q(329, "externo", "cinza", "geral", "in", "explosao", 0, 10, {"dia": 30, "ox": 1.8, "k": "explosao"}),
+  // Olhei para trás e vi a região onde eu havia construído minha primeira base desaparecer em meio à fumaça e à la
+  Q(330, "externo", "fumaca", "alto", "esq", "vista", 0, 10, {"dia": 30, "ox": -2.4}),
+  // Eu tinha perdido praticamente tudo.
+  Q(331, "externo", "rocha", "geral", "dir", "anda", 0, 10, {"dia": 30, "ox": 1.8}),
+  // Minha casa, meus baús, minhas construções e todos aqueles dias de trabalho.
+  Q(332, "externo", "tumulos", "medio", "dir", "pensa", 0, 10, {"dia": 30, "ox": 0.95}),
+  // Mas eu estava vivo.
+  Q(333, "externo", "estrada", "medio", "esq", "vitoria", 0, 10, {"dia": 30, "ox": -0.95, "k": "vivo"}),
+  // Depois de trinta dias sobrevivendo dentro de um vulcão, finalmente consegui escapar.
+  Q(334, "externo", "kl2", "close", "esq", "vitoria", 0, 10, {"dia": 30, "ox": -0.6, "k": "consegui"}),
+  // E, sinceramente, nunca mais quero chegar perto de um lugar desses.
+  Q(335, "externo", "kl6", "alto", "desce", "vista", 0, 10, {"dia": 30, "ox": 2.4}),
+];
+SH.push(...GERADOS);
 
 // ---------------- variedade: movimentos de câmera e transições (sem repetir em sequência) ----------------
 { const CICLO: Mov[] = ["in", "esq", "out", "dir", "fixo", "in", "dir", "out", "esq", "desce"];

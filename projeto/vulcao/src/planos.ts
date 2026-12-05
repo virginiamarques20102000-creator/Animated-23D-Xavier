@@ -67,3 +67,19 @@ const SH: Plano[] = [
     A.fx(8.0, (g, c) => { const [sx, sy, s] = P(c, 0.2, 0.02, 8.2); g.fillStyle = "rgba(0,0,0,0.25)"; g.beginPath(); g.ellipse(sx, sy, 0.9 * s, 0.15 * s, 0, 0, 7); g.fill(); }); brasas(A, 18, 0.35); },
     { tr: "escuro", k: "zero", cy: 1.0, d: 6, ox: -1.0 }),
 ];
+
+// ---------------- os planos gerados (gerar_planos.py): um por frase, do dia 1 ao 30 ----------------
+let SEMQ = 0;
+/** ambiente vivo de cada lugar (bolhas na lava, fumaça, tremor de luz) */
+const ambiente = (A: Sc, lugar: string, c: Cx) => {
+  if (lugar === "lagoa") bolhas(A, -8, 10, 9.5, 22, -0.9, 10); else if (lugar === "borda") bolhas(A, -14, 16, 18, 40, -5.5, 10); else if (lugar === "camara") bolhas(A, -12, 12, 12, 40, -2.5, 12);
+  if (/caverna|minas|tunel|dentro|plantasub/.test(lugar)) { tremeLuz(A, 0.07, "255,150,70"); poeira(A, c.z - 0.5, c.x - 4, c.x + 4, 0.25); }
+  if (/corredor|externo|base5|dentro4/.test(lugar) || c.dia >= 28) { fumacaLonge(A, [-18, 14], 60, 0, 2.2); calor(A, 0.9, 0.4); }
+  if (lugar === "externo") fumaca(A, 0, 30, 240, 9, 7, [60, 50, 48]); };
+const Q = (f: number, lugar: string, luz: string, enq: Enq, mov: Mov, ac: string, x: number, z: number, o: { dia: number; ox: number; w?: string; ate?: string; k?: string; tr?: string; d?: number; cy?: number }): Plano => {
+  const seed = ++SEMQ, t0 = o.w ? W(f, o.w) : F(f), t1 = o.ate ? W(f, o.ate) : FIMF(f), tk = o.k ? W(f, o.k) : t0 + (t1 - t0) * 0.4, dir = mov === "esq" ? -1 : mov === "dir" ? 1 : o.ox >= 0 ? 1 : -1;
+  const forte = ["tremor", "desaba", "explosao", "erupcao", "lancado", "racha"].includes(ac), hits = forte ? tremor(tk - 0.05, ac === "erupcao" ? 2.6 : 1.2, ac === "erupcao" ? 0.1 : 0.13) : undefined;
+  const wx: Plano["wx"] = o.dia >= 22 || ["erupcao", "explosao", "lancado"].includes(ac) ? ["ash", 120, 0.45] : o.dia >= 14 ? ["ash", 60, 0.3] : undefined;
+  if (!ACOES[ac]) throw new Error("ação " + ac);
+  return P_(f, S(lugar, luz), x, z, enq, mov, (A) => { const c: Cx = { f, t0, t1, tk, x, z, dia: o.dia, dir, set: lugar, seed, noite: luz === "noite" }; ACOES[ac](A, c); ambiente(A, lugar, c); },
+    { w: o.w, k: o.k, ox: o.ox, tr: o.tr as any, d: o.d, cy: o.cy, hits, wx }); };
