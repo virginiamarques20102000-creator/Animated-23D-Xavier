@@ -3,7 +3,7 @@ const GERADOS: Plano[] = [
   // Imagine acordar em um reino medieval onde os mortos não permanecem mortos.
   Q(0, "aldeia", "nevoa", "medio", "in", "acorda", 0, 9, {"dia": 1, "ox": 0.95, "k": "reino"}),
   // As cidades estão abandonadas,
-  Q(1, "cidadePano", "crepusculo", "drone", "voa", "vista", 0, 10, {"dia": 1, "ox": -3.0, "ate": "os", "d": 16, "cy": 4}),
+  Q(1, "cidadePano", "crepusculo", "drone", "voa", "vista", 0, 10, {"dia": 1, "ox": -3.0, "ate": "os", "d": 16, "cy": 7}),
   // os castelos foram tomados e milhares de pessoas estão vagando pelas ruas...
   Q(1, "cidadePano", "dusk1", "geral", "dir", "horda", 0, 10, {"dia": 1, "ox": 1.8, "w": "os", "k": "pessoas"}),
   // mas elas não estão procurando comida como pessoas normais.
@@ -15,9 +15,9 @@ const GERADOS: Plano[] = [
   // Eu não tenho um exército, não tenho uma fortaleza e muito menos equipamentos para enfrentar essas criaturas.
   Q(5, "estradaZ", "cinza", "geral", "esq", "anda", 0, 9, {"dia": 1, "ox": -1.8}),
   // Minha única chance é sobreviver durante trinta dias,
-  Q(6, "colina", "por", "alto", "dir", "vista", 0, 9.5, {"dia": 1, "ox": 2.4, "ate": "construir", "d": 16, "cy": 4}),
+  Q(6, "colina", "por", "drone", "esq", "vista", 0, 9.5, {"dia": 1, "ox": -3.0, "ate": "construir", "d": 16, "cy": 7}),
   // construir um lugar seguro e descobrir se ainda existe alguma esperança nesse reino.
-  Q(6, "colina", "entardecer", "geral", "in", "vista", 0, 9.5, {"dia": 1, "ox": 1.8, "w": "construir"}),
+  Q(6, "colina", "entardecer", "drone", "dir", "vista", 0, 9.5, {"dia": 1, "ox": 3.0, "w": "construir", "d": 16, "cy": 7}),
   // Mas existe um pequeno problema...
   Q(7, "floresta", "lua", "geral", "dir", "espreita", 0, 9, {"dia": 1, "ox": 1.8}),
   // Os zumbis não são a única coisa tentando me matar.
@@ -167,11 +167,11 @@ const GERADOS: Plano[] = [
   // Não queria passar o restante do apocalipse escondido atrás de uma porta.
   Q(77, "cabana", "tempestade", "rosto", "in", "olha", 0, 4.2, {"dia": 7, "ox": 0.5}),
   // Precisava de uma fortaleza.
-  Q(78, "colina", "por", "alto", "dir", "vista", 0, 9.5, {"dia": 7, "ox": 2.4, "d": 16, "cy": 4}),
+  Q(78, "colina", "por", "drone", "esq", "vista", 0, 9.5, {"dia": 7, "ox": -3.0, "d": 16, "cy": 7}),
   // Um lugar com muros, defesas e espaço suficiente para resistir a uma grande invasão.
-  Q(79, "colina", "entardecer", "geral", "out", "vista", 0, 9.5, {"dia": 7, "ox": 1.8}),
+  Q(79, "colina", "entardecer", "drone", "dir", "vista", 0, 9.5, {"dia": 7, "ox": 3.0, "d": 16, "cy": 7}),
   // E eu sabia exatamente onde começar a procurar.
-  Q(80, "colina", "rosendal", "alto", "esq", "anda", 0, 9.5, {"dia": 7, "ox": -2.4, "d": 16, "cy": 4}),
+  Q(80, "colina", "rosendal", "alto", "esq", "anda", 0, 9.5, {"dia": 7, "ox": -2.4, "d": 16, "cy": 7}),
   // Dia oito.
   Q(81, "fortExt", "nevoa", "alto", "desce", "dia", 0, 12, {"dia": 8, "ox": 2.4, "tr": "escuro"}),
   // A fortaleza abandonada.
@@ -219,7 +219,7 @@ const GERADOS: Plano[] = [
   // Minha primeira fortaleza.
   Q(100, "patio", "lama", "medio", "dir", "titulo", 0, 9, {"dia": 10, "ox": 0.95, "txt": "MINHA PRIMEIRA FORTALEZA"}),
   // Dez dias.
-  Q(101, "adarve", "kl6", "alto", "dir", "vista", 0, 9.4, {"dia": 10, "ox": 2.4}),
+  Q(101, "adarve", "kl6", "muralha", "esq", "vista", 0, 10.3, {"dia": 10, "ox": -2.0}),
   // Foi o tempo necessário para sair de um sobrevivente indefeso e conseguir minha primeira fortaleza.
   Q(102, "patio", "kl7", "medio", "in", "pensa", 0, 9, {"dia": 10, "ox": 0.95}),
   // Comecei a reforçar os muros, organizar os materiais e preparar os pontos de defesa.
@@ -231,7 +231,7 @@ const GERADOS: Plano[] = [
   // Mas enquanto trabalhava, observei algo preocupante no horizonte.
   Q(105, "adarve", "cinza", "medio", "esq", "vigia", 0, 9.4, {"dia": 10, "ox": -0.95}),
   // Havia uma quantidade enorme de zumbis caminhando na direção da região.
-  Q(106, "adarve", "tempestade", "geral", "esq", "hordaLonge", 0, 9.4, {"dia": 10, "ox": -1.8, "cy": 0.2}),
+  Q(106, "adarve", "tempestade", "muralha", "esq", "hordaLonge", 0, 10.3, {"dia": 10, "ox": -2.0}),
   // Eu ainda não sabia, mas aquela fortaleza estava prestes a se tornar um alvo.
   Q(107, "adarve", "nevoa", "rosto", "in", "pensa", 0, 9.4, {"dia": 10, "ox": 0.5}),
   // Dia onze.
@@ -323,11 +323,11 @@ const GERADOS: Plano[] = [
   // Enquanto organizava os materiais, ouvi um barulho vindo dos arredores.
   Q(149, "patio", "misto", "close", "dir", "susto", 0, 9, {"dia": 15, "ox": 0.6, "k": "ouvi"}),
   // Quando subi na muralha, vi uma multidão de zumbis se aproximando.
-  Q(150, "adarve", "lama", "alto", "esq", "hordaLonge", 0, 9.4, {"dia": 15, "ox": -2.4, "cy": 0.2}),
+  Q(150, "adarve", "lama", "muralha", "esq", "hordaLonge", 0, 10.3, {"dia": 15, "ox": -2.0}),
   // Eram muitos.
-  Q(151, "adarve", "kl6", "geral", "esq", "hordaLonge", 0, 9.4, {"dia": 15, "ox": -1.8, "cy": 0.2}),
+  Q(151, "adarve", "kl6", "muralha", "dir", "hordaLonge", 0, 10.3, {"dia": 15, "ox": 2.0}),
   // Muito mais do que havíamos enfrentado anteriormente.
-  Q(152, "adarve", "kl7", "geral", "in", "vista", 0, 9.4, {"dia": 15, "ox": -1.8}),
+  Q(152, "adarve", "kl7", "muralha", "esq", "vista", 0, 10.3, {"dia": 15, "ox": -2.0}),
   // Comecei a preparar as defesas imediatamente.
   Q(153, "patio", "tumulos", "geral", "dir", "carrega", 0, 9, {"dia": 15, "ox": 1.8}),
   // Reforcei as entradas,
@@ -337,13 +337,13 @@ const GERADOS: Plano[] = [
   // Mas aquela não seria uma noite comum.
   Q(155, "adarve", "belfast", "close", "in", "vigia", 0, 9.4, {"dia": 15, "ox": -0.6}),
   // A horda havia encontrado nossa fortaleza.
-  Q(156, "adarve", "lua", "alto", "desce", "hordaLonge", 0, 9.4, {"dia": 15, "ox": 2.4, "cy": 0.2}),
+  Q(156, "adarve", "lua", "muralha", "dir", "hordaLonge", 0, 10.3, {"dia": 15, "ox": 2.0}),
   // Dia dezesseis.
   Q(157, "adarve", "noite", "drone", "voa", "dia", 0, 9.4, {"dia": 16, "ox": -3.0, "tr": "escuro"}),
   // O primeiro grande ataque.
   Q(158, "adarve", "lua", "medio", "esq", "titulo", 0, 9.4, {"dia": 16, "ox": -0.95, "txt": "O PRIMEIRO GRANDE ATAQUE"}),
   // Os zumbis começaram a atacar as defesas.
-  Q(159, "adarve", "noite", "geral", "dir", "defesa", 0, 9.4, {"dia": 16, "ox": 1.8, "cy": 0.2}),
+  Q(159, "adarve", "noite", "muralha", "esq", "defesa", 0, 10.3, {"dia": 16, "ox": -2.0}),
   // Alguns tentavam atravessar as entradas, enquanto outros se acumulavam perto dos muros.
   Q(160, "portaoInt", "lua", "medio", "in", "cerco", 0, 16.2, {"dia": 16, "ox": 0.95}),
   // Eu precisava impedir que chegassem ao interior da fortaleza.
@@ -421,7 +421,7 @@ const GERADOS: Plano[] = [
   // Vinte dias no apocalipse.
   Q(196, "patio", "cinza", "geral", "esq", "titulo", 0, 9, {"dia": 20, "ox": -1.8, "txt": "VINTE DIAS NO APOCALIPSE"}),
   // Vinte dias.
-  Q(197, "adarve", "tempestade", "alto", "desce", "vista", 0, 9.4, {"dia": 20, "ox": 2.4}),
+  Q(197, "adarve", "tempestade", "muralha", "dir", "vista", 0, 10.3, {"dia": 20, "ox": 2.0}),
   // Quando tudo começou, eu mal conseguia sobreviver durante uma noite.
   Q(198, "adarve", "nevoa", "close", "in", "pensa", 0, 9.4, {"dia": 20, "ox": -0.6}),
   // Agora tinha uma fortaleza, equipamentos melhores e outros sobreviventes ao meu lado.
@@ -437,7 +437,7 @@ const GERADOS: Plano[] = [
   // Só que havia um problema.
   Q(203, "adarve", "kl3", "rosto", "in", "olha", 0, 9.4, {"dia": 20, "ox": -0.5}),
   // As criaturas estavam ficando cada vez mais numerosas.
-  Q(204, "adarve", "nublado", "geral", "voa", "hordaLonge", 0, 9.4, {"dia": 20, "ox": 1.8, "cy": 0.2}),
+  Q(204, "adarve", "nublado", "muralha", "dir", "hordaLonge", 0, 10.3, {"dia": 20, "ox": 2.0}),
   // E nossa fortaleza talvez não fosse suficiente.
   Q(205, "adarve", "cinza", "rosto", "out", "pensa", 0, 9.4, {"dia": 20, "ox": -0.5}),
   // Dia vinte e um.
@@ -447,19 +447,19 @@ const GERADOS: Plano[] = [
   // Descobri que havia uma região onde poderíamos encontrar equipamentos muito melhores.
   Q(208, "salaoF", "misto", "geral", "esq", "grupo", 0, 8, {"dia": 21, "ox": -1.8}),
   // O problema era que aquele lugar ficava próximo de uma cidade completamente infestada.
-  Q(209, "cidadePano", "lama", "alto", "dir", "vista", 0, 10, {"dia": 21, "ox": 2.4, "d": 16, "cy": 4}),
+  Q(209, "cidadePano", "lama", "alto", "desce", "vista", 0, 10, {"dia": 21, "ox": -2.4, "d": 16, "cy": 7}),
   // Era uma missão extremamente perigosa.
   Q(210, "salaoF", "kl6", "close", "esq", "pensa", 0, 8, {"dia": 21, "ox": -0.6}),
   // Mas, se conseguíssemos os materiais, teríamos uma chance muito maior de resistir ao próximo ataque.
   Q(211, "salaoF", "kl7", "medio", "dir", "grupo", 0, 8, {"dia": 21, "ox": 0.95}),
   // Decidi partir.
-  Q(212, "portaoInt", "tumulos", "alto", "esq", "anda", 0, 16.2, {"dia": 21, "ox": -2.4}),
+  Q(212, "portaoInt", "tumulos", "alto", "dir", "anda", 0, 16.2, {"dia": 21, "ox": 2.4}),
   // Não sabia se conseguiria voltar.
   Q(213, "estradaZ", "rosendal", "geral", "dir", "anda", 0, 9, {"dia": 21, "ox": 1.8}),
   // Mas ficar parado também significava esperar pela morte.
   Q(214, "estradaZ", "crepusculo", "medio", "esq", "pensa", 0, 9, {"dia": 21, "ox": -0.95}),
   // Dia vinte e dois.
-  Q(215, "cidadePano", "kl3", "drone", "voa", "dia", 0, 10, {"dia": 22, "ox": -3.0, "tr": "escuro", "d": 16, "cy": 4}),
+  Q(215, "cidadePano", "kl3", "drone", "in", "dia", 0, 10, {"dia": 22, "ox": -3.0, "tr": "escuro", "d": 16, "cy": 7}),
   // A cidade dos mortos.
   Q(216, "cidadePano", "nublado", "medio", "esq", "titulo", 0, 10, {"dia": 22, "ox": -0.95, "txt": "A CIDADE DOS MORTOS"}),
   // Cheguei à cidade.
@@ -469,7 +469,7 @@ const GERADOS: Plano[] = [
   // As ruas estavam completamente tomadas por zumbis.
   Q(219, "cidadeM", "nevoa", "geral", "dir", "cidade", 0, 8, {"dia": 22, "ox": 1.8}),
   // Havia criaturas dentro das casas, nos corredores e até nos telhados.
-  Q(220, "cidadeM", "misto", "alto", "desce", "cidade", 0, 8, {"dia": 22, "ox": 2.4}),
+  Q(220, "cidadeM", "misto", "alto", "esq", "cidade", 0, 8, {"dia": 22, "ox": -2.4}),
   // Precisava avançar com cuidado e evitar chamar atenção.
   Q(221, "cidadeM", "lama", "medio", "dir", "espreita", 0, 8, {"dia": 22, "ox": 0.95}),
   // Consegui encontrar alguns equipamentos e materiais importantes.
@@ -481,17 +481,17 @@ const GERADOS: Plano[] = [
   // E, em poucos segundos, a cidade inteira parecia saber onde eu estava.
   Q(225, "cidadeM", "kl3", "medio", "esq", "horda", 0, 8, {"dia": 22, "ox": -0.95, "k": "cidade"}),
   // Dia vinte e três.
-  Q(226, "cidadeM", "nublado", "alto", "dir", "dia", 0, 8, {"dia": 23, "ox": 2.4, "tr": "escuro"}),
+  Q(226, "cidadeM", "nublado", "alto", "desce", "dia", 0, 8, {"dia": 23, "ox": 2.4, "tr": "escuro"}),
   // A fuga.
   Q(227, "cidadeM", "cinza", "geral", "esq", "titulo", 0, 8, {"dia": 23, "ox": -1.8, "txt": "A FUGA"}),
   // A cidade havia se transformado em uma armadilha.
-  Q(228, "cidadeM", "tempestade", "alto", "esq", "horda", 0, 8, {"dia": 23, "ox": -2.4, "k": "cidade"}),
+  Q(228, "cidadeM", "tempestade", "alto", "dir", "horda", 0, 8, {"dia": 23, "ox": 2.4, "k": "cidade"}),
   // Os zumbis começaram a me perseguir e não havia como enfrentar todos eles.
   Q(229, "cidadeM", "nevoa", "geral", "esq", "foge", 0, 8, {"dia": 23, "ox": -1.8}),
   // Corri pelas ruas, tentei encontrar uma passagem e precisei abandonar parte do que havia conseguido.
   Q(230, "cidadeM", "misto", "geral", "dir", "corre", 0, 8, {"dia": 23, "ox": 1.8}),
   // Por alguns instantes, achei que não conseguiria escapar.
-  Q(231, "cidadeM", "lama", "alto", "desce", "cercado", 0, 8, {"dia": 23, "ox": -2.4}),
+  Q(231, "cidadeM", "lama", "alto", "esq", "cercado", 0, 8, {"dia": 23, "ox": -2.4}),
   // Mas encontrei uma saída e finalmente consegui deixar a cidade.
   Q(232, "estradaZ", "kl6", "geral", "esq", "corre", 0, 9, {"dia": 23, "ox": -1.8}),
   // Voltei para a fortaleza com equipamentos importantes.
@@ -507,7 +507,7 @@ const GERADOS: Plano[] = [
   // Mas a situação estava ficando cada vez mais perigosa.
   Q(238, "adarve", "nublado", "medio", "dir", "olha", 0, 9.4, {"dia": 24, "ox": 0.95}),
   // Os zumbis continuavam se aproximando e nossas defesas ainda precisavam de melhorias.
-  Q(239, "adarve", "cinza", "alto", "dir", "hordaLonge", 0, 9.4, {"dia": 24, "ox": 2.4, "cy": 0.2}),
+  Q(239, "adarve", "cinza", "muralha", "esq", "hordaLonge", 0, 10.3, {"dia": 24, "ox": -2.0}),
   // Decidi usar todo o tempo disponível para preparar a fortaleza.
   Q(240, "patio", "tempestade", "rosto", "out", "pensa", 0, 9, {"dia": 24, "ox": 0.5}),
   // Reforcei os pontos mais vulneráveis,
@@ -521,21 +521,21 @@ const GERADOS: Plano[] = [
   // Pelo menos era o que eu esperava.
   Q(244, "adarve", "kl7", "close", "dir", "pensa", 0, 9.4, {"dia": 24, "ox": 0.6}),
   // Dia vinte e cinco.
-  Q(245, "adarve", "sangue", "drone", "in", "dia", 0, 9.4, {"dia": 25, "ox": 3.0, "tr": "escuro"}),
+  Q(245, "adarve", "sangue", "drone", "voa", "dia", 0, 9.4, {"dia": 25, "ox": 3.0, "tr": "escuro"}),
   // A fortaleza está sob ataque.
   Q(246, "adarve", "sangue2", "medio", "esq", "titulo", 0, 9.4, {"dia": 25, "ox": -0.95, "txt": "A FORTALEZA ESTÁ SOB ATAQUE"}),
   // O pior aconteceu.
-  Q(247, "adarve", "crepusculo", "geral", "out", "hordaLonge", 0, 9.4, {"dia": 25, "ox": 1.8, "cy": 0.2}),
+  Q(247, "adarve", "crepusculo", "muralha", "dir", "hordaLonge", 0, 10.3, {"dia": 25, "ox": 2.0}),
   // Uma enorme horda apareceu diante dos nossos muros.
-  Q(248, "adarve", "dusk1", "alto", "esq", "hordaLonge", 0, 9.4, {"dia": 25, "ox": -2.4, "cy": 0.2}),
+  Q(248, "adarve", "dusk1", "muralha", "esq", "hordaLonge", 0, 10.3, {"dia": 25, "ox": -2.0}),
   // Não eram apenas alguns zumbis vagando pela região.
-  Q(249, "adarve", "sangue", "alto", "desce", "vista", 0, 9.4, {"dia": 25, "ox": 2.4}),
+  Q(249, "adarve", "sangue", "muralha", "dir", "vista", 0, 10.3, {"dia": 25, "ox": 2.0}),
   // Era uma verdadeira invasão.
-  Q(250, "adarve", "sangue2", "medio", "in", "defesa", 0, 9.4, {"dia": 25, "ox": -0.95, "cy": 0.2}),
+  Q(250, "adarve", "sangue2", "muralha", "esq", "defesa", 0, 10.3, {"dia": 25, "ox": -2.0}),
   // As criaturas começaram a avançar contra a fortaleza e rapidamente
-  Q(251, "adarve", "crepusculo", "geral", "dir", "defesa", 0, 9.4, {"dia": 25, "ox": 1.8, "ate": "percebemos", "cy": 0.2}),
+  Q(251, "adarve", "crepusculo", "muralha", "dir", "defesa", 0, 10.3, {"dia": 25, "ox": 2.0, "ate": "percebemos"}),
   // percebemos que aquele ataque seria diferente dos anteriores.
-  Q(251, "adarve", "dusk1", "medio", "dir", "defesa", 0, 9.4, {"dia": 25, "ox": 0.95, "w": "percebemos", "cy": 0.2}),
+  Q(251, "adarve", "dusk1", "muralha", "esq", "defesa", 0, 10.3, {"dia": 25, "ox": -2.0, "w": "percebemos"}),
   // As defesas começaram a ceder.
   Q(252, "portaoInt", "sangue", "geral", "esq", "cede", 0, 16.2, {"dia": 25, "ox": -1.8, "k": "ceder"}),
   // Tive que abandonar algumas posições e lutar para impedir que os zumbis chegassem ao interior.
@@ -543,11 +543,11 @@ const GERADOS: Plano[] = [
   // Naquele momento, percebi que poderíamos perder tudo o que havíamos construído.
   Q(254, "patio", "crepusculo", "medio", "esq", "pensa", 0, 9, {"dia": 25, "ox": -0.95}),
   // Dia vinte e seis.
-  Q(255, "patio", "tumulos", "alto", "dir", "dia", 0, 9, {"dia": 26, "ox": 2.4, "tr": "escuro"}),
+  Q(255, "patio", "tumulos", "alto", "esq", "dia", 0, 9, {"dia": 26, "ox": -2.4, "tr": "escuro"}),
   // Perdemos o controle.
   Q(256, "patio", "kl3", "geral", "dir", "titulo", 0, 9, {"dia": 26, "ox": 1.8, "txt": "PERDEMOS O CONTROLE"}),
   // Depois do ataque, a fortaleza estava completamente destruída em algumas áreas.
-  Q(257, "patio", "nublado", "alto", "esq", "silencio", 0, 9, {"dia": 26, "ox": -2.4}),
+  Q(257, "patio", "nublado", "alto", "desce", "silencio", 0, 9, {"dia": 26, "ox": -2.4}),
   // Parte das defesas havia sido comprometida e nossos recursos estavam diminuindo rapidamente.
   Q(258, "patio", "cinza", "rosto", "in", "olha", 0, 9, {"dia": 26, "ox": 0.5}),
   // Precisávamos reconstruir tudo, mas não tínhamos tempo suficiente.
@@ -563,11 +563,11 @@ const GERADOS: Plano[] = [
   // Dia vinte e sete.
   Q(263, "estradaZ", "kl7", "geral", "esq", "dia", 0, 9, {"dia": 27, "ox": -1.8, "tr": "escuro"}),
   // A última expedição.
-  Q(264, "estradaZ", "tumulos", "alto", "esq", "titulo", 0, 9, {"dia": 27, "ox": -2.4, "txt": "A ÚLTIMA EXPEDIÇÃO"}),
+  Q(264, "estradaZ", "tumulos", "alto", "dir", "titulo", 0, 9, {"dia": 27, "ox": 2.4, "txt": "A ÚLTIMA EXPEDIÇÃO"}),
   // Precisávamos de materiais para terminar os reparos.
   Q(265, "estradaZ", "kl3", "medio", "in", "pensa", 0, 9, {"dia": 27, "ox": 0.95}),
   // Então organizei uma última expedição.
-  Q(266, "portaoInt", "nublado", "alto", "dir", "anda", 0, 16.2, {"dia": 27, "ox": 2.4}),
+  Q(266, "portaoInt", "nublado", "alto", "esq", "anda", 0, 16.2, {"dia": 27, "ox": -2.4}),
   // Não havia espaço para erros.
   Q(267, "portaoInt", "cinza", "rosto", "in", "pensa", 0, 16.2, {"dia": 27, "ox": 0.5}),
   // Saímos em busca dos recursos necessários e encontramos mais resistência do que esperávamos.
@@ -577,21 +577,21 @@ const GERADOS: Plano[] = [
   // Depois de muito esforço, conseguimos encontrar o que precisávamos.
   Q(270, "aldeia", "misto", "medio", "esq", "recolhe", 0, 9, {"dia": 27, "ox": -0.95}),
   // Agora só faltava voltar e preparar a fortaleza para o confronto final.
-  Q(271, "estradaZ", "por", "medio", "dir", "carrega", 0, 9, {"dia": 27, "ox": 0.95}),
+  Q(271, "estradaZ", "por", "medio", "esq", "carrega", 0, 9, {"dia": 27, "ox": -0.95}),
   // Dia vinte e oito.
   Q(272, "adarve", "lama", "drone", "voa", "dia", 0, 9.4, {"dia": 28, "ox": -3.0, "tr": "escuro"}),
   // Algo está se aproximando.
-  Q(273, "adarve", "kl6", "medio", "esq", "titulo", 0, 9.4, {"dia": 28, "ox": -0.95, "txt": "ALGO ESTÁ SE APROXIMANDO"}),
+  Q(273, "adarve", "kl6", "medio", "dir", "titulo", 0, 9.4, {"dia": 28, "ox": 0.95, "txt": "ALGO ESTÁ SE APROXIMANDO"}),
   // Enquanto trabalhava nas últimas melhorias, percebi uma movimentação estranha ao longe.
   Q(274, "adarve", "kl7", "medio", "dir", "vigia", 0, 9.4, {"dia": 28, "ox": 0.95}),
   // Havia muito mais zumbis do que nos ataques anteriores.
-  Q(275, "adarve", "tumulos", "geral", "voa", "hordaLonge", 0, 9.4, {"dia": 28, "ox": 1.8, "cy": 0.2}),
+  Q(275, "adarve", "tumulos", "muralha", "dir", "hordaLonge", 0, 10.3, {"dia": 28, "ox": 2.0}),
   // Eles estavam se reunindo.
-  Q(276, "colina", "kl3", "alto", "esq", "vista", 0, 9.5, {"dia": 28, "ox": -2.4, "d": 16, "cy": 4}),
+  Q(276, "colina", "kl3", "drone", "esq", "vista", 0, 9.5, {"dia": 28, "ox": -3.0, "d": 16, "cy": 7}),
   // E pareciam estar vindo diretamente na nossa direção.
-  Q(277, "colina", "nublado", "alto", "desce", "hordaLonge", 0, 9.5, {"dia": 28, "ox": 2.4, "d": 16, "cy": 4}),
+  Q(277, "colina", "nublado", "drone", "dir", "hordaLonge", 0, 9.5, {"dia": 28, "ox": 3.0, "d": 16, "cy": 7}),
   // Comecei a preparar tudo imediatamente.
-  Q(278, "patio", "cinza", "geral", "dir", "carrega", 0, 9, {"dia": 28, "ox": 1.8}),
+  Q(278, "patio", "cinza", "geral", "esq", "carrega", 0, 9, {"dia": 28, "ox": -1.8}),
   // Organizei os equipamentos, verifiquei as entradas e deixei nossas melhores armas prontas.
   Q(279, "arsenal", "tempestade", "geral", "dir", "bau", 0, 6, {"dia": 28, "ox": 1.8}),
   // Não sabíamos quando o ataque aconteceria.
@@ -599,7 +599,7 @@ const GERADOS: Plano[] = [
   // Mas sabíamos que estava chegando.
   Q(281, "adarve", "rosendal", "close", "dir", "pensa", 0, 9.4, {"dia": 28, "ox": 0.6}),
   // Dia vinte e nove.
-  Q(282, "adarve", "noite", "alto", "dir", "dia", 0, 9.4, {"dia": 29, "ox": 2.4, "tr": "escuro"}),
+  Q(282, "adarve", "noite", "alto", "esq", "dia", 0, 9.4, {"dia": 29, "ox": -2.4, "tr": "escuro"}),
   // A última noite.
   Q(283, "adarve", "lua", "geral", "esq", "titulo", 0, 9.4, {"dia": 29, "ox": -1.8, "txt": "A ÚLTIMA NOITE"}),
   // Chegamos ao vigésimo nono dia.
@@ -611,7 +611,7 @@ const GERADOS: Plano[] = [
   // Mas não poderia comemorar ainda.
   Q(287, "patio", "lua", "geral", "in", "olha", 0, 9, {"dia": 29, "ox": 1.8}),
   // A horda estava cada vez mais próxima.
-  Q(288, "adarve", "noite", "geral", "voa", "hordaLonge", 0, 9.4, {"dia": 29, "ox": -1.8, "cy": 0.2}),
+  Q(288, "adarve", "noite", "muralha", "esq", "hordaLonge", 0, 10.3, {"dia": 29, "ox": -2.0}),
   // Passei a noite verificando as defesas e tentando descansar o máximo possível.
   Q(289, "adarve", "lua", "geral", "out", "vigia", 0, 9.4, {"dia": 29, "ox": 1.8}),
   // Olhei para a fortaleza e lembrei de como tudo havia começado.
@@ -625,25 +625,25 @@ const GERADOS: Plano[] = [
   // Dia trinta.
   Q(294, "adarve", "dusk1", "geral", "dir", "dia", 0, 9.4, {"dia": 30, "ox": 1.8, "tr": "escuro"}),
   // A batalha final.
-  Q(295, "adarve", "sangue", "alto", "esq", "titulo", 0, 9.4, {"dia": 30, "ox": -2.4, "txt": "A BATALHA FINAL"}),
+  Q(295, "adarve", "sangue", "alto", "dir", "titulo", 0, 9.4, {"dia": 30, "ox": 2.4, "txt": "A BATALHA FINAL"}),
   // Finalmente chegamos ao último dia.
   Q(296, "adarve", "sangue2", "close", "esq", "pensa", 0, 9.4, {"dia": 30, "ox": -0.6}),
   // Trinta dias atrás, aquele reino era um lugar completamente diferente.
-  Q(297, "colina", "crepusculo", "geral", "esq", "vista", 0, 9.5, {"dia": 30, "ox": -1.8}),
+  Q(297, "colina", "crepusculo", "drone", "dir", "vista", 0, 9.5, {"dia": 30, "ox": 3.0, "d": 16, "cy": 7}),
   // Agora estava destruído, tomado pelos mortos e praticamente sem esperança.
-  Q(298, "colina", "dusk1", "drone", "in", "vista", 0, 9.5, {"dia": 30, "ox": -3.0, "d": 16, "cy": 4}),
+  Q(298, "colina", "dusk1", "drone", "esq", "vista", 0, 9.5, {"dia": 30, "ox": -3.0, "d": 16, "cy": 7}),
   // Mas eu ainda estava vivo.
   Q(299, "adarve", "sangue", "medio", "esq", "pensa", 0, 9.4, {"dia": 30, "ox": -0.95}),
   // E não pretendia deixar tudo terminar ali.
   Q(300, "adarve", "sangue2", "rosto", "out", "pensa", 0, 9.4, {"dia": 30, "ox": -0.5}),
   // Quando os primeiros zumbis apareceram, percebi que aquela seria a maior batalha de toda a jornada.
-  Q(301, "adarve", "crepusculo", "alto", "desce", "hordaLonge", 0, 9.4, {"dia": 30, "ox": 2.4, "cy": 0.2}),
+  Q(301, "adarve", "crepusculo", "muralha", "dir", "hordaLonge", 0, 10.3, {"dia": 30, "ox": 2.0}),
   // A horda avançou contra a fortaleza.
-  Q(302, "adarve", "dusk1", "geral", "in", "defesa", 0, 9.4, {"dia": 30, "ox": -1.8, "cy": 0.2}),
+  Q(302, "adarve", "dusk1", "muralha", "esq", "defesa", 0, 10.3, {"dia": 30, "ox": -2.0}),
   // Comecei a enfrentar as criaturas, tentando impedir que atravessassem nossas defesas.
   Q(303, "portaoInt", "sangue", "medio", "out", "cerco", 0, 16.2, {"dia": 30, "ox": 0.95}),
   // Mas eram muitos.
-  Q(304, "adarve", "sangue2", "geral", "voa", "hordaLonge", 0, 9.4, {"dia": 30, "ox": -1.8, "cy": 0.2}),
+  Q(304, "adarve", "sangue2", "muralha", "esq", "hordaLonge", 0, 10.3, {"dia": 30, "ox": -2.0}),
   // Cada vez que eliminava alguns, outros apareciam.
   Q(305, "patio", "crepusculo", "medio", "in", "luta", 0, 9, {"dia": 30, "ox": 0.95}),
   // As defesas começaram a ceder e a situação ficou completamente fora de controle.
@@ -665,7 +665,7 @@ const GERADOS: Plano[] = [
   // E quando o silêncio voltou, percebi que havia sobrevivido.
   Q(314, "patio", "alvorada", "geral", "in", "silencio", 0, 9, {"dia": 30, "ox": -1.8}),
   // Trinta dias em um reino dominado pelos mortos.
-  Q(315, "colina", "alvorada", "alto", "dir", "vista", 0, 9.5, {"dia": 30, "ox": 2.4, "d": 16, "cy": 4}),
+  Q(315, "colina", "alvorada", "drone", "dir", "vista", 0, 9.5, {"dia": 30, "ox": 3.0, "d": 16, "cy": 7}),
   // Trinta dias de medo, perdas, descobertas e batalhas.
   Q(316, "adarve", "crepusculo", "close", "in", "pensa", 0, 9.4, {"dia": 30, "ox": -0.6}),
   // Eu comecei essa jornada sem nada.

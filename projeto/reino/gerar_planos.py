@@ -362,7 +362,7 @@ ENQS = {"dia": ["drone", "alto", "geral"], "titulo": ["geral", "alto", "medio"],
   "rastro": ["medio", "geral"], "cidade": ["geral", "alto"], "alerta": ["medio", "geral"], "carga": ["geral", "medio"], "acorda": ["medio"], "levanta": ["medio", "geral"], "ataca": ["medio"],
   "cercado": ["geral", "alto"], "emboscada": ["medio", "geral"], "mata": ["medio"]}
 MOVS = {"geral": ["dir", "esq", "in", "voa", "out"], "medio": ["in", "dir", "esq", "out"], "close": ["in", "esq", "dir"], "rosto": ["in", "out"], "alto": ["dir", "esq", "desce"], "drone": ["voa", "in"]}
-OXS = {"geral": 1.8, "medio": 0.95, "close": 0.6, "rosto": 0.5, "alto": 2.4, "drone": 3.0}
+OXS = {"muralha": 2.0, "geral": 1.8, "medio": 0.95, "close": 0.6, "rosto": 0.5, "alto": 2.4, "drone": 3.0}
 PALCO = {"aldeia": (0, 9), "praca": (0, 9), "estradaZ": (0, 9), "campos": (0, 8), "floresta": (0, 9), "casebre": (0, 8), "acampamento2": (0, 8), "colina": (0, 9.5), "fortExt": (0, 12),
   "patio": (0, 9), "adarve": (0, 9.4), "portaoInt": (0, 16.2), "cidadeM": (0, 8), "cidadePano": (0, 10), "ruinasZ": (0, 9), "cabana": (0, 4.2), "refugio": (0, 5.4), "esconderijo": (0, 6),
   "corredor": (0, 8), "comodo": (0, 5.2), "salaoF": (0, 8), "arsenal": (0, 6), "despensa": (0, 4.4)}
@@ -386,8 +386,9 @@ for i, fr in enumerate(FR):
                 if re.match(rx, norm(w["w"])): kw = norm(w["w"]); break
         enq = proximo(ENQS.get(aa, ["geral", "medio"]), "e" + aa)
         if lugar in INTERIOR and enq in ("drone", "alto"): enq = "geral"
-        if lugar == "adarve" and aa in ("hordaLonge", "defesa", "vista") and enq == "drone": enq = "alto"
+        cima = lugar in ("adarve", "colina") and aa in ("hordaLonge", "defesa", "vista")
         mov = proximo(MOVS[enq], "m" + enq)
+        if cima: enq, mov = ("muralha" if lugar == "adarve" else "drone"), ("dir" if n % 2 else "esq")  # de cima, para ver o campo lá embaixo por cima do parapeito
         if aa in ("anda", "explora", "carrega", "corre", "foge", "titulo", "espreita") and mov not in ("dir", "esq"): mov = proximo(["dir", "esq"], "lado")
         dirn = -1 if mov == "esq" else 1 if mov == "dir" else (1 if n % 2 else -1)
         x, z = PALCO[lugar]; ox = OXS[enq] * dirn
@@ -399,8 +400,8 @@ for i, fr in enumerate(FR):
         if kw: o["k"] = kw
         if aa == "dia": o["tr"] = "escuro"
         if aa == "titulo": o["txt"] = " ".join(w["w"] for w in palavras).rstrip(".?!").upper()
-        if lugar in ("colina", "cidadePano") and enq in ("drone", "alto"): o["d"] = 16; o["cy"] = 4
-        if lugar == "adarve" and aa in ("hordaLonge", "defesa"): o["cy"] = 0.2  # mira para baixo, a horda no campo
+        if lugar in ("colina", "cidadePano") and enq in ("drone", "alto"): o["d"] = 16; o["cy"] = 7
+        if lugar == "adarve" and aa in ("hordaLonge", "defesa", "vista"): z = 10.3  # na beira do parapeito
         if aa in ("constroi", "come", "descansa", "cansado", "barricada", "rastro") and enq in ("medio", "close", "rosto"): o["cy"] = 1.0
         out.append((i, lugar, luz, enq, mov, aa, x, z, o, " ".join(w["w"] for w in palavras)))
 with open("src/planos_gerados.ts", "w") as f:
