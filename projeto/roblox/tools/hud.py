@@ -3,7 +3,7 @@
 reads  videos/<slug>/frames/####.png and videos/<slug>/hud.json
 writes videos/<slug>/frames_hud/####.png (finish.py uses frames_hud/ when it exists)
 hud.json: [{"t0": 4.06, "t1": 7.8, "hearts": 3.5, "hearts1": 3.0, "food": 1.5, "armor": 4, "xp": 0.35, "level": 7,
-            "slot": 0, "dur": 0.1, "cross": true}]   (anything not listed = HUD hidden; *1 = value at t1, linear)"""
+            "slot": 0, "dur": 0.1, "cross": true, "hotbar": true}]   (anything not listed = HUD hidden; *1 = value at t1, linear)"""
 import glob, json, os, random, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -72,18 +72,19 @@ def draw(frame, seg, t, fi):
     slot = int(round(84 * s))
     hx = W // 2 - slot * 9 // 2
     hy = H - slot - int(14 * s)
+    bar = seg.get("hotbar", True)            # "hotbar": false = no item squares (hearts/food/xp stay where they are)
     # hotbar
-    d.rectangle([hx - 4 * s, hy - 4 * s, hx + slot * 9 + 4 * s, hy + slot + 4 * s], fill=(0, 0, 0, 110), outline=(30, 30, 30, 220), width=int(3 * s))
-    for i in range(9):
+    if bar: d.rectangle([hx - 4 * s, hy - 4 * s, hx + slot * 9 + 4 * s, hy + slot + 4 * s], fill=(0, 0, 0, 110), outline=(30, 30, 30, 220), width=int(3 * s))
+    for i in range(9 if bar else 0):
         x = hx + i * slot
         d.rectangle([x + 2 * s, hy + 2 * s, x + slot - 2 * s, hy + slot - 2 * s], outline=(140, 140, 140, 200), width=max(1, int(3 * s)))
     sel = int(seg.get("slot", 0))
     x = hx + sel * slot
-    d.rectangle([x - 4 * s, hy - 4 * s, x + slot + 4 * s, hy + slot + 4 * s], outline=(255, 255, 255, 255), width=max(2, int(5 * s)))
+    if bar: d.rectangle([x - 4 * s, hy - 4 * s, x + slot + 4 * s, hy + slot + 4 * s], outline=(255, 255, 255, 255), width=max(2, int(5 * s)))
     icons = [("sword", None), ("pick", None), ("bread", 1), ("cobble", 23), ("planks", 9), ("torch", 4), (None, None), (None, None), (None, None)]
     font = kit.font("arialbd.ttf", int(30 * s))
     for i, (nm, cnt) in enumerate(icons):
-        if not nm:
+        if not nm or not bar:
             continue
         x = hx + i * slot
         isz = int(slot * 0.8)
@@ -101,7 +102,7 @@ def draw(frame, seg, t, fi):
             d.text((tx + 2 * s, ty + 2 * s), str(cnt), font=font, fill=(40, 40, 40, 255))
             d.text((tx, ty), str(cnt), font=font, fill=(255, 255, 255, 255))
     dur = lerp(seg, "dur", t)
-    if dur is not None:
+    if dur is not None and bar:
         x = hx + 12 * s
         d.rectangle([x, hy + slot - 16 * s, x + slot - 24 * s, hy + slot - 9 * s], fill=(0, 0, 0, 255))
         col = (int(255 * (1 - dur)), int(255 * dur), 0, 255)
