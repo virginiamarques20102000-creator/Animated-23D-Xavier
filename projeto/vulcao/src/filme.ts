@@ -327,7 +327,7 @@ const drawMapa = (g: Ctx2, t: number, e: EstadoMapa) => {
 type Enq = "geral" | "medio" | "close" | "rosto" | "alto" | "baixo" | "pes" | "multi" | "drone";
 const ENQ: Record<Enq, [number, number, number, number]> = { geral: [10, 2.3, 46, -40], medio: [5.2, 1.55, 38, 0], close: [3.4, 1.5, 34, 0], rosto: [3.6, 1.5, 30, 0], alto: [15, 8, 48, -280], baixo: [4.6, 0.65, 44, 170], pes: [2.3, 0.4, 30, -280], multi: [12, 4.4, 48, -150], drone: [26, 14, 50, -330] };
 type Mov = "in" | "out" | "esq" | "dir" | "sobe" | "desce" | "fixo" | "voa";
-type Plano = { f: number; w?: string; set: string | null; x: number; z: number; e: Enq; m: Mov; k?: string; a: (A: Sc, t: number, lt: number) => void; hum?: [string, number]; wx?: ["rain" | "snow" | "ash" | "dust", number, number]; fade?: number; d?: number; cy?: number; fov?: number; zs?: number; sub?: number; hits?: number[];
+type Plano = { f: number; w?: string; set: string | null; x: number; z: number; e: Enq; m: Mov; k?: string; a: (A: Sc, t: number, lt: number) => void; hum?: [string, number]; wx?: ["rain" | "snow" | "ash" | "dust", number, number]; fade?: number; d?: number; cy?: number; fov?: number; zs?: number; sub?: number; hits?: number[]; ox?: number;
   mapa?: (t: number, lt: number) => EstadoMapa; faixa?: number; tr?: "corte" | "fade" | "flash" | "whip" | "passado" | "escuro"; flash?: boolean; sepia?: boolean; t0?: number; t1?: number; cam?: (u: number, lt: number) => Cam; placa?: CamM; at?: number };
 const P_ = (f: number, set: string | null, x: number, z: number, e: Enq, m: Mov, a: Plano["a"], o: Partial<Plano> = {}): Plano => ({ f, set, x, z, e, m, a, ...o });
 /** mapa: plano sem cenário 3D */
@@ -336,12 +336,16 @@ const M_ = (f: number, mapa: Plano["mapa"], a: Plano["a"] = () => {}, o: Partial
 const SEM: Record<string, number> = {}; const USADOS = new Set<string>();
 const S = (tipo: string, luz: string) => { SEM[tipo] = (SEM[tipo] ?? 0) + 1; const id = `${tipo}.${SEM[tipo] * 3 + tipo.length}@${luz}`; if (USADOS.has(id)) throw new Error("cenário repetido " + id); USADOS.add(id); return id; };
 const camDe = (p: Plano, t0: number, t1: number): ((u: number, lt: number) => Cam) => {
-  const [d0, y0, fov0, sh0] = ENQ[p.e], d = p.d ?? d0, y = (p.cy ?? y0) + (p.sub ?? 0), fov = p.fov ?? fov0;
-  const V = (dd: number, dx = 0, dy = 0, df = 0) => [p.x + dx, y + dy, p.z - dd, fov + df, sh0];
-  const [a, b] = p.m === "in" ? [V(d * 1.18), V(d * 0.88, 0, -0.04, -2)] : p.m === "out" ? [V(d * 0.86, 0, 0, -2), V(d * 1.16, 0, 0.1)] : p.m === "esq" ? [V(d, 0.16 * d), V(d * 0.97, -0.14 * d)] : p.m === "dir" ? [V(d, -0.16 * d), V(d * 0.97, 0.14 * d)]
-    : p.m === "sobe" ? [V(d, 0, -0.35), V(d * 1.05, 0, 0.6)] : p.m === "desce" ? [V(d * 1.05, 0, 0.7), V(d * 0.95, 0, -0.2)] : p.m === "voa" ? [V(d * 1.2, -0.12 * d, 0.05 * d), V(d * 0.88, 0.1 * d, -0.02 * d)] : [V(d * 1.02), V(d * 0.98, 0.15)];
-  const tk = p.k ? W(p.f, p.k) : t0 + (t1 - t0) * 0.3;
-  const c = dinT(t0, a, [[Math.max(t0 + 0.1, tk), b]]);
+  const [d0, y0, fov0, sh0] = ENQ[p.e], d = p.d ?? d0, y = (p.cy ?? y0) + (p.sub ?? 0), fov = p.fov ?? fov0, ox = p.ox ?? 0;
+  const V = (dd: number, dx = 0, dy = 0, df = 0) => [p.x + ox + dx, y + dy, p.z - dd, fov + df, sh0];
+  // o movimento atravessa o plano inteiro (nunca para): travelling lateral, aproximação, afastamento, grua
+  const [a, b] = p.m === "in" ? [V(d * 1.3, -0.06 * d), V(d * 0.82, 0.06 * d, -0.05, -2)] : p.m === "out" ? [V(d * 0.82, 0, 0, -2), V(d * 1.28, 0, 0.12)] : p.m === "esq" ? [V(d * 1.05, 0.3 * d), V(d * 0.92, -0.28 * d)] : p.m === "dir" ? [V(d * 1.05, -0.3 * d), V(d * 0.92, 0.28 * d)]
+    : p.m === "sobe" ? [V(d, 0, -0.4), V(d * 1.08, 0, 0.8)] : p.m === "desce" ? [V(d * 1.08, 0, 0.8), V(d * 0.92, 0, -0.25)] : p.m === "voa" ? [V(d * 1.25, -0.2 * d, 0.06 * d), V(d * 0.85, 0.16 * d, -0.02 * d)] : [V(d * 1.1, -0.08 * d), V(d * 0.9, 0.08 * d, 0.1)];
+  const kk = (p.k ? W(p.f, p.k) : t0 + (t1 - t0) * 0.3) - t0, fase = p.z * 1.7 + p.x;
+  const c = (u: number, lt: number): Cam => { const e = 0.65 * u + 0.35 * (0.5 - 0.5 * Math.cos(Math.PI * u)), v = a.map((x, i) => x + (b[i] - x) * e);
+    const pk = lt > kk ? 1 - Math.pow(1 - Math.min(1, (lt - kk) / 0.45), 3) : 0; v[2] += d * 0.07 * pk;
+    v[0] += d * 0.02 * (Math.sin(lt * 0.71 + fase) + 0.5 * Math.sin(lt * 1.63 + fase * 2)); v[1] += d * 0.01 * (Math.sin(lt * 0.93 + 1.1 + fase) + 0.4 * Math.sin(lt * 2.1));
+    return { x: v[0], y: v[1], z: v[2], fov: v[3], shift: v[4] }; };
   return p.hits?.length ? soco(c, p.hits.map((h) => [h - t0, 0.12] as [number, number])) : c;
 };
 // ---------------- textos e efeitos ----------------
@@ -431,15 +435,15 @@ const pedrasCaem = (A: Sc, x0: number, x1: number, z0: number, z1: number, t0: n
 /** bolhas de lava estourando (x0..x1, z0..z1, na altura y) */
 const bolhas = (A: Sc, x0: number, x1: number, z0: number, z1: number, y: number, n = 8) => A.fx(z0 - 0.02, (g, c) => { for (let i = 0; i < n; i++) { const per = 1.6 + hash(i) * 1.8, ph = ((A.t + hash(i * 7) * per) % per) / per, ciclo = Math.floor((A.t + hash(i * 7) * per) / per);
   const x = lerp(x0, x1, hash(i * 3 + ciclo * 1.3)), z = lerp(z0, z1, hash(i * 5 + ciclo * 2.1)), [sx, sy, s] = P(c, x, y, z), R = (0.18 + hash(i + ciclo) * 0.3) * s;
-  g.save(); g.globalCompositeOperation = "lighter"; if (ph < 0.75) { const k = ph / 0.75; g.fillStyle = `rgba(255,${150 + 80 * k | 0},60,${0.5 + 0.4 * k})`; g.beginPath(); g.ellipse(sx, sy, R * k, R * k * 0.55, 0, Math.PI, 0); g.fill(); glow(g, sx, sy, R * 2 * k, "rgba(255,140,40,0.8)", 0.4 * k); }
+  g.save(); g.globalCompositeOperation = "lighter"; if (ph < 0.75) { const k = ph / 0.75; g.fillStyle = `rgba(255,${60 + 60 * k | 0},25,${0.5 + 0.4 * k})`; g.beginPath(); g.ellipse(sx, sy, R * k, R * k * 0.55, 0, Math.PI, 0); g.fill(); glow(g, sx, sy, R * 2 * k, "rgba(255,60,20,0.8)", 0.4 * k); }
   else { const k = (ph - 0.75) / 0.25; for (let j = 0; j < 7; j++) { const a = Math.PI * (0.1 + 0.8 * hash(j + i * 9)), v = R * 3 * (0.5 + hash(j)), px = sx + Math.cos(a) * v * k * (j % 2 ? 1 : -1), py = sy - Math.sin(a) * v * k * 1.3 + 2 * R * k * k;
-    g.fillStyle = `rgba(255,${180 - 80 * k | 0},60,${1 - k})`; g.beginPath(); g.arc(px, py, Math.max(1.2, R * 0.16 * (1 - k * 0.5)), 0, 7); g.fill(); } } g.restore(); } });
+    g.fillStyle = `rgba(255,${100 - 50 * k | 0},30,${1 - k})`; g.beginPath(); g.arc(px, py, Math.max(1.2, R * 0.16 * (1 - k * 0.5)), 0, 7); g.fill(); } } g.restore(); } });
 /** bombas de lava: bolas incandescentes em arco, com rastro de fumaça, que caem e respingam */
 const bombas = (A: Sc, x: number, y: number, z: number, t0: number, n = 8, forca = 1, seed = 1) => { const k0 = A.t - t0; if (k0 < 0 || k0 > 3.2) return;
   A.fx(z - 0.15, (g, c) => { for (let i = 0; i < n; i++) { const k = k0 - hash(i + seed) * 0.25; if (k < 0) continue; const vx = (hash(i * 3 + seed) - 0.5) * 12 * forca, vy = (6 + hash(i * 5 + seed) * 8) * forca, vz = (hash(i * 7 + seed) - 0.5) * 6;
     const pos = (u: number): [number, number, number] => [x + vx * u, y + vy * u - 4.9 * u * u, z + vz * u]; const p = pos(k); if (p[1] < y - 6) continue;
     for (let j = 1; j < 9; j++) { const q = pos(Math.max(0, k - j * 0.05)), [qx, qy, qs] = P(c, ...q); puff(g, qx, qy, (0.12 + j * 0.03) * qs, [60, 48, 44], 0.35 * (1 - j / 9)); }
-    const [sx, sy, s] = P(c, ...p), r = (0.07 + hash(i) * 0.08) * s; g.save(); g.fillStyle = "#ff8a20"; g.beginPath(); g.arc(sx, sy, r, 0, 7); g.fill(); g.fillStyle = "#ffe0a0"; g.beginPath(); g.arc(sx, sy, r * 0.5, 0, 7); g.fill(); g.globalCompositeOperation = "lighter"; glow(g, sx, sy, r * 3, "rgba(255,100,20,0.8)", 0.3); g.restore(); } }); };
+    const [sx, sy, s] = P(c, ...p), r = (0.07 + hash(i) * 0.08) * s; g.save(); g.fillStyle = "#e8401a"; g.beginPath(); g.arc(sx, sy, r, 0, 7); g.fill(); g.fillStyle = "#ffa070"; g.beginPath(); g.arc(sx, sy, r * 0.5, 0, 7); g.fill(); g.globalCompositeOperation = "lighter"; glow(g, sx, sy, r * 3, "rgba(255,50,15,0.8)", 0.3); g.restore(); } }); };
 /** clarão de tela (explosão) */
 const clarao = (A: Sc, t0: number, a = 0.85, cor0 = "255,190,110", dur = 0.6) => A.frente((g) => { const k = (A.t - t0) / dur; if (k < 0 || k > 1) return; g.save(); g.globalCompositeOperation = "screen"; g.fillStyle = `rgba(${cor0},${a * (1 - k) * (1 - k)})`; g.fillRect(0, 0, VW, VH); g.restore(); });
 /** explosão de lava: jato de lava que sobe da superfície, bola de fogo em camadas (núcleo branco, laranja, vermelho), fumaça escura que sobe, bombas e clarão */
@@ -449,14 +453,14 @@ const explosaoLava = (A: Sc, x: number, y: number, z: number, t0: number, tam = 
   A.fx(z - 0.05, (g, c) => { const [sx, sy, s] = P(c, x, y, z), R = tam * s, u = clamp(k / 2.2); g.save(); g.globalCompositeOperation = "lighter";
     // jato: gotas grandes subindo e caindo
     if (k < 2.4) for (let i = 0; i < 14; i++) { const v = 9 + hash(i * 5 + seed) * 7, kk = k - hash(i + seed) * 0.15, vx = (hash(i * 3 + seed) - 0.5) * 3; if (kk < 0) continue; const h = (v * kk - 4.9 * kk * kk) * tam / 3; if (h < -0.2) continue;
-      const px = sx + vx * kk * s * tam / 3, py = sy - h * s, r = (0.06 + hash(i) * 0.08) * s * tam / 3; g.globalCompositeOperation = "source-over"; g.fillStyle = `rgb(255,${110 + hash(i) * 70 | 0},${20 + hash(i * 2) * 30 | 0})`; g.beginPath(); g.arc(px, py, r, 0, 7); g.fill();
-      g.fillStyle = "rgba(255,230,160,0.9)"; g.beginPath(); g.arc(px - r * 0.25, py - r * 0.25, r * 0.4, 0, 7); g.fill(); g.globalCompositeOperation = "lighter"; }
+      const px = sx + vx * kk * s * tam / 3, py = sy - h * s, r = (0.06 + hash(i) * 0.08) * s * tam / 3; g.globalCompositeOperation = "source-over"; g.fillStyle = `rgb(${235 + hash(i) * 20 | 0},${50 + hash(i) * 50 | 0},${15 + hash(i * 2) * 15 | 0})`; g.beginPath(); g.arc(px, py, r, 0, 7); g.fill();
+      g.fillStyle = "rgba(255,150,90,0.9)"; g.beginPath(); g.arc(px - r * 0.25, py - r * 0.25, r * 0.4, 0, 7); g.fill(); g.globalCompositeOperation = "lighter"; }
     // bola de fogo
     if (k < 1.6) { const e = easeOut(clamp(k / 0.5)), f = 1 - clamp((k - 0.3) / 1.3); for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 + seed, d = R * 0.7 * e * (0.5 + hash(i + seed) * 0.6), px = sx + Math.cos(a) * d, py = sy - R * 0.9 * e - Math.abs(Math.sin(a)) * d * 0.7 - k * R * 0.4;
-      g.globalCompositeOperation = "source-over"; puff(g, px, py, R * (0.26 + 0.2 * e), [52, 34, 28], 0.85 * f); if (i % 3 === 0) puff(g, px, py + R * 0.1, R * (0.1 + 0.08 * e), [230, 95, 20], 0.8 * f); }
-      puff(g, sx, sy - R * 0.9 * e, R * 0.25 * (1 - clamp(k / 0.9)), [255, 200, 90], 0.9 * (1 - clamp(k / 0.9))); g.globalCompositeOperation = "lighter"; glow(g, sx, sy - R * 0.8, R * 1.6, "rgba(255,110,30,0.8)", 0.25 * f); }
+      g.globalCompositeOperation = "source-over"; puff(g, px, py, R * (0.26 + 0.2 * e), [52, 34, 28], 0.85 * f); if (i % 3 === 0) puff(g, px, py + R * 0.1, R * (0.1 + 0.08 * e), [215, 45, 14], 0.8 * f); }
+      puff(g, sx, sy - R * 0.9 * e, R * 0.25 * (1 - clamp(k / 0.9)), [255, 120, 60], 0.9 * (1 - clamp(k / 0.9))); g.globalCompositeOperation = "lighter"; glow(g, sx, sy - R * 0.8, R * 1.6, "rgba(255,60,20,0.8)", 0.25 * f); }
     // brilho na lava em volta
-    glow(g, sx, sy, R * 1.4, "rgba(255,110,30,0.8)", 0.25 * (1 - u)); g.restore(); });
+    glow(g, sx, sy, R * 1.4, "rgba(255,60,20,0.8)", 0.25 * (1 - u)); g.restore(); });
   bombas(A, x, y + 0.5, z, t0 + 0.1, 12, tam / 2.5, seed); clarao(A, t0, 0.6, "255,170,90", 0.5); };
 /** textura de rocha fotografada (Poly Haven) para objetos 2D de pedra */
 const TEX_ROCHA = new Image(); TEX_ROCHA.src = "assets/ph/rock_face_01/1k/textures/rock_face_01_diff_2k.jpg"; const TEX_OK = TEX_ROCHA.decode().catch(() => {});
@@ -471,7 +475,7 @@ const ponteVao = (A: Sc, x0: number, x1: number, z: number, y: number, esp: numb
     g.fillStyle = pad ?? "#3a3330"; g.fill(); const gr = g.createLinearGradient(0, -hh / 2, 0, hh); gr.addColorStop(0, "rgba(255,210,170,0.10)"); gr.addColorStop(0.4, "rgba(0,0,0,0.35)"); gr.addColorStop(1, "rgba(230,90,20,0.55)"); g.fillStyle = gr; g.fill();
     g.fillStyle = "rgba(140,120,108,0.55)"; g.fillRect(-w, -hh / 2 - topo + Math.min(e0, e1), w * 2, topo); g.strokeStyle = "rgba(10,6,4,0.7)"; g.lineWidth = 1.5; g.stroke();
     if (!fica && k > -0.5 && k < 0.1) { g.strokeStyle = "rgba(14,8,6,0.95)"; g.lineWidth = 2.5; g.beginPath(); g.moveTo(w, -hh / 2); g.lineTo(w - 6, 0); g.lineTo(w + 4, hh / 3); g.stroke(); } g.restore();
-    if (u > 0 && yy < yLava + 1.2) { const [px, py, ps] = P(c, (a + b) / 2, yLava, z), q = clamp((yLava + 1.2 - yy) / 2); g.save(); g.globalCompositeOperation = "lighter"; glow(g, px, py, 2.0 * ps, "rgba(255,130,40,0.9)", 0.6 * q); g.restore(); } }
+    if (u > 0 && yy < yLava + 1.2) { const [px, py, ps] = P(c, (a + b) / 2, yLava, z), q = clamp((yLava + 1.2 - yy) / 2); g.save(); g.globalCompositeOperation = "lighter"; glow(g, px, py, 2.0 * ps, "rgba(255,60,25,0.9)", 0.6 * q); g.restore(); } }
     if (k > 0 && k < 1.5) for (let j = 0; j < 16; j++) { const [px, py, ps] = P(c, lerp(x0 * 0.5, x1 * 0.5, hash(j * 3)), y - esp - 4.9 * Math.pow(Math.max(0, k - hash(j) * 0.3), 2), z - 0.05); pedra2d(g, px, py, (0.04 + hash(j * 7) * 0.09) * ps, k * 5 + j, j, 0.2); } }); };
 /** batidas de câmera seguidas (tremor) de t0 a t0+dur */
 const tremor = (t0: number, dur: number, passo = 0.13) => Array.from({ length: Math.max(1, Math.floor(dur / passo)) }, (_, i) => t0 + i * passo + hash(i + t0) * 0.04);
@@ -506,42 +510,42 @@ const fumacaLonge = (A: Sc, xs: number[], z: number, y = -4, tam = 1.6) => xs.fo
 const SH: Plano[] = [
   // ===================== DIA 1 — o gancho =====================
   // "Dia um." — a cratera vista do alto; ele é um ponto na beira do abismo
-  P_(0, S("cratera", "belfast"), 0, 20, "drone", "voa", (A) => { eu(A, 0, 20, { giro: Math.PI, clip: "Idle_Loop" }); fumacaLonge(A, [-40, 10, 45], 110, 0, 5); brasas(A, 40, 0.6); contador(A, 1, T(0) + 0.15, 2.4); },
-    { d: 18, cy: 5, wx: ["ash", 90, 0.35] }),
+  P_(0, S("cratera", "belfast"), 0, 20, "drone", "in", (A) => { A.andar(SOBREVIVENTE, EU, -4.4, 20.5, -2.6, 20, T(0) - 0.6, { expr: "stern", lookFim: Math.PI * 0.9 }); fumacaLonge(A, [-40, 10, 45], 110, 0, 5); brasas(A, 40, 0.6); contador(A, 1, T(0) + 0.15, 2.4); },
+    { d: 14, cy: 4.5, ox: -1.0, wx: ["ash", 90, 0.35] }),
   // "Eu tinha apenas trinta dias para sobreviver..." — de costas, na beira, olhando o lago de lava
-  P_(1, S("borda", "brasa"), 0.4, 9, "geral", "in", (A) => { eu(A, 0.4, 9, { giro: Math.PI * 0.92, expr: "stern" }); bolhas(A, -14, 16, 18, 40, -5.5, 10); fumacaLonge(A, [-30, 24], 80, -5, 2.4); brasas(A, 50, 0.7); calor(A, 1, 0.5);
-    carimbo(A, "30 DIAS", T(1, "trinta"), VW * 0.74, VH * 0.24, -0.1, 92, "#d8501e"); }, { k: "trinta", cy: 2.6 }),
+  P_(1, S("borda", "brasa"), 0.4, 9, "geral", "dir", (A) => { A.andar(SOBREVIVENTE, EU, -1.6, 8.6, 2.6, 9, F(1) - 0.3, { expr: "stern", lookFim: Math.PI * 0.85 }); bolhas(A, -14, 16, 18, 40, -5.5, 10); fumacaLonge(A, [-30, 24], 80, -5, 2.4); brasas(A, 50, 0.7); calor(A, 1, 0.5);
+    carimbo(A, "30 DIAS", T(1, "trinta"), VW * 0.74, VH * 0.24, -0.1, 92, "#d8501e"); }, { k: "trinta", cy: 2.6, ox: -0.4 }),
   // "...dentro de um vulcão." — rosto: engole em seco, suor, olhos que procuram uma saída
   P_(1, S("borda", "brasa2"), 0.2, 8.6, "rosto", "in", (A) => { const e = micro(A, "stern", [[T(1, "vulcao") - 0.2, "nervous"], [T(1, "vulcao") + 0.7, "fear"]]);
-    eu(A, 0.2, 8.6, { giro: -0.35 + 0.25 * Math.sin(A.lt * 1.6), look: Math.sin(A.lt * 2.2) * 0.6, expr: e }); suor(A, 0.38, 1.82, 8.5, T(1, "dentro")); brasas(A, 30, 0.5); calor(A, 0.8, 0.3); }, { w: "dentro", cy: 1.55 }),
+    eu(A, 0.2, 8.6, { giro: -0.35 + 0.25 * Math.sin(A.lt * 1.6), look: Math.sin(A.lt * 2.2) * 0.6, expr: e }); suor(A, 0.38, 1.82, 8.5, T(1, "dentro")); brasas(A, 30, 0.5); calor(A, 0.8, 0.3); }, { w: "dentro", cy: 1.55, ox: -0.55 }),
   // "E, se você acha que o maior perigo seria cair na lava," — beira da lava, uma pedra cai e some; ele recua
-  P_(2, S("lagoa", "poente"), -0.8, 6.6, "medio", "esq", (A) => { const tq = T(2, "cair"); bolhas(A, -8, 10, 9.5, 22, -0.9, 12);
-    A.seq({ o: SOBREVIVENTE, id: EU, x: -0.8, z: 6.6, giro: Math.PI * 0.85, expr: micro(A, "stern", [[tq + 0.15, "shock"]]) }, [["Idle_Loop", A.em(tq) + 0.05], ["Hit_Chest", 0.9], ["Idle_No_Loop", 3]]);
-    pedrasCaem(A, 1.6, 2.2, 9.6, 10.2, tq - 0.55, 1, 5, [0.35, 0.35], -0.9, 0); A.fx(9.5, (g, c) => { const k = A.t - tq; if (k < 0 || k > 1.2) return; const [sx, sy, s] = P(c, 1.9, -0.9, 9.9); glow(g, sx, sy, (0.8 + k * 2) * s, "rgba(255,150,40,0.9)", 0.9 * (1 - k / 1.2)); });
-    bombas(A, 1.9, -0.8, 9.9, tq + 0.05, 6, 0.35, 5); calor(A, 1.2, 0.35); brasas(A, 40, 0.6); }, { k: "cair", cy: 1.4 }),
+  P_(2, S("lagoa", "poente"), -0.8, 6.6, "medio", "dir", (A) => { const tq = T(2, "cair"); bolhas(A, -8, 10, 9.5, 22, -0.9, 12);
+    if (A.t < tq - 0.5) A.andar(SOBREVIVENTE, EU, -3.2, 5.6, -0.9, 6.6, tq - 2.5, { expr: "stern", lookFim: Math.PI * 0.85 }); else A.seq({ o: SOBREVIVENTE, id: EU, x: -0.9, z: 6.6, giro: Math.PI * 0.85, expr: micro(A, "stern", [[tq + 0.15, "shock"]]) }, [["Crouch_Idle_Loop", A.em(tq) + 0.05 - A.em(tq - 0.5)], ["Hit_Chest", 0.9], ["Idle_No_Loop", 3]], A.em(tq - 0.5));
+    pedrasCaem(A, 1.6, 2.2, 9.6, 10.2, tq - 0.55, 1, 5, [0.35, 0.35], -0.9, 0); A.fx(9.5, (g, c) => { const k = A.t - tq; if (k < 0 || k > 1.2) return; const [sx, sy, s] = P(c, 1.9, -0.9, 9.9); glow(g, sx, sy, (0.8 + k * 2) * s, "rgba(255,60,20,0.9)", 0.9 * (1 - k / 1.2)); });
+    bombas(A, 1.9, -0.8, 9.9, tq + 0.05, 6, 0.35, 5); calor(A, 1.2, 0.35); brasas(A, 40, 0.6); }, { k: "cair", cy: 1.4, ox: 0.4 }),
   // "...está muito enganado." — o chão treme; poeira cai; ele olha para cima
-  P_(2, S("fundo", "crepusculo"), 0.3, 8.4, "medio", "in", (A) => { const te = T(2, "enganado"); eu(A, 0.3, 8.4, { giro: -0.2, look: -0.4, expr: micro(A, "stern", [[te, "fear"]]), clip: "Idle_Loop" });
-    poeiraCai(A, -2.5, 3.5, 9.6, 6, te - 0.1, 7); pedrasCaem(A, -3, 4, 9, 12, te + 0.1, 5, 7, [0.1, 0.3]); brasas(A, 30, 0.5); }, { w: "esta", hits: tremor(T(2, "enganado") - 0.1, 1.0), cy: 1.6 }),
+  P_(2, S("fundo", "crepusculo"), 0.3, 8.4, "medio", "in", (A) => { const te = T(2, "enganado"); if (A.t < te) A.andar(SOBREVIVENTE, EU, -1.9, 8.0, 0.9, 8.4, te - 2.1, { expr: "stern", lookFim: -0.3 }); else A.seq({ o: SOBREVIVENTE, id: EU, x: 0.9, z: 8.4, giro: -0.3, look: -0.4, expr: "fear" }, [["Hit_Head", 0.8], ["Crouch_Idle_Loop", 4]], A.em(te));
+    poeiraCai(A, -2.5, 3.5, 9.6, 6, te - 0.1, 7); pedrasCaem(A, -3, 4, 9, 12, te + 0.1, 5, 7, [0.1, 0.3]); brasas(A, 30, 0.5); }, { w: "esta", hits: tremor(T(2, "enganado") - 0.1, 1.0), cy: 1.6, ox: 0.3 }),
   // ===================== O FUTURO: DIA 30 =====================
   // "No meu trigésimo dia, o vulcão inteiro começaria a explodir ao meu redor." — o lago explode atrás dele
   P_(3, S("borda", "poente"), -2.2, 8.4, "geral", "out", (A) => { const tx = T(3, "explodir"); futuro(A); contador(A, 30, T(3, "trigesimo") - 0.1, 1.8, VW * 0.5, VH * 0.3, "#ff6a2a");
     A.seq({ o: SOBREVIVENTE, id: EU, x: -2.2, z: 8.4, giro: 0.9, expr: micro(A, "fear", [[tx + 0.1, "shock"]]) }, [["Idle_Loop", A.em(tx) + 0.08], ["Hit_Chest", 0.7], ["Crouch_Idle_Loop", 4]]);
     explosaoLava(A, 3, -5.5, 22, tx, 4, 3); explosaoLava(A, -10, -5.5, 32, tx + 0.5, 4, 7); explosaoLava(A, 13, -5.5, 38, tx + 0.9, 3.6, 9);
-    bolhas(A, -14, 16, 18, 40, -5.5, 14); brasas(A, 90, 0.9); calor(A, 1.4, 0.4); }, { tr: "flash", k: "explodir", hits: tremor(T(3, "explodir"), 2.2, 0.11), wx: ["ash", 160, 0.5], cy: 2.6, d: 11 }),
+    bolhas(A, -14, 16, 18, 40, -5.5, 14); brasas(A, 90, 0.9); calor(A, 1.4, 0.4); }, { tr: "flash", k: "explodir", hits: tremor(T(3, "explodir"), 2.2, 0.11), wx: ["ash", 160, 0.5], cy: 2.6, d: 11, ox: 1.2 }),
   // "Meu abrigo seria destruído," — a parede desaba sobre a entrada do abrigo
-  P_(4, S("abrigo", "brasa"), 1.2, 11, "geral", "in", (A) => { const td = T(4, "destruido"); futuro(A);
+  P_(4, S("abrigo", "brasa"), 1.2, 11, "geral", "esq", (A) => { const td = T(4, "destruido"); futuro(A);
     const ta = T(4, "abrigo") - 0.6; if (A.t < td + 0.15) A.andar(SOBREVIVENTE, EU, 0.2, 14.3, 1.4, 11.6, ta, { expr: "stern", lookFim: 0.2 }); else A.seq({ o: SOBREVIVENTE, id: EU, x: 1.4, z: 11.6, giro: Math.PI * 0.8, expr: "shock" }, [["Hit_Chest", 0.6], ["Crouch_Idle_Loop", 4]], A.em(td + 0.15));
-    pedrasCaem(A, -1.4, 1.8, 13.6, 14.1, td - 0.45, 10, 8, [0.2, 0.6], 0, 0.5); desaba(A, 0.2, 0, 14.2, td + 0.05, 2.4); clarao(A, td, 0.35, "200,170,140", 0.4); }, { w: "abrigo", k: "destruido", hits: tremor(T(4, "destruido") - 0.05, 1.3), cy: 2.1, d: 11 }),
+    pedrasCaem(A, -1.4, 1.8, 13.6, 14.1, td - 0.45, 10, 8, [0.2, 0.6], 0, 0.5); desaba(A, 0.2, 0, 14.2, td + 0.05, 2.4); clarao(A, td, 0.35, "200,170,140", 0.4); }, { w: "abrigo", k: "destruido", hits: tremor(T(4, "destruido") - 0.05, 1.3), cy: 2.1, d: 11, ox: -1.6 }),
   // "...meus caminhos desapareceriam" — a ponte natural se parte e cai na lava
   P_(4, S("ponte", "fumaca"), 0, 16.5, "alto", "dir", (A) => { const tp = T(4, "desapareceriam"); futuro(A); ponteVao(A, -7.2, 7.2, 16.5, 0, 1.3, tp, -8.2);
-    eu(A, 5.3, 16.3, { giro: -Math.PI / 2 - 0.3, expr: micro(A, "fear", [[tp + 0.2, "shock"]]), y: 0, clip: "Idle_Loop" }); bolhas(A, -6, 6, 18, 60, -8.2, 10); brasas(A, 60, 0.7);
-    A.fx(16.3, (g, c) => { const k = A.t - tp - 0.9; if (k < 0 || k > 2) return; for (let i = 0; i < 6; i++) { const [sx, sy, s] = P(c, -5 + i * 2, -8.2, 16.5); g.save(); g.globalCompositeOperation = "lighter"; glow(g, sx, sy, (1 + k) * s, "rgba(255,160,50,0.9)", 0.7 * (1 - k / 2)); g.restore(); } }); bombas(A, 0, -8, 16.5, tp + 1.0, 10, 0.6, 21); },
+    if (A.t < tp + 0.1) A.andar(SOBREVIVENTE, EU, 6.9, 16.6, 5.0, 16.3, tp - 1.4, { expr: "fear", lookFim: -Math.PI / 2 - 0.3 }); else A.seq({ o: SOBREVIVENTE, id: EU, x: 5.0, z: 16.3, giro: -Math.PI / 2 - 0.3, expr: "shock" }, [["Hit_Chest", 0.7], ["Crouch_Idle_Loop", 4]], A.em(tp + 0.1)); bolhas(A, -6, 6, 18, 60, -8.2, 10); brasas(A, 60, 0.7);
+    A.fx(16.3, (g, c) => { const k = A.t - tp - 0.9; if (k < 0 || k > 2) return; for (let i = 0; i < 6; i++) { const [sx, sy, s] = P(c, -5 + i * 2, -8.2, 16.5); g.save(); g.globalCompositeOperation = "lighter"; glow(g, sx, sy, (1 + k) * s, "rgba(255,60,20,0.9)", 0.7 * (1 - k / 2)); g.restore(); } }); bombas(A, 0, -8, 16.5, tp + 1.0, 10, 0.6, 21); },
     { w: "caminhos", k: "desapareceriam", hits: tremor(T(4, "desapareceriam") + 0.9, 0.8), d: 22, cy: 3 }),
-  // "...e eu teria que correr por um lugar que estava literalmente desmoronando." + "Não... não, não, não!" — a fuga
-  P_(4, S("corredor", "brasa2"), 0, 9, "geral", "fixo", (A) => { const t0 = T(4, "correr") - 0.3, tdm = T(4, "desmoronando"); futuro(A);
+  // "...e eu teria que correr por um lugar que estava literalmente desmoronando." — a fuga
+  P_(4, S("corredor", "brasa2"), 0, 9, "geral", "in", (A) => { const t0 = T(4, "correr") - 0.3, tdm = T(4, "desmoronando"); futuro(A);
     const v = velPasso("Sprint_Loop"), u = A.t - t0, z = Math.max(5.2, 30 - v * Math.max(0, u)), x = Math.sin(u * 1.3) * 0.8;
-    if (z > 5.2) A.b({ o: SOBREVIVENTE, id: EU, x, z, clip: "Sprint_Loop", t: u, loop: true, anda: true, giro: Math.cos(u * 1.3) * -0.25, expr: micro(A, "fear", [[tdm, "shout"]]) });
-    else A.seq({ o: SOBREVIVENTE, id: EU, x, z, giro: 0.4, expr: "shout" }, [["Idle_Loop", 0.1], ["Crouch_Idle_Loop", 9]], A.em(t0 + 25 / v));
+    if (z > 5.2) A.b({ o: SOBREVIVENTE, id: EU, x, z, clip: "Sprint_Loop", t: u, loop: true, anda: true, giro: Math.cos(u * 1.3) * -0.25, expr: micro(A, "fear", [[tdm, "shock"]]) });
+    else A.seq({ o: SOBREVIVENTE, id: EU, x, z, giro: 0.4, expr: "fear" }, [["Idle_Loop", 0.1], ["Crouch_Idle_Loop", 9]], A.em(t0 + 25 / v));
     pedrasCaem(A, -5, 5, z + 1, z + 6, tdm - 0.5, 16, 10, [0.3, 1.2], 0, 1.4); pedrasCaem(A, -4, 4, 14, 26, t0 + 0.4, 10, 12, [0.2, 0.8], 0, 1.5); desaba(A, -2, 0, z + 6, tdm, 3.5); desaba(A, 3, 0, 24, tdm + 0.5, 4);
     explosaoLava(A, 5.5, 0, 20, tdm + 0.2, 2.5, 4); brasas(A, 80, 0.8); calor(A, 1, 0.5); }, { w: "correr", hits: [...tremor(T(4, "correr"), 1.5, 0.3), ...tremor(T(4, "desmoronando"), 2.8, 0.1)], cy: 1.9, wx: ["ash", 140, 0.5] }),
   // ===================== DE VOLTA AO DIA 1 =====================
@@ -550,7 +554,7 @@ const SH: Plano[] = [
     const tw = T(5, "pesadelo") - 0.2, u = A.t - tw, D = duracao("LayToIdle"), bs = { o: SOBREVIVENTE, id: EU, x: 0.2, z: 8.2, giro: 0.5, expr: micro(A, "dazed", [[tz, "stern"]]) };
     if (u < D) A.b({ ...bs, clip: "LayToIdle", t: clamp(u, 0, D - 0.001), loop: false }); else A.b({ ...bs, clip: "Idle_Loop", clip2: "LayToIdle", t2: D - 0.001, k2: 1 - clamp((u - D) / 0.4), look: Math.sin(A.t * 1.5) * 0.5 });
     A.fx(8.0, (g, c) => { const [sx, sy, s] = P(c, 0.2, 0.02, 8.2); g.fillStyle = "rgba(0,0,0,0.25)"; g.beginPath(); g.ellipse(sx, sy, 0.9 * s, 0.15 * s, 0, 0, 7); g.fill(); }); brasas(A, 18, 0.35); },
-    { tr: "escuro", k: "zero", cy: 1.0, d: 6 }),
+    { tr: "escuro", k: "zero", cy: 1.0, d: 6, ox: -1.0 }),
 ];
 
 // ---------------- variedade: movimentos de câmera e transições (sem repetir em sequência) ----------------
@@ -587,7 +591,7 @@ const padraoLava = () => { if (PADRAO) return PADRAO; const N = 512, G = 6, cel 
   const pts: [number, number][] = []; for (let i = 0; i < G * G; i++) pts.push([((i % G) + hash(i * 1.3)) * cel, (Math.floor(i / G) + hash(i * 2.7)) * cel]);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const cx = Math.floor(x / cel), cy = Math.floor(y / cel); let f1 = 1e9, f2 = 1e9;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const gx = (cx + dx + G) % G, gy = (cy + dy + G) % G, ox = cx + dx < 0 ? -N : cx + dx >= G ? N : 0, oy = cy + dy < 0 ? -N : cy + dy >= G ? N : 0, [px, py] = pts[gy * G + gx], dd = Math.hypot(px + ox - x, py + oy - y); if (dd < f1) { f2 = f1; f1 = dd; } else if (dd < f2) f2 = dd; }
-    const v = Math.pow(Math.max(0, 1 - (f2 - f1) / (cel * 0.22)), 2.2), i = (y * N + x) * 4; d[i] = 255 * v; d[i + 1] = 150 * v * v + 40 * v; d[i + 2] = 40 * v * v * v; d[i + 3] = 255; }
+    const v = Math.pow(Math.max(0, 1 - (f2 - f1) / (cel * 0.22)), 2.2), i = (y * N + x) * 4; d[i] = 255 * v; d[i + 1] = 70 * v * v * v + 18 * v; d[i + 2] = 12 * v * v * v; d[i + 3] = 255; }
   g.putImageData(img, 0, 0); PADRAO = c; return c; };
 const ALFA = new WeakMap<HTMLImageElement, HTMLCanvasElement>();
 /** a máscara vem em JPEG (sem alfa): o brilho vira transparência, em meia resolução */

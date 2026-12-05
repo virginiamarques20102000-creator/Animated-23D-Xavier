@@ -1,4 +1,4 @@
-"""Trilha e efeitos do vulcão (prévia).
+"""Trilha e efeitos do vulcão (prévia). Voz: narração Piper pt_BR cadu (som/voz_dialogos.wav = narração, sem falas).
 Música: Kevin MacLeod, "Dark Fog" e "Lasting Hope" (incompetech.com, CC BY 4.0), baixa e abaixando sob a voz.
 Efeitos sintetizados por código, sincronizados às palavras (som/palavras.json), sempre abaixo da narração.
 Saída: som/mix.wav (estéreo 48 kHz); o volume final (-14 LUFS) é feito no ffmpeg."""

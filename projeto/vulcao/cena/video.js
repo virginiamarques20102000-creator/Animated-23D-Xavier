@@ -1685,43 +1685,9 @@ var tint = (ctx, col, a, op = "multiply") => {
 };
 
 // som/falas.json
-var falas_default = [
-  {
-    t0: 29.79,
-    t1: 31.187,
-    quem: 1,
-    texto: "N\xE3o... n\xE3o, n\xE3o, n\xE3o!"
-  }
-];
+var falas_default = [];
 
 // ../src/videos/dinamica.ts
-var clamp3 = (x2, a = 0, b = 1) => Math.min(b, Math.max(a, x2));
-var expoOut = (u) => u >= 1 ? 1 : 1 - Math.pow(2, -10 * clamp3(u));
-var val = (a, lt) => typeof a === "function" ? a(lt) : a;
-var golpe = (dt, span, o = {}) => {
-  const d = o.dur ?? 0.55, p = o.parte ?? 0.88;
-  return p * expoOut(dt / d) + (1 - p) * clamp3(dt / Math.max(d, span));
-};
-function dinVals(inicio, chaves, lt, dur = 4, o = {}) {
-  const ks = [...chaves].sort((a, b) => a[0] - b[0]);
-  let v2 = val(inicio, lt).slice();
-  for (let j = 0; j < ks.length; j++) {
-    const [tj, alvo] = ks[j];
-    if (lt < tj) break;
-    const fim = j + 1 < ks.length ? ks[j + 1][0] : dur;
-    const ate = Math.min(lt, fim);
-    const e = golpe(ate - tj, fim - tj, o), A = val(alvo, lt);
-    v2 = v2.map((x2, i2) => x2 + ((A[i2] ?? x2) - x2) * e);
-    if (lt < fim) break;
-  }
-  return v2;
-}
-var paraCam = (v2) => ({ x: v2[0], y: v2[1], z: v2[2], fov: v2[3] ?? 42, shift: v2[4] ?? 0 });
-var din = (inicio, chaves, o = {}) => (u, lt) => {
-  const dur = u > 1e-3 ? lt / u : 8;
-  return paraCam(dinVals(inicio, chaves, lt, dur, o));
-};
-var dinT = (t0, inicio, chaves, o = {}) => din(inicio, chaves.map(([t, a]) => [t - t0 - 0.05, a]), o);
 var soco = (c, hits) => (u, lt) => {
   const k = c(u, lt);
   let m = 1;
@@ -2079,7 +2045,7 @@ function generateUUID() {
   const uuid = _lut[d0 & 255] + _lut[d0 >> 8 & 255] + _lut[d0 >> 16 & 255] + _lut[d0 >> 24 & 255] + "-" + _lut[d1 & 255] + _lut[d1 >> 8 & 255] + "-" + _lut[d1 >> 16 & 15 | 64] + _lut[d1 >> 24 & 255] + "-" + _lut[d2 & 63 | 128] + _lut[d2 >> 8 & 255] + "-" + _lut[d2 >> 16 & 255] + _lut[d2 >> 24 & 255] + _lut[d3 & 255] + _lut[d3 >> 8 & 255] + _lut[d3 >> 16 & 255] + _lut[d3 >> 24 & 255];
   return uuid.toLowerCase();
 }
-function clamp4(value, min, max2) {
+function clamp3(value, min, max2) {
   return Math.max(min, Math.min(max2, value));
 }
 function euclideanModulo(n, m) {
@@ -2234,7 +2200,7 @@ var MathUtils = {
    * @param {number} max - The max value.
    * @return {number} The clamped value.
    */
-  clamp: clamp4,
+  clamp: clamp3,
   /**
    * Computes the Euclidean modulo of the given parameters that
    * is `( ( n % m ) + m ) % m`.
@@ -2761,8 +2727,8 @@ var Vector2 = class {
    * @return {Vector2} A reference to this vector.
    */
   clamp(min, max2) {
-    this.x = clamp4(this.x, min.x, max2.x);
-    this.y = clamp4(this.y, min.y, max2.y);
+    this.x = clamp3(this.x, min.x, max2.x);
+    this.y = clamp3(this.y, min.y, max2.y);
     return this;
   }
   /**
@@ -2776,8 +2742,8 @@ var Vector2 = class {
    * @return {Vector2} A reference to this vector.
    */
   clampScalar(minVal, maxVal) {
-    this.x = clamp4(this.x, minVal, maxVal);
-    this.y = clamp4(this.y, minVal, maxVal);
+    this.x = clamp3(this.x, minVal, maxVal);
+    this.y = clamp3(this.y, minVal, maxVal);
     return this;
   }
   /**
@@ -2792,7 +2758,7 @@ var Vector2 = class {
    */
   clampLength(min, max2) {
     const length = this.length();
-    return this.divideScalar(length || 1).multiplyScalar(clamp4(length, min, max2));
+    return this.divideScalar(length || 1).multiplyScalar(clamp3(length, min, max2));
   }
   /**
    * The components of this vector are rounded down to the nearest integer value.
@@ -2917,7 +2883,7 @@ var Vector2 = class {
     const denominator = Math.sqrt(this.lengthSq() * v2.lengthSq());
     if (denominator === 0) return Math.PI / 2;
     const theta = this.dot(v2) / denominator;
-    return Math.acos(clamp4(theta, -1, 1));
+    return Math.acos(clamp3(theta, -1, 1));
   }
   /**
    * Computes the distance from the given vector to this instance.
@@ -3404,7 +3370,7 @@ var Quaternion = class {
    * @return {number} The angle in radians.
    */
   angleTo(q) {
-    return 2 * Math.acos(Math.abs(clamp4(this.dot(q), -1, 1)));
+    return 2 * Math.acos(Math.abs(clamp3(this.dot(q), -1, 1)));
   }
   /**
    * Rotates this quaternion by a given angular step to the given quaternion.
@@ -4110,9 +4076,9 @@ var Vector3 = class {
    * @return {Vector3} A reference to this vector.
    */
   clamp(min, max2) {
-    this.x = clamp4(this.x, min.x, max2.x);
-    this.y = clamp4(this.y, min.y, max2.y);
-    this.z = clamp4(this.z, min.z, max2.z);
+    this.x = clamp3(this.x, min.x, max2.x);
+    this.y = clamp3(this.y, min.y, max2.y);
+    this.z = clamp3(this.z, min.z, max2.z);
     return this;
   }
   /**
@@ -4126,9 +4092,9 @@ var Vector3 = class {
    * @return {Vector3} A reference to this vector.
    */
   clampScalar(minVal, maxVal) {
-    this.x = clamp4(this.x, minVal, maxVal);
-    this.y = clamp4(this.y, minVal, maxVal);
-    this.z = clamp4(this.z, minVal, maxVal);
+    this.x = clamp3(this.x, minVal, maxVal);
+    this.y = clamp3(this.y, minVal, maxVal);
+    this.z = clamp3(this.z, minVal, maxVal);
     return this;
   }
   /**
@@ -4143,7 +4109,7 @@ var Vector3 = class {
    */
   clampLength(min, max2) {
     const length = this.length();
-    return this.divideScalar(length || 1).multiplyScalar(clamp4(length, min, max2));
+    return this.divideScalar(length || 1).multiplyScalar(clamp3(length, min, max2));
   }
   /**
    * The components of this vector are rounded down to the nearest integer value.
@@ -4353,7 +4319,7 @@ var Vector3 = class {
     const denominator = Math.sqrt(this.lengthSq() * v2.lengthSq());
     if (denominator === 0) return Math.PI / 2;
     const theta = this.dot(v2) / denominator;
-    return Math.acos(clamp4(theta, -1, 1));
+    return Math.acos(clamp3(theta, -1, 1));
   }
   /**
    * Computes the distance from the given vector to this instance.
@@ -6183,10 +6149,10 @@ var Vector4 = class {
    * @return {Vector4} A reference to this vector.
    */
   clamp(min, max2) {
-    this.x = clamp4(this.x, min.x, max2.x);
-    this.y = clamp4(this.y, min.y, max2.y);
-    this.z = clamp4(this.z, min.z, max2.z);
-    this.w = clamp4(this.w, min.w, max2.w);
+    this.x = clamp3(this.x, min.x, max2.x);
+    this.y = clamp3(this.y, min.y, max2.y);
+    this.z = clamp3(this.z, min.z, max2.z);
+    this.w = clamp3(this.w, min.w, max2.w);
     return this;
   }
   /**
@@ -6200,10 +6166,10 @@ var Vector4 = class {
    * @return {Vector4} A reference to this vector.
    */
   clampScalar(minVal, maxVal) {
-    this.x = clamp4(this.x, minVal, maxVal);
-    this.y = clamp4(this.y, minVal, maxVal);
-    this.z = clamp4(this.z, minVal, maxVal);
-    this.w = clamp4(this.w, minVal, maxVal);
+    this.x = clamp3(this.x, minVal, maxVal);
+    this.y = clamp3(this.y, minVal, maxVal);
+    this.z = clamp3(this.z, minVal, maxVal);
+    this.w = clamp3(this.w, minVal, maxVal);
     return this;
   }
   /**
@@ -6218,7 +6184,7 @@ var Vector4 = class {
    */
   clampLength(min, max2) {
     const length = this.length();
-    return this.divideScalar(length || 1).multiplyScalar(clamp4(length, min, max2));
+    return this.divideScalar(length || 1).multiplyScalar(clamp3(length, min, max2));
   }
   /**
    * The components of this vector are rounded down to the nearest integer value.
@@ -8033,7 +7999,7 @@ var Euler = class _Euler {
     const m31 = te[2], m32 = te[6], m33 = te[10];
     switch (order) {
       case "XYZ":
-        this._y = Math.asin(clamp4(m13, -1, 1));
+        this._y = Math.asin(clamp3(m13, -1, 1));
         if (Math.abs(m13) < 0.9999999) {
           this._x = Math.atan2(-m23, m33);
           this._z = Math.atan2(-m12, m11);
@@ -8043,7 +8009,7 @@ var Euler = class _Euler {
         }
         break;
       case "YXZ":
-        this._x = Math.asin(-clamp4(m23, -1, 1));
+        this._x = Math.asin(-clamp3(m23, -1, 1));
         if (Math.abs(m23) < 0.9999999) {
           this._y = Math.atan2(m13, m33);
           this._z = Math.atan2(m21, m22);
@@ -8053,7 +8019,7 @@ var Euler = class _Euler {
         }
         break;
       case "ZXY":
-        this._x = Math.asin(clamp4(m32, -1, 1));
+        this._x = Math.asin(clamp3(m32, -1, 1));
         if (Math.abs(m32) < 0.9999999) {
           this._y = Math.atan2(-m31, m33);
           this._z = Math.atan2(-m12, m22);
@@ -8063,7 +8029,7 @@ var Euler = class _Euler {
         }
         break;
       case "ZYX":
-        this._y = Math.asin(-clamp4(m31, -1, 1));
+        this._y = Math.asin(-clamp3(m31, -1, 1));
         if (Math.abs(m31) < 0.9999999) {
           this._x = Math.atan2(m32, m33);
           this._z = Math.atan2(m21, m11);
@@ -8073,7 +8039,7 @@ var Euler = class _Euler {
         }
         break;
       case "YZX":
-        this._z = Math.asin(clamp4(m21, -1, 1));
+        this._z = Math.asin(clamp3(m21, -1, 1));
         if (Math.abs(m21) < 0.9999999) {
           this._x = Math.atan2(-m23, m22);
           this._y = Math.atan2(-m31, m11);
@@ -8083,7 +8049,7 @@ var Euler = class _Euler {
         }
         break;
       case "XZY":
-        this._z = Math.asin(-clamp4(m12, -1, 1));
+        this._z = Math.asin(-clamp3(m12, -1, 1));
         if (Math.abs(m12) < 0.9999999) {
           this._x = Math.atan2(m32, m22);
           this._y = Math.atan2(m13, m11);
@@ -9747,8 +9713,8 @@ var Color = class {
    */
   setHSL(h, s, l, colorSpace = ColorManagement.workingColorSpace) {
     h = euclideanModulo(h, 1);
-    s = clamp4(s, 0, 1);
-    l = clamp4(l, 0, 1);
+    s = clamp3(s, 0, 1);
+    l = clamp3(l, 0, 1);
     if (s === 0) {
       this.r = this.g = this.b = l;
     } else {
@@ -9934,7 +9900,7 @@ var Color = class {
    */
   getHex(colorSpace = SRGBColorSpace) {
     ColorManagement.workingToColorSpace(_color.copy(this), colorSpace);
-    return Math.round(clamp4(_color.r * 255, 0, 255)) * 65536 + Math.round(clamp4(_color.g * 255, 0, 255)) * 256 + Math.round(clamp4(_color.b * 255, 0, 255));
+    return Math.round(clamp3(_color.r * 255, 0, 255)) * 65536 + Math.round(clamp3(_color.g * 255, 0, 255)) * 256 + Math.round(clamp3(_color.b * 255, 0, 255));
   }
   /**
    * Returns the hexadecimal value of this color as a string (for example, 'FFFFFF').
@@ -16720,13 +16686,13 @@ var Curve = class {
       vec.crossVectors(tangents[i2 - 1], tangents[i2]);
       if (vec.length() > Number.EPSILON) {
         vec.normalize();
-        const theta = Math.acos(clamp4(tangents[i2 - 1].dot(tangents[i2]), -1, 1));
+        const theta = Math.acos(clamp3(tangents[i2 - 1].dot(tangents[i2]), -1, 1));
         normals[i2].applyMatrix4(mat.makeRotationAxis(vec, theta));
       }
       binormals[i2].crossVectors(tangents[i2], normals[i2]);
     }
     if (closed === true) {
-      let theta = Math.acos(clamp4(normals[0].dot(normals[segments]), -1, 1));
+      let theta = Math.acos(clamp3(normals[0].dot(normals[segments]), -1, 1));
       theta /= segments;
       if (tangents[0].dot(vec.crossVectors(normals[0], normals[segments])) > 0) {
         theta = -theta;
@@ -17728,7 +17694,7 @@ var MeshPhysicalMaterial = class extends MeshStandardMaterial {
     this.ior = 1.5;
     Object.defineProperty(this, "reflectivity", {
       get: function() {
-        return clamp4(2.5 * (this.ior - 1) / (this.ior + 1), 0, 1);
+        return clamp3(2.5 * (this.ior - 1) / (this.ior + 1), 0, 1);
       },
       set: function(reflectivity) {
         this.ior = (1 + 0.4 * reflectivity) / (1 - 0.4 * reflectivity);
@@ -31953,9 +31919,9 @@ function WebGLUniformsGroups(gl, info, capabilities, state) {
       if (Array.isArray(value)) {
         let arrayOffset = 0;
         for (let k = 0; k < value.length; k++) {
-          const val2 = value[k];
-          const info2 = getUniformSize(val2, true);
-          writeUniformValue(val2, uniform.__data, arrayOffset);
+          const val = value[k];
+          const info2 = getUniformSize(val, true);
+          writeUniformValue(val, uniform.__data, arrayOffset);
           arrayOffset += info2.storage / Float32Array.BYTES_PER_ELEMENT;
         }
       } else {
@@ -39453,8 +39419,8 @@ var AnimationParser = class {
   }
   generateMorphTrack(rawTracks) {
     const curves = rawTracks.DeformPercent.curves.morph;
-    const values = curves.values.map(function(val2) {
-      return val2 / 100;
+    const values = curves.values.map(function(val) {
+      return val / 100;
     });
     const morphNum = sceneGraph.getObjectByName(rawTracks.modelName).morphTargetDictionary[rawTracks.morphName];
     return new NumberKeyframeTrack(rawTracks.modelName + ".morphTargetInfluences[" + morphNum + "]", curves.times, values);
@@ -39635,8 +39601,8 @@ var TextParser = class {
     this.nodeStack.pop();
     this.currentIndent -= 1;
   }
-  setCurrentProp(val2, name) {
-    this.currentProp = val2;
+  setCurrentProp(val, name) {
+    this.currentProp = val;
     this.currentPropName = name;
   }
   parse(text) {
@@ -40117,8 +40083,8 @@ var BinaryReader = class {
   }
 };
 var FBXTree = class {
-  add(key, val2) {
-    this[key] = val2;
+  add(key, val) {
+    this[key] = val;
   }
 };
 function isFbxFormatBinary(buffer) {
@@ -40274,8 +40240,8 @@ function getEulerOrder(order) {
   return enums[order];
 }
 function parseNumberArray(value) {
-  const array = value.split(",").map(function(val2) {
-    return parseFloat(val2);
+  const array = value.split(",").map(function(val) {
+    return parseFloat(val);
   });
   return array;
 }
@@ -41176,357 +41142,357 @@ var palavras_default = [
   {
     w: "Dia",
     s: 0,
-    e: 0.72
+    e: 0.78
   },
   {
     w: "um.",
-    s: 0.72,
-    e: 1.14
+    s: 0.78,
+    e: 1.08
   },
   {
     w: "Eu",
-    s: 2,
-    e: 2.5
+    s: 2.08,
+    e: 2.72
   },
   {
     w: "tinha",
-    s: 2.5,
-    e: 2.76
+    s: 2.72,
+    e: 2.94
   },
   {
     w: "apenas",
-    s: 2.76,
-    e: 3.22
+    s: 2.94,
+    e: 3.24
   },
   {
     w: "trinta",
-    s: 3.22,
-    e: 3.68
+    s: 3.24,
+    e: 3.64
   },
   {
     w: "dias",
-    s: 3.68,
-    e: 4.22
+    s: 3.64,
+    e: 3.94
   },
   {
     w: "para",
-    s: 4.22,
-    e: 4.78
+    s: 3.94,
+    e: 4.16
   },
   {
     w: "sobreviver",
-    s: 4.78,
-    e: 5.38
+    s: 4.16,
+    e: 4.66
   },
   {
     w: "dentro",
-    s: 5.38,
-    e: 5.86
+    s: 4.66,
+    e: 4.94
   },
   {
     w: "de",
-    s: 5.86,
-    e: 6.14
+    s: 4.94,
+    e: 5.14
   },
   {
     w: "um",
-    s: 6.14,
-    e: 6.28
+    s: 5.14,
+    e: 5.24
   },
   {
     w: "vulc\xE3o.",
-    s: 6.28,
-    e: 6.76
+    s: 5.24,
+    e: 5.68
   },
   {
     w: "E,",
-    s: 7.22,
-    e: 7.58
+    s: 5.68,
+    e: 6.38
   },
   {
     w: "se",
-    s: 7.58,
-    e: 7.78
+    s: 6.38,
+    e: 6.78
   },
   {
     w: "voc\xEA",
-    s: 7.78,
-    e: 8.06
+    s: 6.78,
+    e: 7
   },
   {
     w: "acha",
-    s: 8.06,
-    e: 8.46
+    s: 7,
+    e: 7.34
   },
   {
     w: "que",
-    s: 8.46,
-    e: 8.78
+    s: 7.34,
+    e: 7.56
   },
   {
     w: "o",
-    s: 8.78,
-    e: 8.9
+    s: 7.56,
+    e: 7.66
   },
   {
     w: "maior",
-    s: 8.9,
-    e: 9.12
+    s: 7.66,
+    e: 7.82
   },
   {
     w: "perigo",
-    s: 9.12,
-    e: 9.68
+    s: 7.82,
+    e: 8.22
   },
   {
     w: "seria",
-    s: 9.68,
-    e: 10.14
+    s: 8.22,
+    e: 8.5
   },
   {
     w: "cair",
-    s: 10.14,
-    e: 10.52
+    s: 8.5,
+    e: 8.82
   },
   {
     w: "na",
-    s: 10.52,
-    e: 10.7
+    s: 8.82,
+    e: 9
   },
   {
     w: "lava,",
-    s: 10.7,
-    e: 11.1
+    s: 9,
+    e: 9.34
   },
   {
     w: "est\xE1",
-    s: 11.46,
-    e: 11.78
+    s: 9.52,
+    e: 9.72
   },
   {
     w: "muito",
-    s: 11.78,
-    e: 12.12
+    s: 9.72,
+    e: 10.14
   },
   {
     w: "enganado.",
-    s: 12.12,
-    e: 12.9
+    s: 10.14,
+    e: 10.76
   },
   {
     w: "No",
-    s: 13.52,
-    e: 13.76
+    s: 11.52,
+    e: 11.96
   },
   {
     w: "meu",
-    s: 13.76,
-    e: 13.88
+    s: 11.96,
+    e: 12.1
   },
   {
     w: "trig\xE9simo",
-    s: 13.88,
-    e: 14.54
+    s: 12.1,
+    e: 12.76
   },
   {
     w: "dia,",
-    s: 14.54,
-    e: 14.94
+    s: 12.76,
+    e: 13.06
   },
   {
     w: "o",
-    s: 15.46,
-    e: 15.56
+    s: 13.06,
+    e: 13.56
   },
   {
     w: "vulc\xE3o",
-    s: 15.56,
-    e: 15.9
+    s: 13.56,
+    e: 13.94
   },
   {
     w: "inteiro",
-    s: 15.9,
-    e: 16.28
+    s: 13.94,
+    e: 14.24
   },
   {
     w: "come\xE7aria",
-    s: 16.28,
-    e: 17.1
+    s: 14.24,
+    e: 14.88
   },
   {
     w: "a",
-    s: 17.1,
-    e: 17.28
+    s: 14.88,
+    e: 15.16
   },
   {
     w: "explodir",
-    s: 17.28,
-    e: 17.86
+    s: 15.16,
+    e: 15.42
   },
   {
     w: "ao",
-    s: 17.86,
-    e: 18.06
+    s: 15.42,
+    e: 15.54
   },
   {
     w: "meu",
-    s: 18.06,
-    e: 18.18
+    s: 15.54,
+    e: 15.62
   },
   {
     w: "redor.",
-    s: 18.18,
-    e: 18.66
+    s: 15.62,
+    e: 16.06
   },
   {
     w: "Meu",
-    s: 19.38,
-    e: 19.58
+    s: 16.74,
+    e: 16.88
   },
   {
     w: "abrigo",
-    s: 19.58,
-    e: 20.04
+    s: 16.88,
+    e: 17.36
   },
   {
     w: "seria",
-    s: 20.04,
-    e: 20.4
+    s: 17.36,
+    e: 17.64
   },
   {
     w: "destru\xEDdo,",
-    s: 20.4,
-    e: 21.18
+    s: 17.64,
+    e: 18.26
   },
   {
     w: "meus",
-    s: 21.7,
-    e: 21.86
+    s: 18.7,
+    e: 18.82
   },
   {
     w: "caminhos",
-    s: 21.86,
-    e: 22.3
+    s: 18.82,
+    e: 19.2
   },
   {
     w: "desapareceriam",
-    s: 22.3,
-    e: 23.6
+    s: 19.2,
+    e: 20.26
   },
   {
     w: "e",
-    s: 23.6,
-    e: 24.12
+    s: 20.26,
+    e: 20.56
   },
   {
     w: "eu",
-    s: 24.12,
-    e: 24.26
+    s: 20.56,
+    e: 20.7
   },
   {
     w: "teria",
-    s: 24.26,
-    e: 24.46
+    s: 20.7,
+    e: 20.86
   },
   {
     w: "que",
-    s: 24.46,
-    e: 24.78
+    s: 20.86,
+    e: 21.1
   },
   {
     w: "correr",
-    s: 24.78,
-    e: 25.14
+    s: 21.1,
+    e: 21.42
   },
   {
     w: "por",
-    s: 25.14,
-    e: 25.44
+    s: 21.42,
+    e: 21.68
   },
   {
     w: "um",
-    s: 25.44,
-    e: 25.54
+    s: 21.68,
+    e: 21.8
   },
   {
     w: "lugar",
-    s: 25.54,
-    e: 25.9
+    s: 21.8,
+    e: 22.12
   },
   {
     w: "que",
-    s: 25.9,
-    e: 26.52
+    s: 22.12,
+    e: 22.3
   },
   {
     w: "estava",
-    s: 26.52,
-    e: 26.86
+    s: 22.3,
+    e: 22.62
   },
   {
     w: "literalmente",
-    s: 26.86,
-    e: 27.78
+    s: 22.62,
+    e: 23.34
   },
   {
     w: "desmoronando.",
-    s: 27.78,
-    e: 28.76
+    s: 23.34,
+    e: 24.08
   },
   {
     w: "Mas,",
-    s: 30.807,
-    e: 31.767
+    s: 24.78,
+    e: 25.42
   },
   {
     w: "para",
-    s: 31.767,
-    e: 32.127
+    s: 25.42,
+    e: 25.96
   },
   {
     w: "chegar",
-    s: 32.127,
-    e: 32.507
+    s: 25.96,
+    e: 26.18
   },
   {
     w: "at\xE9",
-    s: 32.507,
-    e: 33.047
+    s: 26.18,
+    e: 26.5
   },
   {
     w: "esse",
-    s: 33.047,
-    e: 33.307
+    s: 26.5,
+    e: 26.68
   },
   {
     w: "pesadelo,",
-    s: 33.307,
-    e: 34.067
+    s: 26.68,
+    e: 27.28
   },
   {
     w: "eu",
-    s: 34.467,
-    e: 34.647
+    s: 27.28,
+    e: 27.52
   },
   {
     w: "precisava",
-    s: 34.647,
-    e: 35.427
+    s: 27.52,
+    e: 28.08
   },
   {
     w: "come\xE7ar",
-    s: 35.427,
-    e: 35.907
+    s: 28.08,
+    e: 28.42
   },
   {
     w: "do",
-    s: 35.907,
-    e: 36.267
+    s: 28.42,
+    e: 28.68
   },
   {
     w: "zero.",
-    s: 36.267,
-    e: 36.687
+    s: 28.68,
+    e: 28.96
   }
 ];
 
@@ -42417,11 +42383,18 @@ var S = (tipo, luz) => {
   return id;
 };
 var camDe = (p, t0, t1) => {
-  const [d0, y0, fov0, sh0] = ENQ[p.e], d = p.d ?? d0, y = (p.cy ?? y0) + (p.sub ?? 0), fov2 = p.fov ?? fov0;
-  const V = (dd, dx = 0, dy = 0, df = 0) => [p.x + dx, y + dy, p.z - dd, fov2 + df, sh0];
-  const [a, b] = p.m === "in" ? [V(d * 1.18), V(d * 0.88, 0, -0.04, -2)] : p.m === "out" ? [V(d * 0.86, 0, 0, -2), V(d * 1.16, 0, 0.1)] : p.m === "esq" ? [V(d, 0.16 * d), V(d * 0.97, -0.14 * d)] : p.m === "dir" ? [V(d, -0.16 * d), V(d * 0.97, 0.14 * d)] : p.m === "sobe" ? [V(d, 0, -0.35), V(d * 1.05, 0, 0.6)] : p.m === "desce" ? [V(d * 1.05, 0, 0.7), V(d * 0.95, 0, -0.2)] : p.m === "voa" ? [V(d * 1.2, -0.12 * d, 0.05 * d), V(d * 0.88, 0.1 * d, -0.02 * d)] : [V(d * 1.02), V(d * 0.98, 0.15)];
-  const tk = p.k ? W(p.f, p.k) : t0 + (t1 - t0) * 0.3;
-  const c = dinT(t0, a, [[Math.max(t0 + 0.1, tk), b]]);
+  const [d0, y0, fov0, sh0] = ENQ[p.e], d = p.d ?? d0, y = (p.cy ?? y0) + (p.sub ?? 0), fov2 = p.fov ?? fov0, ox = p.ox ?? 0;
+  const V = (dd, dx = 0, dy = 0, df = 0) => [p.x + ox + dx, y + dy, p.z - dd, fov2 + df, sh0];
+  const [a, b] = p.m === "in" ? [V(d * 1.3, -0.06 * d), V(d * 0.82, 0.06 * d, -0.05, -2)] : p.m === "out" ? [V(d * 0.82, 0, 0, -2), V(d * 1.28, 0, 0.12)] : p.m === "esq" ? [V(d * 1.05, 0.3 * d), V(d * 0.92, -0.28 * d)] : p.m === "dir" ? [V(d * 1.05, -0.3 * d), V(d * 0.92, 0.28 * d)] : p.m === "sobe" ? [V(d, 0, -0.4), V(d * 1.08, 0, 0.8)] : p.m === "desce" ? [V(d * 1.08, 0, 0.8), V(d * 0.92, 0, -0.25)] : p.m === "voa" ? [V(d * 1.25, -0.2 * d, 0.06 * d), V(d * 0.85, 0.16 * d, -0.02 * d)] : [V(d * 1.1, -0.08 * d), V(d * 0.9, 0.08 * d, 0.1)];
+  const kk = (p.k ? W(p.f, p.k) : t0 + (t1 - t0) * 0.3) - t0, fase = p.z * 1.7 + p.x;
+  const c = (u, lt) => {
+    const e = 0.65 * u + 0.35 * (0.5 - 0.5 * Math.cos(Math.PI * u)), v2 = a.map((x2, i2) => x2 + (b[i2] - x2) * e);
+    const pk = lt > kk ? 1 - Math.pow(1 - Math.min(1, (lt - kk) / 0.45), 3) : 0;
+    v2[2] += d * 0.07 * pk;
+    v2[0] += d * 0.02 * (Math.sin(lt * 0.71 + fase) + 0.5 * Math.sin(lt * 1.63 + fase * 2));
+    v2[1] += d * 0.01 * (Math.sin(lt * 0.93 + 1.1 + fase) + 0.4 * Math.sin(lt * 2.1));
+    return { x: v2[0], y: v2[1], z: v2[2], fov: v2[3], shift: v2[4] };
+  };
   return p.hits?.length ? soco(c, p.hits.map((h) => [h - t0, 0.12])) : c;
 };
 var carimbo = (A, txt, t0, x2 = VW * 0.7, y = VH * 0.25, rot = -0.12, size = 100, cor0 = "#c42a22") => A.frente((g2) => stamp(g2, txt, A.t - t0, x2, y, rot, size, cor0));
@@ -42523,16 +42496,16 @@ var bolhas = (A, x0, x1, z0, z1, y, n = 8) => A.fx(z0 - 0.02, (g2, c) => {
     g2.globalCompositeOperation = "lighter";
     if (ph < 0.75) {
       const k = ph / 0.75;
-      g2.fillStyle = `rgba(255,${150 + 80 * k | 0},60,${0.5 + 0.4 * k})`;
+      g2.fillStyle = `rgba(255,${60 + 60 * k | 0},25,${0.5 + 0.4 * k})`;
       g2.beginPath();
       g2.ellipse(sx, sy, R * k, R * k * 0.55, 0, Math.PI, 0);
       g2.fill();
-      glow(g2, sx, sy, R * 2 * k, "rgba(255,140,40,0.8)", 0.4 * k);
+      glow(g2, sx, sy, R * 2 * k, "rgba(255,60,20,0.8)", 0.4 * k);
     } else {
       const k = (ph - 0.75) / 0.25;
       for (let j = 0; j < 7; j++) {
         const a = Math.PI * (0.1 + 0.8 * hash(j + i2 * 9)), v2 = R * 3 * (0.5 + hash(j)), px = sx + Math.cos(a) * v2 * k * (j % 2 ? 1 : -1), py = sy - Math.sin(a) * v2 * k * 1.3 + 2 * R * k * k;
-        g2.fillStyle = `rgba(255,${180 - 80 * k | 0},60,${1 - k})`;
+        g2.fillStyle = `rgba(255,${100 - 50 * k | 0},30,${1 - k})`;
         g2.beginPath();
         g2.arc(px, py, Math.max(1.2, R * 0.16 * (1 - k * 0.5)), 0, 7);
         g2.fill();
@@ -42558,16 +42531,16 @@ var bombas = (A, x2, y, z, t0, n = 8, forca = 1, seed = 1) => {
       }
       const [sx, sy, s] = P(c, ...p), r = (0.07 + hash(i2) * 0.08) * s;
       g2.save();
-      g2.fillStyle = "#ff8a20";
+      g2.fillStyle = "#e8401a";
       g2.beginPath();
       g2.arc(sx, sy, r, 0, 7);
       g2.fill();
-      g2.fillStyle = "#ffe0a0";
+      g2.fillStyle = "#ffa070";
       g2.beginPath();
       g2.arc(sx, sy, r * 0.5, 0, 7);
       g2.fill();
       g2.globalCompositeOperation = "lighter";
-      glow(g2, sx, sy, r * 3, "rgba(255,100,20,0.8)", 0.3);
+      glow(g2, sx, sy, r * 3, "rgba(255,50,15,0.8)", 0.3);
       g2.restore();
     }
   });
@@ -42604,11 +42577,11 @@ var explosaoLava = (A, x2, y, z, t0, tam = 3, seed = 1) => {
       if (h < -0.2) continue;
       const px = sx + vx * kk * s * tam / 3, py = sy - h * s, r = (0.06 + hash(i2) * 0.08) * s * tam / 3;
       g2.globalCompositeOperation = "source-over";
-      g2.fillStyle = `rgb(255,${110 + hash(i2) * 70 | 0},${20 + hash(i2 * 2) * 30 | 0})`;
+      g2.fillStyle = `rgb(${235 + hash(i2) * 20 | 0},${50 + hash(i2) * 50 | 0},${15 + hash(i2 * 2) * 15 | 0})`;
       g2.beginPath();
       g2.arc(px, py, r, 0, 7);
       g2.fill();
-      g2.fillStyle = "rgba(255,230,160,0.9)";
+      g2.fillStyle = "rgba(255,150,90,0.9)";
       g2.beginPath();
       g2.arc(px - r * 0.25, py - r * 0.25, r * 0.4, 0, 7);
       g2.fill();
@@ -42620,13 +42593,13 @@ var explosaoLava = (A, x2, y, z, t0, tam = 3, seed = 1) => {
         const a = i2 / 12 * Math.PI * 2 + seed, d = R * 0.7 * e * (0.5 + hash(i2 + seed) * 0.6), px = sx + Math.cos(a) * d, py = sy - R * 0.9 * e - Math.abs(Math.sin(a)) * d * 0.7 - k * R * 0.4;
         g2.globalCompositeOperation = "source-over";
         puff(g2, px, py, R * (0.26 + 0.2 * e), [52, 34, 28], 0.85 * f);
-        if (i2 % 3 === 0) puff(g2, px, py + R * 0.1, R * (0.1 + 0.08 * e), [230, 95, 20], 0.8 * f);
+        if (i2 % 3 === 0) puff(g2, px, py + R * 0.1, R * (0.1 + 0.08 * e), [215, 45, 14], 0.8 * f);
       }
-      puff(g2, sx, sy - R * 0.9 * e, R * 0.25 * (1 - clamp2(k / 0.9)), [255, 200, 90], 0.9 * (1 - clamp2(k / 0.9)));
+      puff(g2, sx, sy - R * 0.9 * e, R * 0.25 * (1 - clamp2(k / 0.9)), [255, 120, 60], 0.9 * (1 - clamp2(k / 0.9)));
       g2.globalCompositeOperation = "lighter";
-      glow(g2, sx, sy - R * 0.8, R * 1.6, "rgba(255,110,30,0.8)", 0.25 * f);
+      glow(g2, sx, sy - R * 0.8, R * 1.6, "rgba(255,60,20,0.8)", 0.25 * f);
     }
-    glow(g2, sx, sy, R * 1.4, "rgba(255,110,30,0.8)", 0.25 * (1 - u));
+    glow(g2, sx, sy, R * 1.4, "rgba(255,60,20,0.8)", 0.25 * (1 - u));
     g2.restore();
   });
   bombas(A, x2, y + 0.5, z, t0 + 0.1, 12, tam / 2.5, seed);
@@ -42695,7 +42668,7 @@ var ponteVao = (A, x0, x1, z, y, esp, t0, yLava) => {
         const [px, py, ps] = P(c, (a + b) / 2, yLava, z), q = clamp2((yLava + 1.2 - yy) / 2);
         g2.save();
         g2.globalCompositeOperation = "lighter";
-        glow(g2, px, py, 2 * ps, "rgba(255,130,40,0.9)", 0.6 * q);
+        glow(g2, px, py, 2 * ps, "rgba(255,60,25,0.9)", 0.6 * q);
         g2.restore();
       }
     }
@@ -42812,24 +42785,24 @@ var SH = [
     0,
     20,
     "drone",
-    "voa",
+    "in",
     (A) => {
-      eu(A, 0, 20, { giro: Math.PI, clip: "Idle_Loop" });
+      A.andar(SOBREVIVENTE, EU, -4.4, 20.5, -2.6, 20, T(0) - 0.6, { expr: "stern", lookFim: Math.PI * 0.9 });
       fumacaLonge(A, [-40, 10, 45], 110, 0, 5);
       brasas(A, 40, 0.6);
       contador(A, 1, T(0) + 0.15, 2.4);
     },
-    { d: 18, cy: 5, wx: ["ash", 90, 0.35] }
+    { d: 14, cy: 4.5, ox: -1, wx: ["ash", 90, 0.35] }
   ),
   // "Eu tinha apenas trinta dias para sobreviver..." — de costas, na beira, olhando o lago de lava
-  P_(1, S("borda", "brasa"), 0.4, 9, "geral", "in", (A) => {
-    eu(A, 0.4, 9, { giro: Math.PI * 0.92, expr: "stern" });
+  P_(1, S("borda", "brasa"), 0.4, 9, "geral", "dir", (A) => {
+    A.andar(SOBREVIVENTE, EU, -1.6, 8.6, 2.6, 9, F(1) - 0.3, { expr: "stern", lookFim: Math.PI * 0.85 });
     bolhas(A, -14, 16, 18, 40, -5.5, 10);
     fumacaLonge(A, [-30, 24], 80, -5, 2.4);
     brasas(A, 50, 0.7);
     calor(A, 1, 0.5);
     carimbo(A, "30 DIAS", T(1, "trinta"), VW * 0.74, VH * 0.24, -0.1, 92, "#d8501e");
-  }, { k: "trinta", cy: 2.6 }),
+  }, { k: "trinta", cy: 2.6, ox: -0.4 }),
   // "...dentro de um vulcão." — rosto: engole em seco, suor, olhos que procuram uma saída
   P_(1, S("borda", "brasa2"), 0.2, 8.6, "rosto", "in", (A) => {
     const e = micro(A, "stern", [[T(1, "vulcao") - 0.2, "nervous"], [T(1, "vulcao") + 0.7, "fear"]]);
@@ -42837,31 +42810,33 @@ var SH = [
     suor(A, 0.38, 1.82, 8.5, T(1, "dentro"));
     brasas(A, 30, 0.5);
     calor(A, 0.8, 0.3);
-  }, { w: "dentro", cy: 1.55 }),
+  }, { w: "dentro", cy: 1.55, ox: -0.55 }),
   // "E, se você acha que o maior perigo seria cair na lava," — beira da lava, uma pedra cai e some; ele recua
-  P_(2, S("lagoa", "poente"), -0.8, 6.6, "medio", "esq", (A) => {
+  P_(2, S("lagoa", "poente"), -0.8, 6.6, "medio", "dir", (A) => {
     const tq = T(2, "cair");
     bolhas(A, -8, 10, 9.5, 22, -0.9, 12);
-    A.seq({ o: SOBREVIVENTE, id: EU, x: -0.8, z: 6.6, giro: Math.PI * 0.85, expr: micro(A, "stern", [[tq + 0.15, "shock"]]) }, [["Idle_Loop", A.em(tq) + 0.05], ["Hit_Chest", 0.9], ["Idle_No_Loop", 3]]);
+    if (A.t < tq - 0.5) A.andar(SOBREVIVENTE, EU, -3.2, 5.6, -0.9, 6.6, tq - 2.5, { expr: "stern", lookFim: Math.PI * 0.85 });
+    else A.seq({ o: SOBREVIVENTE, id: EU, x: -0.9, z: 6.6, giro: Math.PI * 0.85, expr: micro(A, "stern", [[tq + 0.15, "shock"]]) }, [["Crouch_Idle_Loop", A.em(tq) + 0.05 - A.em(tq - 0.5)], ["Hit_Chest", 0.9], ["Idle_No_Loop", 3]], A.em(tq - 0.5));
     pedrasCaem(A, 1.6, 2.2, 9.6, 10.2, tq - 0.55, 1, 5, [0.35, 0.35], -0.9, 0);
     A.fx(9.5, (g2, c) => {
       const k = A.t - tq;
       if (k < 0 || k > 1.2) return;
       const [sx, sy, s] = P(c, 1.9, -0.9, 9.9);
-      glow(g2, sx, sy, (0.8 + k * 2) * s, "rgba(255,150,40,0.9)", 0.9 * (1 - k / 1.2));
+      glow(g2, sx, sy, (0.8 + k * 2) * s, "rgba(255,60,20,0.9)", 0.9 * (1 - k / 1.2));
     });
     bombas(A, 1.9, -0.8, 9.9, tq + 0.05, 6, 0.35, 5);
     calor(A, 1.2, 0.35);
     brasas(A, 40, 0.6);
-  }, { k: "cair", cy: 1.4 }),
+  }, { k: "cair", cy: 1.4, ox: 0.4 }),
   // "...está muito enganado." — o chão treme; poeira cai; ele olha para cima
   P_(2, S("fundo", "crepusculo"), 0.3, 8.4, "medio", "in", (A) => {
     const te = T(2, "enganado");
-    eu(A, 0.3, 8.4, { giro: -0.2, look: -0.4, expr: micro(A, "stern", [[te, "fear"]]), clip: "Idle_Loop" });
+    if (A.t < te) A.andar(SOBREVIVENTE, EU, -1.9, 8, 0.9, 8.4, te - 2.1, { expr: "stern", lookFim: -0.3 });
+    else A.seq({ o: SOBREVIVENTE, id: EU, x: 0.9, z: 8.4, giro: -0.3, look: -0.4, expr: "fear" }, [["Hit_Head", 0.8], ["Crouch_Idle_Loop", 4]], A.em(te));
     poeiraCai(A, -2.5, 3.5, 9.6, 6, te - 0.1, 7);
     pedrasCaem(A, -3, 4, 9, 12, te + 0.1, 5, 7, [0.1, 0.3]);
     brasas(A, 30, 0.5);
-  }, { w: "esta", hits: tremor(T(2, "enganado") - 0.1, 1), cy: 1.6 }),
+  }, { w: "esta", hits: tremor(T(2, "enganado") - 0.1, 1), cy: 1.6, ox: 0.3 }),
   // ===================== O FUTURO: DIA 30 =====================
   // "No meu trigésimo dia, o vulcão inteiro começaria a explodir ao meu redor." — o lago explode atrás dele
   P_(3, S("borda", "poente"), -2.2, 8.4, "geral", "out", (A) => {
@@ -42875,9 +42850,9 @@ var SH = [
     bolhas(A, -14, 16, 18, 40, -5.5, 14);
     brasas(A, 90, 0.9);
     calor(A, 1.4, 0.4);
-  }, { tr: "flash", k: "explodir", hits: tremor(T(3, "explodir"), 2.2, 0.11), wx: ["ash", 160, 0.5], cy: 2.6, d: 11 }),
+  }, { tr: "flash", k: "explodir", hits: tremor(T(3, "explodir"), 2.2, 0.11), wx: ["ash", 160, 0.5], cy: 2.6, d: 11, ox: 1.2 }),
   // "Meu abrigo seria destruído," — a parede desaba sobre a entrada do abrigo
-  P_(4, S("abrigo", "brasa"), 1.2, 11, "geral", "in", (A) => {
+  P_(4, S("abrigo", "brasa"), 1.2, 11, "geral", "esq", (A) => {
     const td2 = T(4, "destruido");
     futuro(A);
     const ta = T(4, "abrigo") - 0.6;
@@ -42886,7 +42861,7 @@ var SH = [
     pedrasCaem(A, -1.4, 1.8, 13.6, 14.1, td2 - 0.45, 10, 8, [0.2, 0.6], 0, 0.5);
     desaba(A, 0.2, 0, 14.2, td2 + 0.05, 2.4);
     clarao(A, td2, 0.35, "200,170,140", 0.4);
-  }, { w: "abrigo", k: "destruido", hits: tremor(T(4, "destruido") - 0.05, 1.3), cy: 2.1, d: 11 }),
+  }, { w: "abrigo", k: "destruido", hits: tremor(T(4, "destruido") - 0.05, 1.3), cy: 2.1, d: 11, ox: -1.6 }),
   // "...meus caminhos desapareceriam" — a ponte natural se parte e cai na lava
   P_(
     4,
@@ -42899,7 +42874,8 @@ var SH = [
       const tp = T(4, "desapareceriam");
       futuro(A);
       ponteVao(A, -7.2, 7.2, 16.5, 0, 1.3, tp, -8.2);
-      eu(A, 5.3, 16.3, { giro: -Math.PI / 2 - 0.3, expr: micro(A, "fear", [[tp + 0.2, "shock"]]), y: 0, clip: "Idle_Loop" });
+      if (A.t < tp + 0.1) A.andar(SOBREVIVENTE, EU, 6.9, 16.6, 5, 16.3, tp - 1.4, { expr: "fear", lookFim: -Math.PI / 2 - 0.3 });
+      else A.seq({ o: SOBREVIVENTE, id: EU, x: 5, z: 16.3, giro: -Math.PI / 2 - 0.3, expr: "shock" }, [["Hit_Chest", 0.7], ["Crouch_Idle_Loop", 4]], A.em(tp + 0.1));
       bolhas(A, -6, 6, 18, 60, -8.2, 10);
       brasas(A, 60, 0.7);
       A.fx(16.3, (g2, c) => {
@@ -42909,7 +42885,7 @@ var SH = [
           const [sx, sy, s] = P(c, -5 + i2 * 2, -8.2, 16.5);
           g2.save();
           g2.globalCompositeOperation = "lighter";
-          glow(g2, sx, sy, (1 + k) * s, "rgba(255,160,50,0.9)", 0.7 * (1 - k / 2));
+          glow(g2, sx, sy, (1 + k) * s, "rgba(255,60,20,0.9)", 0.7 * (1 - k / 2));
           g2.restore();
         }
       });
@@ -42917,13 +42893,13 @@ var SH = [
     },
     { w: "caminhos", k: "desapareceriam", hits: tremor(T(4, "desapareceriam") + 0.9, 0.8), d: 22, cy: 3 }
   ),
-  // "...e eu teria que correr por um lugar que estava literalmente desmoronando." + "Não... não, não, não!" — a fuga
-  P_(4, S("corredor", "brasa2"), 0, 9, "geral", "fixo", (A) => {
+  // "...e eu teria que correr por um lugar que estava literalmente desmoronando." — a fuga
+  P_(4, S("corredor", "brasa2"), 0, 9, "geral", "in", (A) => {
     const t0 = T(4, "correr") - 0.3, tdm = T(4, "desmoronando");
     futuro(A);
     const v2 = velPasso("Sprint_Loop"), u = A.t - t0, z = Math.max(5.2, 30 - v2 * Math.max(0, u)), x2 = Math.sin(u * 1.3) * 0.8;
-    if (z > 5.2) A.b({ o: SOBREVIVENTE, id: EU, x: x2, z, clip: "Sprint_Loop", t: u, loop: true, anda: true, giro: Math.cos(u * 1.3) * -0.25, expr: micro(A, "fear", [[tdm, "shout"]]) });
-    else A.seq({ o: SOBREVIVENTE, id: EU, x: x2, z, giro: 0.4, expr: "shout" }, [["Idle_Loop", 0.1], ["Crouch_Idle_Loop", 9]], A.em(t0 + 25 / v2));
+    if (z > 5.2) A.b({ o: SOBREVIVENTE, id: EU, x: x2, z, clip: "Sprint_Loop", t: u, loop: true, anda: true, giro: Math.cos(u * 1.3) * -0.25, expr: micro(A, "fear", [[tdm, "shock"]]) });
+    else A.seq({ o: SOBREVIVENTE, id: EU, x: x2, z, giro: 0.4, expr: "fear" }, [["Idle_Loop", 0.1], ["Crouch_Idle_Loop", 9]], A.em(t0 + 25 / v2));
     pedrasCaem(A, -5, 5, z + 1, z + 6, tdm - 0.5, 16, 10, [0.3, 1.2], 0, 1.4);
     pedrasCaem(A, -4, 4, 14, 26, t0 + 0.4, 10, 12, [0.2, 0.8], 0, 1.5);
     desaba(A, -2, 0, z + 6, tdm, 3.5);
@@ -42955,7 +42931,7 @@ var SH = [
       });
       brasas(A, 18, 0.35);
     },
-    { tr: "escuro", k: "zero", cy: 1, d: 6 }
+    { tr: "escuro", k: "zero", cy: 1, d: 6, ox: -1 }
   )
 ];
 {
@@ -43057,8 +43033,8 @@ var padraoLava = () => {
     }
     const v2 = Math.pow(Math.max(0, 1 - (f2 - f1) / (cel * 0.22)), 2.2), i2 = (y * N + x2) * 4;
     d[i2] = 255 * v2;
-    d[i2 + 1] = 150 * v2 * v2 + 40 * v2;
-    d[i2 + 2] = 40 * v2 * v2 * v2;
+    d[i2 + 1] = 70 * v2 * v2 * v2 + 18 * v2;
+    d[i2 + 2] = 12 * v2 * v2 * v2;
     d[i2 + 3] = 255;
   }
   g2.putImageData(img2, 0, 0);

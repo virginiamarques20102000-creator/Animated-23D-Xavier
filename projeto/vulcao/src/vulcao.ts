@@ -42,7 +42,7 @@ const texLava = (k: string, crosta: number) => pinta("lava" + k + crosta, 1024, 
       for (const [px, py] of pts[gy * G + gx]) { const dd = Math.hypot(px + ox - x, py + oy - y); if (dd < f1) { f2 = f1; f1 = dd; } else if (dd < f2) f2 = dd; } }
     const e = (f2 - f1) / cel, n = ruido(x, y), quente = Math.max(0, 1 - e / (lim * (0.8 + 0.4 * n))), q2 = quente * quente;
     const crR = 34 + 22 * n + 30 * Math.max(0, 0.3 - e), i = (y * N + x) * 4;
-    d[i] = Math.min(255, crR + q2 * 230); d[i + 1] = Math.min(255, crR * 0.62 + q2 * q2 * 200 + quente * 30); d[i + 2] = Math.min(255, crR * 0.5 + q2 * q2 * q2 * 90); d[i + 3] = 255; }
+    d[i] = Math.min(255, crR * 0.9 + q2 * 225 + quente * 20); d[i + 1] = Math.min(255, crR * 0.4 + q2 * q2 * 95 + quente * 8); d[i + 2] = Math.min(255, crR * 0.32 + q2 * q2 * q2 * 30); d[i + 3] = 255; }
   c.putImageData(img, 0, 0); });
 /** chão de basalto/cinza vulcânica */
 const texChao = (k: string, tons: [number, number, number]) => pinta("chao" + k, 512, 512, (c, r) => { c.fillStyle = `rgb(${tons[0]},${tons[1]},${tons[2]})`; c.fillRect(0, 0, 512, 512);
@@ -71,12 +71,12 @@ const lava = (g: THREE.Object3D, C: Cenario, x0: number, x1: number, z0: number,
   for (let i = 0; i < pos.count; i++) { const x = pos.getX(i) + (x0 + x1) / 2, z = -pos.getZ(i) + (z0 + z1) / 2; pos.setY(i, 0.12 * Math.sin(x * 0.4 + f) * Math.cos(z * 0.33)); uv.setXY(i, x * rep, z * rep); }
   geo.computeVertexNormals(); const m = new THREE.Mesh(geo, matLava(String(seed % 3), crosta, 1, 1.0)); m.position.copy(V((x0 + x1) / 2, y, (z0 + z1) / 2)); m.userData.lava = 1; g.add(m);
   const nx = Math.min(3, Math.max(1, Math.round((x1 - x0) / 30))), nz = Math.min(2, Math.max(1, Math.round((z1 - z0) / 30)));
-  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) (C.luzes ??= []).push([x0 + (i + 0.5) * (x1 - x0) / nx, y + 1.6, z0 + (j + 0.5) * (z1 - z0) / nz, "#ff7a2a", 60 * luz, 26]);
+  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) (C.luzes ??= []).push([x0 + (i + 0.5) * (x1 - x0) / nx, y + 1.6, z0 + (j + 0.5) * (z1 - z0) / nz, "#ff3a14", 60 * luz, 26]);
   return m; };
 /** lava escorrendo por uma parede (cascata): faixa vertical brilhante */
 const cascata = (g: THREE.Object3D, C: Cenario, x: number, z: number, y0: number, h: number, w: number, seed: number) => { const geo = new THREE.PlaneGeometry(w, h, 6, 20); const pos = geo.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < pos.count; i++) pos.setX(i, pos.getX(i) * (0.6 + 0.4 * Math.sin(pos.getY(i) * 0.7 + seed)) + Math.sin(pos.getY(i) * 0.4 + seed) * 0.6);
-  const m = new THREE.Mesh(geo, matLava("c" + (seed % 2), 0.3, 1, 1.1)); m.position.copy(V(x, y0 + h / 2, z)); m.userData.lava = 1; g.add(m); (C.luzes ??= []).push([x, y0 + h * 0.3, z - 1.5, "#ff6a20", 45, 20]); return m; };
+  const m = new THREE.Mesh(geo, matLava("c" + (seed % 2), 0.3, 1, 1.1)); m.position.copy(V(x, y0 + h / 2, z)); m.userData.lava = 1; g.add(m); (C.luzes ??= []).push([x, y0 + h * 0.3, z - 1.5, "#ff3a14", 45, 20]); return m; };
 const FACES = ["rock_face_01", "rock_face_02", "mountainside", "namaqualand_cliff_01", "namaqualand_cliff_02", "coastal_cliff_01"];
 const PEDRAS = ["moon_rock_01", "moon_rock_02", "moon_rock_03", "moon_rock_04", "moon_rock_05", "moon_rock_06", "moon_rock_07", "rock_07", "rock_09", "stone_01", "namaqualand_boulder_05", "namaqualand_boulder_06"];
 const BLOCOS = ["boulder_01", "namaqualand_boulder_02", "namaqualand_boulder_03", "namaqualand_boulder_04", "moon_rock_02", "moon_rock_04"];

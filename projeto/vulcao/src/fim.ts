@@ -33,7 +33,7 @@ const padraoLava = () => { if (PADRAO) return PADRAO; const N = 512, G = 6, cel 
   const pts: [number, number][] = []; for (let i = 0; i < G * G; i++) pts.push([((i % G) + hash(i * 1.3)) * cel, (Math.floor(i / G) + hash(i * 2.7)) * cel]);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const cx = Math.floor(x / cel), cy = Math.floor(y / cel); let f1 = 1e9, f2 = 1e9;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const gx = (cx + dx + G) % G, gy = (cy + dy + G) % G, ox = cx + dx < 0 ? -N : cx + dx >= G ? N : 0, oy = cy + dy < 0 ? -N : cy + dy >= G ? N : 0, [px, py] = pts[gy * G + gx], dd = Math.hypot(px + ox - x, py + oy - y); if (dd < f1) { f2 = f1; f1 = dd; } else if (dd < f2) f2 = dd; }
-    const v = Math.pow(Math.max(0, 1 - (f2 - f1) / (cel * 0.22)), 2.2), i = (y * N + x) * 4; d[i] = 255 * v; d[i + 1] = 150 * v * v + 40 * v; d[i + 2] = 40 * v * v * v; d[i + 3] = 255; }
+    const v = Math.pow(Math.max(0, 1 - (f2 - f1) / (cel * 0.22)), 2.2), i = (y * N + x) * 4; d[i] = 255 * v; d[i + 1] = 70 * v * v * v + 18 * v; d[i + 2] = 12 * v * v * v; d[i + 3] = 255; }
   g.putImageData(img, 0, 0); PADRAO = c; return c; };
 const ALFA = new WeakMap<HTMLImageElement, HTMLCanvasElement>();
 /** a máscara vem em JPEG (sem alfa): o brilho vira transparência, em meia resolução */

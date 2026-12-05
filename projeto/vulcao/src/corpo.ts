@@ -3,7 +3,7 @@
 type Enq = "geral" | "medio" | "close" | "rosto" | "alto" | "baixo" | "pes" | "multi" | "drone";
 const ENQ: Record<Enq, [number, number, number, number]> = { geral: [10, 2.3, 46, -40], medio: [5.2, 1.55, 38, 0], close: [3.4, 1.5, 34, 0], rosto: [3.6, 1.5, 30, 0], alto: [15, 8, 48, -280], baixo: [4.6, 0.65, 44, 170], pes: [2.3, 0.4, 30, -280], multi: [12, 4.4, 48, -150], drone: [26, 14, 50, -330] };
 type Mov = "in" | "out" | "esq" | "dir" | "sobe" | "desce" | "fixo" | "voa";
-type Plano = { f: number; w?: string; set: string | null; x: number; z: number; e: Enq; m: Mov; k?: string; a: (A: Sc, t: number, lt: number) => void; hum?: [string, number]; wx?: ["rain" | "snow" | "ash" | "dust", number, number]; fade?: number; d?: number; cy?: number; fov?: number; zs?: number; sub?: number; hits?: number[];
+type Plano = { f: number; w?: string; set: string | null; x: number; z: number; e: Enq; m: Mov; k?: string; a: (A: Sc, t: number, lt: number) => void; hum?: [string, number]; wx?: ["rain" | "snow" | "ash" | "dust", number, number]; fade?: number; d?: number; cy?: number; fov?: number; zs?: number; sub?: number; hits?: number[]; ox?: number;
   mapa?: (t: number, lt: number) => EstadoMapa; faixa?: number; tr?: "corte" | "fade" | "flash" | "whip" | "passado" | "escuro"; flash?: boolean; sepia?: boolean; t0?: number; t1?: number; cam?: (u: number, lt: number) => Cam; placa?: CamM; at?: number };
 const P_ = (f: number, set: string | null, x: number, z: number, e: Enq, m: Mov, a: Plano["a"], o: Partial<Plano> = {}): Plano => ({ f, set, x, z, e, m, a, ...o });
 /** mapa: plano sem cenário 3D */
@@ -12,12 +12,16 @@ const M_ = (f: number, mapa: Plano["mapa"], a: Plano["a"] = () => {}, o: Partial
 const SEM: Record<string, number> = {}; const USADOS = new Set<string>();
 const S = (tipo: string, luz: string) => { SEM[tipo] = (SEM[tipo] ?? 0) + 1; const id = `${tipo}.${SEM[tipo] * 3 + tipo.length}@${luz}`; if (USADOS.has(id)) throw new Error("cenário repetido " + id); USADOS.add(id); return id; };
 const camDe = (p: Plano, t0: number, t1: number): ((u: number, lt: number) => Cam) => {
-  const [d0, y0, fov0, sh0] = ENQ[p.e], d = p.d ?? d0, y = (p.cy ?? y0) + (p.sub ?? 0), fov = p.fov ?? fov0;
-  const V = (dd: number, dx = 0, dy = 0, df = 0) => [p.x + dx, y + dy, p.z - dd, fov + df, sh0];
-  const [a, b] = p.m === "in" ? [V(d * 1.18), V(d * 0.88, 0, -0.04, -2)] : p.m === "out" ? [V(d * 0.86, 0, 0, -2), V(d * 1.16, 0, 0.1)] : p.m === "esq" ? [V(d, 0.16 * d), V(d * 0.97, -0.14 * d)] : p.m === "dir" ? [V(d, -0.16 * d), V(d * 0.97, 0.14 * d)]
-    : p.m === "sobe" ? [V(d, 0, -0.35), V(d * 1.05, 0, 0.6)] : p.m === "desce" ? [V(d * 1.05, 0, 0.7), V(d * 0.95, 0, -0.2)] : p.m === "voa" ? [V(d * 1.2, -0.12 * d, 0.05 * d), V(d * 0.88, 0.1 * d, -0.02 * d)] : [V(d * 1.02), V(d * 0.98, 0.15)];
-  const tk = p.k ? W(p.f, p.k) : t0 + (t1 - t0) * 0.3;
-  const c = dinT(t0, a, [[Math.max(t0 + 0.1, tk), b]]);
+  const [d0, y0, fov0, sh0] = ENQ[p.e], d = p.d ?? d0, y = (p.cy ?? y0) + (p.sub ?? 0), fov = p.fov ?? fov0, ox = p.ox ?? 0;
+  const V = (dd: number, dx = 0, dy = 0, df = 0) => [p.x + ox + dx, y + dy, p.z - dd, fov + df, sh0];
+  // o movimento atravessa o plano inteiro (nunca para): travelling lateral, aproximação, afastamento, grua
+  const [a, b] = p.m === "in" ? [V(d * 1.3, -0.06 * d), V(d * 0.82, 0.06 * d, -0.05, -2)] : p.m === "out" ? [V(d * 0.82, 0, 0, -2), V(d * 1.28, 0, 0.12)] : p.m === "esq" ? [V(d * 1.05, 0.3 * d), V(d * 0.92, -0.28 * d)] : p.m === "dir" ? [V(d * 1.05, -0.3 * d), V(d * 0.92, 0.28 * d)]
+    : p.m === "sobe" ? [V(d, 0, -0.4), V(d * 1.08, 0, 0.8)] : p.m === "desce" ? [V(d * 1.08, 0, 0.8), V(d * 0.92, 0, -0.25)] : p.m === "voa" ? [V(d * 1.25, -0.2 * d, 0.06 * d), V(d * 0.85, 0.16 * d, -0.02 * d)] : [V(d * 1.1, -0.08 * d), V(d * 0.9, 0.08 * d, 0.1)];
+  const kk = (p.k ? W(p.f, p.k) : t0 + (t1 - t0) * 0.3) - t0, fase = p.z * 1.7 + p.x;
+  const c = (u: number, lt: number): Cam => { const e = 0.65 * u + 0.35 * (0.5 - 0.5 * Math.cos(Math.PI * u)), v = a.map((x, i) => x + (b[i] - x) * e);
+    const pk = lt > kk ? 1 - Math.pow(1 - Math.min(1, (lt - kk) / 0.45), 3) : 0; v[2] += d * 0.07 * pk;
+    v[0] += d * 0.02 * (Math.sin(lt * 0.71 + fase) + 0.5 * Math.sin(lt * 1.63 + fase * 2)); v[1] += d * 0.01 * (Math.sin(lt * 0.93 + 1.1 + fase) + 0.4 * Math.sin(lt * 2.1));
+    return { x: v[0], y: v[1], z: v[2], fov: v[3], shift: v[4] }; };
   return p.hits?.length ? soco(c, p.hits.map((h) => [h - t0, 0.12] as [number, number])) : c;
 };
 // ---------------- textos e efeitos ----------------
@@ -107,15 +111,15 @@ const pedrasCaem = (A: Sc, x0: number, x1: number, z0: number, z1: number, t0: n
 /** bolhas de lava estourando (x0..x1, z0..z1, na altura y) */
 const bolhas = (A: Sc, x0: number, x1: number, z0: number, z1: number, y: number, n = 8) => A.fx(z0 - 0.02, (g, c) => { for (let i = 0; i < n; i++) { const per = 1.6 + hash(i) * 1.8, ph = ((A.t + hash(i * 7) * per) % per) / per, ciclo = Math.floor((A.t + hash(i * 7) * per) / per);
   const x = lerp(x0, x1, hash(i * 3 + ciclo * 1.3)), z = lerp(z0, z1, hash(i * 5 + ciclo * 2.1)), [sx, sy, s] = P(c, x, y, z), R = (0.18 + hash(i + ciclo) * 0.3) * s;
-  g.save(); g.globalCompositeOperation = "lighter"; if (ph < 0.75) { const k = ph / 0.75; g.fillStyle = `rgba(255,${150 + 80 * k | 0},60,${0.5 + 0.4 * k})`; g.beginPath(); g.ellipse(sx, sy, R * k, R * k * 0.55, 0, Math.PI, 0); g.fill(); glow(g, sx, sy, R * 2 * k, "rgba(255,140,40,0.8)", 0.4 * k); }
+  g.save(); g.globalCompositeOperation = "lighter"; if (ph < 0.75) { const k = ph / 0.75; g.fillStyle = `rgba(255,${60 + 60 * k | 0},25,${0.5 + 0.4 * k})`; g.beginPath(); g.ellipse(sx, sy, R * k, R * k * 0.55, 0, Math.PI, 0); g.fill(); glow(g, sx, sy, R * 2 * k, "rgba(255,60,20,0.8)", 0.4 * k); }
   else { const k = (ph - 0.75) / 0.25; for (let j = 0; j < 7; j++) { const a = Math.PI * (0.1 + 0.8 * hash(j + i * 9)), v = R * 3 * (0.5 + hash(j)), px = sx + Math.cos(a) * v * k * (j % 2 ? 1 : -1), py = sy - Math.sin(a) * v * k * 1.3 + 2 * R * k * k;
-    g.fillStyle = `rgba(255,${180 - 80 * k | 0},60,${1 - k})`; g.beginPath(); g.arc(px, py, Math.max(1.2, R * 0.16 * (1 - k * 0.5)), 0, 7); g.fill(); } } g.restore(); } });
+    g.fillStyle = `rgba(255,${100 - 50 * k | 0},30,${1 - k})`; g.beginPath(); g.arc(px, py, Math.max(1.2, R * 0.16 * (1 - k * 0.5)), 0, 7); g.fill(); } } g.restore(); } });
 /** bombas de lava: bolas incandescentes em arco, com rastro de fumaça, que caem e respingam */
 const bombas = (A: Sc, x: number, y: number, z: number, t0: number, n = 8, forca = 1, seed = 1) => { const k0 = A.t - t0; if (k0 < 0 || k0 > 3.2) return;
   A.fx(z - 0.15, (g, c) => { for (let i = 0; i < n; i++) { const k = k0 - hash(i + seed) * 0.25; if (k < 0) continue; const vx = (hash(i * 3 + seed) - 0.5) * 12 * forca, vy = (6 + hash(i * 5 + seed) * 8) * forca, vz = (hash(i * 7 + seed) - 0.5) * 6;
     const pos = (u: number): [number, number, number] => [x + vx * u, y + vy * u - 4.9 * u * u, z + vz * u]; const p = pos(k); if (p[1] < y - 6) continue;
     for (let j = 1; j < 9; j++) { const q = pos(Math.max(0, k - j * 0.05)), [qx, qy, qs] = P(c, ...q); puff(g, qx, qy, (0.12 + j * 0.03) * qs, [60, 48, 44], 0.35 * (1 - j / 9)); }
-    const [sx, sy, s] = P(c, ...p), r = (0.07 + hash(i) * 0.08) * s; g.save(); g.fillStyle = "#ff8a20"; g.beginPath(); g.arc(sx, sy, r, 0, 7); g.fill(); g.fillStyle = "#ffe0a0"; g.beginPath(); g.arc(sx, sy, r * 0.5, 0, 7); g.fill(); g.globalCompositeOperation = "lighter"; glow(g, sx, sy, r * 3, "rgba(255,100,20,0.8)", 0.3); g.restore(); } }); };
+    const [sx, sy, s] = P(c, ...p), r = (0.07 + hash(i) * 0.08) * s; g.save(); g.fillStyle = "#e8401a"; g.beginPath(); g.arc(sx, sy, r, 0, 7); g.fill(); g.fillStyle = "#ffa070"; g.beginPath(); g.arc(sx, sy, r * 0.5, 0, 7); g.fill(); g.globalCompositeOperation = "lighter"; glow(g, sx, sy, r * 3, "rgba(255,50,15,0.8)", 0.3); g.restore(); } }); };
 /** clarão de tela (explosão) */
 const clarao = (A: Sc, t0: number, a = 0.85, cor0 = "255,190,110", dur = 0.6) => A.frente((g) => { const k = (A.t - t0) / dur; if (k < 0 || k > 1) return; g.save(); g.globalCompositeOperation = "screen"; g.fillStyle = `rgba(${cor0},${a * (1 - k) * (1 - k)})`; g.fillRect(0, 0, VW, VH); g.restore(); });
 /** explosão de lava: jato de lava que sobe da superfície, bola de fogo em camadas (núcleo branco, laranja, vermelho), fumaça escura que sobe, bombas e clarão */
@@ -125,14 +129,14 @@ const explosaoLava = (A: Sc, x: number, y: number, z: number, t0: number, tam = 
   A.fx(z - 0.05, (g, c) => { const [sx, sy, s] = P(c, x, y, z), R = tam * s, u = clamp(k / 2.2); g.save(); g.globalCompositeOperation = "lighter";
     // jato: gotas grandes subindo e caindo
     if (k < 2.4) for (let i = 0; i < 14; i++) { const v = 9 + hash(i * 5 + seed) * 7, kk = k - hash(i + seed) * 0.15, vx = (hash(i * 3 + seed) - 0.5) * 3; if (kk < 0) continue; const h = (v * kk - 4.9 * kk * kk) * tam / 3; if (h < -0.2) continue;
-      const px = sx + vx * kk * s * tam / 3, py = sy - h * s, r = (0.06 + hash(i) * 0.08) * s * tam / 3; g.globalCompositeOperation = "source-over"; g.fillStyle = `rgb(255,${110 + hash(i) * 70 | 0},${20 + hash(i * 2) * 30 | 0})`; g.beginPath(); g.arc(px, py, r, 0, 7); g.fill();
-      g.fillStyle = "rgba(255,230,160,0.9)"; g.beginPath(); g.arc(px - r * 0.25, py - r * 0.25, r * 0.4, 0, 7); g.fill(); g.globalCompositeOperation = "lighter"; }
+      const px = sx + vx * kk * s * tam / 3, py = sy - h * s, r = (0.06 + hash(i) * 0.08) * s * tam / 3; g.globalCompositeOperation = "source-over"; g.fillStyle = `rgb(${235 + hash(i) * 20 | 0},${50 + hash(i) * 50 | 0},${15 + hash(i * 2) * 15 | 0})`; g.beginPath(); g.arc(px, py, r, 0, 7); g.fill();
+      g.fillStyle = "rgba(255,150,90,0.9)"; g.beginPath(); g.arc(px - r * 0.25, py - r * 0.25, r * 0.4, 0, 7); g.fill(); g.globalCompositeOperation = "lighter"; }
     // bola de fogo
     if (k < 1.6) { const e = easeOut(clamp(k / 0.5)), f = 1 - clamp((k - 0.3) / 1.3); for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 + seed, d = R * 0.7 * e * (0.5 + hash(i + seed) * 0.6), px = sx + Math.cos(a) * d, py = sy - R * 0.9 * e - Math.abs(Math.sin(a)) * d * 0.7 - k * R * 0.4;
-      g.globalCompositeOperation = "source-over"; puff(g, px, py, R * (0.26 + 0.2 * e), [52, 34, 28], 0.85 * f); if (i % 3 === 0) puff(g, px, py + R * 0.1, R * (0.1 + 0.08 * e), [230, 95, 20], 0.8 * f); }
-      puff(g, sx, sy - R * 0.9 * e, R * 0.25 * (1 - clamp(k / 0.9)), [255, 200, 90], 0.9 * (1 - clamp(k / 0.9))); g.globalCompositeOperation = "lighter"; glow(g, sx, sy - R * 0.8, R * 1.6, "rgba(255,110,30,0.8)", 0.25 * f); }
+      g.globalCompositeOperation = "source-over"; puff(g, px, py, R * (0.26 + 0.2 * e), [52, 34, 28], 0.85 * f); if (i % 3 === 0) puff(g, px, py + R * 0.1, R * (0.1 + 0.08 * e), [215, 45, 14], 0.8 * f); }
+      puff(g, sx, sy - R * 0.9 * e, R * 0.25 * (1 - clamp(k / 0.9)), [255, 120, 60], 0.9 * (1 - clamp(k / 0.9))); g.globalCompositeOperation = "lighter"; glow(g, sx, sy - R * 0.8, R * 1.6, "rgba(255,60,20,0.8)", 0.25 * f); }
     // brilho na lava em volta
-    glow(g, sx, sy, R * 1.4, "rgba(255,110,30,0.8)", 0.25 * (1 - u)); g.restore(); });
+    glow(g, sx, sy, R * 1.4, "rgba(255,60,20,0.8)", 0.25 * (1 - u)); g.restore(); });
   bombas(A, x, y + 0.5, z, t0 + 0.1, 12, tam / 2.5, seed); clarao(A, t0, 0.6, "255,170,90", 0.5); };
 /** textura de rocha fotografada (Poly Haven) para objetos 2D de pedra */
 const TEX_ROCHA = new Image(); TEX_ROCHA.src = "assets/ph/rock_face_01/1k/textures/rock_face_01_diff_2k.jpg"; const TEX_OK = TEX_ROCHA.decode().catch(() => {});
@@ -147,7 +151,7 @@ const ponteVao = (A: Sc, x0: number, x1: number, z: number, y: number, esp: numb
     g.fillStyle = pad ?? "#3a3330"; g.fill(); const gr = g.createLinearGradient(0, -hh / 2, 0, hh); gr.addColorStop(0, "rgba(255,210,170,0.10)"); gr.addColorStop(0.4, "rgba(0,0,0,0.35)"); gr.addColorStop(1, "rgba(230,90,20,0.55)"); g.fillStyle = gr; g.fill();
     g.fillStyle = "rgba(140,120,108,0.55)"; g.fillRect(-w, -hh / 2 - topo + Math.min(e0, e1), w * 2, topo); g.strokeStyle = "rgba(10,6,4,0.7)"; g.lineWidth = 1.5; g.stroke();
     if (!fica && k > -0.5 && k < 0.1) { g.strokeStyle = "rgba(14,8,6,0.95)"; g.lineWidth = 2.5; g.beginPath(); g.moveTo(w, -hh / 2); g.lineTo(w - 6, 0); g.lineTo(w + 4, hh / 3); g.stroke(); } g.restore();
-    if (u > 0 && yy < yLava + 1.2) { const [px, py, ps] = P(c, (a + b) / 2, yLava, z), q = clamp((yLava + 1.2 - yy) / 2); g.save(); g.globalCompositeOperation = "lighter"; glow(g, px, py, 2.0 * ps, "rgba(255,130,40,0.9)", 0.6 * q); g.restore(); } }
+    if (u > 0 && yy < yLava + 1.2) { const [px, py, ps] = P(c, (a + b) / 2, yLava, z), q = clamp((yLava + 1.2 - yy) / 2); g.save(); g.globalCompositeOperation = "lighter"; glow(g, px, py, 2.0 * ps, "rgba(255,60,25,0.9)", 0.6 * q); g.restore(); } }
     if (k > 0 && k < 1.5) for (let j = 0; j < 16; j++) { const [px, py, ps] = P(c, lerp(x0 * 0.5, x1 * 0.5, hash(j * 3)), y - esp - 4.9 * Math.pow(Math.max(0, k - hash(j) * 0.3), 2), z - 0.05); pedra2d(g, px, py, (0.04 + hash(j * 7) * 0.09) * ps, k * 5 + j, j, 0.2); } }); };
 /** batidas de câmera seguidas (tremor) de t0 a t0+dur */
 const tremor = (t0: number, dur: number, passo = 0.13) => Array.from({ length: Math.max(1, Math.floor(dur / passo)) }, (_, i) => t0 + i * passo + hash(i + t0) * 0.04);
