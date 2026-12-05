@@ -35,6 +35,12 @@ class Video:
         self.end = self.words[-1]["end"] + 0.25 if self.words else 60.0
         self.shots = {}
         self.exposure = {}
+        # per-video look: videos/<slug>/video.json  {"aspect": "16:9" | "9:16", "light": "golden" | "default",
+        #   "sun": {"elev": 7, "az": -35, "strength": 5.5}}
+        vp = os.path.join(self.dir, "video.json")
+        self.cfg = json.load(open(vp)) if os.path.exists(vp) else {}
+        self.res = (1920, 1080) if self.cfg.get("aspect") == "16:9" else (1080, 1920)
+        self.end = float(self.cfg.get("length", self.end))
         ep = os.path.join(self.dir, "exposure.json")
         if os.path.exists(ep):
             self.exposure = json.load(open(ep))
@@ -66,7 +72,8 @@ class Video:
     # --- registry
     def shot(self, i, t0, t1, desc=""):
         def deco(fn):
-            self.shots[i] = dict(id=i, t0=float(t0), t1=float(t1), fn=fn, desc=desc)
+            self.shots[i] = dict(id=i, t0=float(t0), t1=float(t1), fn=fn, desc=desc,
+                                 indoor=desc.upper().startswith("INDOOR"))
             return fn
         return deco
 
@@ -90,8 +97,10 @@ class Video:
         S = self.shots[i]
         reset()
         CUES.clear()
-        setup_render(F(S["t0"]), F(S["t1"]) - 1, samples=samples, pct=pct)
+        setup_render(F(S["t0"]), F(S["t1"]) - 1, res=self.res, samples=samples, pct=pct)
         S["fn"]()
+        if self.cfg.get("light") == "golden" and not D.objects.get("golden_sun") and not S.get("indoor"):
+            W.golden_hour(**self.cfg.get("sun", {}))
         sc = bpy.context.scene
         if sc.camera:
             fix_euler(sc.camera)

@@ -1,196 +1,110 @@
 ---
 name: roblox-story-kit
-description: Make an original Roblox-style 3D animated story video (9:16 short, 60-120s, "In this world, X makes you Y" format, first-person narrator) end to end, for Flashloop subscribers only, with Flashloop for the narrator voice, character sheets, textures and cover image, and Blender on this computer for the animation, plus silences cut, sound effects, fast cuts, captions and music. Use when the user says "roblox story", "roblox animation video", "make a story video about X", "make a roblox short about X", asks for story ideas for this format, or sends popular Roblox animation story videos to learn the pattern from. It stops once by default, for the user to pick the lead character from three Flashloop designs; "autopilot" in the request skips that stop too. Also use for first-time setup or updating of the kit ("set up the roblox kit", "update the roblox kit").
+description: Make an original Roblox-style 3D animated story video ("In this world, X makes you Y" format, first-person narrator) end to end, for free - Kokoro narrator voice (offline), blocky 3D characters, sets and camera animated in Blender from Python, silences cut, sound effects, fast cuts, captions and music. 16:9 or 9:16, any length (20 s test to 20 min). Default look: golden hour (sun very low, long shadows, pale clear sky, warm colours). Use when the user says "roblox story", "roblox animation video", "make a story video about X", "make a roblox short about X", sends a script to turn into this kind of video, asks for story ideas for this format, or asks to set up / update the kit.
 ---
 
-# Roblox story kit (Flashloop edition)
+# Roblox story kit (free edition: Kokoro + Blender, no paid services)
 
-A complete studio for fast, high-retention Roblox-style story shorts. **Flashloop** makes every
-generated asset: the narrator voice, 2D character sheets, textures for signs, boards and
-screens, and the cover image. **Blender**, running locally
-from Python, builds and animates the blocky 3D characters, sets and camera moves. One video = one
-folder `videos/<slug>/`. **The kit works only for users with a Flashloop subscription.**
+A complete studio for fast, high-retention Roblox-style story videos. **Kokoro** (free, Apache 2.0,
+offline) reads the narration; **Blender**, driven from Python, builds and animates the blocky 3D
+characters, sets and camera moves; ffmpeg mixes voice, sound effects and music and burns captions.
+One video = one folder `videos/<slug>/`. Nothing here costs money or needs an account.
 
-## 0. Before anything (every time)
+Adapted from the Flashloop edition (v2.2): every Flashloop step was replaced: voice = Kokoro,
+character sheets = character JSON written straight from the description, textures = Pillow
+(`tools/make_textures*.py`) or plain materials, cover = a rendered frame + title.
 
-**Flashloop subscription: the first check, before anything else (setup, ideas and the example
-render included).** Call `flashloop_whoami`.
-- The Flashloop tools are not available: stop and tell the user: "I can't make these videos
-  without Flashloop. This kit needs a Flashloop subscription: subscribe at flashloop.ai, connect
-  Flashloop to Claude (claude.ai Settings > Connectors > Flashloop), then start a new chat."
-- `subscription` is `null`, or its `status` says it has ended (canceled, expired, unpaid,
-  inactive): stop and tell the user: "I can't generate the videos without a Flashloop
-  subscription. Subscribe at flashloop.ai, then ask me again." Do nothing else for this request:
-  no setup, no script, no ideas, no renders, no other Flashloop calls.
-- Otherwise the user is a subscriber: carry on. Never repeat the account's email to the user.
+## 0. Before anything
 
-**Workspace.** The kit's code lives next to this file; videos are made in a separate workspace
-(default `~/RobloxStories`). `~/.roblox-story-kit.json` holds `{"workspace", "python", "kit"}`.
-- If that file is missing, or the user asks to set up or update: run
-  `python "<this skill's folder>/setup.py"` (`--update` after unzipping a new kit version). It
-  copies the engine, makes a private Python env (`.venv`), installs numpy, Pillow,
-  faster-whisper and yt-dlp, finds Blender and ffmpeg, downloads the music and renders one test
-  frame. It prints `READY` or exactly what is missing and the command that fixes it.
-- Missing ffmpeg or Blender: give the user the fix line setup printed and offer to run it
-  (winget on Windows, brew on Mac). Ask first: it installs software. Blender must be 5.x.
-- Run every command below **from the workspace folder** with the kit's python:
-  `PY` = the `python` path in `~/.roblox-story-kit.json`.
+**Workspace.** The kit's code lives next to this file in `engine/`; videos are made in a workspace
+(in this repository: `projeto/roblox/`, otherwise `~/RobloxStories` made by `python setup.py`).
+Run every command below **from the workspace folder**.
 
-**Flashloop credits.** `credits_balance` from `flashloop_whoami` is the balance. Before the first paid step,
-check the balance covers the whole video (`flashloop_estimate_cost`); if it doesn't, stop and say
-how many credits are missing. Otherwise never stop for a cost: the estimate is shown once, at the
-character stop (step 2), and the total spent goes in the final report.
+**Machine.** Needs ffmpeg, Python with numpy + Pillow + faster-whisper + kokoro-onnx + soundfile,
+and Blender 5.x. In a cloud container without Blender, the `bpy` module works instead:
+```
+python3.11 -m pip install --break-system-packages bpy numpy pillow     # Blender 5.0 as a module
+apt-get install -y libegl1 libegl-mesa0 libgl1-mesa-dri libgl1 libxkbcommon0 libsm6 libxi6 libxxf86vm1 libxfixes3 libxrender1
+pip install kokoro-onnx soundfile faster-whisper
+```
+plus a `/usr/local/bin/blender` wrapper that turns `blender -b --factory-startup -P script.py -- args`
+into `python3.11 script.py -- args` (see "CPU / cloud rendering" below). EEVEE then renders on the
+CPU through Mesa (llvmpipe).
 
-**Narrator voice (once per Flashloop account).** Every video uses the same narrator, cloned into
-the user's own Flashloop account from the sample that ships with the kit
-(`<kit>/voice/narrator_sample.mp3`, provided by the kit's author for kit users). `<kit>` is the
-`kit` path in `~/.roblox-story-kit.json`.
-1. `$PY tools/kit.py get flashloop_voice_id`. If it prints an id and `flashloop_list_voices` lists
-   that id with owner `user`, it is ready: skip to the pipeline.
-2. If `flashloop_list_voices` already has a user voice named "Roblox Story Narrator", save its id
-   (step 5) instead of cloning again.
-3. Upload the sample: `flashloop_upload_media` with `filename: "narrator_sample.mp3"`,
-   `content_type: "audio/mpeg"`, `kind: "audio"`. Run the `command` it returns with `<file>`
-   replaced by the sample's full path (quote it). Then call `flashloop_upload_media` again with
-   `url` = the returned `public_url`, `kind: "audio"`, `content_type: "audio/mpeg"`.
-4. `flashloop_clone_voice` with `name: "Roblox Story Narrator"` and `audio_url` = the `url` from
-   the second upload call.
-5. `$PY tools/kit.py set flashloop_voice_id <id>`.
-If cloning fails, use the built-in voice in `fallback_voice_id` (Flashloop's "Caleb") and tell
-the user.
+**Look per video**: `videos/<slug>/video.json`
+```json
+{"aspect": "16:9", "light": "golden", "length": 20.0, "sun": {"elev": 10, "az": -88, "strength": 14}}
+```
+- `aspect` "16:9" (1920x1080) or "9:16" (1080x1920, default). Camera lenses keep the vertical field of
+  view, so the same shot code works in both; 16:9 just sees more to the sides.
+- `light` "golden" = `W.golden_hour()` on every outdoor shot that has no light of its own (a shot whose
+  description starts with "INDOOR" is left alone): sun `elev` degrees up (low = long shadows), coming
+  from azimuth `az` (0 = from -Y, -90 = from -X), warm orange key, pale clear sky with a peach horizon
+  and a glow around the visible sun disc, warm white balance. The sky the camera sees is bright, but it
+  lights the scene only weakly, so the sun dominates and the long shadows read clearly.
+- `length` = video length in seconds (the last shot holds after the narration ends).
 
-Read `PLAYBOOK.md` in the workspace before writing: the numbers to hit, beat sheet, hook
-checklist, shot grammar, camera, acting, captions and sound rules distilled from 9 popular
-reference videos. Worked examples: `videos/laugh_float/shots.py` (73 shots, 88s) and
-`videos/sneeze_teleport/shots.py` (66 shots, 71s). Copy their style. Both ship with their voice
-already processed, so `$PY tools/blend.py sneeze_teleport final` then
-`$PY tools/finish.py sneeze_teleport` makes a real video with no credits: a good first test.
+Read `PLAYBOOK.md` in the workspace before writing: numbers to hit, beat sheet, hook checklist,
+shot grammar, camera, acting, captions and sound rules. Worked examples:
+`videos/laugh_float/shots.py`, `videos/sneeze_teleport/shots.py` (9:16, default light) and
+`videos/sunset_shadow/shots.py` (20 s, 16:9, golden hour). Copy their style.
 
 Stories must be original: our own characters, sets and plots, no real Roblox UI, logos, avatars
 or game sounds, and no copied plots of other creators' videos.
 
 ## How a run goes
 
-The user's request is the brief. Anything it leaves out (the idea, the story, the characters, the
-title) you decide yourself: never ask about it. Anything it describes (a story, a character, a
-place) you follow.
-
-- **Default: two prompts.** Request, then you do everything up to the lead character's three
-  Flashloop designs, then **the one stop** (step 2): the designs, the story flow in a few lines,
-  the credit estimate and "Which one, A, B or C?". Their answer, then the finished video with no
-  more questions.
-- **Autopilot: one prompt.** The request says "autopilot" (or "make every decision", "don't ask
-  me anything"): no stop at all. You make one design for the lead and pick it, and the next thing
-  the user sees is the finished video.
-- If the request already settles the lead (names a saved character, "same character as last
-  time"), there is nothing to pick, so there is no stop either.
-
-Never stop to show the script, to confirm a cost or to report progress. The only other stops:
-no Flashloop subscription (step 0), first-time setup has to install software (ask first), or the
-balance can't cover the video. Long steps (voice processing, the final render) run in the background:
-carry on as soon as each one finishes, without asking the user to come back.
+The user's request is the brief. Anything it leaves out (idea, story, characters, title) you decide
+yourself. Anything it gives (a script, a character, a place, the look, the length) you follow. If the
+user sends a full script, use it word for word as `script.txt`. Don't stop to show the script.
+Long steps (voice processing, final render) run in the background; carry on when each finishes.
 
 ## The pipeline
 
-1. **Idea + script** (`videos/<slug>/script.txt`, `#` lines are notes). Shell: everyday thing +
-   one impossible rule. Beat sheet from the playbook: result-first hook line, "You see, in this
-   world, ...", 2-3 society examples (each its own location), "But" pivot, escalation ladder
-   with onomatopoeia ("Poof!", "Bonk!") and short shouted lines, "Then I noticed something"
-   (win using the world's own rule), payoff, 2-6 word button that reopens the loop (a callback
-   works great). 300-400 words; ~65-75 words must land in the first 15s.
-   Don't show the script for approval: nobody reads it. It feeds the story flow at the stop.
+1. **Script** (`videos/<slug>/script.txt`, `#` lines are notes). Shell: everyday thing + one
+   impossible rule. Beat sheet from the playbook: result-first hook line, "You see, in this world,
+   ...", society examples (each its own location), "But" pivot, escalation with onomatopoeia,
+   "Then I noticed something", payoff, 2-6 word button. ~150-180 words per minute of video.
 
-2. **Lead character (Flashloop sheets) and the one stop.**
-   **Designs.** Give the lead three clearly different looks (hair, colors, one accessory each),
-   all fitting the story; if the user described the character, make three takes on that
-   description. Start all three at once: three `flashloop_create_image` calls, one design each
-   (`model_id` from `$PY tools/kit.py get image_model`, `aspect_ratio: "16:9"`, `image_count: 1`,
-   ~400 credits each). On autopilot, make one. Keep designs buildable by the 3D rig. Prompt
-   template:
-   > Character reference sheet for an original blocky 3D toy avatar in the classic block-body
-   > style: a cube head, a rectangular torso, separate rectangular block arms and legs, smooth
-   > glossy plastic look, soft studio lighting. Show the same character three times side by side:
-   > front view, side view, back view, standing straight with arms down, on a plain white
-   > background. Design: <who they are; hair shape; face; shirt with optional stripes, checks or
-   > one simple chest logo; pants; at most one accessory: glasses, beard, backpack, collar>. Under
-   > the views, a row of flat color swatches for skin, hair, shirt, pants with their hex codes
-   > written below each swatch. No text other than the hex codes, no logos.
-
-   `flashloop_wait_for_job` each one and download its `url` with curl to
-   `characters/_options/<slug>_A.jpg` (`_B`, `_C`). Then
-   `$PY tools/options.py <slug> characters/_options/<slug>_A.jpg characters/_options/<slug>_B.jpg characters/_options/<slug>_C.jpg`
-   puts them in one labelled picture, `videos/<slug>/character_options.jpg`.
-
-   **The stop** (skip it on autopilot). One message with:
-   - the picture: send the file if your app can show it (for example SendUserFile in the Claude
-     desktop app), and always give its full path and the three Flashloop image links;
-   - the story flow: the title, the world's rule in one line, then 4-6 short lines of what the
-     lead does and what happens, ending on the twist;
-   - the credits: the estimate for the rest of the video (voice from step 3, other sheets,
-     textures, cover) and the balance;
-   - saved leads from `characters/`, if there are any, on one line ("or reuse Maya");
-   - one question: "Which one, A, B or C? You can change anything in the story in the same reply."
-   Spend nothing more until they answer. The answer can also change the story or the look ("B
-   with a red cap"): apply it (rewrite the script, edit the json, or one more sheet only if the
-   change is big) and carry on without asking again.
-
-   **After the pick** (or your own pick on autopilot): copy the chosen sheet to
-   `characters/<key>_sheet.jpg`, look at it, then write `characters/<key>.json` with the matching
-   `Char` arguments:
+2. **Characters.** Write each named character straight into a `Char(...)` call or
+   `characters/<key>.json` (used with `from_sheet`), from the user's description or your own design:
    ```json
    {"name": "Maya", "skin": "#EED7BC", "hair": "bob", "hair_color": "#5B3F2E",
     "shirt": "#7EBDE6", "pants": "#31496B", "face": "girl", "sleeves": "short",
-    "bolt": null, "vneck": null, "shirt_kind": null, "extras": ["glasses"],
-    "sheet": "characters/maya_sheet.jpg", "notes": "the narrator's best friend"}
+    "bolt": null, "vneck": null, "shirt_kind": null, "extras": ["glasses"], "notes": "the best friend"}
    ```
-   Options the rig has: `hair` spiky messy short slick buzz bob bun cap helmet tophat pilot bald
-   none; `face` kid hero girl plain mustache villain hero_blood; `sleeves` short long;
-   `shirt_kind`/`pants_kind` stripes checker (second color in `shirt_c2`/`pants_c2`); `bolt` = a
-   lightning logo color on the chest; `vneck` = collar color; `extras` glasses beard collar
-   backpack (`"backpack:TEXT"`). Pick the nearest option for anything the sheet shows that the
-   rig lacks. In shots: `M = from_sheet("maya", t0, t1, "happy")` (from `rbx.story`). Sheets
-   are reused across videos, so a character is designed once.
+   Rig options: `hair` spiky messy short slick buzz bob bun cap helmet tophat pilot bald none; `face`
+   kid hero girl plain mustache villain hero_blood; `sleeves` short long; `shirt_kind`/`pants_kind`
+   stripes checker (second colour in `shirt_c2`/`pants_c2`); `bolt` chest lightning colour; `vneck`
+   collar colour; `extras` glasses beard collar backpack (`"backpack:TEXT"`). With golden light, warm
+   shirt colours (orange, mustard, red, cream) look best. Crowds use `kid(i)`, `townie`, `crowd`.
 
-   **Other characters.** Named side characters who matter to the story get one sheet each, made
-   the same way without asking (no options, ~400 credits each). Background people and crowds use
-   the built-in cast (`kid(i)`, `townie`, `crowd`) and need no sheet.
-
-3. **Voice (Flashloop).** `$PY tools/script_text.py <slug>` prints the exact narration text and
-   its cost (~4 credits per character, about 8,000 for a 2,000-character script).
-   `flashloop_generate_voiceover` with that text, `voice_id` = `flashloop_voice_id`, `model_id`
-   = Flashloop's v4 voiceover model (the v4 one that is not turbo; it works with the cloned narrator),
-   or `$PY tools/kit.py get flashloop_voice_model` if that is set, `language_code: "en"`. Then
-   `flashloop_wait_for_job` (call again on `timeout`) and download `output.url` with curl to
-   `videos/<slug>/audio/raw.mp3`. Over 10,000 characters: split into two takes and join them with
-   ffmpeg.
-
-4. **Voice processing** (from the workspace):
+3. **Voice (Kokoro).**
    ```
-   $PY tools/voice_run.py --video <slug> --voice videos/<slug>/audio/raw.mp3 --speed 1.15
-   $PY tools/tighten.py <slug> --max-gap 0.45
-   $PY tools/retempo.py <slug> --wpm 258
+   python3 tools/voice_kokoro.py <slug> [voice] [speed] [lang]     # -> audio/raw.wav
    ```
-   voice_run = speed up, cut silences (0.10s inside sentences, 0.22s between, so it never
-   sounds chopped), then faster-whisper word timestamps aligned to the script (first run
-   downloads the whisper model, ~1.5 GB; on CPU it takes a few minutes). tighten trims breaths
-   the silence cutter keeps. Then check `audio/words.json`: 255-280 wpm, 65-75 words before 15s,
-   no gap over ~0.45s.
+   Default `bm_george` x1.0 (config.json `kokoro_voice`, `kokoro_speed`). English narrators:
+   bm_george, bm_lewis, bm_daniel, am_michael, am_adam; Portuguese: `pm_santa 0.9 pt-br` (the user's
+   pick for Brazilian Portuguese stories), pm_alex, pf_dora. Over ~5 minutes of text: split the script
+   in parts, voice each and join with ffmpeg (concat) before step 4.
 
-5. **Textures (Flashloop).** Every sign, poster, chalkboard, TV screen, billboard, book cover or
-   backdrop the story shows: `flashloop_create_image` (~400 credits each; `aspect_ratio` = the
-   prop's shape, e.g. `"16:9"` for a board, `"3:4"` for a poster), flat and front-on, readable
-   at a glance, short text only and spelled out in quotes in the prompt. Download to
-   `assets/tex/<name>.jpg`. Use it with `classroom_day(board="<name>.jpg")`, or on any prop:
-   `card("my_sign", w, h, loc, img_mat("my_sign", os.path.join(W.TEX, "<name>.jpg"), 0.6), "-Y")`.
-   Reuse textures across videos instead of regenerating.
+4. **Voice processing**:
+   ```
+   python3 tools/voice_run.py --video <slug> --voice videos/<slug>/audio/raw.wav --speed 1.0
+   python3 tools/tighten.py <slug> --max-gap 0.45          # optional, short frantic videos
+   ```
+   Speeds up (1.0 = keep Kokoro's pace; 1.1-1.25 for frantic shorts), cuts silences, then
+   faster-whisper word timestamps aligned to the script (`whisper_model` small.en by default;
+   `HF_HUB_DISABLE_XET=1` if the model download stalls). Check `audio/words.json`.
 
-6. **Sound effects**: the kit ships a pack in `sfx/` (`aww boing bonk boom buzzer cashier chat
-   cheer click clink coin confetti crickets crowd ding door footsteps gasp glitch hammer jet
-   kids_laugh meow paper pigeon place poof pop rimshot rise rocket rope sneeze snort sparkle
-   splat stomp teleport thud whoosh wind window zombie alarm`). Flashloop has no sound-effect
-   generator: reuse the pack, or synthesize a simple new tone with numpy into `sfx/<name>.wav`
-   and add `lead`/`gain` to `sfx/pack.json` (lead = seconds before the peak, so the hit lands on
-   the cue).
+5. **Textures**: signs, boards and screens with Pillow (`tools/make_textures.py`,
+   `tools/make_textures2.py` show the pattern) into `assets/tex/<name>.png`, used with
+   `img_mat(...)` on a `card(...)`. Short text, big letters.
+
+6. **Sound effects**: the pack in `sfx/` (`aww boing bonk boom buzzer cashier chat cheer click clink
+   coin confetti crickets crowd ding door footsteps gasp glitch hammer jet kids_laugh meow paper pigeon
+   place poof pop rimshot rise rocket rope sneeze snort sparkle splat stomp teleport thud whoosh wind
+   window zombie alarm`). New ones: synthesize with numpy into `sfx/<name>.wav` + `sfx/pack.json`.
 
 7. **Shots** (`videos/<slug>/shots.py`):
    ```python
@@ -201,47 +115,60 @@ carry on as soon as each one finishes, without asking the user to come back.
    @S(1, 0, 7, "HOOK: ...")          # shot = script words 0..7; last shot uses None
    def s01(t0, t1): ...
    ```
-   Timing is by script word index, so re-generating the voice never breaks the edit. Cut on the
-   word that brings a new image, 50-60 cuts per minute (~1.1s average), every noun on screen,
-   reaction close-up after every surprise, alternate wide/close/insert. Every shot needs camera
-   motion (`cam.push/orbit/crash/whip/track/handheld`; `ensure_motion` adds a drift if you
-   forget). Hook: first frame already mid-action and mid-move, crash zoom and whip in the first
-   3s. Put `sfx(t, "name")` on every hit, whoosh, poof and reveal.
+   Timing by script word index. Cut on the word that brings a new image (shorts: 50-60 cuts per
+   minute; long videos: 20-35), every noun on screen, reaction close-up after every surprise, every
+   shot with camera motion. Put `sfx(t, "name")` on every hit, whoosh, poof and reveal.
+   **Golden hour blocking** (see `videos/sunset_shadow`): in `W.town`, the sun at `az -88` shines
+   straight down the east-west streets; the street at y=-30 itself is in a house shadow, so put the
+   action on the sunlit lawn around (0,-40). Light people from 3/4 front: face them toward the sun
+   side (`rot` about -45) with the camera between them and the sun (orbit `yaw` -40..-60). Looking
+   toward the sun (camera at +X looking -X) gives backlit silhouettes, the sun disc on the horizon and
+   shadows running at the lens. A shot can call `golden(elev=..)` itself (lower = longer shadows) and
+   even key `golden_sun` rotation to make the sun sink during the shot.
 
-8. **Preview + fix** (fast: ~2 min for 66 shots on a decent GPU):
+8. **Preview + fix**:
    ```
-   $PY tools/blend.py <slug> preview all
-   $PY tools/contact.py <slug> all 12 full        # -> videos/<slug>/full.jpg, look at it
-   $PY tools/blend.py <slug> still:12.3 14 16     # one frame of shot 14 at t=12.3s, half res
+   python3 tools/blend.py <slug> preview all
+   python3 tools/contact.py <slug> all 3 full        # -> videos/<slug>/full.jpg, look at it
+   python3 tools/blend.py <slug> still:12.3 14       # one frame of shot 14 at t=12.3s, half res
    ```
-   Look at every tile. Fix, re-preview just those shots (`preview 3,7,12`), repeat until every
-   frame reads: face visible, subject framed, nothing blocking the lens.
+   Look at every tile: face lit and visible, subject framed, nothing blocking the lens.
 
-9. **Render**: `$PY tools/blend.py <slug> cues` (writes `audio/cues.json`), then
-   `$PY tools/blend.py <slug> final` in the background. Roughly 1.5-2.5 s per frame on a gaming
-   laptop GPU (~1h for 80s), much slower without a GPU; never run two finals at once.
+9. **Render**: `python3 tools/blend.py <slug> cues`, then in the background
+   `python3 tools/blend.py <slug> final all [samples] [pct]`. With a GPU: defaults (24 samples, 100%).
+   On a CPU (cloud): `final all 10 67` (720p, ~8 s/frame on 4 cores: ~1h20 for 20 s); `finish.py`
+   upscales to 1080p. A 20-minute video on a CPU is ~36,000 frames: plan it in parts (`final 1-40`,
+   `final 41-80` ...) or render on a machine with a GPU. Never run two finals at once.
 
-10. **Finish**: `$PY tools/finish.py <slug>` mixes voice + SFX + music, burns one-word captions,
-    writes `out/final.mp4`, `out/final_nocaptions.mp4` and `out/final_phone.mp4` (720p, ~25 MB).
-    Music: the first audio file in `music/` (setup downloads TEMPOREX "Numbers"), sped up 1.5x at
-    the same pitch, ~14 dB under the voice and ducked while it talks.
+10. **Finish**: `python3 tools/finish.py <slug>` mixes voice + SFX + music, burns one-word captions
+    (`--no-captions` to skip), writes `out/final.mp4`, `out/final_nocaptions.mp4`, `out/final_phone.mp4`.
+    Music: the first audio file in `music/` (default Kevin MacLeod "Monkeys Spinning Monkeys", CC BY 4.0:
+    credit "Music by Kevin MacLeod (incompetech.com)" in the description), `music_speed` x1.1.
 
-11. **QA the final file**, not just previews:
-    `ffmpeg -i videos/<slug>/out/final.mp4 -vf "fps=1/1.8,scale=216:384,tile=10x4" -frames:v 1 videos/<slug>/qa.jpg`.
-    Fix any bad shot, `final <ids>` just those shots, re-run finish.
+11. **QA the final file**:
+    `ffmpeg -i videos/<slug>/out/final.mp4 -vf "fps=1/1.8,scale=384:216,tile=6x4" -frames:v 1 videos/<slug>/qa.jpg`.
 
-12. **Cover image (Flashloop).** Always make one: it is part of the finished video (~400
-    credits). Pick the most dramatic frame from `frames/`, upload it
-    (same two-call `flashloop_upload_media` + curl flow as the voice sample, `kind: "image"`,
-    `content_type: "image/png"`), then `flashloop_create_image` with it in
-    `reference_image_urls`, `aspect_ratio: "9:16"`: "a bold YouTube Shorts cover from this frame,
-    same characters and style, big punchy 2-4 word title '<TITLE>' in white with a black
-    outline". Download to `videos/<slug>/out/cover.jpg`.
+12. **Report**: where the video is, what was not checked (you cannot hear the mix: ask the user to
+    watch with sound), offer `python3 tools/clean.py <slug>` to delete the rendered frames.
 
-13. **Report**: where the video and cover are, Flashloop credits spent (voice, sheets, textures, cover),
-    anything not checked. You cannot hear the mix, so say so and ask the user to watch it with
-    sound. Offer `$PY tools/clean.py <slug>` to delete the rendered frames (several GB) once they
-    are happy.
+## CPU / cloud rendering
+
+`/usr/local/bin/blender` wrapper for the `bpy` module:
+```bash
+#!/bin/bash
+script=""; rest=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -b|--background|--factory-startup) shift;;
+    -P|--python) script="$2"; shift 2;;
+    --version) exec /usr/bin/python3.11 -c "import bpy;print('Blender',bpy.app.version_string)";;
+    --) rest=("$@"); break;;
+    *) shift;;
+  esac
+done
+exec /usr/bin/python3.11 "$script" "${rest[@]}"
+```
+"EGL Error (0x3009)" lines in the log are harmless.
 
 ## Toolkit map
 
@@ -265,9 +192,10 @@ carry on as soon as each one finishes, without asking the user to come back.
   teleport kit `poof`, `vanish`, `appear`, `sneeze` (wind-up + CHOO + mist), `tomato`.
 - Older sets in `rbx/sets.py` / `rbx/locs.py`: bedroom, mirrors, burning hallway, bathrooms,
   living room, dusk street, dark hall, school corridor, classroom (dim), fire FX in `rbx/fx.py`.
-- `tools/kit.py get|set <key>`: settings in `config.json` (voice id, image model, Blender path).
-- `tools/options.py <slug> <A> <B> [<C> <D>]`: character design options in one picture with big
-  A/B/C/D labels, for the stop in step 2.
+- `tools/kit.py get|set <key>`: settings in `config.json` (Kokoro voice/speed, whisper model, music, Blender path).
+- `tools/options.py <slug> <A> <B> [<C> <D>]`: put up to four pictures in one sheet with big A/B/C/D labels
+  (for example still renders of character options, if the user wants to choose).
+- `W.golden_hour(elev, az, strength, sky_strength, sky_light)` in `rbx/world.py`: the golden-hour light.
 - `tools/analyze_inspo.py <folder> <out>`: pacing/cut/word-timing analysis of reference videos
   the user sends, to learn a pattern (never to copy a plot).
 
@@ -288,6 +216,8 @@ carry on as soon as each one finishes, without asking the user to come back.
 - **Tall buildings shadow the street**; the town keeps the centre low.
 - **No custom attributes on bpy objects** (`obj.head = ...` fails): look things up by name.
 - Sky looks pale under AgX: `W.sky()` defaults are already saturated, don't wash them out.
-- **Flashloop jobs**: `flashloop_wait_for_job` returning `timeout` means still running: call it
-  again with the same id. Download outputs right away and keep them in the workspace.
+- **Golden hour shade**: a low sun throws 40+ unit shadows from every house; if a face looks dark,
+  the character is standing in a building's shadow. Render a top view to find the lit areas.
+- **Sun disc**: it must not cast shadows (`golden_hour` already turns that off); a big black band
+  across the ground means a large object sits between the sun lamp and the set.
 - Long Python in a shell heredoc can fail on Windows: write patch scripts to a file and run them.

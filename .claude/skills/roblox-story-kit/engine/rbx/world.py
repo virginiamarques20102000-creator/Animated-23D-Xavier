@@ -338,3 +338,69 @@ def floaty(ch, t0, t1, rise=3.0, wobble=1.0, laugh=True, flail=True):
         ch.face(t0, "joy")
         ch.talk(t0, t1, open_m="laugh", wide_m="open_smile", rest="laugh", syll=0.14)
     return ch
+
+
+# ------------------------------------------------------------------ golden hour (low sun, long shadows)
+def golden_hour(elev=10.0, az=-35.0, strength=14.0, sky_strength=1.0, sky_light=0.3, sun_disc=True, haze=True, coll=None):
+    """Late-afternoon light: sun `elev` degrees above the horizon (low = long shadows), coming FROM
+    azimuth `az` (0 = from -Y, i.e. behind a camera looking +Y; 90 = from +X). Pale, clear sky with a
+    warm peach horizon and a glow around the sun; warm orange key light, crisp shadows.
+    Replaces any world and SUN lights already in the scene."""
+    for ob in list(D.objects):
+        if ob.type == "LIGHT" and ob.data.type == "SUN":
+            D.objects.remove(ob, do_unlink=True)
+    rx, rz = math.radians(90.0 - elev), math.radians(az)
+    from mathutils import Euler
+    to_sun = -(Euler((rx, 0, rz)).to_matrix() @ Vector((0, 0, -1)))
+    # sky: horizon peach -> cream -> pale blue, plus a soft warm glow around the sun
+    w = D.worlds.new("GoldenSky"); bpy.context.scene.world = w
+    w.use_nodes = True; nt = w.node_tree
+    bg = next(n for n in nt.nodes if n.type == "BACKGROUND")
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    nrm = nt.nodes.new("ShaderNodeVectorMath"); nrm.operation = "NORMALIZE"
+    nt.links.new(tc.outputs["Generated"], nrm.inputs[0])
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(nrm.outputs[0], sep.inputs[0])
+    cr = nt.nodes.new("ShaderNodeValToRGB"); el = cr.color_ramp.elements
+    el[0].position, el[0].color = 0.0, (1.0, 0.62, 0.38, 1)        # warm horizon
+    el[1].position, el[1].color = 0.55, (0.52, 0.72, 0.98, 1)      # pale clear blue up high
+    e = el.new(0.12); e.color = (1.0, 0.84, 0.62, 1)               # cream band
+    e = el.new(0.28); e.color = (0.82, 0.86, 0.90, 1)              # very light, almost white
+    nt.links.new(sep.outputs["Z"], cr.inputs[0])
+    dot = nt.nodes.new("ShaderNodeVectorMath"); dot.operation = "DOT_PRODUCT"
+    nt.links.new(nrm.outputs[0], dot.inputs[0]); dot.inputs[1].default_value = tuple(to_sun)
+    pw = nt.nodes.new("ShaderNodeMath"); pw.operation = "POWER"; pw.use_clamp = True
+    cl = nt.nodes.new("ShaderNodeMath"); cl.operation = "MAXIMUM"; cl.inputs[1].default_value = 0.0
+    nt.links.new(dot.outputs["Value"], cl.inputs[0]); nt.links.new(cl.outputs[0], pw.inputs[0])
+    pw.inputs[1].default_value = 6.0
+    mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"; mix.blend_type = "ADD"
+    nt.links.new(pw.outputs[0], mix.inputs["Factor"])
+    nt.links.new(cr.outputs[0], mix.inputs["A"]); mix.inputs["B"].default_value = (1.0, 0.55, 0.22, 1)
+    nt.links.new(mix.outputs["Result"], bg.inputs[0])
+    # the camera sees the bright pale sky, but it lights the scene only weakly, so the low sun
+    # wins and the long shadows read clearly on the ground
+    lp = nt.nodes.new("ShaderNodeLightPath")
+    st = nt.nodes.new("ShaderNodeMapRange")
+    nt.links.new(lp.outputs["Is Camera Ray"], st.inputs["Value"])
+    st.inputs["To Min"].default_value = sky_light; st.inputs["To Max"].default_value = sky_strength
+    nt.links.new(st.outputs["Result"], bg.inputs[1])
+    # key light: warm, low, crisp
+    s = light("golden_sun", "SUN", (0, 0, 50), strength, (1.0, 0.66, 0.38), 1.2, coll=coll,
+              rot=(90.0 - elev, 0, az))
+    try:
+        s.data.shadow_maximum_resolution = 0.01
+        s.data.shadow_jitter = False
+    except Exception:
+        pass
+    if sun_disc:
+        p = to_sun * 520.0
+        dsc = sphere("golden_sun_disc", 13.0, tuple(p), mat("sun_disc", (1, 0.8, 0.5), 1.0, emit=(1.0, 0.78, 0.45),
+                     estr=18.0), coll=coll, seg=24)
+        dsc.visible_shadow = False          # it sits between the sun lamp and the set: never let it shade the town
+        dsc.visible_diffuse = dsc.visible_glossy = False
+    sc = bpy.context.scene
+    try:
+        sc.view_settings.use_white_balance = True
+        sc.view_settings.white_balance_temperature = 7200    # > 6500 = warmer picture
+    except Exception:
+        pass
+    return s, to_sun

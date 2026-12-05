@@ -9,14 +9,13 @@ SYSTEM = platform.system()  # Windows / Darwin / Linux
 
 DEFAULTS = {
     "blender": "",                        # Blender executable; empty = auto-detect
-    "flashloop_voice_id": "",             # the narrator cloned into this user's Flashloop account (set on first use)
-    "flashloop_voice_model": "",          # empty = Flashloop's v4 voiceover model (see SKILL.md step 3)
-    "fallback_voice_id": "AaOhDHYJ1XLZk74lXhdE",  # Flashloop built-in "Caleb", used only if the clone is unavailable
-    "image_model": "nano-banana-2",       # Flashloop model for character sheets, textures and covers
+    "kokoro_voice": "bm_george",          # Kokoro narrator (free, offline): British male storyteller
+    "kokoro_speed": 1.0,                  # Kokoro reading speed (voice_run.py --speed speeds it up further)
     "whisper_python": "",                 # a python that has faster-whisper; empty = the python running the tool
-    "whisper_model": "medium.en",
-    "music_url": "https://www.youtube.com/watch?v=ecvbCDTcAco",  # TEMPOREX - Numbers
-    "music_speed": 1.5,
+    "whisper_model": "small.en",
+    "music_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Monkeys%20Spinning%20Monkeys.mp3",
+    # Kevin MacLeod, "Monkeys Spinning Monkeys", CC BY 4.0: credit "Music by Kevin MacLeod (incompetech.com)"
+    "music_speed": 1.1,
     "music_mode": "tempo",                # tempo = same pitch, speed = pitched up
     "caption_font": "",                   # empty = Segoe UI Black on Windows, Arial Black elsewhere
 }

@@ -4,7 +4,7 @@ blender -b --factory-startup -P tools/render.py -- <slug> <mode> [ids] [samples]
         still:T   one frame at time T, 50% res       -> videos/<slug>/preview/still_XX_T.png
         final     every frame, full res              -> videos/<slug>/frames/####.png (+ blend/shot_XX.blend)
         cues      build every shot, collect sfx() cues -> videos/<slug>/audio/cues.json (no rendering)
-  ids : "all" (default), "1-20", "3,5,9-12"."""
+  ids : "all" (default), "1-20", "3,5,9-12".   samples, pct: optional (final: 24, 100)."""
 import importlib.util, json, os, sys, time, traceback
 import bpy
 
@@ -17,6 +17,7 @@ argv = sys.argv[sys.argv.index("--") + 1:]
 slug, mode = argv[0], argv[1]
 sel = argv[2] if len(argv) > 2 else "all"
 samples = int(argv[3]) if len(argv) > 3 else None
+pct_final = int(argv[4]) if len(argv) > 4 else 100   # e.g. 67 = 720p on a 1080p video (fast on a CPU)
 vdir = os.path.join(shotkit.STUDIO, "videos", slug)
 spec = importlib.util.spec_from_file_location("video_shots", os.path.join(vdir, "shots.py"))
 mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
@@ -58,7 +59,7 @@ for i in ids:
             sc.render.filepath = os.path.join(vdir, "preview", f"still_{i:02d}_{t:.2f}.png")
             bpy.ops.render.render(write_still=True)
         elif mode == "final":
-            S = V.build(i, samples=samples or 24, pct=100)
+            S = V.build(i, samples=samples or 24, pct=pct_final)
             sc = bpy.context.scene
             sc.render.filepath = os.path.join(vdir, "frames", "")
             bpy.ops.wm.save_as_mainfile(filepath=os.path.join(vdir, "blend", f"shot_{i:02d}.blend"), copy=True)

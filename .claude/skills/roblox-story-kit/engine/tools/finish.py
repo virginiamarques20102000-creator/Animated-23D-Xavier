@@ -20,6 +20,10 @@ ap.add_argument("--music-mode", default=CFG["music_mode"])  # tempo = same pitch
 ap.add_argument("--no-music", action="store_true")
 o = ap.parse_args()
 vdir = os.path.join(STUDIO, "videos", o.slug)
+VJ = os.path.join(vdir, "video.json")
+VCFG = json.load(open(VJ)) if os.path.exists(VJ) else {}
+WIDE = VCFG.get("aspect") == "16:9"
+RW, RH = (1920, 1080) if WIDE else (1080, 1920)
 adir = os.path.join(vdir, "audio"); odir = os.path.join(vdir, "out"); os.makedirs(odir, exist_ok=True)
 
 
@@ -68,14 +72,14 @@ def ts(t):
 
 head = """[Script Info]
 ScriptType: v4.00+
-PlayResX: 1080
-PlayResY: 1920
+PlayResX: {RW}
+PlayResY: {RH}
 WrapStyle: 2
 ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Word,{FONT},150,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,0,0,0,0,100,100,1,0,1,9,3,5,20,20,20,1
+Style: Word,{FONT},{FSIZE},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,0,0,0,0,100,100,1,0,1,9,3,5,20,20,20,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -87,8 +91,10 @@ for i, w in enumerate(words):
         continue
     s = 0.0 if i == 0 else w["start"] + LAG
     e = (words[i + 1]["start"] + LAG) if i + 1 < len(words) else w["end"] + 0.4
-    lines.append(f"Dialogue: 0,{ts(s)},{ts(e)},Word,,0,0,0,,{{\\pos(540,1607)}}{txt}")
-head = head.replace("{FONT}", kit.caption_font(CFG))
+    lines.append(f"Dialogue: 0,{ts(s)},{ts(e)},Word,,0,0,0,,{{\\pos(@CX@,@CY@)}}{txt}")
+head = (head.replace("{FONT}", kit.caption_font(CFG)).replace("{RW}", str(RW)).replace("{RH}", str(RH))
+        .replace("{FSIZE}", "118" if WIDE else "150"))
+lines = [l.replace("@CX@", str(RW // 2)).replace("@CY@", str(int(RH * (0.85 if WIDE else 0.837)))) for l in lines]
 open(os.path.join(vdir, "captions.ass"), "w", encoding="utf-8").write(head + "\n".join(lines) + "\n")
 
 # 3. mux
@@ -99,13 +105,14 @@ base = ["ffmpeg", "-v", "error", "-y", "-framerate", "30", "-i", os.path.join("f
         "-i", os.path.join("audio", "mix.m4a")]
 enc = ["-c:v", "libx264", "-preset", "slow", "-crf", "16", "-pix_fmt", "yuv420p", "-c:a", "copy", "-t", f"{dur:.3f}",
        "-movflags", "+faststart"]
-subprocess.run(base + enc + [os.path.join("out", "final_nocaptions.mp4")], check=True)
+fit = f"scale={RW}:{RH}:flags=lanczos"   # frames rendered at a lower % (fast CPU renders) are upscaled
+subprocess.run(base + ["-vf", fit] + enc + [os.path.join("out", "final_nocaptions.mp4")], check=True)
 if not o.no_captions:
-    subprocess.run(base + ["-vf", "ass=captions.ass"] + enc + [os.path.join("out", "final.mp4")], check=True)
+    subprocess.run(base + ["-vf", fit + ",ass=captions.ass"] + enc + [os.path.join("out", "final.mp4")], check=True)
 # 4. phone copy (under ~25 MB so it can be sent to a phone)
 src_v = os.path.join("out", "final.mp4" if not o.no_captions else "final_nocaptions.mp4")
 vbr = max(800, int(25 * 8 * 1024 / dur) - 160)
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src_v, "-vf", "scale=720:1280", "-c:v", "libx264", "-preset", "slow",
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src_v, "-vf", "scale=1280:720" if WIDE else "scale=720:1280", "-c:v", "libx264", "-preset", "slow",
                 "-b:v", f"{vbr}k", "-maxrate", f"{int(vbr * 1.2)}k", "-bufsize", f"{vbr * 2}k", "-c:a", "aac", "-b:a", "128k",
                 "-movflags", "+faststart", os.path.join("out", "final_phone.mp4")], check=True)
 print("done:", os.path.join(vdir, "out", "final.mp4"), f"{dur:.2f}s")

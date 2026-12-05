@@ -20,7 +20,8 @@ if sel != "all":
         else:
             ids.add(int(part))
 files = [f for f in files if ids is None or int(re.findall(r"\d+", os.path.basename(f))[0]) in ids]
-W, H = 216, 384
+_w, _h = Image.open(files[0]).size if files else (9, 16)
+W, H = (384, 216) if _w > _h else (216, 384)   # keeps 16:9 or 9:16
 rows = -(-len(files) // cols)
 sheet = Image.new("RGB", (cols * W, rows * (H + 22)), (20, 20, 24))
 dr = ImageDraw.Draw(sheet)

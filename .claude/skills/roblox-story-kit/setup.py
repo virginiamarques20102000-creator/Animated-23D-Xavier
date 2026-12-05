@@ -6,16 +6,16 @@ workspace   where videos are made (default: ~/RobloxStories)
 --update    refresh the engine code in an existing workspace (videos, config, music untouched)
 
 Steps: copy the engine into the workspace, make a private Python env (.venv) with numpy, Pillow,
-faster-whisper and yt-dlp, find ffmpeg and Blender, write config.json, download the music,
+faster-whisper and kokoro-onnx, find ffmpeg and Blender, write config.json, download the music,
 render one test frame. Prints READY at the end, or what is missing and how to fix it.
-Flashloop (voice, character sheets, textures, covers) is connected inside Claude, not here."""
+Free edition: the narrator is Kokoro (offline), nothing needs an account."""
 import json, os, platform, shutil, subprocess, sys, time, venv
 
 KIT = os.path.dirname(os.path.abspath(__file__))
 ENGINE = os.path.join(KIT, "engine")
 POINTER = os.path.join(os.path.expanduser("~"), ".roblox-story-kit.json")
 CODE = ["rbx", "tools", "assets", "sfx", "PLAYBOOK.md"]
-DEPS = ["numpy", "pillow", "faster-whisper", "yt-dlp"]
+DEPS = ["numpy", "pillow", "faster-whisper", "kokoro-onnx", "soundfile"]
 SYSTEM = platform.system()
 AUDIO_EXT = (".mp3", ".wav", ".m4a", ".mp4", ".aac", ".ogg", ".flac", ".webm", ".opus")
 
@@ -93,7 +93,7 @@ if "--no-pip" not in flags:
                        capture_output=True, text=True)
     if r.returncode:
         print(r.stdout[-1500:], r.stderr[-1500:])
-r = subprocess.run([py, "-c", "import numpy, PIL, faster_whisper, yt_dlp"], capture_output=True, text=True)
+r = subprocess.run([py, "-c", "import numpy, PIL, faster_whisper, kokoro_onnx, soundfile"], capture_output=True, text=True)
 say(r.returncode == 0, f"python packages in {vdir}",
     "" if r.returncode == 0 else f'"{py}" -m pip install ' + " ".join(DEPS))
 deps_ok = r.returncode == 0
@@ -120,7 +120,7 @@ elif b and ver:
     say(False, f"Blender {'.'.join(map(str, ver))} is too old (needs 5.x)", install_hint("blender"))
 else:
     say(False, "Blender 5.x", install_hint("blender") + '   or put its path in config.json as "blender"')
-for k in ("flashloop_voice_id", "flashloop_voice_model", "fallback_voice_id", "image_model", "music_mode", "music_speed"):
+for k in ("kokoro_voice", "kokoro_speed", "music_mode", "music_speed"):
     c.setdefault(k, kit.DEFAULTS[k])
 json.dump(c, open(cfgp, "w", encoding="utf-8"), indent=2)
 blender_ok = bool(b and ver and ver[0] >= 5)
@@ -130,21 +130,20 @@ mdir = os.path.join(ws, "music")
 have = [f for f in os.listdir(mdir) if f.lower().endswith(AUDIO_EXT)]
 if not have and "--no-music" not in flags and ff and deps_ok:
     print("          downloading the music bed ...")
-    subprocess.run([py, "-m", "yt_dlp", "--no-playlist", "-q", "--no-warnings", "-f", "bestaudio", "-x",
-                    "--audio-format", "m4a", "-o", os.path.join(mdir, "music.%(ext)s"),
-                    kit.DEFAULTS["music_url"]], capture_output=True, text=True)
+    import urllib.request
+    try:
+        urllib.request.urlretrieve(kit.DEFAULTS["music_url"], os.path.join(mdir, "music.mp3"))
+    except Exception as e:
+        print("          music download failed:", e)
     have = [f for f in os.listdir(mdir) if f.lower().endswith(AUDIO_EXT)]
 if have:
-    say(True, f"music: {have[0]} (sped up 1.5x, same pitch, on every video)")
+    say(True, f"music: {have[0]} (Kevin MacLeod, CC BY 4.0: credit incompetech.com)")
 else:
     say(None, "no music yet: videos will finish without it",
-        f"put any audio file in {mdir} (the house track is TEMPOREX - Numbers)")
+        f"put any audio file in {mdir} (default: Kevin MacLeod, Monkeys Spinning Monkeys, incompetech.com)")
 
-# ---- 7. narrator sample + Flashloop --------------------------------------------------------
-sample = os.path.join(KIT, "voice", "narrator_sample.mp3")
-say(os.path.exists(sample), "narrator voice sample (cloned into your Flashloop account on first use)",
-    "" if os.path.exists(sample) else "re-download the kit: voice/narrator_sample.mp3 is missing")
-say(None, "Flashloop is checked inside Claude: connect it in Claude's connectors if you haven't")
+# ---- 7. narrator ----------------------------------------------------------------------------
+say(None, "narrator: Kokoro bm_george (model + voice download once, ~330 MB, on the first video)")
 
 # ---- 8. test render -----------------------------------------------------------------------
 if blender_ok and "--no-test" not in flags:
