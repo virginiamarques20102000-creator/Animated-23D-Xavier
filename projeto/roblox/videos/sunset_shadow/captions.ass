@@ -1,0 +1,71 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Word,Arial Black,118,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,0,0,0,0,100,100,1,0,1,9,3,5,20,20,20,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:00.14,Word,,0,0,0,,{\pos(960,918)}I
+Dialogue: 0,0:00:00.14,0:00:00.30,Word,,0,0,0,,{\pos(960,918)}JUST
+Dialogue: 0,0:00:00.30,0:00:00.62,Word,,0,0,0,,{\pos(960,918)}LIFTED
+Dialogue: 0,0:00:00.62,0:00:00.80,Word,,0,0,0,,{\pos(960,918)}A
+Dialogue: 0,0:00:00.80,0:00:01.04,Word,,0,0,0,,{\pos(960,918)}CAR
+Dialogue: 0,0:00:01.04,0:00:01.24,Word,,0,0,0,,{\pos(960,918)}WITH
+Dialogue: 0,0:00:01.24,0:00:01.46,Word,,0,0,0,,{\pos(960,918)}ONE
+Dialogue: 0,0:00:01.46,0:00:02.26,Word,,0,0,0,,{\pos(960,918)}FINGER
+Dialogue: 0,0:00:02.26,0:00:02.26,Word,,0,0,0,,{\pos(960,918)}YOU
+Dialogue: 0,0:00:02.26,0:00:02.60,Word,,0,0,0,,{\pos(960,918)}SEE
+Dialogue: 0,0:00:02.60,0:00:02.68,Word,,0,0,0,,{\pos(960,918)}IN
+Dialogue: 0,0:00:02.68,0:00:02.86,Word,,0,0,0,,{\pos(960,918)}THIS
+Dialogue: 0,0:00:02.86,0:00:03.30,Word,,0,0,0,,{\pos(960,918)}WORLD
+Dialogue: 0,0:00:03.30,0:00:03.36,Word,,0,0,0,,{\pos(960,918)}THE
+Dialogue: 0,0:00:03.36,0:00:03.56,Word,,0,0,0,,{\pos(960,918)}LONGER
+Dialogue: 0,0:00:03.56,0:00:03.82,Word,,0,0,0,,{\pos(960,918)}YOUR
+Dialogue: 0,0:00:03.82,0:00:04.40,Word,,0,0,0,,{\pos(960,918)}SHADOW
+Dialogue: 0,0:00:04.40,0:00:04.48,Word,,0,0,0,,{\pos(960,918)}THE
+Dialogue: 0,0:00:04.48,0:00:04.78,Word,,0,0,0,,{\pos(960,918)}STRONGER
+Dialogue: 0,0:00:04.78,0:00:05.08,Word,,0,0,0,,{\pos(960,918)}YOU
+Dialogue: 0,0:00:05.08,0:00:05.70,Word,,0,0,0,,{\pos(960,918)}ARE
+Dialogue: 0,0:00:05.70,0:00:05.76,Word,,0,0,0,,{\pos(960,918)}SO
+Dialogue: 0,0:00:05.76,0:00:06.02,Word,,0,0,0,,{\pos(960,918)}EVERY
+Dialogue: 0,0:00:06.02,0:00:06.40,Word,,0,0,0,,{\pos(960,918)}EVENING
+Dialogue: 0,0:00:06.40,0:00:06.62,Word,,0,0,0,,{\pos(960,918)}WHEN
+Dialogue: 0,0:00:06.62,0:00:06.76,Word,,0,0,0,,{\pos(960,918)}THE
+Dialogue: 0,0:00:06.76,0:00:06.94,Word,,0,0,0,,{\pos(960,918)}SUN
+Dialogue: 0,0:00:06.94,0:00:07.20,Word,,0,0,0,,{\pos(960,918)}GETS
+Dialogue: 0,0:00:07.20,0:00:07.78,Word,,0,0,0,,{\pos(960,918)}LOW
+Dialogue: 0,0:00:07.78,0:00:07.86,Word,,0,0,0,,{\pos(960,918)}THE
+Dialogue: 0,0:00:07.86,0:00:08.06,Word,,0,0,0,,{\pos(960,918)}WHOLE
+Dialogue: 0,0:00:08.06,0:00:08.34,Word,,0,0,0,,{\pos(960,918)}TOWN
+Dialogue: 0,0:00:08.34,0:00:08.75,Word,,0,0,0,,{\pos(960,918)}GOES
+Dialogue: 0,0:00:08.75,0:00:09.72,Word,,0,0,0,,{\pos(960,918)}CRAZY
+Dialogue: 0,0:00:09.72,0:00:10.00,Word,,0,0,0,,{\pos(960,918)}GRANDMA
+Dialogue: 0,0:00:10.00,0:00:10.46,Word,,0,0,0,,{\pos(960,918)}TOSSES
+Dialogue: 0,0:00:10.46,0:00:11.24,Word,,0,0,0,,{\pos(960,918)}TRUCKS
+Dialogue: 0,0:00:11.24,0:00:11.55,Word,,0,0,0,,{\pos(960,918)}KIDS
+Dialogue: 0,0:00:11.55,0:00:11.78,Word,,0,0,0,,{\pos(960,918)}KICK
+Dialogue: 0,0:00:11.78,0:00:12.32,Word,,0,0,0,,{\pos(960,918)}FOOTBALLS
+Dialogue: 0,0:00:12.32,0:00:12.46,Word,,0,0,0,,{\pos(960,918)}INTO
+Dialogue: 0,0:00:12.46,0:00:13.24,Word,,0,0,0,,{\pos(960,918)}SPACE
+Dialogue: 0,0:00:13.24,0:00:13.38,Word,,0,0,0,,{\pos(960,918)}BUT
+Dialogue: 0,0:00:13.38,0:00:13.98,Word,,0,0,0,,{\pos(960,918)}TONIGHT
+Dialogue: 0,0:00:13.98,0:00:14.12,Word,,0,0,0,,{\pos(960,918)}MY
+Dialogue: 0,0:00:14.12,0:00:14.44,Word,,0,0,0,,{\pos(960,918)}SHADOW
+Dialogue: 0,0:00:14.44,0:00:14.66,Word,,0,0,0,,{\pos(960,918)}GOT
+Dialogue: 0,0:00:14.66,0:00:14.92,Word,,0,0,0,,{\pos(960,918)}LONGER
+Dialogue: 0,0:00:14.92,0:00:15.18,Word,,0,0,0,,{\pos(960,918)}THAN
+Dialogue: 0,0:00:15.18,0:00:16.04,Word,,0,0,0,,{\pos(960,918)}ANYONE'S
+Dialogue: 0,0:00:16.04,0:00:16.16,Word,,0,0,0,,{\pos(960,918)}AND
+Dialogue: 0,0:00:16.16,0:00:16.76,Word,,0,0,0,,{\pos(960,918)}NOW
+Dialogue: 0,0:00:16.76,0:00:16.96,Word,,0,0,0,,{\pos(960,918)}I
+Dialogue: 0,0:00:16.96,0:00:17.24,Word,,0,0,0,,{\pos(960,918)}CAN'T
+Dialogue: 0,0:00:17.24,0:00:17.36,Word,,0,0,0,,{\pos(960,918)}PUT
+Dialogue: 0,0:00:17.36,0:00:17.52,Word,,0,0,0,,{\pos(960,918)}THE
+Dialogue: 0,0:00:17.52,0:00:17.74,Word,,0,0,0,,{\pos(960,918)}CAR
+Dialogue: 0,0:00:17.74,0:00:18.40,Word,,0,0,0,,{\pos(960,918)}DOWN
