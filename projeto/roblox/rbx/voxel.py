@@ -501,7 +501,7 @@ class Mob:
                     i = int(part[4])
                     self.base[part] = (0, sx * 28, -sx * (i - 1.5) * 22)
                     self.piv[part].rotation_euler = tuple(math.radians(v) for v in self.base[part])
-        if kind == "hero":
+        if kind.startswith("hero"):
             bp = _part_mesh(f"{name}_pack", (6, 3, 8), uv, "body", mat("pack_m", (0.24, 0.16, 0.09), rough=0.9),
                             (0, 3.5 * PX, 7 * PX))
             pk = D.objects.new(f"{name}_pack", bp); _link(pk, coll); pk.parent = self.piv["body"]

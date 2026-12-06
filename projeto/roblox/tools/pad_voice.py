@@ -23,8 +23,8 @@ mono = a.mean(1) if a.ndim > 1 else a
 
 def quiet(t, r=0.18):
     """Quietest 20 ms point near t (the aligner's word edges can be off by ~0.1 s)."""
-    best, bt = 9, t
-    for k in np.arange(t - r, t + r, 0.01):
+    best, bt = 9, max(0.0, t)
+    for k in np.arange(max(0.0, t - r), t + r, 0.01):
         i = int(k * sr); e = float(np.sqrt((mono[max(0, i - int(0.01 * sr)):i + int(0.01 * sr)] ** 2).mean()))
         if e < best - 1e-4:
             best, bt = e, k
@@ -34,7 +34,7 @@ def quiet(t, r=0.18):
 ins = []                                  # (time in original audio, seconds of silence)
 for j, s in enumerate(S):
     if pat.search(s["text"]):
-        c0 = quiet(s["start"] - 0.05); c1 = quiet(s["end"] + 0.03)
+        c0 = max(0.0, quiet(s["start"] - 0.05)); c1 = quiet(s["end"] + 0.03)
         ins.append((c0, pre)); ins.append((c1, post))
         for w in W[s["words"][0]:s["words"][1] + 1]:
             w["start"] = max(w["start"], c0 + 0.01); w["end"] = min(w["end"], c1 - 0.01)

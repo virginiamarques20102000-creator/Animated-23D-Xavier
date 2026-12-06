@@ -387,6 +387,8 @@ def paint_skin(kind, seed=1):
     out = {}
     if kind == "hero":
         return _hero(rng)
+    if kind.startswith("hero_"):                  # hero_iron / hero_diamond / hero_gold: the hero in armour
+        return _armour(rng, _hero(rng), kind[5:])
     if kind == "zombie":
         return _zombie(rng)
     if kind == "skeleton":
@@ -464,6 +466,35 @@ def _hero(rng):
             leg[fc][18:24] = _noise(rng, BOOT, 0.08, (6, leg[fc].shape[1]))
         leg["bottom"][:] = hexc(BOOT)
         P[lg] = leg
+    return P
+
+
+ARMOUR = {"iron": ("#d8d8d8", "#9a9a9a", "#ffffff"), "diamond": ("#4fe0d8", "#1f9c94", "#c8fffb"),
+          "gold": ("#f2d24a", "#b8901c", "#fff4b0")}
+
+
+def _armour(rng, P, tier):
+    """Paint chestplate, sleeves, leggings and boots over the hero skin (face, beard and bandana stay)."""
+    A, A2, HI = ARMOUR[tier]
+    body = P["body"]
+    for fc in body:
+        sh = body[fc].shape[:2]
+        body[fc][:] = _noise(rng, A, 0.05, sh)
+        body[fc][:, 0] = hexc(A2); body[fc][:, -1] = hexc(A2)
+    fr = body["front"]
+    fr[0:2] = hexc(A2); fr[2, 2:14] = hexc(HI); fr[10:12, 4:12] = hexc(A2); fr[18:20] = hexc(A2)
+    fr[4:24, 2:4] = hexc("#3b2716"); fr[4:24, 12:14] = hexc("#3b2716")            # straps still over the plate
+    for a in ("armR", "armL"):
+        for fc in ("front", "back", "left", "right"):
+            arm = P[a][fc]
+            arm[0:10] = _noise(rng, A, 0.05, (10, arm.shape[1])); arm[10:11] = hexc(A2); arm[1, :] = hexc(HI)
+        P[a]["top"][:] = hexc(A)
+    for lg in ("legR", "legL"):
+        for fc in ("front", "back", "left", "right"):
+            leg = P[lg][fc]
+            leg[0:14] = _noise(rng, A, 0.05, (14, leg.shape[1])); leg[14] = hexc(A2)
+            leg[18:24] = _noise(rng, A2, 0.06, (6, leg.shape[1])); leg[18] = hexc(HI)
+        P[lg]["bottom"][:] = hexc(A2)
     return P
 
 
@@ -698,6 +729,18 @@ ITEMS["axe"] = ["................", ".......KKKK.....", "......KWWWLK....", "...
                 "......KKBKK.....", ".......KBK......", "......KBK.......", ".....KBK........", "....KBK.........",
                 "...KBK..........", "..KHK...........", ".KHK............", "KHK.............", "KK..............",
                 "................"]
-ITEM_COLS = {"K": "#1a1a1a", "W": "#e6e6e6", "L": "#9a9a9a", "B": "#6b4f2e", "H": "#4a3420"}
+ITEMS["bow"] = ["................", ".........KKK....", "........KBBSK...", ".......KB..S....", "......KB...S....",
+                "......KB....S...", ".....KH.....S...", ".....KH.....S...", ".....KH.....S...", ".....KH.....S...",
+                "......KB....S...", "......KB...S....", ".......KB..S....", "........KBBSK...", ".........KKK....",
+                "................"]
+ITEMS["shield"] = ["................", "...KKKKKKKKKK...", "...KIBBBBBBIK...", "...KBBBBBBBBK...", "...KBBBBBBBBK...",
+                   "...KBBBIIBBBK...", "...KIIIIIIIIK...", "...KBBBIIBBBK...", "...KBBBBBBBBK...", "...KBBBBBBBBK...",
+                   "....KBBBBBBK....", ".....KBBBBK.....", "......KIIK......", ".......KK.......", "................",
+                   "................"]
+ITEMS["arrow"] = ["................", "................", "................", "................", "................",
+                  "................", "................", "SS..........KK..", ".SHHHHHHHHHHKKK.", "SS..........KK..",
+                  "................", "................", "................", "................", "................",
+                  "................"]
+ITEM_COLS = {"S": "#e8e8e8", "I": "#9a9a9a", "K": "#1a1a1a", "W": "#e6e6e6", "L": "#9a9a9a", "B": "#6b4f2e", "H": "#4a3420"}
 TIERS = {"wood": ("#c29a5c", "#8a6a3e"), "stone": ("#a3a3a3", "#6a6a6a"), "iron": ("#e6e6e6", "#9a9a9a"),
          "diamond": ("#8af7f0", "#2bb3ab"), "gold": ("#ffe46a", "#c9a227")}

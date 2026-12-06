@@ -13,9 +13,9 @@ CREEP = (0.5, GATE_Y + 2.5, WALK_Z)
 
 
 # ----------------------------------------------------------------------------------------------- people
-def hero_at(loc, yaw=0.0, sword=True, cracked=False, tier="iron", tool=None, name="hero"):
-    """The narrator's character. tool: None | 'sword' | 'pick' | 'axe' (overrides sword)."""
-    h = VX.Mob(name, "hero", loc, yaw=yaw)
+def hero_at(loc, yaw=0.0, sword=True, cracked=False, tier="iron", tool=None, name="hero", armour=None):
+    """The narrator's character. tool: None | 'sword' | 'pick' | 'axe' (overrides sword). armour: None | iron | diamond | gold."""
+    h = VX.Mob(name, f"hero_{armour}" if armour else "hero", loc, yaw=yaw)
     what = tool or ("sword" if sword else None)
     if what:
         h.hold(VX.item(f"{name}_{what}", what, cracked=cracked, tier=tier))
@@ -135,7 +135,7 @@ def mine_block(name, g, p, t0, t1, cam=None, drop=True):
     ob.keyframe_insert("scale", frame=F(t1))
     # cracks: a dark slightly larger cube that fades in
     cr = core.box(name + "_crack", (1.012, 1.012, 1.012), tuple(c),
-                  mat("crack_m", (0.02, 0.02, 0.02), rough=1, alpha=0.0), bev=0)
+                  mat(name + "_crack_m", (0.02, 0.02, 0.02), rough=1, alpha=0.0), bev=0)
     m = cr.data.materials[0]
     try:
         m.surface_render_method = "BLENDED"
