@@ -180,12 +180,43 @@ def part_video(slug, title=None):
     return out, dur
 
 
-def to60(src, fps=60):
-    """Motion-interpolated copy (24 -> 60 fps): new in-between frames, cuts are left alone."""
+def _to60_chunk(job):
+    src, fps, t0, n, dst = job
+    if os.path.exists(dst):
+        return dst
+    tmp = dst + ".tmp.mp4"
+    subprocess.run(["nice", "-n", "5", "ffmpeg", "-v", "error", "-y", "-ss", f"{t0:.4f}", "-i", src, "-t", f"{n / FPS:.4f}", "-an",
+                    "-vf", f"minterpolate=fps={fps}:mi_mode=mci:mc_mode=obmc:me_mode=bilat:me=epzs:search_param=8:vsbmc=0"
+                    ":scd=fdiff:scd_threshold=8",
+                    "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p", "-threads", "1", tmp], check=True)
+    os.replace(tmp, dst)
+    return dst
+
+
+def to60(src, fps=60, chunk=480):
+    """Motion-interpolated copy (24 -> 60 fps): new in-between frames, cuts are left alone. Done in 20 s chunks
+    in parallel (minterpolate is single threaded); every chunk and the result are written atomically, so a
+    container restart resumes where it stopped."""
     out = src.replace(".mp4", f"_{fps}.mp4")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-vf",
-                    f"minterpolate=fps={fps}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=fdiff:scd_threshold=8",
-                    "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p", "-c:a", "copy", out], check=True)
+    if os.path.exists(out):
+        return out
+    n = int(subprocess.run(["ffprobe", "-v", "error", "-count_packets", "-select_streams", "v:0", "-show_entries",
+                            "stream=nb_read_packets", "-of", "csv=p=0", src], capture_output=True, text=True).stdout.strip())
+    cdir = src.replace(".mp4", f"_{fps}_chunks")
+    os.makedirs(cdir, exist_ok=True)
+    jobs = [(src, fps, a / FPS, min(chunk, n - a), os.path.join(cdir, f"{a // chunk:04d}.mp4")) for a in range(0, n, chunk)]
+    from multiprocessing import Pool
+    with Pool(int(os.environ.get("RBX_TO60_JOBS", os.cpu_count() or 4))) as pool:
+        files = pool.map(_to60_chunk, jobs, chunksize=1)
+    lst = os.path.join(cdir, "list.txt")
+    open(lst, "w").write("".join(f"file '{f}'\n" for f in files))
+    tmp = out.replace(".mp4", ".tmp.mp4")
+    has_audio = "audio" in subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0", src],
+                                         capture_output=True, text=True).stdout
+    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst]
+    cmd += (["-i", src, "-map", "0:v", "-map", "1:a", "-c:a", "copy"] if has_audio else [])
+    subprocess.run(cmd + ["-c:v", "copy", "-movflags", "+faststart", tmp], check=True)
+    os.replace(tmp, out)
     print(f"film: {out}", flush=True)
     return out
 
