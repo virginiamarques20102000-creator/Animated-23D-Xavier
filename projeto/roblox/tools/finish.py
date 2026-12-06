@@ -22,6 +22,8 @@ o = ap.parse_args()
 vdir = os.path.join(STUDIO, "videos", o.slug)
 VJ = os.path.join(vdir, "video.json")
 VCFG = json.load(open(VJ)) if os.path.exists(VJ) else {}
+if VCFG.get("captions") is False:   # video.json "captions": false = no burned captions (final.mp4 is the clean cut)
+    o.no_captions = True
 WIDE = VCFG.get("aspect") == "16:9"
 RW, RH = (1920, 1080) if WIDE else (1080, 1920)
 adir = os.path.join(vdir, "audio"); odir = os.path.join(vdir, "out"); os.makedirs(odir, exist_ok=True)
@@ -111,6 +113,8 @@ fit = f"scale={RW}:{RH}:flags=lanczos"   # frames rendered at a lower % (fast CP
 subprocess.run(base + ["-vf", fit] + enc + [os.path.join("out", "final_nocaptions.mp4")], check=True)
 if not o.no_captions:
     subprocess.run(base + ["-vf", fit + ",ass=captions.ass"] + enc + [os.path.join("out", "final.mp4")], check=True)
+else:
+    shutil.copyfile(os.path.join("out", "final_nocaptions.mp4"), os.path.join("out", "final.mp4"))
 # 4. phone copy (under ~25 MB so it can be sent to a phone)
 src_v = os.path.join("out", "final.mp4" if not o.no_captions else "final_nocaptions.mp4")
 vbr = max(800, int(25 * 8 * 1024 / dur) - 160)
