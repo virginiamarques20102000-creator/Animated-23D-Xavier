@@ -1,0 +1,254 @@
+"""Join the parts of a long block-world video into ONE film with a movie-trailer finish.
+    python tools/film.py <out.mp4> <slug1> <slug2> ... [--title "30 DIAS|NO MINECRAFT" --title-part 0 --title-at 26.3]
+                         [--title-len 4.6] [--music-db -12] [--skip-audio] [--only-part N]
+
+For each part (videos/<slug>/frames/####.jpg|png, hud.json, audio/voice.wav, audio/cues.json, music/score2.wav):
+  1. audio: tools/mix.py with the part's score (music/score2.wav, made by tools/make_score2.py)  -> audio/mix.m4a
+  2. picture: game HUD drawn inside the letterbox, cinematic day titles (the HUD's pixel titles are replaced),
+     the film title over the cold open, then a colour grade, vignette and 2:1 letterbox bars    -> out/film_part.mp4
+Then every part is joined with short cross-dissolves, and an end card closes the film."""
+import argparse, json, math, os, subprocess, sys
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+STUDIO = os.path.dirname(HERE)
+sys.path.insert(0, STUDIO); sys.path.insert(0, HERE)
+from rbx import FPS  # noqa: E402
+import hud  # noqa: E402
+
+W, H = 1920, 1080
+BAR = 60                       # letterbox bars (2:1 picture)
+FONT_HEAVY = "/usr/share/fonts/opentype/inter/InterDisplay-Black.otf"
+FONT_LIGHT = "/usr/share/fonts/opentype/inter/InterDisplay-Light.otf"
+GRADE = ("eq=contrast=1.07:saturation=1.10:gamma=0.97,"
+         "colorbalance=rs=-0.04:gs=-0.01:bs=0.05:rh=0.05:gh=0.02:bh=-0.04,"
+         "vignette=angle=PI/5:mode=forward")
+
+
+def find_font(name):
+    for root, _, files in os.walk("/usr/share/fonts"):
+        if name in files:
+            return os.path.join(root, name)
+    return None
+
+
+def font(path_name, size):
+    p = path_name if os.path.exists(path_name) else find_font(os.path.basename(path_name))
+    return ImageFont.truetype(p or find_font("DejaVuSans-Bold.ttf"), size)
+
+
+def spaced(draw_txt, f, track):
+    """Width of letter-spaced text."""
+    return sum(f.getlength(c) for c in draw_txt) + track * (len(draw_txt) - 1)
+
+
+def text_layer(lines):
+    """lines: [(text, font, track, rgb, y_centre)] -> RGBA layer with a soft glow."""
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    for txt, f, track, col, yc in lines:
+        x = W / 2 - spaced(txt, f, track) / 2
+        asc, desc = f.getmetrics()
+        y = yc - (asc + desc) / 2
+        for c in txt:
+            d.text((x, y), c, font=f, fill=col + (255,))
+            x += f.getlength(c) + track
+    glow = lay.filter(ImageFilter.GaussianBlur(14))
+    ga = np.array(glow); ga[..., 3] = (ga[..., 3] * 0.55).astype(np.uint8)
+    out = Image.alpha_composite(Image.fromarray(ga), lay)
+    return out
+
+
+_CACHE = {}
+
+
+def day_card(txt):
+    if txt not in _CACHE:
+        f = font(FONT_LIGHT, 118)
+        lay = text_layer([(txt.upper(), f, 34, (245, 238, 220), H * 0.45)])
+        d = ImageDraw.Draw(lay)
+        tw = spaced(txt.upper(), f, 34)
+        y = int(H * 0.45 + 92)
+        d.rectangle([W / 2 - tw / 2, y, W / 2 + tw / 2, y + 3], fill=(245, 238, 220, 200))
+        _CACHE[txt] = lay
+    return _CACHE[txt]
+
+
+def main_title(top, bottom):
+    key = ("T", top, bottom)
+    if key not in _CACHE:
+        _CACHE[key] = text_layer([(top, font(FONT_HEAVY, 200), 18, (255, 246, 228), H * 0.44),
+                                  (bottom, font(FONT_LIGHT, 64), 40, (235, 225, 205), H * 0.44 + 150)])
+    return _CACHE[key]
+
+
+def fade_amount(t, t0, t1, fin=0.6, fout=0.7):
+    return max(0.0, min(1.0, (t - t0) / fin, (t1 - t) / fout))
+
+
+def put(im, lay, a, scale=1.0):
+    if a <= 0:
+        return im
+    if abs(scale - 1) > 1e-3:
+        w, h = int(W * scale), int(H * scale)
+        lay = lay.resize((w, h), Image.BICUBIC).crop(((w - W) // 2, (h - H) // 2, (w - W) // 2 + W, (h - H) // 2 + H))
+    if a < 1:
+        arr = np.array(lay); arr[..., 3] = (arr[..., 3] * a).astype(np.uint8); lay = Image.fromarray(arr)
+    im.alpha_composite(lay)
+    return im
+
+
+def darken(im, a, k=0.45):
+    if a <= 0:
+        return im
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, int(255 * k * a)))
+    im.alpha_composite(ov)
+    return im
+
+
+def frame_files(vdir):
+    fdir = os.path.join(vdir, "frames")
+    fs = sorted(f for f in os.listdir(fdir) if f[:4].isdigit() and os.path.getsize(os.path.join(fdir, f)) > 1024)
+    return [os.path.join(fdir, f) for f in fs]
+
+
+def part_audio(slug, music_db):
+    vdir = os.path.join(STUDIO, "videos", slug)
+    adir = os.path.join(vdir, "audio")
+    src = os.path.join(vdir, "music", "score2.wav")
+    for f in os.listdir(adir):
+        if f.startswith("music."):
+            os.remove(os.path.join(adir, f))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-ac", "2", "-ar", "44100", os.path.join(adir, "music.wav")], check=True)
+    subprocess.run([sys.executable, os.path.join(HERE, "mix.py"), "--video", slug, "--music-db", str(music_db),
+                    "--sfx-db", "-12"], check=True)
+    return os.path.join(adir, "mix.m4a")
+
+
+def part_video(slug, title=None):
+    """title: (t0, t1, top, bottom) of the film title in this part."""
+    vdir = os.path.join(STUDIO, "videos", slug)
+    segs = json.load(open(os.path.join(vdir, "hud.json")))
+    titles = [s for s in segs if "title" in s]
+    huds = [s for s in segs if "title" not in s]
+    files = frame_files(vdir)
+    mix = os.path.join(vdir, "audio", "mix.m4a")
+    dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", mix],
+                               capture_output=True, text=True).stdout)
+    out = os.path.join(vdir, "out", "film_part.mp4")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    vf = f"{GRADE},drawbox=x=0:y=0:w=iw:h={BAR}:color=black:t=fill,drawbox=x=0:y=ih-{BAR}:w=iw:h={BAR}:color=black:t=fill"
+    ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+                           "-r", str(FPS), "-i", "-", "-i", mix, "-vf", vf, "-c:v", "libx264", "-preset", "medium",
+                           "-crf", "16", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-t", f"{dur:.3f}", out],
+                          stdin=subprocess.PIPE)
+    last = None
+    for f in files:
+        fi = int(os.path.basename(f)[:4])
+        t = (fi - 1) / float(FPS)
+        im = Image.open(f).convert("RGB")
+        if im.size != (W, H):
+            im = im.resize((W, H), Image.LANCZOS)
+        act = [s for s in huds if s["t0"] <= t < s["t1"]]
+        if act:                                         # the game HUD sits inside the letterbox
+            band = im.crop((0, BAR, W, H - BAR))
+            for seg in act:
+                band = hud.draw(band, seg, t, fi)
+            im.paste(band, (0, BAR))
+        im = im.convert("RGBA")
+        for s in titles:
+            if s["t0"] - 0.1 <= t < s["t1"] + 0.6:
+                a = fade_amount(t, s["t0"] - 0.1, s["t1"] + 0.6)
+                im = darken(im, a, 0.35)
+                im = put(im, day_card(s["title"]), a, 1.0 + 0.03 * (t - s["t0"]) / max(0.5, s["t1"] - s["t0"]))
+        if title and title[0] <= t < title[1]:
+            a = fade_amount(t, title[0], title[1], 0.25, 0.9)
+            im = darken(im, a, 0.55)
+            im = put(im, main_title(title[2], title[3]), a, 1.0 + 0.05 * (t - title[0]) / (title[1] - title[0]))
+        last = im.convert("RGB")
+        ff.stdin.write(last.tobytes())
+    # hold the last frame if the audio is a little longer
+    n_need = int(round(dur * FPS)) - len(files)
+    for _ in range(max(0, n_need)):
+        ff.stdin.write(last.tobytes())
+    ff.stdin.close(); ff.wait()
+    print(f"film: {slug} -> {out} ({len(files)} frames, {dur:.1f}s)", flush=True)
+    return out, dur
+
+
+def end_card(path, top, bottom, secs=6.0):
+    lay = main_title(top, bottom)
+    n = int(secs * FPS)
+    sys.path.insert(0, HERE)
+    import make_score2 as M
+    sr = M.SR
+    a = np.zeros(int((secs + 0.5) * sr))
+    for k, nn in enumerate((48, 55, 60, 64, 67, 72)):
+        M.add(a, int(k * 0.09 * sr), M.piano(M.hz(nn), 3.5, 0.5))
+    a = M.reverb(a, 3.0) * 0.9 + a * 0.6
+    a = a / (np.max(np.abs(a)) + 1e-9) * 0.5
+    a[-int(1.5 * sr):] *= np.linspace(1, 0, int(1.5 * sr))
+    wav = path + ".wav"
+    import soundfile as sf
+    sf.write(wav, np.stack([a, a], 1), sr)
+    ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+                           "-r", str(FPS), "-i", "-", "-i", wav, "-c:v", "libx264", "-preset", "medium", "-crf", "16",
+                           "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-t", f"{secs:.3f}", path],
+                          stdin=subprocess.PIPE)
+    for i in range(n):
+        t = i / FPS
+        im = Image.new("RGBA", (W, H), (0, 0, 0, 255))
+        im = put(im, lay, fade_amount(t, 0.3, secs - 0.2, 1.2, 1.6), 1.0 + 0.04 * t / secs)
+        ff.stdin.write(im.convert("RGB").tobytes())
+    ff.stdin.close(); ff.wait()
+    os.remove(wav)
+    return path, secs
+
+
+def join(parts, out, xf=0.6):
+    """Cross-dissolve every part into the next (picture and sound)."""
+    inputs, fc = [], []
+    for p, _ in parts:
+        inputs += ["-i", p]
+    vprev, aprev, off = "0:v", "0:a", 0.0
+    for i in range(1, len(parts)):
+        off += parts[i - 1][1] - xf
+        fc.append(f"[{vprev}][{i}:v]xfade=transition=fade:duration={xf}:offset={off:.3f}[v{i}]")
+        fc.append(f"[{aprev}][{i}:a]acrossfade=d={xf}[a{i}]")
+        vprev, aprev = f"v{i}", f"a{i}"
+    subprocess.run(["ffmpeg", "-v", "error", "-y"] + inputs +
+                   ["-filter_complex", ";".join(fc), "-map", f"[{vprev}]", "-map", f"[{aprev}]",
+                    "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-maxrate", "12M", "-bufsize", "24M",
+                    "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out], check=True)
+    print(f"film: {out}")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("out"); ap.add_argument("slugs", nargs="+")
+    ap.add_argument("--title", default="30 DIAS|NO MINECRAFT")
+    ap.add_argument("--title-part", type=int, default=0); ap.add_argument("--title-at", type=float, default=26.3)
+    ap.add_argument("--title-len", type=float, default=4.6)
+    ap.add_argument("--music-db", type=float, default=-12)
+    ap.add_argument("--skip-audio", action="store_true"); ap.add_argument("--only-part", type=int, default=None)
+    ap.add_argument("--reuse", action="store_true", help="reuse out/film_part.mp4 when it exists")
+    o = ap.parse_args()
+    top, bottom = o.title.split("|")
+    parts = []
+    for k, slug in enumerate(o.slugs):
+        if o.only_part is not None and k != o.only_part:
+            continue
+        vdir = os.path.join(STUDIO, "videos", slug)
+        fp = os.path.join(vdir, "out", "film_part.mp4")
+        if o.reuse and os.path.exists(fp):
+            d = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", fp],
+                                     capture_output=True, text=True).stdout)
+            parts.append((fp, d)); continue
+        if not o.skip_audio:
+            part_audio(slug, o.music_db)
+        ttl = (o.title_at, o.title_at + o.title_len, top, bottom) if k == o.title_part else None
+        parts.append(part_video(slug, ttl))
+    if o.only_part is None:
+        parts.append(end_card(os.path.join(STUDIO, "videos", o.slugs[-1], "out", "end_card.mp4"), top, bottom))
+        join(parts, o.out)
