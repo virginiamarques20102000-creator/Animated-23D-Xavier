@@ -9,3 +9,5 @@ videos/*/audio/whisper.json
 src/
 __pycache__/
 frames_hud/
+videos/*/preview.log
+videos/*/music/score.wav
