@@ -141,7 +141,7 @@ def s03():
     h.pose(t0 + 1, armR=(-40, 0, 40), armL=(-40, 0, -40), head=(10, 0, 0)); h.pose(t0 + 2.5, armR=(-10, 0, 0), armL=(-10, 0, 0))
     cam = Cam(lens=28)
     cam.key(t0, (0.5, -10.5, 2.0), (0.5, -6, 1.8), lens=28)
-    cam.key(t1, (-5, -10.4, 9), (0.5, -3, 2.5), lens=24, ease="EASE_IN_OUT")
+    cam.key(t1, (-5, -10, 5.5), (0.5, -5, 2), lens=24, ease="EASE_IN_OUT")
     hud(t0, t1, **H21)
 
 
@@ -807,17 +807,17 @@ def s45():
     VX.build(g, "cave")
     VX.sky("cave", 30, 0, haze=(10, 45))
     for i, y in enumerate((4, 18)):
-        VX.torch(f"tt{i}", (-0.6, y + 0.5, 1.2), energy=160)
+        VX.torch(f"tt{i}", (-0.6, y + 0.5, 1.2), energy=250)
     light("tf", "POINT", (1.5, 12, 3.2), energy=500, color=(0.55, 0.65, 1.0), size=3)
     h = hero((2.8, 11.5, 1), yaw=-90)
     h.walk(t0, t0 + 2, (0.5, 4, 1), (2.8, 11.5, 1), rate=3)
     h.at(t0 + 2.2, yaw=-90); h.pose(t0 + 2.4, head=(0, 0, 40))
     w = VX.Mob("wd", "warden", (0, 2, 1), yaw=180, scale=0.9)
-    w.walk(t0 + 3.5, t1, (0, 0, 1), (0, 24, 1), rate=0.9)
+    w.walk(t0 + 3.5, t1, (0, 0, 1), (0, 15, 1), rate=0.9)
     light("heart", "POINT", (0, 3, 2.6), energy=40, color=(0.4, 0.95, 1.0), size=0.3)
     cam = Cam(lens=24)
-    cam.key(t0, (3.2, 14.5, 2.2), (1.5, 8, 1.8), lens=24)
-    cam.key(t1, (3.3, 14.0, 2.0), (0.5, 17, 2), lens=26, ease="EASE_IN_OUT")
+    cam.key(t0, (0.2, 19.5, 2.4), (2.0, 11.5, 1.7), lens=24)
+    cam.key(t1, (0.0, 19.0, 2.3), (0.8, 12, 2.0), lens=24, ease="EASE_IN_OUT")
     hud(t0, t1, hearts=3, food=6, armor=4, xp=0.5, level=31)
     for k in range(5):
         sfx(t0 + 3.6 + k * 1.4, "thud", 0.6)

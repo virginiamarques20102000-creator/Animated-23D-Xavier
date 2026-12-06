@@ -409,8 +409,8 @@ def s17():
         tgt = Vector(zs[k * 3].root.location)
         MC.arrow(f"ha{k}", (-8, G + 0.5, WZ + 1.5), (tgt.x, -22 + k, 1.5), tt, tt + 0.5)
     cam = Cam(lens=24)
-    cam.key(t0, (-10.5, G + 4, WZ + 2.6), (-6, G - 10, WZ - 2), lens=24)
-    cam.key(t1, (-11, G + 3, WZ + 2.4), (-5, G - 14, 2), lens=24)
+    cam.key(t0, (-5.5, G + 4.5, WZ + 2.6), (-9, G - 10, WZ - 2), lens=24)
+    cam.key(t1, (-6, G + 4, WZ + 2.4), (-9, G - 14, 2), lens=24)
     hud(t0, t1, cross=False, **H28)
 
 
@@ -461,8 +461,7 @@ def s20():
     cam = Cam(lens=24)
     cam.key(t0, (0, G - 12, 4), (-8, G, 2.5), lens=24)
     cam.key(t1, (2, G - 15, 5), (-8, G, 2.5), lens=24)
-    MC.explosion("ex", (-8, G - 1.5, 1.5), tb, cam=cam, big=1.0)
-    MC.white_flash(cam, tb, peak=20, dur=0.2)
+    MC.explosion("ex", (-8, G - 1.5, 1.5), tb, cam=cam, big=0.6)
     hud(t0, t1, **H28)
 
 
@@ -790,8 +789,8 @@ def s41():
     h.at(tb + 0.1, loc=(5.5, -6.5, 1)); h.at(tb + 0.5, loc=(7.5, -6, 1.8)); h.at(tb + 0.8, loc=(8.5, -5.8, 1))
     h.hurt(tb + 0.1)
     cam = Cam(lens=22)
-    cam.key(t0, (10.5, -9.5, 2.6), (3, -8, 1.6), lens=22)
-    cam.key(t1, (10.8, -10.5, 3.2), (5, -7, 1.6), lens=22)
+    cam.key(t0, (7, -11.2, 2.8), (3, -8, 1.6), lens=22)
+    cam.key(t1, (7.5, -10.8, 3.0), (6, -6.5, 1.4), lens=22)
     MC.explosion("ex", (2, -9.5, 1.5), tb, cam=cam, big=1.0)
     VX.debris("dirt", (2, -9.5, 1), "dirt", n=12, t=tb, speed=5, up=4, seed=2)
     hud(t0, tb, hearts=4, food=3, armor=4, xp=0.8, level=34)
