@@ -117,6 +117,9 @@ def part_audio(slug, music_db):
     vdir = os.path.join(STUDIO, "videos", slug)
     adir = os.path.join(vdir, "audio")
     src = os.path.join(vdir, "music", "score2.wav")
+    if not os.path.exists(src):
+        k = int(slug.rsplit("p", 1)[-1]) if slug.rsplit("p", 1)[-1].isdigit() else 7
+        subprocess.run([sys.executable, os.path.join(HERE, "make_score2.py"), src, os.path.join(vdir, "score.json"), str(k)], check=True)
     for f in os.listdir(adir):
         if f.startswith("music."):
             os.remove(os.path.join(adir, f))
@@ -177,6 +180,16 @@ def part_video(slug, title=None):
     return out, dur
 
 
+def to60(src, fps=60):
+    """Motion-interpolated copy (24 -> 60 fps): new in-between frames, cuts are left alone."""
+    out = src.replace(".mp4", f"_{fps}.mp4")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-vf",
+                    f"minterpolate=fps={fps}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=fdiff:scd_threshold=8",
+                    "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p", "-c:a", "copy", out], check=True)
+    print(f"film: {out}", flush=True)
+    return out
+
+
 def end_card(path, top, bottom, secs=6.0):
     lay = main_title(top, bottom)
     n = int(secs * FPS)
@@ -233,6 +246,7 @@ if __name__ == "__main__":
     ap.add_argument("--music-db", type=float, default=-12)
     ap.add_argument("--skip-audio", action="store_true"); ap.add_argument("--only-part", type=int, default=None)
     ap.add_argument("--reuse", action="store_true", help="reuse out/film_part.mp4 when it exists")
+    ap.add_argument("--fps", type=int, default=0, help="e.g. 60: motion-interpolate every part before joining")
     o = ap.parse_args()
     top, bottom = o.title.split("|")
     parts = []
@@ -249,6 +263,17 @@ if __name__ == "__main__":
             part_audio(slug, o.music_db)
         ttl = (o.title_at, o.title_at + o.title_len, top, bottom) if k == o.title_part else None
         parts.append(part_video(slug, ttl))
+    if o.fps:
+        res = []
+        for p, d in parts:
+            q = p.replace(".mp4", f"_{o.fps}.mp4")
+            if not (o.reuse and os.path.exists(q)):
+                q = to60(p, o.fps)
+            res.append((q, d))
+        parts = res
     if o.only_part is None:
-        parts.append(end_card(os.path.join(STUDIO, "videos", o.slugs[-1], "out", "end_card.mp4"), top, bottom))
+        ec = end_card(os.path.join(STUDIO, "videos", o.slugs[-1], "out", "end_card.mp4"), top, bottom)
+        if o.fps:
+            ec = (to60(ec[0], o.fps), ec[1])
+        parts.append(ec)
         join(parts, o.out)
