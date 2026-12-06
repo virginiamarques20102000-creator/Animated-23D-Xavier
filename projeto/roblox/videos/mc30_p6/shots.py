@@ -33,7 +33,7 @@ def castle_cells(g):
         for dx in range(-3, 4):
             for dy in range(-3, 4):
                 ring = max(abs(dx), abs(dy)) == 3
-                for z in range(11, 17):
+                for z in range(10, 17):
                     if ring:
                         put((tx + dx, ty + dy, z), "bricks" if rnd.random() > 0.15 else "mossy")
                 if ring and (dx + dy) % 2 == 0:
@@ -86,9 +86,13 @@ def woods(mode="night", sun=(35, 60), edit=None, sculk=True, haze=(8, 45)):
                     g[x, y, h] = "sculk"
         if edit:
             edit(g, H)
-    g, H, ex = MC.overworld(bounds=(62, -30, 112, 25), mode=mode, sun=sun, dark_forest=True, tufts=False, haze=haze,
-                            edit=ed, clear=lambda x, y: x < 104 and abs(y + 3) < 3)
+    g, H, ex = MC.overworld(bounds=(44, -30, 112, 25), mode=mode, sun=sun, dark_forest=True, tufts=False, haze=haze,
+                            edit=ed, clear=lambda x, y: x < 104 and abs(y + 3) < 4.5)
     light("wfill", "AREA", (88, -3, 30), energy=40000, color=(0.4, 0.55, 1.0), size=40)
+    night = mode == "night"
+    for i, x in enumerate(range(64, 106, 6)):          # moonlight leaking under the canopy
+        light(f"wl{i}", "POINT", (x, -3 + (i % 2) * 2 - 1, MC.ground_z(H, x, -3) + 3.2), energy=260 if night else 120,
+              color=(0.45, 0.6, 1.0), size=2.5)
     return g, H, ex
 
 
@@ -137,7 +141,7 @@ def s03():
     h.pose(t0 + 1, armR=(-40, 0, 40), armL=(-40, 0, -40), head=(10, 0, 0)); h.pose(t0 + 2.5, armR=(-10, 0, 0), armL=(-10, 0, 0))
     cam = Cam(lens=28)
     cam.key(t0, (0.5, -10.5, 2.0), (0.5, -6, 1.8), lens=28)
-    cam.key(t1, (-6, -24, 12), (0.5, -2, 3), lens=24, ease="EASE_IN_OUT")
+    cam.key(t1, (-5, -10.4, 9), (0.5, -3, 2.5), lens=24, ease="EASE_IN_OUT")
     hud(t0, t1, **H21)
 
 
@@ -146,7 +150,7 @@ def s04():
     t0, t1 = W_(34), W_(39)
     st = {}
     def ed(g):
-        out = [p for p in castle_cells(g) if p[2] == 11 or (p[2] == 1 and abs(p[0]) == 4)]
+        out = [p for p in castle_cells(g) if p[2] == 10 or (p[2] == 1 and abs(p[0]) == 4)]
         for p in out:
             g[p] = "gold_block"
         st["c"] = MC.place_blocks("ol", g, out, t0 + 0.3, t1 - 1)
@@ -177,12 +181,12 @@ def s06():
     VX.sky("night", 30, 0, haze=(30, 120))
     VX.torch("rt", (-1.5, 1.5, 1.4), energy=80)
     light("rf", "AREA", (0, -2, 5), energy=400, color=(1, 0.85, 0.7), size=6)
-    h = hero((0.5, -0.8, 1), yaw=0)
+    h = hero((0.5, -0.8, 1), yaw=180)
     h.pose(t0 + 0.6, armR=(-70, 0, 0), head=(25, 0, 0)); h.pose(t0 + 2.4, head=(15, 0, 20))
     VX.puffs("dust", (0.5, 1.5, 2.1), t0 + 0.8, n=6, radius=0.5, life=0.8, size=0.15, color=(0.6, 0.55, 0.5))
     cam = Cam(lens=30)
-    cam.key(t0, (2.4, -2.4, 2.6), (0.5, 1.2, 1.4), lens=30)
-    cam.key(t1, (1.6, -1.8, 2.4), (0.5, 1.4, 1.5), lens=36)
+    cam.key(t0, (3.4, -0.6, 2.6), (0.4, 1.0, 1.5), lens=28)
+    cam.key(t1, (2.8, -0.2, 2.3), (0.4, 1.2, 1.5), lens=32)
     hud(t0, t1, **H21)
     sfx(t0 + 0.6, "door", 0.6); sfx(t0 + 1.5, "crickets", 0.5)
 
@@ -300,8 +304,8 @@ def s12():
     for i, x in enumerate((-6, 0, 6)):
         VX.torch(f"st{i}", (x, 4.5, 3.4), energy=100)
     light("rf", "AREA", (0, -3, 7), energy=900, color=(1, 0.85, 0.7), size=12)
-    h = hero((0.5, -2, 1), yaw=180)
-    h.walk(t0 + 8, t1, (-4, -2, 1), (4, -2, 1), rate=1.4)
+    h = hero((-5, -1, 1), yaw=90)
+    h.walk(t0 + 0.3, t1, (-5, -1, 1), (5, -1, 1), rate=1.2)
     cam = Cam(lens=24)
     cam.key(t0, (-6, -5.5, 3.4), (-2, 3, 1.8), lens=24)
     cam.key(t1, (6, -5.5, 3.4), (2, 3, 1.8), lens=24, ease="EASE_IN_OUT")
@@ -312,7 +316,7 @@ def s12():
 def s13():
     t0, t1 = W_(119), W_(129)
     castle(mode="dusk", sun=(10, -70), stage=2)
-    h = hero((-4, G - 1, 11), yaw=180)
+    h = hero((-4, G - 1, 10), yaw=0)
     cam = Cam(lens=22)
     cam.orbit(t0, t1, (0, -2, 6), 34, -20, 30, pitch=18, lens=22, steps=4, pitch1=12)
     hud(t0, t1, **H21)
@@ -347,13 +351,13 @@ def s15():
 @V.shot(16, W_(145), W_(157), "terminando os ultimos detalhes, ouvi um barulho familiar: he places blocks outside, hiss")
 def s16():
     t0, t1 = W_(145), W_(157)
-    cells = [(x, G - 1, 6) for x in range(5, 10)]
+    cells = [(x, G, z) for x in range(6, 9) for z in (6, 7)]
     def ed(g):
         for p in cells:
             g[p] = "gold_block"
         MC.place_blocks("tr", g, cells, t0 + 0.4, t0 + 6)
     castle(stage=2, edit=ed)
-    h = hero((7.5, G - 3.5, 1), yaw=0, tool=None)
+    h = hero((7.5, G - 3.5, 1), yaw=180, tool=None)
     for k in range(9):
         h.swing(t0 + 0.4 + k * 0.62)
     h.pose(t1 - 2.6, head=(0, 0, 0)); h.pose(t1 - 1.6, head=(0, 0, 60))
@@ -368,13 +372,13 @@ def s16():
 def s17():
     t0, t1 = W_(157), W_(169)
     castle(stage=2)
-    c = VX.Mob("cr", "creeper", (4.5, G - 1.6, 1), yaw=180)
+    c = VX.Mob("cr", "creeper", (7.5, G - 1.4, 1), yaw=180)
     c.fuse(t0, t1, pulses=10)
     h = hero((7.5, G - 3.5, 1), yaw=60, tool=None)
-    h.walk(t0 + 1, t1, (7.5, G - 3.5, 1), (10, G - 6, 1), rate=1.6, face=False)
+    h.walk(t0 + 1, t1, (7.5, G - 3.5, 1), (10.5, G - 7, 1), rate=1.6, face=False)
     cam = Cam(lens=28)
-    cam.key(t0, (3, G - 6, 1.8), (4.5, G - 1.6, 1.4), lens=28)
-    cam.key(t1, (3.6, G - 4.2, 1.6), (4.5, G - 1.6, 1.4), lens=40, ease="EASE_IN")
+    cam.key(t0, (5, G - 7, 1.9), (7.5, G - 1.4, 1.4), lens=28)
+    cam.key(t1, (6.4, G - 4.6, 1.6), (7.5, G - 1.4, 1.4), lens=40, ease="EASE_IN")
     MC.shake(cam, t0 + 4, t1, amp=0.008, decay=False)
     hud(t0, t1, **H21)
 
@@ -384,15 +388,15 @@ def s18():
     t0, t1 = W_(169), W_(176)
     tb = t0 + 0.3
     def ed(g):
-        cells = [(x, y, z) for x in range(2, 8) for y in (G, G + 1) for z in range(1, 8) if g[x, y, z]]
-        MC.blast(g, cells, tb, (4.5, G - 1.6, 1.5), push=7, up=6, seed=3)
+        cells = [(x, y, z) for x in range(6, 9) for y in (G, G + 1) for z in range(1, 8) if g[x, y, z]]
+        MC.blast(g, cells, tb, (7.5, G - 1.4, 1.5), push=7, up=6, seed=3)
     castle(stage=2, edit=ed)
-    c = VX.Mob("cr", "creeper", (4.5, G - 1.6, 1), yaw=180)
+    c = VX.Mob("cr", "creeper", (7.5, G - 1.4, 1), yaw=180)
     c.fuse(t0 - 0.5, tb, pulses=2); c.vanish(tb)
     cam = Cam(lens=24)
-    cam.key(t0, (12, G - 14, 4), (4.5, G, 3), lens=24)
-    cam.key(t1, (14, G - 17, 5), (4.5, G, 3), lens=24)
-    MC.explosion("ex", (4.5, G - 1.6, 1.5), tb, cam=cam, big=1.4)
+    cam.key(t0, (4, G - 14, 4), (7.5, G, 3), lens=24)
+    cam.key(t1, (3, G - 17, 5), (7.5, G, 3), lens=24)
+    MC.explosion("ex", (7.5, G - 1.4, 1.5), tb, cam=cam, big=1.4)
     MC.white_flash(cam, tb, peak=50, dur=0.3)
     hud(t0, tb, **H21)
     hud(tb, t1, hearts=10, hearts1=6, food=9, armor=8, armor1=6, xp=0.2, level=30, hurt_at=tb)
@@ -401,22 +405,22 @@ def s18():
 @V.shot(19, W_(176), W_(183), "Uma parte inteira foi destruida: smoke clears over a huge hole in the wall")
 def s19():
     t0, t1 = W_(176), W_(183)
-    castle(stage=2, hole=(2, 7))
-    VX.puffs("sm", (4.5, G, 3), t0, n=16, radius=3, life=6, size=1.0, color=(0.35, 0.35, 0.35))
+    castle(stage=2, hole=(6, 8))
+    VX.puffs("sm", (7.5, G, 3), t0, n=16, radius=3, life=6, size=1.0, color=(0.35, 0.35, 0.35))
     cam = Cam(lens=24)
-    cam.key(t0, (14, G - 14, 5), (4.5, G, 3), lens=24)
-    cam.key(t1, (6, G - 12, 3), (4.5, G, 3), lens=24, ease="EASE_IN_OUT")
+    cam.key(t0, (3, G - 17, 5), (7.5, G, 3), lens=24)
+    cam.key(t1, (7.5, G - 11, 3), (7.5, G, 3), lens=24, ease="EASE_IN_OUT")
     sfx(t0, "wind", 0.5)
 
 
 @V.shot(20, W_(183), W_(187), "Eu nao podia acreditar: push on his stunned face")
 def s20():
     t0, t1 = W_(183), W_(187)
-    castle(stage=2, hole=(2, 7))
-    h = hero((9, G - 5, 1), yaw=-40)
+    castle(stage=2, hole=(6, 8))
+    h = hero((7.5, G - 5, 1), yaw=-30)
     h.pose(t0, head=(-5, 0, 0), armR=(-30, 0, 30), armL=(-30, 0, -30))
     cam = Cam(lens=30)
-    cam.push(t0, t1, (9, G - 5, 2.2), 3.6, 2.0, yaw=140, pitch=4, lens=30, lens1=38)
+    cam.push(t0, t1, (7.5, G - 5, 2.2), 3.6, 2.0, yaw=-30, pitch=4, lens=30, lens1=38)
     hud(t0, t1, hearts=6, food=9, armor=6, xp=0.2, level=30)
     sfx(t0, "aww", 0.4)
 
@@ -424,21 +428,21 @@ def s20():
 @V.shot(21, W_(187), W_(202), "horas construindo, um unico Creeper: he stands in the gap, rubble, wide")
 def s21():
     t0, t1 = W_(187), W_(202)
-    castle(stage=2, hole=(2, 7))
+    castle(stage=2, hole=(6, 8))
     for i in range(8):
-        VX.cube(f"rub{i}", random.choice(["bricks", "mossy", "gold_block", "cracked"]), (2 + i * 0.7, G - 2 - (i % 3), 0.7), size=0.4)
-    h = hero((4.5, G + 0.5, 1), yaw=180)
+        VX.cube(f"rub{i}", random.choice(["bricks", "mossy", "gold_block", "cracked"]), (5 + i * 0.6, G - 2 - (i % 3), 0.7), size=0.4)
+    h = hero((7.5, G + 0.5, 1), yaw=0)
     h.pose(t0, head=(20, 0, 0))
     cam = Cam(lens=24)
-    cam.key(t0, (4.5, G - 8, 2), (4.5, G, 2.5), lens=24)
-    cam.key(t1, (-4, G - 20, 8), (4.5, G, 3), lens=24, ease="EASE_IN_OUT")
+    cam.key(t0, (7.5, G - 8, 2), (7.5, G, 2.5), lens=24)
+    cam.key(t1, (2, G - 20, 8), (7.5, G, 3), lens=24, ease="EASE_IN_OUT")
     hud(t0, t1, hearts=6, food=9, armor=6, xp=0.2, level=30)
 
 
 @V.shot(22, W_(202), W_(211), "melhorar todas as defesas: he looks along the wall, thinking, camera drifts")
 def s22():
     t0, t1 = W_(202), W_(211)
-    castle(stage=2, hole=(2, 7))
+    castle(stage=2, hole=(6, 8))
     h = hero((-4, G + 1.5, MC.WALK_Z), yaw=90)
     h.pose(t0, head=(0, 0, -30)); h.pose(t1, head=(10, 0, 30))
     cam = Cam(lens=28)
@@ -450,19 +454,19 @@ def s22():
 @V.shot(23, W_(211), W_(221), "nao queria passar reconstruindo paredes: POV, he refills the hole fast")
 def s23():
     t0, t1 = W_(211), W_(221)
-    cells = [(x, G, z) for z in range(1, 6) for x in range(2, 8)]
+    cells = [(x, G, z) for z in range(1, 6) for x in range(6, 9)]
     def ed(g):
-        for x in range(2, 8):
+        for x in range(6, 9):
             for z in range(1, 7):
                 g[x, G, z] = None
         for p in cells:
             g[p] = "bricks"
         MC.place_blocks("fix", g, cells, t0 + 0.4, t1 - 0.6)
     castle(stage=2, edit=ed)
-    eye = Vector((4.5, G + 4.5, 1 + EYE))
+    eye = Vector((7.5, G + 4.5, 1 + EYE))
     cam = Cam(lens=24)
-    cam.key(t0, tuple(eye), (2.5, G, 1.5), lens=24)
-    cam.key(t1, tuple(eye), (7, G, 4.5), lens=24)
+    cam.key(t0, tuple(eye), (6.5, G, 1.5), lens=24)
+    cam.key(t1, tuple(eye), (8.5, G, 4.5), lens=24)
     grip = MC.pov_arm(cam, what=None, block="bricks")
     MC.swing_pov(grip, [t0 + 0.4 + i * (t1 - t0 - 1) / len(cells) for i in range(0, len(cells), 2)], sound=False)
     hud(t0, t1, cross=True, hearts=7, food=8, armor=6, xp=0.2, level=30)
@@ -555,8 +559,8 @@ def s29():
     w.walk(t0, t1, (92, 6, gz(H, 92, 6)), (86, -6, gz(H, 86, -6)), rate=0.8)
     light("heart", "POINT", (89, 1, gz(H, 89, 1) + 2.0), energy=30, color=(0.4, 0.95, 1.0), size=0.3)
     cam = Cam(lens=50)
-    cam.key(t0, (64, -10, 12), (90, 4, 3), lens=50)
-    cam.key(t1, (64, -10, 12), (86, -4, 3), lens=65, ease="EASE_IN_OUT")
+    cam.key(t0, (54, -6, 9), (90, 4, 3), lens=50)
+    cam.key(t1, (54, -6, 9), (86, -4, 3), lens=65, ease="EASE_IN_OUT")
     hud(t0, t1, **H21)
     sfx(t0 + 3, "thud", 0.4); sfx(t0 + 7, "thud", 0.4)
 
@@ -565,7 +569,7 @@ def s29():
 def s30():
     t0, t1 = W_(279), W_(287)
     g, H, ex = woods(mode="night")
-    w = VX.Mob("wd", "warden", (88, -3, gz(H, 88, -3)), yaw=90)
+    w = VX.Mob("wd", "warden", (88, -3, gz(H, 88, -3)), yaw=270)
     MC.idle(w, t0, t1, seed=2)
     l = light("heart", "POINT", (87.2, -3, gz(H, 88, -3) + 2.0), energy=40, color=(0.4, 0.95, 1.0), size=0.3)
     L = bpy.data.lights["heart"]
@@ -644,7 +648,7 @@ def s35():
 def s36():
     t0, t1 = W_(324), W_(329)
     g, H, ex = woods(mode="night")
-    h = hero((88, -3, gz(H, 88, -3)), yaw=-90)
+    h = hero((88, -3, gz(H, 88, -3)), yaw=90)
     h.pose(t0, head=(20, 0, 0)); h.pose(t0 + 1.5, head=(25, 0, 30))
     for i in range(5):
         VX.puffs(f"sk{i}", (90 + i, -3 + (i % 3) - 1, gz(H, 90, -3) + 0.2), t0 + 0.3 + i * 0.7, n=8, radius=1.2, life=0.6, size=0.12, color=(0.4, 0.95, 1.0))
@@ -661,13 +665,13 @@ def s37():
     t0, t1 = W_(329), W_(338)
     g, H, ex = woods(mode="night")
     z = gz(H, 93, -3)
-    w = VX.Mob("wd", "warden", (93, -3, z - 3.2), yaw=90)
+    w = VX.Mob("wd", "warden", (93, -3, z - 3.2), yaw=270)
     w.at(t0, loc=(93, -3, z - 3.2)); w.at(t0 + 5, loc=(93, -3, z))
     w.pose(t0 + 5, head=(-20, 0, 0), armR=(-40, 0, 0), armL=(-40, 0, 0)); w.pose(t1, head=(0, 0, 0), armR=(0, 0, 0), armL=(0, 0, 0))
     for i in range(6):
         VX.debris(f"wd{i}", (93, -3, z), "dirt", n=6, t=t0 + i * 0.8, speed=2.5, up=3, seed=i)
     light("heart", "POINT", (92.2, -3, z + 2.0), energy=50, color=(0.4, 0.95, 1.0), size=0.3)
-    h = hero((88, -3, gz(H, 88, -3)), yaw=-90)
+    h = hero((88, -3, gz(H, 88, -3)), yaw=90)
     cam = Cam(lens=24)
     cam.key(t0, (85, -7, gz(H, 85, -7) + 1.6), (93, -3, z + 0.5), lens=24)
     cam.key(t1, (85, -7.5, gz(H, 85, -7) + 1.2), (93, -3, z + 3), lens=22, ease="EASE_IN_OUT")
@@ -681,7 +685,7 @@ def s38():
     t0, t1 = W_(338), W_(341)
     g, H, ex = woods(mode="night")
     z = gz(H, 93, -3)
-    w = VX.Mob("wd", "warden", (93, -3, z), yaw=90)
+    w = VX.Mob("wd", "warden", (93, -3, z), yaw=270)
     w.pose(t0, head=(0, 0, 0)); w.pose(t0 + 0.4, head=(-25, 0, 0), armR=(-60, 0, 30), armL=(-60, 0, -30)); w.pose(t1, head=(-10, 0, 0))
     light("heart", "POINT", (91.8, -3, z + 2.0), energy=120, color=(0.4, 0.95, 1.0), size=0.3)
     cam = Cam(lens=30)
@@ -696,16 +700,16 @@ def s39():
     t0, t1 = W_(341), W_(359)
     g, H, ex = woods(mode="night", haze=(20, 120))
     z = gz(H, 93, -3)
-    w = VX.Mob("wd", "warden", (93, -3, z), yaw=90)
+    w = VX.Mob("wd", "warden", (93, -3, z), yaw=270)
     MC.idle(w, t0, t1, seed=3)
     light("heart", "POINT", (91.8, -3, z + 2.0), energy=60, color=(0.4, 0.95, 1.0), size=0.3)
-    h = hero((88, -3, gz(H, 88, -3)), yaw=-90)
+    h = hero((88, -3, gz(H, 88, -3)), yaw=90)
     h.walk(t0 + 1, t1, (88, -3, gz(H, 88, -3)), (85, -3, gz(H, 85, -3)), rate=0.8, face=False)
     for i, y in enumerate((-12, -6, 0, 6)):
         light(f"far{i}", "POINT", (62, y, 3), energy=400, color=(1, 0.6, 0.25), size=0.5)
     cam = Cam(lens=24)
     cam.key(t0, (90, -9, 3), (90, -3, 2), lens=24)
-    cam.key(t1, (98, -10, 22), (64, -3, 2), lens=22, ease="EASE_IN_OUT")
+    cam.key(t1, (93, -6, 4.2), (64, -3, 3), lens=24, ease="EASE_IN_OUT")
     hud(t0, t1, **H25)
     sfx(t0 + 2, "thud", 0.5)
 
@@ -715,17 +719,17 @@ def s40():
     t0, t1 = W_(359), W_(371)
     g, H, ex = woods(mode="night")
     z = gz(H, 93, -3)
-    w = VX.Mob("wd", "warden", (93, -3, z), yaw=90)
+    w = VX.Mob("wd", "warden", (93, -3, z), yaw=270)
     w.pose(t0, head=(0, 0, 0)); w.pose(t0 + 4, head=(0, 0, 0)); w.pose(t0 + 4.3, head=(0, 0, -25)); w.pose(t1, head=(0, 0, -15))
     w.walk(t0 + 5, t1, (93, -3, z), (89, -3.5, gz(H, 89, -3)), rate=0.9)
     light("heart", "POINT", (91.8, -3, z + 2.0), energy=60, color=(0.4, 0.95, 1.0), size=0.3)
-    h = hero((86, -3, gz(H, 86, -3)), yaw=-90)
+    h = hero((86, -3, gz(H, 86, -3)), yaw=90)
     h.walk(t0, t1, (86, -3, gz(H, 86, -3)), (82, -3, gz(H, 82, -3)), rate=0.7, face=False)
     for i in range(4):
         VX.puffs(f"vib{i}", (84 - i, -3, gz(H, 84, -3) + 0.3), t0 + 1 + i * 2.5, n=6, radius=0.8, life=0.5, size=0.1, color=(0.4, 0.95, 1.0))
     cam = Cam(lens=26)
-    cam.key(t0, (88, -9, 3), (89, -3, 2), lens=26)
-    cam.key(t1, (84, -9, 3), (86, -3, 2), lens=28)
+    cam.key(t0, (88, -7, 3), (89, -3, 2), lens=24)
+    cam.key(t1, (84, -7, 3), (86, -3, 2), lens=24)
     hud(t0, t1, **H25)
     sfx(t0 + 4.3, "hiss", 0.6)
 
@@ -735,8 +739,8 @@ def s41():
     t0, t1 = W_(371), W_(379)
     g, H, ex = woods(mode="night")
     z = gz(H, 86, -3)
-    w = VX.Mob("wd", "warden", (85, -3, z), yaw=90)
-    h = hero((82, -3, gz(H, 82, -3)), yaw=-90)
+    w = VX.Mob("wd", "warden", (85, -3, z), yaw=270)
+    h = hero((82, -3, gz(H, 82, -3)), yaw=90)
     sh = VX.item("shield", "shield")
     h.hold(sh, arm="armL")
     h.pose(t0, armL=(-80, 0, 30))
@@ -746,8 +750,8 @@ def s41():
     sonic("sb", (84.5, -3, z + 2.6), (79, -3, gz(H, 79, -3) + 1.6), th + 2.2)
     h.hurt(th + 2.4)
     cam = Cam(lens=24)
-    cam.key(t0, (82, -9, 2.6), (83.5, -3, 2.2), lens=24)
-    cam.key(t1, (79, -9, 2.2), (82, -3, 2), lens=26)
+    cam.key(t0, (82, -7, 2.6), (83.5, -3, 2.2), lens=22)
+    cam.key(t1, (79, -7, 2.2), (82, -3, 2), lens=22)
     MC.shake(cam, th, th + 0.5, amp=0.06); MC.shake(cam, th + 2.2, th + 2.8, amp=0.07, seed=5)
     hud(t0, th, **H25)
     hud(th, t1, hearts=10, hearts1=3, food=8, armor=8, armor1=4, xp=0.5, level=31, hurt_at=th)
@@ -803,8 +807,8 @@ def s45():
     VX.build(g, "cave")
     VX.sky("cave", 30, 0, haze=(10, 45))
     for i, y in enumerate((4, 18)):
-        VX.torch(f"tt{i}", (-0.6, y + 0.5, 1.2), energy=70)
-    light("tf", "AREA", (0, 12, 3.6), energy=70, color=(0.5, 0.6, 1.0), size=8)
+        VX.torch(f"tt{i}", (-0.6, y + 0.5, 1.2), energy=160)
+    light("tf", "POINT", (1.5, 12, 3.2), energy=500, color=(0.55, 0.65, 1.0), size=3)
     h = hero((2.8, 11.5, 1), yaw=-90)
     h.walk(t0, t0 + 2, (0.5, 4, 1), (2.8, 11.5, 1), rate=3)
     h.at(t0 + 2.2, yaw=-90); h.pose(t0 + 2.4, head=(0, 0, 40))
@@ -836,8 +840,8 @@ def s46():
     h.rot(tb + 1.2, "body", 0); h.rot(tb + 1.4, "body", -40); h.rot(tb + 3.5, "body", 0)
     VX.debris("leaf", (82, -2, 5), "dark_leaves", n=14, t=tb + 0.1, speed=5, up=3, seed=4)
     cam = Cam(lens=22)
-    cam.key(t0, (78, -10, 4), (86, -3, 2.5), lens=22)
-    cam.key(t1, (72, -10, 3.4), (78, -3, 2), lens=24, ease="EASE_IN_OUT")
+    cam.key(t0, (78, -7, 3.5), (86, -3, 2.5), lens=20)
+    cam.key(t1, (72, -7, 3.2), (78, -3, 2), lens=22, ease="EASE_IN_OUT")
     MC.shake(cam, tb, tb + 0.8, amp=0.08)
     hud(t0, tb, hearts=4, food=6, armor=4, xp=0.5, level=31)
     hud(tb, t1, hearts=4, hearts1=2, food=6, armor=4, armor1=2, xp=0.5, level=31, hurt_at=tb + 0.2)
@@ -862,8 +866,8 @@ def s47():
         MC.appear(it, tt)
         sfx(tt + 0.5, "clink", 0.4)
     cam = Cam(lens=24)
-    cam.key(t0, (76, -8, 3), (79, -3, 2), lens=24)
-    cam.key(t1, (66, -9, 3.5), (63, -3, 2), lens=24)
+    cam.key(t0, (76, -7, 3), (79, -3, 2), lens=24)
+    cam.key(t1, (66, -7, 3.5), (63, -3, 2), lens=24)
     MC.bob(cam, t0, t1, amp=0.02)
     hud(t0, t1, hearts=2, food=5, armor=2, xp=0.5, level=31)
 
@@ -891,7 +895,7 @@ def s48():
 def s49():
     t0, t1 = W_(446), W_(459)
     castle(mode="dusk", sun=(6, -100))
-    h = hero((12, -12, 17), yaw=-90, cracked=True)
+    h = hero((12, -12, 17), yaw=90, cracked=True)
     h.pose(t0, head=(10, 0, 0))
     w = VX.Mob("wd", "warden", (60, -6, 1), yaw=90)
     MC.idle(w, t0, t1, seed=4)

@@ -1119,3 +1119,19 @@ def nether_fortress(g, x0, y0, z, L=40, W=14, H=10):
     for k in range(1, 4):
         g[x0 + L // 2, y0, z + k] = None; g[x0 + L // 2 + 1, y0, z + k] = None
     return (x0 + L // 2 + 1, y0, z + 1)
+
+
+def carve_los(g, a, b, r=1.6, frac=1.0, keep=("nether_bricks", "lava", "obsidian", "portal")):
+    """Clear terrain blocks along the segment a -> b (only the first `frac` of it) so a camera at a is never inside
+    rock and sees b. Blocks below the segment's lower half-radius stay (keeps a floor)."""
+    a, b = Vector(a), Vector(b)
+    d = b - a
+    L = d.length
+    n = max(2, int(L * frac / 0.5))
+    for i in range(n + 1):
+        p = a + d * (frac * i / n)
+        for x in range(int(math.floor(p.x - r)), int(math.floor(p.x + r)) + 1):
+            for y in range(int(math.floor(p.y - r)), int(math.floor(p.y + r)) + 1):
+                for z in range(int(math.floor(p.z - r * 0.6)), int(math.floor(p.z + r)) + 1):
+                    if (Vector((x + 0.5, y + 0.5, z + 0.5)) - p).length <= r and g[x, y, z] and g[x, y, z] not in keep:
+                        g[x, y, z] = None

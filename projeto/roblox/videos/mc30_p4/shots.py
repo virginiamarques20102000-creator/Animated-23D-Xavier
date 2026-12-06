@@ -8,7 +8,7 @@ from mathutils import Vector
 V = Video(__file__)
 W_ = V.w
 EYE = 1.62
-PORTAL = (4, -8)               # nether portal in the fortress courtyard (frame along x, 4 wide)
+PORTAL = (4, -24)              # nether portal in the fortress courtyard (frame along x, 4 wide)
 NFX = (14, -6)                 # nether fortress x0, y0
 
 H12 = dict(hearts=10, food=10, armor=8, xp=0.2, level=10)
@@ -40,7 +40,7 @@ def base(mode="day", sun=(30, -50), portal=True, edit=None, torches=True):
     return g, st.get("pc")
 
 
-def nether(bounds=(-40, -40, 40, 40), seed=8, fortress=False, edit=None, fill=6000):
+def nether(bounds=(-40, -40, 40, 40), seed=8, fortress=False, edit=None, fill=6000, los=()):
     g = VX.Grid()
     H = MC.nether_land(g, bounds=bounds, seed=seed)
     ex = {"H": H}
@@ -48,6 +48,10 @@ def nether(bounds=(-40, -40, 40, 40), seed=8, fortress=False, edit=None, fill=60
         ex["door"] = MC.nether_fortress(g, NFX[0], NFX[1], 12)
     if edit:
         edit(g, H)
+    if callable(los):
+        los = los(H, ex)
+    for a, b, *fr in los:
+        MC.carve_los(g, a, b, frac=fr[0] if fr else 1.0)
     VX.build(g, "nether")
     VX.sky("nether", 30, 0, haze=(25, 110))
     light("nfill", "AREA", (0, 0, 45), energy=fill, color=(1, 0.45, 0.25), size=70)
@@ -195,11 +199,11 @@ def s06():
 @V.shot(7, W_(45), W_(51), "O ambiente parecia um verdadeiro inferno: slow push into red haze, embers drift")
 def s07():
     t0, t1 = W_(45), W_(51)
-    g, H, ex = nether(seed=11)
+    g, H, ex = nether(seed=11, los=[((-16, -20, 28), (4, 6, 4), 0.5), ((-11, -14, 26), (6, 8, 4), 0.5)])
     VX.puffs("emb", (0, 0, 8), t0, n=30, radius=10, life=6, size=0.08, color=(1, 0.5, 0.15))
     cam = Cam(lens=26)
-    cam.key(t0, (-12, -16, 9), (4, 6, 6), lens=26)
-    cam.key(t1, (-7, -10, 8), (6, 8, 6), lens=30)
+    cam.key(t0, (-16, -20, 28), (4, 6, 4), lens=24)
+    cam.key(t1, (-11, -14, 26), (6, 8, 4), lens=26)
     sfx(t0, "wind", 0.6)
 
 
@@ -269,11 +273,10 @@ def s09():
 @V.shot(10, W_(73), W_(85), "estava determinado: close push on his face, red rim light")
 def s10():
     t0, t1 = W_(73), W_(85)
-    g, H, ex = nether(seed=13)
+    tg = lambda H: (0.5, 0.5, nz(H, 0, 0) + 1.7)
+    g, H, ex = nether(seed=13, los=lambda H, ex: [(orbit_pos(tg(H), 5.4, 20, 2), tg(H))])
     x, y = 0, 0
     z = nz(H, x, y)
-    for k in range(z, z + 4):
-        pass
     h = hero((x + 0.5, y + 0.5, z), yaw=20)
     h.pose(t0, head=(-5, 0, 0)); h.pose(t0 + 2, armR=(-70, 0, 0), head=(-10, 0, 0))
     light("rim", "POINT", (x + 2, y + 3, z + 3), energy=500, color=(1, 0.35, 0.1), size=0.5)
@@ -414,31 +417,38 @@ def s16():
 @V.shot(17, W_(144), W_(149), "avistei uma construcao gigantesca: the nether fortress looms out of the haze")
 def s17():
     t0, t1 = W_(144), W_(149)
-    g, H, ex = nether(bounds=(-30, -50, 70, 40), seed=31, fortress=True)
+    g, H, ex = nether(bounds=(-30, -50, 70, 40), seed=31, fortress=True,
+                      los=[((-20, -36, 30), (34, 2, 16), 0.5), ((-16, -32, 30), (34, 2, 16), 0.5)])
     cam = Cam(lens=26)
-    cam.key(t0, (-20, -36, 16), (34, 2, 18), lens=26)
-    cam.key(t1, (-16, -32, 18), (34, 2, 18), lens=32, ease="EASE_IN_OUT")
+    cam.key(t0, (-20, -36, 30), (34, 2, 16), lens=26)
+    cam.key(t1, (-16, -32, 30), (34, 2, 16), lens=32, ease="EASE_IN_OUT")
     sfx(t0, "rise", 0.6)
 
 
 @V.shot(18, W_(149), W_(155), "Exatamente o que eu estava procurando: low angle, he faces the fortress")
 def s18():
     t0, t1 = W_(149), W_(155)
-    g, H, ex = nether(bounds=(-30, -50, 70, 40), seed=31, fortress=True)
+    def l18(H, ex):
+        z = nz(H, 6, -24)
+        return [((6.5 - 1.4, -23.5 - 3.4, z + 2.4), (6.5, -23.5, z + 1.6), 1.0), ((6.5, -23.5, z + 1.6), (14, -2, z + 7), 0.6)]
+    g, H, ex = nether(bounds=(-30, -50, 70, 40), seed=31, fortress=True, los=l18)
     x, y = 6, -24
     z = nz(H, x, y)
     h = hero((x + 0.5, y + 0.5, z), yaw=200)
     h.pose(t0, head=(-15, 0, 0)); h.pose(t1, armR=(-70, 0, 0), head=(-15, 0, 0))
     cam = Cam(lens=22)
-    cam.key(t0, (x - 1.5, y - 3.5, z + 0.6), (x + 8, y + 22, z + 8), lens=22)
-    cam.key(t1, (x - 2.0, y - 3.0, z + 0.8), (x + 8, y + 22, z + 9), lens=24)
+    cam.key(t0, (x + 0.5 - 1.4, y + 0.5 - 3.4, z + 2.4), (x + 3, y + 10, z + 2.6), lens=24)
+    cam.key(t1, (x + 0.5 - 1.2, y + 0.5 - 3.0, z + 2.3), (x + 5, y + 16, z + 5), lens=26)
     hud(t0, t1, hearts=7, food=6, armor=7, xp=0.8, level=10)
 
 
 @V.shot(19, W_(155), W_(165), "entrar naquele lugar seria muito perigoso: push toward the dark gate, eyes and blaze glow inside")
 def s19():
     t0, t1 = W_(155), W_(165)
-    g, H, ex = nether(bounds=(-30, -50, 70, 40), seed=31, fortress=True)
+    def l19(H, ex):
+        d = ex["door"]
+        return [((d[0] - 2, d[1] - 18, d[2] + 3), (d[0], d[1] - 1.5, d[2] + 1.5)), ((d[0] - 0.5, d[1] - 7, d[2] + 2), (d[0], d[1] - 1.5, d[2] + 1.5))]
+    g, H, ex = nether(bounds=(-30, -50, 70, 40), seed=31, fortress=True, los=l19)
     d = ex["door"]
     b = VX.Mob("bz", "blaze", (d[0], d[1] + 3, d[2] + 0.5), yaw=180)
     MC.hover(b, t0, t1, amp=0.3)
