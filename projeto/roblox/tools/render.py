@@ -70,6 +70,13 @@ for i in ids:
                         L.use_shadow = False
                 sc.eevee.shadow_resolution_scale = 0.5
                 sc.render.use_motion_blur = False
+            exp = os.environ.get("RBX_EXP", "")
+            if "noshadow" in exp:
+                sc.eevee.use_shadows = False
+            if "shadow25" in exp:
+                sc.eevee.shadow_resolution_scale = 0.25
+            if "noclamp" in exp:
+                sc.eevee.use_shadow_jitter_viewport = False
             if os.environ.get("RBX_BENCH"):      # time a few frames into /tmp instead of the real frames folder
                 sc.frame_end = min(sc.frame_end, sc.frame_start + int(os.environ["RBX_BENCH"]) - 1)
                 sc.render.filepath = os.path.join(os.environ.get("RBX_BENCH_DIR", "/tmp/rbx_bench"), "")
