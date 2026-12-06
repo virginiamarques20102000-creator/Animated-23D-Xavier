@@ -30,7 +30,7 @@ CLIPS = [
     (5, 24, 0.40, 2.5, "low", "dragon", "cut"),           # the dragon over the pillars
     (6, 44, 0.50, 1.9, "low", "warden", "cut"),          # the warden rises
     (7, 14, 0.50, 3.9, "dolly", "centroid", "cut"),       # the horde marches
-    (7, 21, 0.40, 3.9, "rise", "castle", "flash"),        # fortress under siege, pull up to the sky
+    (7, 21, 0.30, 4.6, "rise", "castle", "flash"),        # fortress under siege, pull up to the sky
 ]
 
 

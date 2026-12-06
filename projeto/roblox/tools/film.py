@@ -198,8 +198,10 @@ def teaser_video(path):
     frames = []                                     # (clip index, file)
     for c in clips:
         d = os.path.join(tdir, "clips", f"c{c['clip']:02d}")
-        fs = sorted(os.listdir(d))
-        frames.append([os.path.join(d, f) for f in fs])
+        fs = [os.path.join(d, f) for f in sorted(os.listdir(d))]
+        if c["transition"] == "flash":                 # last clip in slow motion (0.75x) to land the last line
+            fs = [fs[int(j * 0.75)] for j in range(int(len(fs) / 0.75))]
+        frames.append(fs)
     import make_score2 as M
     import soundfile as sf
     SLIDE = 8
