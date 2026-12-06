@@ -96,12 +96,13 @@ def pixel_mat(name, path, emit=0.0, rough=0.92, tint_socket=False):
 
 MOBS = []      # every Mob of the shot being built (rbx/polish.py walks them on the ground)
 GRIDS = []     # (grid, origin) of the static block meshes of the shot
+POV = {}       # first-person bits of the shot (mcsets.pov_arm / swing_pov): rbx/polish.py turns them into a third-person shot
 PLACED = []    # (t, (x, y, z) block centre) of blocks put down during the shot (place_blocks)
 
 
 def reset_cache():
     _M.clear()
-    MOBS.clear(); GRIDS.clear(); PLACED.clear()
+    MOBS.clear(); GRIDS.clear(); PLACED.clear(); POV.clear()
 
 
 # ---------------------------------------------------------------------------------------------- blocks

@@ -94,6 +94,7 @@ def pov_arm(cam, what="sword", tier="iron", cracked=False, block=None):
     """First-person right arm (+ an item or a held block) parented to the camera (camera space: -Z ahead).
     Returns the grip empty: key its rotation_euler for swings (see swing_pov)."""
     grip = core.empty("pov_grip", (0.36, -0.34, -0.75), parent=cam.ob)
+    VX.POV.update(cam=cam, grip=grip, what=what, tier=tier, cracked=cracked, block=block)
     core.box("pov_arm", (0.09, 0.09, 0.34), (0.05, -0.04, 0.2), mat("pov_sleeve", (0.30, 0.30, 0.11), rough=0.9),
              bev=0.0, rot=(-110, 0, 20), parent=grip)
     core.box("pov_hand", (0.095, 0.095, 0.09), (0.0, 0.0, 0.0), mat("pov_skin", (0.94, 0.72, 0.55), rough=0.8),
@@ -112,6 +113,7 @@ def pov_arm(cam, what="sword", tier="iron", cracked=False, block=None):
 
 
 def swing_pov(grip, times, sound=True, hard=False):
+    VX.POV.setdefault("swings", []).extend((t, hard) for t in times)
     base = grip.rotation_euler.copy()
     for t in times:
         for tt, dx, dz in ((t - 0.12, 0, 0), (t - 0.05, 25, -10), (t + 0.08, -55 if hard else -40, 35), (t + 0.28, 0, 0)):

@@ -375,7 +375,150 @@ def builders(f0, f1, log=print):
         log(f"polish: {name} builds {len(jobs)} blocks ({len(swings)} swings, {moved} moves, walk={'yes' if can_walk else 'no'})")
 
 
-def run(f0, f1, log=print):
+# ------------------------------------------------------------------------------------------------ no POV
+def _cam_at(cam, f):
+    sc = bpy.context.scene
+    sc.frame_set(f)
+    m = cam.matrix_world.copy()
+    fwd = (m.to_3x3() @ Vector((0, 0, -1))).normalized()
+    return m.translation.copy(), fwd
+
+
+def _clear_anim(ob):
+    if ob.animation_data:
+        ob.animation_data_clear()
+
+
+def _los(S, a, b, f=10 ** 9):
+    n = max(2, int((b - a).length * 4))
+    for i in range(1, n):
+        p = a.lerp(b, i / n)
+        if S.at((math.floor(p.x), math.floor(p.y), math.floor(p.z)), f):
+            return False
+    return True
+
+
+def third_person(f0, f1, sid, log=print):
+    """The user wants no first-person shots: the hero is put where the eye was, doing the same thing
+    (same tool, same swings), and the camera becomes a drone above him or a side camera, in turn."""
+    from rbx import mcsets as MC
+    sc = bpy.context.scene
+    cam = sc.camera
+    if cam is None:
+        return
+    P = VX.POV
+    step = 4
+    frames = list(range(f0, f1 + 1, step))
+    if frames[-1] != f1:
+        frames.append(f1)
+    samples = [(f,) + _cam_at(cam, f) for f in frames]
+    # the first-person arm goes away
+    grip = P.get("grip")
+    swings = list(P.get("swings", []))
+    if grip is not None:
+        if not swings and grip.animation_data and grip.animation_data.action:
+            ks = sorted({k.co[0] for fc in fcurves(grip.animation_data.action) for k in fc.keyframe_points})
+            last = -99
+            for k in ks:
+                if k - last > 5:
+                    swings.append(((k - 1) / bpy.context.scene.render.fps, False)); last = k
+        for ob in [grip] + list(grip.children_recursive):
+            bpy.data.objects.remove(ob, do_unlink=True)
+    what = P.get("what") if P.get("grip") is not None else None
+    S = Solid()
+    # the hero stands where the eye was
+    e0 = samples[0][1]
+    z_feet = e0.z - 1.62
+    tool = what if what in ("sword", "pick", "axe") else None
+    h = MC.hero_at((e0.x, e0.y, z_feet), yaw=0, tool=tool, tier=P.get("tier", "iron"), sword=False, name="hero_tp")
+    yaw = 0.0
+    for f, e, fwd in samples:
+        p = Vector((e.x, e.y, z_feet))
+        h.root.location = p; h.root.keyframe_insert("location", frame=f)
+        yaw = _yaw_to(p, p + Vector((fwd.x, fwd.y, 0)), yaw) if fwd.xy.length > 0.05 else yaw
+        h.root.rotation_euler[2] = yaw; h.root.keyframe_insert("rotation_euler", index=2, frame=f)
+        pitch = math.degrees(math.asin(max(-1, min(1, fwd.z))))
+        h.rot((f - 1) / sc.render.fps, "head", max(-40, min(40, -pitch)))
+    moving = (samples[-1][1].xy - samples[0][1].xy).length > 1.0
+    if moving:                                     # walk cycle while the eye travelled
+        T0, T1 = (f0 - 1) / sc.render.fps, (f1 - 1) / sc.render.fps
+        n = max(2, int((T1 - T0) * 4))
+        for i in range(n + 1):
+            s = 30 * (1 if i % 2 else -1) if 0 < i < n else 0
+            for part, sign, axis in h.gait:
+                v = [0, 0, 0]; v[axis] = s * sign
+                h.rot(T0 + (T1 - T0) * i / n, part, *v)
+    for t, hard in swings:
+        h.swing(t, big=hard)
+    # the camera: drone above or side view, whichever sees him clearly the whole shot
+    drone_first = sid % 2 == 1
+    angs = (90, -90, 60, -60, 120, -120, 35, -35, 150, -150, 0, 180)
+    groups = {"drone": [("drone", a, 6.5, 6.5) for a in angs],
+              "side": [("side", a, 3.8, 1.6) for a in angs],
+              "low": [("low", a, 2.8, 2.2) for a in angs],
+              "tight": [("tight", a, d, 1.9) for d in (2.3, 1.8) for a in angs]}
+    order = ["drone", "side"] if drone_first else ["side", "drone"]
+    cands = groups[order[0]] + groups[order[1]] + groups["low"] + groups["tight"]
+    f_first = samples[0][2]
+    base = math.atan2(f_first.y, f_first.x) if f_first.xy.length > 0.05 else 0.0
+
+    def cam_pos(c, f, e, fwd, k):
+        mode, ang, dist, hgt = c
+        a = base + math.pi + math.radians(ang) + math.radians(12) * (k - 0.5)       # slow drift
+        feet = Vector((e.x, e.y, z_feet))
+        look = feet + Vector((fwd.x, fwd.y, 0)) * (0.8 if mode == "drone" else 0.6) + Vector((0, 0, 1.1))
+        pos = feet + Vector((math.cos(a) * dist, math.sin(a) * dist, hgt))
+        return pos, look
+
+    best, chosen = 10 ** 9, None
+    for c in cands:
+        bad = 0
+        for j, (f, e, fwd) in enumerate(samples):
+            k = j / max(1, len(samples) - 1)
+            pos, look = cam_pos(c, f, e, fwd, k)
+            head = Vector((e.x, e.y, z_feet + 1.5))
+            cell = (math.floor(pos.x), math.floor(pos.y), math.floor(pos.z))
+            if S.at(cell, 10 ** 9) or not _los(S, pos, head) or not _los(S, pos, look) \
+                    or not _los(S, pos, head - Vector((0, 0, 1.0))):
+                bad += 1
+        if bad < best:
+            best, chosen = bad, c
+        if bad == 0:
+            break
+    lens = {"drone": 26, "side": 30, "low": 26, "tight": 22}[chosen[0]]
+    _clear_anim(cam)
+    if cam.data.animation_data:
+        cam.data.animation_data_clear()
+    cam.data.lens = lens
+    for c in [c for c in cam.constraints]:
+        cam.constraints.remove(c)
+    from rbx.core import aim
+    for j, (f, e, fwd) in enumerate(samples):
+        k = j / max(1, len(samples) - 1)
+        pos, look = cam_pos(chosen, f, e, fwd, k)
+        cam.location = pos
+        aim(cam, tuple(look), 0.0)
+        cam.keyframe_insert("location", frame=f)
+        cam.keyframe_insert("rotation_euler", frame=f)
+    ad = cam.animation_data
+    prev = None
+    for fc in fcurves(ad.action):                  # no 360-degree flips between keys
+        if fc.data_path == "rotation_euler":
+            prev = None
+            for kp in fc.keyframe_points:
+                if prev is not None:
+                    while kp.co[1] - prev > math.pi:
+                        kp.co[1] -= 2 * math.pi
+                    while kp.co[1] - prev < -math.pi:
+                        kp.co[1] += 2 * math.pi
+                prev = kp.co[1]
+            fc.update()
+    log(f"polish: shot {sid} first person -> {chosen[0]} camera ({chosen[1]} deg, {best} blocked), hero with {tool}, {len(swings)} swings")
+
+
+def run(f0, f1, log=print, desc="", sid=0):
+    if VX.POV or "POV" in desc:
+        third_person(f0, f1, sid, log)
     if not VX.MOBS:
         return
     builders(f0, f1, log)

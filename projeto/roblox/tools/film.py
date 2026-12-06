@@ -154,7 +154,7 @@ def part_video(slug, title=None):
         if act:                                         # the game HUD sits inside the letterbox
             band = im.crop((0, BAR, W, H - BAR))
             for seg in act:
-                band = hud.draw(band, seg, t, fi)
+                band = hud.draw(band, dict(seg, cross=False), t, fi)   # no first-person crosshair
             im.paste(band, (0, BAR))
         im = im.convert("RGBA")
         for s in titles:

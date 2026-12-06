@@ -103,7 +103,7 @@ class Video:
         S["fn"]()
         if S.get("polish", True):
             from rbx import polish
-            polish.run(F(S["t0"]), F(S["t1"]) - 1)
+            polish.run(F(S["t0"]), F(S["t1"]) - 1, desc=S["desc"], sid=i)
         if self.cfg.get("light") == "golden" and not D.objects.get("golden_sun") and not S.get("indoor"):
             W.golden_hour(**self.cfg.get("sun", {}))
         sc = bpy.context.scene
