@@ -9,6 +9,8 @@ import argparse, glob, json, os, re, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STUDIO = os.path.dirname(HERE)
+sys.path.insert(0, STUDIO)
+from rbx import FPS  # noqa: E402
 sys.path.insert(0, HERE)
 import kit  # noqa: E402
 CFG = kit.cfg()
@@ -64,7 +66,7 @@ subprocess.run([sys.executable, os.path.join(HERE, "mix.py"), "--video", o.slug,
 
 # 2. captions (script words, one at a time; same look as the reference)
 words = json.load(open(os.path.join(adir, "words.json"), encoding="utf-8"))
-LAG = 1.3 / 30
+LAG = 1.3 / FPS
 
 
 def ts(t):
@@ -105,7 +107,7 @@ os.chdir(vdir)
 dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
                             os.path.join("audio", "mix.m4a")], capture_output=True, text=True).stdout)
 FR = "frames_hud" if os.path.isdir("frames_hud") and os.listdir("frames_hud") else "frames"   # tools/hud.py output
-base = ["ffmpeg", "-v", "error", "-y", "-framerate", "30", "-i", os.path.join(FR, "%04d.png"),
+base = ["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", os.path.join(FR, "%04d.png"),
         "-i", os.path.join("audio", "mix.m4a")]
 enc = ["-c:v", "libx264", "-preset", "slow", "-crf", "16", "-pix_fmt", "yuv420p", "-c:a", "copy", "-t", f"{dur:.3f}",
        "-movflags", "+faststart"]

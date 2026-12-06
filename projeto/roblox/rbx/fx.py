@@ -3,6 +3,7 @@ import math, random
 import bpy
 from mathutils import Vector
 from .core import D, F, plane, sphere, box, light, noise, fcurves, mat, _link
+from . import FPS
 
 
 def _time_value(nt, speed=1.0):
@@ -140,11 +141,11 @@ def embers(prefix, region_min, region_max, n=60, coll=None, seed=7, rise=6.0, li
         ob = sphere(f"{prefix}{i}", size * rnd.uniform(0.6, 1.4), p0, M, coll=coll, seg=6)
         ob.visible_shadow = False
         off = rnd.uniform(0, L)
-        f0 = 1 - off * 30
+        f0 = 1 - off * FPS
         ob.location = p0
         ob.keyframe_insert("location", frame=f0)
         ob.location = p0 + Vector((rnd.uniform(-1.5, 1.5), rnd.uniform(-1.0, 1.0), rise * rnd.uniform(0.6, 1.2)))
-        ob.keyframe_insert("location", frame=f0 + L * 30)
+        ob.keyframe_insert("location", frame=f0 + L * FPS)
         for fc in fcurves(ob.animation_data.action):
             for kp in fc.keyframe_points:
                 kp.interpolation = "LINEAR"

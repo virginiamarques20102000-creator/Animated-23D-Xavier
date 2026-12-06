@@ -9,6 +9,8 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from rbx import FPS  # noqa: E402
 sys.path.insert(0, os.path.join(ROOT, "rbx"))
 import vtex  # noqa: E402
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -225,7 +227,7 @@ def main():
     files = sorted(glob.glob(os.path.join(vdir, "frames", "*.png")))
     for f in files:
         fi = int(os.path.basename(f)[:-4])
-        t = (fi - 1) / 30.0
+        t = (fi - 1) / float(FPS)
         act = [s for s in segs if s["t0"] <= t < s["t1"]]
         act.sort(key=lambda s: "title" in s)                 # titles on top
         dst = os.path.join(out, os.path.basename(f))

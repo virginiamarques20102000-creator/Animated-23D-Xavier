@@ -4,4 +4,4 @@ sets (rooms / locations), fx (fire, embers, smoke, flashes)."""
 import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # .../studio
 ASSETS = os.path.join(ROOT, "assets")
-FPS = 30
+FPS = 24
