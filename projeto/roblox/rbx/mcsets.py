@@ -186,6 +186,7 @@ def place_blocks(prefix, g, cells, t0, t1, cull_extra=None, sound=True):
         t = t0 + (t1 - t0) * i / n
         ob = VX.cube(f"{prefix}{i}", k, tuple(Vector(p) + Vector((0.5, 0.5, 0.5))))
         pop_in(ob, t)
+        VX.PLACED.append((t, tuple(Vector(p) + Vector((0.5, 0.5, 0.5))), k))
         if sound and i % 2 == 0:
             sfx(t, "place", 0.35)
     return cells

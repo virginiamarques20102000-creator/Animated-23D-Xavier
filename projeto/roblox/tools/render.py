@@ -70,10 +70,19 @@ for i in ids:
                         L.use_shadow = False
                 sc.eevee.shadow_resolution_scale = 0.5
                 sc.render.use_motion_blur = False
+            if os.environ.get("RBX_BENCH"):      # time a few frames into /tmp instead of the real frames folder
+                sc.frame_end = min(sc.frame_end, sc.frame_start + int(os.environ["RBX_BENCH"]) - 1)
+                sc.render.filepath = os.path.join(os.environ.get("RBX_BENCH_DIR", "/tmp/rbx_bench"), "")
+            if os.environ.get("RBX_JPEG"):       # long films: 1080p JPEG frames (a quarter of the disk of PNG)
+                sc.render.image_settings.file_format = "JPEG"
+                sc.render.image_settings.quality = 94
             sc.render.use_overwrite = False      # resume: frames already on disk are skipped
             sc.render.use_placeholder = True
-            bpy.ops.wm.save_as_mainfile(filepath=os.path.join(vdir, "blend", f"shot_{i:02d}.blend"), copy=True)
+            if not os.environ.get("RBX_BENCH"):
+                bpy.ops.wm.save_as_mainfile(filepath=os.path.join(vdir, "blend", f"shot_{i:02d}.blend"), copy=True)
+            tr = time.time()
             bpy.ops.render.render(animation=True)
+            say(f"render {sc.frame_end - sc.frame_start + 1} frames {time.time() - tr:.1f}s")
         elif mode == "cues":
             S = V.build(i, samples=1, pct=10)
             all_cues += [dict(c, shot=i) for c in CUES]

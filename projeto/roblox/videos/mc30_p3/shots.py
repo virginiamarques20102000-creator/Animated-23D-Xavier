@@ -759,7 +759,7 @@ def s38():
             bpy.data.objects.remove(ob)
     zs = sorted(layers)
     rest = [p for p in g.b if not (p[2] >= 1 and 10 <= max(abs(p[0]), abs(p[1])) <= 15)]
-    VX.build(g, "base", keys=rest, cull=g.b)
+    VX.build(g, "base", keys=rest, cull=g.b, ground=True)
     for i, z in enumerate(zs):
         obs = VX.build(g, f"lay{z}", keys=layers[z], cull=g.b)
         tt = t0 + 0.3 + (t1 - t0 - 1.5) * i / len(zs)

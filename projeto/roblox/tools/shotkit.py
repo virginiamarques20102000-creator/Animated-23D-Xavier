@@ -101,6 +101,9 @@ class Video:
         core.HUDS.clear()
         setup_render(F(S["t0"]), F(S["t1"]) - 1, res=self.res, samples=samples, pct=pct)
         S["fn"]()
+        if S.get("polish", True):
+            from rbx import polish
+            polish.run(F(S["t0"]), F(S["t1"]) - 1)
         if self.cfg.get("light") == "golden" and not D.objects.get("golden_sun") and not S.get("indoor"):
             W.golden_hour(**self.cfg.get("sun", {}))
         sc = bpy.context.scene

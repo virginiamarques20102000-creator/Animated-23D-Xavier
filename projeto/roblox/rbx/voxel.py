@@ -94,8 +94,14 @@ def pixel_mat(name, path, emit=0.0, rough=0.92, tint_socket=False):
     return m
 
 
+MOBS = []      # every Mob of the shot being built (rbx/polish.py walks them on the ground)
+GRIDS = []     # (grid, origin) of the static block meshes of the shot
+PLACED = []    # (t, (x, y, z) block centre) of blocks put down during the shot (place_blocks)
+
+
 def reset_cache():
     _M.clear()
+    MOBS.clear(); GRIDS.clear(); PLACED.clear()
 
 
 # ---------------------------------------------------------------------------------------------- blocks
@@ -184,10 +190,12 @@ class Grid:
         return None
 
 
-def build(g, name="world", coll=None, keys=None, origin=(0, 0, 0), cull=None):
+def build(g, name="world", coll=None, keys=None, origin=(0, 0, 0), cull=None, ground=None):
     """Mesh the grid (faces between two blocks are skipped). keys: only these positions (others count as
     neighbours for culling only if cull is given)."""
     assets()
+    if (keys is None) if ground is None else ground:
+        GRIDS.append((g, tuple(origin)))
     atlas = os.path.join(VDIR, "atlas.png")
     groups = {}
     positions = keys if keys is not None else g.b.keys()
@@ -236,7 +244,7 @@ def build(g, name="world", coll=None, keys=None, origin=(0, 0, 0), cull=None):
 def cube(name, kind, loc, size=1.0, coll=None, parent=None):
     """One loose block (for animation), centred at loc."""
     g = Grid(); g[0, 0, 0] = kind
-    obs = build(g, name, coll)
+    obs = build(g, name, coll, keys=list(g.b))   # keys: a loose block is not part of the ground
     for ob in obs:
         me = ob.data
         for v in me.vertices:
@@ -452,6 +460,8 @@ class Mob:
 
     def __init__(self, name, kind="hero", loc=(0, 0, 0), yaw=0.0, coll=None, scale=1.0):
         self.name, self.kind = name, kind
+        self.ground = True     # rbx/polish.py keeps the feet on the blocks (False: leave as keyed)
+        MOBS.append(self)
         path, uv = _skin(kind)
         self.m = pixel_mat(f"skin_{name}", path, tint_socket=True)
         self.root = D.objects.new(name, None)
