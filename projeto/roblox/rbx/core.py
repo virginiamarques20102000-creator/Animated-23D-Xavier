@@ -1,4 +1,5 @@
 """Scene, material, primitive, keyframe and camera helpers."""
+import os
 import math
 import bmesh
 import bpy
@@ -62,6 +63,10 @@ def setup_render(f0, f1, res=(1080, 1920), samples=24, pct=100, blur=True):
         pass
     ee.volumetric_samples = 32
     ee.use_volumetric_shadows = True
+    if os.environ.get("RBX_FAST"):   # long videos on a CPU: no screen-space ray tracing, light volumes
+        ee.use_raytracing = False
+        ee.volumetric_samples = 8
+        ee.use_volumetric_shadows = False
     sc.render.use_motion_blur = blur
     try:
         sc.render.motion_blur_shutter = 0.5
