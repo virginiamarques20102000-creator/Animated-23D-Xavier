@@ -64,6 +64,8 @@ for i in ids:
             S = V.build(i, samples=samples or 24, pct=pct_final)
             sc = bpy.context.scene
             sc.render.filepath = os.path.join(vdir, "frames", "")
+            sc.render.use_overwrite = False      # resume: frames already on disk are skipped
+            sc.render.use_placeholder = True
             bpy.ops.wm.save_as_mainfile(filepath=os.path.join(vdir, "blend", f"shot_{i:02d}.blend"), copy=True)
             bpy.ops.render.render(animation=True)
         elif mode == "cues":
