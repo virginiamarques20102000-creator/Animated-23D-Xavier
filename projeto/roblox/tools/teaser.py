@@ -23,14 +23,14 @@ from rbx import voxel as VX, polish  # noqa: E402
 OUT = os.path.join(shotkit.STUDIO, "videos", "mc30_p0")
 # (part, shot, where in the shot 0..1, seconds, move, subject, transition into the next clip)
 CLIPS = [
-    (1, 25, 0.10, 2.8, "rise", "hero", "cut"),            # alone on day 1 -> tiny in a huge world
-    (2, 29, 0.50, 2.2, "high", "origin", "slide"),        # the little base ...
+    (1, 25, 0.10, 3.6, "rise", "hero", "cut"),            # alone on day 1 -> tiny in a huge world
+    (2, 29, 0.50, 1.7, "high", "origin", "slide"),        # the little base ...
     (6, 5, 0.40, 2.6, "orbit", "castle", "cut"),          # ... becomes a castle (wipe like the reference)
-    (4, 6, 0.50, 2.4, "high", "ghast", "cut"),            # the Nether lava sea
-    (5, 24, 0.40, 2.6, "low", "dragon", "cut"),           # the dragon over the pillars
-    (6, 38, 0.30, 2.4, "push", "warden", "cut"),          # the warden rises
-    (7, 14, 0.50, 2.4, "dolly", "centroid", "cut"),       # the horde marches
-    (7, 21, 0.40, 3.0, "rise", "castle", "flash"),        # fortress under siege, pull up to the sky
+    (4, 6, 0.50, 2.0, "high", "ghast", "cut"),            # the Nether lava sea
+    (5, 24, 0.40, 2.5, "low", "dragon", "cut"),           # the dragon over the pillars
+    (6, 44, 0.50, 1.9, "low", "warden", "cut"),          # the warden rises
+    (7, 14, 0.50, 3.9, "dolly", "centroid", "cut"),       # the horde marches
+    (7, 21, 0.40, 3.9, "rise", "castle", "flash"),        # fortress under siege, pull up to the sky
 ]
 
 

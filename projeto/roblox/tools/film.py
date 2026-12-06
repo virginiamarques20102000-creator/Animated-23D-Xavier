@@ -242,6 +242,22 @@ def teaser_video(path):
     a = a[:int(secs * sr)]
     a = np.tanh(a * 1.4) / 1.4
     a = a / (np.max(np.abs(a)) + 1e-9) * 0.85
+    # narration (videos/mc30_p0/audio/lineN.wav, one line per clip, starting just after its cut)
+    voice = np.zeros_like(a)
+    for i, f0 in enumerate(cut_frames):
+        lp = os.path.join(tdir, "audio", f"line{i}.wav")
+        if not os.path.exists(lp):
+            continue
+        v, vsr = sf.read(lp)
+        if v.ndim > 1:
+            v = v.mean(1)
+        if vsr != sr:
+            v = np.interp(np.arange(0, len(v), vsr / sr), np.arange(len(v)), v)
+        M.add(voice, int((f0 / FPS + 0.2) * sr), v / (np.max(np.abs(v)) + 1e-9) * 0.9)
+    if np.any(voice):
+        env = np.convolve((np.abs(voice) > 0.02).astype(float), np.ones(int(0.25 * sr)) / int(0.25 * sr), "same")
+        a = a * (1 - 0.55 * np.minimum(1, env * 3)) + voice
+        a = a / max(1.0, np.max(np.abs(a)) / 0.95)
     a[-int(0.3 * sr):] *= np.linspace(1, 0.6, int(0.3 * sr))
     wav = path + ".wav"
     sf.write(wav, np.stack([a, a], 1), sr)
