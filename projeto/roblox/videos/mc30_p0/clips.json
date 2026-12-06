@@ -52,11 +52,11 @@
  {
   "clip": 5,
   "part": 6,
-  "shot": 38,
-  "t0": 125.02,
-  "f0": 3001,
-  "frames": 24,
-  "move": "push",
+  "shot": 44,
+  "t0": 142.67000000000002,
+  "f0": 3425,
+  "frames": 46,
+  "move": "low",
   "transition": "cut"
  },
  {
