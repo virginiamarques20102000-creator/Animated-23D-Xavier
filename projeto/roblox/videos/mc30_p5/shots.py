@@ -301,7 +301,7 @@ def s07():
     t0, t1 = W_(57), W_(65)
     g, doors = stronghold(seed=7, L=40)
     VX.build(g, "sh")
-    sh_lights(L=40)
+    sh_lights(L=40, energy=130, fill=220)
     h = hero((0.5, 2, 1), yaw=180, tool="sword")
     h.walk(t0, t1, (0.5, 2, 1), (0.5, 16, 1), rate=1.6)
     h.pose(t0 + 3, head=(0, 0, 40)); h.pose(t0 + 5, head=(0, 0, -30)); h.pose(t1, head=(0, 0, 0))
@@ -325,7 +325,7 @@ def s08():
     h.pose(t0 + 0.4, armR=(-170, 0, 20), armL=(-170, 0, -20), head=(-10, 0, 0))
     h.pose(t0 + 2.5, armR=(-160, 0, 20), armL=(-160, 0, -20)); h.pose(t1, armR=(-20, 0, 0), armL=(-10, 0, 0))
     cam = Cam(lens=24)
-    cam.orbit(t0, t1, (0.5, 14.5, 1.8), 4.6, 10, -60, pitch=8, lens=24, steps=3, pitch1=12)
+    cam.orbit(t0, t1, (0.5, 14.5, 1.8), 4.4, 60, 110, pitch=8, lens=24, steps=3, pitch1=12)
     hud(t0, t1, **H17)
     sfx(t0 + 0.4, "cheer", 0.4)
 
@@ -564,8 +564,8 @@ def s22():
     t0, t1 = W_(174), W_(187)
     g, H, tops, crs = end_world(t0, t1)
     cam = Cam(lens=22)
-    cam.key(t0, (-10, -30, 3), (-20, 10, 18), lens=22)
-    cam.key(t1, (12, -30, 3), (22, 10, 18), lens=22, ease="EASE_IN_OUT")
+    cam.key(t0, (-10, -30, ez(H, -10, -30) + 2.5), (-20, 10, 18), lens=22)
+    cam.key(t1, (12, -30, ez(H, 12, -30) + 2.5), (22, 10, 18), lens=22, ease="EASE_IN_OUT")
     sfx(t0, "wind", 0.6)
 
 
@@ -573,7 +573,7 @@ def s22():
 def s23():
     t0, t1 = W_(187), W_(195)
     g, H, tops, crs = end_world(t0, t1)
-    p = (4, -20)
+    p = (10, -27)
     h = hero((p[0] + 0.5, p[1] + 0.5, ez(H, *p)), yaw=180)
     h.pose(t0 + 1, head=(-35, 0, 0)); h.at(t0 + 1.2, yaw=200)
     d = MC.Dragon("dragon", (30, 0, 30), yaw=90, scale=1.3)
@@ -639,7 +639,7 @@ def s26():
 def s27():
     t0, t1 = W_(229), W_(237)
     g, H, tops, crs = end_world(t0, t1)
-    p = (6, -22)
+    p = (10, -27)
     z = ez(H, *p)
     h = hero((p[0] + 0.5, p[1] + 0.5, z), yaw=200, tool=None)
     h.hold(VX.item("bow", "bow"))
@@ -648,8 +648,8 @@ def s27():
     h.at(t0 + 0.6, yaw=yaw)
     h.pose(t0 + 1, armR=(-110, 0, 0), armL=(-110, 0, 25), head=(-30, 0, 0))
     cam = Cam(lens=30)
-    cam.key(t0, (p[0] - 2.5, p[1] - 2.0, z + 1.6), tp, lens=26)
-    cam.key(t1, (p[0] - 1.2, p[1] - 1.2, z + 1.8), tp, lens=40, ease="EASE_IN_OUT")
+    cam.key(t0, (p[0] - 1.0, p[1] - 3.0, z + 1.4), (p[0] + 2, p[1] + 6, z + 4), lens=24)
+    cam.key(t1, (p[0] - 0.6, p[1] - 2.2, z + 1.5), tp, lens=30, ease="EASE_IN_OUT")
     hud(t0, t1, **H19)
 
 
@@ -684,7 +684,7 @@ def s29():
 def s30():
     t0, t1 = W_(248), W_(258)
     g, H, tops, crs = end_world(t0, t1)
-    p = (6, -22)
+    p = (10, -27)
     z = ez(H, *p)
     h = hero((p[0] + 0.5, p[1] + 0.5, z), yaw=200, tool=None)
     h.hold(VX.item("bow", "bow"))
@@ -890,11 +890,12 @@ def s39():
 def s40():
     t0, t1 = W_(339), W_(342)
     g, H, tops, crs = end_world(t0, t1, crystals=False)
-    h = hero((0.5, -3.5, 1), yaw=200, cracked=True)
+    zh = ez(H, 0, -8)
+    h = hero((0.5, -7.5, zh), yaw=0, cracked=True)
     h.pose(t0 + 0.2, armR=(-170, 0, 20), armL=(-170, 0, -20), head=(-15, 0, 0))
-    VX.puffs("xp", (0.5, -3.5, 2.5), t0 + 0.2, n=30, radius=3.0, life=1.6, size=0.14, color=(0.6, 1, 0.3))
+    VX.puffs("xp", (0.5, -7.5, zh + 1.5), t0 + 0.2, n=30, radius=3.0, life=1.6, size=0.14, color=(0.6, 1, 0.3))
     cam = Cam(lens=24)
-    cam.orbit(t0, t1, (0.5, -3.5, 1.8), 4.6, 200, 250, pitch=-8, lens=24, steps=2)
+    cam.orbit(t0, t1, (0.5, -7.5, zh + 1.2), 4.6, -20, 20, pitch=4, lens=24, steps=2)
     hud(t0, t1, hearts=2, food=1, armor=1, xp=0.3, xp1=1.0, level=18)
     sfx(t0 + 0.2, "cheer", 0.7); sfx(t0 + 0.3, "coin", 0.6)
 
@@ -933,11 +934,12 @@ def s42():
     VX.sky("end", 60, 0, haze=(60, 220))
     MC.end_lights()
     light("exitL", "POINT", (0, 0, 1.5), energy=1500, color=(0.4, 1.0, 0.8), size=2)
-    h = hero((0.5, -3.0, 1), yaw=0, cracked=True)
+    zh = ez(H, 0, -3)
+    h = hero((0.5, -3.0, zh), yaw=180, cracked=True)
     h.pose(t0, head=(25, 0, 0)); h.pose(t1, head=(10, 0, 0))
     cam = Cam(lens=28)
-    cam.key(t0, (2.5, 1.5, 2.6), (0.5, -3, 2.0), lens=28)
-    cam.key(t1, (1.5, 0.5, 2.3), (0.5, -3, 2.1), lens=34)
+    cam.key(t0, (3.5, -7.5, zh + 2.4), (0.5, -1, zh), lens=28)
+    cam.key(t1, (2.5, -6.5, zh + 2.0), (0.5, -1.5, zh + 0.6), lens=32)
     hud(t0, t1, hearts=4, food=2, armor=1, xp=0.1, level=30)
 
 
