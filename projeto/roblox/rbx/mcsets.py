@@ -932,3 +932,190 @@ class Dragon:
         for t, loc, yaw in keys:
             self.root.location = loc; self.root.keyframe_insert("location", frame=F(t))
             self.root.rotation_euler = (0, 0, math.radians(yaw)); self.root.keyframe_insert("rotation_euler", frame=F(t))
+
+
+# ----------------------------------------------------------------------------------------------- shared helpers (parts 3+)
+def appear(mob, t):
+    """A mob (or plain object) pops into existence at t."""
+    obs = [mob.root] + list(mob.root.children_recursive) if hasattr(mob, "root") else [mob] + list(mob.children_recursive)
+    for ob in obs:
+        ob.hide_render = True; ob.keyframe_insert("hide_render", frame=F(t) - 1)
+        ob.hide_render = False; ob.keyframe_insert("hide_render", frame=F(t))
+
+
+def arrow(name, p0, p1, t0, t1, sound=True):
+    """An arrow flying straight from p0 to p1 between t0 and t1 (stays stuck at p1)."""
+    a = VX.item(name, "arrow", px=0.035)
+    d = Vector(p1) - Vector(p0)
+    a.rotation_euler = (0, -math.atan2(d.z, d.xy.length), math.atan2(d.y, d.x))
+    a.location = p0
+    a.hide_render = True; a.keyframe_insert("hide_render", frame=F(t0) - 1)
+    a.hide_render = False; a.keyframe_insert("hide_render", frame=F(t0))
+    a.keyframe_insert("location", frame=F(t0))
+    a.location = p1; a.keyframe_insert("location", frame=F(t1))
+    for fc in core.fcurves(a.animation_data.action):
+        for kp in fc.keyframe_points:
+            kp.interpolation = "LINEAR"
+    if sound:
+        sfx(t0, "whoosh", 0.35); sfx(t1, "thud", 0.3)
+    return a
+
+
+def tunnel(seed=1, L=30, drop=0, ores=(), w=1, deep=False):
+    """A dug corridor through stone along +Y, x in [-w, w]; every 3 blocks the floor steps down `drop`.
+    Returns (g, floor(y) -> z of the floor block)."""
+    g = VX.Grid()
+    lo = -2 - drop * (L // 3)
+    base = "deepslate" if deep else "stone"
+    g.fill(-w - 4, -3, lo - 3, w + 4, L + 3, 7, base)
+    rnd = random.Random(seed)
+    fl = {}
+    for y in range(-3, L):
+        f = -drop * (max(0, y) // 3)
+        fl[y] = f
+        for x in range(-w, w + 1):
+            for z in range(f + 1, f + 4):
+                g[x, y, z] = None
+    for p in list(g.b):
+        if g.b[p] == base:
+            r = rnd.random()
+            if r < 0.035:
+                g[p] = "coal_ore"
+            elif r < 0.06:
+                g[p] = "cobble"
+            elif r < 0.075 and (p[2] < -6 or deep):
+                g[p] = "iron_ore"
+    for p, k in ores:
+        g[p] = k
+    return g, (lambda y: fl.get(int(math.floor(y)), 0))
+
+
+def flatten(g, H, x0, y0, x1, y1, z=0, top="grass"):
+    """Level a rectangle of the map to height z (everything above goes, holes get dirt)."""
+    for x in range(x0, x1 + 1):
+        for y in range(y0, y1 + 1):
+            if (x, y) not in H:
+                continue
+            for k in range(z + 1, z + 30):
+                g[x, y, k] = None
+            for k in range(z - 4, z):
+                if g[x, y, k] is None:
+                    g[x, y, k] = "dirt"
+            g[x, y, z] = top
+            H[(x, y)] = z
+
+
+def ruined_portal(g, x, y, z, seed=3):
+    """A broken obsidian frame (opening along x) on a patch of netherrack, magma and mossy stone, a chest by it."""
+    rnd = random.Random(seed)
+    for dx in range(-5, 7):
+        for dy in range(-4, 5):
+            if dx * dx / 36 + dy * dy / 20 < 1 and rnd.random() < 0.8:
+                g[x + dx, y + dy, z - 1] = rnd.choice(["netherrack", "netherrack", "magma", "mossy", "cobble"])
+    frame = [(i, 0) for i in range(4)] + [(i, 4) for i in range(4)] + [(0, k) for k in range(1, 4)] + [(3, k) for k in range(1, 4)]
+    missing = {(3, 4), (2, 4), (3, 3), (0, 2)}
+    for (i, k) in frame:
+        if (i, k) not in missing:
+            g[x + i, y, z + k] = "obsidian"
+    for p in ((x + 4, y + 1, z - 1), (x - 1, y - 1, z - 1), (x + 2, y + 2, z - 1)):
+        g[p] = "obsidian"
+    g[x + 5, y - 2, z] = "gold_block"
+    g[x - 2, y - 2, z] = "chest"; g.front[(x - 2, y - 2, z)] = "chest_front"
+    return (x + 2, y, z + 2)
+
+
+def big_hole(g, cx, cy, r=6, depth=24, top=0):
+    """A huge round opening in the ground going down into the dark, with rough stone walls."""
+    for x in range(cx - r - 4, cx + r + 5):
+        for y in range(cy - r - 4, cy + r + 5):
+            d = math.hypot(x - cx, y - cy)
+            for z in range(top - depth - 2, top + 1):
+                if d < r - 0.3 * math.sin(z * 0.7 + x):
+                    g[x, y, z] = None
+                elif d < r + 4 and g[x, y, z] is None and z < top - 2:
+                    g[x, y, z] = "stone" if (x * 3 + y * 5 + z) % 9 else ("coal_ore" if z > top - 12 else "iron_ore")
+                elif d < r + 4 and z < top - 2:
+                    g[x, y, z] = "stone" if (x * 3 + y * 5 + z) % 9 else ("coal_ore" if z > top - 12 else "iron_ore")
+    for x in range(cx - r, cx + r + 1):
+        for y in range(cy - r, cy + r + 1):
+            if math.hypot(x - cx, y - cy) < r:
+                g[x, y, top - depth - 2] = "stone"
+                if (x + y) % 5 == 0:
+                    g[x, y, top - depth - 2] = "lava"
+
+
+# ----------------------------------------------------------------------------------------------- nether / end creatures
+def hover(m, t0, t1, amp=0.35, rate=0.5, sway=12):
+    """Floating mobs (ghast, blaze): bob up and down; tentacles sway, blaze rods spin."""
+    z0 = m.root.location.z
+    n = max(2, int((t1 - t0) * rate * 4))
+    for i in range(n + 1):
+        t = t0 + (t1 - t0) * i / n
+        m.root.location.z = z0 + amp * math.sin(i * math.pi / 2)
+        m.root.keyframe_insert("location", index=2, frame=F(t))
+        for part in m.piv:
+            if part.startswith("t") and part[1:].isdigit():
+                k = int(part[1:])
+                m.rot(t, part, sway * math.sin(i * math.pi / 2 + k), sway * 0.6 * math.cos(i * math.pi / 2 + k * 0.7))
+    if "ring" in m.piv:
+        r = m.piv["ring"]
+        r.rotation_euler = (0, 0, 0); r.keyframe_insert("rotation_euler", frame=F(t0))
+        r.rotation_euler = (0, 0, (t1 - t0) * 3.0); r.keyframe_insert("rotation_euler", frame=F(t1))
+        for fc in core.fcurves(r.animation_data.action):
+            for kp in fc.keyframe_points:
+                kp.interpolation = "LINEAR"
+
+
+def fireball(name, p0, p1, t0, t1, boom=True, cam=None):
+    """A ghast / blaze fireball: glowing cube + light flying p0 -> p1, small explosion at the end."""
+    m = mat(name + "_m", (1, 0.5, 0.1), emit=(1, 0.45, 0.08), estr=18)
+    b = box(name, (0.5, 0.5, 0.5), p0, m, bev=0)
+    ld = D.lights.new(name + "_L", "POINT"); ld.energy = 600; ld.color = (1, 0.5, 0.15); ld.shadow_soft_size = 0.4
+    lo = D.objects.new(name + "_L", ld); bpy.context.scene.collection.objects.link(lo); lo.parent = b
+    for ob, a, c in ((b, True, False),):
+        ob.hide_render = True; ob.keyframe_insert("hide_render", frame=F(t0) - 1)
+        ob.hide_render = False; ob.keyframe_insert("hide_render", frame=F(t0))
+        ob.keyframe_insert("hide_render", frame=F(t1) - 1)
+        ob.hide_render = True; ob.keyframe_insert("hide_render", frame=F(t1))
+    ld.energy = 0; ld.keyframe_insert("energy", frame=F(t0) - 1)
+    ld.energy = 600; ld.keyframe_insert("energy", frame=F(t0))
+    ld.keyframe_insert("energy", frame=F(t1) - 1)
+    ld.energy = 0; ld.keyframe_insert("energy", frame=F(t1))
+    b.location = p0; b.keyframe_insert("location", frame=F(t0))
+    b.rotation_euler = (0, 0, 0); b.keyframe_insert("rotation_euler", frame=F(t0))
+    b.location = p1; b.keyframe_insert("location", frame=F(t1))
+    b.rotation_euler = (3, 2, 4); b.keyframe_insert("rotation_euler", frame=F(t1))
+    VX.puffs(name + "_tr", tuple((Vector(p0) + Vector(p1)) / 2), t0 + (t1 - t0) * 0.5, n=6, radius=0.6, life=0.6, size=0.4,
+             color=(0.35, 0.3, 0.3))
+    sfx(t0, "whoosh", 0.5)
+    if boom:
+        explosion(name + "_ex", p1, t1, cam=cam, big=0.7)
+    return b
+
+
+def nether_fortress(g, x0, y0, z, L=40, W=14, H=10):
+    """A dark nether-brick fortress block: a long hall on pillars with arched windows, two towers and a walkway."""
+    for x in range(x0, x0 + L):
+        for y in range(y0, y0 + W):
+            edge = x in (x0, x0 + L - 1) or y in (y0, y0 + W - 1)
+            g[x, y, z] = "nether_bricks"
+            for k in range(1, H):
+                if edge:
+                    win = 3 <= k <= 5 and (x - x0) % 5 == 2 and y in (y0, y0 + W - 1)
+                    g[x, y, z + k] = None if win else "nether_bricks"
+            g[x, y, z + H] = "nether_bricks"
+            if edge and (x + y) % 2 == 0:
+                g[x, y, z + H + 1] = "nether_bricks"
+        if (x - x0) % 6 == 0:
+            for zz in range(z - 16, z):
+                for dy in (0, W - 1):
+                    g[x, y0 + dy, zz] = "nether_bricks"
+    for tx in (x0 - 3, x0 + L - 2):
+        for dx in range(5):
+            for dy in range(5):
+                for k in range(-16, H + 8):
+                    if dx in (0, 4) or dy in (0, 4):
+                        g[tx + dx, y0 + W // 2 - 2 + dy, z + k] = "nether_bricks"
+    for k in range(1, 4):
+        g[x0 + L // 2, y0, z + k] = None; g[x0 + L // 2 + 1, y0, z + k] = None
+    return (x0 + L // 2 + 1, y0, z + 1)

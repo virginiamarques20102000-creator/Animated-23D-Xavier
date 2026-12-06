@@ -2,6 +2,7 @@
 Runs in any python with numpy + PIL (also inside Blender). make_atlas() -> assets/voxel/atlas.png,
 skins painted by paint_skin(kind) -> {part: {face: HxWx3 array}}."""
 import os
+import math
 import numpy as np
 
 T = 16                      # pixels per block tile
@@ -611,6 +612,109 @@ for i, y in enumerate((-2, 0, 2, 4)):
 RIGS["spider"] = (_sp, _sp_lay, _sp_gait)
 
 
+# --- nether / end mobs
+_gh = {"body": (16, 16, 16)}
+_gh_lay = {"body": ((0, 0, 22), (0, 0, 8))}
+_gh_gait = []
+for i, (tx, ty) in enumerate(((-5, -5), (0, -5), (5, -5), (-5, 0), (0, 0), (5, 0), (-5, 5), (0, 5), (5, 5))):
+    nm = f"t{i}"
+    _gh[nm] = (2, 2, 8 + (i * 5) % 7)
+    _gh_lay[nm] = ((tx, ty, 22), (0, 0, -(8 + (i * 5) % 7) / 2))
+    _gh_gait.append((nm, 1 if i % 2 else -1, 0))
+RIGS["ghast"] = (_gh, _gh_lay, _gh_gait)
+_bl = {"head": (8, 8, 8), "ring": (1, 1, 1)}
+_bl_lay = {"ring": ((0, 0, 14), (0, 0, 0)), "head": ((0, 0, 22), (0, 0, 4))}
+for i in range(8):
+    a = i * math.pi / 4
+    nm = f"rod{i}"
+    _bl[nm] = (2, 2, 8)
+    _bl_lay[nm] = ((math.cos(a) * 6, math.sin(a) * 6, 2 if i % 2 else -3), (0, 0, 0), "ring")
+RIGS["blaze"] = (_bl, _bl_lay, [])
+RIGS["enderman"] = ({"head": (8, 8, 8), "body": (8, 4, 12), "armR": (2, 2, 30), "armL": (2, 2, 30),
+                     "legR": (2, 2, 30), "legL": (2, 2, 30)},
+                    {"legR": ((-2, 0, 30), (0, 0, -15)), "legL": ((2, 0, 30), (0, 0, -15)),
+                     "body": ((0, 0, 30), (0, 0, 6)), "head": ((0, 0, 42), (0, 0, 4)),
+                     "armR": ((-5, 0, 41), (0, 0, -14)), "armL": ((5, 0, 41), (0, 0, -14))}, _BIPED_GAIT)
+RIGS["wither_skeleton"] = ({"head": (8, 8, 8), "body": (8, 4, 12), "armR": (2, 2, 12), "armL": (2, 2, 12),
+                            "legR": (2, 2, 12), "legL": (2, 2, 12)},
+                           {"legR": ((-2, 0, 12), (0, 0, -6)), "legL": ((2, 0, 12), (0, 0, -6)),
+                            "body": ((0, 0, 12), (0, 0, 6)), "head": ((0, 0, 24), (0, 0, 4)),
+                            "armR": ((-5, 0, 22), (0, 0, -4)), "armL": ((5, 0, 22), (0, 0, -4))}, _BIPED_GAIT)
+
+
+RIGS["warden"] = ({"head": (16, 16, 16), "body": (18, 10, 20), "armR": (8, 8, 28), "armL": (8, 8, 28),
+                   "legR": (6, 6, 13), "legL": (6, 6, 13)},
+                  {"legR": ((-5, 0, 13), (0, 0, -6.5)), "legL": ((5, 0, 13), (0, 0, -6.5)),
+                   "body": ((0, 0, 13), (0, 0, 10)), "head": ((0, 0, 33), (0, 0, 8)),
+                   "armR": ((-13, 0, 31), (0, 0, -13)), "armL": ((13, 0, 31), (0, 0, -13))}, _BIPED_GAIT)
+
+
+def _warden(rng):
+    D, T = "#0f2a33", "#1c4a55"
+    P = {k: _part(rng, v, {"*": D}, 0.1) for k, v in RIGS["warden"][0].items()}
+    for k in P:
+        for fc in P[k].values():
+            h, w = fc.shape[:2]
+            for _ in range(max(2, h * w // 60)):
+                y, x = rng.integers(0, h), rng.integers(0, w)
+                fc[y:y + 2, x:x + 2] = hexc(T)
+    f = P["body"]["front"]
+    f[6:14, 4:14] = hexc("#5fd6e0"); f[8:12, 6:12] = hexc("#c8fbff")      # glowing sculk heart in the ribs
+    hf = P["head"]["front"]
+    hf[:] = _noise(rng, D, 0.1, hf.shape[:2])
+    hf[18:24, 6:26] = hexc("#0a1a20")                                      # no eyes, a wide dark mouth
+    for side in ("left", "right"):
+        P["head"][side][4:14, 2:10] = hexc("#3fb8c4")                       # the antler-like "ears"
+    return P
+
+
+def _ghast(rng):
+    W = "#eeeeee"
+    P = {k: _part(rng, v, {"*": W}, 0.04) for k, v in RIGS["ghast"][0].items()}
+    f = P["body"]["front"]
+    f[5:7, 2:6] = hexc("#5a5a5a"); f[5:7, 10:14] = hexc("#5a5a5a")             # closed, sad eyes
+    f[6:8, 3:5] = hexc("#b03030"); f[6:8, 11:13] = hexc("#b03030")             # tear streaks
+    f[10:13, 5:11] = hexc("#3a3a3a")                                           # mouth
+    for k in P:
+        if k.startswith("t"):
+            for fc in P[k].values():
+                fc[-2:] = hexc("#c8c8c8")
+    return P
+
+
+def _blaze(rng):
+    Y, Y2 = "#f0c040", "#c07818"
+    P = {k: _part(rng, v, {"*": Y2 if k.startswith("rod") else Y}, 0.12) for k, v in RIGS["blaze"][0].items()}
+    f = P["head"]["front"]
+    f[:] = _noise(rng, Y, 0.15, f.shape[:2])
+    f[6:8, 2:6] = hexc("#2a1a08"); f[6:8, 10:14] = hexc("#2a1a08")
+    f[11:13, 4:12] = hexc("#7a4010")
+    return P
+
+
+def _enderman(rng):
+    B = "#151515"
+    P = {k: _part(rng, v, {"*": B}, 0.06) for k, v in RIGS["enderman"][0].items()}
+    f = P["head"]["front"]
+    f[9:11, 1:6] = hexc("#e070ff"); f[9:11, 10:15] = hexc("#e070ff")
+    f[9:11, 3:4] = hexc("#ffffff"); f[9:11, 12:13] = hexc("#ffffff")
+    return P
+
+
+def _wither_skeleton(rng):
+    B, D = "#262626", "#101010"
+    P = {k: _part(rng, v, {"*": B}, 0.08) for k, v in RIGS["wither_skeleton"][0].items()}
+    f = P["head"]["front"]
+    f[6:10, 3:7] = hexc(D); f[6:10, 9:13] = hexc(D); f[13, 3:13] = hexc("#0a0a0a")
+    for x in range(4, 13, 2):
+        f[12:15, x] = hexc("#0a0a0a")
+    fr = P["body"]["front"]
+    fr[:, 7:9] = hexc("#3a3a3a")
+    for y in range(2, 14, 3):
+        fr[y, 3:13] = hexc("#3a3a3a")
+    return P
+
+
 def _pig(rng):
     PK = "#eea0a0"
     P = {k: _part(rng, v, {"*": PK}, 0.07) for k, v in RIGS["pig"][0].items()}
@@ -741,6 +845,13 @@ ITEMS["arrow"] = ["................", "................", "................", ".
                   "................", "................", "SS..........KK..", ".SHHHHHHHHHHKKK.", "SS..........KK..",
                   "................", "................", "................", "................", "................",
                   "................"]
-ITEM_COLS = {"S": "#e8e8e8", "I": "#9a9a9a", "K": "#1a1a1a", "W": "#e6e6e6", "L": "#9a9a9a", "B": "#6b4f2e", "H": "#4a3420"}
+ITEMS["pearl"] = ["................"] * 4 + ["......KKKK......", ".....KGGGGK.....", "....KGTGGGGK....", "....KGGGGGGK....",
+                                              "....KGGGGTGK....", "....KGGGGGGK....", ".....KGGGGK.....", "......KKKK......"] + ["................"] * 4
+ITEMS["eye"] = ["................"] * 4 + ["......KKKK......", ".....KGGGGK.....", "....KGGTTGGK....", "....KGTKKTGK....",
+                                            "....KGTKKTGK....", "....KGGTTGGK....", ".....KGGGGK.....", "......KKKK......"] + ["................"] * 4
+ITEMS["rod"] = ["..............KK", ".............KYK", "............KYK.", "...........KYK..", "..........KYK...",
+                ".........KYK....", "........KYK.....", ".......KYK......", "......KYK.......", ".....KYK........",
+                "....KYK.........", "...KYK..........", "..KYK...........", ".KYK............", "KYK.............", "KK.............."]
+ITEM_COLS = {"G": "#1f6f5a", "T": "#6fe0c0", "Y": "#f0b030", "S": "#e8e8e8", "I": "#9a9a9a", "K": "#1a1a1a", "W": "#e6e6e6", "L": "#9a9a9a", "B": "#6b4f2e", "H": "#4a3420"}
 TIERS = {"wood": ("#c29a5c", "#8a6a3e"), "stone": ("#a3a3a3", "#6a6a6a"), "iron": ("#e6e6e6", "#9a9a9a"),
          "diamond": ("#8af7f0", "#2bb3ab"), "gold": ("#ffe46a", "#c9a227")}
