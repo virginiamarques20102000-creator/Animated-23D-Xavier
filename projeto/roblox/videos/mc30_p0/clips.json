@@ -1,0 +1,82 @@
+[
+ {
+  "clip": 0,
+  "part": 1,
+  "shot": 25,
+  "t0": 54.452999999999996,
+  "f0": 1308,
+  "frames": 67,
+  "move": "rise",
+  "transition": "cut"
+ },
+ {
+  "clip": 1,
+  "part": 2,
+  "shot": 29,
+  "t0": 107.635,
+  "f0": 2584,
+  "frames": 53,
+  "move": "high",
+  "transition": "slide"
+ },
+ {
+  "clip": 2,
+  "part": 6,
+  "shot": 5,
+  "t0": 15.868,
+  "f0": 382,
+  "frames": 62,
+  "move": "orbit",
+  "transition": "cut"
+ },
+ {
+  "clip": 3,
+  "part": 4,
+  "shot": 6,
+  "t0": 16.33,
+  "f0": 393,
+  "frames": 58,
+  "move": "high",
+  "transition": "cut"
+ },
+ {
+  "clip": 4,
+  "part": 5,
+  "shot": 24,
+  "t0": 74.02,
+  "f0": 1777,
+  "frames": 60,
+  "move": "low",
+  "transition": "cut"
+ },
+ {
+  "clip": 5,
+  "part": 6,
+  "shot": 38,
+  "t0": 125.02,
+  "f0": 3001,
+  "frames": 24,
+  "move": "push",
+  "transition": "cut"
+ },
+ {
+  "clip": 6,
+  "part": 7,
+  "shot": 14,
+  "t0": 41.14,
+  "f0": 988,
+  "frames": 58,
+  "move": "dolly",
+  "transition": "cut"
+ },
+ {
+  "clip": 7,
+  "part": 7,
+  "shot": 21,
+  "t0": 57.652,
+  "f0": 1385,
+  "frames": 72,
+  "move": "rise",
+  "transition": "flash"
+ }
+]
