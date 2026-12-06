@@ -98,6 +98,7 @@ class Video:
         reset()
         VX.reset_cache()
         CUES.clear()
+        core.HUDS.clear()
         setup_render(F(S["t0"]), F(S["t1"]) - 1, res=self.res, samples=samples, pct=pct)
         S["fn"]()
         if self.cfg.get("light") == "golden" and not D.objects.get("golden_sun") and not S.get("indoor"):

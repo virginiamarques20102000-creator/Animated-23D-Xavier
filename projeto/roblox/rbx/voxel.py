@@ -17,7 +17,7 @@ def assets():
     import rbx
     VDIR = os.path.join(rbx.ASSETS, "voxel")
     atlas = os.path.join(VDIR, "atlas.png")
-    if not os.path.exists(atlas):
+    if not os.path.exists(atlas) or os.path.getmtime(atlas) < os.path.getmtime(vtex.__file__):
         vtex.make_atlas(atlas)
     return VDIR
 
@@ -25,6 +25,31 @@ def assets():
 def _img(path):
     im = D.images.load(path, check_existing=True)
     return im
+
+
+def plant_mat(path):
+    """Atlas material where pure black is see-through (crossed-quad plants), two-sided."""
+    if "blocks_plant" in _M:
+        return _M["blocks_plant"]
+    m = pixel_mat("blocks_plant", path)
+    nt = m.node_tree
+    tx = next(n for n in nt.nodes if n.type == "TEX_IMAGE")
+    b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    sep = nt.nodes.new("ShaderNodeSeparateColor")
+    nt.links.new(tx.outputs["Color"], sep.inputs[0])
+    a1 = nt.nodes.new("ShaderNodeMath"); a1.operation = "ADD"
+    a2 = nt.nodes.new("ShaderNodeMath"); a2.operation = "ADD"
+    gt = nt.nodes.new("ShaderNodeMath"); gt.operation = "GREATER_THAN"; gt.inputs[1].default_value = 0.01
+    nt.links.new(sep.outputs[0], a1.inputs[0]); nt.links.new(sep.outputs[1], a1.inputs[1])
+    nt.links.new(a1.outputs[0], a2.inputs[0]); nt.links.new(sep.outputs[2], a2.inputs[1])
+    nt.links.new(a2.outputs[0], gt.inputs[0]); nt.links.new(gt.outputs[0], b.inputs["Alpha"])
+    m.use_backface_culling = False
+    for attr, v in (("surface_render_method", "DITHERED"), ("blend_method", "HASHED")):
+        try:
+            setattr(m, attr, v)
+        except Exception:
+            pass
+    return m
 
 
 def pixel_mat(name, path, emit=0.0, rough=0.92, tint_socket=False):
@@ -90,7 +115,23 @@ BLOCKS = {  # name: (top, side, bottom), group
     "chest": (("chest_top", "chest_side", "chest_top"), "solid"),
     "water": (("water",) * 3, "solid"),
     "lava": (("lava",) * 3, "glow"),
+    "crafting": (("crafting_top", "crafting_side", "planks"), "solid"),
+    "furnace": (("furnace_side", "furnace_side", "furnace_side"), "solid"),
+    "wool_white": (("wool_white",) * 3, "solid"), "hay": (("hay_top", "hay_side", "hay_top"), "solid"),
+    "bookshelf": (("planks", "bookshelf", "planks"), "solid"), "nether_bricks": (("nether_bricks",) * 3, "solid"),
+    "soul_sand": (("soul_sand",) * 3, "solid"), "glowstone": (("glowstone",) * 3, "glow"),
+    "frame": (("frame_top", "frame_side", "end_stone"), "solid"), "end_portal": (("end_portal",) * 3, "glow"),
+    "portal": (("portal",) * 3, "glow"), "dark_leaves": (("dark_leaves",) * 3, "solid"),
+    "dark_log": (("log_top", "dark_log", "log_top"), "solid"), "sculk": (("sculk",) * 3, "solid"),
+    "deepslate": (("deepslate",) * 3, "solid"), "magma": (("magma",) * 3, "glow"),
+    "iron_block": (("iron_block",) * 3, "solid"), "gold_block": (("gold_block",) * 3, "solid"),
+    "diamond_block": (("diamond_block",) * 3, "solid"), "door": (("planks", "door", "planks"), "solid"),
+    "bed": (("bed_top", "wool_red", "planks"), "solid"),
+    "wheat": (("wheat",) * 3, "plant"), "carrots": (("carrots",) * 3, "plant"), "potatoes": (("potatoes",) * 3, "plant"),
+    "flower": (("flower",) * 3, "plant"), "tall_grass": (("tall_grass",) * 3, "plant"), "cobweb": (("cobweb",) * 3, "plant"),
 }
+PLANT_QUADS = [[(0.1, 0.1, 0), (0.9, 0.9, 0), (0.9, 0.9, 1), (0.1, 0.1, 1)],
+               [(0.9, 0.1, 0), (0.1, 0.9, 0), (0.1, 0.9, 1), (0.9, 0.1, 1)]]
 DIRS = [((1, 0, 0), [(1, 0, 0), (1, 1, 0), (1, 1, 1), (1, 0, 1)]),
         ((-1, 0, 0), [(0, 1, 0), (0, 0, 0), (0, 0, 1), (0, 1, 1)]),
         ((0, 1, 0), [(1, 1, 0), (0, 1, 0), (0, 1, 1), (1, 1, 1)]),
@@ -155,10 +196,16 @@ def build(g, name="world", coll=None, keys=None, origin=(0, 0, 0), cull=None):
         kind = g.b[p]
         (top, side, bot), grp = BLOCKS[kind]
         x, y, z = p
+        if grp == "plant":
+            for qd in PLANT_QUADS:
+                groups.setdefault(grp, []).append(([(x + c[0] - origin[0], y + c[1] - origin[1], z + c[2] - origin[2])
+                                                    for c in qd], _tile_uv(top)))
+            continue
         for n, corners in DIRS:
             q = (x + n[0], y + n[1], z + n[2])
             nb = occ.get(q) if isinstance(occ, dict) else (q if q in occ else None)
-            if nb is not None and not (nb == "glass" and kind != "glass") and not (nb == "water" and kind != "water"):
+            if nb is not None and not (nb == "glass" and kind != "glass") and not (nb == "water" and kind != "water") \
+                    and BLOCKS.get(nb, (None, "solid"))[1] != "plant":
                 continue
             t = top if n[2] == 1 else bot if n[2] == -1 else side
             if n == (0, -1, 0) and p in g.front:
@@ -177,8 +224,8 @@ def build(g, name="world", coll=None, keys=None, origin=(0, 0, 0), cull=None):
         me.from_pydata(verts, [], polys)
         uvl = me.uv_layers.new(name="UV")
         uvl.data.foreach_set("uv", [c for uv in uvs for c in uv])
-        me.materials.append(pixel_mat("blocks_glow" if grp == "glow" else "blocks", atlas,
-                                      emit=6.0 if grp == "glow" else 0.0))
+        me.materials.append(plant_mat(atlas) if grp == "plant" else
+                            pixel_mat("blocks_glow" if grp == "glow" else "blocks", atlas, emit=6.0 if grp == "glow" else 0.0))
         ob = D.objects.new(f"{name}_{grp}", me)
         _link(ob, coll)
         ob.location = origin
@@ -414,24 +461,32 @@ class Mob:
         self.root.scale = (scale,) * 3
         self.coll = coll
         self.piv = {}
-        P = vtex.CREEPER_PARTS if kind == "creeper" else vtex.SKELETON_PARTS if kind == "skeleton" else vtex.PARTS
-        if kind == "creeper":
+        self.base = {}
+        if kind in vtex.RIGS:
+            P, lay, self.gait = vtex.RIGS[kind]
+        elif kind == "creeper":
+            P = vtex.CREEPER_PARTS
             lay = {  # part: (pivot px, mesh centre relative to pivot px)
                 "legFR": ((-2, -4, 6), (0, 0, -3)), "legFL": ((2, -4, 6), (0, 0, -3)),
                 "legBR": ((-2, 4, 6), (0, 0, -3)), "legBL": ((2, 4, 6), (0, 0, -3)),
                 "body": ((0, 0, 6), (0, 0, 6)), "head": ((0, 0, 18), (0, 0, 4)),
             }
+            self.gait = [("legFR", 1, 0), ("legBL", 1, 0), ("legFL", -1, 0), ("legBR", -1, 0)]
         else:
+            P = vtex.SKELETON_PARTS if kind == "skeleton" else vtex.PARTS
             aw = P["armR"][0]
             lay = {
                 "legR": ((-2, 0, 12), (0, 0, -6)), "legL": ((2, 0, 12), (0, 0, -6)),
                 "body": ((0, 0, 12), (0, 0, 6)), "head": ((0, 0, 24), (0, 0, 4)),
                 "armR": ((-4 - aw / 2, 0, 22), (0, 0, -4)), "armL": ((4 + aw / 2, 0, 22), (0, 0, -4)),
             }
-        for part, (pv, c) in lay.items():
+            self.gait = [("legR", 1, 0), ("legL", -1, 0)]
+        for part in lay:                                   # parents first
+            pv, c = lay[part][0], lay[part][1]
+            par = lay[part][2] if len(lay[part]) > 2 else None
             e = D.objects.new(f"{name}_{part}", None)
             _link(e, coll)
-            e.parent = self.root
+            e.parent = self.piv[par] if par else self.root
             e.location = tuple(v * PX for v in pv)
             e.rotation_mode = "XYZ"
             me = _part_mesh(f"{name}_{part}_m", P[part], uv, part, self.m, tuple(v * PX for v in c))
@@ -439,6 +494,13 @@ class Mob:
             _link(ob, coll)
             ob.parent = e
             self.piv[part] = e
+        if kind == "spider":                               # legs splayed and drooping
+            for part in self.piv:
+                if part.startswith("leg"):
+                    sx = -1 if part[3] == "R" else 1
+                    i = int(part[4])
+                    self.base[part] = (0, sx * 28, -sx * (i - 1.5) * 22)
+                    self.piv[part].rotation_euler = tuple(math.radians(v) for v in self.base[part])
         if kind == "hero":
             bp = _part_mesh(f"{name}_pack", (6, 3, 8), uv, "body", mat("pack_m", (0.24, 0.16, 0.09), rough=0.9),
                             (0, 3.5 * PX, 7 * PX))
@@ -461,7 +523,8 @@ class Mob:
 
     def rot(self, t, part, x=0.0, y=0.0, z=0.0, interp="BEZIER"):
         e = self.piv[part]
-        e.rotation_euler = (math.radians(x), math.radians(y), math.radians(z))
+        bx, by, bz = self.base.get(part, (0, 0, 0))
+        e.rotation_euler = (math.radians(x + bx), math.radians(y + by), math.radians(z + bz))
         e.keyframe_insert("rotation_euler", frame=F(t))
         set_interp(e, "rotation_euler", F(t), interp)
         return self
@@ -482,14 +545,13 @@ class Mob:
             self.at(t0, yaw=yaw)
         self.at(t0, p0, interp="LINEAR"); self.at(t1, p1, interp="LINEAR")
         n = max(2, int((t1 - t0) * rate * 2))
-        legs = ("legFR", "legBL", "legFL", "legBR") if self.kind == "creeper" else ("legR", "legL")
         for i in range(n + 1):
             t = t0 + (t1 - t0) * i / n
             s = swing * (1 if i % 2 else -1) if 0 < i < n else 0
-            if self.kind == "creeper":
-                self.rot(t, "legFR", s); self.rot(t, "legBL", s); self.rot(t, "legFL", -s); self.rot(t, "legBR", -s)
-            else:
-                self.rot(t, "legR", s); self.rot(t, "legL", -s)
+            for part, sign, axis in self.gait:
+                v = [0, 0, 0]; v[axis] = s * sign * (0.5 if axis == 2 else 1)
+                self.rot(t, part, *v)
+            if "armR" in self.piv:
                 if zombie:
                     self.rot(t, "armR", -90 + s * 0.15); self.rot(t, "armL", -90 - s * 0.15)
                 elif arms:
@@ -550,7 +612,7 @@ class Mob:
         return item_ob
 
 
-def item(name, sprite="sword", coll=None, px=0.04, cracked=False):
+def item(name, sprite="sword", coll=None, px=0.04, cracked=False, tier="iron"):
     """Extruded pixel item (one thin cube per pixel), handle at the origin."""
     rows = vtex.ITEMS[sprite]
     verts, polys, cols = [], [], []
@@ -573,9 +635,11 @@ def item(name, sprite="sword", coll=None, px=0.04, cracked=False):
     me = D.meshes.new(name)
     me.from_pydata(verts, [], polys)
     letters = sorted(set(cols))
+    tw, tl = vtex.TIERS.get(tier, vtex.TIERS["iron"])
     for L in letters:
-        me.materials.append(mat(f"item_{L}", tuple(vtex.hexc(vtex.ITEM_COLS[L]) / 255.0), rough=0.6,
-                                metal=0.3 if L in "WL" else 0.0))
+        hx = tw if L == "W" else tl if L == "L" else vtex.ITEM_COLS[L]
+        me.materials.append(mat(f"item_{L}_{tier if L in 'WL' else ''}", tuple(vtex.hexc(hx) / 255.0), rough=0.6,
+                                metal=0.3 if L in "WL" and tier in ("iron", "diamond", "gold") else 0.0))
     me.polygons.foreach_set("material_index", [letters.index(L) for L in cols])
     ob = D.objects.new(name, me)
     _link(ob, coll)
@@ -663,10 +727,30 @@ def sky(mode="night", sun_elev=35.0, sun_az=-30.0, haze=(60, 140), coll=None):
         cols = [(0.0, (1.0, 0.55, 0.3)), (0.18, (0.55, 0.45, 0.6)), (1.0, (0.12, 0.18, 0.4))]
         strength, lcol, lstr, disc = 1.0, (1, 0.6, 0.35), 3.5, (1, 0.7, 0.4)
         fog = (0.7, 0.5, 0.45)
+    elif mode == "dawn":
+        cols = [(0.0, (1.0, 0.62, 0.42)), (0.15, (0.6, 0.6, 0.85)), (1.0, (0.2, 0.35, 0.75))]
+        strength, lcol, lstr, disc = 1.0, (1, 0.75, 0.55), 3.8, (1, 0.8, 0.55)
+        fog = (0.85, 0.65, 0.6)
+    elif mode == "cave":
+        cols = [(0.0, (0.0, 0.0, 0.0)), (1.0, (0.0, 0.0, 0.0))]
+        strength, lcol, lstr, disc = 0.0, (0.6, 0.7, 1.0), 0.0, None
+        fog = (0.01, 0.01, 0.015)
+    elif mode == "nether":
+        cols = [(0.0, (0.35, 0.06, 0.03)), (1.0, (0.12, 0.02, 0.01))]
+        strength, lcol, lstr, disc = 1.0, (1.0, 0.45, 0.3), 1.2, None
+        fog = (0.4, 0.07, 0.03)
+    elif mode == "end":
+        cols = [(0.0, (0.04, 0.02, 0.07)), (1.0, (0.01, 0.0, 0.02))]
+        strength, lcol, lstr, disc = 1.0, (0.75, 0.68, 0.95), 1.8, None
+        fog = (0.05, 0.03, 0.08)
+    elif mode == "storm":
+        cols = [(0.0, (0.16, 0.17, 0.2)), (1.0, (0.05, 0.055, 0.07))]
+        strength, lcol, lstr, disc = 1.0, (0.65, 0.7, 0.85), 1.2, None
+        fog = (0.12, 0.13, 0.16)
     else:
-        cols = [(0.0, (0.75, 0.86, 1.0)), (0.3, (0.45, 0.65, 1.0)), (1.0, (0.3, 0.5, 0.95))]
+        cols = [(0.0, (0.3, 0.5, 1.0)), (0.2, (0.14, 0.32, 0.95)), (1.0, (0.05, 0.15, 0.7))]
         strength, lcol, lstr, disc = 1.0, (1, 0.96, 0.88), 4.5, (1, 1, 0.85)
-        fog = (0.72, 0.82, 1.0)
+        fog = (0.3, 0.5, 1.0)
     cr.elements[0].position, cr.elements[0].color = cols[0][0], (*cols[0][1], 1)
     cr.elements[1].position, cr.elements[1].color = cols[-1][0], (*cols[-1][1], 1)
     for pos, c in cols[1:-1]:
@@ -674,12 +758,12 @@ def sky(mode="night", sun_elev=35.0, sun_az=-30.0, haze=(60, 140), coll=None):
     # light the scene less than the camera sees (the sky colour is mostly for looks)
     lp = nt.nodes.new("ShaderNodeLightPath")
     mr = nt.nodes.new("ShaderNodeMapRange")
-    mr.inputs["To Min"].default_value = 5.0 if mode == "night" else 0.6
+    mr.inputs["To Min"].default_value = {"night": 5.0, "cave": 0.0, "nether": 2.5, "end": 4.0, "storm": 1.2}.get(mode, 0.6)
     mr.inputs["To Max"].default_value = strength
     nt.links.new(lp.outputs["Is Camera Ray"], mr.inputs["Value"])
     nt.links.new(ramp.outputs["Color"], bg.inputs["Color"])
     nt.links.new(mr.outputs["Result"], bg.inputs["Strength"])
-    if mode == "night":   # stars
+    if mode in ("night", "end"):   # stars
         vor = nt.nodes.new("ShaderNodeTexVoronoi"); vor.inputs["Scale"].default_value = 160
         nt.links.new(nrm.outputs[0], vor.inputs["Vector"])
         cmp = nt.nodes.new("ShaderNodeMath"); cmp.operation = "LESS_THAN"; cmp.inputs[1].default_value = 0.035
@@ -696,15 +780,16 @@ def sky(mode="night", sun_elev=35.0, sun_az=-30.0, haze=(60, 140), coll=None):
     ld = D.lights.new("sun", "SUN"); ld.energy = lstr; ld.color = lcol; ld.angle = math.radians(1.0)
     sun = D.objects.new("sun", ld); _link(sun, coll)
     sun.rotation_euler = (-to_sun).to_track_quat("-Z", "Y").to_euler()
-    m = mat("disc_m", disc, emit=disc, estr=6 if mode != "night" else 3)
-    dob = _box_ob("sky_disc", (26, 26, 1), m, coll)
-    dob.location = to_sun * 420
-    dob.rotation_euler = to_sun.to_track_quat("Z", "Y").to_euler()
-    for a in ("visible_shadow", "visible_diffuse", "visible_glossy"):
-        try:
-            setattr(dob, a, False)
-        except Exception:
-            pass
+    if disc:
+        m = mat("disc_m", disc, emit=disc, estr=6 if mode != "night" else 3)
+        dob = _box_ob("sky_disc", (26, 26, 1), m, coll)
+        dob.location = to_sun * 420
+        dob.rotation_euler = to_sun.to_track_quat("Z", "Y").to_euler()
+        for a in ("visible_shadow", "visible_diffuse", "visible_glossy"):
+            try:
+                setattr(dob, a, False)
+            except Exception:
+                pass
     if haze:
         set_haze(*haze, fog)
     return sun, to_sun
@@ -725,6 +810,10 @@ def set_haze(start, depth, color):
     mx.inputs["B"].default_value = (*color, 1)
     mul = ng.nodes.new("ShaderNodeMath"); mul.operation = "MULTIPLY"; mul.inputs[1].default_value = 0.85
     ng.links.new(rl.outputs["Mist"], mul.inputs[0])
-    ng.links.new(mul.outputs[0], mx.inputs["Factor"])
+    lt = ng.nodes.new("ShaderNodeMath"); lt.operation = "LESS_THAN"; lt.inputs[1].default_value = 0.9999
+    ng.links.new(rl.outputs["Mist"], lt.inputs[0])                       # the sky itself keeps its own gradient
+    keep = ng.nodes.new("ShaderNodeMath"); keep.operation = "MULTIPLY"
+    ng.links.new(mul.outputs[0], keep.inputs[0]); ng.links.new(lt.outputs[0], keep.inputs[1])
+    ng.links.new(keep.outputs[0], mx.inputs["Factor"])
     ng.links.new(src, mx.inputs["A"])
     ng.links.new(mx.outputs["Result"], out.inputs[0])

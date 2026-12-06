@@ -12,6 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import shotkit
 from rbx.core import F, CUES
+from rbx import core
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 slug, mode = argv[0], argv[1]
@@ -43,6 +44,7 @@ probs = V.check()
 for p in probs:
     say("TIMELINE:", p)
 all_cues = []
+all_huds = []
 for i in ids:
     t0 = time.time()
     try:
@@ -67,6 +69,7 @@ for i in ids:
         elif mode == "cues":
             S = V.build(i, samples=1, pct=10)
             all_cues += [dict(c, shot=i) for c in CUES]
+            all_huds += list(core.HUDS)
         say(f"shot {i:02d} ok {time.time() - t0:.1f}s")
     except Exception:
         say(f"shot {i:02d} FAILED\n" + traceback.format_exc())
@@ -74,4 +77,8 @@ if mode == "cues":
     all_cues.sort(key=lambda c: c["t"])
     json.dump(all_cues, open(os.path.join(vdir, "audio", "cues.json"), "w"), indent=1)
     say(f"cues: {len(all_cues)} -> audio/cues.json")
+    if all_huds:
+        all_huds.sort(key=lambda h: h["t0"])
+        json.dump(all_huds, open(os.path.join(vdir, "hud.json"), "w"), indent=1)
+        say(f"hud: {len(all_huds)} segments -> hud.json")
 log.close()

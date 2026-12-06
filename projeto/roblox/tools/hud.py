@@ -27,6 +27,66 @@ COLS = {"X": (20, 20, 20), "R": (214, 34, 34), "W": (255, 190, 190), "M": (170, 
         "A": (200, 200, 205), "I": (150, 150, 155), "C": (196, 140, 64), "D": (150, 96, 40), "K": (20, 20, 20),
         "L": (154, 154, 154), "H": (74, 52, 32)}
 EMPTY = (60, 60, 60)
+GLYPHS = {  # 5x7 pixel font (title cards)
+    "D": ["XXXX.", "X...X", "X...X", "X...X", "X...X", "X...X", "XXXX."],
+    "I": ["XXX", ".X.", ".X.", ".X.", ".X.", ".X.", "XXX"],
+    "A": [".XXX.", "X...X", "X...X", "XXXXX", "X...X", "X...X", "X...X"],
+    "F": ["XXXXX", "X....", "X....", "XXXX.", "X....", "X....", "X...."],
+    "M": ["X...X", "XX.XX", "X.X.X", "X.X.X", "X...X", "X...X", "X...X"],
+    "0": [".XXX.", "X...X", "X..XX", "X.X.X", "XX..X", "X...X", ".XXX."],
+    "1": ["..X..", ".XX..", "..X..", "..X..", "..X..", "..X..", "XXXXX"],
+    "2": [".XXX.", "X...X", "....X", "..XX.", ".X...", "X....", "XXXXX"],
+    "3": [".XXX.", "X...X", "....X", "..XX.", "....X", "X...X", ".XXX."],
+    "4": ["...X.", "..XX.", ".X.X.", "X..X.", "XXXXX", "...X.", "...X."],
+    "5": ["XXXXX", "X....", "XXXX.", "....X", "....X", "X...X", ".XXX."],
+    "6": ["..XX.", ".X...", "X....", "XXXX.", "X...X", "X...X", ".XXX."],
+    "7": ["XXXXX", "....X", "...X.", "..X..", ".X...", ".X...", ".X..."],
+    "8": [".XXX.", "X...X", "X...X", ".XXX.", "X...X", "X...X", ".XXX."],
+    "9": [".XXX.", "X...X", "X...X", ".XXXX", "....X", "...X.", ".XX.."],
+    " ": ["...", "...", "...", "...", "...", "...", "..."],
+}
+
+
+def title_img(txt, px):
+    """Pixel text with the game's hard drop shadow."""
+    gl = [GLYPHS.get(c, GLYPHS[" "]) for c in txt.upper()]
+    W = sum(len(g[0]) + 1 for g in gl) + 1
+    im = Image.new("RGBA", ((W + 1) * px, 9 * px), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for off, col in ((1, (62, 62, 62, 255)), (0, (255, 255, 255, 255))):
+        x = 0
+        for g in gl:
+            for r, row in enumerate(g):
+                for c, ch in enumerate(row):
+                    if ch == "X":
+                        X, Y = (x + c + off) * px, (r + off) * px
+                        d.rectangle([X, Y, X + px - 1, Y + px - 1], fill=col)
+            x += len(g[0]) + 1
+    return im
+
+
+def draw_title(im, seg, t):
+    W, H = im.size
+    k = (t - seg["t0"]) / max(1e-6, seg["t1"] - seg["t0"])
+    age = t - seg["t0"]
+    left = seg["t1"] - t
+    px = int(H / 1080 * 22)
+    ti = title_img(seg["title"], px)
+    # pop: overshoot then settle; fade out in the last 0.35 s
+    sc = 1.0 if age > 0.3 else (0.4 + 0.75 * (age / 0.22) if age < 0.22 else 1.15 - 0.15 * (age - 0.22) / 0.08)
+    a = max(0.0, min(1.0, left / 0.35, age / 0.08))
+    ti = ti.resize((max(1, int(ti.width * sc)), max(1, int(ti.height * sc))), Image.NEAREST)
+    if a < 1:
+        ti.putalpha(ti.getchannel("A").point(lambda v: int(v * a)))
+    y = int(H * seg.get("title_y", 0.38)) - ti.height // 2
+    # dark band behind it
+    band = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    bd = ImageDraw.Draw(band)
+    bh = int(px * 13 * min(1.0, age / 0.15))
+    bd.rectangle([0, y + ti.height // 2 - bh // 2, W, y + ti.height // 2 + bh // 2], fill=(0, 0, 0, int(95 * a)))
+    im.alpha_composite(band)
+    im.alpha_composite(ti, (W // 2 - ti.width // 2, y))
+    return im
 
 
 def sprite(rows, s, fade=None, cols=COLS, half=False):
@@ -66,6 +126,8 @@ def draw(frame, seg, t, fi):
     W, H = frame.size
     s = H / 1080.0
     im = frame.convert("RGBA")
+    if "title" in seg:
+        return draw_title(im, seg, t).convert("RGB")
     ov = Image.new("RGBA", im.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
     px = max(1, int(round(4 * s)))           # icon pixel size
@@ -164,14 +226,18 @@ def main():
     for f in files:
         fi = int(os.path.basename(f)[:-4])
         t = (fi - 1) / 30.0
-        seg = next((s for s in segs if s["t0"] <= t < s["t1"]), None)
+        act = [s for s in segs if s["t0"] <= t < s["t1"]]
+        act.sort(key=lambda s: "title" in s)                 # titles on top
         dst = os.path.join(out, os.path.basename(f))
-        if seg is None:
-            if os.path.exists(dst):
-                os.remove(dst)
+        if os.path.exists(dst):
+            os.remove(dst)
+        if not act:
             os.link(f, dst) if hasattr(os, "link") else Image.open(f).save(dst)
             continue
-        draw(Image.open(f), seg, t, fi).save(dst, compress_level=1)
+        im = Image.open(f)
+        for seg in act:
+            im = draw(im, seg, t, fi)
+        im.save(dst, compress_level=1)
     print(f"hud: {len(files)} frames -> {out}")
 
 
@@ -179,7 +245,9 @@ if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[2] == "--test":       # python tools/hud.py <slug> --test frame.png t
         segs = json.load(open(os.path.join(ROOT, "videos", sys.argv[1], "hud.json")))
         t = float(sys.argv[4])
-        seg = next(s for s in segs if s["t0"] <= t < s["t1"])
-        draw(Image.open(sys.argv[3]).resize((1920, 1080)), seg, t, 1).save("/tmp/claude-0/s/719644009468/scratchpad/hud_test.png")
+        im = Image.open(sys.argv[3]).resize((1920, 1080))
+        for seg in sorted([s for s in segs if s["t0"] <= t < s["t1"]], key=lambda s: "title" in s):
+            im = draw(im, seg, t, 1)
+        im.save("/tmp/claude-0/s/719644009468/scratchpad/hud_test.png")
     else:
         main()

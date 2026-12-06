@@ -589,6 +589,13 @@ class Cam:
 
 # ------------------------------------------------------------------ sound cues (collected per build)
 CUES = []
+HUDS = []   # game HUD / title segments declared by shots (written to hud.json by the "cues" pass)
+
+
+def hud(t0, t1, **kw):
+    """Declare a HUD segment for tools/hud.py: hearts, food, armor, xp, level, cross, hurt_at, title, ..."""
+    kw.setdefault("hotbar", False)          # the user asked for no item squares
+    HUDS.append(dict(t0=round(float(t0), 3), t1=round(float(t1), 3), **kw))
 
 
 def sfx(t, name, vol=1.0, dur=None):
