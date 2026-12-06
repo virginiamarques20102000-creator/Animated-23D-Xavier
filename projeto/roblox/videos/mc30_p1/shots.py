@@ -10,6 +10,13 @@ W_ = V.w
 INTRO = dict(armor=3, xp=0.42, level=12)
 
 
+def cutaway(g, sx, sy):
+    """Take out the hut's +X wall (the camera sits in its place for the indoor shots)."""
+    for y in range(sy + 1, sy + 3):
+        for z in range(1, 4):
+            g[sx + 4, y, z] = None
+
+
 def intro_hud():
     hud(W_(10), W_(20) - 0.87, hearts=4.0, hearts1=3.5, food=2.0, food1=1.5, cross=True, **INTRO)
     hud(W_(20) - 0.87, W_(20), hearts=3.5, food=1.5, cross=True, **INTRO)
@@ -222,14 +229,17 @@ def s09():
     floor, spots = MC.cavern(g, (0, 0, 0), size=(36, 30, 16), seed=5)
     VX.build(g, "cave")
     VX.sky("cave", 30, 0, haze=(18, 70))
-    fz = floor.get((-6, -5), 0) + 1
-    tor = [(-8, -7, fz + 2.2), (2, -9, floor.get((2, -9), 0) + 2.5), (-12, 2, floor.get((-12, 2), 0) + 2.5)]
-    MC.cave_lights(spots, floor, (0, 0, 0), energy=1.6, torches=tor)
-    h = MC.hero_at((-9, -9, floor.get((-9, -9), 0) + 1), yaw=225, tool="pick", tier="iron")
-    h.walk(t0, t1, (-9, -9, floor.get((-9, -9), 0) + 1), (-6, -6, fz), rate=2.2)
+    F = lambda x, y: floor.get((x, y), 0) + 1
+    fz = F(-6, -3)
+    tor = [(-9, -6, F(-9, -6) + 1.2), (-3, 2, F(-3, 2) + 1.5), (0, -7, F(0, -7) + 1.5)]
+    MC.cave_lights(spots, floor, (0, 0, 0), energy=0.9, torches=tor)
+    light("cavekey", "POINT", (-8, -5, fz + 3.5), energy=400, color=(1, 0.7, 0.4), size=1.5)
+    light("cavefill2", "AREA", (-2, -3, fz + 9), energy=500, color=(0.5, 0.6, 1.0), size=16)
+    h = MC.hero_at((-9, -3, F(-9, -3)), yaw=-90, tool="pick", tier="iron")
+    h.walk(t0, t1, (-9, -3, F(-9, -3)), (-5, -2.5, F(-5, -3)), rate=2.2)
     cam = Cam(lens=20)
-    cam.key(t0, (-13, -13, fz + 2.2), (0, 0, fz + 2), lens=20)
-    cam.key(t1, (-12, -12.5, fz + 1.8), (2, 2, fz + 2.5), lens=22)
+    cam.key(t0, (-13, -6, F(-13, -6) + 2.0), (0, -2, fz + 1.5), lens=20)
+    cam.key(t1, (-12, -7, F(-12, -7) + 1.8), (3, -1, fz + 1.8), lens=22)
     sfx(t0, "wind", 0.4)
 
 
@@ -267,9 +277,9 @@ def s11():
     h = MC.hero_at((2, -16, hz), yaw=200, tier="diamond")
     h.swing(t0 + 2.0, big=True); h.swing(t0 + 2.5, big=True)
     cam = Cam(lens=22)
-    cam.key(t0, (6, -27, hz + 2.0), (6, 0, 16), lens=20)
-    cam.key(t0 + 2.2, (5, -24, hz + 1.5), (3, -6, 12), lens=22)
-    cam.key(t1, (4, -26, hz + 3), (-14, -8, 16), lens=24)
+    cam.key(t0, (10, -26, hz + 2.5), (12, 4, 20), lens=20)
+    cam.key(t0 + 2.2, (8, -24, hz + 2.0), (3, -6, 12), lens=22)
+    cam.key(t1, (8, -25, hz + 3), (-14, -8, 16), lens=22)
     MC.shake(cam, t0 + 2.1, t0 + 2.8, amp=0.03)
     sfx(t0 + 2.0, "whoosh", 0.8); sfx(t0 + 2.05, "thud", 1.0); sfx(t0 + 2.5, "thud", 1.0)
 
@@ -426,8 +436,8 @@ def s20():
                             edit=lambda g, H: [VX.tree(g, x, y, H[(x, y)] + 1, random.Random(x)) for x, y in ((3, 6), (-5, 10), (8, 12))])
     z = H[(3, 6)] + 1
     cam = Cam(lens=18)
-    cam.key(t0, (1.5, 3.5, z + 0.3), (3.5, 6.5, z + 7), lens=18)
-    cam.key(t1, (0.5, 2.0, z + 0.6), (3.5, 6.5, z + 7.5), lens=20)
+    cam.key(t0, (0.0, 1.0, z + 0.4), (3.5, 6.5, z + 6), lens=18)
+    cam.key(t1, (-1.0, 0.0, z + 0.7), (3.5, 6.5, z + 6.5), lens=20)
 
 
 @V.shot(21, W_(124), W_(128), "os animais pareciam brinquedos: pig, cow and sheep grazing up close")
@@ -690,15 +700,15 @@ def s37():
     t0, t1 = W_(230), W_(242)
     sx, sy = MC.SHELTER
     g, H, ex = MC.overworld(bounds=(-25, -15, 35, 35), mode="night", sun=(20, 60), shelter=True,
-                            edit=lambda g, H: [g.__setitem__((sx + 2, sy, 1), "dirt"), g.__setitem__((sx + 2, sy, 2), "dirt")])
+                            edit=lambda g, H: [g.__setitem__((sx + 2, sy, 1), "dirt"), g.__setitem__((sx + 2, sy, 2), "dirt"), cutaway(g, sx, sy)])
     VX.torch("intorch", (sx + 1.3, sy + 2.9, 2.2), energy=110)
     h = MC.hero_at((sx + 2.6, sy + 1.6, 1), yaw=200, sword=False)
     h.pose(t0, head=(5, 0, 0)); h.pose(t0 + 4.0, head=(0, 0, -40)); h.pose(t0 + 6.5, head=(0, 0, 40)); h.pose(t1, head=(0, 0, 0))
     zb = VX.Mob("zout", "zombie", (sx + 2.5, sy - 4, 1), yaw=0)
     zb.walk(t0, t1, (sx - 3, sy - 3, 1), (sx + 2.5, sy - 1.2, 1), rate=1.6, zombie=True)
     cam = Cam(lens=20)
-    cam.key(t0, (sx + 3.6, sy + 2.6, 2.6), (sx + 1.8, sy + 0.6, 1.8), lens=18)
-    cam.key(t1, (sx + 3.4, sy + 2.5, 2.4), (sx + 2.2, sy + 0.8, 1.9), lens=20)
+    cam.key(t0, (sx + 4.5, sy + 2.0, 2.5), (sx + 1.5, sy + 1.4, 1.8), lens=18)
+    cam.key(t1, (sx + 4.4, sy + 1.9, 2.4), (sx + 1.8, sy + 1.2, 1.9), lens=20)
     sfx(t0 + 3.5, "zombie", 0.7); sfx(t0 + 7.5, "zombie", 0.6)
 
 
@@ -756,7 +766,8 @@ def s40():
 def s41():
     t0, t1 = W_(263), W_(270)
     sx, sy = MC.SHELTER
-    g, H, ex = MC.overworld(bounds=(-40, -45, 40, 25), mode="dawn", sun=(10, -70), shelter=True, haze=(15, 70))
+    g, H, ex = MC.overworld(bounds=(-40, -45, 40, 25), mode="dawn", sun=(10, -70), shelter=True, haze=(15, 70),
+                            clear=lambda x, y: -16 < x < 26 and -34 < y < 14)
     rnd = random.Random(4)
     for i in range(14):
         kind = ("zombie", "skeleton", "spider")[i % 3]
@@ -803,7 +814,8 @@ def s42():
 @V.shot(43, W_(284), W_(297), "Decidi aproveitar a luz do dia para explorar: aerial follow over hills in bright sun")
 def s43():
     t0, t1 = W_(284), W_(297)
-    g, H, ex = MC.overworld(bounds=(-60, -60, 30, 10), mode="day", sun=(45, -40), animals=8, t_anim=(t0, t1))
+    g, H, ex = MC.overworld(bounds=(-60, -60, 30, 10), mode="day", sun=(45, -40), animals=8, t_anim=(t0, t1),
+                            clear=lambda x, y: abs((x - y)) < 7 and x < 2)
     pts = [(-4, -6), (-18, -20), (-34, -34)]
     h = MC.hero_at((-4, -6, MC.ground_z(H, -4, -6)), yaw=180, tool="sword", tier="stone")
     tm = [t0, (t0 + t1) / 2, t1]
@@ -811,8 +823,8 @@ def s43():
         a, b = pts[i], pts[i + 1]
         h.walk(tm[i], tm[i + 1], (a[0], a[1], MC.ground_z(H, *a)), (b[0], b[1], MC.ground_z(H, *b)), rate=2.6)
     cam = Cam(lens=26)
-    cam.key(t0, (6, 2, 14), (-4, -6, 1), lens=26)
-    cam.key(t1, (-26, -24, 18), (-34, -34, 2), lens=26)
+    cam.key(t0, (4, 2, 9), (-4, -6, 1.5), lens=28)
+    cam.key(t1, (-26, -26, 9), (-34, -34, 2), lens=28)
 
 
 @V.shot(44, W_(297), W_(299), "Consegui carvao: POV pick hits a coal ore block")
@@ -906,16 +918,16 @@ def s48():
     t0, t1 = W_(322), W_(325)
     sx, sy = MC.SHELTER
     def ed(g, H):
-        g[sx + 2, sy, 1] = "dirt"; g[sx + 2, sy, 2] = "dirt"
+        g[sx + 2, sy, 1] = "dirt"; g[sx + 2, sy, 2] = "dirt"; cutaway(g, sx, sy)
     g, H, ex = MC.overworld(bounds=(-20, -15, 30, 30), mode="dusk", sun=(5, -100), shelter=True, edit=ed)
     VX.torch("intorch", (sx + 1.3, sy + 2.9, 2.2), energy=110)
-    bed = [VX.cube("bed0", "bed", (sx + 3.5, sy + 1.5, 1.28), size=1.0), VX.cube("bed1", "bed", (sx + 3.5, sy + 2.5, 1.28), size=1.0)]
+    bed = [VX.cube("bed0", "bed", (sx + 2.5, sy + 1.5, 1.28), size=1.0), VX.cube("bed1", "bed", (sx + 2.5, sy + 2.5, 1.28), size=1.0)]
     for b in bed:
         b.scale = (1, 1, 0.56)
     MC.pop_in(bed, t0 + 0.5, dur=0.18)
     cam = Cam(lens=20)
-    cam.key(t0, (sx + 1.2, sy + 0.9, 2.6), (sx + 3.5, sy + 2, 1.2), lens=20)
-    cam.key(t1, (sx + 1.4, sy + 1.0, 2.4), (sx + 3.5, sy + 2, 1.2), lens=22)
+    cam.key(t0, (sx + 4.5, sy + 1.0, 2.5), (sx + 2.3, sy + 2.0, 1.3), lens=20)
+    cam.key(t1, (sx + 4.4, sy + 1.2, 2.4), (sx + 2.3, sy + 2.0, 1.3), lens=22)
     sfx(t0 + 0.5, "place", 0.8); sfx(t0 + 0.55, "sparkle", 0.6)
 
 
@@ -925,20 +937,20 @@ def s49():
     sx, sy = MC.SHELTER
     def ed(g, H):
         g[sx + 2, sy, 1] = "dirt"; g[sx + 2, sy, 2] = "dirt"
-        g[sx + 3, sy + 1, 1] = "bed"; g[sx + 3, sy + 2, 1] = "bed"
+        g[sx + 2, sy + 1, 1] = "bed"; g[sx + 2, sy + 2, 1] = "bed"; cutaway(g, sx, sy)
     g, H, ex = MC.overworld(bounds=(-20, -15, 30, 30), mode="night", sun=(20, 60), shelter=True, edit=ed)
     VX.torch("intorch", (sx + 1.3, sy + 2.9, 2.2), energy=110)
-    h = MC.hero_at((sx + 2.0, sy + 1.4, 1), yaw=90, sword=False)
+    h = MC.hero_at((sx + 3.4, sy + 1.4, 1), yaw=90, sword=False)
     tl = t0 + 2.0
-    h.walk(t0, tl - 0.4, (sx + 2.0, sy + 1.4, 1), (sx + 3.5, sy + 1.5, 1), rate=2)
+    h.walk(t0, tl - 0.4, (sx + 3.4, sy + 1.4, 1), (sx + 2.5, sy + 1.5, 1), rate=2)
     R = h.root
-    R.location = (sx + 3.5, sy + 1.5, 1); R.keyframe_insert("location", frame=F(tl))
+    R.location = (sx + 2.5, sy + 1.5, 1); R.keyframe_insert("location", frame=F(tl))
     R.rotation_euler = (0, 0, math.radians(180)); R.keyframe_insert("rotation_euler", frame=F(tl))
-    R.location = (sx + 3.5, sy + 1.1, 1.7); R.keyframe_insert("location", frame=F(tl + 0.4))
+    R.location = (sx + 2.5, sy + 1.1, 1.7); R.keyframe_insert("location", frame=F(tl + 0.4))
     R.rotation_euler = (math.radians(90), 0, math.radians(180)); R.keyframe_insert("rotation_euler", frame=F(tl + 0.4))
     cam = Cam(lens=22)
-    cam.key(t0, (sx + 1.2, sy + 0.8, 2.7), (sx + 3.5, sy + 2, 1.3), lens=22)
-    cam.key(t1, (sx + 1.5, sy + 1.0, 2.5), (sx + 3.5, sy + 2, 1.3), lens=24)
+    cam.key(t0, (sx + 4.5, sy + 1.0, 2.6), (sx + 2.3, sy + 2.0, 1.3), lens=20)
+    cam.key(t1, (sx + 4.4, sy + 1.2, 2.5), (sx + 2.3, sy + 2.0, 1.3), lens=22)
     vs = bpy.context.scene.view_settings
     for tt, ev in ((tl + 0.8, 0), (tl + 1.8, -9), (tl + 3.4, -9), (tl + 4.6, 1.2), (t1, 0.6)):
         vs.exposure = ev; vs.keyframe_insert("exposure", frame=F(tt))
@@ -1030,9 +1042,9 @@ def s54():
         x, y = vx - 16 + i * 2.5, vy - 4 - i
         m = VX.Mob(f"va{i}", k, (x, y, 1), yaw=rnd.uniform(0, 360)); MC.graze(m, t0, t1, seed=i)
     cam = Cam(lens=24)
-    cam.key(t0, (vx - 24, vy - 18, 12), (vx - 6, vy, 2), lens=24)
-    cam.key(t0 + (t1 - t0) * 0.5, (vx - 8, vy - 20, 7), (vx, vy - 14, 1.5), lens=24)
-    cam.key(t1, (vx + 10, vy - 12, 6), (vx + 2, vy + 2, 2.5), lens=26)
+    cam.key(t0, (vx - 24, vy - 22, 14), (vx - 6, vy, 2), lens=24)
+    cam.key(t0 + (t1 - t0) * 0.5, (vx - 6, vy - 26, 10), (vx, vy - 12, 1.5), lens=24)
+    cam.key(t1, (vx + 14, vy - 16, 9), (vx + 2, vy + 2, 2.5), lens=26)
     sfx(t0, "crowd", 0.25)
 
 
@@ -1141,15 +1153,18 @@ def s59():
     h = MC.hero_at((vx + 14, vy - 1, 1), yaw=-90, tool="sword", tier="stone")
     h.pose(t0, head=(0, 0, 0)); h.pose(t1 - 2, head=(-5, 0, 10))
     cam = Cam(lens=26)
-    cam.key(t0, (vx + 8, vy - 8, 6), (vx, vy, 2), lens=26)
-    cam.key(t1, (vx + 10, vy - 6, 4.5), (vx + 34, vy + 2, 4), lens=28, ease="EASE_IN_OUT")
+    cam.key(t0, (vx + 20, vy - 14, 15), (vx + 4, vy, 2), lens=24)
+    cam.key(t1, (vx + 18, vy - 12, 12), (vx + 34, vy + 2, 4), lens=26, ease="EASE_IN_OUT")
     sfx(t1 - 3, "wind", 0.6)
 
 
 @V.shot(60, W_(420), W_(437), "monstros escondidos entre as arvores: inside the dark forest edge, eyes in the gloom")
 def s60():
     t0, t1 = W_(420), W_(437)
-    g, H, ex = MC.overworld(bounds=(60, -30, 110, 25), mode="night", sun=(10, 60), dark_forest=True, tufts=True, haze=(8, 45))
+    g, H, ex = MC.overworld(bounds=(60, -30, 110, 25), mode="night", sun=(40, 60), dark_forest=True, tufts=True, haze=(10, 55),
+                            clear=lambda x, y: x < 80 and abs(y + 3) < 3)
+    light("dfill", "AREA", (85, -3, 30), energy=60000, color=(0.45, 0.55, 1.0), size=40)
+    light("dkey", "POINT", (74, -6, 4), energy=500, color=(0.6, 0.7, 1.0), size=2)
     rnd = random.Random(8)
     for i in range(8):
         kind = ("zombie", "spider", "creeper", "skeleton")[i % 4]
