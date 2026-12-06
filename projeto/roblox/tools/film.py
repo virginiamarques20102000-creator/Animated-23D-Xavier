@@ -190,6 +190,95 @@ def to60(src, fps=60):
     return out
 
 
+def teaser_video(path):
+    """The opening montage (tools/teaser.py clips): hard cuts, one slide wipe (before -> after), a white
+    flash at the end; trailer drums on every cut, braams at the start and the flash, whooshes."""
+    tdir = os.path.join(STUDIO, "videos", "mc30_p0")
+    clips = json.load(open(os.path.join(tdir, "clips.json")))
+    frames = []                                     # (clip index, file)
+    for c in clips:
+        d = os.path.join(tdir, "clips", f"c{c['clip']:02d}")
+        fs = sorted(os.listdir(d))
+        frames.append([os.path.join(d, f) for f in fs])
+    import make_score2 as M
+    import soundfile as sf
+    SLIDE = 8
+    # timeline of frames, with the slide transitions overlapping
+    seq, cut_frames, n = [], [], 0
+    for i, c in enumerate(clips):
+        fs = frames[i]
+        start = len(seq)
+        if i > 0 and clips[i - 1]["transition"] == "slide":
+            start -= SLIDE
+            for j in range(SLIDE):                  # overlap: next clip slides in from the right
+                seq[start + j] = ("slide", seq[start + j][1], fs[j], (j + 1) / (SLIDE + 1))
+            seq += [("one", f) for f in fs[SLIDE:]]
+        else:
+            seq += [("one", f) for f in fs]
+        cut_frames.append(start)
+    total = len(seq)
+    secs = total / FPS
+    # sound
+    sr = M.SR
+    a = np.zeros(int((secs + 1.0) * sr))
+    M.add(a, 0, M.braam(0.45, 4.0))
+    for k, root in ((0, 45), (1, 41), (2, 40), (3, 45)):
+        M.add(a, int(k * secs / 4 * sr), M.strings(M.hz(root - 12), secs / 4 + 0.4, amp=0.10, att=0.4, bright=420))
+    for i, f0 in enumerate(cut_frames):
+        t = f0 / FPS
+        M.add(a, int(t * sr), M.taiko(0.55, 56))
+        M.add(a, int((t + 0.42) * sr), M.taiko(0.3, 80))
+    fl = (total - 7) / FPS
+    M.add(a, int((fl - 1.6) * sr), M.riser(1.6, 0.16))
+    M.add(a, int(fl * sr), M.braam(0.5, 1.2))
+    a = M.reverb(a, 2.2) * 0.35 + a
+    wh, wsr = sf.read(os.path.join(STUDIO, "sfx", "whoosh.wav"))
+    if wh.ndim > 1:
+        wh = wh.mean(1)
+    if wsr != sr:
+        wh = np.interp(np.arange(0, len(wh), wsr / sr), np.arange(len(wh)), wh)
+    for f0 in cut_frames[1:]:
+        M.add(a, int(max(0, f0 / FPS - 0.25) * sr), wh * 0.35)
+    a = a[:int(secs * sr)]
+    a = np.tanh(a * 1.4) / 1.4
+    a = a / (np.max(np.abs(a)) + 1e-9) * 0.85
+    a[-int(0.3 * sr):] *= np.linspace(1, 0.6, int(0.3 * sr))
+    wav = path + ".wav"
+    sf.write(wav, np.stack([a, a], 1), sr)
+    vf = f"{GRADE},drawbox=x=0:y=0:w=iw:h={BAR}:color=black:t=fill,drawbox=x=0:y=ih-{BAR}:w=iw:h={BAR}:color=black:t=fill"
+    ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+                           "-r", str(FPS), "-i", "-", "-i", wav, "-vf", vf, "-c:v", "libx264", "-preset", "medium",
+                           "-crf", "16", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+                           "-t", f"{secs:.3f}", path], stdin=subprocess.PIPE)
+
+    def img(f):
+        im = Image.open(f).convert("RGB")
+        return im if im.size == (W, H) else im.resize((W, H), Image.LANCZOS)
+    for i, item in enumerate(seq):
+        if item[0] == "one":
+            im = img(item[1])
+        else:
+            _, fa, fb, k = item
+            A, Bm = img(fa), img(fb)
+            e = k * k * (3 - 2 * k)
+            x = int(W * (1 - e))
+            im = A.copy(); im.paste(Bm.crop((0, 0, W - x, H)), (x, 0))
+        # punch-in zoom on the first frames after each cut (the reference's snappy starts)
+        for f0 in cut_frames:
+            if 0 <= i - f0 < 5:
+                z = 1.0 + 0.04 * (1 - (i - f0) / 5)
+                w2, h2 = int(W * z), int(H * z)
+                im = im.resize((w2, h2), Image.BICUBIC).crop(((w2 - W) // 2, (h2 - H) // 2, (w2 - W) // 2 + W, (h2 - H) // 2 + H))
+        if i >= total - 7:                           # white flash out
+            k = (i - (total - 7)) / 6
+            im = Image.blend(im, Image.new("RGB", (W, H), (255, 255, 255)), min(1.0, k))
+        ff.stdin.write(im.tobytes())
+    ff.stdin.close(); ff.wait()
+    os.remove(wav)
+    print(f"film: teaser {path} {secs:.1f}s", flush=True)
+    return path, secs
+
+
 def end_card(path, top, bottom, secs=6.0):
     lay = main_title(top, bottom)
     n = int(secs * FPS)
@@ -263,6 +352,16 @@ if __name__ == "__main__":
             part_audio(slug, o.music_db)
         ttl = (o.title_at, o.title_at + o.title_len, top, bottom) if k == o.title_part else None
         parts.append(part_video(slug, ttl))
+    tz = os.path.join(STUDIO, "videos", "mc30_p0", "clips.json")
+    if o.only_part is None and os.path.exists(tz):
+        tp = os.path.join(STUDIO, "videos", "mc30_p0", "out", "teaser.mp4")
+        os.makedirs(os.path.dirname(tp), exist_ok=True)
+        if o.reuse and os.path.exists(tp.replace(".mp4", f"_{o.fps}.mp4" if o.fps else ".mp4")):
+            d = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", tp],
+                                     capture_output=True, text=True).stdout)
+            parts.insert(0, (tp, d))
+        else:
+            parts.insert(0, teaser_video(tp))
     if o.fps:
         res = []
         for p, d in parts:
