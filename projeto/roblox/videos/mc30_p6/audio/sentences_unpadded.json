@@ -1,0 +1,541 @@
+[
+ {
+  "text": "Dia vinte e um.",
+  "start": 0.0,
+  "end": 0.68,
+  "startFrame": 0,
+  "endFrame": 20,
+  "words": [
+   0,
+   3
+  ]
+ },
+ {
+  "text": "Quando voltei para casa, percebi que minha fortaleza ainda precisava de muitas melhorias.",
+  "start": 1.06,
+  "end": 5.26,
+  "startFrame": 32,
+  "endFrame": 158,
+  "words": [
+   4,
+   16
+  ]
+ },
+ {
+  "text": "Eu tinha conseguido derrotar o Ender Dragon, mas minha base ainda não era tão impressionante quanto gostaria.",
+  "start": 5.68,
+  "end": 10.62,
+  "startFrame": 170,
+  "endFrame": 319,
+  "words": [
+   17,
+   33
+  ]
+ },
+ {
+  "text": "Decidi começar um projeto gigantesco.",
+  "start": 10.92,
+  "end": 12.86,
+  "startFrame": 328,
+  "endFrame": 386,
+  "words": [
+   34,
+   38
+  ]
+ },
+ {
+  "text": "Uma construção que fosse capaz de proteger todos os meus recursos e se tornar o centro de todo aquele território.",
+  "start": 13.1,
+  "end": 18.82,
+  "startFrame": 393,
+  "endFrame": 565,
+  "words": [
+   39,
+   58
+  ]
+ },
+ {
+  "text": "Mas, para isso, precisaria de muitos materiais.",
+  "start": 19.12,
+  "end": 21.64,
+  "startFrame": 574,
+  "endFrame": 649,
+  "words": [
+   59,
+   65
+  ]
+ },
+ {
+  "text": "Então comecei uma nova expedição para conseguir pedra, madeira, vidro e outros blocos.",
+  "start": 21.86,
+  "end": 26.3,
+  "startFrame": 656,
+  "endFrame": 789,
+  "words": [
+   66,
+   78
+  ]
+ },
+ {
+  "text": "Dia vinte e dois.",
+  "start": 26.71,
+  "end": 27.5,
+  "startFrame": 801,
+  "endFrame": 825,
+  "words": [
+   79,
+   82
+  ]
+ },
+ {
+  "text": "Passei praticamente o dia inteiro construindo.",
+  "start": 28.04,
+  "end": 29.98,
+  "startFrame": 841,
+  "endFrame": 899,
+  "words": [
+   83,
+   88
+  ]
+ },
+ {
+  "text": "Aumentei as muralhas, construí torres enormes e preparei uma entrada muito mais resistente.",
+  "start": 30.3,
+  "end": 34.88,
+  "startFrame": 909,
+  "endFrame": 1046,
+  "words": [
+   89,
+   101
+  ]
+ },
+ {
+  "text": "Também criei uma área de armazenamento para organizar todos os recursos que havia conseguido durante minha jornada.",
+  "start": 35.28,
+  "end": 41.22,
+  "startFrame": 1058,
+  "endFrame": 1237,
+  "words": [
+   102,
+   118
+  ]
+ },
+ {
+  "text": "Minha base estava finalmente começando a parecer um verdadeiro castelo.",
+  "start": 41.5,
+  "end": 45.0,
+  "startFrame": 1245,
+  "endFrame": 1350,
+  "words": [
+   119,
+   128
+  ]
+ },
+ {
+  "text": "Mas, enquanto trabalhava na parte externa, aconteceu algo que quase destruiu tudo.",
+  "start": 45.34,
+  "end": 49.16,
+  "startFrame": 1360,
+  "endFrame": 1475,
+  "words": [
+   129,
+   140
+  ]
+ },
+ {
+  "text": "Dia vinte e três.",
+  "start": 49.46,
+  "end": 50.18,
+  "startFrame": 1484,
+  "endFrame": 1505,
+  "words": [
+   141,
+   144
+  ]
+ },
+ {
+  "text": "Enquanto terminava os últimos detalhes da construção, ouvi um barulho muito familiar.",
+  "start": 50.64,
+  "end": 54.54,
+  "startFrame": 1519,
+  "endFrame": 1636,
+  "words": [
+   145,
+   156
+  ]
+ },
+ {
+  "text": "Quando olhei para trás, havia um Creeper praticamente encostado na minha muralha.",
+  "start": 54.92,
+  "end": 58.6,
+  "startFrame": 1648,
+  "endFrame": 1758,
+  "words": [
+   157,
+   168
+  ]
+ },
+ {
+  "text": "Antes que eu conseguisse reagir, ele explodiu!",
+  "start": 58.9,
+  "end": 61.2,
+  "startFrame": 1767,
+  "endFrame": 1836,
+  "words": [
+   169,
+   175
+  ]
+ },
+ {
+  "text": "Uma parte inteira da construção foi destruída.",
+  "start": 61.5,
+  "end": 63.72,
+  "startFrame": 1845,
+  "endFrame": 1912,
+  "words": [
+   176,
+   182
+  ]
+ },
+ {
+  "text": "Eu não podia acreditar.",
+  "start": 64.02,
+  "end": 65.14,
+  "startFrame": 1921,
+  "endFrame": 1954,
+  "words": [
+   183,
+   186
+  ]
+ },
+ {
+  "text": "Depois de passar horas construindo aquele lugar, um único Creeper conseguiu causar um prejuízo enorme.",
+  "start": 65.57,
+  "end": 70.26,
+  "startFrame": 1967,
+  "endFrame": 2108,
+  "words": [
+   187,
+   201
+  ]
+ },
+ {
+  "text": "Decidi que precisava melhorar todas as defesas da fortaleza.",
+  "start": 70.56,
+  "end": 73.68,
+  "startFrame": 2117,
+  "endFrame": 2210,
+  "words": [
+   202,
+   210
+  ]
+ },
+ {
+  "text": "Não queria passar o restante do desafio reconstruindo paredes destruídas.",
+  "start": 73.92,
+  "end": 77.46,
+  "startFrame": 2218,
+  "endFrame": 2324,
+  "words": [
+   211,
+   220
+  ]
+ },
+ {
+  "text": "Dia vinte e quatro.",
+  "start": 77.84,
+  "end": 78.58,
+  "startFrame": 2335,
+  "endFrame": 2357,
+  "words": [
+   221,
+   224
+  ]
+ },
+ {
+  "text": "Comecei a transformar minha fortaleza em uma verdadeira máquina de defesa.",
+  "start": 79.08,
+  "end": 82.96,
+  "startFrame": 2372,
+  "endFrame": 2489,
+  "words": [
+   225,
+   235
+  ]
+ },
+ {
+  "text": "Coloquei mais tochas, construí novas torres e reforcei os portões.",
+  "start": 83.2,
+  "end": 86.62,
+  "startFrame": 2496,
+  "endFrame": 2599,
+  "words": [
+   236,
+   245
+  ]
+ },
+ {
+  "text": "Também preparei armadilhas ao redor da construção.",
+  "start": 86.98,
+  "end": 89.42,
+  "startFrame": 2609,
+  "endFrame": 2683,
+  "words": [
+   246,
+   252
+  ]
+ },
+ {
+  "text": "Eu queria ter certeza de que nenhum monstro conseguiria entrar facilmente.",
+  "start": 89.78,
+  "end": 93.34,
+  "startFrame": 2693,
+  "endFrame": 2800,
+  "words": [
+   253,
+   263
+  ]
+ },
+ {
+  "text": "Mas, enquanto observava uma floresta próxima, percebi uma sombra enorme se movimentando entre as árvores.",
+  "start": 93.66,
+  "end": 98.74,
+  "startFrame": 2810,
+  "endFrame": 2962,
+  "words": [
+   264,
+   278
+  ]
+ },
+ {
+  "text": "Aquilo definitivamente não parecia ser um zumbi comum.",
+  "start": 99.09,
+  "end": 101.84,
+  "startFrame": 2973,
+  "endFrame": 3055,
+  "words": [
+   279,
+   286
+  ]
+ },
+ {
+  "text": "E eu estava prestes a descobrir o que era.",
+  "start": 102.16,
+  "end": 104.2,
+  "startFrame": 3065,
+  "endFrame": 3126,
+  "words": [
+   287,
+   295
+  ]
+ },
+ {
+  "text": "Dia vinte e cinco.",
+  "start": 104.54,
+  "end": 105.34,
+  "startFrame": 3136,
+  "endFrame": 3160,
+  "words": [
+   296,
+   299
+  ]
+ },
+ {
+  "text": "Decidi investigar aquela região.",
+  "start": 105.7,
+  "end": 107.3,
+  "startFrame": 3171,
+  "endFrame": 3219,
+  "words": [
+   300,
+   303
+  ]
+ },
+ {
+  "text": "Levei minha espada, meu escudo e meu arco.",
+  "start": 107.66,
+  "end": 109.52,
+  "startFrame": 3230,
+  "endFrame": 3286,
+  "words": [
+   304,
+   311
+  ]
+ },
+ {
+  "text": "A floresta era extremamente escura e havia algo muito estranho acontecendo ali.",
+  "start": 109.72,
+  "end": 113.26,
+  "startFrame": 3292,
+  "endFrame": 3398,
+  "words": [
+   312,
+   323
+  ]
+ },
+ {
+  "text": "O chão começou a tremer.",
+  "start": 113.54,
+  "end": 114.58,
+  "startFrame": 3406,
+  "endFrame": 3437,
+  "words": [
+   324,
+   328
+  ]
+ },
+ {
+  "text": "De repente, uma criatura gigantesca surgiu debaixo da terra.",
+  "start": 114.8,
+  "end": 117.8,
+  "startFrame": 3444,
+  "endFrame": 3534,
+  "words": [
+   329,
+   337
+  ]
+ },
+ {
+  "text": "Era um Warden!",
+  "start": 118.02,
+  "end": 118.72,
+  "startFrame": 3541,
+  "endFrame": 3562,
+  "words": [
+   338,
+   340
+  ]
+ },
+ {
+  "text": "Eu já tinha ouvido falar daquela criatura, mas nunca imaginei que encontraria uma tão perto da minha base.",
+  "start": 119.0,
+  "end": 124.28,
+  "startFrame": 3570,
+  "endFrame": 3728,
+  "words": [
+   341,
+   358
+  ]
+ },
+ {
+  "text": "Tentei me afastar lentamente, mas ela começou a reagir aos meus movimentos.",
+  "start": 124.54,
+  "end": 128.44,
+  "startFrame": 3736,
+  "endFrame": 3853,
+  "words": [
+   359,
+   370
+  ]
+ },
+ {
+  "text": "Eu sabia que não conseguiria vencer aquela batalha.",
+  "start": 128.92,
+  "end": 131.3,
+  "startFrame": 3868,
+  "endFrame": 3939,
+  "words": [
+   371,
+   378
+  ]
+ },
+ {
+  "text": "Minha única chance era fugir.",
+  "start": 131.52,
+  "end": 132.9,
+  "startFrame": 3946,
+  "endFrame": 3987,
+  "words": [
+   379,
+   383
+  ]
+ },
+ {
+  "text": "Dia vinte e seis.",
+  "start": 133.26,
+  "end": 133.8,
+  "startFrame": 3998,
+  "endFrame": 4014,
+  "words": [
+   384,
+   387
+  ]
+ },
+ {
+  "text": "A criatura continuava me seguindo.",
+  "start": 134.22,
+  "end": 135.9,
+  "startFrame": 4027,
+  "endFrame": 4077,
+  "words": [
+   388,
+   392
+  ]
+ },
+ {
+  "text": "Tentei me esconder, atravessei alguns corredores e procurei uma saída daquela floresta.",
+  "start": 136.22,
+  "end": 140.56,
+  "startFrame": 4087,
+  "endFrame": 4217,
+  "words": [
+   393,
+   404
+  ]
+ },
+ {
+  "text": "O Warden era muito mais poderoso do que qualquer monstro que eu havia enfrentado até aquele momento.",
+  "start": 140.92,
+  "end": 145.78,
+  "startFrame": 4228,
+  "endFrame": 4373,
+  "words": [
+   405,
+   421
+  ]
+ },
+ {
+  "text": "Consegui escapar por pouco, mas perdi parte dos meus equipamentos durante a fuga.",
+  "start": 146.08,
+  "end": 150.48,
+  "startFrame": 4382,
+  "endFrame": 4514,
+  "words": [
+   422,
+   434
+  ]
+ },
+ {
+  "text": "Quando finalmente cheguei à minha fortaleza, percebi que precisava me preparar melhor.",
+  "start": 150.94,
+  "end": 155.12,
+  "startFrame": 4528,
+  "endFrame": 4654,
+  "words": [
+   435,
+   445
+  ]
+ },
+ {
+  "text": "Aquela criatura estava muito mais próxima da minha casa do que eu imaginava.",
+  "start": 155.62,
+  "end": 159.38,
+  "startFrame": 4669,
+  "endFrame": 4781,
+  "words": [
+   446,
+   458
+  ]
+ },
+ {
+  "text": "E eu não queria encontrá-la novamente.",
+  "start": 159.72,
+  "end": 161.42,
+  "startFrame": 4792,
+  "endFrame": 4843,
+  "words": [
+   459,
+   464
+  ]
+ }
+]
