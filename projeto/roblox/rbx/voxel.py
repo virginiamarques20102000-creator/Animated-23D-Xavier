@@ -2,7 +2,7 @@
 blocky mobs with limb rigs, pixel items, debris / explosion puffs, night or day skies with distance haze."""
 import math, os, random
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from . import ASSETS, vtex
 from .core import D, F, _link, key, set_interp, fcurves, mat, sfx
 
@@ -616,9 +616,29 @@ class Mob:
         return self
 
     def hold(self, item_ob, arm="armR"):
+        """Held like in the game's third-person view: the sprite stands in the arm's side plane, the handle
+        in the fist and the blade/head pointing forward and a little up."""
         item_ob.parent = self.piv[arm]
-        item_ob.location = (0, -0.06, -11 * PX)
-        item_ob.rotation_euler = (math.radians(-90), 0, math.radians(90))
+        self.held = item_ob
+        sp = item_ob.get("sprite")
+        if sp is None:                                       # not a pixel item (a block, an eye...): old placement
+            item_ob.location = (0, -0.06, -11 * PX)
+            item_ob.rotation_euler = (math.radians(-90), 0, math.radians(90))
+            return item_ob
+        if sp == "shield":                                   # flat, facing forward, on the forearm
+            px = item_ob.get("px", 0.04)
+            w, h = item_ob.get("size", (12, 16))
+            item_ob.rotation_euler = (0, 0, 0)
+            item_ob.location = (-(w / 2 - 1.5) * px, -0.16, -8 * PX - (h / 2 - 0.5) * px)
+            return item_ob
+        up = math.radians(item_ob.get("tilt", 25))
+        fwd = lambda a: Vector((0, -math.cos(a), math.sin(a)))
+        xa, za = fwd(up - math.radians(45)), fwd(up + math.radians(45))
+        R = Matrix((xa, za.cross(xa), za)).transposed()
+        item_ob.rotation_euler = R.to_euler()
+        px = item_ob.get("px", 0.04)
+        grip = R @ Vector((1.6 * px, 0, 1.6 * px))           # a pixel or two up the handle sits in the fist
+        item_ob.location = Vector((0, -1.2 * PX, -10.5 * PX)) - grip
         self.held = item_ob
         return item_ob
 
@@ -653,6 +673,9 @@ def item(name, sprite="sword", coll=None, px=0.04, cracked=False, tier="iron"):
                                 metal=0.3 if L in "WL" and tier in ("iron", "diamond", "gold") else 0.0))
     me.polygons.foreach_set("material_index", [letters.index(L) for L in cols])
     ob = D.objects.new(name, me)
+    ob["px"] = px
+    ob["sprite"] = sprite
+    ob["size"] = (max(len(r) for r in rows), H)
     _link(ob, coll)
     return ob
 
