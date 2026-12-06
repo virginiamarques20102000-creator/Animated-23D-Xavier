@@ -1,0 +1,450 @@
+[
+ {
+  "t0": 0.1,
+  "t1": 2.46,
+  "title": "DIA 21",
+  "hotbar": false
+ },
+ {
+  "t0": 2.46,
+  "t1": 7.08,
+  "hearts": 10,
+  "food": 9,
+  "armor": 8,
+  "xp": 0.2,
+  "level": 30,
+  "hotbar": false
+ },
+ {
+  "t0": 7.08,
+  "t1": 12.32,
+  "hearts": 10,
+  "food": 9,
+  "armor": 8,
+  "xp": 0.2,
+  "level": 30,
+  "hotbar": false
+ },
+ {
+  "t0": 12.32,
+  "t1": 14.5,
+  "hearts": 10,
+  "food": 9,
+  "armor": 8,
+  "xp": 0.2,
+  "level": 30,
+  "hotbar": false
+ },
+ {
+  "t0": 20.52,
+  "t1": 23.26,
+  "hearts": 10,
+  "food": 9,
+  "armor": 8,
+  "xp": 0.2,
+  "level": 30,
+  "hotbar": false
+ },
+ {
+  "t0": 23.26,
+  "t1": 25.0,
+  "cross": true,
+  "hearts": 10,
+  "food": 9,
+  "armor": 8,
+  "xp": 0.2,
+  "level": 30,
+  "hotbar": false
+ },
+ {
+  "t0": 25.0,
+  "t1": 28.63,
+  "cross": true,
+  "hearts": 10,
+  "food": 9,
+  "armor": 8,
+  "xp": 0.2,
+  "level": 30,
+  "hotbar": false
+ },
+ {
+  "t0": 28.73,
+  "t1": 30.84,
+  "title": "DIA 22",
+  "hotbar": false
+ },
+ {
+  "t0": 30.84,
+  "t1": 33.1,
+  "hearts": 10,
+  "food": 9,
+  "armor": 8,
+  "xp": 0.2,
+  "level": 30,
+  "hotbar": false
+ },
+ {
+  "t0": 33.1,
+  "t1": 38.08,
+  "hearts": 10,
+  "food": 9,
+  "armor": 8,
+  "xp": 0.2,
+  "level": 30,
+  "hotbar": false
+ },
+ {
+  "t0": 38.08,
+  "t1": 44.3,
+  "hearts": 10,
+  "food": 9,
+  "armor": 8,
+  "xp": 0.2,
+  "level": 30,
+  "hotbar": false
+ },
+ {
+  "t0": 44.3,
+  "t1": 48.14,
+  "hearts": 10,
+  "food": 9,
+  "armor": 8,
+  "xp": 0.2,
+  "level": 30,
+  "hotbar": false
+ },
+ {
+  "t0": 48.14,
+  "t1": 52.76,
+  "hearts": 10,
+  "food": 9,
+  "armor": 8,
+  "xp": 0.2,
+  "level": 30,
+  "hotbar": false
+ },
+ {
+  "t0": 52.86,
+  "t1": 54.84,
+  "title": "DIA 23",
+  "hotbar": false
+ },
+ {
+  "t0": 54.84,
+  "t1": 59.12,
+  "hearts": 10,
+  "food": 9,
+  "armor": 8,
+  "xp": 0.2,
+  "level": 30,
+  "hotbar": false
+ },
+ {
+  "t0": 59.12,
+  "t1": 63.1,
+  "hearts": 10,
+  "food": 9,
+  "armor": 8,
+  "xp": 0.2,
+  "level": 30,
+  "hotbar": false
+ },
+ {
+  "t0": 63.1,
+  "t1": 63.4,
+  "hearts": 10,
+  "food": 9,
+  "armor": 8,
+  "xp": 0.2,
+  "level": 30,
+  "hotbar": false
+ },
+ {
+  "t0": 63.4,
+  "t1": 65.7,
+  "hearts": 10,
+  "hearts1": 6,
+  "food": 9,
+  "armor": 8,
+  "armor1": 6,
+  "xp": 0.2,
+  "level": 30,
+  "hurt_at": 63.4,
+  "hotbar": false
+ },
+ {
+  "t0": 68.22,
+  "t1": 69.77,
+  "hearts": 6,
+  "food": 9,
+  "armor": 6,
+  "xp": 0.2,
+  "level": 30,
+  "hotbar": false
+ },
+ {
+  "t0": 69.77,
+  "t1": 74.76,
+  "hearts": 6,
+  "food": 9,
+  "armor": 6,
+  "xp": 0.2,
+  "level": 30,
+  "hotbar": false
+ },
+ {
+  "t0": 74.76,
+  "t1": 78.12,
+  "hearts": 7,
+  "food": 9,
+  "armor": 6,
+  "xp": 0.2,
+  "level": 30,
+  "hotbar": false
+ },
+ {
+  "t0": 78.12,
+  "t1": 82.54,
+  "cross": true,
+  "hearts": 7,
+  "food": 8,
+  "armor": 6,
+  "xp": 0.2,
+  "level": 30,
+  "hotbar": false
+ },
+ {
+  "t0": 82.64,
+  "t1": 84.68,
+  "title": "DIA 24",
+  "hotbar": false
+ },
+ {
+  "t0": 84.68,
+  "t1": 88.8,
+  "hearts": 10,
+  "food": 9,
+  "armor": 8,
+  "xp": 0.2,
+  "level": 30,
+  "hotbar": false
+ },
+ {
+  "t0": 88.8,
+  "t1": 92.58,
+  "hearts": 10,
+  "food": 9,
+  "armor": 8,
+  "xp": 0.2,
+  "level": 30,
+  "hotbar": false
+ },
+ {
+  "t0": 92.58,
+  "t1": 95.38,
+  "hearts": 10,
+  "food": 9,
+  "armor": 8,
+  "xp": 0.2,
+  "level": 30,
+  "hotbar": false
+ },
+ {
+  "t0": 99.26,
+  "t1": 104.69,
+  "hearts": 10,
+  "food": 9,
+  "armor": 8,
+  "xp": 0.2,
+  "level": 30,
+  "hotbar": false
+ },
+ {
+  "t0": 110.74,
+  "t1": 112.7,
+  "title": "DIA 25",
+  "hotbar": false
+ },
+ {
+  "t0": 112.7,
+  "t1": 114.66,
+  "hearts": 10,
+  "food": 8,
+  "armor": 8,
+  "xp": 0.5,
+  "level": 31,
+  "hotbar": false
+ },
+ {
+  "t0": 114.66,
+  "t1": 116.72,
+  "hearts": 10,
+  "food": 8,
+  "armor": 8,
+  "xp": 0.5,
+  "level": 31,
+  "hotbar": false
+ },
+ {
+  "t0": 116.72,
+  "t1": 120.54,
+  "hearts": 10,
+  "food": 8,
+  "armor": 8,
+  "xp": 0.5,
+  "level": 31,
+  "hotbar": false
+ },
+ {
+  "t0": 120.54,
+  "t1": 121.8,
+  "hearts": 10,
+  "food": 8,
+  "armor": 8,
+  "xp": 0.5,
+  "level": 31,
+  "hotbar": false
+ },
+ {
+  "t0": 121.8,
+  "t1": 125.02,
+  "hearts": 10,
+  "food": 8,
+  "armor": 8,
+  "xp": 0.5,
+  "level": 31,
+  "hotbar": false
+ },
+ {
+  "t0": 126.0,
+  "t1": 131.54,
+  "hearts": 10,
+  "food": 8,
+  "armor": 8,
+  "xp": 0.5,
+  "level": 31,
+  "hotbar": false
+ },
+ {
+  "t0": 131.54,
+  "t1": 135.92,
+  "hearts": 10,
+  "food": 8,
+  "armor": 8,
+  "xp": 0.5,
+  "level": 31,
+  "hotbar": false
+ },
+ {
+  "t0": 135.92,
+  "t1": 137.32,
+  "hearts": 10,
+  "food": 8,
+  "armor": 8,
+  "xp": 0.5,
+  "level": 31,
+  "hotbar": false
+ },
+ {
+  "t0": 137.32,
+  "t1": 138.52,
+  "hearts": 10,
+  "hearts1": 3,
+  "food": 8,
+  "armor": 8,
+  "armor1": 4,
+  "xp": 0.5,
+  "level": 31,
+  "hurt_at": 137.32,
+  "hotbar": false
+ },
+ {
+  "t0": 138.52,
+  "t1": 140.76,
+  "hearts": 3,
+  "food": 7,
+  "armor": 4,
+  "xp": 0.5,
+  "level": 31,
+  "hotbar": false
+ },
+ {
+  "t0": 140.86,
+  "t1": 142.62,
+  "title": "DIA 26",
+  "hotbar": false
+ },
+ {
+  "t0": 144.62,
+  "t1": 149.32,
+  "hearts": 3,
+  "food": 6,
+  "armor": 4,
+  "xp": 0.5,
+  "level": 31,
+  "hotbar": false
+ },
+ {
+  "t0": 149.32,
+  "t1": 153.32,
+  "hearts": 4,
+  "food": 6,
+  "armor": 4,
+  "xp": 0.5,
+  "level": 31,
+  "hotbar": false
+ },
+ {
+  "t0": 153.32,
+  "t1": 154.48,
+  "hearts": 4,
+  "hearts1": 2,
+  "food": 6,
+  "armor": 4,
+  "armor1": 2,
+  "xp": 0.5,
+  "level": 31,
+  "hurt_at": 153.51999999999998,
+  "hotbar": false
+ },
+ {
+  "t0": 154.48,
+  "t1": 159.34,
+  "hearts": 2,
+  "food": 5,
+  "armor": 2,
+  "xp": 0.5,
+  "level": 31,
+  "hotbar": false
+ },
+ {
+  "t0": 159.34,
+  "t1": 164.02,
+  "hearts": 2,
+  "food": 5,
+  "armor": 2,
+  "xp": 0.5,
+  "level": 31,
+  "hotbar": false
+ },
+ {
+  "t0": 164.02,
+  "t1": 168.12,
+  "hearts": 4,
+  "food": 5,
+  "armor": 2,
+  "xp": 0.5,
+  "level": 31,
+  "hotbar": false
+ },
+ {
+  "t0": 168.12,
+  "t1": 169.07,
+  "hearts": 4,
+  "food": 5,
+  "armor": 2,
+  "xp": 0.5,
+  "level": 31,
+  "hotbar": false
+ }
+]
