@@ -187,7 +187,7 @@ def blocked(g, a, b):
         for dy in (-0.45, 0, 0.45):
             for dz in (-0.45, 0, 0.45):
                 k = g[math.floor(a.x + dx), math.floor(a.y + dy), math.floor(a.z + dz)]
-                if k and k not in ("tall_grass", "flower", "wheat", "carrots", "cobweb", "glass", "water"):
+                if k and k not in ("tall_grass", "flower", "wheat", "carrots", "cobweb"):
                     return True
     n = int((b - a).length * 3) + 1
     for i in range(1, n):
@@ -195,7 +195,7 @@ def blocked(g, a, b):
         if (b - p).length < 0.8:
             break
         k = g[math.floor(p.x), math.floor(p.y), math.floor(p.z)]
-        if k and k not in ("tall_grass", "flower", "wheat", "carrots", "cobweb", "glass", "water"):
+        if k and k not in ("tall_grass", "flower", "wheat", "carrots", "cobweb"):
             return True
     return False
 
@@ -264,7 +264,8 @@ def frame_cam(g, t0, t1, subjects, a0, close=False, high=False):
 
 
 def pick_camera(g, text, k, ev, has_enemy, first):
-    if has(text, "luz", "vigia", "silhueta", "distante", "ilha do vigia", "sinal", "piscou", "respondeu"):
+    if has(text, "luz", "vigia", "silhueta", "distante", "ilha do vigia", "sinal", "piscou", "respondeu",
+           "olhando para mim", "falar comigo", "alguém estava"):
         return "far"
     if has(text, "símbolo", "simbolo", "contagem", "marcas", "números", "brilhar", "tremer", "mudou", "mudaram",
            "virou", "tinha mudado"):
@@ -447,9 +448,9 @@ def make(gp):
             m.root.parent = h.piv["body"]; m.root.location = (0.16, 0.0, 0.42); m.root.rotation_euler = (0, 0, 0)
             flap(m, t0, t0 + 0.8, amp=50, rate=6)
         elif role == "tank":
-            tk = spots.get("tank", (-13.5, -0.5)); c = Vector((tk[0], tk[1], 1.4))
+            tk = spots.get("tank", (-13.5, -0.5)); c = Vector((tk[0], tk[1], 4.2))   # bursts up out of the tank
             m = VX.Mob(name, kind, tuple(c), scale=1.0)
-            subj.append((c - Vector((0, 0, 0.6)), True))
+            subj.append((c - Vector((0, 0, 1.5)), True)); m.ground = False
             m.at(t0, tuple(c), yaw=0); m.at(t1, tuple(c + Vector((0.3, 0.2, 0.2))), yaw=60)
             if has(text, "laser", "guardião", "luta"):
                 beam = box(f"beam{k}", (0.08, 0.08, 1), tuple(c), mat("beam_m", (1, 0.6, 0.2), emit=(1, 0.5, 0.15), estr=12),
@@ -602,7 +603,7 @@ def make(gp):
                         high=any(r in ("ghast", "flyer", "wither") for _, r in roles))
     elif cam_kind == "block":
         cam = frame_cam(g, t0, t1, [Vector((0.5, 0.5, 0.2)), hero_p] if (hero_p - Vector((0.5, 0.5, 1))).length < 4
-                        else [Vector((0.5, 0.5, 0.2))], a0, close=True)
+                        else [Vector((0.5, 0.5, 0.2))], a0, close=True, high=True)
     elif cam_kind in ("close", "low", "side"):
         cam = frame_cam(g, t0, t1, [hero_p], a0, close=cam_kind == "close")
     else:
