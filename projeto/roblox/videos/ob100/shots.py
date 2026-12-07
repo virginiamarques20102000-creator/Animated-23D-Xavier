@@ -229,12 +229,12 @@ def mentions(text, kind):
     return bool(re.search(KW.get(kind, "#none#"), text.lower()))
 
 
-def frame_cam(g, t0, t1, subjects, a0, close=False, high=False):
+def frame_cam(g, t0, t1, subjects, a0, close=False, high=False, force=False):
     """Camera that keeps all subjects (points on the ground) in frame with nothing in between; slow dolly."""
     pts = [Vector(p) + Vector((0, 0, 1.0)) for p in subjects]
     C = sum(pts, Vector()) / len(pts)
     span = max([(p - q).length for p in pts for q in pts] + [0.0])
-    D = (3.4 if close else 6.0) + span * 1.25
+    D = (4.2 if close else 6.0) + span * 1.25
     lens = 34 if close else 30
     sep = (pts[-1] - pts[0]); sep.z = 0
     best = None
@@ -259,6 +259,8 @@ def frame_cam(g, t0, t1, subjects, a0, close=False, high=False):
                 best = (score, p0, p1)
         if best[0] < 1.0:
             break
+    if best[0] >= 10 and not force:          # no clear view anywhere: let the caller use an aerial shot
+        return None
     cam = Cam(lens=lens)
     cam.key(t0, tuple(best[1]), tuple(C), lens=lens)
     cam.key(t1, tuple(best[2]), tuple(C), lens=lens)
@@ -610,6 +612,10 @@ def make(gp):
         cam = frame_cam(g, t0, t1, [hero_p], a0, close=cam_kind == "close")
     else:
         cam = cam_move(g, cam_kind, t0, t1, hero_p, focus, R, a0, at_vigia=at_vigia and cam_kind not in ("far",))
+    if cam is None and shown:                  # creatures: a high framed view always works
+        cam = frame_cam(g, t0, t1, [hero_p] + shown, a0, high=True)
+    if cam is None:
+        cam = cam_move(g, "drone", t0, t1, hero_p, focus, R, a0, at_vigia=at_vigia)
     if has(text, "tremer", "tremeu", "chão tremeu", "explodiu", "explosão"):
         MC.shake(cam, t0 + 0.4, min(t1, t0 + 1.8), amp=0.035)
     # HUD + titles
