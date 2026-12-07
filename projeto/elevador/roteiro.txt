@@ -1,0 +1,17 @@
+CAIO|0|Duda... o elevador parou.
+DUDA|0.5|Calma. Aperta o botão de emergência.
+CAIO|0.4|Já apertei! Três vezes!
+DUDA|1.2|Não, não, não... caiu a luz!
+VALDIR|1.0|Alô? Elevador social? Aqui é o Valdir, da portaria.
+CAIO|0.3|Seu Valdir! A gente tá preso no vigésimo terceiro!
+VALDIR|0.5|Fica calmo, moleque. O prédio inteiro apagou.
+DUDA|1.4|Caio... tá ouvindo esse barulho?
+CAIO|0.8|Isso é o cabo. Isso é o cabo, Duda!
+VALDIR|0.4|Ninguém pula aí dentro! Ninguém mexe!
+DUDA|1.5|Ele desceu! Ele desceu sozinho!
+CAIO|0.3|Seu Valdir, faz alguma coisa!
+VALDIR|0.5|O técnico tá subindo pela escada. Dez minutos.
+DUDA|0.3|A gente não tem dez minutos!
+CAIO|1.6|Duda... tem alguém abrindo a porta.
+VALDIR|0.6|Como assim? O técnico ainda tá no térreo.
+DUDA|0.8|Então quem é que tá aí fora?

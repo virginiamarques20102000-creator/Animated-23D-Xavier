@@ -1,0 +1,104 @@
+[
+ {
+  "quem": "CAIO",
+  "ini": 0.4,
+  "fim": 1.89,
+  "texto": "Duda... o elevador parou."
+ },
+ {
+  "quem": "DUDA",
+  "ini": 2.39,
+  "fim": 4.44,
+  "texto": "Calma. Aperta o botão de emergência."
+ },
+ {
+  "quem": "CAIO",
+  "ini": 4.84,
+  "fim": 6.4,
+  "texto": "Já apertei! Três vezes!"
+ },
+ {
+  "quem": "DUDA",
+  "ini": 7.6,
+  "fim": 9.25,
+  "texto": "Não, não, não... caiu a luz!"
+ },
+ {
+  "quem": "VALDIR",
+  "ini": 10.25,
+  "fim": 13.72,
+  "texto": "Alô? Elevador social? Aqui é o Valdir, da portaria."
+ },
+ {
+  "quem": "CAIO",
+  "ini": 14.02,
+  "fim": 16.98,
+  "texto": "Seu Valdir! A gente tá preso no vigésimo terceiro!"
+ },
+ {
+  "quem": "VALDIR",
+  "ini": 17.48,
+  "fim": 20.48,
+  "texto": "Fica calmo, moleque. O prédio inteiro apagou."
+ },
+ {
+  "quem": "DUDA",
+  "ini": 21.88,
+  "fim": 23.61,
+  "texto": "Caio... tá ouvindo esse barulho?"
+ },
+ {
+  "quem": "CAIO",
+  "ini": 24.41,
+  "fim": 26.3,
+  "texto": "Isso é o cabo. Isso é o cabo, Duda!"
+ },
+ {
+  "quem": "VALDIR",
+  "ini": 26.7,
+  "fim": 29.21,
+  "texto": "Ninguém pula aí dentro! Ninguém mexe!"
+ },
+ {
+  "quem": "DUDA",
+  "ini": 30.71,
+  "fim": 32.51,
+  "texto": "Ele desceu! Ele desceu sozinho!"
+ },
+ {
+  "quem": "CAIO",
+  "ini": 32.81,
+  "fim": 34.68,
+  "texto": "Seu Valdir, faz alguma coisa!"
+ },
+ {
+  "quem": "VALDIR",
+  "ini": 35.18,
+  "fim": 38.43,
+  "texto": "O técnico tá subindo pela escada. Dez minutos."
+ },
+ {
+  "quem": "DUDA",
+  "ini": 38.73,
+  "fim": 40.57,
+  "texto": "A gente não tem dez minutos!"
+ },
+ {
+  "quem": "CAIO",
+  "ini": 42.17,
+  "fim": 44.06,
+  "texto": "Duda... tem alguém abrindo a porta."
+ },
+ {
+  "quem": "VALDIR",
+  "ini": 44.66,
+  "fim": 47.14,
+  "texto": "Como assim? O técnico ainda tá no térreo."
+ },
+ {
+  "quem": "DUDA",
+  "ini": 47.94,
+  "fim": 49.68,
+  "texto": "Então quem é que tá aí fora?"
+ }
+]
