@@ -142,13 +142,25 @@ def part_video(slug, title=None):
     out = os.path.join(vdir, "out", "film_part.mp4")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     vf = f"{GRADE},drawbox=x=0:y=0:w=iw:h={BAR}:color=black:t=fill,drawbox=x=0:y=ih-{BAR}:w=iw:h={BAR}:color=black:t=fill"
+    step = int(os.environ.get("RBX_STEP", "1"))
+    if step > 1:      # every Nth frame was rendered: pick the nearest one to each output time, write at FPS/step
+        have = {int(os.path.basename(f)[:4]): f for f in files}
+        n_out = int(dur * FPS / step) + 1
+        picked = []
+        for k in range(n_out):
+            fi = k * step + 1
+            for d in (0, 1, -1, 2, -2, 3, -3):
+                if fi + d in have:
+                    picked.append((fi, have[fi + d])); break
+        files_t = picked
+    else:
+        files_t = [(int(os.path.basename(f)[:4]), f) for f in files]
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-                           "-r", str(FPS), "-i", "-", "-i", mix, "-vf", vf, "-c:v", "libx264", "-preset", "medium",
+                           "-r", str(FPS / step), "-i", "-", "-i", mix, "-vf", vf, "-c:v", "libx264", "-preset", "medium",
                            "-crf", "16", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-t", f"{dur:.3f}", out],
                           stdin=subprocess.PIPE)
     last = None
-    for f in files:
-        fi = int(os.path.basename(f)[:4])
+    for fi, f in files_t:
         t = (fi - 1) / float(FPS)
         im = Image.open(f).convert("RGB")
         if im.size != (W, H):
@@ -172,7 +184,7 @@ def part_video(slug, title=None):
         last = im.convert("RGB")
         ff.stdin.write(last.tobytes())
     # hold the last frame if the audio is a little longer
-    n_need = int(round(dur * FPS)) - len(files)
+    n_need = int(round(dur * FPS / step)) - len(files_t)
     for _ in range(max(0, n_need)):
         ff.stdin.write(last.tobytes())
     ff.stdin.close(); ff.wait()
@@ -204,7 +216,10 @@ def to60(src, fps=60, chunk=480):
                             "stream=nb_read_packets", "-of", "csv=p=0", src], capture_output=True, text=True).stdout.strip())
     cdir = src.replace(".mp4", f"_{fps}_chunks")
     os.makedirs(cdir, exist_ok=True)
-    jobs = [(src, fps, a / FPS, min(chunk, n - a), os.path.join(cdir, f"{a // chunk:04d}.mp4")) for a in range(0, n, chunk)]
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate",
+                        "-of", "csv=p=0", src], capture_output=True, text=True).stdout.strip().split("/")
+    sfps = float(r[0]) / float(r[1] if len(r) > 1 else 1)
+    jobs = [(src, fps, a / sfps, min(chunk, n - a) * FPS / sfps, os.path.join(cdir, f"{a // chunk:04d}.mp4")) for a in range(0, n, chunk)]
     from multiprocessing import Pool
     with Pool(int(os.environ.get("RBX_TO60_JOBS", os.cpu_count() or 4))) as pool:
         files = pool.map(_to60_chunk, jobs, chunksize=1)

@@ -83,6 +83,8 @@ for i in ids:
             if os.environ.get("RBX_JPEG"):       # long films: 1080p JPEG frames (a quarter of the disk of PNG)
                 sc.render.image_settings.file_format = "JPEG"
                 sc.render.image_settings.quality = 94
+            if os.environ.get("RBX_STEP"):       # long films on a CPU: every Nth frame, the 60 fps pass fills the rest
+                sc.frame_step = int(os.environ["RBX_STEP"])
             sc.render.use_overwrite = False      # resume: frames already on disk are skipped
             sc.render.use_placeholder = True
             if not os.environ.get("RBX_BENCH"):
