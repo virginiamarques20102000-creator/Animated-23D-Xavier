@@ -480,7 +480,7 @@ def make(gp):
             flap(m, t0, t1, amp=25, rate=2)
         elif role == "bridge_creeper":
             cells = spots.get("bridge") or [(10, 8)]
-            i = min(len(cells) - 1, 20)
+            i = max(0, len(cells) - 11)
             p = Vector((cells[i][0] + 0.5, cells[i][1] + 0.5, 1))
             m = VX.Mob(name, kind, tuple(p), yaw=yaw_to(p, hero_p))
             subj.append((p, True))
