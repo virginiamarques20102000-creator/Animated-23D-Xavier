@@ -307,6 +307,10 @@ def make(gp):
             VX.terrain(g, -40, -34, 40, 34, base=-2, amp=4, scale=0.07, seed=5, flat=(0, 0, 9, 0), depth=3, trees=0.012,
                        keep_clear=lambda x, y: math.hypot(x, y) < 9)
     g, spots = OB.build_world(day, t0, t1, mode=sky, extra=extra)
+    # one grid for every check (the Vigia's island is built from its own grid)
+    _vg = OB.vigia_island(day)
+    gall = VX.Grid(); gall.b = {**_vg.b, **g.b}
+    g = gall
     R = OB.radius(day) + (5 if day > 20 else 0)
     core_kind = OB.CORE[OB.phase(day)]
     # --- where the hero stands
