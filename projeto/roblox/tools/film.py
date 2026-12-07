@@ -18,7 +18,7 @@ from rbx import FPS  # noqa: E402
 import hud  # noqa: E402
 
 W, H = 1920, 1080
-BAR = 60                       # letterbox bars (2:1 picture)
+BAR = int(os.environ.get("RBX_BAR", "60"))   # letterbox bars (2:1 picture); RBX_BAR=0 = full 16:9
 FONT_HEAVY = "/usr/share/fonts/opentype/inter/InterDisplay-Black.otf"
 FONT_LIGHT = "/usr/share/fonts/opentype/inter/InterDisplay-Light.otf"
 GRADE = ("eq=contrast=1.07:saturation=1.10:gamma=0.97,"
@@ -141,7 +141,7 @@ def part_video(slug, title=None):
                                capture_output=True, text=True).stdout)
     out = os.path.join(vdir, "out", "film_part.mp4")
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    vf = f"{GRADE},drawbox=x=0:y=0:w=iw:h={BAR}:color=black:t=fill,drawbox=x=0:y=ih-{BAR}:w=iw:h={BAR}:color=black:t=fill"
+    vf = GRADE + (f",drawbox=x=0:y=0:w=iw:h={BAR}:color=black:t=fill,drawbox=x=0:y=ih-{BAR}:w=iw:h={BAR}:color=black:t=fill" if BAR else "")
     step = int(os.environ.get("RBX_STEP", "1"))
     if step > 1:      # every Nth frame was rendered: pick the nearest one to each output time, write at FPS/step
         have = {int(os.path.basename(f)[:4]): f for f in files}
@@ -312,7 +312,7 @@ def teaser_video(path):
     a[-int(0.3 * sr):] *= np.linspace(1, 0.6, int(0.3 * sr))
     wav = path + ".wav"
     sf.write(wav, np.stack([a, a], 1), sr)
-    vf = f"{GRADE},drawbox=x=0:y=0:w=iw:h={BAR}:color=black:t=fill,drawbox=x=0:y=ih-{BAR}:w=iw:h={BAR}:color=black:t=fill"
+    vf = GRADE + (f",drawbox=x=0:y=0:w=iw:h={BAR}:color=black:t=fill,drawbox=x=0:y=ih-{BAR}:w=iw:h={BAR}:color=black:t=fill" if BAR else "")
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                            "-r", str(FPS), "-i", "-", "-i", wav, "-vf", vf, "-c:v", "libx264", "-preset", "medium",
                            "-crf", "16", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
