@@ -228,8 +228,10 @@ def build(score, seed=7):
                 ia, ib = int(a * SR), int(b * SR)
                 g[ia:ib] = gv
         k = int(1.6 * SR)                               # smooth mood changes
-        kern = np.hanning(k); kern /= kern.sum()
-        g = np.convolve(g, kern, mode="same")
+        for _ in range(2):                              # two box filters ~ a hann window, O(N)
+            h = k // 2
+            c = np.concatenate([[0.0], np.cumsum(np.pad(g, (h, h), mode="edge"))])
+            g = (c[2 * h:2 * h + N] - c[:N]) / (2 * h)
         mix += sig * g
     # hits: braaam + riser into it
     for a, b, mood in secs:
