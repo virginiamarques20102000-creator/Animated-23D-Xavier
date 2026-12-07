@@ -109,7 +109,8 @@ def darken(im, a, k=0.45):
 
 def frame_files(vdir):
     fdir = os.path.join(vdir, "frames")
-    fs = sorted(f for f in os.listdir(fdir) if f[:4].isdigit() and os.path.getsize(os.path.join(fdir, f)) > 1024)
+    fs = sorted((f for f in os.listdir(fdir) if f.split(".")[0].isdigit() and os.path.getsize(os.path.join(fdir, f)) > 1024),
+                key=lambda f: int(f.split(".")[0]))
     return [os.path.join(fdir, f) for f in fs]
 
 
@@ -144,7 +145,7 @@ def part_video(slug, title=None):
     vf = GRADE + (f",drawbox=x=0:y=0:w=iw:h={BAR}:color=black:t=fill,drawbox=x=0:y=ih-{BAR}:w=iw:h={BAR}:color=black:t=fill" if BAR else "")
     step = int(os.environ.get("RBX_STEP", "1"))
     if step > 1:      # every Nth frame was rendered: pick the nearest one to each output time, write at FPS/step
-        have = {int(os.path.basename(f)[:4]): f for f in files}
+        have = {int(os.path.basename(f).split(".")[0]): f for f in files}
         n_out = int(dur * FPS / step) + 1
         picked = []
         for k in range(n_out):
@@ -154,7 +155,7 @@ def part_video(slug, title=None):
                     picked.append((fi, have[fi + d])); break
         files_t = picked
     else:
-        files_t = [(int(os.path.basename(f)[:4]), f) for f in files]
+        files_t = [(int(os.path.basename(f).split(".")[0]), f) for f in files]
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                            "-r", str(FPS / step), "-i", "-", "-i", mix, "-vf", vf, "-c:v", "libx264", "-preset", os.environ.get("RBX_PRESET", "medium"),
                            "-crf", "16", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-t", f"{dur:.3f}", out],

@@ -392,7 +392,7 @@ def make(gp):
             m.root.parent = h.piv["body"]; m.root.location = (0.16, 0.0, 0.42); m.root.rotation_euler = (0, 0, 0)
             flap(m, t0, t0 + 0.8, amp=50, rate=6)
         elif role == "tank":
-            c = Vector(spots.get("tank", (-13.5, -0.5))) + Vector((0, 0, 1.4))
+            tk = spots.get("tank", (-13.5, -0.5)); c = Vector((tk[0], tk[1], 1.4))
             m = VX.Mob(name, kind, tuple(c), scale=1.0)
             m.at(t0, tuple(c), yaw=0); m.at(t1, tuple(c + Vector((0.3, 0.2, 0.2))), yaw=60)
             if has(text, "laser", "guardião", "luta"):
