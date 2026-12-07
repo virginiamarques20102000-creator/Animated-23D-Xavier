@@ -248,7 +248,9 @@ def frame_cam(g, t0, t1, subjects, a0, close=False, high=False):
             bad = sum(blocked(g, pp, q) for pp in (p0, p1) for q in pts)
             # the edges of the frame too: no tree trunk or wall filling half the picture
             sd = Vector((-d.y, d.x, 0)) * (0.9 + span * 0.5)
-            edge = [C + sd, C - sd, C + Vector((0, 0, 1.2)), C + sd * 0.5 + Vector((0, 0, 0.8)), C - sd * 0.5 + Vector((0, 0, 0.8))]
+            edge = [C + sd, C - sd, C + Vector((0, 0, 1.2)), C + sd * 0.5 + Vector((0, 0, 0.8)), C - sd * 0.5 + Vector((0, 0, 0.8)),
+                    C + sd * 1.9 + Vector((0, 0, 0.6)), C - sd * 1.9 + Vector((0, 0, 0.6)),
+                    C + sd * 1.9 + Vector((0, 0, 1.8)), C - sd * 1.9 + Vector((0, 0, 1.8))]
             bad += 0.3 * sum(blocked(g, pp, q) for pp in (p0, p1) for q in edge)
             # prefer looking across the line between subjects (both visible side by side)
             side = abs(d.cross(sep.normalized()).z) if sep.length > 0.5 else 1.0
