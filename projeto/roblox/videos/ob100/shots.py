@@ -28,7 +28,7 @@ EVENTS = {
     28: dict(sky=N, mobs=[("skeleton", "enemy"), ("skeleton", "enemy"), ("wolf", "pet")], tool="sword"),
     29: dict(sky=DU, mobs=[("wolf", "pet")], vigia_figure=True), 30: dict(sky=DU, mobs=[("wolf", "pet")]),
     31: dict(mobs=[("wolf", "pet")]), 32: dict(mobs=[("wolf", "pet")]), 33: dict(mobs=[("wolf", "pet")]),
-    34: dict(sky=N, mobs=[("drowned", "spawn_enemy")], tool="sword"), 35: dict(tool="sword", mobs=[("wolf", "pet")]),
+    34: dict(sky=N, mobs=[("drowned", "spawn_enemy")], tool="sword"), 35: dict(tool="sword", mobs=[("drowned", "enemy"), ("wolf", "pet")]),
     36: dict(mobs=[("wolf", "pet")]), 37: dict(mobs=[("turtle", "spawn_pet"), ("wolf", "pet")]),
     38: dict(mobs=[("guardian", "tank")], tool="sword"), 39: dict(mobs=[("turtle", "babies"), ("wolf", "pet")]),
     40: dict(sky=N, mobs=[("wolf", "pet")], vigia_light=True, blink=True),
@@ -183,6 +183,12 @@ def cam_keys(kind, hero_p, focus, R, a0, at_vigia=False):
 def blocked(g, a, b):
     """Any block between camera a and point b (or around the camera itself)?"""
     a, b = Vector(a), Vector(b)
+    for dx in (-0.45, 0, 0.45):
+        for dy in (-0.45, 0, 0.45):
+            for dz in (-0.45, 0, 0.45):
+                k = g[math.floor(a.x + dx), math.floor(a.y + dy), math.floor(a.z + dz)]
+                if k and k not in ("tall_grass", "flower", "wheat", "carrots", "cobweb", "glass", "water"):
+                    return True
     n = int((b - a).length * 3) + 1
     for i in range(1, n):
         p = a.lerp(b, i / n)
@@ -212,6 +218,51 @@ def cam_move(g, kind, t0, t1, hero_p, focus, R, a0, at_vigia=False):
     return cam
 
 
+KW = {"zombie": "zumbi", "skeleton": "esquelet", "spider": "aranha", "creeper": "creeper", "sheep": "ovelha",
+      "wolf": "lobo|cachorro|bloco latiu|osso", "polar_bear": "urso", "drowned": "afogado", "turtle": "tartaruga",
+      "guardian": "guardião|laser", "parrot": "papagaio", "ocelot": "jaguatirica|gato|peixe a ela", "husk": "husk|zumbi",
+      "rabbit": "coelho", "ghast": "ghast|bolas de fogo", "piglin": "piglin", "phantom": "phantom|voadoras",
+      "warden": "warden", "enderman": "enderm", "shulker": "shulker", "wither": "wither", "bat": "morcego"}
+
+
+def mentions(text, kind):
+    return bool(re.search(KW.get(kind, "#none#"), text.lower()))
+
+
+def frame_cam(g, t0, t1, subjects, a0, close=False, high=False):
+    """Camera that keeps all subjects (points on the ground) in frame with nothing in between; slow dolly."""
+    pts = [Vector(p) + Vector((0, 0, 1.0)) for p in subjects]
+    C = sum(pts, Vector()) / len(pts)
+    span = max([(p - q).length for p in pts for q in pts] + [0.0])
+    D = (3.4 if close else 6.0) + span * 1.25
+    lens = 34 if close else 30
+    sep = (pts[-1] - pts[0]); sep.z = 0
+    best = None
+    for tries in range(24):
+        a = a0 + math.radians(15) * ((tries + 1) // 2) * (1 if tries % 2 else -1)
+        for hz in ((0.55, 0.85) if high else (0.32, 0.55, 0.8)):
+            d = Vector((math.cos(a), math.sin(a), 0))
+            p0 = C + d * D + Vector((0, 0, D * hz))
+            d1 = Vector((math.cos(a + 0.22), math.sin(a + 0.22), 0))
+            p1 = C + d1 * D * 0.9 + Vector((0, 0, D * hz * 0.95))
+            bad = sum(blocked(g, pp, q) for pp in (p0, p1) for q in pts)
+            # the edges of the frame too: no tree trunk or wall filling half the picture
+            sd = Vector((-d.y, d.x, 0)) * (0.9 + span * 0.5)
+            edge = [C + sd, C - sd, C + Vector((0, 0, 1.2)), C + sd * 0.5 + Vector((0, 0, 0.8)), C - sd * 0.5 + Vector((0, 0, 0.8))]
+            bad += 0.3 * sum(blocked(g, pp, q) for pp in (p0, p1) for q in edge)
+            # prefer looking across the line between subjects (both visible side by side)
+            side = abs(d.cross(sep.normalized()).z) if sep.length > 0.5 else 1.0
+            score = bad * 10 + (1 - side) * 2 + tries * 0.05
+            if best is None or score < best[0]:
+                best = (score, p0, p1)
+        if best[0] < 1.0:
+            break
+    cam = Cam(lens=lens)
+    cam.key(t0, tuple(best[1]), tuple(C), lens=lens)
+    cam.key(t1, tuple(best[2]), tuple(C), lens=lens)
+    return cam
+
+
 def pick_camera(g, text, k, ev, has_enemy, first):
     if has(text, "luz", "vigia", "silhueta", "distante", "ilha do vigia", "sinal", "piscou", "respondeu"):
         return "far"
@@ -221,10 +272,10 @@ def pick_camera(g, text, k, ev, has_enemy, first):
     if has(text, "vazio", "cair", "caiu", "embaixo", "debaixo", "lado de baixo", "despenc", "desmoron"):
         return ["under", "rise"][k % 2]
     if first:
-        return ["drone", "rise", "drone", "wide"][k % 4]
+        return ["drone", "side", "drone", "wide"][k % 4]
     if has_enemy:
         return ["side", "low", "side", "close"][k % 4]
-    return ["side", "close", "drone", "low", "side", "rise"][k % 6]
+    return ["side", "close", "drone", "low", "side", "drone"][k % 6]
 
 
 # ------------------------------------------------------------------------------------------------ one shot
@@ -289,6 +340,7 @@ def make(gp):
     MC.idle(h, t0, t1, seed=k)
     # --- what happens
     enemies, extras = [], []
+    subj = []          # (position, mentioned in this shot?) of every creature in the shot
     mining = has(text, "quebr", "picareta", "cav", "carvão", "ferro!", "diamante", "netherite", "madeira", "obsidiana",
                  "pedra", "areia", "me deu", "do bloco") and not intro
     if mining and not at_vigia and (Vector((0.5, 0.5, 1)) - hero_p).length < 4 and day != 1:
@@ -347,6 +399,7 @@ def make(gp):
             p = free_spot(g, (hero_p.x, hero_p.y), rnd, 1.4, 3.2)
             sc = 1.0
             m = VX.Mob(name, kind, tuple(p), yaw=rnd.uniform(0, 360), scale=sc)
+            subj.append((p, mentions(text, kind) or role == "spawn_pet"))
             if role == "spawn_pet" and (has(text, "saiu", "apareceu", "do bloco") or gp["texts"][0].startswith("Dia")):
                 m.at(t0, (0.5, 0.5, 1.0)); m.walk(t0 + 0.6, t0 + 2.0, (0.5, 0.5, 1.0), tuple(p), rate=2.4)
                 MC.appear(m, t0 + 0.5); OB.spawn_fx(f"sp{j}", (0.5, 0.5, 1.3), t0 + 0.5)
@@ -360,15 +413,17 @@ def make(gp):
             for b in range(3):
                 p = free_spot(g, (hero_p.x, hero_p.y), rnd, 1.0, 2.5)
                 m = VX.Mob(f"{name}b{b}", kind, tuple(p), yaw=rnd.uniform(0, 360), scale=0.45)
+                subj.append((p, True))
                 MC.wander(m, t0, t1, tuple(p), seed=k + b, r=1.0, speed=0.5)
         elif role in ("enemy", "spawn_enemy", "flee"):
             a = rnd.uniform(0, 2 * math.pi)
-            p0 = free_spot(g, (hero_p.x, hero_p.y), rnd, 3.5, 5.5)
+            p0 = free_spot(g, (hero_p.x, hero_p.y), rnd, 2.5, 4.0)
             m = VX.Mob(name, kind, tuple(p0), yaw=yaw_to(p0, hero_p))
             if role == "spawn_enemy" and (has(text, "saiu", "apareceu", "do bloco", "subiu")):
                 p0 = Vector((0.5, 0.5, 1.0)); m.at(t0, tuple(p0)); MC.appear(m, t0 + 0.4)
                 OB.spawn_fx(f"se{j}", (0.5, 0.5, 1.4), t0 + 0.4)
             stop = hero_p + (p0 - hero_p).normalized() * 1.3
+            subj.append((stop if role != "flee" else p0, mentions(text, kind) or role == "spawn_enemy" or True))
             tw = min(t1 - 0.2, t0 + max(1.2, (p0 - stop).length / 1.4))
             if role == "flee":
                 p1 = p0 + (p0 - hero_p).normalized() * 3
@@ -394,6 +449,7 @@ def make(gp):
         elif role == "tank":
             tk = spots.get("tank", (-13.5, -0.5)); c = Vector((tk[0], tk[1], 1.4))
             m = VX.Mob(name, kind, tuple(c), scale=1.0)
+            subj.append((c - Vector((0, 0, 0.6)), True))
             m.at(t0, tuple(c), yaw=0); m.at(t1, tuple(c + Vector((0.3, 0.2, 0.2))), yaw=60)
             if has(text, "laser", "guardião", "luta"):
                 beam = box(f"beam{k}", (0.08, 0.08, 1), tuple(c), mat("beam_m", (1, 0.6, 0.2), emit=(1, 0.5, 0.15), estr=12),
@@ -405,6 +461,7 @@ def make(gp):
         elif role == "ghast":
             c = hero_p + Vector((-6, 7, 6))
             m = VX.Mob(name, kind, tuple(c), yaw=yaw_to(c, hero_p), scale=1.4)
+            subj.append((c - Vector((0, 0, 1.5)), True))
             MC.hover(m, t0, t1)
             tf = t0 + (t1 - t0) * 0.35
             MC.fireball(f"fb{k}", tuple(c + Vector((0, -1.5, 1))), tuple(hero_p + Vector((0.6, 0.6, 1.2))), tf, tf + 0.9,
@@ -413,20 +470,23 @@ def make(gp):
                 h.swing(tf + 0.85, big=True)
         elif role == "flyer":
             m = VX.Mob(name, kind, (0, 0, 0), scale=1.6)
-            fly_path(m, t0, t1, hero_p, 5 + 2 * j, 4 + j, a0=j * 2.5, turns=0.3)
+            fly_path(m, t0, t1, hero_p, 3 + j, 2.5 + j * 0.5, a0=j * 2.5, turns=0.3)
+            subj.append((hero_p + Vector((math.cos(j * 2.5 + 0.9) * (3 + j), math.sin(j * 2.5 + 0.9) * (3 + j), 2.5)), True))
             flap(m, t0, t1, amp=25, rate=2)
         elif role == "bridge_creeper":
             cells = spots.get("bridge") or [(10, 8)]
             i = min(len(cells) - 1, 20)
             p = Vector((cells[i][0] + 0.5, cells[i][1] + 0.5, 1))
             m = VX.Mob(name, kind, tuple(p), yaw=yaw_to(p, hero_p))
+            subj.append((p, True))
             if has(text, "explos", "buraco"):
                 tt = t0 + 0.6
                 m.fuse(t0, tt); m.vanish(tt + 0.02)
                 MC.explosion(f"ex{k}", tuple(p + Vector((0, 0, 0.5))), tt + 0.02)
         elif role in ("spawn_boss", "boss_wander", "warden_bridge"):
-            p = free_spot(g, (hero_p.x, hero_p.y), rnd, 4.0, 6.0)
+            p = free_spot(g, (hero_p.x, hero_p.y), rnd, 2.5, 4.5)
             m = VX.Mob(name, kind, tuple(p), yaw=yaw_to(p, hero_p), scale=1.0)
+            subj.append((p, True))
             if role == "spawn_boss" and has(text, "subiu", "tremeu", "warden"):
                 m.at(t0, tuple(p + Vector((0, 0, -3)))); m.at(t0 + 1.8, tuple(p), interp="LINEAR")
             else:
@@ -437,18 +497,21 @@ def make(gp):
                 tt = t0 + (t1 - t0) * 0.6
                 m.at(tt, tuple(p), interp="LINEAR"); m.at(t1 + 1, tuple(p + Vector((0, 0, -14))), interp="LINEAR")
         elif role == "stare":
-            p = free_spot(g, (hero_p.x, hero_p.y), rnd, 3.0, 5.0)
+            p = free_spot(g, (hero_p.x, hero_p.y), rnd, 2.0, 4.0)
             m = VX.Mob(name, kind, tuple(p), yaw=yaw_to(p, hero_p))
+            subj.append((p, True))
         elif role == "shulker":
-            p = free_spot(g, (hero_p.x, hero_p.y), rnd, 2.5, 4.0)
+            p = free_spot(g, (hero_p.x, hero_p.y), rnd, 2.0, 3.5)
             m = VX.Mob(name, kind, tuple(p), yaw=yaw_to(p, hero_p))
+            subj.append((p, True))
             m.rot(t0, "lid", 0, 0, 0); m.rot(t0 + 0.6, "lid", -35, 0, 0); m.rot(t1, "lid", -35, 0, 0)
             if has(text, "flutuar", "acertou"):
                 h.ground = False
                 h.at(t0 + 0.8, tuple(hero_p), interp="LINEAR"); h.at(t1, tuple(hero_p + Vector((0, 0, 2.2))))
         elif role == "wither":
-            c = hero_p + Vector((3, 5, 4.5))
+            c = hero_p + Vector((2.5, 3.5, 3.0))
             m = VX.Mob(name, kind, tuple(c), yaw=yaw_to(c, hero_p), scale=1.6)
+            subj.append((c - Vector((0, 0, 1.0)), True))
             m.ground = False
             MC.hover(m, t0, t1, amp=0.5)
             for q in range(2):
@@ -531,7 +594,19 @@ def make(gp):
     if enemies:
         focus = (hero_p + enemies[0][1]) / 2
     a0 = math.radians((k * 67) % 360)
-    cam = cam_move(g, cam_kind, t0, t1, hero_p, focus, R, a0, at_vigia=at_vigia and cam_kind not in ("far",))
+    shown = [p for p, ment in subj if ment]
+    vig_story = cam_kind == "far"
+    if shown and not vig_story and not (intro and cam_kind in ("far",)):
+        # every creature in this shot is in frame together with the hero
+        cam = frame_cam(g, t0, t1, [hero_p] + shown, a0, close=len(shown) == 1 and not intro,
+                        high=any(r in ("ghast", "flyer", "wither") for _, r in roles))
+    elif cam_kind == "block":
+        cam = frame_cam(g, t0, t1, [Vector((0.5, 0.5, 0.2)), hero_p] if (hero_p - Vector((0.5, 0.5, 1))).length < 4
+                        else [Vector((0.5, 0.5, 0.2))], a0, close=True)
+    elif cam_kind in ("close", "low", "side"):
+        cam = frame_cam(g, t0, t1, [hero_p], a0, close=cam_kind == "close")
+    else:
+        cam = cam_move(g, cam_kind, t0, t1, hero_p, focus, R, a0, at_vigia=at_vigia and cam_kind not in ("far",))
     if has(text, "tremer", "tremeu", "chão tremeu", "explodiu", "explosão"):
         MC.shake(cam, t0 + 0.4, min(t1, t0 + 1.8), amp=0.035)
     # HUD + titles
