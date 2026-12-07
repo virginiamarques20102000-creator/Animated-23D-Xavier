@@ -186,8 +186,8 @@ def _to60_chunk(job):
         return dst
     tmp = dst + ".tmp.mp4"
     subprocess.run(["nice", "-n", "5", "ffmpeg", "-v", "error", "-y", "-ss", f"{t0:.4f}", "-i", src, "-t", f"{n / FPS:.4f}", "-an",
-                    "-vf", f"minterpolate=fps={fps}:mi_mode=mci:mc_mode=obmc:me_mode=bilat:me=epzs:search_param=8:vsbmc=0"
-                    ":scd=fdiff:scd_threshold=8",
+                    "-vf", (f"scale={os.environ.get('RBX_TO60_SCALE')},") * bool(os.environ.get("RBX_TO60_SCALE")) + f"minterpolate=fps={fps}:mi_mode=mci:mc_mode=obmc:me_mode=bilat:me=epzs:search_param=8:vsbmc=0"
+                    ":scd=fdiff:scd_threshold=8" + (",scale=1920:1080:flags=lanczos" if os.environ.get("RBX_TO60_SCALE") else ""),
                     "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p", "-threads", "1", tmp], check=True)
     os.replace(tmp, dst)
     return dst
@@ -360,7 +360,7 @@ def end_card(path, top, bottom, secs=6.0):
     return path, secs
 
 
-def join(parts, out, xf=0.6):
+def join(parts, out, xf=0.6, vbit=None):
     """Cross-dissolve every part into the next (picture and sound)."""
     inputs, fc = [], []
     for p, _ in parts:
@@ -373,8 +373,8 @@ def join(parts, out, xf=0.6):
         vprev, aprev = f"v{i}", f"a{i}"
     subprocess.run(["ffmpeg", "-v", "error", "-y"] + inputs +
                    ["-filter_complex", ";".join(fc), "-map", f"[{vprev}]", "-map", f"[{aprev}]",
-                    "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-maxrate", "12M", "-bufsize", "24M",
-                    "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out], check=True)
+                    "-c:v", "libx264", "-preset", "medium"] + (["-b:v", vbit, "-maxrate", vbit, "-bufsize", "8M"] if vbit else
+                    ["-crf", "19", "-maxrate", "12M", "-bufsize", "24M"]) + ["-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out], check=True)
     print(f"film: {out}")
 
 
@@ -387,6 +387,8 @@ if __name__ == "__main__":
     ap.add_argument("--music-db", type=float, default=-12)
     ap.add_argument("--skip-audio", action="store_true"); ap.add_argument("--only-part", type=int, default=None)
     ap.add_argument("--reuse", action="store_true", help="reuse out/film_part.mp4 when it exists")
+    ap.add_argument("--no-teaser", action="store_true")
+    ap.add_argument("--vbit", default=None, help="final video bitrate, e.g. 2900k, to fit a size limit")
     ap.add_argument("--fps", type=int, default=0, help="e.g. 60: motion-interpolate every part before joining")
     o = ap.parse_args()
     top, bottom = o.title.split("|")
@@ -405,7 +407,7 @@ if __name__ == "__main__":
         ttl = (o.title_at, o.title_at + o.title_len, top, bottom) if k == o.title_part else None
         parts.append(part_video(slug, ttl))
     tz = os.path.join(STUDIO, "videos", "mc30_p0", "clips.json")
-    if o.only_part is None and os.path.exists(tz):
+    if o.only_part is None and not o.no_teaser and os.path.exists(tz):
         tp = os.path.join(STUDIO, "videos", "mc30_p0", "out", "teaser.mp4")
         os.makedirs(os.path.dirname(tp), exist_ok=True)
         if o.reuse and os.path.exists(tp.replace(".mp4", f"_{o.fps}.mp4" if o.fps else ".mp4")):
@@ -427,4 +429,4 @@ if __name__ == "__main__":
         if o.fps:
             ec = (to60(ec[0], o.fps), ec[1])
         parts.append(ec)
-        join(parts, o.out)
+        join(parts, o.out, vbit=o.vbit)

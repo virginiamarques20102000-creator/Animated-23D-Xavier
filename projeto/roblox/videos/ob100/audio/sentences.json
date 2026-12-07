@@ -1,0 +1,3232 @@
+[
+{
+"i": 0,
+"text": "Eu tinha um único bloco.",
+"start": 0.15,
+"end": 1.72,
+"day": 0,
+"phase": "",
+"tag": "intro",
+"file": "31f4b7d5dc4bb620.wav"
+},
+{
+"i": 1,
+"text": "Um bloco, flutuando no meio do nada.",
+"start": 2.02,
+"end": 4.14,
+"day": 0,
+"phase": "",
+"tag": "intro",
+"file": "0b766e2e0da81c28.wav"
+},
+{
+"i": 2,
+"text": "Embaixo de mim, só o vazio.",
+"start": 4.44,
+"end": 6.31,
+"day": 0,
+"phase": "",
+"tag": "intro",
+"file": "d894353c2306de20.wav"
+},
+{
+"i": 3,
+"text": "Um passo errado e eu cairia para sempre.",
+"start": 6.61,
+"end": 9.08,
+"day": 0,
+"phase": "",
+"tag": "intro",
+"file": "760ba79e09c62ecb.wav"
+},
+{
+"i": 4,
+"text": "Nos próximos cem dias, esse bloco ia se transformar em florestas, oceanos, cavernas e até no Nether.",
+"start": 9.38,
+"end": 15.67,
+"day": 0,
+"phase": "",
+"tag": "intro",
+"file": "2174e255d887f643.wav"
+},
+{
+"i": 5,
+"text": "Eu ia enfrentar monstros que nunca tinha visto, construir uma ilha inteira do zero...",
+"start": 15.97,
+"end": 20.87,
+"day": 0,
+"phase": "",
+"tag": "intro",
+"file": "080e0b30d75b84da.wav"
+},
+{
+"i": 6,
+"text": "e descobrir que eu não estava sozinho.",
+"start": 21.17,
+"end": 23.48,
+"day": 0,
+"phase": "",
+"tag": "intro",
+"file": "5cc6c2e876c66489.wav"
+},
+{
+"i": 7,
+"text": "Alguém estava me observando.",
+"start": 23.78,
+"end": 25.66,
+"day": 0,
+"phase": "",
+"tag": "intro",
+"file": "e772ba286e141015.wav"
+},
+{
+"i": 8,
+"text": "Essa é a história dos meus cem dias em um único bloco.",
+"start": 25.96,
+"end": 29.0,
+"day": 0,
+"phase": "",
+"tag": "intro",
+"file": "b491833155813cc3.wav"
+},
+{
+"i": 9,
+"text": "Dia um.",
+"start": 30.8,
+"end": 31.44,
+"day": 1,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "769c264cc16ee2d7.wav"
+},
+{
+"i": 10,
+"text": "Quando abri os olhos, eu estava em pé em cima de um bloco de grama. Só isso.",
+"start": 31.74,
+"end": 36.0,
+"day": 1,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "812eb8ce3f0deea3.wav"
+},
+{
+"i": 11,
+"text": "Nenhuma árvore, nenhum chão, nada ao redor.",
+"start": 36.3,
+"end": 38.73,
+"day": 1,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "0f82a86f560a0b4e.wav"
+},
+{
+"i": 12,
+"text": "Quebrei o bloco com as mãos e, no mesmo instante, ele voltou.",
+"start": 39.03,
+"end": 42.42,
+"day": 1,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "7a49f22a3b43a78f.wav"
+},
+{
+"i": 13,
+"text": "Foi aí que eu entendi: esse bloco era infinito.",
+"start": 42.72,
+"end": 45.55,
+"day": 1,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "7a4cbfe1dd642833.wav"
+},
+{
+"i": 14,
+"text": "Ele era a minha única chance de sobreviver.",
+"start": 45.85,
+"end": 48.53,
+"day": 1,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "5a1d4bbc1938e247.wav"
+},
+{
+"i": 15,
+"text": "Dia dois.",
+"start": 49.08,
+"end": 50.05,
+"day": 2,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "411c9eb17e97a9c6.wav"
+},
+{
+"i": 16,
+"text": "Quebrei o bloco tantas vezes que perdi a conta.",
+"start": 50.35,
+"end": 53.3,
+"day": 2,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "93a71866d14d5078.wav"
+},
+{
+"i": 17,
+"text": "Terra, grama e, finalmente, madeira!",
+"start": 53.6,
+"end": 55.75,
+"day": 2,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "110c80b95119b3fd.wav"
+},
+{
+"i": 18,
+"text": "Fiz minha primeira mesa de trabalho em cima do vazio, com muito cuidado para não cair.",
+"start": 56.05,
+"end": 61.2,
+"day": 2,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "ef012a213ef16fd9.wav"
+},
+{
+"i": 19,
+"text": "Dia três.",
+"start": 61.75,
+"end": 62.73,
+"day": 3,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "50b7b5f53d1ab9b0.wav"
+},
+{
+"i": 20,
+"text": "Do bloco saiu uma muda de árvore.",
+"start": 63.03,
+"end": 65.15,
+"day": 3,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "c8fa244150605271.wav"
+},
+{
+"i": 21,
+"text": "Plantei na ponta da minha pequena ilha e fiquei olhando para ela como se fosse um tesouro.",
+"start": 65.45,
+"end": 70.47,
+"day": 3,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "6b9f29e3e1f2b9de.wav"
+},
+{
+"i": 22,
+"text": "Dia quatro.",
+"start": 71.02,
+"end": 72.09,
+"day": 4,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "63fbc321c25899c6.wav"
+},
+{
+"i": 23,
+"text": "A árvore cresceu. Agora eu tinha madeira de verdade e comecei a aumentar a ilha, bloco por bloco.",
+"start": 72.39,
+"end": 78.25,
+"day": 4,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "178142e07fa5f56d.wav"
+},
+{
+"i": 24,
+"text": "Dia cinco.",
+"start": 78.8,
+"end": 79.88,
+"day": 5,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "caabc9b2be08d69a.wav"
+},
+{
+"i": 25,
+"text": "Uma ovelha apareceu do nada em cima do bloco.",
+"start": 80.18,
+"end": 82.71,
+"day": 5,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "59da65215c61e6c4.wav"
+},
+{
+"i": 26,
+"text": "Quase caiu no vazio.",
+"start": 83.01,
+"end": 84.45,
+"day": 5,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "b930ba8998f10190.wav"
+},
+{
+"i": 27,
+"text": "Eu a puxei de volta e ela virou minha primeira companheira.",
+"start": 84.75,
+"end": 88.15,
+"day": 5,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "2edb3d6b90b92885.wav"
+},
+{
+"i": 28,
+"text": "Dia seis.",
+"start": 88.7,
+"end": 89.64,
+"day": 6,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "a969bceb60d52899.wav"
+},
+{
+"i": 29,
+"text": "Choveu pela primeira vez.",
+"start": 89.94,
+"end": 91.66,
+"day": 6,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "e25eebfb1c816f6b.wav"
+},
+{
+"i": 30,
+"text": "Construí um telhado de madeira às pressas e, olhando o bloco de perto, notei uma coisa estranha: havia símbolos gravados nele. Pareciam números.",
+"start": 91.96,
+"end": 100.59,
+"day": 6,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "05fff1f0db296056.wav"
+},
+{
+"i": 31,
+"text": "Dia sete.",
+"start": 101.14,
+"end": 102.25,
+"day": 7,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "7509ffde834d242d.wav"
+},
+{
+"i": 32,
+"text": "Na primeira noite de verdade, um zumbi apareceu do bloco.",
+"start": 102.55,
+"end": 106.04,
+"day": 7,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "dae213e41341b1df.wav"
+},
+{
+"i": 33,
+"text": "Lutei na beirada da ilha, com o vazio a centímetros dos meus pés, e consegui empurrá-lo para baixo.",
+"start": 106.34,
+"end": 112.5,
+"day": 7,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "2258cc762100998e.wav"
+},
+{
+"i": 34,
+"text": "Dia oito.",
+"start": 113.05,
+"end": 114.02,
+"day": 8,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "5bd389d2784c5c67.wav"
+},
+{
+"i": 35,
+"text": "Do bloco saiu um baú.",
+"start": 114.32,
+"end": 115.83,
+"day": 8,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "68986ad0a111afca.wav"
+},
+{
+"i": 36,
+"text": "Dentro dele havia sementes, uma tocha e um mapa rasgado.",
+"start": 116.13,
+"end": 119.58,
+"day": 8,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "0e4484507611337a.wav"
+},
+{
+"i": 37,
+"text": "Metade do mapa estava faltando.",
+"start": 119.88,
+"end": 122.25,
+"day": 8,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "3ac1cb5d08f15337.wav"
+},
+{
+"i": 38,
+"text": "Dia nove.",
+"start": 122.8,
+"end": 123.68,
+"day": 9,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "9b84237f6cea5ec0.wav"
+},
+{
+"i": 39,
+"text": "Plantei a minha primeira horta.",
+"start": 123.98,
+"end": 125.88,
+"day": 9,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "db4b2adeedf7ff38.wav"
+},
+{
+"i": 40,
+"text": "Pela primeira vez eu tinha comida garantida.",
+"start": 126.18,
+"end": 128.87,
+"day": 9,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "59cea7e45fe376e5.wav"
+},
+{
+"i": 41,
+"text": "Dia dez.",
+"start": 129.42,
+"end": 130.33,
+"day": 10,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "08df224bb80fed91.wav"
+},
+{
+"i": 42,
+"text": "Quando a noite caiu, vi uma luz bem longe, no meio do vazio.",
+"start": 130.63,
+"end": 134.05,
+"day": 10,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "17bbb17d0defead6.wav"
+},
+{
+"i": 43,
+"text": "Uma luz parada, como uma tocha.",
+"start": 134.35,
+"end": 136.35,
+"day": 10,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "3066ee50317a73d6.wav"
+},
+{
+"i": 44,
+"text": "Alguém tinha acendido aquilo.",
+"start": 136.65,
+"end": 138.52,
+"day": 10,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "344c221e9fce0904.wav"
+},
+{
+"i": 45,
+"text": "E no mesmo instante, o meu bloco começou a tremer.",
+"start": 138.82,
+"end": 141.84,
+"day": 10,
+"phase": "1 A PLANÍCIE",
+"tag": "day",
+"file": "cc163cb6bb13085c.wav"
+},
+{
+"i": 46,
+"text": "Dia onze.",
+"start": 143.64,
+"end": 144.6,
+"day": 11,
+"phase": "2 O SUBTERRÂNEO",
+"tag": "day",
+"file": "5815153866550de1.wav"
+},
+{
+"i": 47,
+"text": "O bloco tinha mudado.",
+"start": 144.9,
+"end": 146.47,
+"day": 11,
+"phase": "2 O SUBTERRÂNEO",
+"tag": "day",
+"file": "32d2f42bd81febd4.wav"
+},
+{
+"i": 48,
+"text": "Agora ele era de pedra.",
+"start": 146.77,
+"end": 148.44,
+"day": 11,
+"phase": "2 O SUBTERRÂNEO",
+"tag": "day",
+"file": "ea4852f2972cb063.wav"
+},
+{
+"i": 49,
+"text": "A fase da planície tinha acabado e começado uma nova.",
+"start": 148.74,
+"end": 151.95,
+"day": 11,
+"phase": "2 O SUBTERRÂNEO",
+"tag": "day",
+"file": "4cec267a06cb53b5.wav"
+},
+{
+"i": 50,
+"text": "Dia doze.",
+"start": 152.5,
+"end": 153.39,
+"day": 12,
+"phase": "2 O SUBTERRÂNEO",
+"tag": "day",
+"file": "5b0eb6b2bf351570.wav"
+},
+{
+"i": 51,
+"text": "Fiz minha primeira picareta de pedra.",
+"start": 153.69,
+"end": 156.18,
+"day": 12,
+"phase": "2 O SUBTERRÂNEO",
+"tag": "day",
+"file": "39ca8c3c62dfa0f2.wav"
+},
+{
+"i": 52,
+"text": "Agora eu podia quebrar o bloco muito mais rápido.",
+"start": 156.48,
+"end": 159.44,
+"day": 12,
+"phase": "2 O SUBTERRÂNEO",
+"tag": "day",
+"file": "d68dad239e497748.wav"
+},
+{
+"i": 53,
+"text": "Dia treze.",
+"start": 159.99,
+"end": 161.03,
+"day": 13,
+"phase": "2 O SUBTERRÂNEO",
+"tag": "day",
+"file": "a162fa8c187e9b93.wav"
+},
+{
+"i": 54,
+"text": "Carvão! Finalmente eu podia fazer tochas e iluminar a ilha à noite.",
+"start": 161.33,
+"end": 165.5,
+"day": 13,
+"phase": "2 O SUBTERRÂNEO",
+"tag": "day",
+"file": "e829d6eb1342177d.wav"
+},
+{
+"i": 55,
+"text": "Dia catorze.",
+"start": 166.05,
+"end": 167.31,
+"day": 14,
+"phase": "2 O SUBTERRÂNEO",
+"tag": "day",
+"file": "9c846d09380baea8.wav"
+},
+{
+"i": 56,
+"text": "Comecei a cavar para baixo da ilha e criei um porão pendurado sobre o vazio.",
+"start": 167.61,
+"end": 172.09,
+"day": 14,
+"phase": "2 O SUBTERRÂNEO",
+"tag": "day",
+"file": "87b4a897cc06a602.wav"
+},
+{
+"i": 57,
+"text": "Era assustador, mas era o lugar mais seguro que eu tinha.",
+"start": 172.39,
+"end": 175.71,
+"day": 14,
+"phase": "2 O SUBTERRÂNEO",
+"tag": "day",
+"file": "2e8b3d0f745dd2ae.wav"
+},
+{
+"i": 58,
+"text": "Dia quinze.",
+"start": 176.26,
+"end": 177.3,
+"day": 15,
+"phase": "2 O SUBTERRÂNEO",
+"tag": "day",
+"file": "9f86c6218c97927d.wav"
+},
+{
+"i": 59,
+"text": "Ferro! Fiz um balde, uma espada e minha primeira fornalha.",
+"start": 177.6,
+"end": 180.92,
+"day": 15,
+"phase": "2 O SUBTERRÂNEO",
+"tag": "day",
+"file": "370390d28d922802.wav"
+},
+{
+"i": 60,
+"text": "Dia dezesseis.",
+"start": 181.47,
+"end": 182.69,
+"day": 16,
+"phase": "2 O SUBTERRÂNEO",
+"tag": "day",
+"file": "b0f3cf9dbe1dee40.wav"
+},
+{
+"i": 61,
+"text": "Do bloco saiu uma aranha gigante da caverna.",
+"start": 182.99,
+"end": 185.73,
+"day": 16,
+"phase": "2 O SUBTERRÂNEO",
+"tag": "day",
+"file": "9ddd1956d82c518b.wav"
+},
+{
+"i": 62,
+"text": "Ela subiu pelas paredes do porão e me encurralou no escuro.",
+"start": 186.03,
+"end": 189.41,
+"day": 16,
+"phase": "2 O SUBTERRÂNEO",
+"tag": "day",
+"file": "3a657644c257d311.wav"
+},
+{
+"i": 63,
+"text": "Venci por pouco, com metade da vida.",
+"start": 189.71,
+"end": 192.06,
+"day": 16,
+"phase": "2 O SUBTERRÂNEO",
+"tag": "day",
+"file": "a5c30cfcb0ea29da.wav"
+},
+{
+"i": 64,
+"text": "Dia dezessete.",
+"start": 192.61,
+"end": 194.03,
+"day": 17,
+"phase": "2 O SUBTERRÂNEO",
+"tag": "day",
+"file": "b1bc38c6caf3fa61.wav"
+},
+{
+"i": 65,
+"text": "Encontrei o meu primeiro diamante. Só um.",
+"start": 194.33,
+"end": 196.98,
+"day": 17,
+"phase": "2 O SUBTERRÂNEO",
+"tag": "day",
+"file": "455a18abb29e2c1c.wav"
+},
+{
+"i": 66,
+"text": "Guardei como se fosse ouro.",
+"start": 197.28,
+"end": 199.08,
+"day": 17,
+"phase": "2 O SUBTERRÂNEO",
+"tag": "day",
+"file": "9c887c15012564d5.wav"
+},
+{
+"i": 67,
+"text": "Dia dezoito.",
+"start": 199.63,
+"end": 200.81,
+"day": 18,
+"phase": "2 O SUBTERRÂNEO",
+"tag": "day",
+"file": "2dfcbb662f232cda.wav"
+},
+{
+"i": 68,
+"text": "Os símbolos do bloco mudaram de novo.",
+"start": 201.11,
+"end": 203.42,
+"day": 18,
+"phase": "2 O SUBTERRÂNEO",
+"tag": "day",
+"file": "e932f2620ee7be70.wav"
+},
+{
+"i": 69,
+"text": "Agora eu tinha certeza: era uma contagem regressiva.",
+"start": 203.72,
+"end": 207.11,
+"day": 18,
+"phase": "2 O SUBTERRÂNEO",
+"tag": "day",
+"file": "14e6f4eea5ddd10f.wav"
+},
+{
+"i": 70,
+"text": "Faltavam oitenta e dois dias. Mas para quê?",
+"start": 207.41,
+"end": 210.3,
+"day": 18,
+"phase": "2 O SUBTERRÂNEO",
+"tag": "day",
+"file": "92248cc43e5816e2.wav"
+},
+{
+"i": 71,
+"text": "Dia dezenove.",
+"start": 210.85,
+"end": 211.99,
+"day": 19,
+"phase": "2 O SUBTERRÂNEO",
+"tag": "day",
+"file": "4665cdc3fc96b0a7.wav"
+},
+{
+"i": 72,
+"text": "Uma fileira de morcegos saiu voando do bloco, todos na mesma direção: direto para aquela luz distante.",
+"start": 212.29,
+"end": 218.78,
+"day": 19,
+"phase": "2 O SUBTERRÂNEO",
+"tag": "day",
+"file": "1315ac2a6488fba4.wav"
+},
+{
+"i": 73,
+"text": "Dia vinte.",
+"start": 219.33,
+"end": 220.34,
+"day": 20,
+"phase": "2 O SUBTERRÂNEO",
+"tag": "day",
+"file": "1c4a01af7b3ea431.wav"
+},
+{
+"i": 74,
+"text": "Lancei uma flecha na direção da luz.",
+"start": 220.64,
+"end": 223.13,
+"day": 20,
+"phase": "2 O SUBTERRÂNEO",
+"tag": "day",
+"file": "8b9c41dd259bd868.wav"
+},
+{
+"i": 75,
+"text": "Ela não caiu no vazio.",
+"start": 223.43,
+"end": 224.95,
+"day": 20,
+"phase": "2 O SUBTERRÂNEO",
+"tag": "day",
+"file": "53aeaf9b89b76949.wav"
+},
+{
+"i": 76,
+"text": "Ela bateu em alguma coisa sólida.",
+"start": 225.25,
+"end": 227.53,
+"day": 20,
+"phase": "2 O SUBTERRÂNEO",
+"tag": "day",
+"file": "b98f91fcc4e799e5.wav"
+},
+{
+"i": 77,
+"text": "Havia uma ilha lá.",
+"start": 227.83,
+"end": 229.1,
+"day": 20,
+"phase": "2 O SUBTERRÂNEO",
+"tag": "day",
+"file": "3a9dd3a36a1855a3.wav"
+},
+{
+"i": 78,
+"text": "Dia vinte e um.",
+"start": 230.9,
+"end": 232.14,
+"day": 21,
+"phase": "3 O REINO DE GELO",
+"tag": "day",
+"file": "6649309291c47891.wav"
+},
+{
+"i": 79,
+"text": "Acordei com tudo branco.",
+"start": 232.44,
+"end": 234.19,
+"day": 21,
+"phase": "3 O REINO DE GELO",
+"tag": "day",
+"file": "8671a5bfd65b0727.wav"
+},
+{
+"i": 80,
+"text": "O bloco agora era de neve, e o frio começou a me congelar.",
+"start": 234.49,
+"end": 238.16,
+"day": 21,
+"phase": "3 O REINO DE GELO",
+"tag": "day",
+"file": "d29d6754d592c418.wav"
+},
+{
+"i": 81,
+"text": "Dia vinte e dois.",
+"start": 238.71,
+"end": 240.19,
+"day": 22,
+"phase": "3 O REINO DE GELO",
+"tag": "day",
+"file": "629e8d149278bc79.wav"
+},
+{
+"i": 82,
+"text": "Construí um iglu em cima da ilha para fugir da nevasca.",
+"start": 240.49,
+"end": 243.67,
+"day": 22,
+"phase": "3 O REINO DE GELO",
+"tag": "day",
+"file": "e7784d7969d7588e.wav"
+},
+{
+"i": 83,
+"text": "Dia vinte e três.",
+"start": 244.22,
+"end": 245.68,
+"day": 23,
+"phase": "3 O REINO DE GELO",
+"tag": "day",
+"file": "c535ba49618f5311.wav"
+},
+{
+"i": 84,
+"text": "Um lobo saiu do bloco.",
+"start": 245.98,
+"end": 247.57,
+"day": 23,
+"phase": "3 O REINO DE GELO",
+"tag": "day",
+"file": "2b0876b957cea853.wav"
+},
+{
+"i": 85,
+"text": "Dei um osso para ele e ele virou meu cachorro.",
+"start": 247.87,
+"end": 250.25,
+"day": 23,
+"phase": "3 O REINO DE GELO",
+"tag": "day",
+"file": "71a9d16b71c581cd.wav"
+},
+{
+"i": 86,
+"text": "Dei a ele o nome de Bloco.",
+"start": 250.55,
+"end": 252.34,
+"day": 23,
+"phase": "3 O REINO DE GELO",
+"tag": "day",
+"file": "1239b9ed1eee5ccd.wav"
+},
+{
+"i": 87,
+"text": "Dia vinte e quatro.",
+"start": 252.89,
+"end": 254.39,
+"day": 24,
+"phase": "3 O REINO DE GELO",
+"tag": "day",
+"file": "9265da6afb3ea240.wav"
+},
+{
+"i": 88,
+"text": "Um urso polar apareceu e eu não tinha para onde fugir.",
+"start": 254.69,
+"end": 257.87,
+"day": 24,
+"phase": "3 O REINO DE GELO",
+"tag": "day",
+"file": "0eb6022a5a9d825d.wav"
+},
+{
+"i": 89,
+"text": "O Bloco latiu e o distraiu, e eu consegui escapar pela escada.",
+"start": 258.17,
+"end": 262.11,
+"day": 24,
+"phase": "3 O REINO DE GELO",
+"tag": "day",
+"file": "27378247652c3b38.wav"
+},
+{
+"i": 90,
+"text": "Dia vinte e cinco.",
+"start": 262.66,
+"end": 264.07,
+"day": 25,
+"phase": "3 O REINO DE GELO",
+"tag": "day",
+"file": "570aa1a122b8690c.wav"
+},
+{
+"i": 91,
+"text": "Descobri que gelo não derrete aqui em cima.",
+"start": 264.37,
+"end": 267.04,
+"day": 25,
+"phase": "3 O REINO DE GELO",
+"tag": "day",
+"file": "7c87f173f643108c.wav"
+},
+{
+"i": 92,
+"text": "Comecei a construir uma ponte de gelo na direção da luz.",
+"start": 267.34,
+"end": 270.91,
+"day": 25,
+"phase": "3 O REINO DE GELO",
+"tag": "day",
+"file": "0c83ddef81126f3e.wav"
+},
+{
+"i": 93,
+"text": "Dia vinte e seis.",
+"start": 271.46,
+"end": 272.84,
+"day": 26,
+"phase": "3 O REINO DE GELO",
+"tag": "day",
+"file": "12d13ad4157e9686.wav"
+},
+{
+"i": 94,
+"text": "Uma tempestade de neve destruiu metade da ponte. Recomecei do zero.",
+"start": 273.14,
+"end": 277.67,
+"day": 26,
+"phase": "3 O REINO DE GELO",
+"tag": "day",
+"file": "3f5d62aebc3dffbd.wav"
+},
+{
+"i": 95,
+"text": "Dia vinte e sete.",
+"start": 278.22,
+"end": 279.77,
+"day": 27,
+"phase": "3 O REINO DE GELO",
+"tag": "day",
+"file": "686e6e9bff6e412d.wav"
+},
+{
+"i": 96,
+"text": "Do bloco saiu um baú congelado.",
+"start": 280.07,
+"end": 282.1,
+"day": 27,
+"phase": "3 O REINO DE GELO",
+"tag": "day",
+"file": "3d55ebf7bbe870a7.wav"
+},
+{
+"i": 97,
+"text": "Dentro dele estava a outra metade do mapa.",
+"start": 282.4,
+"end": 285.12,
+"day": 27,
+"phase": "3 O REINO DE GELO",
+"tag": "day",
+"file": "9760892cfe35c8fa.wav"
+},
+{
+"i": 98,
+"text": "Quando juntei as duas, entendi: o mapa mostrava a ilha distante.",
+"start": 285.42,
+"end": 289.56,
+"day": 27,
+"phase": "3 O REINO DE GELO",
+"tag": "day",
+"file": "7892c4be6a58692f.wav"
+},
+{
+"i": 99,
+"text": "Dia vinte e oito.",
+"start": 290.11,
+"end": 291.49,
+"day": 28,
+"phase": "3 O REINO DE GELO",
+"tag": "day",
+"file": "af3060f0230c36f8.wav"
+},
+{
+"i": 100,
+"text": "Esqueletos de gelo atacaram durante a noite.",
+"start": 291.79,
+"end": 294.73,
+"day": 28,
+"phase": "3 O REINO DE GELO",
+"tag": "day",
+"file": "e6fb3c5b29aeb42c.wav"
+},
+{
+"i": 101,
+"text": "Suas flechas me deixavam lento.",
+"start": 295.03,
+"end": 297.2,
+"day": 28,
+"phase": "3 O REINO DE GELO",
+"tag": "day",
+"file": "b3af9d698dae17e9.wav"
+},
+{
+"i": 102,
+"text": "Lutei de dentro do iglu até o sol nascer.",
+"start": 297.5,
+"end": 300.14,
+"day": 28,
+"phase": "3 O REINO DE GELO",
+"tag": "day",
+"file": "86a108f0a120a6e4.wav"
+},
+{
+"i": 103,
+"text": "Dia vinte e nove.",
+"start": 300.69,
+"end": 302.06,
+"day": 29,
+"phase": "3 O REINO DE GELO",
+"tag": "day",
+"file": "27f78d0c6122fbea.wav"
+},
+{
+"i": 104,
+"text": "Terminei a ponte até a metade do caminho e, de lá, vi uma silhueta parada na ilha distante.",
+"start": 302.36,
+"end": 307.91,
+"day": 29,
+"phase": "3 O REINO DE GELO",
+"tag": "day",
+"file": "23fd1d617829524e.wav"
+},
+{
+"i": 105,
+"text": "Ela estava olhando para mim.",
+"start": 308.21,
+"end": 309.92,
+"day": 29,
+"phase": "3 O REINO DE GELO",
+"tag": "day",
+"file": "6bb7097eb8fea4d1.wav"
+},
+{
+"i": 106,
+"text": "Dia trinta.",
+"start": 310.47,
+"end": 311.52,
+"day": 30,
+"phase": "3 O REINO DE GELO",
+"tag": "day",
+"file": "d0653b024ec51cc0.wav"
+},
+{
+"i": 107,
+"text": "Quando pisquei, a silhueta tinha sumido.",
+"start": 311.82,
+"end": 314.12,
+"day": 30,
+"phase": "3 O REINO DE GELO",
+"tag": "day",
+"file": "f91c82852f40cb57.wav"
+},
+{
+"i": 108,
+"text": "E a ponte inteira derreteu de uma só vez.",
+"start": 314.42,
+"end": 317.18,
+"day": 30,
+"phase": "3 O REINO DE GELO",
+"tag": "day",
+"file": "86998ddc3a8c05ef.wav"
+},
+{
+"i": 109,
+"text": "Dia trinta e um.",
+"start": 318.98,
+"end": 320.26,
+"day": 31,
+"phase": "4 O OCEANO",
+"tag": "day",
+"file": "10ae138eb5ae6612.wav"
+},
+{
+"i": 110,
+"text": "Água. O bloco virou água, e a água começou a escorrer pela beirada, caindo no vazio como uma cachoeira sem fim.",
+"start": 320.56,
+"end": 327.37,
+"day": 31,
+"phase": "4 O OCEANO",
+"tag": "day",
+"file": "57a0449c4216ca50.wav"
+},
+{
+"i": 111,
+"text": "Dia trinta e dois.",
+"start": 327.92,
+"end": 329.48,
+"day": 32,
+"phase": "4 O OCEANO",
+"tag": "day",
+"file": "0211f0f5f6a2d041.wav"
+},
+{
+"i": 112,
+"text": "Construí um tanque de vidro para guardar a água.",
+"start": 329.78,
+"end": 332.7,
+"day": 32,
+"phase": "4 O OCEANO",
+"tag": "day",
+"file": "58869fa681ee9470.wav"
+},
+{
+"i": 113,
+"text": "Agora a minha ilha tinha um lago.",
+"start": 333.0,
+"end": 334.82,
+"day": 32,
+"phase": "4 O OCEANO",
+"tag": "day",
+"file": "d3a64ab923d53649.wav"
+},
+{
+"i": 114,
+"text": "Dia trinta e três.",
+"start": 335.37,
+"end": 336.85,
+"day": 33,
+"phase": "4 O OCEANO",
+"tag": "day",
+"file": "01bbd6251adfb00b.wav"
+},
+{
+"i": 115,
+"text": "Do bloco saíram peixes, e eu comi a minha primeira refeição de verdade em dias.",
+"start": 337.15,
+"end": 342.43,
+"day": 33,
+"phase": "4 O OCEANO",
+"tag": "day",
+"file": "32d22d7efd94adf3.wav"
+},
+{
+"i": 116,
+"text": "Dia trinta e quatro.",
+"start": 342.98,
+"end": 344.54,
+"day": 34,
+"phase": "4 O OCEANO",
+"tag": "day",
+"file": "12fb17bf29aa9514.wav"
+},
+{
+"i": 117,
+"text": "Um afogado saiu da água no meio da noite, segurando um tridente.",
+"start": 344.84,
+"end": 348.77,
+"day": 34,
+"phase": "4 O OCEANO",
+"tag": "day",
+"file": "792a0817fb7a15b1.wav"
+},
+{
+"i": 118,
+"text": "Ele me derrubou até a beira do vazio.",
+"start": 349.07,
+"end": 351.33,
+"day": 34,
+"phase": "4 O OCEANO",
+"tag": "day",
+"file": "98cb16888f2f9cdf.wav"
+},
+{
+"i": 119,
+"text": "Dia trinta e cinco.",
+"start": 351.88,
+"end": 353.33,
+"day": 35,
+"phase": "4 O OCEANO",
+"tag": "day",
+"file": "fd591e138afa21eb.wav"
+},
+{
+"i": 120,
+"text": "Derrotei o afogado e fiquei com o tridente dele.",
+"start": 353.63,
+"end": 356.56,
+"day": 35,
+"phase": "4 O OCEANO",
+"tag": "day",
+"file": "2bb7cdae60e333b8.wav"
+},
+{
+"i": 121,
+"text": "Agora eu podia atacar de longe.",
+"start": 356.86,
+"end": 359.13,
+"day": 35,
+"phase": "4 O OCEANO",
+"tag": "day",
+"file": "8a45395e088a21e2.wav"
+},
+{
+"i": 122,
+"text": "Dia trinta e seis.",
+"start": 359.68,
+"end": 361.16,
+"day": 36,
+"phase": "4 O OCEANO",
+"tag": "day",
+"file": "c86004789b087d6f.wav"
+},
+{
+"i": 123,
+"text": "O bloco me deu areia. Muita areia.",
+"start": 361.46,
+"end": 363.63,
+"day": 36,
+"phase": "4 O OCEANO",
+"tag": "day",
+"file": "f1cbe517f5f1061c.wav"
+},
+{
+"i": 124,
+"text": "Fiz vidro e comecei a construir uma cúpula sobre o lago.",
+"start": 363.93,
+"end": 367.31,
+"day": 36,
+"phase": "4 O OCEANO",
+"tag": "day",
+"file": "f9c91f1642c9d590.wav"
+},
+{
+"i": 125,
+"text": "Dia trinta e sete.",
+"start": 367.86,
+"end": 369.41,
+"day": 37,
+"phase": "4 O OCEANO",
+"tag": "day",
+"file": "f10bdb117561811a.wav"
+},
+{
+"i": 126,
+"text": "Uma tartaruga saiu do bloco e botou ovos na minha pequena praia.",
+"start": 369.71,
+"end": 373.65,
+"day": 37,
+"phase": "4 O OCEANO",
+"tag": "day",
+"file": "5cad4ed433e190f3.wav"
+},
+{
+"i": 127,
+"text": "Prometi que ia protegê-los.",
+"start": 373.95,
+"end": 375.84,
+"day": 37,
+"phase": "4 O OCEANO",
+"tag": "day",
+"file": "8f8400780f1bd117.wav"
+},
+{
+"i": 128,
+"text": "Dia trinta e oito.",
+"start": 376.39,
+"end": 377.83,
+"day": 38,
+"phase": "4 O OCEANO",
+"tag": "day",
+"file": "390f43842a3108f1.wav"
+},
+{
+"i": 129,
+"text": "Um guardião apareceu dentro do tanque, disparando seu laser em mim.",
+"start": 378.13,
+"end": 382.19,
+"day": 38,
+"phase": "4 O OCEANO",
+"tag": "day",
+"file": "36b05d6a32c82a7d.wav"
+},
+{
+"i": 130,
+"text": "Foi a luta mais estranha da minha vida: um monstro do fundo do mar no meio do céu.",
+"start": 382.49,
+"end": 387.26,
+"day": 38,
+"phase": "4 O OCEANO",
+"tag": "day",
+"file": "83a99184a3503ceb.wav"
+},
+{
+"i": 131,
+"text": "Dia trinta e nove.",
+"start": 387.81,
+"end": 389.24,
+"day": 39,
+"phase": "4 O OCEANO",
+"tag": "day",
+"file": "3bc6bc89c3dff938.wav"
+},
+{
+"i": 132,
+"text": "Os ovos de tartaruga chocaram.",
+"start": 389.54,
+"end": 391.84,
+"day": 39,
+"phase": "4 O OCEANO",
+"tag": "day",
+"file": "55570a6345870121.wav"
+},
+{
+"i": 133,
+"text": "Pequenas tartarugas andando pela minha ilha.",
+"start": 392.14,
+"end": 394.94,
+"day": 39,
+"phase": "4 O OCEANO",
+"tag": "day",
+"file": "7141b7a686d33d7b.wav"
+},
+{
+"i": 134,
+"text": "Dia quarenta.",
+"start": 395.49,
+"end": 396.56,
+"day": 40,
+"phase": "4 O OCEANO",
+"tag": "day",
+"file": "b63fb057692b45a7.wav"
+},
+{
+"i": 135,
+"text": "À noite, a luz distante piscou três vezes. Uma pausa. Mais três vezes. Era um sinal.",
+"start": 396.86,
+"end": 402.24,
+"day": 40,
+"phase": "4 O OCEANO",
+"tag": "day",
+"file": "74b85bbf9e83d550.wav"
+},
+{
+"i": 136,
+"text": "Alguém estava tentando falar comigo.",
+"start": 402.54,
+"end": 405.04,
+"day": 40,
+"phase": "4 O OCEANO",
+"tag": "day",
+"file": "025a2e500f0b78e8.wav"
+},
+{
+"i": 137,
+"text": "Dia quarenta e um.",
+"start": 406.84,
+"end": 408.12,
+"day": 41,
+"phase": "5 A SELVA",
+"tag": "day",
+"file": "70e6fdbb2f8a74ee.wav"
+},
+{
+"i": 138,
+"text": "O bloco virou terra de selva, e dele brotaram árvores gigantes.",
+"start": 408.42,
+"end": 412.61,
+"day": 41,
+"phase": "5 A SELVA",
+"tag": "day",
+"file": "178a1621bb2b2445.wav"
+},
+{
+"i": 139,
+"text": "Em poucas horas, minha ilha parecia uma floresta flutuante.",
+"start": 412.91,
+"end": 416.59,
+"day": 41,
+"phase": "5 A SELVA",
+"tag": "day",
+"file": "fafa753d2cf7a50a.wav"
+},
+{
+"i": 140,
+"text": "Dia quarenta e dois.",
+"start": 417.14,
+"end": 418.73,
+"day": 42,
+"phase": "5 A SELVA",
+"tag": "day",
+"file": "6e95e908210e832f.wav"
+},
+{
+"i": 141,
+"text": "Usei os cipós para descer pela lateral da ilha e explorar o lado de baixo.",
+"start": 419.03,
+"end": 423.55,
+"day": 42,
+"phase": "5 A SELVA",
+"tag": "day",
+"file": "c299101a469fac50.wav"
+},
+{
+"i": 142,
+"text": "Dia quarenta e três.",
+"start": 424.1,
+"end": 425.68,
+"day": 43,
+"phase": "5 A SELVA",
+"tag": "day",
+"file": "7c38ff0f0bc656e0.wav"
+},
+{
+"i": 143,
+"text": "Um papagaio saiu do bloco e pousou no meu ombro.",
+"start": 425.98,
+"end": 428.79,
+"day": 43,
+"phase": "5 A SELVA",
+"tag": "day",
+"file": "c16c7affc6a93419.wav"
+},
+{
+"i": 144,
+"text": "Ele repetia um som estranho, parecido com o de um zumbi. Era um aviso.",
+"start": 429.09,
+"end": 433.22,
+"day": 43,
+"phase": "5 A SELVA",
+"tag": "day",
+"file": "87053b8c48894800.wav"
+},
+{
+"i": 145,
+"text": "Dia quarenta e quatro.",
+"start": 433.77,
+"end": 435.37,
+"day": 44,
+"phase": "5 A SELVA",
+"tag": "day",
+"file": "05a6d01b3f73db19.wav"
+},
+{
+"i": 146,
+"text": "Naquela noite, uma horda de zumbis subiu pelos cipós.",
+"start": 435.67,
+"end": 439.13,
+"day": 44,
+"phase": "5 A SELVA",
+"tag": "day",
+"file": "1003f7e2fc1b6566.wav"
+},
+{
+"i": 147,
+"text": "O papagaio me acordou bem a tempo.",
+"start": 439.43,
+"end": 441.48,
+"day": 44,
+"phase": "5 A SELVA",
+"tag": "day",
+"file": "647018d369b4932b.wav"
+},
+{
+"i": 148,
+"text": "Dia quarenta e cinco.",
+"start": 442.03,
+"end": 443.62,
+"day": 45,
+"phase": "5 A SELVA",
+"tag": "day",
+"file": "5c6bf30a2c5edeb6.wav"
+},
+{
+"i": 149,
+"text": "Do bloco saiu um templo da selva inteiro, encaixado debaixo da ilha.",
+"start": 443.92,
+"end": 448.17,
+"day": 45,
+"phase": "5 A SELVA",
+"tag": "day",
+"file": "b4787b04fdc9082a.wav"
+},
+{
+"i": 150,
+"text": "Dia quarenta e seis.",
+"start": 448.72,
+"end": 450.28,
+"day": 46,
+"phase": "5 A SELVA",
+"tag": "day",
+"file": "202225dd0f19ea82.wav"
+},
+{
+"i": 151,
+"text": "Entrei no templo e pisei numa armadilha.",
+"start": 450.58,
+"end": 453.21,
+"day": 46,
+"phase": "5 A SELVA",
+"tag": "day",
+"file": "2f2be16081761600.wav"
+},
+{
+"i": 152,
+"text": "Flechas começaram a sair das paredes.",
+"start": 453.51,
+"end": 455.93,
+"day": 46,
+"phase": "5 A SELVA",
+"tag": "day",
+"file": "1f75742de07bf4e7.wav"
+},
+{
+"i": 153,
+"text": "Escapei com um baú nos braços.",
+"start": 456.23,
+"end": 458.32,
+"day": 46,
+"phase": "5 A SELVA",
+"tag": "day",
+"file": "463f5e701241068b.wav"
+},
+{
+"i": 154,
+"text": "Dia quarenta e sete.",
+"start": 458.87,
+"end": 460.56,
+"day": 47,
+"phase": "5 A SELVA",
+"tag": "day",
+"file": "5c486ffada64a5ed.wav"
+},
+{
+"i": 155,
+"text": "Dentro do baú havia um livro.",
+"start": 460.86,
+"end": 462.69,
+"day": 47,
+"phase": "5 A SELVA",
+"tag": "day",
+"file": "6467efcfa9269add.wav"
+},
+{
+"i": 156,
+"text": "Na primeira página, alguém tinha escrito: \"Se você está lendo isso, o bloco também te escolheu.\"",
+"start": 462.99,
+"end": 468.78,
+"day": 47,
+"phase": "5 A SELVA",
+"tag": "day",
+"file": "f52134a6e1031c6e.wav"
+},
+{
+"i": 157,
+"text": "Dia quarenta e oito.",
+"start": 469.33,
+"end": 470.86,
+"day": 48,
+"phase": "5 A SELVA",
+"tag": "day",
+"file": "0d348dd63dd3d9ef.wav"
+},
+{
+"i": 158,
+"text": "Uma jaguatirica saiu da mata e ficou me seguindo.",
+"start": 471.16,
+"end": 474.14,
+"day": 48,
+"phase": "5 A SELVA",
+"tag": "day",
+"file": "05e8e38a84b42b73.wav"
+},
+{
+"i": 159,
+"text": "Dei peixe a ela e ela passou a afastar os creepers.",
+"start": 474.44,
+"end": 477.48,
+"day": 48,
+"phase": "5 A SELVA",
+"tag": "day",
+"file": "0f4aceca7052f5a9.wav"
+},
+{
+"i": 160,
+"text": "Dia quarenta e nove.",
+"start": 478.03,
+"end": 479.51,
+"day": 49,
+"phase": "5 A SELVA",
+"tag": "day",
+"file": "61ae4a87679f90b4.wav"
+},
+{
+"i": 161,
+"text": "Plantei cacau e melancia.",
+"start": 479.81,
+"end": 481.66,
+"day": 49,
+"phase": "5 A SELVA",
+"tag": "day",
+"file": "a4dbabd827c0cccb.wav"
+},
+{
+"i": 162,
+"text": "Pela primeira vez, a ilha tinha comida de sobra.",
+"start": 481.96,
+"end": 485.04,
+"day": 49,
+"phase": "5 A SELVA",
+"tag": "day",
+"file": "7c7a7b92ffb4df3d.wav"
+},
+{
+"i": 163,
+"text": "Dia cinquenta.",
+"start": 485.59,
+"end": 486.76,
+"day": 50,
+"phase": "5 A SELVA",
+"tag": "day",
+"file": "eb9cc00409796e45.wav"
+},
+{
+"i": 164,
+"text": "Metade da jornada. Olhei para tudo o que eu tinha construído a partir de um único bloco.",
+"start": 487.06,
+"end": 492.39,
+"day": 50,
+"phase": "5 A SELVA",
+"tag": "day",
+"file": "94a7d63b2dc29a5d.wav"
+},
+{
+"i": 165,
+"text": "E então o bloco começou a brilhar em vermelho.",
+"start": 492.69,
+"end": 495.42,
+"day": 50,
+"phase": "5 A SELVA",
+"tag": "day",
+"file": "e2f510f6aa638eb3.wav"
+},
+{
+"i": 166,
+"text": "Dia cinquenta e um.",
+"start": 497.22,
+"end": 498.73,
+"day": 51,
+"phase": "6 O DESERTO PERDIDO",
+"tag": "day",
+"file": "849ff0c7afdb17cc.wav"
+},
+{
+"i": 167,
+"text": "Areia, cactos e um calor insuportável.",
+"start": 499.03,
+"end": 501.59,
+"day": 51,
+"phase": "6 O DESERTO PERDIDO",
+"tag": "day",
+"file": "a42656551f3951f7.wav"
+},
+{
+"i": 168,
+"text": "A selva tinha dado lugar a um deserto suspenso no céu.",
+"start": 501.89,
+"end": 505.42,
+"day": 51,
+"phase": "6 O DESERTO PERDIDO",
+"tag": "day",
+"file": "96196faefd6767a4.wav"
+},
+{
+"i": 169,
+"text": "Dia cinquenta e dois.",
+"start": 505.97,
+"end": 507.65,
+"day": 52,
+"phase": "6 O DESERTO PERDIDO",
+"tag": "day",
+"file": "3c55e21fe0995813.wav"
+},
+{
+"i": 170,
+"text": "Uma tempestade de areia cobriu metade das minhas plantações.",
+"start": 507.95,
+"end": 512.1,
+"day": 52,
+"phase": "6 O DESERTO PERDIDO",
+"tag": "day",
+"file": "3ba4bc8b74eacdf3.wav"
+},
+{
+"i": 171,
+"text": "Dia cinquenta e três.",
+"start": 512.65,
+"end": 514.33,
+"day": 53,
+"phase": "6 O DESERTO PERDIDO",
+"tag": "day",
+"file": "cdb251fead39cab7.wav"
+},
+{
+"i": 172,
+"text": "Um zumbi do deserto, um husk, saiu do bloco.",
+"start": 514.63,
+"end": 517.36,
+"day": 53,
+"phase": "6 O DESERTO PERDIDO",
+"tag": "day",
+"file": "bf091623dc2c4926.wav"
+},
+{
+"i": 173,
+"text": "Ele não pegava fogo no sol.",
+"start": 517.66,
+"end": 519.52,
+"day": 53,
+"phase": "6 O DESERTO PERDIDO",
+"tag": "day",
+"file": "af2a2d3c184f68f0.wav"
+},
+{
+"i": 174,
+"text": "Lutei com ele debaixo do sol do meio-dia.",
+"start": 519.82,
+"end": 522.51,
+"day": 53,
+"phase": "6 O DESERTO PERDIDO",
+"tag": "day",
+"file": "3b8a0a58981bedba.wav"
+},
+{
+"i": 175,
+"text": "Dia cinquenta e quatro.",
+"start": 523.06,
+"end": 524.76,
+"day": 54,
+"phase": "6 O DESERTO PERDIDO",
+"tag": "day",
+"file": "79584acd690fa508.wav"
+},
+{
+"i": 176,
+"text": "O bloco me deu um poço antigo.",
+"start": 525.06,
+"end": 527.11,
+"day": 54,
+"phase": "6 O DESERTO PERDIDO",
+"tag": "day",
+"file": "17e0753c42234120.wav"
+},
+{
+"i": 177,
+"text": "No fundo do poço havia uma mensagem escrita em placas: \"Ele ainda está preso lá.\"",
+"start": 527.41,
+"end": 532.65,
+"day": 54,
+"phase": "6 O DESERTO PERDIDO",
+"tag": "day",
+"file": "dc83e2c1c2f8a94d.wav"
+},
+{
+"i": 178,
+"text": "Dia cinquenta e cinco.",
+"start": 533.2,
+"end": 534.88,
+"day": 55,
+"phase": "6 O DESERTO PERDIDO",
+"tag": "day",
+"file": "921ec65b36883ed4.wav"
+},
+{
+"i": 179,
+"text": "Quem estava preso? Onde? Passei o dia inteiro pensando nisso.",
+"start": 535.18,
+"end": 539.06,
+"day": 55,
+"phase": "6 O DESERTO PERDIDO",
+"tag": "day",
+"file": "a4cf9410cb1f2168.wav"
+},
+{
+"i": 180,
+"text": "Dia cinquenta e seis.",
+"start": 539.61,
+"end": 541.23,
+"day": 56,
+"phase": "6 O DESERTO PERDIDO",
+"tag": "day",
+"file": "a40027dead95935b.wav"
+},
+{
+"i": 181,
+"text": "Encontrei TNT dentro de uma pirâmide que saiu do bloco.",
+"start": 541.53,
+"end": 545.22,
+"day": 56,
+"phase": "6 O DESERTO PERDIDO",
+"tag": "day",
+"file": "22a7986a5d165ed2.wav"
+},
+{
+"i": 182,
+"text": "Quase explodi a ilha inteira por acidente.",
+"start": 545.52,
+"end": 548.19,
+"day": 56,
+"phase": "6 O DESERTO PERDIDO",
+"tag": "day",
+"file": "a8fb7d42433708ad.wav"
+},
+{
+"i": 183,
+"text": "Dia cinquenta e sete.",
+"start": 548.74,
+"end": 550.52,
+"day": 57,
+"phase": "6 O DESERTO PERDIDO",
+"tag": "day",
+"file": "5770697a34f5ab17.wav"
+},
+{
+"i": 184,
+"text": "Usei a TNT com cuidado para abrir uma câmara secreta.",
+"start": 550.82,
+"end": 554.58,
+"day": 57,
+"phase": "6 O DESERTO PERDIDO",
+"tag": "day",
+"file": "2ace7bb7dbbfd835.wav"
+},
+{
+"i": 185,
+"text": "Lá dentro havia ouro e uma placa com um único nome: \"O Vigia\".",
+"start": 554.88,
+"end": 558.6,
+"day": 57,
+"phase": "6 O DESERTO PERDIDO",
+"tag": "day",
+"file": "05f59c2dc848c2b6.wav"
+},
+{
+"i": 186,
+"text": "Dia cinquenta e oito.",
+"start": 559.15,
+"end": 560.79,
+"day": 58,
+"phase": "6 O DESERTO PERDIDO",
+"tag": "day",
+"file": "f7d5f411e385791e.wav"
+},
+{
+"i": 187,
+"text": "Um coelho do deserto roubou as minhas cenouras.",
+"start": 561.09,
+"end": 564.05,
+"day": 58,
+"phase": "6 O DESERTO PERDIDO",
+"tag": "day",
+"file": "c4890659c47c91ae.wav"
+},
+{
+"i": 188,
+"text": "Foi o primeiro dia em que eu ri desde que cheguei aqui.",
+"start": 564.35,
+"end": 567.34,
+"day": 58,
+"phase": "6 O DESERTO PERDIDO",
+"tag": "day",
+"file": "97581f615ea96932.wav"
+},
+{
+"i": 189,
+"text": "Dia cinquenta e nove.",
+"start": 567.89,
+"end": 569.49,
+"day": 59,
+"phase": "6 O DESERTO PERDIDO",
+"tag": "day",
+"file": "a5e30cde64ded0dd.wav"
+},
+{
+"i": 190,
+"text": "Construí um farol no topo da ilha e respondi o sinal: três piscadas, uma pausa, três piscadas.",
+"start": 569.79,
+"end": 575.8,
+"day": 59,
+"phase": "6 O DESERTO PERDIDO",
+"tag": "day",
+"file": "ac842c30efa52956.wav"
+},
+{
+"i": 191,
+"text": "Dia sessenta.",
+"start": 576.35,
+"end": 577.55,
+"day": 60,
+"phase": "6 O DESERTO PERDIDO",
+"tag": "day",
+"file": "dfbeb9d34d0eb4c3.wav"
+},
+{
+"i": 192,
+"text": "A luz respondeu. E dessa vez, ela estava mais perto.",
+"start": 577.85,
+"end": 580.9,
+"day": 60,
+"phase": "6 O DESERTO PERDIDO",
+"tag": "day",
+"file": "64425316d926d1a4.wav"
+},
+{
+"i": 193,
+"text": "Dia sessenta e um.",
+"start": 582.7,
+"end": 584.16,
+"day": 61,
+"phase": "7 O NETHER",
+"tag": "day",
+"file": "3f2ef79e68a1bb03.wav"
+},
+{
+"i": 194,
+"text": "O bloco ficou vermelho como fogo. Netherrack.",
+"start": 584.46,
+"end": 587.15,
+"day": 61,
+"phase": "7 O NETHER",
+"tag": "day",
+"file": "5267b914500dc81b.wav"
+},
+{
+"i": 195,
+"text": "A temperatura subiu e o céu escureceu.",
+"start": 587.45,
+"end": 589.89,
+"day": 61,
+"phase": "7 O NETHER",
+"tag": "day",
+"file": "1f986fdf4602052a.wav"
+},
+{
+"i": 196,
+"text": "Dia sessenta e dois.",
+"start": 590.44,
+"end": 592.07,
+"day": 62,
+"phase": "7 O NETHER",
+"tag": "day",
+"file": "a188aad3b1965f47.wav"
+},
+{
+"i": 197,
+"text": "Lava começou a sair do bloco.",
+"start": 592.37,
+"end": 594.44,
+"day": 62,
+"phase": "7 O NETHER",
+"tag": "day",
+"file": "ae6371e6ac4a44b2.wav"
+},
+{
+"i": 198,
+"text": "Tive que construir paredes de pedra em volta para não perder a ilha inteira.",
+"start": 594.74,
+"end": 599.3,
+"day": 62,
+"phase": "7 O NETHER",
+"tag": "day",
+"file": "e6ddb479bdef5b18.wav"
+},
+{
+"i": 199,
+"text": "Dia sessenta e três.",
+"start": 599.85,
+"end": 601.49,
+"day": 63,
+"phase": "7 O NETHER",
+"tag": "day",
+"file": "50f18af24e0a65c3.wav"
+},
+{
+"i": 200,
+"text": "Do bloco saiu obsidiana.",
+"start": 601.79,
+"end": 603.62,
+"day": 63,
+"phase": "7 O NETHER",
+"tag": "day",
+"file": "8572704dd2945eed.wav"
+},
+{
+"i": 201,
+"text": "Bloco após bloco, até eu ter o suficiente para um portal.",
+"start": 603.92,
+"end": 607.48,
+"day": 63,
+"phase": "7 O NETHER",
+"tag": "day",
+"file": "5199c639cadff9e5.wav"
+},
+{
+"i": 202,
+"text": "Dia sessenta e quatro.",
+"start": 608.03,
+"end": 609.74,
+"day": 64,
+"phase": "7 O NETHER",
+"tag": "day",
+"file": "3e2634d9e9e0a2fa.wav"
+},
+{
+"i": 203,
+"text": "Um ghast saiu do portal e começou a atirar bolas de fogo.",
+"start": 610.04,
+"end": 613.89,
+"day": 64,
+"phase": "7 O NETHER",
+"tag": "day",
+"file": "466892809dc65e79.wav"
+},
+{
+"i": 204,
+"text": "Rebati uma delas com a espada e o derrubei.",
+"start": 614.19,
+"end": 616.85,
+"day": 64,
+"phase": "7 O NETHER",
+"tag": "day",
+"file": "4c8bef830f31c3ce.wav"
+},
+{
+"i": 205,
+"text": "Dia sessenta e cinco.",
+"start": 617.4,
+"end": 619.07,
+"day": 65,
+"phase": "7 O NETHER",
+"tag": "day",
+"file": "1b2bdcc4e43e5b59.wav"
+},
+{
+"i": 206,
+"text": "Piglins apareceram. Joguei ouro para eles e, em troca, ganhei pérolas do ender.",
+"start": 619.37,
+"end": 624.15,
+"day": 65,
+"phase": "7 O NETHER",
+"tag": "day",
+"file": "e57a8a3fbe817940.wav"
+},
+{
+"i": 207,
+"text": "Dia sessenta e seis.",
+"start": 624.7,
+"end": 626.24,
+"day": 66,
+"phase": "7 O NETHER",
+"tag": "day",
+"file": "c1f013ed30cadd7c.wav"
+},
+{
+"i": 208,
+"text": "Um piglin bruto me atacou de surpresa.",
+"start": 626.54,
+"end": 629.06,
+"day": 66,
+"phase": "7 O NETHER",
+"tag": "day",
+"file": "8f6c669d0a39921e.wav"
+},
+{
+"i": 209,
+"text": "Perdi metade das minhas coisas, mas sobrevivi.",
+"start": 629.36,
+"end": 632.39,
+"day": 66,
+"phase": "7 O NETHER",
+"tag": "day",
+"file": "ac22fc899c0b30d2.wav"
+},
+{
+"i": 210,
+"text": "Dia sessenta e sete.",
+"start": 632.94,
+"end": 634.65,
+"day": 67,
+"phase": "7 O NETHER",
+"tag": "day",
+"file": "ee72104b2c871cf4.wav"
+},
+{
+"i": 211,
+"text": "Com as pérolas, eu podia me teletransportar.",
+"start": 634.95,
+"end": 637.55,
+"day": 67,
+"phase": "7 O NETHER",
+"tag": "day",
+"file": "fabbc42dd15295aa.wav"
+},
+{
+"i": 212,
+"text": "Atirei uma na direção da ilha distante... e ela caiu no vazio.",
+"start": 637.85,
+"end": 641.76,
+"day": 67,
+"phase": "7 O NETHER",
+"tag": "day",
+"file": "8f5a109378adcc71.wav"
+},
+{
+"i": 213,
+"text": "Ainda estava longe demais.",
+"start": 642.06,
+"end": 643.97,
+"day": 67,
+"phase": "7 O NETHER",
+"tag": "day",
+"file": "2e48689894b73239.wav"
+},
+{
+"i": 214,
+"text": "Dia sessenta e oito.",
+"start": 644.52,
+"end": 646.13,
+"day": 68,
+"phase": "7 O NETHER",
+"tag": "day",
+"file": "2c2739621c77e5de.wav"
+},
+{
+"i": 215,
+"text": "Encontrei restos antigos, o metal mais raro do jogo.",
+"start": 646.43,
+"end": 649.74,
+"day": 68,
+"phase": "7 O NETHER",
+"tag": "day",
+"file": "6249dc4509281386.wav"
+},
+{
+"i": 216,
+"text": "Fiz minha primeira ferramenta de netherite.",
+"start": 650.04,
+"end": 652.92,
+"day": 68,
+"phase": "7 O NETHER",
+"tag": "day",
+"file": "ede2ccaf971cd009.wav"
+},
+{
+"i": 217,
+"text": "Dia sessenta e nove.",
+"start": 653.47,
+"end": 655.04,
+"day": 69,
+"phase": "7 O NETHER",
+"tag": "day",
+"file": "a9e0e69eb0db3c53.wav"
+},
+{
+"i": 218,
+"text": "Os símbolos no bloco mudaram pela última vez antes do fim: faltavam trinta e um dias.",
+"start": 655.34,
+"end": 660.93,
+"day": 69,
+"phase": "7 O NETHER",
+"tag": "day",
+"file": "0f3cefe09e041996.wav"
+},
+{
+"i": 219,
+"text": "Dia setenta.",
+"start": 661.48,
+"end": 662.68,
+"day": 70,
+"phase": "7 O NETHER",
+"tag": "day",
+"file": "b3889c89a9e20039.wav"
+},
+{
+"i": 220,
+"text": "Eu tomei uma decisão.",
+"start": 662.98,
+"end": 664.5,
+"day": 70,
+"phase": "7 O NETHER",
+"tag": "day",
+"file": "6bd5d0c8753aa22b.wav"
+},
+{
+"i": 221,
+"text": "Não ia esperar mais.",
+"start": 664.8,
+"end": 666.28,
+"day": 70,
+"phase": "7 O NETHER",
+"tag": "day",
+"file": "831ca9b44ecea95e.wav"
+},
+{
+"i": 222,
+"text": "Ia construir uma ponte até a ilha do Vigia, custasse o que custasse.",
+"start": 666.58,
+"end": 670.59,
+"day": 70,
+"phase": "7 O NETHER",
+"tag": "day",
+"file": "343440b72cbb7adc.wav"
+},
+{
+"i": 223,
+"text": "Dia setenta e um.",
+"start": 672.39,
+"end": 673.82,
+"day": 71,
+"phase": "8 A PONTE",
+"tag": "day",
+"file": "e77f73cd990f7025.wav"
+},
+{
+"i": 224,
+"text": "O bloco começou a me dar madeira, pedra e tijolos, tudo que eu precisava para construir.",
+"start": 674.12,
+"end": 679.5,
+"day": 71,
+"phase": "8 A PONTE",
+"tag": "day",
+"file": "73382a855b519cdc.wav"
+},
+{
+"i": 225,
+"text": "Era como se ele quisesse que eu fosse até lá.",
+"start": 679.8,
+"end": 682.49,
+"day": 71,
+"phase": "8 A PONTE",
+"tag": "day",
+"file": "3fb13829619700c8.wav"
+},
+{
+"i": 226,
+"text": "Dia setenta e dois.",
+"start": 683.04,
+"end": 684.67,
+"day": 72,
+"phase": "8 A PONTE",
+"tag": "day",
+"file": "1bf6420e53ff86eb.wav"
+},
+{
+"i": 227,
+"text": "A ponte passou de cem blocos de comprimento.",
+"start": 684.97,
+"end": 687.65,
+"day": 72,
+"phase": "8 A PONTE",
+"tag": "day",
+"file": "99409f3c60e3527d.wav"
+},
+{
+"i": 228,
+"text": "Dia setenta e três.",
+"start": 688.2,
+"end": 689.81,
+"day": 73,
+"phase": "8 A PONTE",
+"tag": "day",
+"file": "1a1d908567738637.wav"
+},
+{
+"i": 229,
+"text": "Phantoms. Criaturas voadoras atacando enquanto eu construía no meio do nada.",
+"start": 690.11,
+"end": 694.64,
+"day": 73,
+"phase": "8 A PONTE",
+"tag": "day",
+"file": "46010c8798edb608.wav"
+},
+{
+"i": 230,
+"text": "Coloquei um teto de pedra em toda a ponte.",
+"start": 694.94,
+"end": 697.57,
+"day": 73,
+"phase": "8 A PONTE",
+"tag": "day",
+"file": "d2196a08a58dd086.wav"
+},
+{
+"i": 231,
+"text": "Dia setenta e quatro.",
+"start": 698.12,
+"end": 699.81,
+"day": 74,
+"phase": "8 A PONTE",
+"tag": "day",
+"file": "4189312ce846c81d.wav"
+},
+{
+"i": 232,
+"text": "Um creeper apareceu bem no meio da ponte.",
+"start": 700.11,
+"end": 702.63,
+"day": 74,
+"phase": "8 A PONTE",
+"tag": "day",
+"file": "f5843b757e87049e.wav"
+},
+{
+"i": 233,
+"text": "A explosão abriu um buraco enorme.",
+"start": 702.93,
+"end": 705.05,
+"day": 74,
+"phase": "8 A PONTE",
+"tag": "day",
+"file": "78d38a6362a655d8.wav"
+},
+{
+"i": 234,
+"text": "Fiquei pendurado na borda, segurando com uma das mãos.",
+"start": 705.35,
+"end": 708.82,
+"day": 74,
+"phase": "8 A PONTE",
+"tag": "day",
+"file": "64de42eac435fcf0.wav"
+},
+{
+"i": 235,
+"text": "Dia setenta e cinco.",
+"start": 709.37,
+"end": 711.0,
+"day": 75,
+"phase": "8 A PONTE",
+"tag": "day",
+"file": "7fd62824f04618fc.wav"
+},
+{
+"i": 236,
+"text": "Consertei a ponte e coloquei tochas em cada bloco, para nenhum monstro aparecer.",
+"start": 711.3,
+"end": 716.07,
+"day": 75,
+"phase": "8 A PONTE",
+"tag": "day",
+"file": "ee083b5b3763f93d.wav"
+},
+{
+"i": 237,
+"text": "Dia setenta e seis.",
+"start": 716.62,
+"end": 718.17,
+"day": 76,
+"phase": "8 A PONTE",
+"tag": "day",
+"file": "4a4277799cee03df.wav"
+},
+{
+"i": 238,
+"text": "A ponte chegou a duzentos blocos.",
+"start": 718.47,
+"end": 720.62,
+"day": 76,
+"phase": "8 A PONTE",
+"tag": "day",
+"file": "63a3a356bcf5d7bc.wav"
+},
+{
+"i": 239,
+"text": "Eu já conseguia ver a ilha do Vigia claramente.",
+"start": 720.92,
+"end": 723.98,
+"day": 76,
+"phase": "8 A PONTE",
+"tag": "day",
+"file": "507facc54d4faa11.wav"
+},
+{
+"i": 240,
+"text": "Era uma base enorme... e abandonada.",
+"start": 724.28,
+"end": 726.43,
+"day": 76,
+"phase": "8 A PONTE",
+"tag": "day",
+"file": "f41c279664c0140a.wav"
+},
+{
+"i": 241,
+"text": "Dia setenta e sete.",
+"start": 726.98,
+"end": 728.67,
+"day": 77,
+"phase": "8 A PONTE",
+"tag": "day",
+"file": "93c4e2bcc211faa8.wav"
+},
+{
+"i": 242,
+"text": "Pisei na ilha. Tudo estava coberto de teias.",
+"start": 728.97,
+"end": 732.0,
+"day": 77,
+"phase": "8 A PONTE",
+"tag": "day",
+"file": "8de8182924cc8f3e.wav"
+},
+{
+"i": 243,
+"text": "Havia baús vazios, camas desfeitas e um diário aberto sobre a mesa.",
+"start": 732.3,
+"end": 736.52,
+"day": 77,
+"phase": "8 A PONTE",
+"tag": "day",
+"file": "6d0e96ebb42bb2c1.wav"
+},
+{
+"i": 244,
+"text": "Dia setenta e oito.",
+"start": 737.07,
+"end": 738.67,
+"day": 78,
+"phase": "8 A PONTE",
+"tag": "day",
+"file": "7c16491c968bb1b7.wav"
+},
+{
+"i": 245,
+"text": "Li o diário. O Vigia também tinha começado em um único bloco.",
+"start": 738.97,
+"end": 742.76,
+"day": 78,
+"phase": "8 A PONTE",
+"tag": "day",
+"file": "ea4cc6b7bee04a3f.wav"
+},
+{
+"i": 246,
+"text": "Ele chegou ao dia noventa e nove... e nunca escreveu o dia cem.",
+"start": 743.06,
+"end": 746.79,
+"day": 78,
+"phase": "8 A PONTE",
+"tag": "day",
+"file": "251048c76f9b775f.wav"
+},
+{
+"i": 247,
+"text": "Dia setenta e nove.",
+"start": 747.34,
+"end": 748.94,
+"day": 79,
+"phase": "8 A PONTE",
+"tag": "day",
+"file": "3ac5b662236bdfc1.wav"
+},
+{
+"i": 248,
+"text": "No fim do diário havia um desenho: um portal escuro, debaixo da ilha, cheio de olhos do ender.",
+"start": 749.24,
+"end": 754.68,
+"day": 79,
+"phase": "8 A PONTE",
+"tag": "day",
+"file": "45718e3e72df42f1.wav"
+},
+{
+"i": 249,
+"text": "Dia oitenta.",
+"start": 755.23,
+"end": 756.44,
+"day": 80,
+"phase": "8 A PONTE",
+"tag": "day",
+"file": "e397fdbcbe3471c7.wav"
+},
+{
+"i": 250,
+"text": "Naquela noite, ouvi passos na minha ilha.",
+"start": 756.74,
+"end": 759.29,
+"day": 80,
+"phase": "8 A PONTE",
+"tag": "day",
+"file": "5c8d44e0657a2943.wav"
+},
+{
+"i": 251,
+"text": "Corri de volta pela ponte.",
+"start": 759.59,
+"end": 761.49,
+"day": 80,
+"phase": "8 A PONTE",
+"tag": "day",
+"file": "c9f8f1ce270f63b6.wav"
+},
+{
+"i": 252,
+"text": "Não havia ninguém, só pegadas que iam até a beira do vazio.",
+"start": 761.79,
+"end": 765.22,
+"day": 80,
+"phase": "8 A PONTE",
+"tag": "day",
+"file": "5bfd65dc2c0e7967.wav"
+},
+{
+"i": 253,
+"text": "Dia oitenta e um.",
+"start": 767.02,
+"end": 768.37,
+"day": 81,
+"phase": "9 O ABISMO",
+"tag": "day",
+"file": "d923aae4508dce67.wav"
+},
+{
+"i": 254,
+"text": "O bloco virou sculk.",
+"start": 768.67,
+"end": 770.33,
+"day": 81,
+"phase": "9 O ABISMO",
+"tag": "day",
+"file": "0f922845a917acb3.wav"
+},
+{
+"i": 255,
+"text": "Escuro, pulsando, como se estivesse vivo.",
+"start": 770.63,
+"end": 772.98,
+"day": 81,
+"phase": "9 O ABISMO",
+"tag": "day",
+"file": "9423622b635fe37d.wav"
+},
+{
+"i": 256,
+"text": "Dia oitenta e dois.",
+"start": 773.53,
+"end": 775.11,
+"day": 82,
+"phase": "9 O ABISMO",
+"tag": "day",
+"file": "6ffb7d2bad061586.wav"
+},
+{
+"i": 257,
+"text": "Cada passo meu fazia o sculk brilhar.",
+"start": 775.41,
+"end": 777.94,
+"day": 82,
+"phase": "9 O ABISMO",
+"tag": "day",
+"file": "0bd291085d8519db.wav"
+},
+{
+"i": 258,
+"text": "Aprendi a andar agachado, em silêncio.",
+"start": 778.24,
+"end": 780.71,
+"day": 82,
+"phase": "9 O ABISMO",
+"tag": "day",
+"file": "5783374cd963cb0b.wav"
+},
+{
+"i": 259,
+"text": "Dia oitenta e três.",
+"start": 781.26,
+"end": 782.82,
+"day": 83,
+"phase": "9 O ABISMO",
+"tag": "day",
+"file": "ce78a3af67e1d42c.wav"
+},
+{
+"i": 260,
+"text": "Um sensor de sculk saiu do bloco e começou a apitar sem parar.",
+"start": 783.12,
+"end": 787.2,
+"day": 83,
+"phase": "9 O ABISMO",
+"tag": "day",
+"file": "8584a9ad15954c4a.wav"
+},
+{
+"i": 261,
+"text": "Alguma coisa estava vindo.",
+"start": 787.5,
+"end": 789.32,
+"day": 83,
+"phase": "9 O ABISMO",
+"tag": "day",
+"file": "3fdb9795af3fc14b.wav"
+},
+{
+"i": 262,
+"text": "Dia oitenta e quatro.",
+"start": 789.87,
+"end": 791.5,
+"day": 84,
+"phase": "9 O ABISMO",
+"tag": "day",
+"file": "03b1a2e7e013eda6.wav"
+},
+{
+"i": 263,
+"text": "O chão tremeu. Do bloco subiu um Warden.",
+"start": 791.8,
+"end": 794.22,
+"day": 84,
+"phase": "9 O ABISMO",
+"tag": "day",
+"file": "d8b7a46a4e88408c.wav"
+},
+{
+"i": 264,
+"text": "A criatura mais poderosa que eu já tinha visto.",
+"start": 794.52,
+"end": 797.37,
+"day": 84,
+"phase": "9 O ABISMO",
+"tag": "day",
+"file": "0fd923fb07e9e28a.wav"
+},
+{
+"i": 265,
+"text": "Ele não enxergava, mas ouvia tudo.",
+"start": 797.67,
+"end": 800.04,
+"day": 84,
+"phase": "9 O ABISMO",
+"tag": "day",
+"file": "378049508084b200.wav"
+},
+{
+"i": 266,
+"text": "Dia oitenta e cinco.",
+"start": 800.59,
+"end": 802.17,
+"day": 85,
+"phase": "9 O ABISMO",
+"tag": "day",
+"file": "ee43a108ad0a475d.wav"
+},
+{
+"i": 267,
+"text": "Fiquei escondido o dia inteiro, sem me mexer, enquanto o Warden andava pela minha ilha.",
+"start": 802.47,
+"end": 807.67,
+"day": 85,
+"phase": "9 O ABISMO",
+"tag": "day",
+"file": "7a858a4e3892a7a6.wav"
+},
+{
+"i": 268,
+"text": "Dia oitenta e seis.",
+"start": 808.22,
+"end": 809.72,
+"day": 86,
+"phase": "9 O ABISMO",
+"tag": "day",
+"file": "15aeaf8c9aa0e475.wav"
+},
+{
+"i": 269,
+"text": "Joguei bolas de neve para longe para distraí-lo e consegui atravessar a ponte até a ilha do Vigia.",
+"start": 810.02,
+"end": 816.1,
+"day": 86,
+"phase": "9 O ABISMO",
+"tag": "day",
+"file": "81d42280f7000dbd.wav"
+},
+{
+"i": 270,
+"text": "Dia oitenta e sete.",
+"start": 816.65,
+"end": 818.31,
+"day": 87,
+"phase": "9 O ABISMO",
+"tag": "day",
+"file": "71d00931e4e322d8.wav"
+},
+{
+"i": 271,
+"text": "Debaixo da ilha do Vigia encontrei o portal do desenho.",
+"start": 818.61,
+"end": 821.88,
+"day": 87,
+"phase": "9 O ABISMO",
+"tag": "day",
+"file": "6df2113f9957b845.wav"
+},
+{
+"i": 272,
+"text": "Faltavam olhos do ender.",
+"start": 822.18,
+"end": 823.89,
+"day": 87,
+"phase": "9 O ABISMO",
+"tag": "day",
+"file": "274110f35f595cfd.wav"
+},
+{
+"i": 273,
+"text": "Dia oitenta e oito.",
+"start": 824.44,
+"end": 825.98,
+"day": 88,
+"phase": "9 O ABISMO",
+"tag": "day",
+"file": "7e2ac1d4279b6c96.wav"
+},
+{
+"i": 274,
+"text": "O Warden atravessou a ponte atrás de mim.",
+"start": 826.28,
+"end": 828.94,
+"day": 88,
+"phase": "9 O ABISMO",
+"tag": "day",
+"file": "ae432b439c4a117b.wav"
+},
+{
+"i": 275,
+"text": "Precisei destruir a ponte que demorei dez dias para construir.",
+"start": 829.24,
+"end": 833.08,
+"day": 88,
+"phase": "9 O ABISMO",
+"tag": "day",
+"file": "dae815b540363ff5.wav"
+},
+{
+"i": 276,
+"text": "Ele caiu no vazio.",
+"start": 833.38,
+"end": 834.76,
+"day": 88,
+"phase": "9 O ABISMO",
+"tag": "day",
+"file": "6d9d7912524407db.wav"
+},
+{
+"i": 277,
+"text": "Dia oitenta e nove.",
+"start": 835.31,
+"end": 836.82,
+"day": 89,
+"phase": "9 O ABISMO",
+"tag": "day",
+"file": "bb4d1552d2a3e34b.wav"
+},
+{
+"i": 278,
+"text": "Voltei para a minha ilha com uma escada de blocos no meio do nada.",
+"start": 837.12,
+"end": 840.86,
+"day": 89,
+"phase": "9 O ABISMO",
+"tag": "day",
+"file": "3b27d699d128b413.wav"
+},
+{
+"i": 279,
+"text": "Fiquei sem nada: sem ponte, sem armadura e quase sem comida.",
+"start": 841.16,
+"end": 845.32,
+"day": 89,
+"phase": "9 O ABISMO",
+"tag": "day",
+"file": "50948d30330a69b8.wav"
+},
+{
+"i": 280,
+"text": "Dia noventa.",
+"start": 845.87,
+"end": 846.91,
+"day": 90,
+"phase": "9 O ABISMO",
+"tag": "day",
+"file": "57ff07c2263cbaca.wav"
+},
+{
+"i": 281,
+"text": "O bloco me deu um único olho do ender.",
+"start": 847.21,
+"end": 849.44,
+"day": 90,
+"phase": "9 O ABISMO",
+"tag": "day",
+"file": "aaf06eab34e0f5e8.wav"
+},
+{
+"i": 282,
+"text": "Ele flutuou no ar e apontou para baixo, para o vazio.",
+"start": 849.74,
+"end": 852.84,
+"day": 90,
+"phase": "9 O ABISMO",
+"tag": "day",
+"file": "55465a65ac5aa997.wav"
+},
+{
+"i": 283,
+"text": "Dia noventa e um.",
+"start": 854.64,
+"end": 855.9,
+"day": 91,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "263d817ab644563c.wav"
+},
+{
+"i": 284,
+"text": "O bloco virou pedra do End.",
+"start": 856.2,
+"end": 858.14,
+"day": 91,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "d1c9beed4b573f03.wav"
+},
+{
+"i": 285,
+"text": "Endermen começaram a aparecer na minha ilha, olhando fixamente para mim.",
+"start": 858.44,
+"end": 862.9,
+"day": 91,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "648b2c306f716ec8.wav"
+},
+{
+"i": 286,
+"text": "Dia noventa e dois.",
+"start": 863.45,
+"end": 865.01,
+"day": 92,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "d264cff8380326d7.wav"
+},
+{
+"i": 287,
+"text": "Derrotei os endermen um por um sem olhar nos olhos deles e consegui mais olhos do ender.",
+"start": 865.31,
+"end": 870.73,
+"day": 92,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "e7318296c01688a4.wav"
+},
+{
+"i": 288,
+"text": "Dia noventa e três.",
+"start": 871.28,
+"end": 872.83,
+"day": 93,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "ffbf26b363dc06cc.wav"
+},
+{
+"i": 289,
+"text": "Um shulker saiu do bloco.",
+"start": 873.13,
+"end": 874.89,
+"day": 93,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "ace9f7fad3c6b6dd.wav"
+},
+{
+"i": 290,
+"text": "Ele me acertou e eu comecei a flutuar para cima, longe da ilha.",
+"start": 875.19,
+"end": 878.83,
+"day": 93,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "e4a910cbb5359e9b.wav"
+},
+{
+"i": 291,
+"text": "Desci bem a tempo, comendo uma maçã dourada.",
+"start": 879.13,
+"end": 881.97,
+"day": 93,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "d713174609879724.wav"
+},
+{
+"i": 292,
+"text": "Dia noventa e quatro.",
+"start": 882.52,
+"end": 884.12,
+"day": 94,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "077e9d8d6d0829aa.wav"
+},
+{
+"i": 293,
+"text": "Reconstruí a ponte até a ilha do Vigia, dessa vez com obsidiana.",
+"start": 884.42,
+"end": 888.44,
+"day": 94,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "988026c6bcbac42a.wav"
+},
+{
+"i": 294,
+"text": "Nada mais ia derrubar essa ponte.",
+"start": 888.74,
+"end": 890.88,
+"day": 94,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "a025d8ece6940ac0.wav"
+},
+{
+"i": 295,
+"text": "Dia noventa e cinco.",
+"start": 891.43,
+"end": 893.0,
+"day": 95,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "b1c7721126a8af1c.wav"
+},
+{
+"i": 296,
+"text": "Coloquei os olhos do ender no portal.",
+"start": 893.3,
+"end": 895.55,
+"day": 95,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "0e292a73ac01d0b0.wav"
+},
+{
+"i": 297,
+"text": "Só faltava mais um olho.",
+"start": 895.85,
+"end": 897.64,
+"day": 95,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "91159638d17710ce.wav"
+},
+{
+"i": 298,
+"text": "Dia noventa e seis.",
+"start": 898.19,
+"end": 899.69,
+"day": 96,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "7d515083f28e4728.wav"
+},
+{
+"i": 299,
+"text": "Os símbolos no bloco pararam de mudar. Faltavam quatro dias.",
+"start": 899.99,
+"end": 904.12,
+"day": 96,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "cac185fd63a0326a.wav"
+},
+{
+"i": 300,
+"text": "E eu ainda não tinha o último olho.",
+"start": 904.42,
+"end": 906.47,
+"day": 96,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "7bc0cd8e2fbcfb2d.wav"
+},
+{
+"i": 301,
+"text": "Dia noventa e sete.",
+"start": 907.02,
+"end": 908.68,
+"day": 97,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "ecc2592e24f8d6fe.wav"
+},
+{
+"i": 302,
+"text": "O bloco me deu um ovo.",
+"start": 908.98,
+"end": 910.47,
+"day": 97,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "ccd853e41c37e3d4.wav"
+},
+{
+"i": 303,
+"text": "Um ovo preto, roxo e brilhante.",
+"start": 910.77,
+"end": 912.86,
+"day": 97,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "661dc352faeb5567.wav"
+},
+{
+"i": 304,
+"text": "Quando eu o toquei, o céu inteiro escureceu.",
+"start": 913.16,
+"end": 915.42,
+"day": 97,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "56b7c3d747f60e67.wav"
+},
+{
+"i": 305,
+"text": "Dia noventa e oito.",
+"start": 915.97,
+"end": 917.48,
+"day": 98,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "3583222ded52dfcc.wav"
+},
+{
+"i": 306,
+"text": "Do ovo nasceu um Wither.",
+"start": 917.78,
+"end": 919.28,
+"day": 98,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "1e3257d057f99206.wav"
+},
+{
+"i": 307,
+"text": "Três cabeças, explosões, e minha ilha começou a desmoronar no vazio.",
+"start": 919.58,
+"end": 923.87,
+"day": 98,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "c9837358807d39bd.wav"
+},
+{
+"i": 308,
+"text": "Dia noventa e nove.",
+"start": 924.42,
+"end": 925.9,
+"day": 99,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "79bd5029ef5fc64b.wav"
+},
+{
+"i": 309,
+"text": "Lutei contra o Wither a noite inteira, pulando de bloco em bloco enquanto a ilha caía.",
+"start": 926.2,
+"end": 931.26,
+"day": 99,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "6105410af501a8fa.wav"
+},
+{
+"i": 310,
+"text": "No último golpe, ele explodiu... e deixou cair o último olho do ender.",
+"start": 931.56,
+"end": 935.82,
+"day": 99,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "0b723e16b9447130.wav"
+},
+{
+"i": 311,
+"text": "Dia cem.",
+"start": 936.37,
+"end": 937.23,
+"day": 100,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "5dde3e8138a357da.wav"
+},
+{
+"i": 312,
+"text": "Era o último dia.",
+"start": 937.53,
+"end": 938.97,
+"day": 100,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "8a19fb4fdb176902.wav"
+},
+{
+"i": 313,
+"text": "Coloquei o último olho no portal.",
+"start": 939.27,
+"end": 941.24,
+"day": 100,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "980a901218fec129.wav"
+},
+{
+"i": 314,
+"text": "Ele se acendeu, e de dentro dele saiu uma pessoa: o Vigia.",
+"start": 941.54,
+"end": 945.05,
+"day": 100,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "7a439f31b0778c46.wav"
+},
+{
+"i": 315,
+"text": "Ele estava preso ali havia anos, esperando alguém chegar ao dia cem.",
+"start": 945.35,
+"end": 949.4,
+"day": 100,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "56f082953652b1a7.wav"
+},
+{
+"i": 316,
+"text": "O bloco embaixo de nós começou a crescer, se espalhando para todos os lados, criando montanhas, rios e florestas.",
+"start": 949.7,
+"end": 956.73,
+"day": 100,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "ad7ef4650ee2178f.wav"
+},
+{
+"i": 317,
+"text": "Em poucos segundos, o vazio tinha virado um mundo inteiro.",
+"start": 957.03,
+"end": 960.46,
+"day": 100,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "713a96836a851ebf.wav"
+},
+{
+"i": 318,
+"text": "Eu comecei com um único bloco.",
+"start": 960.76,
+"end": 962.73,
+"day": 100,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "ca8cbb8b6609627b.wav"
+},
+{
+"i": 319,
+"text": "Terminei com um mundo inteiro e um amigo.",
+"start": 963.03,
+"end": 965.41,
+"day": 100,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "ce2a095513ba380c.wav"
+},
+{
+"i": 320,
+"text": "Mas quando olhei para o bloco uma última vez, os símbolos tinham voltado a aparecer.",
+"start": 965.71,
+"end": 970.61,
+"day": 100,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "f86c804ef3e67471.wav"
+},
+{
+"i": 321,
+"text": "Uma nova contagem tinha começado.",
+"start": 970.91,
+"end": 973.16,
+"day": 100,
+"phase": "10 O FIM",
+"tag": "day",
+"file": "1ccdd2f0934e9a18.wav"
+},
+{
+"i": 322,
+"text": "Se você quer saber o que vem depois dessa contagem, se inscreve no canal e ativa o sininho, porque essa história ainda não acabou.",
+"start": 974.96,
+"end": 982.67,
+"day": 100,
+"phase": "10 O FIM",
+"tag": "outro",
+"file": "538b09ece9a971e6.wav"
+}
+]

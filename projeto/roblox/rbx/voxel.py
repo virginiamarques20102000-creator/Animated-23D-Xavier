@@ -134,6 +134,13 @@ BLOCKS = {  # name: (top, side, bottom), group
     "iron_block": (("iron_block",) * 3, "solid"), "gold_block": (("gold_block",) * 3, "solid"),
     "diamond_block": (("diamond_block",) * 3, "solid"), "door": (("planks", "door", "planks"), "solid"),
     "bed": (("bed_top", "wool_red", "planks"), "solid"),
+    "snow": (("snow", "snow_side", "dirt"), "solid"), "snow_block": (("snow",) * 3, "solid"),
+    "ice": (("ice",) * 3, "solid"), "jungle_log": (("log_top", "jungle_log", "log_top"), "solid"),
+    "jungle_leaves": (("jungle_leaves",) * 3, "solid"), "cactus": (("cactus_top", "cactus_side", "cactus_top"), "solid"),
+    "sandstone": (("sandstone",) * 3, "solid"), "prismarine": (("prismarine",) * 3, "solid"),
+    "sea_lantern": (("sea_lantern",) * 3, "glow"), "melon": (("melon_top", "melon_side", "melon_top"), "solid"),
+    "tnt": (("tnt_top", "tnt_side", "tnt_top"), "solid"), "purpur": (("purpur",) * 3, "solid"),
+    "ancient_debris": (("ancient_debris",) * 3, "solid"),
     "wheat": (("wheat",) * 3, "plant"), "carrots": (("carrots",) * 3, "plant"), "potatoes": (("potatoes",) * 3, "plant"),
     "flower": (("flower",) * 3, "plant"), "tall_grass": (("tall_grass",) * 3, "plant"), "cobweb": (("cobweb",) * 3, "plant"),
 }

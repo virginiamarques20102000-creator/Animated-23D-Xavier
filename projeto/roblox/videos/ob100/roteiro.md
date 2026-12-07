@@ -346,10 +346,10 @@ Derrotei os endermen um por um sem olhar nos olhos deles e consegui mais olhos d
 Um shulker saiu do bloco. Ele me acertou e eu comecei a flutuar para cima, longe da ilha. Desci bem a tempo, comendo uma maçã dourada.
 
 **DIA 94**
-Reconstruí a ponte até a ilha do Vigia, dessa vez com obsidiana. Nada mais ia derrubá-la.
+Reconstruí a ponte até a ilha do Vigia, dessa vez com obsidiana. Nada mais ia derrubar essa ponte.
 
 **DIA 95**
-Coloquei os olhos do ender no portal. Faltava só um.
+Coloquei os olhos do ender no portal. Só faltava mais um olho.
 
 **DIA 96**
 Os símbolos no bloco pararam de mudar. Faltavam quatro dias. E eu ainda não tinha o último olho.

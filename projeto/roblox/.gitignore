@@ -11,3 +11,5 @@ __pycache__/
 frames_hud/
 videos/*/preview.log
 videos/*/music/score.wav
+videos/*/audio/sent/
+videos/*/out/

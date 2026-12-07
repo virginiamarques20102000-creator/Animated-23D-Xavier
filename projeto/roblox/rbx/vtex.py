@@ -6,7 +6,7 @@ import math
 import numpy as np
 
 T = 16                      # pixels per block tile
-COLS, ROWS = 8, 8
+COLS, ROWS = 8, 10
 TILES = ["grass_top", "grass_side", "dirt", "stone", "cobble", "stone_bricks", "log_side", "log_top",
          "planks", "leaves", "sand", "gravel", "glass", "gate", "lava", "obsidian",
          "coal_ore", "iron_ore", "diamond_ore", "netherrack", "end_stone", "bedrock", "mossy_bricks", "cracked_bricks",
@@ -14,7 +14,9 @@ TILES = ["grass_top", "grass_side", "dirt", "stone", "cobble", "stone_bricks", "
          "crafting_top", "crafting_side", "crafting_front", "furnace_front", "furnace_side", "wool_white", "hay_top", "hay_side",
          "wheat", "carrots", "potatoes", "flower", "tall_grass", "bookshelf", "nether_bricks", "soul_sand",
          "glowstone", "frame_top", "frame_side", "end_portal", "portal", "dark_leaves", "dark_log", "sculk",
-         "deepslate", "magma", "iron_block", "gold_block", "diamond_block", "door", "bed_top", "cobweb"]
+         "deepslate", "magma", "iron_block", "gold_block", "diamond_block", "door", "bed_top", "cobweb",
+         "snow", "snow_side", "ice", "jungle_log", "jungle_leaves", "cactus_side", "cactus_top", "sandstone",
+         "prismarine", "sea_lantern", "melon_side", "melon_top", "tnt_side", "tnt_top", "purpur", "ancient_debris"]
 PLANTS = {"wheat", "carrots", "potatoes", "flower", "tall_grass", "cobweb"}   # drawn as two crossed quads, black = see-through
 TILE_INDEX = {n: i for i, n in enumerate(TILES)}
 
@@ -323,6 +325,80 @@ def tile(name, seed=None):
         img = _noise(rng, "#b82a2a", 0.06)
         img[:5] = _noise(rng, "#ececec", 0.04, (5, T))
         img[:, [0, -1]] = hexc("#7a1a1a")
+        return img
+    if name == "snow":
+        return _speck(rng, _noise(rng, "#f2f6fa", 0.04), "#dfe8f2", 14)
+    if name == "snow_side":
+        img = tile("dirt")
+        for x in range(T):
+            h = 3 + int(rng.integers(0, 3))
+            img[:h, x] = _noise(rng, "#f2f6fa", 0.04, (h, 3))[:, 0]
+        return img
+    if name == "ice":
+        img = _noise(rng, "#8fb8f0", 0.06)
+        for k in range(3):
+            y = int(rng.integers(2, T - 2)); img[y, 2:T - 3] = hexc("#cfe3ff")
+        return img
+    if name == "jungle_log":
+        img = _noise(rng, "#5a4524", 0.1)
+        for x in range(0, T, 4):
+            img[:, x] = hexc("#3e2f18")
+        _speck(rng, img, "#4f6a2a", 6)
+        return img
+    if name == "jungle_leaves":
+        img = _noise(rng, "#2f8a1e", 0.25)
+        for _ in range(26):
+            y, x = rng.integers(0, T, 2); img[y, x] = hexc("#1a5a10")
+        return img
+    if name == "cactus_side":
+        img = _noise(rng, "#2f7a2a", 0.08)
+        img[:, [0, -1]] = hexc("#1e5a1a")
+        for y in range(1, T, 4):
+            img[y, 3] = img[y + 2, 11] = hexc("#e8e0a0")
+        return img
+    if name == "cactus_top":
+        img = _noise(rng, "#3c8a32", 0.06)
+        img[[0, -1]] = img[:, [0, -1]] = hexc("#1e5a1a")
+        return img
+    if name == "sandstone":
+        img = _noise(rng, "#dccb8e", 0.05)
+        img[0:2] = hexc("#e8d8a0"); img[-3:] = hexc("#c8b478")
+        return img
+    if name == "prismarine":
+        img = _noise(rng, "#5aa89a", 0.14)
+        _blobs(rng, img, "#3d7f78", 4)
+        return img
+    if name == "sea_lantern":
+        img = _noise(rng, "#cfe9e2", 0.05)
+        img[[0, -1]] = img[:, [0, -1]] = hexc("#8fbfb4")
+        img[5:11, 5:11] = hexc("#ffffff")
+        return img
+    if name == "melon_side":
+        img = _noise(rng, "#6fa22a", 0.08)
+        for x in range(1, T, 3):
+            img[:, x] = hexc("#3c6a14")
+        return img
+    if name == "melon_top":
+        img = _noise(rng, "#6fa22a", 0.06)
+        img[6:10, 6:10] = hexc("#3c6a14")
+        return img
+    if name == "tnt_side":
+        img = _noise(rng, "#c8321e", 0.06)
+        img[5:11] = hexc("#f2f2f2")
+        img[6:10, 3:13:3] = hexc("#2a2a2a")
+        return img
+    if name == "tnt_top":
+        img = _noise(rng, "#c8321e", 0.06)
+        img[6:10, 6:10] = hexc("#2a2a2a")
+        return img
+    if name == "purpur":
+        img = _noise(rng, "#a77ba7", 0.06)
+        img[[0, 8]] = hexc("#8a5f8a"); img[:8, 0] = img[8:, 8] = hexc("#8a5f8a")
+        return img
+    if name == "ancient_debris":
+        img = _noise(rng, "#5e4740", 0.12)
+        for y in range(2, T, 4):
+            img[y:y + 2, int(rng.integers(0, 12)):][:, :4] = hexc("#7a5e52")
         return img
     return _noise(rng, "#ff00ff", 0)
 
@@ -855,3 +931,194 @@ ITEMS["rod"] = ["..............KK", ".............KYK", "............KYK.", "...
 ITEM_COLS = {"G": "#1f6f5a", "T": "#6fe0c0", "Y": "#f0b030", "S": "#e8e8e8", "I": "#9a9a9a", "K": "#1a1a1a", "W": "#e6e6e6", "L": "#9a9a9a", "B": "#6b4f2e", "H": "#4a3420"}
 TIERS = {"wood": ("#c29a5c", "#8a6a3e"), "stone": ("#a3a3a3", "#6a6a6a"), "iron": ("#e6e6e6", "#9a9a9a"),
          "diamond": ("#8af7f0", "#2bb3ab"), "gold": ("#ffe46a", "#c9a227")}
+
+
+# ---------------------------------------------------------------------------------------------- "100 dias" mobs
+RIGS["wolf"] = _quad((6, 12, 6), (6, 6, 6), (2, 2, 8), 8, 2, 4.5, (0, -7, 12), (0, -2, 0))
+RIGS["polar_bear"] = _quad((14, 22, 14), (8, 8, 8), (5, 5, 10), 10, 4.5, 7, (0, -12, 18), (0, -3, 0))
+RIGS["ocelot"] = _quad((4, 14, 6), (5, 5, 4), (2, 2, 6), 6, 1.5, 5, (0, -8, 10), (0, -2, 0))
+RIGS["turtle"] = _quad((14, 16, 4), (6, 5, 5), (3, 3, 2), 2, 5, 6, (0, -9, 3), (0, -2, 1))
+RIGS["rabbit"] = _quad((5, 8, 5), (5, 5, 5), (2, 2, 3), 3, 1.5, 3, (0, -5, 7), (0, -1, 1))
+RIGS["parrot"] = ({"body": (4, 4, 7), "head": (3, 4, 3), "wingR": (1, 3, 6), "wingL": (1, 3, 6)},
+                  {"body": ((0, 0, 0), (0, 0, 3.5)), "head": ((0, -1, 7), (0, -1, 1.5)),
+                   "wingR": ((-2.5, 0, 6), (0, 0, -3)), "wingL": ((2.5, 0, 6), (0, 0, -3))},
+                  [("wingR", 1, 1), ("wingL", -1, 1)])
+RIGS["bat"] = ({"body": (3, 3, 5), "head": (4, 3, 3), "wingR": (8, 1, 5), "wingL": (8, 1, 5)},
+               {"body": ((0, 0, 0), (0, 0, 2.5)), "head": ((0, 0, 5), (0, 0, 1.5)),
+                "wingR": ((-1.5, 0, 4), (-4, 0, -1)), "wingL": ((1.5, 0, 4), (4, 0, -1))},
+               [("wingR", 1, 1), ("wingL", -1, 1)])
+RIGS["phantom"] = ({"body": (5, 9, 3), "head": (7, 5, 3), "wingR": (12, 7, 1), "wingL": (12, 7, 1), "tail": (3, 8, 2)},
+                   {"body": ((0, 0, 0), (0, 0, 1.5)), "head": ((0, -4.5, 1.5), (0, -2.5, 0)),
+                    "wingR": ((-2.5, 0, 2), (-6, 0, 0)), "wingL": ((2.5, 0, 2), (6, 0, 0)),
+                    "tail": ((0, 4.5, 1.5), (0, 4, 0))},
+                   [("wingR", 1, 1), ("wingL", -1, 1)])
+RIGS["shulker"] = ({"base": (16, 16, 8), "lid": (16, 16, 8), "head": (6, 6, 6)},
+                   {"base": ((0, 0, 0), (0, 0, 4)), "lid": ((0, 8, 8), (0, -8, 4)), "head": ((0, 0, 6), (0, 0, 3))}, [])
+RIGS["guardian"] = ({"body": (12, 12, 12), "eye": (4, 1, 4), "tail": (4, 10, 4)},
+                    {"body": ((0, 0, 0), (0, 0, 6)), "eye": ((0, -6.5, 6), (0, 0, 0)), "tail": ((0, 6, 6), (0, 5, 0))},
+                    [("tail", 1, 2)])
+for _i in range(8):
+    _a = _i * math.pi / 4
+    RIGS["guardian"][0][f"sp{_i}"] = (2, 2, 4)
+    RIGS["guardian"][1][f"sp{_i}"] = ((math.cos(_a) * 7, math.sin(_a) * 7, 6 + (4 if _i % 2 else -4)), (0, 0, 0))
+RIGS["wither"] = ({"ribs": (6, 4, 12), "spine": (2, 2, 10), "hip": (2, 2, 6), "arm": (20, 3, 3),
+                   "head": (8, 8, 8), "headR": (6, 6, 6), "headL": (6, 6, 6)},
+                  {"hip": ((0, 0, 14), (0, 0, -3)), "spine": ((0, 0, 14), (0, 0, 5)),
+                   "ribs": ((0, 0, 18), (0, 0, 4)), "arm": ((0, 0, 28), (0, 0, 1.5)),
+                   "head": ((0, 0, 30), (0, 0, 4)), "headR": ((-9, 0, 29), (0, 0, 3)), "headL": ((9, 0, 29), (0, 0, 3))},
+                  [])
+
+
+def _biped(rng, SK, SHIRT, PANTS, eyes="#14240f", var=0.12):
+    P = {}
+    head = _part(rng, PARTS["head"], {"*": SK}, var)
+    f = head["front"]
+    f[6:9, 3:7] = hexc(eyes); f[6:9, 9:13] = hexc(eyes)
+    f[11:13, 5:11] = hexc("#2a2a2a")
+    P["head"] = head
+    P["body"] = _part(rng, PARTS["body"], {"*": SHIRT}, var)
+    for a in ("armR", "armL"):
+        arm = _part(rng, PARTS[a], {"*": SK}, var)
+        for fc in ("front", "back", "left", "right"):
+            arm[fc][0:8] = _noise(rng, SHIRT, var, (8, arm[fc].shape[1]))
+        P[a] = arm
+    for lg in ("legR", "legL"):
+        P[lg] = _part(rng, PARTS[lg], {"*": PANTS}, var)
+    return P
+
+
+def _drowned(rng):
+    P = _biped(rng, "#5aa5a0", "#3d7f78", "#2f5a6a", eyes="#c8f0ff")
+    return P
+
+
+def _husk(rng):
+    return _biped(rng, "#a89468", "#6a5a3e", "#4a4030", eyes="#2a2010")
+
+
+def _piglin(rng):
+    P = _biped(rng, "#e8a0a0", "#6a4a2a", "#3a2a1a", eyes="#ffffff", var=0.08)
+    f = P["head"]["front"]
+    f[7:9, 4] = f[7:9, 11] = hexc("#101010")
+    f[10:14, 5:11] = hexc("#d07a80"); f[11:13, 6] = f[11:13, 9] = hexc("#6a2a30")
+    f[13:16, 3:4] = f[13:16, 12:13] = hexc("#f0e8c0")            # tusks
+    P["body"]["front"][8:10] = hexc("#e8c040")                     # gold belt
+    return P
+
+
+def _wolf(rng):
+    G = "#d8d4cc"
+    P = {k: _part(rng, v, {"*": G}, 0.07) for k, v in RIGS["wolf"][0].items()}
+    f = P["head"]["front"]
+    f[4:6, 2:4] = f[4:6, 8:10] = hexc("#101010"); f[8:12, 4:8] = hexc("#bdb5aa"); f[8:10, 5:7] = hexc("#202020")
+    P["head"]["top"][0:3, 0:3] = P["head"]["top"][0:3, -3:] = hexc("#a8a098")
+    P["body"]["top"][0:6] = hexc("#c0281e")                       # red collar band near the head
+    return P
+
+
+def _polar_bear(rng):
+    W = "#f0f0ea"
+    P = {k: _part(rng, v, {"*": W}, 0.05) for k, v in RIGS["polar_bear"][0].items()}
+    f = P["head"]["front"]
+    f[5:7, 2:4] = f[5:7, 12:14] = hexc("#101010"); f[10:14, 5:11] = hexc("#e0e0d8"); f[10:12, 7:9] = hexc("#202020")
+    return P
+
+
+def _ocelot(rng):
+    Y = "#e0b04a"
+    P = {k: _part(rng, v, {"*": Y}, 0.08) for k, v in RIGS["ocelot"][0].items()}
+    for fc in P["body"].values():
+        h, w = fc.shape[:2]
+        for _ in range(h * w // 20):
+            y, x = rng.integers(0, h), rng.integers(0, w); fc[y, x] = hexc("#6a4a1a")
+    f = P["head"]["front"]
+    f[3:5, 1:3] = f[3:5, 7:9] = hexc("#3aa040")
+    return P
+
+
+def _turtle(rng):
+    P = {k: _part(rng, v, {"*": "#6aa04a"}, 0.08) for k, v in RIGS["turtle"][0].items()}
+    for fc in P["body"].values():
+        h, w = fc.shape[:2]
+        fc[:] = _noise(rng, "#3a6a2a", 0.15, (h, w))
+    f = P["head"]["front"]
+    f[3:5, 1:3] = f[3:5, 9:11] = hexc("#101010")
+    return P
+
+
+def _rabbit(rng):
+    P = {k: _part(rng, v, {"*": "#d8c098"}, 0.08) for k, v in RIGS["rabbit"][0].items()}
+    f = P["head"]["front"]
+    f[3:5, 1:3] = f[3:5, 7:9] = hexc("#101010"); f[6, 4:6] = hexc("#e8a0a0")
+    return P
+
+
+def _parrot(rng):
+    P = {k: _part(rng, v, {"*": "#e02a1a"}, 0.08) for k, v in RIGS["parrot"][0].items()}
+    for w in ("wingR", "wingL"):
+        for fc in P[w].values():
+            fc[fc.shape[0] // 2:] = hexc("#2a5ae0")
+    f = P["head"]["front"]
+    f[2:4, 0:2] = f[2:4, 4:6] = hexc("#101010"); f[4:6, 2:4] = hexc("#e8c040")
+    return P
+
+
+def _bat(rng):
+    return {k: _part(rng, v, {"*": "#3a2e26"}, 0.1) for k, v in RIGS["bat"][0].items()}
+
+
+def _phantom(rng):
+    P = {k: _part(rng, v, {"*": "#3a4a7a"}, 0.1) for k, v in RIGS["phantom"][0].items()}
+    f = P["head"]["front"]
+    f[2:4, 2:5] = f[2:4, 9:12] = hexc("#7aff5a")
+    return P
+
+
+def _shulker(rng):
+    P = {k: _part(rng, v, {"*": "#a77ba7"}, 0.06) for k, v in RIGS["shulker"][0].items()}
+    P["head"] = _part(rng, (6, 6, 6), {"*": "#e8e0a0"}, 0.04)
+    f = P["head"]["front"]
+    f[4:6, 2:4] = f[4:6, 8:10] = hexc("#1a1a1a")
+    return P
+
+
+def _guardian(rng):
+    P = {k: _part(rng, v, {"*": "#5aa89a"}, 0.12) for k, v in RIGS["guardian"][0].items()}
+    for k in P:
+        if k.startswith("sp"):
+            P[k] = _part(rng, (2, 2, 4), {"*": "#e8d8b0"}, 0.04)
+    P["eye"] = _part(rng, (4, 1, 4), {"*": "#f0f0f0"}, 0.02)
+    P["eye"]["front"][2:6, 2:6] = hexc("#c04a1a")
+    P["tail"] = _part(rng, (4, 10, 4), {"*": "#e0a040"}, 0.1)
+    return P
+
+
+def _wither(rng):
+    B = "#262626"
+    P = {k: _part(rng, v, {"*": B}, 0.12) for k, v in RIGS["wither"][0].items()}
+    for h in ("head", "headR", "headL"):
+        f = P[h]["front"]
+        n = f.shape[0]
+        f[n // 3:n // 3 + 2, 1:n // 2 - 1] = hexc("#e8e8e8"); f[n // 3:n // 3 + 2, n // 2 + 1:n - 1] = hexc("#e8e8e8")
+        f[2 * n // 3:2 * n // 3 + 1, 2:n - 2] = hexc("#bcbcbc")
+    for fc in P["ribs"].values():
+        for y in range(1, fc.shape[0], 4):
+            fc[y] = hexc("#5a5a5a")
+    return P
+
+
+def _vigia(rng):
+    """The Watcher: a lonely survivor in a long grey hooded coat, pale blue eyes."""
+    P = _biped(rng, "#d8b090", "#4a4f58", "#33363d", eyes="#9ad8ff", var=0.07)
+    h = P["head"]
+    for side in ("left", "right", "back", "top"):
+        h[side][:] = _noise(rng, "#3a3e46", 0.08, h[side].shape[:2])
+    f = h["front"]
+    f[0:4] = _noise(rng, "#3a3e46", 0.08, (4, 16)); f[:, 0:2] = hexc("#3a3e46"); f[:, 14:16] = hexc("#3a3e46")
+    f[10:16, 3:13] = _noise(rng, "#8a8a8a", 0.15, (6, 10))                       # grey beard
+    f[11, 5:11] = hexc("#2a2a2a")
+    for a in ("armR", "armL"):
+        for fc in ("front", "back", "left", "right"):
+            P[a][fc][18:24] = _noise(rng, "#d8b090", 0.04, (6, P[a][fc].shape[1]))
+    P["body"]["front"][:, 7:9] = hexc("#2a2d33")
+    return P

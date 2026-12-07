@@ -1,0 +1,2090 @@
+[
+{
+"i": 0,
+"ratio": 1.0,
+"text": "Eu tinha um único bloco.",
+"heard": "Eu tinha um único bloco."
+},
+{
+"i": 1,
+"ratio": 1.0,
+"text": "Um bloco, flutuando no meio do nada.",
+"heard": "Um bloco flutuando no meio do nada."
+},
+{
+"i": 2,
+"ratio": 0.77,
+"text": "Embaixo de mim, só o vazio.",
+"heard": "Em baixo de mim, só o vazio."
+},
+{
+"i": 3,
+"ratio": 1.0,
+"text": "Um passo errado e eu cairia para sempre.",
+"heard": "Um passo errado e eu cairia para sempre."
+},
+{
+"i": 4,
+"ratio": 0.88,
+"text": "Nos próximos cem dias, esse bloco ia se transformar em florestas, oceanos, cavernas e até no Nether.",
+"heard": "Nos próximos 100 dias, esse bloco ia se transformar em florestas, oceanos, cavernas e até no Neda."
+},
+{
+"i": 5,
+"ratio": 1.0,
+"text": "Eu ia enfrentar monstros que nunca tinha visto, construir uma ilha inteira do zero...",
+"heard": "Eu ia enfrentar monstros que nunca tinha visto, construir uma ilha inteira do zero."
+},
+{
+"i": 6,
+"ratio": 1.0,
+"text": "e descobrir que eu não estava sozinho.",
+"heard": "e descobrir que eu não estava sozinho."
+},
+{
+"i": 7,
+"ratio": 1.0,
+"text": "Alguém estava me observando.",
+"heard": "Alguém estava me observando."
+},
+{
+"i": 8,
+"ratio": 0.92,
+"text": "Essa é a história dos meus cem dias em um único bloco.",
+"heard": "Essa é a história dos meus 100 dias em um único bloco."
+},
+{
+"i": 9,
+"ratio": 0.0,
+"text": "Dia um.",
+"heard": "G1"
+},
+{
+"i": 10,
+"ratio": 1.0,
+"text": "Quando abri os olhos, eu estava em pé em cima de um bloco de grama.",
+"heard": "Quando abri os olhos, eu estava em pé em cima de um bloco de grama."
+},
+{
+"i": 11,
+"ratio": 0.0,
+"text": "Só isso.",
+"heard": "Sorrisso!"
+},
+{
+"i": 12,
+"ratio": 0.86,
+"text": "Nenhuma árvore, nenhum chão, nada ao redor.",
+"heard": "Nenhum árvore, nenhum chão nada ao redor."
+},
+{
+"i": 13,
+"ratio": 1.0,
+"text": "Quebrei o bloco com as mãos e, no mesmo instante, ele voltou.",
+"heard": "Quebrei o bloco com as mãos e no mesmo instante ele voltou."
+},
+{
+"i": 14,
+"ratio": 1.0,
+"text": "Foi aí que eu entendi: esse bloco era infinito.",
+"heard": "Foi aí que eu entendi esse bloco era infinito."
+},
+{
+"i": 15,
+"ratio": 1.0,
+"text": "Ele era a minha única chance de sobreviver.",
+"heard": "Ele era a minha única chance de sobreviver."
+},
+{
+"i": 16,
+"ratio": 0.5,
+"text": "Dia dois.",
+"heard": "dia 2."
+},
+{
+"i": 17,
+"ratio": 1.0,
+"text": "Quebrei o bloco tantas vezes que perdi a conta.",
+"heard": "Quebrei o bloco tantas vezes que perdi a conta."
+},
+{
+"i": 18,
+"ratio": 1.0,
+"text": "Terra, grama e, finalmente, madeira!",
+"heard": "Terra, grama e finalmente madeira."
+},
+{
+"i": 19,
+"ratio": 1.0,
+"text": "Fiz minha primeira mesa de trabalho em cima do vazio, com muito cuidado para não cair.",
+"heard": "Fiz minha primeira mesa de trabalho em cima do vazio, com muito cuidado para não cair."
+},
+{
+"i": 20,
+"ratio": 0.5,
+"text": "Dia três.",
+"heard": "Dia 3"
+},
+{
+"i": 21,
+"ratio": 1.0,
+"text": "Do bloco saiu uma muda de árvore.",
+"heard": "Do bloco saiu uma muda de árvore."
+},
+{
+"i": 22,
+"ratio": 1.0,
+"text": "Plantei na ponta da minha pequena ilha e fiquei olhando para ela como se fosse um tesouro.",
+"heard": "Plantei na ponta da minha pequena ilha e fiquei olhando para ela como se fosse um tesouro."
+},
+{
+"i": 23,
+"ratio": 0.5,
+"text": "Dia quatro.",
+"heard": "Dia 4"
+},
+{
+"i": 24,
+"ratio": 1.0,
+"text": "A árvore cresceu.",
+"heard": "A árvore cresceu."
+},
+{
+"i": 25,
+"ratio": 1.0,
+"text": "Agora eu tinha madeira de verdade e comecei a aumentar a ilha, bloco por bloco.",
+"heard": "Agora eu tinha madeira de verdade e comecei a aumentar a ilha, bloco por bloco."
+},
+{
+"i": 26,
+"ratio": 0.5,
+"text": "Dia cinco.",
+"heard": "Dia 5"
+},
+{
+"i": 27,
+"ratio": 1.0,
+"text": "Uma ovelha apareceu do nada em cima do bloco.",
+"heard": "Uma ovelha apareceu do nada em cima do bloco."
+},
+{
+"i": 28,
+"ratio": 1.0,
+"text": "Quase caiu no vazio.",
+"heard": "quase caiu no vazio."
+},
+{
+"i": 29,
+"ratio": 1.0,
+"text": "Eu a puxei de volta e ela virou minha primeira companheira.",
+"heard": "Eu a puxei de volta e ela virou minha primeira companheira."
+},
+{
+"i": 30,
+"ratio": 0.0,
+"text": "Dia seis.",
+"heard": "Via 6"
+},
+{
+"i": 31,
+"ratio": 1.0,
+"text": "Choveu pela primeira vez.",
+"heard": "choveu pela primeira vez."
+},
+{
+"i": 32,
+"ratio": 0.93,
+"text": "Construí um telhado de madeira às pressas e, olhando o bloco de perto, notei uma coisa estranha: havia símbolos gravados nele.",
+"heard": "Construi um telhado de madeiras pressas e olhando o bloco de perto, notei uma coisa estranha.  Havia símbolos gravados nele."
+},
+{
+"i": 33,
+"ratio": 1.0,
+"text": "Pareciam números.",
+"heard": "Pareciam números."
+},
+{
+"i": 34,
+"ratio": 0.5,
+"text": "Dia sete.",
+"heard": "Dia 7"
+},
+{
+"i": 35,
+"ratio": 1.0,
+"text": "Na primeira noite de verdade, um zumbi apareceu do bloco.",
+"heard": "Na primeira noite de verdade, um zumbi apareceu do bloco."
+},
+{
+"i": 36,
+"ratio": 0.95,
+"text": "Lutei na beirada da ilha, com o vazio a centímetros dos meus pés, e consegui empurrá-lo para baixo.",
+"heard": "Plutei na beirada da ilha com o vazio a centímetros dos meus pés e consegui empurrá-lo para baixo."
+},
+{
+"i": 37,
+"ratio": 0.5,
+"text": "Dia oito.",
+"heard": "Dia 8"
+},
+{
+"i": 38,
+"ratio": 1.0,
+"text": "Do bloco saiu um baú.",
+"heard": "Do bloco saiu um baú."
+},
+{
+"i": 39,
+"ratio": 1.0,
+"text": "Dentro dele havia sementes, uma tocha e um mapa rasgado.",
+"heard": "Dentro dele havia sementes, uma tocha e um mapa rasgado."
+},
+{
+"i": 40,
+"ratio": 1.0,
+"text": "Metade do mapa estava faltando.",
+"heard": "Metade do mapa estava faltando."
+},
+{
+"i": 41,
+"ratio": 0.5,
+"text": "Dia nove.",
+"heard": "Dia 9."
+},
+{
+"i": 42,
+"ratio": 0.8,
+"text": "Plantei a minha primeira horta.",
+"heard": "Plantei a minha primeira hosta."
+},
+{
+"i": 43,
+"ratio": 1.0,
+"text": "Pela primeira vez eu tinha comida garantida.",
+"heard": "Pela primeira vez eu tinha comida garantida."
+},
+{
+"i": 44,
+"ratio": 0.5,
+"text": "Dia dez.",
+"heard": "Dia 10."
+},
+{
+"i": 45,
+"ratio": 0.92,
+"text": "Quando a noite caiu, vi uma luz bem longe, no meio do vazio.",
+"heard": "Quando a noite caiu, viu uma luz bem longe no meio do vazio."
+},
+{
+"i": 46,
+"ratio": 1.0,
+"text": "Uma luz parada, como uma tocha.",
+"heard": "Uma luz parada como uma tocha."
+},
+{
+"i": 47,
+"ratio": 1.0,
+"text": "Alguém tinha acendido aquilo.",
+"heard": "Alguém tinha acendido aquilo."
+},
+{
+"i": 48,
+"ratio": 1.0,
+"text": "E no mesmo instante, o meu bloco começou a tremer.",
+"heard": "E no mesmo instante, o meu bloco começou a tremer."
+},
+{
+"i": 49,
+"ratio": 0.5,
+"text": "Dia onze.",
+"heard": "Dia 11"
+},
+{
+"i": 50,
+"ratio": 1.0,
+"text": "O bloco tinha mudado.",
+"heard": "O bloco tinha mudado."
+},
+{
+"i": 51,
+"ratio": 0.8,
+"text": "Agora ele era de pedra.",
+"heard": "Agora ele será de pedra."
+},
+{
+"i": 52,
+"ratio": 0.9,
+"text": "A fase da planície tinha acabado e começado uma nova.",
+"heard": "A fase da planice tinha acabado e começado uma nova."
+},
+{
+"i": 53,
+"ratio": 0.5,
+"text": "Dia doze.",
+"heard": "Dia 12"
+},
+{
+"i": 54,
+"ratio": 1.0,
+"text": "Fiz minha primeira picareta de pedra.",
+"heard": "Fiz minha primeira picareta de pedra."
+},
+{
+"i": 55,
+"ratio": 1.0,
+"text": "Agora eu podia quebrar o bloco muito mais rápido.",
+"heard": "Agora eu podia quebrar o bloco muito mais rápido."
+},
+{
+"i": 56,
+"ratio": 0.5,
+"text": "Dia treze.",
+"heard": "Dia 13"
+},
+{
+"i": 57,
+"ratio": 1.0,
+"text": "Carvão!",
+"heard": "Carvão!"
+},
+{
+"i": 58,
+"ratio": 1.0,
+"text": "Finalmente eu podia fazer tochas e iluminar a ilha à noite.",
+"heard": "Finalmente, eu podia fazer tochas e iluminar a ilha à noite."
+},
+{
+"i": 59,
+"ratio": 0.5,
+"text": "Dia catorze.",
+"heard": "Dia 14"
+},
+{
+"i": 60,
+"ratio": 1.0,
+"text": "Comecei a cavar para baixo da ilha e criei um porão pendurado sobre o vazio.",
+"heard": "Comecei a cavar para baixo da ilha e criei um porão pendurado sobre o vazio."
+},
+{
+"i": 61,
+"ratio": 1.0,
+"text": "Era assustador, mas era o lugar mais seguro que eu tinha.",
+"heard": "Era assustador, mas era o lugar mais seguro que eu tinha."
+},
+{
+"i": 62,
+"ratio": 0.5,
+"text": "Dia quinze.",
+"heard": "Dia 15."
+},
+{
+"i": 63,
+"ratio": 0.0,
+"text": "Ferro!",
+"heard": "Frejur."
+},
+{
+"i": 64,
+"ratio": 1.0,
+"text": "Fiz um balde, uma espada e minha primeira fornalha.",
+"heard": "Fiz um balde, uma espada e minha primeira fornalha."
+},
+{
+"i": 65,
+"ratio": 0.5,
+"text": "Dia dezesseis.",
+"heard": "Dia 16."
+},
+{
+"i": 66,
+"ratio": 1.0,
+"text": "Do bloco saiu uma aranha gigante da caverna.",
+"heard": "Do bloco saiu uma aranha gigante da caverna."
+},
+{
+"i": 67,
+"ratio": 1.0,
+"text": "Ela subiu pelas paredes do porão e me encurralou no escuro.",
+"heard": "Ela subiu pelas paredes do porão e me encurralou no escuro."
+},
+{
+"i": 68,
+"ratio": 1.0,
+"text": "Venci por pouco, com metade da vida.",
+"heard": "Venci por pouco com metade da vida."
+},
+{
+"i": 69,
+"ratio": 0.5,
+"text": "Dia dezessete.",
+"heard": "Dia 17"
+},
+{
+"i": 70,
+"ratio": 1.0,
+"text": "Encontrei o meu primeiro diamante.",
+"heard": "Encontrei o meu primeiro diamante."
+},
+{
+"i": 71,
+"ratio": 0.0,
+"text": "Só um.",
+"heard": "Shorong"
+},
+{
+"i": 72,
+"ratio": 1.0,
+"text": "Guardei como se fosse ouro.",
+"heard": "Guardei como se fosse ouro."
+},
+{
+"i": 73,
+"ratio": 0.5,
+"text": "Dia dezoito.",
+"heard": "Dia 18."
+},
+{
+"i": 74,
+"ratio": 1.0,
+"text": "Os símbolos do bloco mudaram de novo.",
+"heard": "Os símbolos do bloco mudaram de novo."
+},
+{
+"i": 75,
+"ratio": 1.0,
+"text": "Agora eu tinha certeza: era uma contagem regressiva.",
+"heard": "Agora eu tinha certeza era uma contagem regressiva."
+},
+{
+"i": 76,
+"ratio": 1.0,
+"text": "Faltavam oitenta e dois dias.",
+"heard": "Faltavam oitenta e dois dias."
+},
+{
+"i": 77,
+"ratio": 1.0,
+"text": "Mas para quê?",
+"heard": "Mas para quê?"
+},
+{
+"i": 78,
+"ratio": 0.5,
+"text": "Dia dezenove.",
+"heard": "Dia 19."
+},
+{
+"i": 79,
+"ratio": 1.0,
+"text": "Uma fileira de morcegos saiu voando do bloco, todos na mesma direção: direto para aquela luz distante.",
+"heard": "Uma fileira de morcegos saiu voando do bloco, todos na mesma direção, direto para aquela luz distante."
+},
+{
+"i": 80,
+"ratio": 0.5,
+"text": "Dia vinte.",
+"heard": "dia 20."
+},
+{
+"i": 81,
+"ratio": 0.86,
+"text": "Lancei uma flecha na direção da luz.",
+"heard": "Lansei uma flecha na direção da luz."
+},
+{
+"i": 82,
+"ratio": 1.0,
+"text": "Ela não caiu no vazio.",
+"heard": "Ela não caiu no vazio."
+},
+{
+"i": 83,
+"ratio": 1.0,
+"text": "Ela bateu em alguma coisa sólida.",
+"heard": "Ela bateu em alguma coisa sólida."
+},
+{
+"i": 84,
+"ratio": 1.0,
+"text": "Havia uma ilha lá.",
+"heard": "Havia uma ilha lá."
+},
+{
+"i": 85,
+"ratio": 0.33,
+"text": "Dia vinte e um.",
+"heard": "Dia 21."
+},
+{
+"i": 86,
+"ratio": 1.0,
+"text": "Acordei com tudo branco.",
+"heard": "Acordei com tudo branco."
+},
+{
+"i": 87,
+"ratio": 1.0,
+"text": "O bloco agora era de neve, e o frio começou a me congelar.",
+"heard": "O bloco agora era de neve e o frio começou a me congelar."
+},
+{
+"i": 88,
+"ratio": 0.33,
+"text": "Dia vinte e dois.",
+"heard": "dia 22."
+},
+{
+"i": 89,
+"ratio": 0.78,
+"text": "Construí um iglu em cima da ilha para fugir da nevasca.",
+"heard": "Construir um iglu é em cima da ilha para fugir da nevaz."
+},
+{
+"i": 90,
+"ratio": 0.33,
+"text": "Dia vinte e três.",
+"heard": "Dia 23."
+},
+{
+"i": 91,
+"ratio": 1.0,
+"text": "Um lobo saiu do bloco.",
+"heard": "Um lobo saiu do bloco."
+},
+{
+"i": 92,
+"ratio": 1.0,
+"text": "Dei um osso para ele e ele virou meu cachorro.",
+"heard": "Dei um osso para ele e ele virou meu cachorro."
+},
+{
+"i": 93,
+"ratio": 1.0,
+"text": "Dei a ele o nome de Bloco.",
+"heard": "Dei a ele o nome de bloco."
+},
+{
+"i": 94,
+"ratio": 0.33,
+"text": "Dia vinte e quatro.",
+"heard": "Dia 24"
+},
+{
+"i": 95,
+"ratio": 1.0,
+"text": "Um urso polar apareceu e eu não tinha para onde fugir.",
+"heard": "Um urso polar apareceu e eu não tinha para onde fugir."
+},
+{
+"i": 96,
+"ratio": 1.0,
+"text": "O Bloco latiu e o distraiu, e eu consegui escapar pela escada.",
+"heard": "O bloco latiu e o distraiu e eu consegui escapar pela escada."
+},
+{
+"i": 97,
+"ratio": 0.33,
+"text": "Dia vinte e cinco.",
+"heard": "dia 25."
+},
+{
+"i": 98,
+"ratio": 1.0,
+"text": "Descobri que gelo não derrete aqui em cima.",
+"heard": "Descobri que gelo não derrete aqui em cima."
+},
+{
+"i": 99,
+"ratio": 1.0,
+"text": "Comecei a construir uma ponte de gelo na direção da luz.",
+"heard": "Comecei a construir uma ponte de gelo na direção da luz."
+},
+{
+"i": 100,
+"ratio": 0.33,
+"text": "Dia vinte e seis.",
+"heard": "dia 26."
+},
+{
+"i": 101,
+"ratio": 1.0,
+"text": "Uma tempestade de neve destruiu metade da ponte.",
+"heard": "Uma tempestade de neve destruiu metade da ponte."
+},
+{
+"i": 102,
+"ratio": 1.0,
+"text": "Recomecei do zero.",
+"heard": "Recomecei do zero."
+},
+{
+"i": 103,
+"ratio": 0.33,
+"text": "Dia vinte e sete.",
+"heard": "Dia 27"
+},
+{
+"i": 104,
+"ratio": 1.0,
+"text": "Do bloco saiu um baú congelado.",
+"heard": "Do bloco saiu um baú congelado."
+},
+{
+"i": 105,
+"ratio": 1.0,
+"text": "Dentro dele estava a outra metade do mapa.",
+"heard": "Dentro dele estava a outra metade do mapa."
+},
+{
+"i": 106,
+"ratio": 0.91,
+"text": "Quando juntei as duas, entendi: o mapa mostrava a ilha distante.",
+"heard": "Quando juntei as duas, entende. O mapa mostrava a ilha distante."
+},
+{
+"i": 107,
+"ratio": 0.33,
+"text": "Dia vinte e oito.",
+"heard": "dia 28."
+},
+{
+"i": 108,
+"ratio": 1.0,
+"text": "Esqueletos de gelo atacaram durante a noite.",
+"heard": "Esqueletos de gelo atacaram durante a noite."
+},
+{
+"i": 109,
+"ratio": 1.0,
+"text": "Suas flechas me deixavam lento.",
+"heard": "Suas flechas me deixavam lento."
+},
+{
+"i": 110,
+"ratio": 0.89,
+"text": "Lutei de dentro do iglu até o sol nascer.",
+"heard": "Lutei de dentro do iglu até o solo nascer."
+},
+{
+"i": 111,
+"ratio": 0.33,
+"text": "Dia vinte e nove.",
+"heard": "Dia 29."
+},
+{
+"i": 112,
+"ratio": 1.0,
+"text": "Terminei a ponte até a metade do caminho e, de lá, vi uma silhueta parada na ilha distante.",
+"heard": "Terminei a ponte até a metade do caminho e de lá vi uma silhueta parada na ilha distante."
+},
+{
+"i": 113,
+"ratio": 1.0,
+"text": "Ela estava olhando para mim.",
+"heard": "Ela estava olhando para mim."
+},
+{
+"i": 114,
+"ratio": 0.5,
+"text": "Dia trinta.",
+"heard": "dia 30."
+},
+{
+"i": 115,
+"ratio": 1.0,
+"text": "Quando pisquei, a silhueta tinha sumido.",
+"heard": "Quando pisquei, a silhueta tinha sumido."
+},
+{
+"i": 116,
+"ratio": 1.0,
+"text": "E a ponte inteira derreteu de uma só vez.",
+"heard": "e a ponte inteira derreteu de uma só vez."
+},
+{
+"i": 117,
+"ratio": 0.0,
+"text": "Dia trinta e um.",
+"heard": "G31"
+},
+{
+"i": 118,
+"ratio": 0.0,
+"text": "Água.",
+"heard": "TÁGUAS!"
+},
+{
+"i": 119,
+"ratio": 1.0,
+"text": "O bloco virou água, e a água começou a escorrer pela beirada, caindo no vazio como uma cachoeira sem fim.",
+"heard": "O bloco virou água e a água começou a escorrer pela beirada, caindo no vazio como uma cachoeira sem fim."
+},
+{
+"i": 120,
+"ratio": 0.33,
+"text": "Dia trinta e dois.",
+"heard": "Dia 32"
+},
+{
+"i": 121,
+"ratio": 1.0,
+"text": "Construí um tanque de vidro para guardar a água.",
+"heard": "Construí um tanque de vidro para guardar a água."
+},
+{
+"i": 122,
+"ratio": 1.0,
+"text": "Agora a minha ilha tinha um lago.",
+"heard": "Agora a minha ilha tinha um lago."
+},
+{
+"i": 123,
+"ratio": 0.33,
+"text": "Dia trinta e três.",
+"heard": "Dia 33."
+},
+{
+"i": 124,
+"ratio": 1.0,
+"text": "Do bloco saíram peixes, e eu comi a minha primeira refeição de verdade em dias.",
+"heard": "do bloco saíram peixes e eu comi a minha primeira refeição de verdade em dias."
+},
+{
+"i": 125,
+"ratio": 0.33,
+"text": "Dia trinta e quatro.",
+"heard": "Dia 34."
+},
+{
+"i": 126,
+"ratio": 1.0,
+"text": "Um afogado saiu da água no meio da noite, segurando um tridente.",
+"heard": "Um afogado saiu da água no meio da noite segurando um tridente."
+},
+{
+"i": 127,
+"ratio": 1.0,
+"text": "Ele me derrubou até a beira do vazio.",
+"heard": "Ele me derrubou até a beira do vazio."
+},
+{
+"i": 128,
+"ratio": 0.33,
+"text": "Dia trinta e cinco.",
+"heard": "Dia 35"
+},
+{
+"i": 129,
+"ratio": 1.0,
+"text": "Derrotei o afogado e fiquei com o tridente dele.",
+"heard": "Derrotei o afogado e fiquei com o tridente dele."
+},
+{
+"i": 130,
+"ratio": 1.0,
+"text": "Agora eu podia atacar de longe.",
+"heard": "Agora eu podia atacar de longe."
+},
+{
+"i": 131,
+"ratio": 0.33,
+"text": "Dia trinta e seis.",
+"heard": "dia 36."
+},
+{
+"i": 132,
+"ratio": 1.0,
+"text": "O bloco me deu areia.",
+"heard": "O bloco me deu areia."
+},
+{
+"i": 133,
+"ratio": 0.0,
+"text": "Muita areia.",
+"heard": "Muitas areias."
+},
+{
+"i": 134,
+"ratio": 1.0,
+"text": "Fiz vidro e comecei a construir uma cúpula sobre o lago.",
+"heard": "Fiz vidro e comecei a construir uma cúpula sobre o lago."
+},
+{
+"i": 135,
+"ratio": 0.33,
+"text": "Dia trinta e sete.",
+"heard": "dia 37"
+},
+{
+"i": 136,
+"ratio": 1.0,
+"text": "Uma tartaruga saiu do bloco e botou ovos na minha pequena praia.",
+"heard": "Uma tartaruga saiu do bloco e botou ovos na minha pequena praia."
+},
+{
+"i": 137,
+"ratio": 0.8,
+"text": "Prometi que ia protegê-los.",
+"heard": "Promete que ia protegê-los."
+},
+{
+"i": 138,
+"ratio": 0.33,
+"text": "Dia trinta e oito.",
+"heard": "Dia 38"
+},
+{
+"i": 139,
+"ratio": 0.86,
+"text": "Um guardião apareceu dentro do tanque, disparando seu laser em mim.",
+"heard": "Um guardião apareceu dentro do tanque, disparando seu laser aiming."
+},
+{
+"i": 140,
+"ratio": 1.0,
+"text": "Foi a luta mais estranha da minha vida: um monstro do fundo do mar no meio do céu.",
+"heard": "Foi a luta mais estranha da minha vida, um monstro do fundo do mar no meio do céu."
+},
+{
+"i": 141,
+"ratio": 0.33,
+"text": "Dia trinta e nove.",
+"heard": "Dia 39."
+},
+{
+"i": 142,
+"ratio": 1.0,
+"text": "Os ovos de tartaruga chocaram.",
+"heard": "Os ovos de tartaruga chocaram."
+},
+{
+"i": 143,
+"ratio": 1.0,
+"text": "Pequenas tartarugas andando pela minha ilha.",
+"heard": "Pequenas tartarugas andando pela minha ilha."
+},
+{
+"i": 144,
+"ratio": 0.5,
+"text": "Dia quarenta.",
+"heard": "Dia 40."
+},
+{
+"i": 145,
+"ratio": 1.0,
+"text": "À noite, a luz distante piscou três vezes.",
+"heard": "A noite a luz distante piscou três vezes."
+},
+{
+"i": 146,
+"ratio": 0.5,
+"text": "Uma pausa.",
+"heard": "Tua pausa!"
+},
+{
+"i": 147,
+"ratio": 1.0,
+"text": "Mais três vezes.",
+"heard": "Mais três vezes."
+},
+{
+"i": 148,
+"ratio": 1.0,
+"text": "Era um sinal.",
+"heard": "Era um sinal."
+},
+{
+"i": 149,
+"ratio": 1.0,
+"text": "Alguém estava tentando falar comigo.",
+"heard": "Alguém estava tentando falar comigo."
+},
+{
+"i": 150,
+"ratio": 0.33,
+"text": "Dia quarenta e um.",
+"heard": "Dia 41."
+},
+{
+"i": 151,
+"ratio": 0.86,
+"text": "O bloco virou terra de selva, e dele brotaram árvores gigantes.",
+"heard": "O bloco virou terra de selva e delebrotaram árvores gigantes."
+},
+{
+"i": 152,
+"ratio": 1.0,
+"text": "Em poucas horas, minha ilha parecia uma floresta flutuante.",
+"heard": "Em poucas horas minha ilha parecia uma floresta flutuante."
+},
+{
+"i": 153,
+"ratio": 0.33,
+"text": "Dia quarenta e dois.",
+"heard": "dia 42."
+},
+{
+"i": 154,
+"ratio": 0.93,
+"text": "Usei os cipós para descer pela lateral da ilha e explorar o lado de baixo.",
+"heard": "Usei o cipós para descer pela lateral da ilha e explorar o lado de baixo."
+},
+{
+"i": 155,
+"ratio": 0.33,
+"text": "Dia quarenta e três.",
+"heard": "dia 43."
+},
+{
+"i": 156,
+"ratio": 1.0,
+"text": "Um papagaio saiu do bloco e pousou no meu ombro.",
+"heard": "Um papagaio saiu do bloco e pousou no meu ombro."
+},
+{
+"i": 157,
+"ratio": 1.0,
+"text": "Ele repetia um som estranho, parecido com o de um zumbi.",
+"heard": "Ele repetia um som estranho parecido com o de um zumbi."
+},
+{
+"i": 158,
+"ratio": 1.0,
+"text": "Era um aviso.",
+"heard": "Era um aviso."
+},
+{
+"i": 159,
+"ratio": 0.33,
+"text": "Dia quarenta e quatro.",
+"heard": "Dia 44"
+},
+{
+"i": 160,
+"ratio": 0.89,
+"text": "Naquela noite, uma horda de zumbis subiu pelos cipós.",
+"heard": "Naquela noite, uma horda de zumbis subiu pelo cipós."
+},
+{
+"i": 161,
+"ratio": 1.0,
+"text": "O papagaio me acordou bem a tempo.",
+"heard": "O papagaio me acordou bem a tempo."
+},
+{
+"i": 162,
+"ratio": 0.33,
+"text": "Dia quarenta e cinco.",
+"heard": "Dia 45"
+},
+{
+"i": 163,
+"ratio": 1.0,
+"text": "Do bloco saiu um templo da selva inteiro, encaixado debaixo da ilha.",
+"heard": "Do bloco saiu um templo da selva inteiro, encaixado debaixo da ilha."
+},
+{
+"i": 164,
+"ratio": 0.33,
+"text": "Dia quarenta e seis.",
+"heard": "Dia 46."
+},
+{
+"i": 165,
+"ratio": 1.0,
+"text": "Entrei no templo e pisei numa armadilha.",
+"heard": "Entrei no templo e pisei numa armadilha."
+},
+{
+"i": 166,
+"ratio": 1.0,
+"text": "Flechas começaram a sair das paredes.",
+"heard": "flechas começaram a sair das paredes."
+},
+{
+"i": 167,
+"ratio": 1.0,
+"text": "Escapei com um baú nos braços.",
+"heard": "Escapei com um baú nos braços."
+},
+{
+"i": 168,
+"ratio": 0.33,
+"text": "Dia quarenta e sete.",
+"heard": "dia 47"
+},
+{
+"i": 169,
+"ratio": 0.83,
+"text": "Dentro do baú havia um livro.",
+"heard": "Dentro do barro havia um livro."
+},
+{
+"i": 170,
+"ratio": 1.0,
+"text": "Na primeira página, alguém tinha escrito: \"Se você está lendo isso, o bloco também te escolheu.\"",
+"heard": "Na primeira página, alguém tinha escrito.  Se você está lendo isso, o bloco também te escolheu."
+},
+{
+"i": 171,
+"ratio": 0.33,
+"text": "Dia quarenta e oito.",
+"heard": "dia 48."
+},
+{
+"i": 172,
+"ratio": 0.84,
+"text": "Uma jaguatirica saiu da mata e ficou me seguindo.",
+"heard": "Uma jagua tirica saiu da mata e ficou me seguindo."
+},
+{
+"i": 173,
+"ratio": 1.0,
+"text": "Dei peixe a ela e ela passou a afastar os creepers.",
+"heard": "Dei peixe a ela e ela passou a afastar os creepers."
+},
+{
+"i": 174,
+"ratio": 0.33,
+"text": "Dia quarenta e nove.",
+"heard": "Dia 49"
+},
+{
+"i": 175,
+"ratio": 1.0,
+"text": "Plantei cacau e melancia.",
+"heard": "Plantei cacau e melancia."
+},
+{
+"i": 176,
+"ratio": 1.0,
+"text": "Pela primeira vez, a ilha tinha comida de sobra.",
+"heard": "Pela primeira vez, a ilha tinha comida de sobra."
+},
+{
+"i": 177,
+"ratio": 0.5,
+"text": "Dia cinquenta.",
+"heard": "Dia 50"
+},
+{
+"i": 178,
+"ratio": 1.0,
+"text": "Metade da jornada.",
+"heard": "metade da jornada."
+},
+{
+"i": 179,
+"ratio": 1.0,
+"text": "Olhei para tudo o que eu tinha construído a partir de um único bloco.",
+"heard": "Olhei para tudo o que eu tinha construído a partir de um único bloco."
+},
+{
+"i": 180,
+"ratio": 1.0,
+"text": "E então o bloco começou a brilhar em vermelho.",
+"heard": "E então o bloco começou a brilhar em vermelho."
+},
+{
+"i": 181,
+"ratio": 0.33,
+"text": "Dia cinquenta e um.",
+"heard": "Dia 51"
+},
+{
+"i": 182,
+"ratio": 1.0,
+"text": "Areia, cactos e um calor insuportável.",
+"heard": "Areia, cactos e um calor insuportável."
+},
+{
+"i": 183,
+"ratio": 1.0,
+"text": "A selva tinha dado lugar a um deserto suspenso no céu.",
+"heard": "A selva tinha dado lugar a um deserto suspenso no céu."
+},
+{
+"i": 184,
+"ratio": 0.33,
+"text": "Dia cinquenta e dois.",
+"heard": "dia 52."
+},
+{
+"i": 185,
+"ratio": 1.0,
+"text": "Uma tempestade de areia cobriu metade das minhas plantações.",
+"heard": "Uma tempestade de areia cobriu metade das minhas plantações."
+},
+{
+"i": 186,
+"ratio": 0.33,
+"text": "Dia cinquenta e três.",
+"heard": "dia 53."
+},
+{
+"i": 187,
+"ratio": 0.71,
+"text": "Um zumbi do deserto, um husk, saiu do bloco.",
+"heard": "Um zumbido deserto, um rasc saiu do bloco."
+},
+{
+"i": 188,
+"ratio": 0.83,
+"text": "Ele não pegava fogo no sol.",
+"heard": "Ele não pegava fogo no chão."
+},
+{
+"i": 189,
+"ratio": 0.89,
+"text": "Lutei com ele debaixo do sol do meio-dia.",
+"heard": "Plutei com ele debaixo do sol do meio dia."
+},
+{
+"i": 190,
+"ratio": 0.33,
+"text": "Dia cinquenta e quatro.",
+"heard": "Dia 54"
+},
+{
+"i": 191,
+"ratio": 1.0,
+"text": "O bloco me deu um poço antigo.",
+"heard": "O bloco me deu um poço antigo."
+},
+{
+"i": 192,
+"ratio": 1.0,
+"text": "No fundo do poço havia uma mensagem escrita em placas: \"Ele ainda está preso lá.\"",
+"heard": "No fundo do poço havia uma mensagem escrita em placas.  Ele ainda está preso lá."
+},
+{
+"i": 193,
+"ratio": 0.33,
+"text": "Dia cinquenta e cinco.",
+"heard": "Dia 55"
+},
+{
+"i": 194,
+"ratio": 1.0,
+"text": "Quem estava preso?",
+"heard": "Quem estava preso?"
+},
+{
+"i": 195,
+"ratio": 0.0,
+"text": "Onde?",
+"heard": "ONJUS!"
+},
+{
+"i": 196,
+"ratio": 1.0,
+"text": "Passei o dia inteiro pensando nisso.",
+"heard": "Passei o dia inteiro pensando nisso."
+},
+{
+"i": 197,
+"ratio": 0.33,
+"text": "Dia cinquenta e seis.",
+"heard": "dia 56."
+},
+{
+"i": 198,
+"ratio": 1.0,
+"text": "Encontrei TNT dentro de uma pirâmide que saiu do bloco.",
+"heard": "Encontrei TNT dentro de uma pirâmide que saiu do bloco."
+},
+{
+"i": 199,
+"ratio": 0.86,
+"text": "Quase explodi a ilha inteira por acidente.",
+"heard": "quase explodir a ilha inteira por acidente."
+},
+{
+"i": 200,
+"ratio": 0.33,
+"text": "Dia cinquenta e sete.",
+"heard": "Dia 57"
+},
+{
+"i": 201,
+"ratio": 1.0,
+"text": "Usei a TNT com cuidado para abrir uma câmara secreta.",
+"heard": "Usei a TNT com cuidado para abrir uma câmara secreta."
+},
+{
+"i": 202,
+"ratio": 0.92,
+"text": "Lá dentro havia ouro e uma placa com um único nome: \"O Vigia\".",
+"heard": "Lá dentro havia ouro de uma placa com um único nome, o Vigia."
+},
+{
+"i": 203,
+"ratio": 0.33,
+"text": "Dia cinquenta e oito.",
+"heard": "Dia 58"
+},
+{
+"i": 204,
+"ratio": 1.0,
+"text": "Um coelho do deserto roubou as minhas cenouras.",
+"heard": "Um coelho do deserto roubou as minhas cenouras."
+},
+{
+"i": 205,
+"ratio": 1.0,
+"text": "Foi o primeiro dia em que eu ri desde que cheguei aqui.",
+"heard": "Foi o primeiro dia em que eu ri desde que cheguei aqui."
+},
+{
+"i": 206,
+"ratio": 0.33,
+"text": "Dia cinquenta e nove.",
+"heard": "dia 59"
+},
+{
+"i": 207,
+"ratio": 1.0,
+"text": "Construí um farol no topo da ilha e respondi o sinal: três piscadas, uma pausa, três piscadas.",
+"heard": "Construi um farol no topo da ilha e respondi o sinal.  Três piscadas, uma pausa, três piscadas."
+},
+{
+"i": 208,
+"ratio": 0.5,
+"text": "Dia sessenta.",
+"heard": "dia 60"
+},
+{
+"i": 209,
+"ratio": 1.0,
+"text": "A luz respondeu.",
+"heard": "A luz respondeu."
+},
+{
+"i": 210,
+"ratio": 1.0,
+"text": "E dessa vez, ela estava mais perto.",
+"heard": "e dessa vez ela estava mais perto."
+},
+{
+"i": 211,
+"ratio": 0.33,
+"text": "Dia sessenta e um.",
+"heard": "dia 61."
+},
+{
+"i": 212,
+"ratio": 1.0,
+"text": "O bloco ficou vermelho como fogo.",
+"heard": "O bloco ficou vermelho como fogo."
+},
+{
+"i": 213,
+"ratio": 0.0,
+"text": "Netherrack.",
+"heard": "NETEHA!"
+},
+{
+"i": 214,
+"ratio": 1.0,
+"text": "A temperatura subiu e o céu escureceu.",
+"heard": "A temperatura subiu e o céu escureceu."
+},
+{
+"i": 215,
+"ratio": 0.33,
+"text": "Dia sessenta e dois.",
+"heard": "dia 62."
+},
+{
+"i": 216,
+"ratio": 1.0,
+"text": "Lava começou a sair do bloco.",
+"heard": "Lava começou a sair do bloco."
+},
+{
+"i": 217,
+"ratio": 1.0,
+"text": "Tive que construir paredes de pedra em volta para não perder a ilha inteira.",
+"heard": "Tive que construir paredes de pedra em volta para não perder a ilha inteira."
+},
+{
+"i": 218,
+"ratio": 0.33,
+"text": "Dia sessenta e três.",
+"heard": "dia 63."
+},
+{
+"i": 219,
+"ratio": 1.0,
+"text": "Do bloco saiu obsidiana.",
+"heard": "do bloco saiu obsidiana."
+},
+{
+"i": 220,
+"ratio": 1.0,
+"text": "Bloco após bloco, até eu ter o suficiente para um portal.",
+"heard": "Bloco após bloco, até eu ter o suficiente para um portal."
+},
+{
+"i": 221,
+"ratio": 0.33,
+"text": "Dia sessenta e quatro.",
+"heard": "Dia 64"
+},
+{
+"i": 222,
+"ratio": 0.83,
+"text": "Um ghast saiu do portal e começou a atirar bolas de fogo.",
+"heard": "Um gaste saiu do portal e começou a tirar bolas de fogo."
+},
+{
+"i": 223,
+"ratio": 0.78,
+"text": "Rebati uma delas com a espada e o derrubei.",
+"heard": "Rebatir uma delas com a espada e o derrubar."
+},
+{
+"i": 224,
+"ratio": 0.33,
+"text": "Dia sessenta e cinco.",
+"heard": "Dia 65."
+},
+{
+"i": 225,
+"ratio": 0.5,
+"text": "Piglins apareceram.",
+"heard": "Piglings apareceram."
+},
+{
+"i": 226,
+"ratio": 0.95,
+"text": "Joguei ouro para eles e, em troca, ganhei pérolas do ender.",
+"heard": "Joguei ouro para eles em troca, ganhei pérolas do Ender."
+},
+{
+"i": 227,
+"ratio": 0.33,
+"text": "Dia sessenta e seis.",
+"heard": "dia 66."
+},
+{
+"i": 228,
+"ratio": 1.0,
+"text": "Um piglin bruto me atacou de surpresa.",
+"heard": "Um piglin bruto me atacou de surpresa."
+},
+{
+"i": 229,
+"ratio": 0.86,
+"text": "Perdi metade das minhas coisas, mas sobrevivi.",
+"heard": "Perdi metade das minhas coisas, mas sobrevivei."
+},
+{
+"i": 230,
+"ratio": 0.33,
+"text": "Dia sessenta e sete.",
+"heard": "Dia 67"
+},
+{
+"i": 231,
+"ratio": 1.0,
+"text": "Com as pérolas, eu podia me teletransportar.",
+"heard": "Com as pérolas eu podia me teletransportar."
+},
+{
+"i": 232,
+"ratio": 1.0,
+"text": "Atirei uma na direção da ilha distante... e ela caiu no vazio.",
+"heard": "Atirei uma na direção da ilha distante e ela caiu no vazio."
+},
+{
+"i": 233,
+"ratio": 1.0,
+"text": "Ainda estava longe demais.",
+"heard": "ainda estava longe demais."
+},
+{
+"i": 234,
+"ratio": 0.33,
+"text": "Dia sessenta e oito.",
+"heard": "dia 68"
+},
+{
+"i": 235,
+"ratio": 1.0,
+"text": "Encontrei restos antigos, o metal mais raro do jogo.",
+"heard": "Encontrei restos antigos, o metal mais raro do jogo."
+},
+{
+"i": 236,
+"ratio": 1.0,
+"text": "Fiz minha primeira ferramenta de netherite.",
+"heard": "Fiz minha primeira ferramenta de Netherite."
+},
+{
+"i": 237,
+"ratio": 0.33,
+"text": "Dia sessenta e nove.",
+"heard": "dia 69"
+},
+{
+"i": 238,
+"ratio": 0.87,
+"text": "Os símbolos no bloco mudaram pela última vez antes do fim: faltavam trinta e um dias.",
+"heard": "Os símbolos no bloco mudaram pela última vez antes do fim.  Faltavam 31 dias."
+},
+{
+"i": 239,
+"ratio": 0.5,
+"text": "Dia setenta.",
+"heard": "Dia 70."
+},
+{
+"i": 240,
+"ratio": 1.0,
+"text": "Eu tomei uma decisão.",
+"heard": "Eu tomei uma decisão."
+},
+{
+"i": 241,
+"ratio": 1.0,
+"text": "Não ia esperar mais.",
+"heard": "Não ia esperar mais."
+},
+{
+"i": 242,
+"ratio": 1.0,
+"text": "Ia construir uma ponte até a ilha do Vigia, custasse o que custasse.",
+"heard": "Ia construir uma ponte até a ilha do vigia?  Custasse o que custasse?"
+},
+{
+"i": 243,
+"ratio": 0.33,
+"text": "Dia setenta e um.",
+"heard": "Dia 71."
+},
+{
+"i": 244,
+"ratio": 0.97,
+"text": "O bloco começou a me dar madeira, pedra e tijolos, tudo que eu precisava para construir.",
+"heard": "O bloco começou a me dar madeira, pedra e tijolos, tudo o que eu precisava para construir."
+},
+{
+"i": 245,
+"ratio": 1.0,
+"text": "Era como se ele quisesse que eu fosse até lá.",
+"heard": "Era como se ele quisesse que eu fosse até lá."
+},
+{
+"i": 246,
+"ratio": 0.33,
+"text": "Dia setenta e dois.",
+"heard": "dia 72."
+},
+{
+"i": 247,
+"ratio": 0.88,
+"text": "A ponte passou de cem blocos de comprimento.",
+"heard": "A ponte passou de 100 blocos de comprimento."
+},
+{
+"i": 248,
+"ratio": 0.33,
+"text": "Dia setenta e três.",
+"heard": "Dia 73."
+},
+{
+"i": 249,
+"ratio": 0.0,
+"text": "Phantoms.",
+"heard": "FANTOMS!"
+},
+{
+"i": 250,
+"ratio": 1.0,
+"text": "Criaturas voadoras atacando enquanto eu construía no meio do nada.",
+"heard": "criaturas voadoras atacando enquanto eu construía no meio do nada."
+},
+{
+"i": 251,
+"ratio": 1.0,
+"text": "Coloquei um teto de pedra em toda a ponte.",
+"heard": "Coloquei um teto de pedra em toda a ponte."
+},
+{
+"i": 252,
+"ratio": 0.33,
+"text": "Dia setenta e quatro.",
+"heard": "Dia 74"
+},
+{
+"i": 253,
+"ratio": 1.0,
+"text": "Um creeper apareceu bem no meio da ponte.",
+"heard": "Um creeper apareceu bem no meio da ponte."
+},
+{
+"i": 254,
+"ratio": 1.0,
+"text": "A explosão abriu um buraco enorme.",
+"heard": "A explosão abriu um buraco enorme."
+},
+{
+"i": 255,
+"ratio": 1.0,
+"text": "Fiquei pendurado na borda, segurando com uma das mãos.",
+"heard": "Fiquei pendurado na borda segurando com uma das mãos."
+},
+{
+"i": 256,
+"ratio": 0.33,
+"text": "Dia setenta e cinco.",
+"heard": "dia 75"
+},
+{
+"i": 257,
+"ratio": 0.92,
+"text": "Consertei a ponte e coloquei tochas em cada bloco, para nenhum monstro aparecer.",
+"heard": "Concertei a ponte e coloquei tochas em cada bloco para nenhum monstro aparecer."
+},
+{
+"i": 258,
+"ratio": 1.0,
+"text": "Dia setenta e seis.",
+"heard": "dia setenta e seis."
+},
+{
+"i": 259,
+"ratio": 0.83,
+"text": "A ponte chegou a duzentos blocos.",
+"heard": "A ponte chegou a 200 blocos."
+},
+{
+"i": 260,
+"ratio": 1.0,
+"text": "Eu já conseguia ver a ilha do Vigia claramente.",
+"heard": "Eu já conseguia ver a ilha do vigia claramente."
+},
+{
+"i": 261,
+"ratio": 1.0,
+"text": "Era uma base enorme... e abandonada.",
+"heard": "Era uma base enorme e abandonada."
+},
+{
+"i": 262,
+"ratio": 0.33,
+"text": "Dia setenta e sete.",
+"heard": "Dia 77"
+},
+{
+"i": 263,
+"ratio": 1.0,
+"text": "Pisei na ilha.",
+"heard": "Pisei na ilha!"
+},
+{
+"i": 264,
+"ratio": 1.0,
+"text": "Tudo estava coberto de teias.",
+"heard": "Tudo estava coberto de teias."
+},
+{
+"i": 265,
+"ratio": 1.0,
+"text": "Havia baús vazios, camas desfeitas e um diário aberto sobre a mesa.",
+"heard": "Havia baús vazios, camas desfeitas e um diário aberto sobre a mesa."
+},
+{
+"i": 266,
+"ratio": 0.33,
+"text": "Dia setenta e oito.",
+"heard": "dia 78."
+},
+{
+"i": 267,
+"ratio": 0.4,
+"text": "Li o diário.",
+"heard": "Ligo Diário."
+},
+{
+"i": 268,
+"ratio": 1.0,
+"text": "O Vigia também tinha começado em um único bloco.",
+"heard": "O Vigia também tinha começado em um único bloco."
+},
+{
+"i": 269,
+"ratio": 0.75,
+"text": "Ele chegou ao dia noventa e nove... e nunca escreveu o dia cem.",
+"heard": "Ele chegou ao dia 99 e nunca escreveu o dia 100."
+},
+{
+"i": 270,
+"ratio": 0.33,
+"text": "Dia setenta e nove.",
+"heard": "Dia 79"
+},
+{
+"i": 271,
+"ratio": 1.0,
+"text": "No fim do diário havia um desenho: um portal escuro, debaixo da ilha, cheio de olhos do ender.",
+"heard": "No fim do diário havia um desenho, um portal escuro, debaixo da ilha, cheio de olhos do  Ender."
+},
+{
+"i": 272,
+"ratio": 0.5,
+"text": "Dia oitenta.",
+"heard": "dia 80"
+},
+{
+"i": 273,
+"ratio": 1.0,
+"text": "Naquela noite, ouvi passos na minha ilha.",
+"heard": "Naquela noite ouvi passos na minha ilha."
+},
+{
+"i": 274,
+"ratio": 1.0,
+"text": "Corri de volta pela ponte.",
+"heard": "Corri de volta pela ponte."
+},
+{
+"i": 275,
+"ratio": 0.92,
+"text": "Não havia ninguém, só pegadas que iam até a beira do vazio.",
+"heard": "Não havia ninguém, só pegadas que riam até a beira do vazio."
+},
+{
+"i": 276,
+"ratio": 0.33,
+"text": "Dia oitenta e um.",
+"heard": "dia 81."
+},
+{
+"i": 277,
+"ratio": 0.75,
+"text": "O bloco virou sculk.",
+"heard": "O bloco virou escalgo."
+},
+{
+"i": 278,
+"ratio": 1.0,
+"text": "Escuro, pulsando, como se estivesse vivo.",
+"heard": "Escuro, pulsando como se estivesse vivo."
+},
+{
+"i": 279,
+"ratio": 0.33,
+"text": "Dia oitenta e dois.",
+"heard": "dia 82."
+},
+{
+"i": 280,
+"ratio": 0.71,
+"text": "Cada passo meu fazia o sculk brilhar.",
+"heard": "Cada passo meu fazia os calque brilhar."
+},
+{
+"i": 281,
+"ratio": 1.0,
+"text": "Aprendi a andar agachado, em silêncio.",
+"heard": "Aprendi a andar agachado em silêncio."
+},
+{
+"i": 282,
+"ratio": 0.0,
+"text": "Dia oitenta e três.",
+"heard": "de 83."
+},
+{
+"i": 283,
+"ratio": 0.81,
+"text": "Um sensor de sculk saiu do bloco e começou a apitar sem parar.",
+"heard": "Um sensor de escalos que saiu do bloco e começou a pitar sem parar."
+},
+{
+"i": 284,
+"ratio": 1.0,
+"text": "Alguma coisa estava vindo.",
+"heard": "Alguma coisa estava vindo."
+},
+{
+"i": 285,
+"ratio": 0.0,
+"text": "Dia oitenta e quatro.",
+"heard": "G84"
+},
+{
+"i": 286,
+"ratio": 1.0,
+"text": "O chão tremeu.",
+"heard": "O chão tremeu."
+},
+{
+"i": 287,
+"ratio": 0.8,
+"text": "Do bloco subiu um Warden.",
+"heard": "do bloco subiu um warding."
+},
+{
+"i": 288,
+"ratio": 1.0,
+"text": "A criatura mais poderosa que eu já tinha visto.",
+"heard": "a criatura mais poderosa que eu já tinha visto."
+},
+{
+"i": 289,
+"ratio": 1.0,
+"text": "Ele não enxergava, mas ouvia tudo.",
+"heard": "Ele não enxergava mas ouvia tudo."
+},
+{
+"i": 290,
+"ratio": 0.33,
+"text": "Dia oitenta e cinco.",
+"heard": "dia 85."
+},
+{
+"i": 291,
+"ratio": 0.93,
+"text": "Fiquei escondido o dia inteiro, sem me mexer, enquanto o Warden andava pela minha ilha.",
+"heard": "Fiquei escondido o dia inteiro sem me mexer enquanto o Ordem andava pela minha ilha."
+},
+{
+"i": 292,
+"ratio": 0.33,
+"text": "Dia oitenta e seis.",
+"heard": "dia 86."
+},
+{
+"i": 293,
+"ratio": 0.95,
+"text": "Joguei bolas de neve para longe para distraí-lo e consegui atravessar a ponte até a ilha do Vigia.",
+"heard": "Joguei bolas de neve para longe para distraí-lo e consegui atravessar a ponte até a ilha do Vigy."
+},
+{
+"i": 294,
+"ratio": 0.0,
+"text": "Dia oitenta e sete.",
+"heard": "de 87."
+},
+{
+"i": 295,
+"ratio": 1.0,
+"text": "Debaixo da ilha do Vigia encontrei o portal do desenho.",
+"heard": "Debaixo da ilha do vigia encontrei o portal do desenho."
+},
+{
+"i": 296,
+"ratio": 1.0,
+"text": "Faltavam olhos do ender.",
+"heard": "Faltavam olhos do ender."
+},
+{
+"i": 297,
+"ratio": 0.33,
+"text": "Dia oitenta e oito.",
+"heard": "dia 88."
+},
+{
+"i": 298,
+"ratio": 0.88,
+"text": "O Warden atravessou a ponte atrás de mim.",
+"heard": "O ordem atravessou a ponte atrás de mim."
+},
+{
+"i": 299,
+"ratio": 1.0,
+"text": "Precisei destruir a ponte que demorei dez dias para construir.",
+"heard": "Precisei destruir a ponte que demorei dez dias para construir."
+},
+{
+"i": 300,
+"ratio": 1.0,
+"text": "Ele caiu no vazio.",
+"heard": "Ele caiu no vazio."
+},
+{
+"i": 301,
+"ratio": 0.33,
+"text": "Dia oitenta e nove.",
+"heard": "dia 89."
+},
+{
+"i": 302,
+"ratio": 0.96,
+"text": "Voltei para a minha ilha com uma escada de blocos no meio do nada.",
+"heard": "Voltei para minha ilha com uma escada de blocos no meio do nada."
+},
+{
+"i": 303,
+"ratio": 1.0,
+"text": "Fiquei sem nada: sem ponte, sem armadura e quase sem comida.",
+"heard": "Fiquei sem nada, sem ponte, sem armadura e quase sem comida."
+},
+{
+"i": 304,
+"ratio": 0.5,
+"text": "Dia noventa.",
+"heard": "Dia 90."
+},
+{
+"i": 305,
+"ratio": 0.89,
+"text": "O bloco me deu um único olho do ender.",
+"heard": "O bloco me deu um único óleo do ender."
+},
+{
+"i": 306,
+"ratio": 1.0,
+"text": "Ele flutuou no ar e apontou para baixo, para o vazio.",
+"heard": "Ele flutuou no ar e apontou para baixo para o vazio."
+},
+{
+"i": 307,
+"ratio": 0.33,
+"text": "Dia noventa e um.",
+"heard": "Dia 91."
+},
+{
+"i": 308,
+"ratio": 1.0,
+"text": "O bloco virou pedra do End.",
+"heard": "O bloco virou pedra do end."
+},
+{
+"i": 309,
+"ratio": 0.91,
+"text": "Endermen começaram a aparecer na minha ilha, olhando fixamente para mim.",
+"heard": "Endermans começaram a aparecer na minha ilha, olhando fixamente para mim."
+},
+{
+"i": 310,
+"ratio": 0.33,
+"text": "Dia noventa e dois.",
+"heard": "dia 92."
+},
+{
+"i": 311,
+"ratio": 0.82,
+"text": "Derrotei os endermen um por um sem olhar nos olhos deles e consegui mais olhos do ender.",
+"heard": "Derrotei os Endermans, um por um sem olhar nos olhos deles e conseguir mais olhos do  end."
+},
+{
+"i": 312,
+"ratio": 0.33,
+"text": "Dia noventa e três.",
+"heard": "dia 93."
+},
+{
+"i": 313,
+"ratio": 0.8,
+"text": "Um shulker saiu do bloco.",
+"heard": "Um chalker saiu do bloco."
+},
+{
+"i": 314,
+"ratio": 1.0,
+"text": "Ele me acertou e eu comecei a flutuar para cima, longe da ilha.",
+"heard": "Ele me acertou e eu comecei a flutuar para cima, longe da ilha."
+},
+{
+"i": 315,
+"ratio": 1.0,
+"text": "Desci bem a tempo, comendo uma maçã dourada.",
+"heard": "Desci bem a tempo comendo uma maçã dourada."
+},
+{
+"i": 316,
+"ratio": 0.33,
+"text": "Dia noventa e quatro.",
+"heard": "Dia 94"
+},
+{
+"i": 317,
+"ratio": 1.0,
+"text": "Reconstruí a ponte até a ilha do Vigia, dessa vez com obsidiana.",
+"heard": "Reconstruí a ponte até a ilha do vigia, dessa vez com obsidiana."
+},
+{
+"i": 318,
+"ratio": 0.4,
+"text": "Nada mais ia derrubá-la.",
+"heard": "Nada mais e adejo bala."
+},
+{
+"i": 319,
+"ratio": 0.33,
+"text": "Dia noventa e cinco.",
+"heard": "dia 95"
+},
+{
+"i": 320,
+"ratio": 1.0,
+"text": "Coloquei os olhos do ender no portal.",
+"heard": "Coloquei os olhos do Ender no portal."
+},
+{
+"i": 321,
+"ratio": 0.4,
+"text": "Faltava só um.",
+"heard": "Faltava sorum."
+},
+{
+"i": 322,
+"ratio": 0.33,
+"text": "Dia noventa e seis.",
+"heard": "dia 96."
+},
+{
+"i": 323,
+"ratio": 1.0,
+"text": "Os símbolos no bloco pararam de mudar.",
+"heard": "Os símbolos no bloco pararam de mudar."
+},
+{
+"i": 324,
+"ratio": 1.0,
+"text": "Faltavam quatro dias.",
+"heard": "Faltavam quatro dias."
+},
+{
+"i": 325,
+"ratio": 0.88,
+"text": "E eu ainda não tinha o último olho.",
+"heard": "e eu ainda não tinha o último óleo."
+},
+{
+"i": 326,
+"ratio": 0.33,
+"text": "Dia noventa e sete.",
+"heard": "Dia 97"
+},
+{
+"i": 327,
+"ratio": 1.0,
+"text": "O bloco me deu um ovo.",
+"heard": "O bloco me deu um ovo."
+},
+{
+"i": 328,
+"ratio": 1.0,
+"text": "Um ovo preto, roxo e brilhante.",
+"heard": "Um ovo preto, roxo e brilhante."
+},
+{
+"i": 329,
+"ratio": 1.0,
+"text": "Quando eu o toquei, o céu inteiro escureceu.",
+"heard": "Quando eu o toquei, o céu inteiro escureceu."
+},
+{
+"i": 330,
+"ratio": 0.33,
+"text": "Dia noventa e oito.",
+"heard": "Dia 98"
+},
+{
+"i": 331,
+"ratio": 0.8,
+"text": "Do ovo nasceu um Wither.",
+"heard": "Do ovo nasceu um huíde."
+},
+{
+"i": 332,
+"ratio": 1.0,
+"text": "Três cabeças, explosões, e minha ilha começou a desmoronar no vazio.",
+"heard": "Três cabeças, explosões e minha ilha começou a desmoronar no vazio."
+},
+{
+"i": 333,
+"ratio": 0.33,
+"text": "Dia noventa e nove.",
+"heard": "Dia 99"
+},
+{
+"i": 334,
+"ratio": 0.88,
+"text": "Lutei contra o Wither a noite inteira, pulando de bloco em bloco enquanto a ilha caía.",
+"heard": "Lutei contra o Whither a noite inteira, pulando de bloco em bloco enquanto a ilha cai."
+},
+{
+"i": 335,
+"ratio": 0.92,
+"text": "No último golpe, ele explodiu... e deixou cair o último olho do ender.",
+"heard": "No último golpe, ele explodiu e deixou cair o último óleo do Ender."
+},
+{
+"i": 336,
+"ratio": 0.0,
+"text": "Dia cem.",
+"heard": "Jia Seng."
+},
+{
+"i": 337,
+"ratio": 1.0,
+"text": "Era o último dia.",
+"heard": "Era o último dia."
+},
+{
+"i": 338,
+"ratio": 0.83,
+"text": "Coloquei o último olho no portal.",
+"heard": "Coloquei o último rollo no portal."
+},
+{
+"i": 339,
+"ratio": 1.0,
+"text": "Ele se acendeu, e de dentro dele saiu uma pessoa: o Vigia.",
+"heard": "Ele se acendeu e de dentro dele saiu uma pessoa, o Vigia."
+},
+{
+"i": 340,
+"ratio": 0.92,
+"text": "Ele estava preso ali havia anos, esperando alguém chegar ao dia cem.",
+"heard": "Ele estava preso ali havia anos esperando alguém chegar ao dia 100."
+},
+{
+"i": 341,
+"ratio": 1.0,
+"text": "O bloco embaixo de nós começou a crescer, se espalhando para todos os lados, criando montanhas, rios e florestas.",
+"heard": "O bloco embaixo de nós começou a crescer se espalhando para todos os lados, criando montanhas, rios e florestas."
+},
+{
+"i": 342,
+"ratio": 1.0,
+"text": "Em poucos segundos, o vazio tinha virado um mundo inteiro.",
+"heard": "Em poucos segundos, o vazio tinha virado um mundo inteiro."
+},
+{
+"i": 343,
+"ratio": 1.0,
+"text": "Eu comecei com um único bloco.",
+"heard": "Eu comecei com um único bloco."
+},
+{
+"i": 344,
+"ratio": 1.0,
+"text": "Terminei com um mundo inteiro e um amigo.",
+"heard": "Terminei com um mundo inteiro e um amigo."
+},
+{
+"i": 345,
+"ratio": 1.0,
+"text": "Mas quando olhei para o bloco uma última vez, os símbolos tinham voltado a aparecer.",
+"heard": "Mas quando olhei para o bloco uma última vez, os símbolos tinham voltado a aparecer."
+},
+{
+"i": 346,
+"ratio": 1.0,
+"text": "Uma nova contagem tinha começado.",
+"heard": "Uma nova contagem tinha começado."
+},
+{
+"i": 347,
+"ratio": 1.0,
+"text": "Se você quer saber o que vem depois dessa contagem, se inscreve no canal e ativa o sininho, porque essa história ainda não acabou.",
+"heard": "Se você quer saber o que vem depois dessa contagem, se inscreve no canal e ativa o sininho,  porque essa história ainda não acabou."
+}
+]
