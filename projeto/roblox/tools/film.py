@@ -156,7 +156,7 @@ def part_video(slug, title=None):
     else:
         files_t = [(int(os.path.basename(f)[:4]), f) for f in files]
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-                           "-r", str(FPS / step), "-i", "-", "-i", mix, "-vf", vf, "-c:v", "libx264", "-preset", "medium",
+                           "-r", str(FPS / step), "-i", "-", "-i", mix, "-vf", vf, "-c:v", "libx264", "-preset", os.environ.get("RBX_PRESET", "medium"),
                            "-crf", "16", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-t", f"{dur:.3f}", out],
                           stdin=subprocess.PIPE)
     last = None
@@ -200,7 +200,7 @@ def _to60_chunk(job):
     subprocess.run(["nice", "-n", "5", "ffmpeg", "-v", "error", "-y", "-ss", f"{t0:.4f}", "-i", src, "-t", f"{n / FPS:.4f}", "-an",
                     "-vf", (f"scale={os.environ.get('RBX_TO60_SCALE')},") * bool(os.environ.get("RBX_TO60_SCALE")) + f"minterpolate=fps={fps}:mi_mode=mci:mc_mode=obmc:me_mode=bilat:me=epzs:search_param=8:vsbmc=0"
                     ":scd=fdiff:scd_threshold=8" + (",scale=1920:1080:flags=lanczos" if os.environ.get("RBX_TO60_SCALE") else ""),
-                    "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p", "-threads", "1", tmp], check=True)
+                    "-c:v", "libx264", "-preset", os.environ.get("RBX_PRESET", "medium"), "-crf", "16", "-pix_fmt", "yuv420p", "-threads", "1", tmp], check=True)
     os.replace(tmp, dst)
     return dst
 
@@ -362,7 +362,7 @@ def end_card(path, top, bottom, secs=6.0):
     import soundfile as sf
     sf.write(wav, np.stack([a, a], 1), sr)
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-                           "-r", str(FPS), "-i", "-", "-i", wav, "-c:v", "libx264", "-preset", "medium", "-crf", "16",
+                           "-r", str(FPS), "-i", "-", "-i", wav, "-c:v", "libx264", "-preset", os.environ.get("RBX_PRESET", "medium"), "-crf", "16",
                            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-t", f"{secs:.3f}", path],
                           stdin=subprocess.PIPE)
     for i in range(n):
