@@ -587,12 +587,20 @@ class Mob:
     def _zarms(self):
         return ("armR", "armL") if self.kind == "zombie" else ()
 
-    def hurt(self, t, dur=0.35):
+    def hurt(self, t, dur=0.18):
+        """A short red flash (Minecraft-style), stepped so it never lingers in between hits."""
         n = self.m.node_tree.nodes["hurt"]
         s = n.outputs[0]
-        for fr, v in ((F(t) - 1, 0.0), (F(t), 0.65), (F(t + dur), 0.65), (F(t + dur) + 1, 0.0)):
+        for fr, v in ((F(t) - 1, 0.0), (F(t), 0.5), (F(t + dur), 0.0)):
             s.default_value = v
             s.keyframe_insert("default_value", frame=fr)
+        try:
+            for fc in self.m.node_tree.animation_data.action.fcurves:
+                if "hurt" in fc.data_path:
+                    for kp in fc.keyframe_points:
+                        kp.interpolation = "CONSTANT"
+        except Exception:
+            pass
         return self
 
     def fuse(self, t0, t1, pulses=4):
