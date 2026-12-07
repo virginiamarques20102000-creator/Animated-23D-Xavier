@@ -229,7 +229,7 @@ def mentions(text, kind):
     return bool(re.search(KW.get(kind, "#none#"), text.lower()))
 
 
-def frame_cam(g, t0, t1, subjects, a0, close=False, high=False, force=False):
+def frame_cam(g, t0, t1, subjects, a0, close=False, high=False, force=False, low=False):
     """Camera that keeps all subjects (points on the ground) in frame with nothing in between; slow dolly."""
     pts = [Vector(p) + Vector((0, 0, 1.0)) for p in subjects]
     C = sum(pts, Vector()) / len(pts)
@@ -240,7 +240,7 @@ def frame_cam(g, t0, t1, subjects, a0, close=False, high=False, force=False):
     best = None
     for tries in range(24):
         a = a0 + math.radians(15) * ((tries + 1) // 2) * (1 if tries % 2 else -1)
-        for hz in ((0.55, 0.85) if high else (0.32, 0.55, 0.8)):
+        for hz in ((0.12, 0.25) if low else (0.55, 0.85) if high else (0.32, 0.55, 0.8)):
             d = Vector((math.cos(a), math.sin(a), 0))
             p0 = C + d * D + Vector((0, 0, D * hz))
             d1 = Vector((math.cos(a + 0.22), math.sin(a + 0.22), 0))
@@ -251,16 +251,18 @@ def frame_cam(g, t0, t1, subjects, a0, close=False, high=False, force=False):
             edge = [C + sd, C - sd, C + Vector((0, 0, 1.2)), C + sd * 0.5 + Vector((0, 0, 0.8)), C - sd * 0.5 + Vector((0, 0, 0.8)),
                     C + sd * 1.9 + Vector((0, 0, 0.6)), C - sd * 1.9 + Vector((0, 0, 0.6)),
                     C + sd * 1.9 + Vector((0, 0, 1.8)), C - sd * 1.9 + Vector((0, 0, 1.8))]
-            bad += 0.3 * sum(blocked(g, pp, q) for pp in (p0, p1) for q in edge)
+            edge_bad = sum(blocked(g, pp, q) for pp in (p0, p1) for q in edge)
             # prefer looking across the line between subjects (both visible side by side)
             side = abs(d.cross(sep.normalized()).z) if sep.length > 0.5 else 1.0
-            score = bad * 10 + (1 - side) * 2 + tries * 0.05
+            score = bad * 10 + edge_bad * 0.6 + (1 - side) * 2 + tries * 0.05
             if best is None or score < best[0]:
-                best = (score, p0, p1)
-        if best[0] < 1.0:
+                best = (score, p0, p1, bad)
+        if best[0] < 1.2:
             break
-    if best[0] >= 10 and not force:          # no clear view anywhere: let the caller use an aerial shot
+    if best[3] > 0 and not force:          # no clear view anywhere: let the caller use an aerial shot
         return None
+    if low:
+        C = C + Vector((0, 0, 1.0))
     cam = Cam(lens=lens)
     cam.key(t0, tuple(best[1]), tuple(C), lens=lens)
     cam.key(t1, tuple(best[2]), tuple(C), lens=lens)
@@ -518,9 +520,9 @@ def make(gp):
                 h.ground = False
                 h.at(t0 + 0.8, tuple(hero_p), interp="LINEAR"); h.at(t1, tuple(hero_p + Vector((0, 0, 2.2))))
         elif role == "wither":
-            c = hero_p + Vector((2.5, 3.5, 3.0))
-            m = VX.Mob(name, kind, tuple(c), yaw=yaw_to(c, hero_p), scale=1.6)
-            subj.append((c - Vector((0, 0, 1.0)), True))
+            c = hero_p + Vector((3.0, 4.0, 1.6))
+            m = VX.Mob(name, kind, tuple(c), yaw=yaw_to(c, hero_p), scale=1.8)
+            subj.append((c + Vector((0, 0, 2.2)), True))
             m.ground = False
             MC.hover(m, t0, t1, amp=0.5)
             for q in range(2):
@@ -608,7 +610,8 @@ def make(gp):
     if shown and not vig_story and not (intro and cam_kind in ("far",)):
         # every creature in this shot is in frame together with the hero
         cam = frame_cam(g, t0, t1, [hero_p] + shown, a0, close=len(shown) == 1 and not intro,
-                        high=any(r in ("ghast", "flyer", "wither") for _, r in roles))
+                        high=any(r in ("ghast", "flyer") for _, r in roles),
+                        low=any(r == "wither" for _, r in roles))
     elif cam_kind == "block":
         cam = frame_cam(g, t0, t1, [Vector((0.5, 0.5, 0.2)), hero_p] if (hero_p - Vector((0.5, 0.5, 1))).length < 4
                         else [Vector((0.5, 0.5, 0.2))], a0, close=True, high=True)
