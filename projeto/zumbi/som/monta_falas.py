@@ -1,4 +1,4 @@
-# Monta som/falas/NN.wav (48 kHz) a partir do XTTS: corta silêncio das pontas,
+# Monta som/falas/NN.wav (48 kHz) a partir do Edge TTS: corta silêncio das pontas,
 # encurta pausas internas (>120 ms vira ~90 ms) para a fala sair corrida, e grava som/falas.json.
 import json, numpy as np, soundfile as sf
 from scipy.signal import resample_poly
@@ -6,7 +6,7 @@ R = json.load(open("som/roteiro.json"))
 FONTE = {}
 out = []
 for i, f in enumerate(R):
-    x, sr = sf.read(f"{FONTE.get(i,'som/xtts')}/{i:02d}.wav")
+    x, sr = sf.read(f"{FONTE.get(i,'som/edge')}/{i:02d}.wav")
     if x.ndim > 1: x = x.mean(1)
     x = resample_poly(x, 48000, sr); sr = 48000
     h = int(sr * 0.01); e = np.array([np.sqrt(np.mean(x[k:k+h]**2)) for k in range(0, len(x) - h, h)])
