@@ -37,7 +37,7 @@ cidade = np.stack([vento * 1.0 + fogo * 0.35 + sirene * 0.05, vento * 0.9 + fogo
 dentro = curva([(0, 0), (45.0, 0), (46.0, 1), (DUR, 1)])
 abaf = np.stack([filt(cidade[:, c], "lowpass", 500) for c in (0, 1)], 1)
 cidade = cidade * (1 - dentro)[:, None] + abaf * dentro[:, None] * 0.7
-nivel = curva([(0, 0), (3.55, 0), (3.65, 1), (12.95, 1), (13.0, 0.15), (14.35, 0.15), (14.45, 1), (26.95, 1), (27.0, 0.15), (28.55, 0.15), (28.65, 1), (52.4, 1), (52.41, 0), (DUR, 0)])
+nivel = curva([(0, 0.6), (0.4, 1), (52.4, 1), (52.41, 0), (54.6, 0), (56.5, 0.45), (DUR, 0.45)])
 amb += cidade * nivel[:, None] * db(-19)
 amb += np.stack([ronco, ronco], 1) * db(-14)
 # sirene do abrigo (dois tons), mais alta perto do metrô
@@ -78,7 +78,6 @@ def braam(dur=2.8):
 for p in T["passos"]: put(sfx, p, passo(), db(-17 + rng.uniform(-2, 1)), pan=rng.uniform(-0.2, 0.2))
 for c in T["chicotes"] + [20.3]: put(sfx, c - 0.12, whoosh(), db(-24), pan=0.3)
 # abertura (corte da tela preta para a cena)
-put(sfx, 3.6, boom(2.5, 45, 300, 0.7), db(-20))
 # explosão distante: clarão em 10,5 s, som chega 0,6 s depois (longe e grave)
 put(sfx, 11.1, filt(boom(6, 32, 180, 1.8), "lowpass", 250), db(-18))
 put(sfx, 11.1, filt(ruido(6) * env(int(6 * SR), 0.4, 2.2), "lowpass", 120, 4) * 3, db(-21))
@@ -135,7 +134,7 @@ def taiko(g=1.0):
 trilha = np.zeros((N, 2))
 def tp(tm, x, g, pan=0.0): put(trilha, tm, x, g, pan)
 # acordes (raiz MIDI, notas): Dm, Bb, Gm, Dm/A, Bb, C, Dm
-ACORDES = [(0.0, 13.0, [50, 57, 62, 65]), (14.4, 20.3, [46, 58, 62, 65]), (20.3, 27.0, [43, 55, 62, 67]),
+ACORDES = [(0.0, 13.0, [50, 57, 62, 65]), (13.0, 20.3, [46, 58, 62, 65]), (20.3, 28.6, [43, 55, 62, 67]),
            (28.6, 33.5, [45, 57, 62, 65]), (33.5, 38.6, [50, 57, 62, 65]), (38.6, 42.0, [46, 58, 62, 65]),
            (42.0, 46.0, [48, 60, 64, 67]), (46.0, 52.4, [50, 57, 62, 69])]
 for a, b, ns in ACORDES:
@@ -143,13 +142,13 @@ for a, b, ns in ACORDES:
         tp(a, corda(nota(m), b - a + 0.6, ataque=1.2 if a > 0 else 2.5, sol=0.6), db(-8 - 2 * k), pan=(k - 1.5) * 0.3)
 # pulso de colcheias nas corridas (semicolcheias na reta final)
 BT = 60 / 100
-for a, b, passo, g in [(14.4, 27.0, BT / 2, -6), (28.6, 33.5, BT / 2, -6), (33.5, 38.6, BT, -12), (38.6, 41.4, BT / 2, -5), (41.4, 52.4, BT / 4, -5)]:
+for a, b, passo, g in [(13.2, 33.5, BT / 2, -6), (33.5, 38.6, BT, -12), (38.6, 41.4, BT / 2, -5), (41.4, 52.4, BT / 4, -5)]:
     raiz = [m for x0, x1, ns in ACORDES for m in [ns[0]] if x0 <= a < x1][0]
     k = 0
     for tm in np.arange(a, b, passo):
         tp(tm, pulso(nota(raiz + (12 if k % 4 == 2 else 0))), db(g + (2 if k % 4 == 0 else 0))); k += 1
 # tambores
-for a, b in [(14.4, 27.0), (28.6, 33.4), (38.6, 45.0)]:
+for a, b in [(13.2, 33.4), (38.6, 45.0)]:
     for k, tm in enumerate(np.arange(a, b, BT)):
         if k % 4 in (0, 2): tp(tm, taiko(), db(-4 if k % 4 == 0 else -9))
 for tm in np.arange(45.0, 52.4, BT / 2): tp(tm, taiko(0.6), db(-12 + 8 * (tm - 45) / 7.4))
@@ -183,7 +182,7 @@ for f in T["falas"]:
 fala = np.convolve(fala, np.ones(int(0.15 * SR)) / int(0.15 * SR), "same")
 duck = (1 - 0.45 * fala)[:, None]
 mix = voz + (amb + mus) * duck + sfx * (1 - 0.2 * fala)[:, None]
-mix[int(DUR * SR) - int(1.0 * SR):] *= np.linspace(1, 0, int(1.0 * SR))[:, None]
+mix[int(61.2 * SR):] *= np.linspace(1, 0, N - int(61.2 * SR))[:, None]
 mix /= np.abs(mix).max() / 0.89
 sf.write("som/mix_bruto.wav", mix.astype(np.float32), SR)
 print("ok", mix.shape)

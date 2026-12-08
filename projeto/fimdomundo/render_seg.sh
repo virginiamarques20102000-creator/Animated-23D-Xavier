@@ -4,8 +4,7 @@
 cd "$(dirname "$0")"; W=$1; NW=$2; FPS=120
 BLOCOS=$(python3 -c "
 b=[]
-for a in range(0,4960,240): b.append((a,min(a+240,4960)))
-b.append((7000,7240)); b.append((7240,7440))
+for a in range(0,7440,240): b.append((a,min(a+240,7440)))
 print(' '.join(f'{x}-{y}' for x,y in b))")
 k=0
 for bl in $BLOCOS; do

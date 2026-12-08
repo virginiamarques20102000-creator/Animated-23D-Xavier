@@ -304,34 +304,39 @@ export async function criarCena(canvas, T) {
     let i = -1; for (let k = 0; k < passos.length; k++) if (passos[k] <= t) i = k; else break;
     if (i < 0 || i >= passos.length - 1 || passos[i + 1] - passos[i] > 0.6) { const ok = i >= 0 && t - passos[i] < 0.4; return ok ? { y: -0.03 * Math.exp(-(t - passos[i]) * 8), x: 0, fase: 0, corre: 0 } : { y: 0, x: 0, fase: 0, corre: 0 }; }
     const k = (t - passos[i]) / (passos[i + 1] - passos[i]);
-    return { y: -0.075 * Math.cos(k * Math.PI) ** 2 + 0.03, x: 0.035 * (i % 2 ? 1 : -1) * Math.sin(k * Math.PI), fase: (i + k) * Math.PI, corre: 1 };
+    return { y: -0.09 * Math.cos(k * Math.PI) ** 2 + 0.035, x: 0.05 * (i % 2 ? 1 : -1) * Math.sin(k * Math.PI), fase: (i + k) * Math.PI, corre: 1 };
   }
   // cada trecho: posição (função), alvo (função), fov
-  const zCorre1 = (t) => -2 - 6.5 * clamp(t - 14.4, 0, 12.6);
-  const zCorre2 = (t) => -84 - 3.5 * clamp(t - 28.6, 0, 4.9);
+  const zCorre1 = (t) => -0.2 - 4.98 * clamp(t - 13.2, 0, 20.2);
+  const zCorre2 = zCorre1;
   const zVolta = (t) => lerp(-109.9, -99.6, smooth(33.9, 35.7, t));
   const zMetro = (t) => lerp(-101.4, -126.4, clamp((t - 38.6) / 6.4, 0, 1));
   const astPosNow = (t) => posAsteroide(t).p;
   function cam(t) {
     let p, a, fov = 62;
     if (t < 9.0) { // olhando o asteroide, depois a Lia
-      p = V(0, 1.62, 0);
+      p = V(0.07 * Math.sin(t * 0.9), 1.62 + 0.03 * Math.sin(t * 1.7), 0.05 * Math.sin(t * 0.6));
       const ceuA = astPosNow(t).clone().sub(p).normalize().multiplyScalar(30).add(p), rua = V(0.3, 2.5, -40);
       a = ceuA.clone().lerp(rua, inOutExpo(clamp((t - 5.4) / 0.45)));
       fov = lerp(52, 62, smooth(0, 5.4, t));
-    } else if (t < 13.0) { // chicote para o horizonte
+      a.x += 1.2 * Math.sin(t * 0.7) * (t < 5.4); 
+    } else if (t < 13.2) { // chicote para o horizonte
       p = V(0.1, 1.62, -0.2);
       const rua = V(0.3, 2.5, -40), hor = V(4, 40, -800);
       a = rua.clone().lerp(hor, inOutExpo(clamp((t - 9.0) / 0.3)));
-      fov = lerp(60, 44, smooth(9.4, 13, t));
-    } else if (t < 27.0) { // corrida pela avenida
-      const z = zCorre1(t); p = V(0.15, 1.62, z);
+      fov = lerp(60, 44, smooth(9.4, 12.2, t)) + 18 * smooth(12.3, 13.2, t);
+      a.lerp(V(0.4, 1.3, -12), smooth(12.4, 13.2, t));
+    } else if (t < 33.4) { // corrida contínua pela avenida até o metrô
+      const z = zCorre1(t); p = V(0.15 + 0.35 * Math.sin(t * 0.55), 1.62, z);
       a = V(0.4, 1.3, z - 12);
+      // olhadas para os lados (prédios em chamas, carros)
+      const e1 = smooth(16.6, 17.1, t) * (1 - smooth(17.9, 18.4, t)), d1 = smooth(22.6, 23.0, t) * (1 - smooth(23.7, 24.1, t)), e2 = smooth(30.2, 30.6, t) * (1 - smooth(31.1, 31.5, t));
+      a.lerp(V(-16, 9, z - 10), e1); a.lerp(V(15, 5, z - 9), d1); a.lerp(V(-12, 4, z - 6), e2 * 0.8);
+      a.lerp(V(0.6, 2.0, -126), smooth(25.5, 27.5, t) * (1 - e2 * 0.8));
       const olha = inOutExpo(clamp((t - 20.3) / 0.22)) * (1 - inOutExpo(clamp((t - 21.7) / 0.3)));
       a.lerp(V(-11, 12, -52), olha);
       p.y -= 0.6 * smooth(20.55, 20.8, t) * (1 - smooth(21.4, 21.8, t));
-    } else if (t < 33.4) { // chegando no metrô
-      const z = zCorre2(t); p = V(0.2, 1.62, z); a = V(0.6, 2.0, -126);
+      p.x = lerp(p.x, 0.2, smooth(31.5, 33.4, t));
     } else if (t < 38.6) { // tropeça e cai no asfalto
       const cai = expoOut(clamp((t - 33.45) / 0.35)), sobe = smooth(37.6, 38.5, t);
       const zc = zCorre2(33.4) - 1.0 * clamp((t - 33.4) / 0.35);
@@ -346,12 +351,13 @@ export async function criarCena(canvas, T) {
       const passa = smooth(44.3, 44.8, t) * (1 - smooth(45.2, 45.8, t)); p.y -= 0.75 * passa;
       const desce = smooth(45.0, 46.0, t); p.y = lerp(p.y, -1.2, desce); p.z = lerp(p.z, -134.5, desce); p.x = lerp(p.x, 0.45, desce); a.y = lerp(a.y, -3.5, desce * 0.8); a.z = lerp(a.z, -141, desce);
     } else { // dentro da escada, olhando a porta
-      p = V(0.45, -1.2, -134.5);
+      p = V(0.45 + 0.06 * Math.sin(t * 0.8), -1.2 + 0.025 * Math.sin(t * 2.2) - 0.28 * smooth(54.6, 56.4, t), -134.5 + 0.08 * Math.sin(t * 0.5));
       const vira = inOutExpo(clamp((t - 46.0) / 0.45));
       a = V(0.2, -3.5, -141).lerp(V(0.1, 1.2, ZM), vira);
       const olhaLia = smooth(50.0, 50.35, t) * (1 - smooth(51.9, 52.15, t));
       a.lerp(V(0.3, -2.1, -135.3), olhaLia * 0.0);
-      fov = lerp(58, 50, smooth(46.6, 52.4, t));
+      fov = lerp(58, 50, smooth(46.6, 52.4, t)) + 6 * smooth(54.6, 56.4, t);
+      a.x += 1.4 * Math.sin(t * 0.45) * smooth(55, 57, t); a.y += 0.4 * Math.sin(t * 0.33) * smooth(55, 57, t);
     }
     return { p, a, fov };
   }
@@ -361,16 +367,17 @@ export async function criarCena(canvas, T) {
     s += 1.0 * Math.exp(-Math.max(0, t - 20.35) * 2.5) * (t > 20.35);
     s += 2.4 * Math.exp(-Math.max(0, t - 53.0) * 1.4) * (t > 53.0);
     s += 1.2 * Math.exp(-Math.max(0, t - 33.78) * 5) * (t > 33.78);
+    s += 0.5 * Math.exp(-Math.max(0, t - 57.6) * 2) * (t > 57.6);
     s += 0.12 * smooth(30, 52, t) + 0.3 * smooth(50.5, 52.4, t);
     return s;
   };
   function poseCamera(t) {
     const c = cam(t), b = t >= 13 && t < 46 && !(t > 33.4 && t < 38.6) ? balanco(t) : { y: 0, x: 0 };
-    const s = tremor(t), mao = 0.012; // câmera na mão: sempre um pouco viva
+    const s = tremor(t), mao = 0.032; // câmera na mão: sempre um pouco viva
     const off = V(b.x + ruido(t, 0.7) * mao + ruido(t + 9, 18) * 0.025 * s, b.y + ruido(t + 3, 0.6) * mao + ruido(t + 5, 17) * 0.025 * s, 0);
     const dir = c.a.clone().sub(c.p).normalize();
-    const dir2 = dir.clone().applyAxisAngle(V(0, 1, 0), ruido(t + 2, 0.5) * 0.01 + ruido(t + 11, 15) * 0.012 * s).applyAxisAngle(V(1, 0, 0), ruido(t + 4, 0.45) * 0.008 + ruido(t + 13, 14) * 0.01 * s);
-    return { p: c.p.clone().add(off), dir: dir2, fov: c.fov, roll: (t > 33.5 && t < 38.6 ? 0.35 * expoOut(clamp((t - 33.5) / 0.3)) * (1 - smooth(37.6, 38.4, t)) : 0) + ruido(t + 7, 0.4) * 0.012 + ruido(t + 17, 12) * 0.02 * s + (b.x || 0) * 0.3 };
+    const dir2 = dir.clone().applyAxisAngle(V(0, 1, 0), ruido(t + 2, 0.5) * 0.03 + ruido(t + 21, 2.2) * 0.008 + ruido(t + 11, 15) * 0.012 * s).applyAxisAngle(V(1, 0, 0), ruido(t + 4, 0.45) * 0.022 + ruido(t + 23, 2.0) * 0.006 + ruido(t + 13, 14) * 0.01 * s);
+    return { p: c.p.clone().add(off), dir: dir2, fov: c.fov, roll: (t > 33.5 && t < 38.6 ? 0.35 * expoOut(clamp((t - 33.5) / 0.3)) * (1 - smooth(37.6, 38.4, t)) : 0) + ruido(t + 7, 0.4) * 0.035 + ruido(t + 17, 12) * 0.02 * s + (b.x || 0) * 0.6 + 0.05 * Math.sin(t * 0.7) * smooth(55, 57, t) };
   }
   function aplicaCamera(cm, cmr) { cmr.position.copy(cm.p); cmr.up.set(Math.sin(cm.roll), Math.cos(cm.roll), 0); cmr.lookAt(cm.p.clone().add(cm.dir)); cmr.fov = cm.fov; cmr.updateProjectionMatrix(); cmr.updateMatrixWorld(); }
   const camAnt = new THREE.PerspectiveCamera(62, 1080 / 1920, 0.05, 5000);
@@ -444,8 +451,8 @@ export async function criarCena(canvas, T) {
     giroflex.forEach((s, i) => { s.material.opacity = 0.35 + 0.65 * Math.max(0, Math.sin(t * 7 + i * Math.PI)); });
     // porta e luz de emergência
     porta.scale.y = 3.2 - alturaPorta(t) + 0.001; { const hp = Math.max(alturaPorta(t), 0.02); fresta.scale.y = hp; fresta.material.opacity = t > 45.5 ? 0.25 + 0.75 * smooth(47, 52.3, t) : 0; feixe.scale.set(1, 0.3 + hp, 1); feixeMat.uniforms.uI.value = t > 45.5 ? (0.12 + 0.6 * smooth(48, 52.4, t)) * (t < 52.7 ? 1 : 0) : 0; } portaTex.repeat.y = porta.scale.y / 3.2; porta.position.y = 3.2;
-    const piscaE = t < 53 ? 0.85 + 0.15 * Math.sin(t * 3) : t < 54.3 ? (Math.sin(t * 47) > 0.2 ? 1 : 0.1) * (1 - smooth(53.9, 54.4, t)) : 0;
-    luzEmerg.intensity = 22 * piscaE; luzEmerg2.intensity = 10 * piscaE; preench.intensity = t > 46 ? 0.8 : 1.3; lampada.material.opacity = piscaE;
+    const piscaE = t < 53 ? 0.85 + 0.15 * Math.sin(t * 3) : t < 54.3 ? (Math.sin(t * 47) > 0.2 ? 1 : 0.1) * (1 - smooth(53.9, 54.4, t)) : t < 55.2 ? 0 : (Math.sin(t * 23) + Math.sin(t * 7.3) > -1.2 ? 0.5 : 0.12) * smooth(55.2, 55.5, t);
+    luzEmerg.intensity = 22 * piscaE; luzEmerg2.intensity = 10 * piscaE; preench.intensity = t > 46 ? (t > 54.3 && t < 55.4 ? 0.15 : 0.8) : 1.3; lampada.material.opacity = piscaE;
     // câmera
     const cm = poseCamera(t); aplicaCamera(cm, camera);
     fogoLuz.forEach((l, i) => { l.position.copy(camera.position).add(l.userData.o); l.position.y = l.userData.o.y; l.intensity = t < 46 ? 320 * (0.85 + 0.15 * Math.sin(t * 11 + i * 3)) : 0; });
@@ -461,7 +468,7 @@ export async function criarCena(canvas, T) {
       const S = 24; let x = bx * S + t * 0.6, y = by * 14 - t * (0.4 + bx * 0.3), z = bz * S + t * 0.3;
       x = ((x - cp.x + S * 10) % S) - S / 2 + cp.x; y = ((y - cp.y + 140) % 14) - 7 + cp.y; z = ((z - cp.z + S * 10) % S) - S / 2 + cp.z;
       x += Math.sin(t * 1.3 + i) * 0.15; cinzaPos[i * 3] = x; cinzaPos[i * 3 + 1] = y; cinzaPos[i * 3 + 2] = z; }
-    cinzaGeo.attributes.position.needsUpdate = true; cinza.visible = t < 46.2;
+    cinzaGeo.attributes.position.needsUpdate = true; cinza.visible = t < 46.2 || t > 53.1;
     for (let i = 0; i < NB; i++) { const bx = cinzaBase[i * 3 + 1], by = cinzaBase[i * 3 + 2], bz = cinzaBase[i * 3];
       const S = 30; let x = bx * S + Math.sin(t * 0.8 + i) * 0.5, y = by * 20 + t * (0.8 + bz), z = bz * S - t * 0.4;
       brasaPos[i * 3] = ((x - cp.x + S * 10) % S) - S / 2 + cp.x; brasaPos[i * 3 + 1] = ((y + 200) % 20) - 2; brasaPos[i * 3 + 2] = ((z - cp.z + S * 10) % S) - S / 2 + cp.z; }
@@ -510,7 +517,7 @@ export async function criarCena(canvas, T) {
     let preto = 0;
     
     for (const [a, b] of T.cartoes) if (t >= a && t < b) preto = 1;
-    if (t >= T.preto) preto = 1;
+    preto = Math.max(preto, smooth(T.preto, 61.95, t), 0.85 * smooth(54.1, 54.4, t) * (1 - smooth(55.2, 55.8, t)));
     ePreto.style.opacity = preto;
     eBranco.style.opacity = t >= 52.4 && t < 53.0 ? (t < 52.5 ? smooth(52.4, 52.5, t) : 1 - smooth(52.8, 53.0, t) * 0.0) : 0;
     let ci = -1; T.cartoes.forEach(([a, b], i) => { if (t >= a && t < b) ci = i; });

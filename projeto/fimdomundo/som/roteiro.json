@@ -1,62 +1,14 @@
 [
- {
-  "ini": 0.4,
-  "quem": "RAFA",
-  "texto": "Não... não pode ser. Ele tá vindo direto pra cá."
- },
- {
-  "ini": 5.2,
-  "quem": "RAFA",
-  "texto": "Eu preciso sair daqui agora."
- },
- {
-  "ini": 9.4,
-  "quem": "RAFA",
-  "texto": "Meu Deus... o céu tá pegando fogo."
- },
- {
-  "ini": 14.8,
-  "quem": "RAFA",
-  "texto": "Corre. Só corre, não olha pra trás."
- },
- {
-  "ini": 21.4,
-  "quem": "RAFA",
-  "texto": "Essa foi perto demais."
- },
- {
-  "ini": 24.0,
-  "quem": "RAFA",
-  "texto": "O metrô. O abrigo fica no fim da avenida."
- },
- {
-  "ini": 29.4,
-  "quem": "RAFA",
-  "texto": "Eles tão fechando o portão. Espera! Espera aí!"
- },
- {
-  "ini": 34.6,
-  "quem": "RAFA",
-  "texto": "Levanta. Levanta, você consegue."
- },
- {
-  "ini": 41.4,
-  "quem": "RAFA",
-  "texto": "Vai, vai, vai!"
- },
- {
-  "ini": 46.8,
-  "quem": "RAFA",
-  "texto": "Consegui. Eu consegui entrar."
- },
- {
-  "ini": 50.2,
-  "quem": "RAFA",
-  "texto": "Fecha os olhos. Só fecha os olhos."
- },
- {
-  "ini": 58.6,
-  "quem": "RAFA",
-  "texto": "Tem alguém me ouvindo?"
- }
+ {"ini":0.4,"quem":"RAFA","texto":"Não pode ser, ele tá vindo direto pra cá!"},
+ {"ini":5.0,"quem":"RAFA","texto":"Eu tenho que sair daqui agora!"},
+ {"ini":9.6,"quem":"RAFA","texto":"Meu Deus, o céu inteiro tá pegando fogo!"},
+ {"ini":14.8,"quem":"RAFA","texto":"Corre, só corre e não olha pra trás!"},
+ {"ini":21.4,"quem":"RAFA","texto":"Essa passou muito perto!"},
+ {"ini":24.2,"quem":"RAFA","texto":"O abrigo do metrô fica no fim da avenida!"},
+ {"ini":29.0,"quem":"RAFA","texto":"Eles tão fechando o portão, espera aí!"},
+ {"ini":34.6,"quem":"RAFA","texto":"Levanta, levanta, você consegue!"},
+ {"ini":41.4,"quem":"RAFA","texto":"Vai, vai, vai!"},
+ {"ini":46.8,"quem":"RAFA","texto":"Eu consegui, eu tô aqui dentro!"},
+ {"ini":50.2,"quem":"RAFA","texto":"Fecha os olhos e respira."},
+ {"ini":58.6,"quem":"RAFA","texto":"Tem alguém me ouvindo?"}
 ]
