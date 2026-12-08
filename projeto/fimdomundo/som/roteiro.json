@@ -1,0 +1,72 @@
+[
+ {
+  "ini": 0.6,
+  "quem": "RADIO",
+  "texto": "Alerta nacional. O impacto do asteroide foi confirmado para hoje."
+ },
+ {
+  "ini": 5.2,
+  "quem": "LIA",
+  "texto": "Rafa, larga isso! A gente precisa correr, agora!"
+ },
+ {
+  "ini": 9.3,
+  "quem": "RAFA",
+  "texto": "Lia... o céu tá pegando fogo."
+ },
+ {
+  "ini": 14.6,
+  "quem": "LIA",
+  "texto": "Não olha pra cima. Só corre!"
+ },
+ {
+  "ini": 20.6,
+  "quem": "RAFA",
+  "texto": "Cuidado, Lia! Abaixa!"
+ },
+ {
+  "ini": 24.0,
+  "quem": "LIA",
+  "texto": "O abrigo do metrô fica no fim da avenida!"
+ },
+ {
+  "ini": 29.4,
+  "quem": "DUARTE",
+  "texto": "Vamos, vamos! O portão fecha em trinta segundos!"
+ },
+ {
+  "ini": 33.6,
+  "quem": "RAFA",
+  "texto": "Minha irmã ficou pra trás!"
+ },
+ {
+  "ini": 36.0,
+  "quem": "LIA",
+  "texto": "Vai sozinho, Rafa!"
+ },
+ {
+  "ini": 38.0,
+  "quem": "RAFA",
+  "texto": "Nem pensar. Segura a minha mão!"
+ },
+ {
+  "ini": 41.6,
+  "quem": "DUARTE",
+  "texto": "Dez segundos! Abaixa a cabeça e corre!"
+ },
+ {
+  "ini": 46.6,
+  "quem": "RADIO",
+  "texto": "Impacto em cinco. Quatro."
+ },
+ {
+  "ini": 50.4,
+  "quem": "LIA",
+  "texto": "Rafa, fecha os olhos."
+ },
+ {
+  "ini": 58.4,
+  "quem": "RADIO",
+  "texto": "Alguém está me ouvindo?"
+ }
+]

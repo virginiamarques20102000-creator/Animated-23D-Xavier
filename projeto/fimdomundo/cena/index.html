@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>O fim do mundo — POV</title>
+<style>
+@font-face { font-family: "Montserrat"; font-weight: 800; src: url("assets/montserrat-latin-800-normal.woff2") format("woff2"); }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+#raiz { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: "Montserrat", sans-serif; font-weight: 800; }
+#palco { position: absolute; inset: 0; width: 1080px; height: 1920px; display: block; }
+.cobre { position: absolute; inset: 0; opacity: 0; }
+#preto { background: #000; }
+#branco { background: #fff8ee; }
+#cartao { position: absolute; left: 0; right: 0; top: 820px; text-align: center; color: #f3ece0; opacity: 0; }
+#cartao .l1 { font-size: 104px; letter-spacing: 14px; line-height: 1.1;
+  background: linear-gradient(180deg, #fff6e6 0%, #e9c28f 55%, #a8743f 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 18px rgba(255,140,60,0.35)); }
+#cartao .l2 { font-size: 64px; letter-spacing: 22px; margin-top: 14px; color: #e8dccb; }
+#cartao .selo { display: inline-block; margin-top: 40px; font-size: 46px; letter-spacing: 6px; color: #fff; background: #c8201e; padding: 10px 30px 8px; border-radius: 10px; }
+#legenda { position: absolute; left: 60px; right: 60px; top: 1290px; text-align: center; opacity: 0; }
+#legenda .nome { display: inline-block; font-size: 30px; letter-spacing: 3px; padding: 6px 16px 4px; border-radius: 8px; color: #111; margin-bottom: 12px; }
+#legenda .fala { font-size: 62px; line-height: 1.15; color: #fff; -webkit-text-stroke: 10px #111; paint-order: stroke fill; text-shadow: 0 5px 10px rgba(0,0,0,0.5); }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="raiz" data-duration="62">
+  <canvas id="palco" width="1080" height="1920"></canvas>
+  <div id="legenda"><div class="nome"></div><div class="fala"></div></div>
+  <div id="branco" class="cobre"></div>
+  <div id="preto" class="cobre"></div>
+  <div id="cartao"><div class="l1"></div><div class="l2"></div></div>
+</div>
+<script type="module">
+import { criarCena } from "./js/cena.js";
+let cena = null, ultimo = 0;
+async function montar() {
+  await document.fonts.load('800 68px "Montserrat"');
+  await document.fonts.ready;
+  const tempo = await (await fetch("tempo.json")).json();
+  cena = await criarCena(document.getElementById("palco"), tempo);
+  cena.quadro(ultimo);
+}
+window.__hf = window.__hf || {}; window.__hf.buildReady = window.__hf.buildReady || {};
+window.__hf.buildReady["cena"] = montar();
+window.addEventListener("hf-seek", (e) => { ultimo = e.detail.time; if (cena) cena.quadro(ultimo); });
+</script>
+</body>
+</html>
