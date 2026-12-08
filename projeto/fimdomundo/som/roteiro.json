@@ -1,72 +1,62 @@
 [
  {
-  "ini": 0.6,
-  "quem": "RADIO",
-  "texto": "Alerta nacional. O impacto do asteroide foi confirmado para hoje."
+  "ini": 0.4,
+  "quem": "RAFA",
+  "texto": "Não... não pode ser. Ele tá vindo direto pra cá."
  },
  {
   "ini": 5.2,
-  "quem": "LIA",
-  "texto": "Rafa, larga isso! A gente precisa correr, agora!"
- },
- {
-  "ini": 9.3,
   "quem": "RAFA",
-  "texto": "Lia... o céu tá pegando fogo."
+  "texto": "Eu preciso sair daqui agora."
  },
  {
-  "ini": 14.6,
-  "quem": "LIA",
-  "texto": "Não olha pra cima. Só corre!"
- },
- {
-  "ini": 20.6,
+  "ini": 9.4,
   "quem": "RAFA",
-  "texto": "Cuidado, Lia! Abaixa!"
+  "texto": "Meu Deus... o céu tá pegando fogo."
+ },
+ {
+  "ini": 14.8,
+  "quem": "RAFA",
+  "texto": "Corre. Só corre, não olha pra trás."
+ },
+ {
+  "ini": 21.4,
+  "quem": "RAFA",
+  "texto": "Essa foi perto demais."
  },
  {
   "ini": 24.0,
-  "quem": "LIA",
-  "texto": "O abrigo do metrô fica no fim da avenida!"
+  "quem": "RAFA",
+  "texto": "O metrô. O abrigo fica no fim da avenida."
  },
  {
   "ini": 29.4,
-  "quem": "DUARTE",
-  "texto": "Vamos, vamos! O portão fecha em trinta segundos!"
- },
- {
-  "ini": 33.6,
   "quem": "RAFA",
-  "texto": "Minha irmã ficou pra trás!"
+  "texto": "Eles tão fechando o portão. Espera! Espera aí!"
  },
  {
-  "ini": 36.0,
-  "quem": "LIA",
-  "texto": "Vai sozinho, Rafa!"
- },
- {
-  "ini": 38.0,
+  "ini": 34.6,
   "quem": "RAFA",
-  "texto": "Nem pensar. Segura a minha mão!"
+  "texto": "Levanta. Levanta, você consegue."
  },
  {
-  "ini": 41.6,
-  "quem": "DUARTE",
-  "texto": "Dez segundos! Abaixa a cabeça e corre!"
+  "ini": 41.4,
+  "quem": "RAFA",
+  "texto": "Vai, vai, vai!"
  },
  {
-  "ini": 46.6,
-  "quem": "RADIO",
-  "texto": "Impacto em cinco. Quatro."
+  "ini": 46.8,
+  "quem": "RAFA",
+  "texto": "Consegui. Eu consegui entrar."
  },
  {
-  "ini": 50.4,
-  "quem": "LIA",
-  "texto": "Rafa, fecha os olhos."
+  "ini": 50.2,
+  "quem": "RAFA",
+  "texto": "Fecha os olhos. Só fecha os olhos."
  },
  {
-  "ini": 58.4,
-  "quem": "RADIO",
-  "texto": "Alguém está me ouvindo?"
+  "ini": 58.6,
+  "quem": "RAFA",
+  "texto": "Tem alguém me ouvindo?"
  }
 ]

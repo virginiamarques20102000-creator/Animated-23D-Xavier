@@ -31,18 +31,18 @@ export async function criarCena(canvas, T) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(1); renderer.setSize(1080, 1920, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.55;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.95;
 
   const scene = new THREE.Scene();
-  const FOGC = new THREE.Color("#9a4a26");
+  const FOGC = new THREE.Color("#c06a3a");
   scene.fog = new THREE.Fog(FOGC, 25, 430);
   const camera = new THREE.PerspectiveCamera(62, 1080 / 1920, 0.05, 5000);
   scene.add(camera);
 
-  const hemi = new THREE.HemisphereLight("#ffa070", "#7a4a35", 2.6); scene.add(hemi);
-  const sol = new THREE.DirectionalLight("#ffb078", 2.2); sol.position.set(-120, 300, -500); scene.add(sol);
+  const hemi = new THREE.HemisphereLight("#ffb588", "#8a5a45", 3.4); scene.add(hemi);
+  const sol = new THREE.DirectionalLight("#ffc090", 3.2); sol.position.set(-120, 300, -500); scene.add(sol);
   const preench = new THREE.PointLight("#ffe2c8", 1.3, 6, 1.6); camera.add(preench); preench.position.set(0.3, 0.6, 0.5);
-  const fogoLuz = [V(-6, 3, -12), V(6.5, 4, -24)].map((o) => { const l = new THREE.PointLight("#ff7a30", 160, 30, 1.6); l.userData.o = o; scene.add(l); return l; });
+  const fogoLuz = [V(-6, 3, -10), V(6.5, 4, -22), V(-5, 3, -38), V(0, 6, 4)].map((o) => { const l = new THREE.PointLight("#ff7a30", 160, 30, 1.6); l.userData.o = o; scene.add(l); return l; });
   const flashLuz = new THREE.PointLight("#ffb060", 0, 0, 1.4); scene.add(flashLuz);
 
   // ---------- céu ----------
@@ -55,7 +55,7 @@ export async function criarCena(canvas, T) {
       float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
       float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*nz(p);p*=2.03;a*=.5;}return s;}
       void main(){ vec3 d=normalize(vD); float e=clamp(d.y,0.,1.);
-        vec3 hor=vec3(1.0,0.5,0.18), mid=vec3(0.8,0.24,0.09), top=vec3(0.26,0.08,0.07);
+        vec3 hor=vec3(1.15,0.62,0.26), mid=vec3(0.95,0.36,0.14), top=vec3(0.42,0.16,0.12);
         vec3 c=mix(hor,mid,smoothstep(0.,.22,e)); c=mix(c,top,smoothstep(.2,.75,e));
         vec2 uv=d.xz/(d.y+.25)*1.6; float cl=fbm(uv*1.3+vec2(uT*.02,uT*.035));
         float sm=smoothstep(.45,.8,cl); c=mix(c, c*0.35+vec3(0.05,0.02,0.02), sm*smoothstep(0.02,.25,e)*0.85);
@@ -178,11 +178,11 @@ export async function criarCena(canvas, T) {
   const ZE = ZM - 13, YE = -4.6;
   const degraus = new THREE.Group(); scene.add(degraus);
   for (let i = 0; i < 26; i++) { const k = i / 26; const d = new THREE.Mesh(new THREE.BoxGeometry(4, 0.18, 0.5), new THREE.MeshLambertMaterial({ color: i % 2 ? "#5b5650" : "#66605a" })); d.position.set(0, lerp(0, YE, k) - 0.09, ZM - 0.5 - k * 13); degraus.add(d); }
-  const tunelMat = new THREE.MeshLambertMaterial({ color: "#8a8076" });
+  const tunelMat = new THREE.MeshLambertMaterial({ color: "#c8bcb0" });
   parede(0.4, 9, 14, -2.2, -1.2, ZM - 7, tunelMat); parede(0.4, 9, 14, 2.2, -1.2, ZM - 7, tunelMat);
   const teto = parede(4.8, 0.4, 14, 0, 0, ZM - 7, tunelMat); teto.rotation.x = -Math.atan2(4.6, 13); teto.position.y = 2.3;
   parede(4.8, 6, 0.4, 0, YE + 1, ZE - 0.5, tunelMat);
-  const luzEmerg = new THREE.PointLight("#ff2a18", 0, 14, 1.6); luzEmerg.position.set(0, -1.6, ZM - 9); scene.add(luzEmerg);
+  const luzEmerg = new THREE.PointLight("#ffb48a", 0, 16, 1.4); const luzEmerg2 = new THREE.PointLight("#ff4a2a", 0, 12, 1.5); luzEmerg2.position.set(-1.5, -0.5, ZM - 5); scene.add(luzEmerg2); luzEmerg.position.set(0, -1.6, ZM - 9); scene.add(luzEmerg);
   const lampada = new THREE.Sprite(aditivo("#ff3a20")); lampada.scale.set(0.9, 0.9, 1); lampada.position.set(1.9, -1.2, ZM - 9); scene.add(lampada);
   // porta de aço (enrolar): cai de 3,2 m até 0
   const portaTex = canvasTex(64, 256, (g, w, h) => { g.fillStyle = "#7c8086"; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 12) { g.fillStyle = "#4b4e53"; g.fillRect(0, y, w, 3); g.fillStyle = "#a3a7ad"; g.fillRect(0, y + 3, w, 1); } });
@@ -288,7 +288,7 @@ export async function criarCena(canvas, T) {
   // ---------- braços do POV (presos na câmera) ----------
   const mPele = toon("#7a4e34"), mManga = toon("#2a3f66");
   function bracoPOV() { const g = new THREE.Group(); camera.add(g);
-    const ante = peca(new THREE.CapsuleGeometry(0.04, 1, 4, 10), mManga, g); const mao = peca(new THREE.SphereGeometry(0.036, 12, 10), mPele, g); mao.scale.set(1.1, 0.75, 1.4);
+    const ante = peca(new THREE.CapsuleGeometry(0.03, 1, 4, 10), mManga, g); const mao = peca(new THREE.SphereGeometry(0.024, 12, 10), mPele, g); mao.scale.set(1.1, 0.8, 1.5);
     const dedos = peca(new THREE.CapsuleGeometry(0.02, 0.05, 3, 6), mPele, mao, V(0, 0, -0.06)); dedos.rotation.x = Math.PI / 2;
     return { g, ante, mao, set(ombro, m) { const d = m.clone().sub(ombro), L = d.length(); this.ante.position.copy(ombro).add(m).multiplyScalar(0.5); this.ante.scale.set(1, (L - 0.06) / 1.09, 1); this.ante.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); this.mao.position.copy(m); this.g.visible = true; } };
   }
@@ -296,7 +296,7 @@ export async function criarCena(canvas, T) {
   const celular = new THREE.Group(); camera.add(celular);
   { const c = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.15, 0.01), new THREE.MeshLambertMaterial({ color: "#151515" })); celular.add(c);
     const tela = new THREE.Mesh(new THREE.PlaneGeometry(0.066, 0.138), new THREE.MeshBasicMaterial({ map: canvasTex(132, 276, (g, w, h) => { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, "#3a0e0a"); q.addColorStop(0.6, "#d0581c"); q.addColorStop(1, "#ffb060"); g.fillStyle = q; g.fillRect(0, 0, w, h); g.fillStyle = "#ffe0a0"; g.beginPath(); g.arc(w * 0.45, h * 0.35, 16, 0, 7); g.fill(); g.fillStyle = "#e11"; g.beginPath(); g.arc(16, 18, 6, 0, 7); g.fill(); g.fillStyle = "#fff"; g.font = "800 14px Montserrat"; g.fillText("REC", 27, 23); }) }));
-    tela.position.z = -0.0055; tela.rotation.y = Math.PI; c.add(tela); }
+    tela.position.z = 0.0056; c.add(tela); }
 
   // ---------- câmera ----------
   const passos = T.passos;
@@ -308,21 +308,21 @@ export async function criarCena(canvas, T) {
   }
   // cada trecho: posição (função), alvo (função), fov
   const zCorre1 = (t) => -2 - 6.5 * clamp(t - 14.4, 0, 12.6);
-  const zCorre2 = (t) => -84 - 5.5 * clamp(t - 28.6, 0, 4.7);
+  const zCorre2 = (t) => -84 - 3.5 * clamp(t - 28.6, 0, 4.9);
   const zVolta = (t) => lerp(-109.9, -99.6, smooth(33.9, 35.7, t));
-  const zMetro = (t) => lerp(-99.6, -126.4, clamp((t - 40.6) / 4.4, 0, 1));
+  const zMetro = (t) => lerp(-101.4, -126.4, clamp((t - 38.6) / 6.4, 0, 1));
   const astPosNow = (t) => posAsteroide(t).p;
   function cam(t) {
     let p, a, fov = 62;
     if (t < 9.0) { // olhando o asteroide, depois a Lia
       p = V(0, 1.62, 0);
-      const ceuA = astPosNow(t).clone().sub(p).normalize().multiplyScalar(30).add(p), liaA = V(0.32, 1.42, -1.7);
-      a = ceuA.clone().lerp(liaA, inOutExpo(clamp((t - 5.0) / 0.5)));
-      fov = lerp(55, 62, smooth(3.6, 5.0, t));
+      const ceuA = astPosNow(t).clone().sub(p).normalize().multiplyScalar(30).add(p), rua = V(0.3, 2.5, -40);
+      a = ceuA.clone().lerp(rua, inOutExpo(clamp((t - 5.4) / 0.45)));
+      fov = lerp(52, 62, smooth(0, 5.4, t));
     } else if (t < 13.0) { // chicote para o horizonte
       p = V(0.1, 1.62, -0.2);
-      const liaA = V(0.32, 1.42, -1.7), hor = V(4, 40, -800);
-      a = liaA.clone().lerp(hor, inOutExpo(clamp((t - 9.0) / 0.3)));
+      const rua = V(0.3, 2.5, -40), hor = V(4, 40, -800);
+      a = rua.clone().lerp(hor, inOutExpo(clamp((t - 9.0) / 0.3)));
       fov = lerp(60, 44, smooth(9.4, 13, t));
     } else if (t < 27.0) { // corrida pela avenida
       const z = zCorre1(t); p = V(0.15, 1.62, z);
@@ -332,19 +332,17 @@ export async function criarCena(canvas, T) {
       p.y -= 0.6 * smooth(20.55, 20.8, t) * (1 - smooth(21.4, 21.8, t));
     } else if (t < 33.4) { // chegando no metrô
       const z = zCorre2(t); p = V(0.2, 1.62, z); a = V(0.6, 2.0, -126);
-    } else if (t < 40.8) { // volta para buscar a Lia
-      const z = t < 33.9 ? -109.9 : zVolta(t); p = V(0.1, 1.62, z);
-      const vira = inOutExpo(clamp((t - 33.4) / 0.32));
-      const frente = V(0.6, 2.0, -126), tras = V(-0.6, 0.6, -97.4);
-      a = frente.clone().lerp(V(-0.4, 0.8, z + 10), vira); if (vira >= 1) a = tras.clone();
-      const ag = smooth(35.6, 36.1, t) * (1 - smooth(39.8, 40.5, t));
-      p.y -= 0.75 * ag; p.z = lerp(p.z, -99.0, ag * 0.3);
-      if (t > 39.6) a.lerp(V(-0.5, 1.4, -95), smooth(39.6, 40.4, t));
-      if (vira >= 1) fov = 56;
+    } else if (t < 38.6) { // tropeça e cai no asfalto
+      const cai = expoOut(clamp((t - 33.45) / 0.35)), sobe = smooth(37.6, 38.5, t);
+      const zc = zCorre2(33.4) - 1.0 * clamp((t - 33.4) / 0.35);
+      p = V(0.2, lerp(1.62, 0.32, cai * (1 - sobe)), zc);
+      const chao = V(0.1, 0, zc - 1.2), frente = V(0.6, 2.0, -126);
+      const olhaChao = cai * (1 - smooth(34.4, 35.2, t));
+      a = frente.clone().lerp(chao, olhaChao);
+      fov = 60;
     } else if (t < 46.0) { // corrida para dentro
-      const z = zMetro(t); p = V(lerp(0, 0.4, clamp((t - 40.6) / 4)), 1.62, z);
-      const vira = inOutExpo(clamp((t - 40.8) / 0.3));
-      a = V(-0.5, 1.4, -95).lerp(V(0.2, 1.5, -134), vira);
+      const z = zMetro(t); p = V(lerp(0.2, 0.4, clamp((t - 38.6) / 6)), 1.62, z);
+      a = V(0.2, 1.5, -134);
       const passa = smooth(44.3, 44.8, t) * (1 - smooth(45.2, 45.8, t)); p.y -= 0.75 * passa;
       const desce = smooth(45.0, 46.0, t); p.y = lerp(p.y, -1.2, desce); p.z = lerp(p.z, -134.5, desce); p.x = lerp(p.x, 0.45, desce); a.y = lerp(a.y, -3.5, desce * 0.8); a.z = lerp(a.z, -141, desce);
     } else { // dentro da escada, olhando a porta
@@ -352,7 +350,7 @@ export async function criarCena(canvas, T) {
       const vira = inOutExpo(clamp((t - 46.0) / 0.45));
       a = V(0.2, -3.5, -141).lerp(V(0.1, 1.2, ZM), vira);
       const olhaLia = smooth(50.0, 50.35, t) * (1 - smooth(51.9, 52.15, t));
-      a.lerp(V(-0.75, -1.05, -134.3), olhaLia);
+      a.lerp(V(0.3, -2.1, -135.3), olhaLia * 0.0);
       fov = lerp(58, 50, smooth(46.6, 52.4, t));
     }
     return { p, a, fov };
@@ -362,16 +360,17 @@ export async function criarCena(canvas, T) {
     s += 0.25 * Math.exp(-Math.max(0, t - 11.1) * 2.2) * (t > 11.1);
     s += 1.0 * Math.exp(-Math.max(0, t - 20.35) * 2.5) * (t > 20.35);
     s += 2.4 * Math.exp(-Math.max(0, t - 53.0) * 1.4) * (t > 53.0);
+    s += 1.2 * Math.exp(-Math.max(0, t - 33.78) * 5) * (t > 33.78);
     s += 0.12 * smooth(30, 52, t) + 0.3 * smooth(50.5, 52.4, t);
     return s;
   };
   function poseCamera(t) {
-    const c = cam(t), b = t >= 13 && t < 46 ? balanco(t) : { y: 0, x: 0 };
+    const c = cam(t), b = t >= 13 && t < 46 && !(t > 33.4 && t < 38.6) ? balanco(t) : { y: 0, x: 0 };
     const s = tremor(t), mao = 0.012; // câmera na mão: sempre um pouco viva
     const off = V(b.x + ruido(t, 0.7) * mao + ruido(t + 9, 18) * 0.025 * s, b.y + ruido(t + 3, 0.6) * mao + ruido(t + 5, 17) * 0.025 * s, 0);
     const dir = c.a.clone().sub(c.p).normalize();
     const dir2 = dir.clone().applyAxisAngle(V(0, 1, 0), ruido(t + 2, 0.5) * 0.01 + ruido(t + 11, 15) * 0.012 * s).applyAxisAngle(V(1, 0, 0), ruido(t + 4, 0.45) * 0.008 + ruido(t + 13, 14) * 0.01 * s);
-    return { p: c.p.clone().add(off), dir: dir2, fov: c.fov, roll: ruido(t + 7, 0.4) * 0.012 + ruido(t + 17, 12) * 0.02 * s + (b.x || 0) * 0.3 };
+    return { p: c.p.clone().add(off), dir: dir2, fov: c.fov, roll: (t > 33.5 && t < 38.6 ? 0.35 * expoOut(clamp((t - 33.5) / 0.3)) * (1 - smooth(37.6, 38.4, t)) : 0) + ruido(t + 7, 0.4) * 0.012 + ruido(t + 17, 12) * 0.02 * s + (b.x || 0) * 0.3 };
   }
   function aplicaCamera(cm, cmr) { cmr.position.copy(cm.p); cmr.up.set(Math.sin(cm.roll), Math.cos(cm.roll), 0); cmr.lookAt(cm.p.clone().add(cm.dir)); cmr.fov = cm.fov; cmr.updateProjectionMatrix(); cmr.updateMatrixWorld(); }
   const camAnt = new THREE.PerspectiveCamera(62, 1080 / 1920, 0.05, 5000);
@@ -390,7 +389,7 @@ export async function criarCena(canvas, T) {
           c+=vec3(texture2D(tDiffuse,u+dd).r,texture2D(tDiffuse,u).g,texture2D(tDiffuse,u-dd).b)*wi; w+=wi; }
         c/=w; float l=dot(c,vec3(.299,.587,.114)); c=mix(vec3(l),c,uSat);
         c=pow(c,vec3(1.04)); c=mix(c,c*vec3(1.05,.98,.92),.5);
-        vec2 q=vUv-.5; q.x*=0.62; float v=smoothstep(.75,.18,length(q)); c*=mix(1.,v,.65*uVin);
+        vec2 q=vUv-.5; q.x*=0.62; float v=smoothstep(.75,.18,length(q)); c*=mix(1.,v,.38*uVin);
         c+=(h(vUv*vec2(1080.,1920.)+fract(uT*7.))-.5)*.05;
         gl_FragColor=vec4(c,1.); }`,
   });
@@ -413,7 +412,7 @@ export async function criarCena(canvas, T) {
     astMat.emissiveIntensity = 1.6 + 1.0 * smooth(40, 52, t); astBrilho.material.opacity = 0.95 + 0.05 * Math.sin(t * 9);
     caudaMat.uniforms.uT.value = t; ceuMat.uniforms.uT.value = t; ceuMat.uniforms.uAst.value.copy(A.p).normalize();
     const branco = smooth(46.5, 52.5, t) * 0.85; ceuMat.uniforms.uBranco.value = branco;
-    sol.intensity = 2.2 + 6 * branco; sol.position.copy(A.p);
+    sol.intensity = 3.2 + 6 * branco; sol.position.copy(A.p);
     // meteoros
     for (const m of meteoros) { const k = (t - m.t0) / m.dur; m.m.visible = k > 0 && k < 1; if (!m.m.visible) continue;
       const pos = m.a.clone().addScaledVector(m.v, k * m.dur); m.m.position.copy(pos); m.m.quaternion.setFromUnitVectors(V(0, 1, 0), m.v.clone().normalize().negate());
@@ -429,7 +428,7 @@ export async function criarCena(canvas, T) {
         E.anel.scale.setScalar(1000 * expoOut(clamp(k / 4))); E.anel.material.opacity = 0.6 * (1 - clamp(k / 4));
         E.clarao.scale.setScalar(420 * (0.3 + fl)); E.clarao.material.opacity = fl; }
       E.coluna.forEach((s, i) => { s.visible = on && k > 0.4; if (!s.visible) return; const u = clamp((k - 0.4) / 8); s.position.set(E.P.x + (i - 4) * 12 * u, 40 + i * 45 * u * 1.6 + 60 * u, E.P.z); s.scale.setScalar(120 + 160 * u + i * 10); s.material.opacity = 0.75 * clamp((k - 0.4) * 2); });
-      hemi.intensity = 2.6 + fl * 2.5; }
+      hemi.intensity = 3.4 + fl * 2.5; }
     // explosão perto (20,3 s)
     { const E = exp.perto, k = t - 20.3, on = k > 0;
       E.bolas.forEach((s) => { s.visible = on && k < 3.5; if (!s.visible) return; const u = expoOut(clamp(k / 0.6)); s.position.copy(E.P).addScaledVector(s.userData.o, u).add(V(0, k * 1.5, 0)); s.scale.setScalar(s.userData.s * (0.3 + u)); s.material.opacity = clamp(1 - (k - 0.4) / 2.6); });
@@ -446,16 +445,16 @@ export async function criarCena(canvas, T) {
     // porta e luz de emergência
     porta.scale.y = 3.2 - alturaPorta(t) + 0.001; { const hp = Math.max(alturaPorta(t), 0.02); fresta.scale.y = hp; fresta.material.opacity = t > 45.5 ? 0.25 + 0.75 * smooth(47, 52.3, t) : 0; feixe.scale.set(1, 0.3 + hp, 1); feixeMat.uniforms.uI.value = t > 45.5 ? (0.12 + 0.6 * smooth(48, 52.4, t)) * (t < 52.7 ? 1 : 0) : 0; } portaTex.repeat.y = porta.scale.y / 3.2; porta.position.y = 3.2;
     const piscaE = t < 53 ? 0.85 + 0.15 * Math.sin(t * 3) : t < 54.3 ? (Math.sin(t * 47) > 0.2 ? 1 : 0.1) * (1 - smooth(53.9, 54.4, t)) : 0;
-    luzEmerg.intensity = 5 * piscaE; preench.intensity = t > 46 ? 0.5 : 1.3; lampada.material.opacity = piscaE;
+    luzEmerg.intensity = 22 * piscaE; luzEmerg2.intensity = 10 * piscaE; preench.intensity = t > 46 ? 0.8 : 1.3; lampada.material.opacity = piscaE;
     // câmera
     const cm = poseCamera(t); aplicaCamera(cm, camera);
-    fogoLuz.forEach((l, i) => { l.position.copy(camera.position).add(l.userData.o); l.position.y = l.userData.o.y; l.intensity = t < 46 ? 160 * (0.85 + 0.15 * Math.sin(t * 11 + i * 3)) : 0; });
-    aplicaCamera(poseCamera(Math.max(0, t - 1 / 30)), camAnt);
+    fogoLuz.forEach((l, i) => { l.position.copy(camera.position).add(l.userData.o); l.position.y = l.userData.o.y; l.intensity = t < 46 ? 320 * (0.85 + 0.15 * Math.sin(t * 11 + i * 3)) : 0; });
+    aplicaCamera(poseCamera(Math.max(0, t - 1 / 60)), camAnt);
     // borrão de movimento: para onde o centro do quadro anterior foi
     const pAnt = camAnt.position.clone().add(camAnt.getWorldDirection(V(0, 0, 0)).multiplyScalar(10)).project(camera);
     final.uniforms.uBlur.value.set(clamp(-pAnt.x * 0.5, -0.12, 0.12), clamp(-pAnt.y * 0.5, -0.12, 0.12));
     final.uniforms.uT.value = t; final.uniforms.uAb.value = 0.004 + 0.012 * clamp(tremor(t) * 0.5);
-    final.uniforms.uVin.value = t > 46 ? 1.25 : 1.0;
+    final.uniforms.uVin.value = t > 46 ? 1.1 : 1.0;
     // partículas presas à câmera
     const cp = camera.position;
     for (let i = 0; i < NC; i++) { const bx = cinzaBase[i * 3], by = cinzaBase[i * 3 + 1], bz = cinzaBase[i * 3 + 2];
@@ -488,7 +487,7 @@ export async function criarCena(canvas, T) {
       else { pos = V(-0.75, -2.06, -134.3); rot = Math.PI / 2 - 0.2; const olha = smooth(50.0, 50.4, t) * (1 - smooth(52.0, 52.3, t));
         p = { desce: -0.5, tx: 0.45, peX: -1.6, pdX: -1.4, peJ: 2.0, pdJ: 2.1, beX: -0.45, beC: -1.9, bdX: -0.4, bdC: -1.95, cy: lerp(-0.6, 0.1, olha), cx: lerp(-0.35, 0, olha) };
         if (t > 52.9) { p.beX = -2.7; p.bdX = -2.7; p.beC = -2.2; p.bdC = -2.2; p.tx = 0.9; p.cx = 0.5; } }
-      p.boca = bocaL; L.raiz.position.copy(pos); L.raiz.rotation.y = rot; pose(L, p);
+      p.boca = bocaL; L.raiz.visible = false; L.raiz.position.copy(pos); L.raiz.rotation.y = rot; pose(L, p);
       if (L.q.rabo) L.q.rabo.rotation.x = 0.6 + 0.3 * Math.sin(t * 9); }
     // Duarte
     { const D = duarte, b = falaEm(t, "DUARTE"); D.raiz.visible = t > 27.5 && t < 45.6;
@@ -497,15 +496,19 @@ export async function criarCena(canvas, T) {
       pose(D, { bdX: -2.3 + 0.25 * acena, bdZ: -0.5 + 0.35 * acena, bdC: -0.4, beX: -0.6, beZ: 0.5 + 0.4 * Math.max(0, acena), beC: -1.2, cy: 0.1 * Math.sin(t * 1.5), cx: -0.1, boca: b }); }
     // braços do POV
     bE.g.visible = bD.g.visible = celular.visible = false;
-    if (t >= 3.6 && t < 6.4) { // segura o celular filmando o céu, depois abaixa quando a Lia chega
-      const ab = smooth(5.2, 6.2, t); const m = V(0.12, lerp(-0.2, -0.7, ab), -0.5); bD.set(V(0.36, -0.7, 0.15), m); celular.position.copy(m).add(V(-0.02, 0.09, -0.04)); celular.rotation.set(0.15 - ab * 0.6, 0.1, 0.05); celular.visible = true; }
+    if (t < 6.4) { // segura o celular filmando o céu, depois abaixa quando a Lia chega
+      const ab = smooth(5.0, 5.9, t); const m = V(0.12, lerp(-0.2, -0.7, ab), -0.5); bD.set(V(0.36, -0.7, 0.15), m); celular.position.copy(m).add(V(-0.02, 0.09, -0.04)); celular.rotation.set(0.15 - ab * 0.6, 0.1, 0.05); celular.visible = true; }
     if (t >= 13 && t < 46) { const b = balanco(t); if (b.corre) { const s = Math.sin(b.fase);
         bD.set(V(0.34, -0.62, 0.1), V(0.2, -0.42 + 0.08 * s, -0.28 - 0.12 * s)); bE.set(V(-0.34, -0.62, 0.1), V(-0.2, -0.42 - 0.08 * s, -0.28 + 0.12 * s)); } }
-    if (t >= 36.0 && t < 40.6) { const est = smooth(36.0, 37.0, t), ag = smooth(38.6, 39.4, t), puxa = smooth(39.6, 40.3, t);
+    if (t >= 33.6 && t < 38.4) { const ap = expoOut(clamp((t - 33.6) / 0.2)) * (1 - smooth(37.7, 38.3, t)); const resp = 0.01 * Math.sin(t * 7);
+      bD.set(V(0.34, -0.62, 0.1), V(0.2, lerp(-0.6, -0.3, ap) + resp, lerp(-0.2, -0.45, ap))); bE.set(V(-0.34, -0.62, 0.1), V(-0.22, lerp(-0.6, -0.3, ap) + resp, lerp(-0.2, -0.5, ap))); }
+    if (t >= 47.0 && t < 52.3) { const ap = smooth(47.0, 47.6, t) * (1 - smooth(51.9, 52.3, t)); const tr = 0.006 * Math.sin(t * 31);
+      bD.set(V(0.34, -0.62, 0.1), V(0.12, -0.32 + tr, -0.42)); bE.set(V(-0.34, -0.62, 0.1), V(-0.1, -0.34 - tr, -0.44)); bD.g.visible = bE.g.visible = ap > 0.5; }
+    if (false) { const est = smooth(36.0, 37.0, t), ag = smooth(38.6, 39.4, t), puxa = smooth(39.6, 40.3, t);
       const m = V(lerp(-0.12, -0.16, ag), lerp(-0.45, -0.28, ag) + 0.12 * puxa, lerp(-0.3, -0.62, ag) + 0.25 * puxa); bE.set(V(-0.32, -0.62, 0.1), V(lerp(-0.2, m.x, est), lerp(-0.6, m.y, est), lerp(-0.2, m.z, est))); bE.mao.rotation.set(-0.3, 0, 0.6); }
     // HTML: preto, branco, cartões, legenda
     let preto = 0;
-    if (t < 3.6) preto = 1; if (t >= 3.6 && t < 3.75) preto = 0;
+    
     for (const [a, b] of T.cartoes) if (t >= a && t < b) preto = 1;
     if (t >= T.preto) preto = 1;
     ePreto.style.opacity = preto;
@@ -519,7 +522,7 @@ export async function criarCena(canvas, T) {
     let li = -1; T.falas.forEach((f, i) => { if (t >= f.ini && t < f.ini + f.dur + 0.25) li = i; });
     if (t >= 52.4 && t < 53.0) li = -1;
     if (li !== legAtual) { legAtual = li; if (li >= 0) { const f = T.falas[li]; const n = eLeg.querySelector(".nome"); n.textContent = NOMES[f.quem]; n.style.background = CORES[f.quem]; eLeg.querySelector(".fala").textContent = f.texto; eLeg.querySelector(".fala").style.color = CORES[f.quem]; } }
-    eLeg.style.opacity = li >= 0 ? 1 : 0;
+    eLeg.style.opacity = 0;
     // render
     composer.render();
   }

@@ -1,86 +1,74 @@
 [
  {
-  "ini": 0.6,
-  "quem": "RADIO",
-  "texto": "Alerta nacional. O impacto do asteroide foi confirmado para hoje.",
-  "dur": 4.27
+  "ini": 0.4,
+  "quem": "RAFA",
+  "texto": "Não... não pode ser. Ele tá vindo direto pra cá.",
+  "dur": 3.42
  },
  {
   "ini": 5.2,
-  "quem": "LIA",
-  "texto": "Rafa, larga isso! A gente precisa correr, agora!",
-  "dur": 3.07
- },
- {
-  "ini": 9.3,
   "quem": "RAFA",
-  "texto": "Lia... o céu tá pegando fogo.",
-  "dur": 1.82
+  "texto": "Eu preciso sair daqui agora.",
+  "dur": 1.88
  },
  {
-  "ini": 14.6,
-  "quem": "LIA",
-  "texto": "Não olha pra cima. Só corre!",
-  "dur": 1.85
- },
- {
-  "ini": 20.6,
+  "ini": 9.4,
   "quem": "RAFA",
-  "texto": "Cuidado, Lia! Abaixa!",
-  "dur": 1.64
+  "texto": "Meu Deus... o céu tá pegando fogo.",
+  "dur": 2.0
  },
  {
-  "ini": 24.0,
-  "quem": "LIA",
-  "texto": "O abrigo do metrô fica no fim da avenida!",
-  "dur": 2.6
- },
- {
-  "ini": 29.4,
-  "quem": "DUARTE",
-  "texto": "Vamos, vamos! O portão fecha em trinta segundos!",
+  "ini": 14.8,
+  "quem": "RAFA",
+  "texto": "Corre. Só corre, não olha pra trás.",
   "dur": 3.15
  },
  {
-  "ini": 33.6,
+  "ini": 21.4,
   "quem": "RAFA",
-  "texto": "Minha irmã ficou pra trás!",
-  "dur": 1.85
+  "texto": "Essa foi perto demais.",
+  "dur": 1.59
  },
  {
-  "ini": 36.0,
-  "quem": "LIA",
-  "texto": "Vai sozinho, Rafa!",
-  "dur": 1.45
- },
- {
-  "ini": 38.0,
+  "ini": 24.0,
   "quem": "RAFA",
-  "texto": "Nem pensar. Segura a minha mão!",
-  "dur": 2.01
+  "texto": "O metrô. O abrigo fica no fim da avenida.",
+  "dur": 3.12
  },
  {
-  "ini": 41.6,
-  "quem": "DUARTE",
-  "texto": "Dez segundos! Abaixa a cabeça e corre!",
-  "dur": 2.55
+  "ini": 29.4,
+  "quem": "RAFA",
+  "texto": "Eles tão fechando o portão. Espera! Espera aí!",
+  "dur": 4.15
  },
  {
-  "ini": 46.6,
-  "quem": "RADIO",
-  "texto": "Impacto em cinco. Quatro.",
-  "dur": 1.64
+  "ini": 34.6,
+  "quem": "RAFA",
+  "texto": "Levanta. Levanta, você consegue.",
+  "dur": 3.09
  },
  {
-  "ini": 50.4,
-  "quem": "LIA",
-  "texto": "Rafa, fecha os olhos.",
-  "dur": 1.56
+  "ini": 41.4,
+  "quem": "RAFA",
+  "texto": "Vai, vai, vai!",
+  "dur": 0.89
  },
  {
-  "ini": 58.4,
-  "quem": "RADIO",
-  "texto": "Alguém está me ouvindo?",
-  "dur": 1.64
+  "ini": 46.8,
+  "quem": "RAFA",
+  "texto": "Consegui. Eu consegui entrar.",
+  "dur": 2.31
+ },
+ {
+  "ini": 50.2,
+  "quem": "RAFA",
+  "texto": "Fecha os olhos. Só fecha os olhos.",
+  "dur": 2.97
+ },
+ {
+  "ini": 58.6,
+  "quem": "RAFA",
+  "texto": "Tem alguém me ouvindo?",
+  "dur": 1.27
  }
 ]

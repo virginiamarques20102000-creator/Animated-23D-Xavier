@@ -88,9 +88,9 @@ put(sfx, 19.2, filt(np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.5 + filt(rng.stand
 put(sfx, 20.3, boom(4.5, 38, 900, 1.0, crack=1.2), db(-13), pan=-0.35)
 put(sfx, 20.55, detritos(2.4, 70), db(-19), pan=-0.2)
 put(sfx, 20.7, detritos(1.5, 35, 8000), db(-24), pan=0.2)  # vidro
-# a mão agarrando
-put(sfx, T["agarra"], filt(ruido(0.12), "bandpass", [600, 3000]) * env(int(0.12 * SR), 0.005, 0.03), db(-18))
-put(sfx, 39.6, filt(ruido(0.5), "bandpass", [300, 2000]) * np.sin(np.linspace(0, np.pi, int(0.5 * SR))), db(-24))
+# a queda no asfalto
+put(sfx, 33.78, boom(0.8, 55, 600, 0.12) * 0.8, db(-14))
+put(sfx, 33.8, filt(ruido(0.6), "bandpass", [500, 3000]) * env(int(0.6 * SR), 0.01, 0.18), db(-20))
 # porta de aço descendo (chacoalha) até fechar
 a, b = T["portao"]; n = int((b + 0.6 - a) * SR); tt = np.arange(n) / SR
 porta = filt(rng.standard_normal(n), "bandpass", [700, 3500]) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 22 * tt)))
@@ -113,14 +113,62 @@ for a, b, *_ in T["cartoes"]:
     elif a < 50: put(sfx, a, braam(2.8), db(-19))
     else: put(sfx, a, braam(5.0), db(-18))
 
-# ---------- trilha: pad grave que cresce até o impacto ----------
-pad = np.zeros(N)
-for f, g in [(55, 1), (82.41, 0.6), (130.81, 0.35), (110, 0.4), (164.81, 0.18)]:
-    pad += g * (np.sin(2 * np.pi * f * t) + 0.3 * np.sin(2 * np.pi * f * 2.003 * t))
-pad = filt(pad, "lowpass", 700) * (0.8 + 0.2 * np.sin(2 * np.pi * 0.25 * t))
-pad *= curva([(0, 0.0), (1, 0.35), (3.6, 0.5), (13, 0.6), (27, 0.75), (46, 0.9), (52.39, 1.3), (52.4, 0), (55, 0), (55.5, 0.6), (DUR - 1.2, 0.5), (DUR, 0)])
-mus += np.stack([pad, pad], 1) * db(-24)
-
+# ---------- trilha sonora feita por código (ré menor, 100 BPM) ----------
+def nota(m): return 440 * 2 ** ((m - 69) / 12)
+def corda(f, dur, ataque=0.6, sol=0.8):  # cordas: serras desafinadas, filtradas, ataque lento
+    n = int(dur * SR); tt = np.arange(n) / SR; x = 0
+    for d in (-0.12, 0.0, 0.11): x = x + 2 * ((tt * f * (1 + d / 100)) % 1) - 1
+    x = filt(x / 3, "lowpass", min(1800, f * 5), 2)
+    e = np.minimum(1, tt / ataque) * np.minimum(1, (dur - tt) / sol).clip(0, 1)
+    return x * e
+def piano(f, dur=3.0):
+    n = int(dur * SR); tt = np.arange(n) / SR
+    x = sum(a * np.sin(2 * np.pi * f * k * tt) * np.exp(-tt * (1.2 + k * 0.9)) for k, a in [(1, 1), (2, 0.45), (3, 0.2), (4, 0.1)])
+    return x * np.minimum(1, tt / 0.004)
+def pulso(f, dur=0.22):  # spiccato grave
+    n = int(dur * SR); tt = np.arange(n) / SR; x = 2 * ((tt * f) % 1) - 1
+    return filt(x, "lowpass", 900) * np.exp(-tt * 14) * np.minimum(1, tt / 0.003)
+def taiko(g=1.0):
+    n = int(0.9 * SR); tt = np.arange(n) / SR; f = 46 + 50 * np.exp(-tt * 18)
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt * 5) + filt(rng.standard_normal(n), "lowpass", 400) * np.exp(-tt * 25) * 0.5
+    return np.tanh(x * 1.5) * g
+trilha = np.zeros((N, 2))
+def tp(tm, x, g, pan=0.0): put(trilha, tm, x, g, pan)
+# acordes (raiz MIDI, notas): Dm, Bb, Gm, Dm/A, Bb, C, Dm
+ACORDES = [(0.0, 13.0, [50, 57, 62, 65]), (14.4, 20.3, [46, 58, 62, 65]), (20.3, 27.0, [43, 55, 62, 67]),
+           (28.6, 33.5, [45, 57, 62, 65]), (33.5, 38.6, [50, 57, 62, 65]), (38.6, 42.0, [46, 58, 62, 65]),
+           (42.0, 46.0, [48, 60, 64, 67]), (46.0, 52.4, [50, 57, 62, 69])]
+for a, b, ns in ACORDES:
+    for k, m in enumerate(ns):
+        tp(a, corda(nota(m), b - a + 0.6, ataque=1.2 if a > 0 else 2.5, sol=0.6), db(-8 - 2 * k), pan=(k - 1.5) * 0.3)
+# pulso de colcheias nas corridas (semicolcheias na reta final)
+BT = 60 / 100
+for a, b, passo, g in [(14.4, 27.0, BT / 2, -6), (28.6, 33.5, BT / 2, -6), (33.5, 38.6, BT, -12), (38.6, 41.4, BT / 2, -5), (41.4, 52.4, BT / 4, -5)]:
+    raiz = [m for x0, x1, ns in ACORDES for m in [ns[0]] if x0 <= a < x1][0]
+    k = 0
+    for tm in np.arange(a, b, passo):
+        tp(tm, pulso(nota(raiz + (12 if k % 4 == 2 else 0))), db(g + (2 if k % 4 == 0 else 0))); k += 1
+# tambores
+for a, b in [(14.4, 27.0), (28.6, 33.4), (38.6, 45.0)]:
+    for k, tm in enumerate(np.arange(a, b, BT)):
+        if k % 4 in (0, 2): tp(tm, taiko(), db(-4 if k % 4 == 0 else -9))
+for tm in np.arange(45.0, 52.4, BT / 2): tp(tm, taiko(0.6), db(-12 + 8 * (tm - 45) / 7.4))
+# motivo de piano: começo, abrigo e final
+MOT = [(62, 0), (65, 1), (69, 2), (67, 3.5), (65, 4.5), (64, 5.5), (62, 7)]
+for base in (1.0,):
+    for m, d in MOT: tp(base + d * BT * 2, piano(nota(m), 3.5), db(-12))
+for k, m in enumerate([69, 67, 65, 64]): tp(47.0 + k * 1.3, piano(nota(m), 3.0), db(-14))
+for m, d in MOT: tp(55.4 + d * 0.85, piano(nota(m - 12), 4.0), db(-10))
+tp(55.0, corda(nota(38), 7.0, ataque=1.5, sol=3.0), db(-6))
+tp(55.0, corda(nota(50), 7.0, ataque=2.0, sol=3.0), db(-12))
+# subida antes do impacto
+n = int(3.4 * SR); tt = np.arange(n) / SR
+sub = filt(rng.standard_normal(n), "bandpass", [600, 4000]) * (tt / 3.4) ** 3 + np.sin(2 * np.pi * np.cumsum(200 * 2 ** (tt * 1.2)) / SR) * (tt / 3.4) ** 2 * 0.4
+put(trilha, 49.0, sub, db(-14))
+# silêncio no branco (52,4–53,0) e só estrondo até o tema final
+corte = curva([(0, 1), (52.38, 1), (52.4, 0), (54.9, 0), (55.0, 1), (DUR, 1)])
+trilha *= corte[:, None]
+mus += trilha * db(-15)
 # ---------- vozes ----------
 for i, f in enumerate(T["falas"]):
     x, sr = sf.read(f"som/falas/{i:02d}.wav"); assert sr == SR
