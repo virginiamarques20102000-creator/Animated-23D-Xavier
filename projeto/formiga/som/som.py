@@ -218,9 +218,6 @@ for i, f in enumerate(T["falas"]):
         pan = COL[q]; g = 0.75; tq = f["ini"] + np.arange(len(x)) / SR; x = x * (1 - 0.8 * sm(57.6, 57.95, tq))
     elif q == "CHEFE": pan = 0.12
     elif q == "COLEGA": pan = -0.15
-    if f["ini"] < SAI:     # câmara de terra: reverberação curta e abafada
-        ir = rng.standard_normal(int(0.35 * SR)) * np.exp(-np.arange(int(0.35 * SR)) / SR / 0.08) * 0.05
-        x = x + filt(np.convolve(x, ir)[:len(x)], "lowpass", 2500)
     put(voz, f["ini"], x, g, pan)
 # multidão ao fundo na festa (murmúrio + gritinhos)
 a = T["festa"]; L = int(2.6 * SR); tq = np.arange(L) / SR

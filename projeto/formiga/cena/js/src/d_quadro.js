@@ -7,7 +7,7 @@
   const COC_GLSL = `uniform sampler2D tProf; uniform float uNear, uFar, uFoco, uK, uKPerto, uCocMax;
     float distDe(vec2 uv){ float d = texture2D(tProf, uv).x; return (uNear*uFar)/(uFar - d*(uFar-uNear)); }
     float cocDe(float z){ float c = 1. - uFoco/z; c = c>0. ? c*uK : -c*uK*uKPerto; return min(c, uCocMax); }`;
-  const uDof = { tCor: { value: rtCena.texture }, tProf: { value: rtCena.depthTexture }, uNear: { value: 0.08 }, uFar: { value: 9000 }, uFoco: { value: 20 }, uK: { value: 0.016 }, uKPerto: { value: 0.06 }, uCocMax: { value: 0.022 }, uAsp: { value: W / H }, uRes: { value: new THREE.Vector2(RW / 2, RH / 2) } };
+  const uDof = { tCor: { value: rtCena.texture }, tProf: { value: rtCena.depthTexture }, uNear: { value: 0.08 }, uFar: { value: 9000 }, uFoco: { value: 20 }, uK: { value: 0.016 }, uKPerto: { value: 0.06 }, uCocMax: { value: 0.012 }, uAsp: { value: W / H }, uRes: { value: new THREE.Vector2(RW / 2, RH / 2) } };
   const quadDof = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: uDof, depthTest: false, depthWrite: false,
     vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
     fragmentShader: `uniform sampler2D tCor; uniform float uAsp; uniform vec2 uRes; ${COC_GLSL} varying vec2 vUv;
@@ -152,6 +152,35 @@
     migalha.rotation.set(t * 0.2, 0.7, 0.3);
   }
 
+  // ---------- EU em terceira pessoa: corpo inteiro posado como os outros personagens ----------
+  function poseEu(t, cm) {
+    const c = cm.corpo, de = cm.deitado;
+    const fareja = janela(17.8, 18.0, 19.35, 19.5, t), murcha = janela(23.6, 23.9, 26.0, 26.6, t), alerta = Math.max(janela(27.0, 27.4, 33.4, 33.8, t), janela(37.3, 37.6, 39.7, 39.9, t), janela(55.4, 55.6, 57.6, 57.9, t));
+    const panico = Math.max(janela(39.8, 39.9, 41.4, 41.6, t), janela(42.4, 42.6, 45.4, 45.6, t)), mole = smooth(58.3, 58.8, t) + (1 - smooth(1.0, 2.0, t)) * 0.7;
+    const segura = janela(36.05, 36.2, 58.3, 58.5, t), grudado = janela(42.4, 42.55, 45.7, 45.95, t);
+    const empurra = janela(33.7, 34.0, 35.95, 36.05, t), mostra = janela(52.7, 52.95, 54.0, 54.3, t), sobe = janela(45.45, 45.6, 45.8, 45.95, t);
+    const g = {};
+    if (de > 0) {                       // de costas: as seis patinhas se debatendo no ar
+      for (let i = 0; i < 6; i++) { const par = i >> 1, lado = i & 1 ? 1 : -1;
+        const bate = (t < 10 ? 0.6 * Math.sin(t * (9 + i) + i * 1.7) * (0.3 + 0.7 * janela(0.4, 0.8, 5.0, 5.3, t)) : 0.25 * Math.sin(t * 31 + i * 2) * Math.exp(-Math.max(0, t - 58.9) * 1.5));
+        g[i] = { peso: de, v: V(lado * (1.8 + 0.5 * par) + 0.3 * bate, -3.4 - 0.4 * Math.abs(bate), [-3.2, -0.5, 2.0][par] + 0.6 * bate) }; }
+    }
+    if (empurra > 0) for (const i of [0, 1]) g[i] = { peso: empurra, v: V((i ? 1 : -1) * (0.9 + 0.1 * Math.sin(t * 23 + i)), 3.3, -5.0) };
+    if (mostra > 0) for (const i of [0, 1]) g[i] = { peso: mostra, v: V((i ? 1 : -1) * 1.3, 2.9 + 0.2 * Math.sin(t * 6), -4.4) };
+    if (sobe > 0) for (const i of [0, 1]) g[i] = { peso: sobe, v: V((i ? 1 : -1) * 1.2, 3.0, -5.2) };
+    if (grudado > 0) for (let i = 0; i < 6; i++) { if (g[i]) continue; const par = i >> 1, lado = i & 1 ? 1 : -1, fase = (t * 1.6 + i * 0.37) % 1, lev = Math.sin(Math.min(1, fase / 0.7) * Math.PI) * (fase < 0.7 ? 1 : 0);
+      g[i] = { peso: grudado * lev, v: V(lado * [3.0, 3.7, 3.4][par], 1.4, [-3.9, -0.5, 3.0][par]) }; }
+    const rol = Math.PI * de;
+    const pos = c.p.clone(); pos.y += 2.6 * de;
+    const s = c.folha ? 0 : cm.s;
+    const chao = c.interno || c.folha ? () => c.p.y : altSolo;
+    eu.pose({ pos, yaw: cm.yawCorpo, s, t, roll: rol, pitch: 0, empina: 0.5 * empurra + 0.55 * mostra + 0.35 * sobe + 0.25 * alerta * (1 - de) + 0.15 * grudado * Math.abs(Math.sin(t * 7)),
+      gesto: g, boca: bocaDe("EU", t) * (1 - segura), chao,
+      antena: { onda: 0.6 + 2.5 * fareja + 2 * panico, sobe: 0.4 - 0.6 * murcha + 0.4 * alerta - 0.5 * mole - 0.6 * fareja, cai: 0.5 * murcha + 0.7 * mole + 0.5 * fareja, abre: 0.5 } });
+    migalha.visible = segura > 0.01;
+    migalha.position.set(0, 1.0 - 0.3 * (1 - segura), -4.05); migalha.rotation.set(t * 0.2, 0.7, 0.3);
+  }
+
   function andarNPC(f, { pos, yaw, s, t, empina = 0, gesto = null, boca = 0, antena = null, pitch = 0, chao = altSolo }) {
     f.pose({ pos, yaw, s, t, empina, gesto, boca, antena, pitch, chao });
   }
@@ -267,15 +296,15 @@
       });
     }
     // ---------- eu ----------
-    pernasEu(t, cm);
+    poseEu(t, cm);
     // ---------- foco, pós ----------
-    uDof.uFoco.value = foco(t);
-    uDof.uK.value = 0.014 * (1 + 0.4 * janela(27, 28, 33, 34, t));
+    uDof.uFoco.value = cm.foco;
+    uDof.uK.value = 0.004;
     const s0 = camera.position.clone().project(camAnt); final.uniforms.uBlur.value.set(-s0.x * 0.5, -s0.y * 0.5).clampLength(0, 0.05);
-    { const d = camera.getWorldDirection(V(0, 0, 0)).add(camera.position); const a = d.project(camAnt); final.uniforms.uBlur.value.set(-a.x * 0.5, -a.y * 0.5).clampLength(0, 0.05); }
+    { const d = camera.getWorldDirection(V(0, 0, 0)).add(camera.position); const a = d.project(camAnt); final.uniforms.uBlur.value.set(-a.x * 0.5, -a.y * 0.5).clampLength(0, 0.015); }
     final.uniforms.uT.value = t;
-    final.uniforms.uMolhado.value = Math.exp(-Math.max(0, t - T.gota) * 1.6) * (t > T.gota) * (t < 3) + 0.6 * Math.exp(-Math.max(0, t - T.gota_refri) * 2.5) * (t > T.gota_refri) * (t < 44);
-    final.uniforms.uLaranja.value = 0.35 * Math.exp(-Math.max(0, t - T.gota_refri) * 3) * (t > T.gota_refri) * (t < 44);
+    final.uniforms.uMolhado.value = 0;
+    final.uniforms.uLaranja.value = 0;
     final.uniforms.uBranco.value = janela(16.9, 17.42, 17.46, 17.9, t) * 0.95;
     final.uniforms.uDesmaio.value = smooth(58.6, 59.5, t);
     final.uniforms.uPreto.value = smooth(59.45, 59.75, t);

@@ -126,10 +126,9 @@
 
   // ---------- EU: patas, antenas e mandíbulas em primeira pessoa ----------
   const corEu = "#d4561a";
-  const eu = new Formiga(corEu, { corpo: false, olhos: false });
-  eu.mands.forEach((m) => eu.raiz.remove(m.m));
-  const euAnt = eu.antenas; const euMand = [-1, 1].map((s) => { const m = new THREE.Mesh(G.mandibula, new THREE.MeshPhysicalMaterial({ vertexColors: true, color: "#4a200c", roughness: 0.6, clearcoat: 0.2, clearcoatRoughness: 0.3 })); camera.add(m); return { s, m }; });
+  const eu = new Formiga(corEu);
+  const euAnt = eu.antenas; const euMand = [-1, 1].map((s) => { const m = new THREE.Mesh(G.mandibula, new THREE.MeshPhysicalMaterial({ vertexColors: true, color: "#4a200c", roughness: 0.6, clearcoat: 0.2, clearcoatRoughness: 0.3 })); m.visible = false; return { s, m }; });
   // migalha que ele leva no fim (bem pequenininha)
-  const migalha = (() => { const g = new THREE.IcosahedronGeometry(1, 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const v = V(p.getX(i), p.getY(i), p.getZ(i)); v.multiplyScalar(1 + 0.25 * n1(v.x * 4 + 2) * n1(v.y * 4)); p.setXYZ(i, v.x, v.y * 0.7, v.z); } g.computeVertexNormals(); const m = new THREE.Mesh(g, M.biscoito); m.scale.setScalar(0.13); camera.add(m); return m; })();
+  const migalha = (() => { const g = new THREE.IcosahedronGeometry(1, 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const v = V(p.getX(i), p.getY(i), p.getZ(i)); v.multiplyScalar(1 + 0.25 * n1(v.x * 4 + 2) * n1(v.y * 4)); p.setXYZ(i, v.x, v.y * 0.7, v.z); } g.computeVertexNormals(); const m = new THREE.Mesh(g, M.biscoito); m.scale.setScalar(0.75); m.castShadow = true; eu.raiz.add(m); return m; })();
   // fios de refrigerante grudando nas patas
   const fiosRefri = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 8, 1), refriMat); m.geometry.translate(0, 0.5, 0); m.visible = false; scene.add(m); return m; });
