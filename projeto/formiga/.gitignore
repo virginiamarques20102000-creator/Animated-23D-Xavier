@@ -1,0 +1,8 @@
+out/
+som/mix_bruto.wav
+som/eleven/*.wav
+# gerados por gerar/*.py (reproduzíveis)
+cena/assets/malhas/
+cena/assets/tex/
+som/mix.wav
+som/falas/*.wav

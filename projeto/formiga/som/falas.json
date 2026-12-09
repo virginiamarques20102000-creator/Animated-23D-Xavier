@@ -1,0 +1,116 @@
+[
+ {
+  "ini": 0.5,
+  "quem": "EU",
+  "texto": "[groggy] Ai... segunda-feira de novo. [sighs] E eu com seis pernas pra levantar.",
+  "dur": 5.65
+ },
+ {
+  "ini": 6.3,
+  "quem": "CHEFE",
+  "texto": "[stern] Atrasado de novo! Meta de hoje: cinquenta vezes o seu peso em comida!",
+  "dur": 5.74
+ },
+ {
+  "ini": 12.15,
+  "quem": "EU",
+  "texto": "[annoyed] Chefe, isso aí é lenda da internet.",
+  "dur": 2.61
+ },
+ {
+  "ini": 14.85,
+  "quem": "CHEFE",
+  "texto": "[shouting] Pra trilha! Agora!",
+  "dur": 1.81
+ },
+ {
+  "ini": 17.6,
+  "quem": "EU",
+  "texto": "[sniffing] Hmm... cheirinho de açúcar... pra esquerda.",
+  "dur": 3.23
+ },
+ {
+  "ini": 21.15,
+  "quem": "COLEGA",
+  "texto": "[annoyed] Ô! Distância de segurança, parceiro!",
+  "dur": 2.4
+ },
+ {
+  "ini": 23.65,
+  "quem": "EU",
+  "texto": "[embarrassed] Foi mal, foi a antena que me puxou.",
+  "dur": 2.41
+ },
+ {
+  "ini": 27.0,
+  "quem": "EU",
+  "texto": "[whispers] Meu Deus... um biscoito recheado inteiro... [emotional] é o melhor dia da minha vida.",
+  "dur": 6.46
+ },
+ {
+  "ini": 33.6,
+  "quem": "EU",
+  "texto": "[straining] Força nas seis... [groaning] não sai do lugar!",
+  "dur": 3.23
+ },
+ {
+  "ini": 37.0,
+  "quem": "CRIANCA",
+  "texto": "[giggles] Mãe! Olha a formiguinha!",
+  "dur": 2.75
+ },
+ {
+  "ini": 39.8,
+  "quem": "EU",
+  "texto": "[screaming] Tênis! Tênis! Tênis!",
+  "dur": 1.98
+ },
+ {
+  "ini": 42.5,
+  "quem": "EU",
+  "texto": "[panicked] Refrigerante! Tô grudado! Tô grudado!",
+  "dur": 3.05
+ },
+ {
+  "ini": 45.7,
+  "quem": "EU",
+  "texto": "[excited] Uma folha! Sobe na folha, sobe na folha!",
+  "dur": 2.57
+ },
+ {
+  "ini": 51.0,
+  "quem": "CHEFE",
+  "texto": "[unimpressed] Só isso?",
+  "dur": 1.01
+ },
+ {
+  "ini": 52.15,
+  "quem": "EU",
+  "texto": "[proud] Chefe... com essa inflação, isso aqui é picanha.",
+  "dur": 3.34
+ },
+ {
+  "ini": 55.4,
+  "quem": "COLONIA1",
+  "texto": "[cheering] Picanha! Picanha! Picanha!",
+  "dur": 3.69
+ },
+ {
+  "ini": 55.5,
+  "quem": "COLONIA2",
+  "texto": "[cheering] Uhuu! Picanha!",
+  "dur": 1.88
+ },
+ {
+  "ini": 55.65,
+  "quem": "COLONIA3",
+  "texto": "[cheering] Aê! Picanha, picanha!",
+  "dur": 2.54
+ },
+ {
+  "ini": 57.95,
+  "quem": "EU",
+  "texto": "[exhausted] Amanhã... eu falto.",
+  "dur": 1.89
+ }
+]

@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="UTF-8"><style>html,body{margin:0;background:#222}</style>
+<script type="importmap">{ "imports": { "three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/" } }</script></head>
+<body><canvas id="c" width="900" height="900"></canvas>
+<script type="module">
+import * as THREE from "three"; import { EXRLoader } from "three/addons/loaders/EXRLoader.js"; import { carregaMalha } from "./js/malha.js";
+const q = new URLSearchParams(location.search); const nomes = q.get("m").split(","); const ang = (q.get("a") || "0,0.4").split(",").map(Number), dist = +(q.get("d") || 0.5);
+const r = new THREE.WebGLRenderer({ canvas: c, antialias: true }); r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
+const s = new THREE.Scene(); s.background = new THREE.Color("#8a8a86");
+const pm = new THREE.PMREMGenerator(r); const hdr = await new EXRLoader().loadAsync("assets/hdri/park.exr"); s.environment = pm.fromEquirectangular(hdr).texture; s.environmentIntensity = 0.8;
+const sol = new THREE.DirectionalLight("#fff", 2); sol.position.set(1, 2, 1.5); s.add(sol);
+const grp = new THREE.Group(); s.add(grp);
+nomes.forEach(async (n, i) => {});
+const offs = (q.get("o") || "").split(";").filter(Boolean).map((s) => s.split(",").map(Number));
+let k = 0; for (const n of nomes) { const g = await carregaMalha(n); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 })); if (offs[k]) m.position.set(...offs[k]); else m.position.x = (k - (nomes.length - 1) / 2) * dist * 0.7; grp.add(m); k++; }
+const bb = new THREE.Box3().setFromObject(grp); const cen = bb.getCenter(new THREE.Vector3());
+const cam = new THREE.PerspectiveCamera(35, 1, 0.01, 5000); const R = bb.getSize(new THREE.Vector3()).length() * 0.5 * dist * 3.4; cam.position.set(cen.x + Math.sin(ang[0]) * Math.cos(ang[1]) * R, cen.y + Math.sin(ang[1]) * R, cen.z + Math.cos(ang[0]) * Math.cos(ang[1]) * R); sol.position.copy(cam.position).add(new THREE.Vector3(0, R, 0)); cam.lookAt(cen);
+r.render(s, cam); window.pronto = true;
+</script></body></html>

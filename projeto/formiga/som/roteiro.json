@@ -1,0 +1,97 @@
+[
+ {
+  "ini": 0.5,
+  "quem": "EU",
+  "texto": "[groggy] Ai... segunda-feira de novo. [sighs] E eu com seis pernas pra levantar."
+ },
+ {
+  "ini": 6.3,
+  "quem": "CHEFE",
+  "texto": "[stern] Atrasado de novo! Meta de hoje: cinquenta vezes o seu peso em comida!"
+ },
+ {
+  "ini": 12.15,
+  "quem": "EU",
+  "texto": "[annoyed] Chefe, isso aí é lenda da internet."
+ },
+ {
+  "ini": 14.85,
+  "quem": "CHEFE",
+  "texto": "[shouting] Pra trilha! Agora!"
+ },
+ {
+  "ini": 17.6,
+  "quem": "EU",
+  "texto": "[sniffing] Hmm... cheirinho de açúcar... pra esquerda."
+ },
+ {
+  "ini": 21.15,
+  "quem": "COLEGA",
+  "texto": "[annoyed] Ô! Distância de segurança, parceiro!"
+ },
+ {
+  "ini": 23.65,
+  "quem": "EU",
+  "texto": "[embarrassed] Foi mal, foi a antena que me puxou."
+ },
+ {
+  "ini": 27.0,
+  "quem": "EU",
+  "texto": "[whispers] Meu Deus... um biscoito recheado inteiro... [emotional] é o melhor dia da minha vida."
+ },
+ {
+  "ini": 33.6,
+  "quem": "EU",
+  "texto": "[straining] Força nas seis... [groaning] não sai do lugar!"
+ },
+ {
+  "ini": 37.0,
+  "quem": "CRIANCA",
+  "texto": "[giggles] Mãe! Olha a formiguinha!"
+ },
+ {
+  "ini": 39.8,
+  "quem": "EU",
+  "texto": "[screaming] Tênis! Tênis! Tênis!"
+ },
+ {
+  "ini": 42.5,
+  "quem": "EU",
+  "texto": "[panicked] Refrigerante! Tô grudado! Tô grudado!"
+ },
+ {
+  "ini": 45.7,
+  "quem": "EU",
+  "texto": "[excited] Uma folha! Sobe na folha, sobe na folha!"
+ },
+ {
+  "ini": 51.0,
+  "quem": "CHEFE",
+  "texto": "[unimpressed] Só isso?"
+ },
+ {
+  "ini": 52.15,
+  "quem": "EU",
+  "texto": "[proud] Chefe... com essa inflação, isso aqui é picanha."
+ },
+ {
+  "ini": 55.4,
+  "quem": "COLONIA1",
+  "texto": "[cheering] Picanha! Picanha! Picanha!"
+ },
+ {
+  "ini": 55.5,
+  "quem": "COLONIA2",
+  "texto": "[cheering] Uhuu! Picanha!"
+ },
+ {
+  "ini": 55.65,
+  "quem": "COLONIA3",
+  "texto": "[cheering] Aê! Picanha, picanha!"
+ },
+ {
+  "ini": 57.95,
+  "quem": "EU",
+  "texto": "[exhausted] Amanhã... eu falto."
+ }
+]
