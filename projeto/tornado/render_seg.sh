@@ -12,7 +12,7 @@ for bl in $BLOCOS; do
     a=${bl%-*}; b=${bl#*-}; f=out/seg/s_$(printf %05d $a).mp4
     n=$(ffprobe -v error -count_frames -select_streams v -show_entries stream=nb_read_frames -of csv=p=0 $f 2>/dev/null)
     if [ "$n" != "$((b-a))" ]; then
-      node render.mjs cena $f --fps $FPS --de $(python3 -c "print($a/$FPS)") --ate $(python3 -c "print($b/$FPS)") --crf 16 > out/seg/log_$a.txt 2>&1
+      node render.mjs cena $f --fps $FPS --de $(python3 -c "print($a/$FPS)") --ate $(python3 -c "print($b/$FPS)") --crf 16 --escala 1.3333333 > out/seg/log_$a.txt 2>&1
     fi
   fi
   k=$((k+1))
