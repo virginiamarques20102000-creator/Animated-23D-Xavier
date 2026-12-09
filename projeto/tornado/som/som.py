@@ -21,22 +21,52 @@ def curva(pts): xs, ys = zip(*pts); return np.interp(t, xs, ys)
 def sm(a, b, x): k = np.clip((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k)
 amb = np.zeros((N, 2)); sfx = np.zeros((N, 2)); mus = np.zeros((N, 2)); voz = np.zeros((N, 2))
 
-# ---------- tornado: vento, ronco e assobio, seguindo a força da cena ----------
+# ---------- tornado realista: ronco de "trem de carga", uivo do vento, rajadas, chuva, granizo e trovões ----------
 forca = np.clip(0.25 + 0.75 * sm(2, 30, t), 0, 1) * (1 - sm(52.6, 54.2, t))
 perto = sm(30, 41.6, t) * (1 - sm(52.6, 54.2, t))           # tornado colado na casa
-DENTRO = sm(36.3, 36.8, t) * (1 - sm(41.55, 41.75, t))       # banheiro com teto
-rajada = 0.7 + 0.3 * np.sin(2 * np.pi * 0.23 * t) * np.sin(2 * np.pi * 0.07 * t + 1) + 0.15 * filt(ruido(DUR), "lowpass", 1.5) * 30
+DENTRO = sm(34.5, 35.3, t) * (1 - sm(41.55, 41.75, t))       # dentro de casa, com teto
+chuvaK = sm(6, 14, t) * (1 - sm(52.5, 54.5, t)) * (0.45 + 0.55 * forca)
+def lento(fc):
+    x = filt(rng.standard_normal(N), "lowpass", fc, 2); return x / (np.abs(x).max() + 1e-9)
+def estalos(taxa, banda, dec):  # impulsos aleatórios (gotas, granizo)
+    x = np.zeros(N); k = rng.random(N) < taxa / SR; x[k] = rng.uniform(-1, 1, k.sum())
+    x = filt(x, "bandpass", banda, 2); ir = np.exp(-np.arange(int(dec * SR)) / SR / (dec / 4))
+    return np.convolve(x, ir)[:N]
 for c in range(2):
-    v = filt(ruido(DUR), "bandpass", [120, 1400]) * 0.6 + filt(ruido(DUR), "bandpass", [1500, 4500]) * 0.12 * forca
-    ronco = filt(ruido(DUR), "lowpass", 90, 4) * 6 * (0.4 * forca + 0.9 * perto)
-    assob = filt(ruido(DUR), "bandpass", [700, 760], 2) * 1.6 * forca ** 2
-    x = (v * (0.15 + 0.85 * forca) * rajada + ronco + assob)
-    x = x * (1 - DENTRO * 0.75) + filt(x, "lowpass", 350) * DENTRO * 0.9  # abafado dentro do banheiro
-    amb[:, c] += x * db(-20)
-# portas batendo, coisas rolando, latas — ao fundo
-for tm in np.arange(9, 52, 1.7):
-    tm += rng.uniform(0, 1.0); n = int(0.2 * SR)
-    put(amb, tm, filt(ruido(0.2), "bandpass", [600, 3500]) * env(n, 0.001, 0.04) * (0.4 + forca[int(tm * SR)]), db(-30), pan=rng.uniform(-0.9, 0.9))
+    rajada = np.clip(0.6 + 0.5 * lento(0.35), 0.15, 1.3)
+    marrom = filt(np.cumsum(rng.standard_normal(N)), "highpass", 18); marrom /= np.abs(marrom).max()
+    ronco = filt(marrom, "lowpass", 150, 4) * 3.0
+    trep = 1 + 0.3 * lento(11)
+    medio = filt(rng.standard_normal(N), "bandpass", [170, 650], 2) * trep
+    uivo = sum(filt(rng.standard_normal(N), "bandpass", [f * 0.94, f * 1.06], 2) * np.clip(lento(0.5) + 0.2, 0, 1) for f in (330, 470, 640, 880)) * 2.2
+    chiado = filt(rng.standard_normal(N), "bandpass", [1500, 6500], 2) * 0.22
+    vento = (medio * 0.55 + uivo * forca + chiado) * (0.12 + 0.88 * forca) * rajada
+    trem = (ronco + medio * 0.45) * (0.2 * forca + 1.15 * perto)
+    chuva = (filt(rng.standard_normal(N), "highpass", 1100) * 0.22 + estalos(2500, [1800, 8000], 0.004) * 1.6) * chuvaK
+    granizo = estalos(55, [1500, 5000], 0.03) * 3.5 * (sm(23, 25, t) * (1 - sm(33.5, 34.5, t)) + sm(42, 43, t) * (1 - sm(50, 52, t)))
+    fora = vento + trem + chuva + granizo
+    telhado_chuva = filt(estalos(1800, [150, 900], 0.01) * 2.0 * chuvaK + estalos(45, [100, 600], 0.05) * 3 * sm(23, 25, t), "lowpass", 900)
+    abaf = filt(fora, "lowpass", 380, 2) * 0.8 + filt(trem, "lowpass", 120) * 0.6
+    amb[:, c] += (fora * (1 - DENTRO) + (abaf + telhado_chuva) * DENTRO) * db(-13.5)
+# trovões: estalo + ribombo longo
+def trovao(dur, estalo):
+    n = int(dur * SR); tt = np.arange(n) / SR
+    rib = filt(rng.standard_normal(n), "lowpass", 140, 2) * 5 * np.exp(-tt / (dur * 0.35)) * (0.6 + 0.4 * np.abs(filt(rng.standard_normal(n), "lowpass", 3) * 30).clip(0, 1.5))
+    rib *= np.minimum(1, tt / (0.02 if estalo else 0.5))
+    cr = filt(rng.standard_normal(n), "highpass", 900) * np.exp(-tt / 0.08) * 1.5 * estalo
+    return np.tanh(rib + cr)
+for tm, d, g, e, pn in [(3.3, 5, -14, 0, -0.5), (13.4, 4.5, -12, 0, 0.4), (26.6, 5, -11, 0.3, -0.3), (40.8, 5.5, -6, 1, 0.1), (50.6, 4, -13, 0.2, 0.5)]:
+    x = trovao(d, e)
+    if 34.6 < tm < 41.6: x = filt(x, "lowpass", 600)
+    put(amb, tm, x, db(g), pan=pn)
+# destroços batendo ao longe (madeira, chapas)
+for tm in np.arange(9, 52, 1.3):
+    tm += rng.uniform(0, 0.9); n = int(0.25 * SR); tt = np.arange(n) / SR
+    if rng.random() < 0.5: x = filt(ruido(0.25), "bandpass", [300, 2500]) * np.exp(-tt * 30)
+    else: x = sum(np.sin(2 * np.pi * f * tt) for f in rng.uniform(300, 2600, 5)) * np.exp(-tt * 9) * 0.3 + filt(ruido(0.25), "highpass", 2000) * np.exp(-tt * 40)
+    if 34.6 < tm < 41.6: x = filt(x, "lowpass", 500)
+    put(amb, tm, x, db(-26) * (0.4 + forca[int(tm * SR)]), pan=rng.uniform(-0.9, 0.9))
+
 # lâmpada do banheiro zumbindo/piscando
 pisca = np.where((t > 38) & (t < 41.6), (np.sin(t * 29) + np.sin(t * 11.3) > -0.9) * 1.0, 1.0)
 zumb = (np.sin(2 * np.pi * 120 * t) * 0.5 + np.sin(2 * np.pi * 240 * t) * 0.25) * DENTRO * pisca
@@ -94,7 +124,7 @@ for k, (f1, f2) in enumerate([(697, 1209), (852, 1477), (852, 1477)]):
     n = int(0.09 * SR); tt = np.arange(n) / SR; put(sfx, T["telefone"] + k * 0.13, (np.sin(2 * np.pi * f1 * tt) + np.sin(2 * np.pi * f2 * tt)) * 0.3, db(-26), pan=-0.3)
 # lixeira e cadeira de plástico voando perto
 n = int(0.9 * SR); tt = np.arange(n) / SR
-lata = sum(np.sin(2 * np.pi * f * tt) * np.exp(-tt * d) for f, d in [(420, 6), (1130, 9), (1870, 12), (2950, 16)]) * 0.25
+lata = sum(np.sin(2 * np.pi * f * tt) * np.exp(-tt * d) for f, d in [(140, 14), (310, 18), (690, 26), (1350, 34)]) * 0.45
 for k in range(4): put(sfx, T["lixeira"] + k * 0.21 + rng.uniform(0, 0.05), lata * (1 - k * 0.2) + filt(ruido(0.9), "bandpass", [800, 4000]) * env(n, 0.001, 0.03), db(-15 - k * 2), pan=0.5 - k * 0.25)
 put(sfx, T["lixeira"] - 0.25, whoosh(0.6, 300, 1500), db(-18), pan=0.5)
 put(sfx, 27.7, whoosh(0.8, 250, 1200), db(-19), pan=-0.5)
@@ -120,7 +150,7 @@ for k in range(6):
     pk = 0.3 + k * 0.7; put(sfx, a + pk, rang * 0.5, db(-22), pan=-0.9 + 1.8 * pk / (b - a))
 # vaca caindo do céu: assobio de queda, pancada, muuu
 a, b = T["vaca_cai"], T["vaca_bate"]; n = int((b - a + 0.05) * SR); tt = np.arange(n) / SR
-put(sfx, a, np.sin(2 * np.pi * np.cumsum(2400 - 1500 * tt / (b - a)) / SR) * np.minimum(1, tt / 0.05) * 0.35, db(-14))
+put(sfx, a, filt(rng.standard_normal(n), "bandpass", [300, 2500]) * (tt / (b - a)) ** 2 * 0.9, db(-14))
 put(sfx, b, baque(0.9, 40), db(-4))
 put(sfx, b + 0.02, filt(ruido(0.5), "bandpass", [200, 3000]) * env(int(0.5 * SR), 0.001, 0.08), db(-14))
 put(sfx, b + 0.05, vidro(0.6) * 0.6, db(-20), pan=-0.3)  # azulejos
@@ -191,7 +221,7 @@ for k, m in enumerate([55, 54, 53, 52]):
     f = nota(m) * (1 + (0.025 * np.sin(2 * np.pi * 5 * tt) if k == 3 else 0))
     tp(58.0 + k * 0.33, filt(2 * ((np.cumsum(f) / SR) % 1) - 1, "lowpass", 900) * np.minimum(1, tt / 0.03) * np.exp(-tt * 1.5), -13)
 trilha *= curva([(0, 1), (55.3, 1), (55.4, 0), (DUR, 0)])[:, None] + curva([(0, 0), (57.99, 0), (58.0, 1), (DUR, 1)])[:, None]
-mus += trilha * db(-10)
+mus += trilha * db(-14)
 
 # ---------- vozes ----------
 for i, f in enumerate(T["falas"]):
