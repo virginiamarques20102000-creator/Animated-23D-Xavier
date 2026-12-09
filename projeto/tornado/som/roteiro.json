@@ -1,0 +1,82 @@
+[
+ {
+  "ini": 0.3,
+  "quem": "EU",
+  "texto": "[relaxed] Olha que nuvem bonita... [pause] Pera. [nervous] Por que ela tá girando?"
+ },
+ {
+  "ini": 4.6,
+  "quem": "EU",
+  "texto": "[shouting] É um tornado! [panicked] Eu tô me cagando, eu tô me cagando!"
+ },
+ {
+  "ini": 8.6,
+  "quem": "NEIDE",
+  "texto": "[shouting] Menino! Recolhe as minhas calcinhas do varal!"
+ },
+ {
+  "ini": 11.8,
+  "quem": "EU",
+  "texto": "[shouting] Dona Neide, suas calcinhas já tão no outro bairro!"
+ },
+ {
+  "ini": 15.0,
+  "quem": "EU",
+  "texto": "[screaming] Uma vaca! Tem uma vaca voando!"
+ },
+ {
+  "ini": 19.8,
+  "quem": "EU",
+  "texto": "[panicked] Alô, Defesa Civil? Tem um tornado aqui!"
+ },
+ {
+  "ini": 23.0,
+  "quem": "ATENDENTE",
+  "texto": "[calm] Calma, senhor. Qual é o endereço?"
+ },
+ {
+  "ini": 25.5,
+  "quem": "EU",
+  "texto": "[shouting] Rua Cruzeiro, com C! C de Cristo, que só Ele me salva agora!"
+ },
+ {
+  "ini": 30.4,
+  "quem": "ATENDENTE",
+  "texto": "[calm] Procure um lugar seguro, longe das janelas."
+ },
+ {
+  "ini": 33.8,
+  "quem": "EU",
+  "texto": "[shouting] O lugar mais seguro é o banheiro!"
+ },
+ {
+  "ini": 37.2,
+  "quem": "EU",
+  "texto": "[relieved] Ótimo, porque eu tô precisando mesmo."
+ },
+ {
+  "ini": 42.0,
+  "quem": "EU",
+  "texto": "[screaming] Cadê o teto?! Levaram o teto!"
+ },
+ {
+  "ini": 46.6,
+  "quem": "NEIDE",
+  "texto": "[shouting] Menino! E as minhas calcinhas?!"
+ },
+ {
+  "ini": 49.6,
+  "quem": "EU",
+  "texto": "[shouting] Dona Neide, a senhora tá voando!"
+ },
+ {
+  "ini": 54.2,
+  "quem": "EU",
+  "texto": "[breathless] Acabou... eu sobrevivi..."
+ },
+ {
+  "ini": 56.7,
+  "quem": "EU",
+  "texto": "[whispers] ...agora eu me caguei de verdade."
+ }
+]
