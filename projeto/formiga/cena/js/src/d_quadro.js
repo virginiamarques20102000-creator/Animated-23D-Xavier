@@ -296,10 +296,10 @@
       });
     }
     // ---------- eu ----------
-    poseEu(t, cm);
+    pernasEu(t, cm);
     // ---------- foco, pós ----------
-    uDof.uFoco.value = cm.foco;
-    uDof.uK.value = 0.004;
+    uDof.uFoco.value = foco(t);
+    uDof.uK.value = 0.007;
     const s0 = camera.position.clone().project(camAnt); final.uniforms.uBlur.value.set(-s0.x * 0.5, -s0.y * 0.5).clampLength(0, 0.05);
     { const d = camera.getWorldDirection(V(0, 0, 0)).add(camera.position); const a = d.project(camAnt); final.uniforms.uBlur.value.set(-a.x * 0.5, -a.y * 0.5).clampLength(0, 0.015); }
     final.uniforms.uT.value = t;

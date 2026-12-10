@@ -602,10 +602,11 @@ export async function criarCena(canvas, T) {
 
   // ---------- EU: patas, antenas e mandíbulas em primeira pessoa ----------
   const corEu = "#d4561a";
-  const eu = new Formiga(corEu);
-  const euAnt = eu.antenas; const euMand = [-1, 1].map((s) => { const m = new THREE.Mesh(G.mandibula, new THREE.MeshPhysicalMaterial({ vertexColors: true, color: "#4a200c", roughness: 0.6, clearcoat: 0.2, clearcoatRoughness: 0.3 })); m.visible = false; return { s, m }; });
+  const eu = new Formiga(corEu, { corpo: false, olhos: false });
+  eu.mands.forEach((m) => eu.raiz.remove(m.m));
+  const euAnt = eu.antenas; const euMand = [-1, 1].map((s) => { const m = new THREE.Mesh(G.mandibula, new THREE.MeshPhysicalMaterial({ vertexColors: true, color: "#4a200c", roughness: 0.6, clearcoat: 0.2, clearcoatRoughness: 0.3 })); camera.add(m); return { s, m }; });
   // migalha que ele leva no fim (bem pequenininha)
-  const migalha = (() => { const g = new THREE.IcosahedronGeometry(1, 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const v = V(p.getX(i), p.getY(i), p.getZ(i)); v.multiplyScalar(1 + 0.25 * n1(v.x * 4 + 2) * n1(v.y * 4)); p.setXYZ(i, v.x, v.y * 0.7, v.z); } g.computeVertexNormals(); const m = new THREE.Mesh(g, M.biscoito); m.scale.setScalar(0.75); m.castShadow = true; eu.raiz.add(m); return m; })();
+  const migalha = (() => { const g = new THREE.IcosahedronGeometry(1, 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const v = V(p.getX(i), p.getY(i), p.getZ(i)); v.multiplyScalar(1 + 0.25 * n1(v.x * 4 + 2) * n1(v.y * 4)); p.setXYZ(i, v.x, v.y * 0.7, v.z); } g.computeVertexNormals(); const m = new THREE.Mesh(g, M.biscoito); m.scale.setScalar(0.13); camera.add(m); return m; })();
   // fios de refrigerante grudando nas patas
   const fiosRefri = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 8, 1), refriMat); m.geometry.translate(0, 0.5, 0); m.visible = false; scene.add(m); return m; });
 
@@ -645,7 +646,7 @@ export async function criarCena(canvas, T) {
   // posição do corpo (sobre o chão), sem câmera
   function corpoEu(t) {
     if (t < 17.45) {               // câmara
-      if (t < 15.2) return { p: L(0, 0.5, 2 + 2.9 * (1 - smooth(5.0, 5.6, t))), interno: true };
+      if (t < 15.2) return { p: L(0, 0.5, 2), interno: true };
       const k = smooth(15.2, 17.4, t);
       const pts = [L(0, 0.5, 2), L(20, 0.8, -2)]; for (let i = 0; i <= 8; i++) { const c = tun.getPointAt(i / 8 * 0.86); pts.push(c.clone().add(CO).add(V(0, -4.1, 0))); }
       const cv = new THREE.CatmullRomCurve3(pts); return { p: cv.getPointAt(k), interno: true, tun: true };
@@ -696,10 +697,8 @@ export async function criarCena(canvas, T) {
     [36.1, 4], [37.4, 220], [39.6, 140], [39.95, 30], [41.7, 75], [42.6, 6], [45.2, 6], [45.45, 30], [46.0, 22], [50.4, 12], [52.7, 9], [52.95, 3.6], [53.9, 3.6], [54.3, 9], [55.6, 22], [57.9, 22], [58.4, 250]];
   const foco = (t) => { let i = 0; while (i < FOCO.length - 2 && FOCO[i + 1][0] <= t) i++; const [a, fa] = FOCO[i], [b, fb] = FOCO[i + 1]; const k = smooth(a, a + Math.min(0.45, b - a), t); return Math.exp(lerp(Math.log(fa), Math.log(fb), k)); };
 
-  // 1 = de costas (acordando no começo; desmaio no fim)
-  const deitado = (t) => Math.max(1 - smooth(5.0, 5.6, t), smooth(58.3, 58.65, t));
   function cam(t) {
-    const c = corpoEu(t); let { yaw, pitch } = angulos(t); let roll = 0, fov = 78;
+    const c = corpoEu(t); let { yaw, pitch } = angulos(t); let roll = 0, fov = 84;
     const yC = angulos(Math.max(0, t - 0.2)).yaw;    // o corpo segue a cabeça com atraso
     let p;
     if (t < 5.6) {                                   // de costas na pétala
@@ -716,6 +715,7 @@ export async function criarCena(canvas, T) {
     if (t > 58.3) { const k = smooth(58.3, 58.7, t); p.y = lerp(p.y, c.p.y + 1.1, k); p.addScaledVector(dirDe(yC, 0), -1.4 * k); roll += 0.35 * k; }
     if (t > 36.0 && t < 36.8) p.y -= 0.8 * Math.sin(clamp((t - 36.0) / 0.8) * Math.PI);
     if (t > 33.6 && t < 36.0) p.y += 0.6 * smooth(33.6, 35.8, t);
+    { const w = janela(31.4, 32.6, 35.8, 36.2, t); if (w > 0) { p.addScaledVector(dirDe(yC, 0), -6 * w); p.y += 1.8 * w; pitch += 0.22 * w; } }   // empurrando o biscoito: cabeça um pouco pra trás, sem colar a tela nele
     let dir = dirDe(yaw, pitch);
     const seg = (alvo, k) => { if (k <= 0) return; const d2 = alvo.clone().sub(p).normalize(); dir.lerp(d2, k).normalize(); };
     seg(chefeCamara(t).add(V(0, 3.4, 0)), janela(6.45, 6.75, 12.05, 12.4, t) * 0.85 + janela(13.7, 14.1, 15.0, 15.25, t) * 0.8);
@@ -723,30 +723,9 @@ export async function criarCena(canvas, T) {
     seg(posTenis(t).add(V(0, 10, 0)), janela(37.6, 37.9, 39.5, 39.75, t) * 0.75);
     seg(CHEFE_F.clone().setY(altSolo(CHEFE_F.x, CHEFE_F.z) + 4.4), janela(50.8, 51.2, 52.6, 52.85, t) * 0.85 + janela(54.15, 54.4, 55.3, 55.5, t) * 0.85);
     seg(posFolha(t), janela(45.45, 45.7, 45.92, 46.02, t) * 0.6);
-    fov += -10 * janela(6.5, 7.2, 14.8, 15.2, t) - 14 * janela(27.0, 29.5, 33.3, 33.7, t) + 6 * janela(37.4, 37.8, 39.6, 39.9, t) + 6 * janela(39.9, 40.2, 41.3, 41.6, t) - 8 * janela(50.8, 51.3, 55.3, 55.6, t) + 8 * janela(55.4, 55.8, 57.8, 58.2, t) + 6 * smooth(58.3, 59.4, t);
+    fov += 6 * janela(37.4, 37.8, 39.6, 39.9, t) + 6 * janela(39.9, 40.2, 41.3, 41.6, t) + 8 * janela(55.4, 55.8, 57.8, 58.2, t) + 6 * smooth(58.3, 59.4, t);
     fov += 9 * Math.exp(-Math.max(0, t - T.pisao) * 4) * (t > T.pisao);
-    // ---------- TERCEIRA PESSOA: câmera atrás e acima da formiga, mais afastada ----------
-    const de3 = deitado(t), cab = c.p.clone().add(V(0, 2.0 - 1.2 * de3, 0)).addScaledVector(dirDe(yC, 0), 1.2 * (1 - de3));
-    const yawD = Math.atan2(dir.x, -dir.z), pitD = Math.asin(clamp(dir.y, -1, 1));
-    let dist = 21, alto = 5.5; if (c.folha) { dist = 22; alto = 10; }
-    const od = dirDe(yawD, clamp(pitD, -0.55, 0.22));
-    let p3 = cab.clone().addScaledVector(od, -dist).add(V(0, alto, 0));
-    let alvo = cab.clone().addScaledVector(dirDe(yawD, clamp(pitD, -0.7, 0.55)), 9);
-    if (c.tun) {                                     // no túnel: câmera vem logo atrás, pelo próprio túnel
-      const k = smooth(15.2, 15.6, t); p3.lerp(L(4, 9, 16), k); alvo.lerp(cab, k);   // fica na câmara vendo ele correr pro túnel
-    }
-    if (de3 > 0) {                                   // de costas (acordando / desmaio): visto de cima, girando devagar
-      const a = 0.9 + t * 0.12, cima = cab.clone().add(V(Math.sin(a) * 8, 17, Math.cos(a) * 8));
-      const k = de3; p3.lerp(cima, k); alvo.lerp(cab, k); roll *= 1 - k;
-    }
-    if (t < 5.6) { roll = 0; const k = smooth(5.0, 5.8, t); const cima = cab.clone().add(V(Math.sin(0.9 + t * 0.12) * 8, 17, Math.cos(0.9 + t * 0.12) * 8)); p3 = cima.lerp(p3, k);
-    }
-    const chao3 = c.interno ? CO.y + 1.0 : (c.folha ? c.p.y + 0.8 : altSolo(p3.x, p3.z) + 1.2);
-    if (p3.y < chao3) p3.y = chao3;
-    if (c.interno && !c.tun) { const r = Math.hypot(p3.x - CO.x, p3.z - CO.z); if (r > 40) { p3.x = CO.x + (p3.x - CO.x) * 40 / r; p3.z = CO.z + (p3.z - CO.z) * 40 / r; } }
-    const dir3 = alvo.clone().sub(p3).normalize();
-    const fov3 = 50 + (fov - 78) * 0.45;
-    return { p: p3, dir: dir3, fov: fov3, roll: roll * 0.5, corpo: c, yawCorpo: yC, s, foco: p3.distanceTo(cab), cab, deitado: de3 };
+    return { p, dir, fov, roll, corpo: c, yawCorpo: yC, s };
   }
   function poseCamera(t) {
     const c = cam(t), sh = tremor(t), mao = 0.03;
@@ -1054,10 +1033,10 @@ export async function criarCena(canvas, T) {
       });
     }
     // ---------- eu ----------
-    poseEu(t, cm);
+    pernasEu(t, cm);
     // ---------- foco, pós ----------
-    uDof.uFoco.value = cm.foco;
-    uDof.uK.value = 0.004;
+    uDof.uFoco.value = foco(t);
+    uDof.uK.value = 0.007;
     const s0 = camera.position.clone().project(camAnt); final.uniforms.uBlur.value.set(-s0.x * 0.5, -s0.y * 0.5).clampLength(0, 0.05);
     { const d = camera.getWorldDirection(V(0, 0, 0)).add(camera.position); const a = d.project(camAnt); final.uniforms.uBlur.value.set(-a.x * 0.5, -a.y * 0.5).clampLength(0, 0.015); }
     final.uniforms.uT.value = t;
