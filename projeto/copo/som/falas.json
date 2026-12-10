@@ -1,0 +1,68 @@
+[
+ {
+  "ini": 0.6,
+  "quem": "EU",
+  "texto": "[excited] Opa! Piscina com sabor de guaraná... [happy] hoje eu mereço!",
+  "dur": 3.98
+ },
+ {
+  "ini": 8.0,
+  "quem": "EU",
+  "texto": "[panicked] Ai, ai, escorreguei! [screaming] Socorro! Formiga não sabe nadar!",
+  "dur": 4.59
+ },
+ {
+  "ini": 15.0,
+  "quem": "EU",
+  "texto": "[relieved] Ufa... calma. [smug] Agora eu tô num iate de gelo. Tô rico!",
+  "dur": 4.06
+ },
+ {
+  "ini": 21.5,
+  "quem": "TIO",
+  "texto": "[confused] Ué... tem uma formiga no meu copo.",
+  "dur": 2.33
+ },
+ {
+  "ini": 24.3,
+  "quem": "TIA",
+  "texto": "[casual] Bebe assim mesmo, homem! Faz bem pra vista!",
+  "dur": 2.64
+ },
+ {
+  "ini": 27.0,
+  "quem": "EU",
+  "texto": "[shouting] FAZ BEM PRA VISTA?! QUEM INVENTOU ISSO?!",
+  "dur": 2.96
+ },
+ {
+  "ini": 31.5,
+  "quem": "EU",
+  "texto": "[screaming] NÃO! EU TENHO FAMÍLIA! EU TENHO BOLETO PRA PAGAR!",
+  "dur": 4.47
+ },
+ {
+  "ini": 40.5,
+  "quem": "EU",
+  "texto": "[scared] Tá escuro... tá quente... [disgusted] que bafo é esse?! [desperate] Cristo, me tira daqui! C de Cristo!",
+  "dur": 6.19
+ },
+ {
+  "ini": 47.0,
+  "quem": "TIO",
+  "texto": "[coughing] Cof! Cof! Cof!",
+  "dur": 2.69
+ },
+ {
+  "ini": 51.5,
+  "quem": "TIO",
+  "texto": "[amazed] Nossa... tô enxergando até a conta de luz!",
+  "dur": 3.65
+ },
+ {
+  "ini": 55.3,
+  "quem": "EU",
+  "texto": "[dazed] Faz bem pra vista... [sighs] pro meu psicológico é que não faz.",
+  "dur": 4.37
+ }
+]
