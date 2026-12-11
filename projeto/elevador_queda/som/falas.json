@@ -1,0 +1,98 @@
+[
+ {
+  "ini": 0.4,
+  "quem": "MAROMBA",
+  "texto": "[excited] Fala, vizinho! Hoje foi treino de perna, por isso eu vou de elevador!",
+  "dur": 3.95
+ },
+ {
+  "ini": 4.45,
+  "quem": "EU",
+  "texto": "[annoyed] Puta que pariu... doze andares com esse cheiro de whey.",
+  "dur": 2.96
+ },
+ {
+  "ini": 7.66,
+  "quem": "CIDA",
+  "texto": "[gasps] Ai, Jesus amado! Esse troço tá caindo!",
+  "dur": 3.26
+ },
+ {
+  "ini": 10.42,
+  "quem": "EU",
+  "texto": "[screaming] O CABO ARREBENTOU! A GENTE VAI MORRER, PORRA!",
+  "dur": 3.2
+ },
+ {
+  "ini": 13.42,
+  "quem": "JUVENAL",
+  "texto": "[annoyed] Calma, rapaz! Elevador tem de quatro a oito cabos, e cada um segura essa caixa sozinho!",
+  "dur": 7.05
+ },
+ {
+  "ini": 20.27,
+  "quem": "MAROMBA",
+  "texto": "[confident] Relaxa! Na hora que bater no chão, é só pular!",
+  "dur": 3.0
+ },
+ {
+  "ini": 23.27,
+  "quem": "JUVENAL",
+  "texto": "[sighs] Pular não adianta nada, mané. Você tá caindo junto com a cabine.",
+  "dur": 5.09
+ },
+ {
+  "ini": 27.96,
+  "quem": "VENDEDOR",
+  "texto": "[shouting] Olha o picolé! Aproveita, que é o último picolé da sua vida!",
+  "dur": 3.74
+ },
+ {
+  "ini": 31.1,
+  "quem": "EU",
+  "texto": "[screaming] TÁ CAINDO! TÁ CAINDO! EU ME CAGUEI TODO!",
+  "dur": 3.08
+ },
+ {
+  "ini": 34.33,
+  "quem": "JUVENAL",
+  "texto": "[proud] Tá vendo? Freio de segurança! Desceu rápido demais, ele trava no trilho.",
+  "dur": 5.25
+ },
+ {
+  "ini": 39.48,
+  "quem": "EU",
+  "texto": "[panicked] Arromba essa porta! Sai pelo teto, caralho!",
+  "dur": 2.55
+ },
+ {
+  "ini": 41.83,
+  "quem": "JUVENAL",
+  "texto": "[shouting] Nada de forçar porta nem sair pelo teto! Aperta o alarme e espera!",
+  "dur": 5.81
+ },
+ {
+  "ini": 47.74,
+  "quem": "EU",
+  "texto": "[panicked] O ar vai acabar! Vou morrer sufocado do lado do maromba!",
+  "dur": 3.21
+ },
+ {
+  "ini": 50.95,
+  "quem": "JUVENAL",
+  "texto": "[calm] O ar não acaba, elevador tem ventilação. O que acaba é a minha paciência.",
+  "dur": 5.95
+ },
+ {
+  "ini": 57.2,
+  "quem": "BOMBEIRO",
+  "texto": "[deadpan] Boa tarde. Vocês tão parados no térreo faz vinte minutos.",
+  "dur": 3.7
+ },
+ {
+  "ini": 60.95,
+  "quem": "EU",
+  "texto": "[screaming] VINTE MINUTOS?! EU ME CAGUEI NO TÉRREO?!",
+  "dur": 3.2
+ }
+]
