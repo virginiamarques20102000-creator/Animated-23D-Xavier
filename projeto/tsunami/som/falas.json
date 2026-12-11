@@ -1,0 +1,104 @@
+[
+ {
+  "ini": 0.4,
+  "quem": "EU",
+  "texto": "[relaxed] Ahh... praia, sol, água de coco geladinha... nada estraga esse dia.",
+  "dur": 6.28
+ },
+ {
+  "ini": 5.9,
+  "quem": "VENDEDOR",
+  "texto": "[shouting] Olha o picolé! Olha o queijo coalho! Água de coco!",
+  "dur": 4.39
+ },
+ {
+  "ini": 10.0,
+  "quem": "EU",
+  "texto": "[confused] Ué... cadê o mar? O mar foi embora?",
+  "dur": 1.9
+ },
+ {
+  "ini": 12.0,
+  "quem": "CIDA",
+  "texto": "[excited] Olha quanto peixe no chão! Hoje tem fritada, meu filho!",
+  "dur": 3.38
+ },
+ {
+  "ini": 15.4,
+  "quem": "EU",
+  "texto": "[nervous] Dona Cida, quando o mar recua assim é tsunami! Larga esse peixe!",
+  "dur": 3.74
+ },
+ {
+  "ini": 19.3,
+  "quem": "EU",
+  "texto": "[screaming] Puta que pariu! Olha o tamanho dessa onda!",
+  "dur": 3.72
+ },
+ {
+  "ini": 23.0,
+  "quem": "EU",
+  "texto": "[panicked] Corre, porra! Corre! Eu vou me cagar! Eu vou me cagar todinho!",
+  "dur": 3.46
+ },
+ {
+  "ini": 26.3,
+  "quem": "VENDEDOR",
+  "texto": "[shouting] Ô, moço! E o coco? Vai pagar não?!",
+  "dur": 3.09
+ },
+ {
+  "ini": 29.3,
+  "quem": "EU",
+  "texto": "[shouting] Pago no céu, meu irmão!",
+  "dur": 2.87
+ },
+ {
+  "ini": 32.2,
+  "quem": "EU",
+  "texto": "[panicked] Sobe na torre! Sobe, sobe, sobe!",
+  "dur": 2.28
+ },
+ {
+  "ini": 34.6,
+  "quem": "CIDA",
+  "texto": "[shouting] Tá rezando pra quem, menino?!",
+  "dur": 1.53
+ },
+ {
+  "ini": 36.1,
+  "quem": "EU",
+  "texto": "[screaming] Pra Cristo, Dona Cida! C de Cristo!",
+  "dur": 3.65
+ },
+ {
+  "ini": 42.0,
+  "quem": "EU",
+  "texto": "[gasping] Ai! Ai! Alguma coisa mordeu minha bunda! Um siri comeu minha bunda!",
+  "dur": 4.49
+ },
+ {
+  "ini": 46.6,
+  "quem": "CIDA",
+  "texto": "[cheerful] Pelo menos o peixe já vem temperado com sal!",
+  "dur": 2.36
+ },
+ {
+  "ini": 49.0,
+  "quem": "VENDEDOR",
+  "texto": "[shouting] Olha o picolé! Picolé de água salgada, dois por cinco!",
+  "dur": 3.97
+ },
+ {
+  "ini": 53.0,
+  "quem": "EU",
+  "texto": "[confused] Peraí... cadê minha sunga? A onda levou minha sunga!",
+  "dur": 3.1
+ },
+ {
+  "ini": 56.3,
+  "quem": "CIDA",
+  "texto": "[laughing] Tô vendo tudo, menino!",
+  "dur": 1.37
+ }
+]

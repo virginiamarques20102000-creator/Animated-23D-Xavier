@@ -1,0 +1,87 @@
+[
+ {
+  "ini": 0.4,
+  "quem": "EU",
+  "texto": "[relaxed] Ahh... praia, sol, água de coco geladinha... nada estraga esse dia."
+ },
+ {
+  "ini": 5.9,
+  "quem": "VENDEDOR",
+  "texto": "[shouting] Olha o picolé! Olha o queijo coalho! Água de coco!"
+ },
+ {
+  "ini": 10.0,
+  "quem": "EU",
+  "texto": "[confused] Ué... cadê o mar? O mar foi embora?"
+ },
+ {
+  "ini": 12.0,
+  "quem": "CIDA",
+  "texto": "[excited] Olha quanto peixe no chão! Hoje tem fritada, meu filho!"
+ },
+ {
+  "ini": 15.4,
+  "quem": "EU",
+  "texto": "[nervous] Dona Cida, quando o mar recua assim é tsunami! Larga esse peixe!"
+ },
+ {
+  "ini": 19.3,
+  "quem": "EU",
+  "texto": "[screaming] Puta que pariu! Olha o tamanho dessa onda!"
+ },
+ {
+  "ini": 23.0,
+  "quem": "EU",
+  "texto": "[panicked] Corre, porra! Corre! Eu vou me cagar! Eu vou me cagar todinho!"
+ },
+ {
+  "ini": 26.3,
+  "quem": "VENDEDOR",
+  "texto": "[shouting] Ô, moço! E o coco? Vai pagar não?!"
+ },
+ {
+  "ini": 29.3,
+  "quem": "EU",
+  "texto": "[shouting] Pago no céu, meu irmão!"
+ },
+ {
+  "ini": 32.2,
+  "quem": "EU",
+  "texto": "[panicked] Sobe na torre! Sobe, sobe, sobe!"
+ },
+ {
+  "ini": 34.6,
+  "quem": "CIDA",
+  "texto": "[shouting] Tá rezando pra quem, menino?!"
+ },
+ {
+  "ini": 36.1,
+  "quem": "EU",
+  "texto": "[screaming] Pra Cristo, Dona Cida! C de Cristo!"
+ },
+ {
+  "ini": 42.0,
+  "quem": "EU",
+  "texto": "[gasping] Ai! Ai! Alguma coisa mordeu minha bunda! Um siri comeu minha bunda!"
+ },
+ {
+  "ini": 46.6,
+  "quem": "CIDA",
+  "texto": "[cheerful] Pelo menos o peixe já vem temperado com sal!"
+ },
+ {
+  "ini": 49.0,
+  "quem": "VENDEDOR",
+  "texto": "[shouting] Olha o picolé! Picolé de água salgada, dois por cinco!"
+ },
+ {
+  "ini": 53.0,
+  "quem": "EU",
+  "texto": "[confused] Peraí... cadê minha sunga? A onda levou minha sunga!"
+ },
+ {
+  "ini": 56.3,
+  "quem": "CIDA",
+  "texto": "[laughing] Tô vendo tudo, menino!"
+ }
+]
