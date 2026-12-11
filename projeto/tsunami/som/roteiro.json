@@ -7,7 +7,7 @@
  {
   "ini": 6.2,
   "quem": "VENDEDOR",
-  "texto": "[shouting] Olha o picolé! Olha o queijo coalho! Óculos do Paraguai!"
+  "texto": "[shouting] Olha o picolé! Queijo coalho! Ray-Ban do Paraguai!"
  },
  {
   "ini": 10.45,
@@ -25,7 +25,7 @@
   "texto": "[nervous] Dona Cida, isso é tsunami! Larga esse peixe, mulher!"
  },
  {
-  "ini": 20.0,
+  "ini": 19.95,
   "quem": "EU",
   "texto": "[screaming] PUTA QUE PARIU! A ONDA É MAIOR QUE O PRÉDIO!"
  },
@@ -37,7 +37,7 @@
  {
   "ini": 26.8,
   "quem": "VENDEDOR",
-  "texto": "[shouting] Moço! E o coco? Eu aceito Pix!"
+  "texto": "[shouting] Ô, moço! E o coco? Aceito Pix!"
  },
  {
   "ini": 29.65,
@@ -55,7 +55,7 @@
   "texto": "[shouting] Tá rezando pra quem, menino?!"
  },
  {
-  "ini": 36.3,
+  "ini": 36.15,
   "quem": "EU",
   "texto": "[panicked] Pra Cristo! C de Cristo! [screaming] C DE CAGADO!"
  },
@@ -80,12 +80,12 @@
   "texto": "[panicked] Cadê minha sunga? [screaming] TÔ PELADO NO APOCALIPSE!"
  },
  {
-  "ini": 56.5,
+  "ini": 56.42,
   "quem": "CIDA",
   "texto": "[laughing] Tô vendo tudo, menino!"
  },
  {
-  "ini": 57.8,
+  "ini": 58.25,
   "quem": "EU",
   "texto": "[screaming] PARA DE OLHAR, DONA CIDA!"
  }
