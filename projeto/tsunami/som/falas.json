@@ -3,108 +3,108 @@
   "ini": 0.3,
   "quem": "EU",
   "texto": "[relaxed] Ahh... água de coco, sol e nenhum boleto. Hoje nem Jesus me tira daqui.",
-  "dur": 5.85
+  "dur": 4.21
  },
  {
   "ini": 6.2,
   "quem": "VENDEDOR",
-  "texto": "[shouting] Olha o picolé! Queijo coalho! Ray-Ban do Paraguai!",
-  "dur": 4.21
+  "texto": "[shouting] Olha o picolé! Olha o queijo coalho! Óculos do Paraguai!",
+  "dur": 2.87
  },
  {
   "ini": 10.45,
   "quem": "EU",
   "texto": "[confused] Ué... o mar foi comprar cigarro?",
-  "dur": 2.36
+  "dur": 1.82
  },
  {
   "ini": 12.4,
   "quem": "CIDA",
   "texto": "[excited] Quanto peixe de graça! Hoje tem moqueca, meu filho!",
-  "dur": 4.0
+  "dur": 2.82
  },
  {
   "ini": 16.45,
   "quem": "EU",
   "texto": "[nervous] Dona Cida, isso é tsunami! Larga esse peixe, mulher!",
-  "dur": 3.45
+  "dur": 3.55
  },
  {
-  "ini": 19.95,
+  "ini": 20.0,
   "quem": "EU",
   "texto": "[screaming] PUTA QUE PARIU! A ONDA É MAIOR QUE O PRÉDIO!",
-  "dur": 3.16
+  "dur": 2.22
  },
  {
   "ini": 23.15,
   "quem": "EU",
   "texto": "[screaming] CORRE, PORRA! EU VOU ME CAGAR! JÁ ME CAGUEI!",
-  "dur": 3.6
+  "dur": 2.66
  },
  {
   "ini": 26.8,
   "quem": "VENDEDOR",
-  "texto": "[shouting] Ô, moço! E o coco? Aceito Pix!",
-  "dur": 2.79
+  "texto": "[shouting] Moço! E o coco? Eu aceito Pix!",
+  "dur": 2.35
  },
  {
   "ini": 29.65,
   "quem": "EU",
   "texto": "[shouting] Manda a cobrança pro Poseidon!",
-  "dur": 2.16
+  "dur": 1.64
  },
  {
   "ini": 32.2,
   "quem": "EU",
   "texto": "[screaming] SOBE! SOBE, DESGRAÇA!",
-  "dur": 2.76
+  "dur": 1.81
  },
  {
   "ini": 34.85,
   "quem": "CIDA",
   "texto": "[shouting] Tá rezando pra quem, menino?!",
-  "dur": 1.68
+  "dur": 1.44
  },
  {
-  "ini": 36.15,
+  "ini": 36.3,
   "quem": "EU",
   "texto": "[panicked] Pra Cristo! C de Cristo! [screaming] C DE CAGADO!",
-  "dur": 3.4
+  "dur": 2.53
  },
  {
   "ini": 42.1,
   "quem": "EU",
   "texto": "[screaming] AAAI! UM SIRI! O SIRI COMEU MINHA BUNDA!",
-  "dur": 3.91
+  "dur": 2.48
  },
  {
   "ini": 46.3,
   "quem": "CIDA",
   "texto": "[laughing] Pelo menos o siri almoçou, meu filho!",
-  "dur": 3.05
+  "dur": 1.97
  },
  {
   "ini": 49.4,
   "quem": "VENDEDOR",
   "texto": "[shouting] Olha o picolé! Picolé sabor tsunami, dois por cinco!",
-  "dur": 4.03
+  "dur": 3.0
  },
  {
   "ini": 53.45,
   "quem": "EU",
   "texto": "[panicked] Cadê minha sunga? [screaming] TÔ PELADO NO APOCALIPSE!",
-  "dur": 2.95
+  "dur": 2.45
  },
  {
   "ini": 56.5,
   "quem": "CIDA",
   "texto": "[laughing] Tô vendo tudo, menino!",
-  "dur": 2.47
+  "dur": 1.24
  },
  {
   "ini": 57.8,
   "quem": "EU",
   "texto": "[screaming] PARA DE OLHAR, DONA CIDA!",
-  "dur": 1.7
+  "dur": 1.56
  }
 ]
