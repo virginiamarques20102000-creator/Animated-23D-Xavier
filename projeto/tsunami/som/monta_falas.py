@@ -3,7 +3,7 @@
 import json, numpy as np, soundfile as sf
 from scipy.signal import resample_poly
 R = json.load(open("som/roteiro.json"))
-FONTE = {i: 'som/rapido' for i in range(40)}  # falas aceleradas 7% (atempo, mesmo tom)
+FONTE = {}  # sem aceleração: a v3 já fala no ritmo natural
 out = []
 for i, f in enumerate(R):
     x, sr = sf.read(f"{FONTE.get(i,'som/eleven')}/{i:02d}.wav")

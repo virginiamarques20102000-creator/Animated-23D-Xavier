@@ -73,5 +73,5 @@
     const dir = c.dir.clone().applyAxisAngle(V(0, 1, 0), ruido(t + 2, 0.45) * 0.035 + ruido(t + 11, 11) * 0.016 * s).applyAxisAngle(V(1, 0, 0), ruido(t + 4, 0.4) * 0.025 + ruido(t + 13, 10) * 0.014 * s);
     return { p: c.p.clone().add(off), dir, fov: c.fov, roll: c.roll + ruido(t + 7, 0.35) * 0.05 + ruido(t + 17, 9) * 0.03 * s + bx * 0.9, onde: c.onde, passo: c.passo };
   }
-  function aplicaCamera(cm, cmr) { cmr.position.copy(cm.p); cmr.up.set(0, 1, 0); cmr.lookAt(cm.p.clone().add(cm.dir)); cmr.rotateZ(cm.roll); cmr.fov = cm.fov; cmr.updateProjectionMatrix(); cmr.updateMatrixWorld(); }
+  function aplicaCamera(cm, cmr) { cmr.position.copy(cm.p); cmr.up.set(0, 1, 0); cmr.lookAt(cm.p.clone().add(cm.dir)); cmr.rotateZ(cm.roll); cmr.fov = 2 * Math.atan(Math.tan(cm.fov * D / 2) * 1.39) / D; cmr.updateProjectionMatrix(); cmr.updateMatrixWorld(); }
   const camAnt = new THREE.PerspectiveCamera(66, W / H, 0.05, 6000);

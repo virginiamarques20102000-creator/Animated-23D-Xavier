@@ -5,7 +5,7 @@
     "vend_cabeca", "vend_queixo", "vend_tronco", "vend_braco", "vend_antebraco", "vend_coxa", "vend_canela"]) G[n] = await carregaMalha(n);
   function espelhaX(g) { const h = g.clone(); h.scale(-1, 1, 1); const ix = h.index.array; for (let i = 0; i < ix.length; i += 3) { const t = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = t; } h.index.needsUpdate = true; h.computeVertexNormals(); return h; }
   const GE = {}; const espelho = (n) => GE[n] || (GE[n] = espelhaX(G[n]));
-  const texIris = (cor) => canvasTex(128, 128, (g, w) => { g.fillStyle = "#f2efe8"; g.fillRect(0, 0, w, w); const r = g.createRadialGradient(w / 2, w / 2, 4, w / 2, w / 2, 30); r.addColorStop(0, "#050302"); r.addColorStop(0.32, "#050302"); r.addColorStop(0.38, cor); r.addColorStop(0.92, cor); r.addColorStop(1, "#1a120c"); g.fillStyle = r; g.beginPath(); g.arc(w / 2, w / 2, 30, 0, 7); g.fill(); g.fillStyle = "rgba(255,255,255,0.9)"; g.beginPath(); g.arc(w / 2 + 9, w / 2 - 9, 5, 0, 7); g.fill(); });
+  const texIris = (cor) => canvasTex(128, 128, (g, w) => { g.fillStyle = "#f7f3ea"; g.fillRect(0, 0, w, w); g.fillStyle = "#120c08"; g.beginPath(); g.arc(w / 2, w / 2, 23, 0, 7); g.fill(); g.fillStyle = "#ffffff"; g.beginPath(); g.arc(w / 2 + 8, w / 2 - 8, 5, 0, 7); g.fill(); });   // olho de desenho: branco grande, pupila preta
   const HING = V(0.0, 0.122, 0.005);
   class Pessoa {
     constructor(nome, { iris = "#4a3420", escala = 1, tinta = null, pai = scene } = {}) {
@@ -20,9 +20,9 @@
       this.olhos = [];
       const mo = new THREE.MeshPhysicalMaterial({ map: texIris(iris), roughness: 0.1, clearcoat: 1 }), mp = new THREE.MeshStandardMaterial({ color: mat.color.clone().multiply(new THREE.Color(nome === "cida" ? "#c98a63" : "#9a6242")), roughness: 0.6 });
       for (const s of [-1, 1]) {
-        const g = new THREE.Group(); g.position.set(0.031 * s, 0.164, 0.081); this.pesc.add(g);
-        const o = new THREE.Mesh(new THREE.SphereGeometry(0.0128, 20, 14).rotateY(-Math.PI / 2), mo); const oo = new THREE.Group(); oo.add(o); g.add(oo);
-        const pal = new THREE.Mesh(new THREE.SphereGeometry(0.0136, 18, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), mp); const pg = new THREE.Group(); pg.add(pal); g.add(pg);
+        const g = new THREE.Group(); g.position.set(0.034 * s, 0.166, 0.083); this.pesc.add(g);
+        const o = new THREE.Mesh(new THREE.SphereGeometry(0.0185, 20, 14).rotateY(-Math.PI / 2), mo); const oo = new THREE.Group(); oo.add(o); g.add(oo);
+        const pal = new THREE.Mesh(new THREE.SphereGeometry(0.0195, 18, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), mp); const pg = new THREE.Group(); pg.add(pal); g.add(pg);
         this.olhos.push({ g, oo, pg });
       }
       this.bracos = []; this.pernas = [];

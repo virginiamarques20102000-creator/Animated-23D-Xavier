@@ -7,7 +7,7 @@
   const COC_GLSL = `uniform sampler2D tProf; uniform float uNear, uFar, uFoco, uK, uKPerto, uCocMax;
     float distDe(vec2 uv){ float d = texture2D(tProf, uv).x; return (uNear*uFar)/(uFar - d*(uFar-uNear)); }
     float cocDe(float z){ float c = 1. - uFoco/z; c = c>0. ? c*uK : -c*uK*uKPerto; return min(c, uCocMax); }`;
-  const uDof = { tCor: { value: rtCena.texture }, tProf: { value: rtCena.depthTexture }, uNear: { value: 0.05 }, uFar: { value: 6000 }, uFoco: { value: 10 }, uK: { value: 0.006 }, uKPerto: { value: 0.35 }, uCocMax: { value: 0.008 }, uAsp: { value: W / H }, uRes: { value: new THREE.Vector2(RW / 2, RH / 2) } };
+  const uDof = { tCor: { value: rtCena.texture }, tProf: { value: rtCena.depthTexture }, uNear: { value: 0.05 }, uFar: { value: 6000 }, uFoco: { value: 10 }, uK: { value: 0.0022 }, uKPerto: { value: 0.25 }, uCocMax: { value: 0.0035 }, uAsp: { value: W / H }, uRes: { value: new THREE.Vector2(RW / 2, RH / 2) } };
   const quadDof = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: uDof, depthTest: false, depthWrite: false,
     vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
     fragmentShader: `uniform sampler2D tCor; uniform float uAsp; uniform vec2 uRes; ${COC_GLSL} varying vec2 vUv;
@@ -24,10 +24,25 @@
   const combina = new ShaderPass(new THREE.ShaderMaterial({ uniforms: { tDiffuse: { value: null }, tCor: { value: rtCena.texture }, tProf: { value: rtCena.depthTexture }, tDof: { value: rtDof.texture }, uNear: uDof.uNear, uFar: uDof.uFar, uFoco: uDof.uFoco, uK: uDof.uK, uKPerto: uDof.uKPerto, uCocMax: uDof.uCocMax, uRes: { value: new THREE.Vector2(RW, RH) } },
     vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
     fragmentShader: `uniform sampler2D tCor, tDof; uniform vec2 uRes; ${COC_GLSL} varying vec2 vUv;
+      float invZ(vec2 uv){ return 1./distDe(uv); }
       void main(){ vec3 a = texture2D(tCor, vUv).rgb; vec4 b = texture2D(tDof, vUv); float c = max(cocDe(distDe(vUv)), b.a);
-        float k = smoothstep(0.7/uRes.x, 2.6/uRes.x, c); gl_FragColor = vec4(mix(a, b.rgb, k), 1.); }` }));
+        float k = smoothstep(0.7/uRes.x, 2.6/uRes.x, c); vec3 col = mix(a, b.rgb, k);
+        // contorno de tinta: laplaciano de 1/z (zero em qualquer plano; acende em silhuetas e quinas)
+        float d0 = texture2D(tProf, vUv).x;
+        if (d0 < 0.99999) {
+          vec2 px = vec2(uRes.x/380.) / uRes; float z0 = invZ(vUv); float e = 0.;
+          for (int i = 0; i < 4; i++) { vec2 o = (i==0? vec2(1.,0.) : i==1? vec2(0.,1.) : i==2? vec2(0.7,0.7) : vec2(0.7,-0.7)) * px;
+            float zp = invZ(vUv + o), zm = invZ(vUv - o);
+            float sil = max(abs(zp - z0), abs(zm - z0)) / z0;                  // degrau (silhueta)
+            float qui = abs(zp + zm - 2.*z0) / z0;                              // dobra (quina)
+            e = max(e, max(smoothstep(0.035, 0.09, sil), smoothstep(0.006, 0.018, qui))); }
+          float dist = 1./z0; e *= 1. - smoothstep(90., 400., dist);            // longe, o traço some na névoa
+          e *= 1. - k*0.3;
+          col = mix(col, col*0.12 + vec3(0.06, 0.038, 0.026), e);
+        }
+        gl_FragColor = vec4(col, 1.); }` }));
   composer.addPass(combina);
-  const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.14, 0.5, 0.92); composer.addPass(bloom);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.06, 0.4, 0.95); composer.addPass(bloom);
   composer.addPass(new OutputPass());
   const final = new ShaderPass({
     uniforms: { tDiffuse: { value: null }, uBlur: { value: new THREE.Vector2() }, uT: { value: 0 }, uAb: { value: 0.003 }, uRes: { value: new THREE.Vector2(RW, RH) }, uMolhado: { value: 0 }, uAgua: { value: 0 }, uBranco: { value: 0 }, uPreto: { value: 0 } },
@@ -35,6 +50,8 @@
     fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 uBlur, uRes; uniform float uT,uAb,uMolhado,uAgua,uBranco,uPreto; varying vec2 vUv;
       float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
       void main(){ vec2 uv = vUv;
+        // lente olho-de-peixe (barril) como na referência; a câmera renderiza mais aberta para compensar o zoom do centro
+        { vec2 q = (uv - .5) * vec2(0.5625, 1.) * 2.; float r2 = dot(q, q); q *= (1. + 0.30*r2) / (1. + 0.30*1.3164); uv = q / vec2(0.5625, 1.) * .5 + .5; }
         // lente molhada: gotas grandes escorrendo
         if(uMolhado>0.){ for(int i=0;i<9;i++){ float fi=float(i); vec2 c=vec2(fract(sin(fi*12.7)*437.5), fract(sin(fi*7.3)*91.1)*1.2 - uT*0.05*(1.+fract(fi*0.37))); c.y=fract(c.y);
             vec2 q=(uv-c)*vec2(1.,1.78); float r=length(q); float rr=0.03+0.03*fract(fi*0.61); float g=smoothstep(rr, rr*0.4, r);
@@ -45,10 +62,12 @@
           c+=vec3(texture2D(tDiffuse,u+dd).r,texture2D(tDiffuse,u).g,texture2D(tDiffuse,u-dd).b)*wi; w+=wi; }
         c/=w;
         c = mix(c, c*vec3(0.45,0.95,1.0)+vec3(0.0,0.06,0.07), uAgua);
-        float l = dot(c, vec3(0.299,0.587,0.114)); c = mix(vec3(l), c, 1.22);
-        c = mix(c, c*c*(3.-2.*c), 0.22);
-        vec2 q=vUv-.5; q.x*=0.6; c*=mix(1., smoothstep(.8,.18,length(q)), .28 + .4*uAgua);
-        float g=h(floor(vUv*uRes)+fract(uT*7.)*91.)-.5; c+=g*0.018;
+        // gradação da referência: quente, um pouco dessaturada, contraste baixo, pretos levantados (marrom), vinheta, grão
+        float l = dot(c, vec3(0.299,0.587,0.114)); c = mix(vec3(l), c, 0.9);
+        c = c*vec3(1.05, 0.985, 0.88) + vec3(0.035, 0.022, 0.012)*(1.-l);
+        c = mix(c, smoothstep(0.0, 1.0, c), 0.12);
+        vec2 q=vUv-.5; q.x*=0.6; c*=mix(1., smoothstep(.82,.2,length(q)), .38 + .3*uAgua);
+        float g=h(floor(vUv*uRes*0.5)+fract(uT*7.)*91.)-.5; c+=g*0.026;
         c = mix(c, vec3(0.97,1.,1.), uBranco); c *= 1.-uPreto;
         gl_FragColor=vec4(c,1.); }`,
   });

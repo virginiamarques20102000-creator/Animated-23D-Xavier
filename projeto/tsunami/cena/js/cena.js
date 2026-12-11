@@ -38,7 +38,7 @@ const CEU_GLSL = `
   uniform vec3 uSol;
   vec3 ceu(vec3 d){
     float h = max(d.y, 0.);
-    vec3 c = mix(vec3(0.62, 0.80, 0.95), vec3(0.10, 0.34, 0.80), pow(h, 0.45));
+    vec3 c = mix(vec3(0.93, 0.80, 0.66), vec3(0.24, 0.47, 0.78), pow(h, 0.5));
     float s = max(dot(d, uSol), 0.);
     c += vec3(1., 0.92, 0.75) * (pow(s, 900.) * 60. + pow(s, 12.) * 0.25);
     if (d.y < 0.) c = mix(c, vec3(0.42, 0.55, 0.6), clamp(-d.y * 6., 0., 1.));
@@ -66,7 +66,7 @@ export async function criarCena(canvas, T) {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
-  const COR_NEVOA = new THREE.Color().setRGB(0.62, 0.78, 0.9);
+  const COR_NEVOA = new THREE.Color().setRGB(0.86, 0.78, 0.7);
   scene.fog = new THREE.FogExp2(COR_NEVOA.clone(), 0.0011);
   const camera = new THREE.PerspectiveCamera(64, W / H, 0.05, 6000); scene.add(camera);
   const std = (cor, rug = 0.6, metal = 0, extra = {}) => new THREE.MeshStandardMaterial({ color: cor, roughness: rug, metalness: metal, ...extra });
@@ -99,10 +99,11 @@ export async function criarCena(canvas, T) {
       void main(){ vec3 d = normalize(vD); vec3 c = ceu(d);
         if (d.y > 0.0) { vec2 p = d.xz / (d.y + 0.08) * 1.3 + vec2(uTempo*0.004, 0.);
           float n = fbm2(p*1.1) * 0.7 + fbm2(p*3.7 + 4.) * 0.3;
-          float cob = smoothstep(0.52, 0.72, n) * smoothstep(0.0, 0.12, d.y) * (1. - smoothstep(0.5, 0.9, d.y));
-          float lum = 0.85 + 0.5 * smoothstep(0.5, 0.85, fbm2(p*2.3 + vec2(0.3, 0.9)));
+          float cob = smoothstep(0.58, 0.6, n) * smoothstep(0.0, 0.12, d.y) * (1. - smoothstep(0.5, 0.9, d.y));
+          float borda = smoothstep(0.58, 0.6, n) * (1. - smoothstep(0.6, 0.625, n));   // traço da nuvem (desenho)
+          float lum = 0.86 + 0.3 * step(0.55, fbm2(p*2.3 + vec2(0.3, 0.9))) + 0.12 * step(0.66, n);
           vec3 nuvem = vec3(1.02, 1.0, 0.97) * lum * 1.15 + vec3(1.,0.9,0.7)*pow(max(dot(d,uSol),0.),6.)*0.4;
-          c = mix(c, nuvem, cob * 0.92); }
+          c = mix(c, nuvem, cob * 0.95); c = mix(c, vec3(0.42, 0.36, 0.34), borda * 0.55 * smoothstep(0.0, 0.1, d.y)); }
         gl_FragColor = vec4(c, 1.); }` });
   const ceuM = new THREE.Mesh(new THREE.SphereGeometry(4000, 48, 24), matCeu); ceuM.frustumCulled = false; scene.add(ceuM);
   { const envCena = new THREE.Scene(); const s2 = new THREE.Mesh(new THREE.SphereGeometry(100, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { uSol },
@@ -146,6 +147,7 @@ export async function criarCena(canvas, T) {
       float hx = fbm2((p+vec2(e,0.))*0.35 + vec2(t*0.05, t*0.07)) + 0.5*fbm2((p+vec2(e,0.))*1.3 - vec2(t*0.12, -t*0.09));
       float hz = fbm2((p+vec2(0.,e))*0.35 + vec2(t*0.05, t*0.07)) + 0.5*fbm2((p+vec2(0.,e))*1.3 - vec2(t*0.12, -t*0.09));
       return normalize(vec3((h0-hx)/e*amp, 1., (h0-hz)/e*amp)); }
+    vec3 toonAgua(vec3 c){ float l = dot(c, vec3(0.3,0.55,0.15)) + 1e-4; float q = (floor(l*6.) + smoothstep(0.35, 0.65, fract(l*6.))) / 6.; return mix(c, c*q/l, 0.75); }
     vec3 aplicaNevoa(vec3 c, float dist){ float f = 1. - exp(-uDens*uDens*dist*dist); return mix(c, uNevoa, f); }`;
   const uNivel = { value: 0 };
   const matMar = new THREE.ShaderMaterial({ transparent: true, depthWrite: true, uniforms: { uTempo, uSol, uNevoa, uDens, uNivel, uTurvo: { value: 0 }, uEspuma: { value: 1 } },
@@ -169,7 +171,7 @@ export async function criarCena(canvas, T) {
         float manchas = smoothstep(0.62, 0.8, fbm2(vM.xz*0.6 + vec2(uTempo*0.1, uTempo*0.03))) * (0.25 + uTurvo*1.2);
         float esp = clamp(beira * smoothstep(0.35, 0.6, fbm2(vM.xz*1.8 + uTempo*0.3)) * 1.6 + manchas * smoothstep(0.45, 0.6, fbm2(vM.xz*4.)), 0., 1.);
         c = mix(c, vec3(0.95, 0.97, 0.96) * (0.6 + 0.5*max(dot(N, uSol), 0.)), esp);
-        c = aplicaNevoa(c, dist);
+        c = aplicaNevoa(toonAgua(c), dist);
         float a = mix(smoothstep(0.0, 0.9, prof), 1., max(uTurvo, esp));
         gl_FragColor = vec4(c, clamp(a + fr*0.4, 0., 1.)); }` });
   const mar = new THREE.Mesh(new THREE.PlaneGeometry(6000, 3400, 1, 1).rotateX(-Math.PI / 2).translate(0, 0, -1400), matMar); mar.renderOrder = 1; scene.add(mar);
@@ -215,7 +217,7 @@ export async function criarCena(canvas, T) {
         float turb = fbm2(vec2(vM.x*0.5, vM.y*0.5 + vM.z*0.5) + t*0.7);
         float esp = clamp(crista * smoothstep(0.3, 0.55, turb + 0.12) * 1.3 + riscos + pe * smoothstep(0.35, 0.6, turb), 0., 1.);
         c = mix(c, vec3(0.96, 0.98, 0.98) * (0.55 + 0.55*max(dot(N, uSol), 0.)), esp);
-        gl_FragColor = vec4(aplicaNevoa(c, dist), 1.); }`,
+        gl_FragColor = vec4(aplicaNevoa(toonAgua(c), dist), 1.); }`,
   });
   const onda = new THREE.Mesh(gOnda, matOnda); onda.frustumCulled = false; scene.add(onda);
   function atualizaOnda(t) {
@@ -384,7 +386,7 @@ export async function criarCena(canvas, T) {
     "vend_cabeca", "vend_queixo", "vend_tronco", "vend_braco", "vend_antebraco", "vend_coxa", "vend_canela"]) G[n] = await carregaMalha(n);
   function espelhaX(g) { const h = g.clone(); h.scale(-1, 1, 1); const ix = h.index.array; for (let i = 0; i < ix.length; i += 3) { const t = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = t; } h.index.needsUpdate = true; h.computeVertexNormals(); return h; }
   const GE = {}; const espelho = (n) => GE[n] || (GE[n] = espelhaX(G[n]));
-  const texIris = (cor) => canvasTex(128, 128, (g, w) => { g.fillStyle = "#f2efe8"; g.fillRect(0, 0, w, w); const r = g.createRadialGradient(w / 2, w / 2, 4, w / 2, w / 2, 30); r.addColorStop(0, "#050302"); r.addColorStop(0.32, "#050302"); r.addColorStop(0.38, cor); r.addColorStop(0.92, cor); r.addColorStop(1, "#1a120c"); g.fillStyle = r; g.beginPath(); g.arc(w / 2, w / 2, 30, 0, 7); g.fill(); g.fillStyle = "rgba(255,255,255,0.9)"; g.beginPath(); g.arc(w / 2 + 9, w / 2 - 9, 5, 0, 7); g.fill(); });
+  const texIris = (cor) => canvasTex(128, 128, (g, w) => { g.fillStyle = "#f7f3ea"; g.fillRect(0, 0, w, w); g.fillStyle = "#120c08"; g.beginPath(); g.arc(w / 2, w / 2, 23, 0, 7); g.fill(); g.fillStyle = "#ffffff"; g.beginPath(); g.arc(w / 2 + 8, w / 2 - 8, 5, 0, 7); g.fill(); });   // olho de desenho: branco grande, pupila preta
   const HING = V(0.0, 0.122, 0.005);
   class Pessoa {
     constructor(nome, { iris = "#4a3420", escala = 1, tinta = null, pai = scene } = {}) {
@@ -399,9 +401,9 @@ export async function criarCena(canvas, T) {
       this.olhos = [];
       const mo = new THREE.MeshPhysicalMaterial({ map: texIris(iris), roughness: 0.1, clearcoat: 1 }), mp = new THREE.MeshStandardMaterial({ color: mat.color.clone().multiply(new THREE.Color(nome === "cida" ? "#c98a63" : "#9a6242")), roughness: 0.6 });
       for (const s of [-1, 1]) {
-        const g = new THREE.Group(); g.position.set(0.031 * s, 0.164, 0.081); this.pesc.add(g);
-        const o = new THREE.Mesh(new THREE.SphereGeometry(0.0128, 20, 14).rotateY(-Math.PI / 2), mo); const oo = new THREE.Group(); oo.add(o); g.add(oo);
-        const pal = new THREE.Mesh(new THREE.SphereGeometry(0.0136, 18, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), mp); const pg = new THREE.Group(); pg.add(pal); g.add(pg);
+        const g = new THREE.Group(); g.position.set(0.034 * s, 0.166, 0.083); this.pesc.add(g);
+        const o = new THREE.Mesh(new THREE.SphereGeometry(0.0185, 20, 14).rotateY(-Math.PI / 2), mo); const oo = new THREE.Group(); oo.add(o); g.add(oo);
+        const pal = new THREE.Mesh(new THREE.SphereGeometry(0.0195, 18, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), mp); const pg = new THREE.Group(); pg.add(pal); g.add(pg);
         this.olhos.push({ g, oo, pg });
       }
       this.bracos = []; this.pernas = [];
@@ -612,8 +614,45 @@ export async function criarCena(canvas, T) {
     const dir = c.dir.clone().applyAxisAngle(V(0, 1, 0), ruido(t + 2, 0.45) * 0.035 + ruido(t + 11, 11) * 0.016 * s).applyAxisAngle(V(1, 0, 0), ruido(t + 4, 0.4) * 0.025 + ruido(t + 13, 10) * 0.014 * s);
     return { p: c.p.clone().add(off), dir, fov: c.fov, roll: c.roll + ruido(t + 7, 0.35) * 0.05 + ruido(t + 17, 9) * 0.03 * s + bx * 0.9, onde: c.onde, passo: c.passo };
   }
-  function aplicaCamera(cm, cmr) { cmr.position.copy(cm.p); cmr.up.set(0, 1, 0); cmr.lookAt(cm.p.clone().add(cm.dir)); cmr.rotateZ(cm.roll); cmr.fov = cm.fov; cmr.updateProjectionMatrix(); cmr.updateMatrixWorld(); }
+  function aplicaCamera(cm, cmr) { cmr.position.copy(cm.p); cmr.up.set(0, 1, 0); cmr.lookAt(cm.p.clone().add(cm.dir)); cmr.rotateZ(cm.roll); cmr.fov = 2 * Math.atan(Math.tan(cm.fov * D / 2) * 1.39) / D; cmr.updateProjectionMatrix(); cmr.updateMatrixWorld(); }
   const camAnt = new THREE.PerspectiveCamera(66, W / H, 0.05, 6000);
+
+  // ======================= VISUAL "DESENHO 3D" (estudo do vídeo de referência) =======================
+  // Referência: cel-shading em 2 faixas (luz chapada + sombra), quase sem brilho especular, sombra projetada macia,
+  // sujeira/manchas escuras pintadas nas superfícies, contorno marrom-escuro (feito no pós, pela profundidade),
+  // lente olho-de-peixe forte, paleta quente e levemente dessaturada, pretos levantados, vinheta e grão.
+  const TOON_FUNC = `
+    float toonNL(float d){ return smoothstep(0.0, 0.07, d) * 0.74 + smoothstep(0.40, 0.47, d) * 0.26; }
+    float tHash(vec3 p){ p = fract(p*0.3183099 + .1); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+    float tNoise(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*(3.-2.*f);
+      return mix(mix(mix(tHash(i), tHash(i+vec3(1,0,0)), f.x), mix(tHash(i+vec3(0,1,0)), tHash(i+vec3(1,1,0)), f.x), f.y),
+                 mix(mix(tHash(i+vec3(0,0,1)), tHash(i+vec3(1,0,1)), f.x), mix(tHash(i+vec3(0,1,1)), tHash(i+vec3(1,1,1)), f.x), f.y), f.z); }`;
+  const LUZ_TOON = THREE.ShaderChunk.lights_physical_pars_fragment.replace(
+    "vec3 irradiance = dotNL * directLight.color;", "vec3 irradiance = toonNL( dot( geometryNormal, directLight.direction ) ) * directLight.color;");
+  function toonifica(mat) {
+    if (!mat || !mat.isMeshStandardMaterial || mat.userData.toon) return;
+    mat.userData.toon = true;
+    const prev = mat.onBeforeCompile && mat.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile ? mat.onBeforeCompile : null;
+    const suja = mat.userData.suja ?? 1;
+    mat.onBeforeCompile = (sh, r) => {
+      if (prev) prev.call(mat, sh, r);
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vToonO;")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvToonO = position;");
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vToonO; ${TOON_FUNC}`)
+        .replace("#include <lights_physical_pars_fragment>", LUZ_TOON)
+        .replace("#include <color_fragment>", `#include <color_fragment>
+          { float gm = tNoise(vToonO*2.3)*0.55 + tNoise(vToonO*7.9 + 3.1)*0.3 + tNoise(vToonO*23.)*0.15;
+            diffuseColor.rgb *= 1. - ${(0.2 * suja).toFixed(3)}*smoothstep(0.52, 0.82, gm); }`)
+        .replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
+          reflectedLight.directSpecular *= 0.12; reflectedLight.indirectSpecular *= 0.3;`);
+    };
+    mat.customProgramCacheKey = () => "toon|" + suja + "|" + (prev ? prev.toString() : "");
+    mat.needsUpdate = true;
+  }
+  scene.traverse((o) => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(toonifica); });
+  // luz de fim de tarde quente (a referência é toda banhada numa luz âmbar), ambiente quente e forte para sombras claras
+  sol.color.set("#ffd6a0"); sol.intensity = 2.7; sol.shadow.radius = 6;
+  hemi.color.set("#f3d6b4"); hemi.groundColor.set("#b98a62"); hemi.intensity = 0.95; scene.environmentIntensity = 0.45;
 
   // ======================= PÓS: profundidade de campo, bloom, tone mapping, lente =======================
   const RW = Math.round(W * PR), RH = Math.round(H * PR);
@@ -623,7 +662,7 @@ export async function criarCena(canvas, T) {
   const COC_GLSL = `uniform sampler2D tProf; uniform float uNear, uFar, uFoco, uK, uKPerto, uCocMax;
     float distDe(vec2 uv){ float d = texture2D(tProf, uv).x; return (uNear*uFar)/(uFar - d*(uFar-uNear)); }
     float cocDe(float z){ float c = 1. - uFoco/z; c = c>0. ? c*uK : -c*uK*uKPerto; return min(c, uCocMax); }`;
-  const uDof = { tCor: { value: rtCena.texture }, tProf: { value: rtCena.depthTexture }, uNear: { value: 0.05 }, uFar: { value: 6000 }, uFoco: { value: 10 }, uK: { value: 0.006 }, uKPerto: { value: 0.35 }, uCocMax: { value: 0.008 }, uAsp: { value: W / H }, uRes: { value: new THREE.Vector2(RW / 2, RH / 2) } };
+  const uDof = { tCor: { value: rtCena.texture }, tProf: { value: rtCena.depthTexture }, uNear: { value: 0.05 }, uFar: { value: 6000 }, uFoco: { value: 10 }, uK: { value: 0.0022 }, uKPerto: { value: 0.25 }, uCocMax: { value: 0.0035 }, uAsp: { value: W / H }, uRes: { value: new THREE.Vector2(RW / 2, RH / 2) } };
   const quadDof = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: uDof, depthTest: false, depthWrite: false,
     vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
     fragmentShader: `uniform sampler2D tCor; uniform float uAsp; uniform vec2 uRes; ${COC_GLSL} varying vec2 vUv;
@@ -640,10 +679,25 @@ export async function criarCena(canvas, T) {
   const combina = new ShaderPass(new THREE.ShaderMaterial({ uniforms: { tDiffuse: { value: null }, tCor: { value: rtCena.texture }, tProf: { value: rtCena.depthTexture }, tDof: { value: rtDof.texture }, uNear: uDof.uNear, uFar: uDof.uFar, uFoco: uDof.uFoco, uK: uDof.uK, uKPerto: uDof.uKPerto, uCocMax: uDof.uCocMax, uRes: { value: new THREE.Vector2(RW, RH) } },
     vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
     fragmentShader: `uniform sampler2D tCor, tDof; uniform vec2 uRes; ${COC_GLSL} varying vec2 vUv;
+      float invZ(vec2 uv){ return 1./distDe(uv); }
       void main(){ vec3 a = texture2D(tCor, vUv).rgb; vec4 b = texture2D(tDof, vUv); float c = max(cocDe(distDe(vUv)), b.a);
-        float k = smoothstep(0.7/uRes.x, 2.6/uRes.x, c); gl_FragColor = vec4(mix(a, b.rgb, k), 1.); }` }));
+        float k = smoothstep(0.7/uRes.x, 2.6/uRes.x, c); vec3 col = mix(a, b.rgb, k);
+        // contorno de tinta: laplaciano de 1/z (zero em qualquer plano; acende em silhuetas e quinas)
+        float d0 = texture2D(tProf, vUv).x;
+        if (d0 < 0.99999) {
+          vec2 px = vec2(uRes.x/380.) / uRes; float z0 = invZ(vUv); float e = 0.;
+          for (int i = 0; i < 4; i++) { vec2 o = (i==0? vec2(1.,0.) : i==1? vec2(0.,1.) : i==2? vec2(0.7,0.7) : vec2(0.7,-0.7)) * px;
+            float zp = invZ(vUv + o), zm = invZ(vUv - o);
+            float sil = max(abs(zp - z0), abs(zm - z0)) / z0;                  // degrau (silhueta)
+            float qui = abs(zp + zm - 2.*z0) / z0;                              // dobra (quina)
+            e = max(e, max(smoothstep(0.035, 0.09, sil), smoothstep(0.006, 0.018, qui))); }
+          float dist = 1./z0; e *= 1. - smoothstep(90., 400., dist);            // longe, o traço some na névoa
+          e *= 1. - k*0.3;
+          col = mix(col, col*0.12 + vec3(0.06, 0.038, 0.026), e);
+        }
+        gl_FragColor = vec4(col, 1.); }` }));
   composer.addPass(combina);
-  const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.14, 0.5, 0.92); composer.addPass(bloom);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.06, 0.4, 0.95); composer.addPass(bloom);
   composer.addPass(new OutputPass());
   const final = new ShaderPass({
     uniforms: { tDiffuse: { value: null }, uBlur: { value: new THREE.Vector2() }, uT: { value: 0 }, uAb: { value: 0.003 }, uRes: { value: new THREE.Vector2(RW, RH) }, uMolhado: { value: 0 }, uAgua: { value: 0 }, uBranco: { value: 0 }, uPreto: { value: 0 } },
@@ -651,6 +705,8 @@ export async function criarCena(canvas, T) {
     fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 uBlur, uRes; uniform float uT,uAb,uMolhado,uAgua,uBranco,uPreto; varying vec2 vUv;
       float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
       void main(){ vec2 uv = vUv;
+        // lente olho-de-peixe (barril) como na referência; a câmera renderiza mais aberta para compensar o zoom do centro
+        { vec2 q = (uv - .5) * vec2(0.5625, 1.) * 2.; float r2 = dot(q, q); q *= (1. + 0.30*r2) / (1. + 0.30*1.3164); uv = q / vec2(0.5625, 1.) * .5 + .5; }
         // lente molhada: gotas grandes escorrendo
         if(uMolhado>0.){ for(int i=0;i<9;i++){ float fi=float(i); vec2 c=vec2(fract(sin(fi*12.7)*437.5), fract(sin(fi*7.3)*91.1)*1.2 - uT*0.05*(1.+fract(fi*0.37))); c.y=fract(c.y);
             vec2 q=(uv-c)*vec2(1.,1.78); float r=length(q); float rr=0.03+0.03*fract(fi*0.61); float g=smoothstep(rr, rr*0.4, r);
@@ -661,10 +717,12 @@ export async function criarCena(canvas, T) {
           c+=vec3(texture2D(tDiffuse,u+dd).r,texture2D(tDiffuse,u).g,texture2D(tDiffuse,u-dd).b)*wi; w+=wi; }
         c/=w;
         c = mix(c, c*vec3(0.45,0.95,1.0)+vec3(0.0,0.06,0.07), uAgua);
-        float l = dot(c, vec3(0.299,0.587,0.114)); c = mix(vec3(l), c, 1.22);
-        c = mix(c, c*c*(3.-2.*c), 0.22);
-        vec2 q=vUv-.5; q.x*=0.6; c*=mix(1., smoothstep(.8,.18,length(q)), .28 + .4*uAgua);
-        float g=h(floor(vUv*uRes)+fract(uT*7.)*91.)-.5; c+=g*0.018;
+        // gradação da referência: quente, um pouco dessaturada, contraste baixo, pretos levantados (marrom), vinheta, grão
+        float l = dot(c, vec3(0.299,0.587,0.114)); c = mix(vec3(l), c, 0.9);
+        c = c*vec3(1.05, 0.985, 0.88) + vec3(0.035, 0.022, 0.012)*(1.-l);
+        c = mix(c, smoothstep(0.0, 1.0, c), 0.12);
+        vec2 q=vUv-.5; q.x*=0.6; c*=mix(1., smoothstep(.82,.2,length(q)), .38 + .3*uAgua);
+        float g=h(floor(vUv*uRes*0.5)+fract(uT*7.)*91.)-.5; c+=g*0.026;
         c = mix(c, vec3(0.97,1.,1.), uBranco); c *= 1.-uPreto;
         gl_FragColor=vec4(c,1.); }`,
   });

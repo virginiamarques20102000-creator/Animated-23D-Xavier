@@ -1,87 +1,92 @@
 [
  {
-  "ini": 0.4,
+  "ini": 0.3,
   "quem": "EU",
-  "texto": "[relaxed] Ahh... praia, sol, água de coco geladinha... nada estraga esse dia."
+  "texto": "[relaxed] Ahh... água de coco, sol e nenhum boleto. Hoje nem Jesus me tira daqui."
  },
  {
-  "ini": 5.9,
+  "ini": 6.2,
   "quem": "VENDEDOR",
-  "texto": "[shouting] Olha o picolé! Olha o queijo coalho! Água de coco!"
+  "texto": "[shouting] Olha o picolé! Queijo coalho! Ray-Ban do Paraguai!"
  },
  {
-  "ini": 10.0,
+  "ini": 10.45,
   "quem": "EU",
-  "texto": "[confused] Ué... cadê o mar? O mar foi embora?"
+  "texto": "[confused] Ué... o mar foi comprar cigarro?"
  },
  {
-  "ini": 12.0,
+  "ini": 12.4,
   "quem": "CIDA",
-  "texto": "[excited] Olha quanto peixe no chão! Hoje tem fritada, meu filho!"
+  "texto": "[excited] Quanto peixe de graça! Hoje tem moqueca, meu filho!"
  },
  {
-  "ini": 15.4,
+  "ini": 16.45,
   "quem": "EU",
-  "texto": "[nervous] Dona Cida, quando o mar recua assim é tsunami! Larga esse peixe!"
+  "texto": "[nervous] Dona Cida, isso é tsunami! Larga esse peixe, mulher!"
  },
  {
-  "ini": 19.3,
+  "ini": 19.95,
   "quem": "EU",
-  "texto": "[screaming] Puta que pariu! Olha o tamanho dessa onda!"
+  "texto": "[screaming] PUTA QUE PARIU! A ONDA É MAIOR QUE O PRÉDIO!"
  },
  {
-  "ini": 23.0,
+  "ini": 23.15,
   "quem": "EU",
-  "texto": "[panicked] Corre, porra! Corre! Eu vou me cagar! Eu vou me cagar todinho!"
+  "texto": "[screaming] CORRE, PORRA! EU VOU ME CAGAR! JÁ ME CAGUEI!"
  },
  {
-  "ini": 26.3,
+  "ini": 26.8,
   "quem": "VENDEDOR",
-  "texto": "[shouting] Ô, moço! E o coco? Vai pagar não?!"
+  "texto": "[shouting] Ô, moço! E o coco? Aceito Pix!"
  },
  {
-  "ini": 29.3,
+  "ini": 29.65,
   "quem": "EU",
-  "texto": "[shouting] Pago no céu, meu irmão!"
+  "texto": "[shouting] Manda a cobrança pro Poseidon!"
  },
  {
   "ini": 32.2,
   "quem": "EU",
-  "texto": "[panicked] Sobe na torre! Sobe, sobe, sobe!"
+  "texto": "[screaming] SOBE! SOBE, DESGRAÇA!"
  },
  {
-  "ini": 34.6,
+  "ini": 34.85,
   "quem": "CIDA",
   "texto": "[shouting] Tá rezando pra quem, menino?!"
  },
  {
-  "ini": 36.1,
+  "ini": 36.15,
   "quem": "EU",
-  "texto": "[screaming] Pra Cristo, Dona Cida! C de Cristo!"
+  "texto": "[panicked] Pra Cristo! C de Cristo! [screaming] C DE CAGADO!"
  },
  {
-  "ini": 42.0,
+  "ini": 42.1,
   "quem": "EU",
-  "texto": "[gasping] Ai! Ai! Alguma coisa mordeu minha bunda! Um siri comeu minha bunda!"
+  "texto": "[screaming] AAAI! UM SIRI! O SIRI COMEU MINHA BUNDA!"
  },
  {
-  "ini": 46.6,
+  "ini": 46.3,
   "quem": "CIDA",
-  "texto": "[cheerful] Pelo menos o peixe já vem temperado com sal!"
+  "texto": "[laughing] Pelo menos o siri almoçou, meu filho!"
  },
  {
-  "ini": 49.0,
+  "ini": 49.4,
   "quem": "VENDEDOR",
-  "texto": "[shouting] Olha o picolé! Picolé de água salgada, dois por cinco!"
+  "texto": "[shouting] Olha o picolé! Picolé sabor tsunami, dois por cinco!"
  },
  {
-  "ini": 53.0,
+  "ini": 53.45,
   "quem": "EU",
-  "texto": "[confused] Peraí... cadê minha sunga? A onda levou minha sunga!"
+  "texto": "[panicked] Cadê minha sunga? [screaming] TÔ PELADO NO APOCALIPSE!"
  },
  {
-  "ini": 56.3,
+  "ini": 56.5,
   "quem": "CIDA",
   "texto": "[laughing] Tô vendo tudo, menino!"
+ },
+ {
+  "ini": 57.8,
+  "quem": "EU",
+  "texto": "[screaming] PARA DE OLHAR, DONA CIDA!"
  }
 ]

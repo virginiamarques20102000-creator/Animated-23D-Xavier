@@ -234,7 +234,7 @@ for k, m in enumerate([[50, 57], [51, 58], [52, 59], [53, 60]]):
     tp(15.4 + k * 0.95, cordas(m, 1.05, trem=11), -24)
 # d) "PUTA QUE PARIU": golpe de metais
 for k, (dt, ms) in enumerate([(0, [38, 50, 57]), (0.32, [39, 51, 58]), (0.78, [41, 53, 60, 65])]):
-    tp(19.3 + dt, metais(ms, 0.55 if k < 2 else 1.6, 4 if k < 2 else 1.6), -10)
+    tp(19.5 + dt, metais(ms, 0.55 if k < 2 else 1.6, 4 if k < 2 else 1.6), -10)
 tp(19.3, bumbo(), -10); tp(20.08, bumbo(), -9)
 # e) perseguição 21.2–36.1 (165 bpm): ostinato em ré menor, caixa, bumbo, metais no tempo forte
 B2 = 60 / 165; ost = [62, 69, 65, 69, 62, 70, 65, 70, 61, 69, 64, 69, 61, 69, 64, 67]
@@ -246,7 +246,7 @@ while tm < 36.05:
     if k % 4 == 2: tp(tm, caixa(), -23)
     if k % 16 == 0: tp(tm, metais([m - 24, m - 12], 0.4), -19)
     tm += B2 / 2; k += 1
-for i, m in enumerate([84, 88, 91, 96]): tp(27.25 + i * 0.06, xilo(nota(m), 0.2), -20, 0.4)   # "pago no céu" (risadinha de xilofone)
+for i, m in enumerate([84, 88, 91, 96]): tp(31.85 + i * 0.06, xilo(nota(m), 0.2), -20, 0.4)   # "pago no céu" (risadinha de xilofone)
 # subindo a escada: pizz em escada
 for i in range(8): tp(32.25 + i * 0.27, pizz(nota(62 + [0, 2, 4, 5, 7, 9, 11, 12][i]), 0.25), -18, 0.2)
 # f) "C DE CRISTO": coro celestial subindo até a pancada
