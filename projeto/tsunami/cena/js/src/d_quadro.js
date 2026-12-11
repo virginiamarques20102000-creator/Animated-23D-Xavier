@@ -7,7 +7,7 @@
   const COC_GLSL = `uniform sampler2D tProf; uniform float uNear, uFar, uFoco, uK, uKPerto, uCocMax;
     float distDe(vec2 uv){ float d = texture2D(tProf, uv).x; return (uNear*uFar)/(uFar - d*(uFar-uNear)); }
     float cocDe(float z){ float c = 1. - uFoco/z; c = c>0. ? c*uK : -c*uK*uKPerto; return min(c, uCocMax); }`;
-  const uDof = { tCor: { value: rtCena.texture }, tProf: { value: rtCena.depthTexture }, uNear: { value: 0.05 }, uFar: { value: 6000 }, uFoco: { value: 10 }, uK: { value: 0.0022 }, uKPerto: { value: 0.25 }, uCocMax: { value: 0.0035 }, uAsp: { value: W / H }, uRes: { value: new THREE.Vector2(RW / 2, RH / 2) } };
+  const uDof = { tCor: { value: rtCena.texture }, tProf: { value: rtCena.depthTexture }, uNear: { value: 0.05 }, uFar: { value: 6000 }, uFoco: { value: 10 }, uK: { value: 0.0 }, uKPerto: { value: 0.25 }, uCocMax: { value: 0.0035 }, uAsp: { value: W / H }, uRes: { value: new THREE.Vector2(RW / 2, RH / 2) } };
   const quadDof = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: uDof, depthTest: false, depthWrite: false,
     vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
     fragmentShader: `uniform sampler2D tCor; uniform float uAsp; uniform vec2 uRes; ${COC_GLSL} varying vec2 vUv;
@@ -36,22 +36,22 @@
             float sil = max(abs(zp - z0), abs(zm - z0)) / z0;                  // degrau (silhueta)
             float qui = abs(zp + zm - 2.*z0) / z0;                              // dobra (quina)
             e = max(e, max(smoothstep(0.035, 0.09, sil), smoothstep(0.006, 0.018, qui))); }
-          float dist = 1./z0; e *= 1. - smoothstep(90., 400., dist);            // longe, o traço some na névoa
+          float dist = 1./z0; e *= 1. - smoothstep(220., 900., dist);            // longe, o traço some na névoa
           e *= 1. - k*0.3;
           col = mix(col, col*0.12 + vec3(0.06, 0.038, 0.026), e);
         }
         gl_FragColor = vec4(col, 1.); }` }));
   composer.addPass(combina);
-  const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.06, 0.4, 0.95); composer.addPass(bloom);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.03, 0.3, 0.97); composer.addPass(bloom);
   composer.addPass(new OutputPass());
   const final = new ShaderPass({
-    uniforms: { tDiffuse: { value: null }, uBlur: { value: new THREE.Vector2() }, uT: { value: 0 }, uAb: { value: 0.003 }, uRes: { value: new THREE.Vector2(RW, RH) }, uMolhado: { value: 0 }, uAgua: { value: 0 }, uBranco: { value: 0 }, uPreto: { value: 0 } },
+    uniforms: { tDiffuse: { value: null }, uBlur: { value: new THREE.Vector2() }, uT: { value: 0 }, uAb: { value: 0.0008 }, uRes: { value: new THREE.Vector2(RW, RH) }, uMolhado: { value: 0 }, uAgua: { value: 0 }, uBranco: { value: 0 }, uPreto: { value: 0 } },
     vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
     fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 uBlur, uRes; uniform float uT,uAb,uMolhado,uAgua,uBranco,uPreto; varying vec2 vUv;
       float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
       void main(){ vec2 uv = vUv;
         // lente olho-de-peixe (barril) como na referência; a câmera renderiza mais aberta para compensar o zoom do centro
-        { vec2 q = (uv - .5) * vec2(0.5625, 1.) * 2.; float r2 = dot(q, q); q *= (1. + 0.30*r2) / (1. + 0.30*1.3164); uv = q / vec2(0.5625, 1.) * .5 + .5; }
+        { vec2 q = (uv - .5) * vec2(0.5625, 1.) * 2.; float r2 = dot(q, q); q *= (1. + 0.12*r2) / (1. + 0.12*1.3164); uv = q / vec2(0.5625, 1.) * .5 + .5; }
         // lente molhada: gotas grandes escorrendo
         if(uMolhado>0.){ for(int i=0;i<9;i++){ float fi=float(i); vec2 c=vec2(fract(sin(fi*12.7)*437.5), fract(sin(fi*7.3)*91.1)*1.2 - uT*0.05*(1.+fract(fi*0.37))); c.y=fract(c.y);
             vec2 q=(uv-c)*vec2(1.,1.78); float r=length(q); float rr=0.03+0.03*fract(fi*0.61); float g=smoothstep(rr, rr*0.4, r);
@@ -61,13 +61,16 @@
         for(int i=0;i<12;i++){ float k=float(i)/11.-.5; float wi=1.-abs(k); vec2 u=uv+uBlur*k; vec2 dd=(u-.5)*uAb;
           c+=vec3(texture2D(tDiffuse,u+dd).r,texture2D(tDiffuse,u).g,texture2D(tDiffuse,u-dd).b)*wi; w+=wi; }
         c/=w;
+        { vec2 px = 1./uRes; vec3 m = texture2D(tDiffuse, uv).rgb;   // nitidez (unsharp) para o quadro não parecer embaçado
+          vec3 v = (texture2D(tDiffuse, uv+vec2(px.x,0.)).rgb + texture2D(tDiffuse, uv-vec2(px.x,0.)).rgb + texture2D(tDiffuse, uv+vec2(0.,px.y)).rgb + texture2D(tDiffuse, uv-vec2(0.,px.y)).rgb)*0.25;
+          c += (m - v) * 0.85; c = max(c, 0.); }
         c = mix(c, c*vec3(0.45,0.95,1.0)+vec3(0.0,0.06,0.07), uAgua);
         // gradação da referência: quente, um pouco dessaturada, contraste baixo, pretos levantados (marrom), vinheta, grão
         float l = dot(c, vec3(0.299,0.587,0.114)); c = mix(vec3(l), c, 0.9);
         c = c*vec3(1.05, 0.985, 0.88) + vec3(0.035, 0.022, 0.012)*(1.-l);
         c = mix(c, smoothstep(0.0, 1.0, c), 0.12);
         vec2 q=vUv-.5; q.x*=0.6; c*=mix(1., smoothstep(.82,.2,length(q)), .38 + .3*uAgua);
-        float g=h(floor(vUv*uRes*0.5)+fract(uT*7.)*91.)-.5; c+=g*0.026;
+        
         c = mix(c, vec3(0.97,1.,1.), uBranco); c *= 1.-uPreto;
         gl_FragColor=vec4(c,1.); }`,
   });
@@ -122,7 +125,7 @@
     } else {
       // boiando na boia de flamingo
       balde.visible = false; peixeMao.visible = t > 46.0 && t < 50.5;
-      const b = V(-2.3 + 0.03 * (t - 42), NIVEL_ENCHENTE + 0.06 * Math.sin(t * 1.6 + 1), 34.4 + 0.04 * (t - 42));
+      const b = V(-1.3 + 0.03 * (t - 42), NIVEL_ENCHENTE + 0.06 * Math.sin(t * 1.6 + 1), 34.9 + 0.04 * (t - 42));
       flamingo.visible = true; flamingo.position.copy(b); flamingo.rotation.set(0.06 * Math.sin(t * 1.3), viraPara(b, camPos) + 0.6 + 0.1 * Math.sin(t * 0.7), 0.05 * Math.sin(t * 1.7));
       r.position.set(b.x, b.y - 0.95, b.z); r.rotation.y = viraPara(b, camPos);
       p = { ombD: [-0.4, 0, 1.1], ombE: [-0.4, 0, -1.1], cotD: -0.6, cotE: -0.6, quadD: [-0.4, 0, 0.1], quadE: [-0.2, 0, -0.1], joeD: 0.6, joeE: 0.4 };
@@ -131,6 +134,7 @@
       const ri = janela(56.2, 56.5, 60, 61, t);
       if (ri > 0) { const tr = Math.sin(t * 22) * 0.05; p = misturaPose(p, { torso: [-0.25 + tr, 0, 0], cab: [-0.45 + tr * 2, 0, 0.08 * Math.sin(t * 9)], ombD: [-1.45, 0.2, 0.25], cotD: -0.1, ombE: [-0.6, 0, -0.5], cotE: -2.0 }, ri); }
     }
+    p.riso = Math.max(janela(12.5, 12.8, 15.0, 15.4, t) * 0.7, janela(46.2, 46.5, 48.4, 48.9, t), janela(56.3, 56.6, 60, 61, t));
     p.boca = boca; p.pisca = pisca(t, 1.3); if (t > 19.3 && t < 40) p.espanto = Math.max(p.espanto || 0, 0.6);
     cida.pose(p); cida.olhar(camPos, 1);
   }
@@ -162,7 +166,7 @@
       vend.raiz.visible = true;
     } else {
       isoporV.visible = false; barcoIsopor.visible = t > 47.5;
-      const k = clamp((t - 48.3) / 5.6); const b = V(lerp(6.0, -5.5, k), NIVEL_ENCHENTE - 0.18 + 0.05 * Math.sin(t * 1.9), lerp(32.8, 33.4, k));
+      const k = clamp((t - 48.3) / 5.6); const b = V(lerp(6.0, -5.5, k), NIVEL_ENCHENTE - 0.18 + 0.05 * Math.sin(t * 1.9), lerp(34.4, 34.8, k));
       barcoIsopor.position.copy(b); barcoIsopor.rotation.set(0.05 * Math.sin(t * 1.4), -Math.PI / 2 + 0.2 * Math.sin(t * 0.5), 0.07 * Math.sin(t * 1.9));
       vend.raiz.visible = t > 47.5; r.position.set(b.x, b.y + 0.12 - 0.5, b.z); r.rotation.y = viraPara(b, camPos);
       p = { quadD: [-1.55, 0, 0.15], quadE: [-1.55, 0, -0.15], joeD: 1.6, joeE: 1.6, ombE: [-0.3, 0, -0.5], cotE: -0.8, torso: [0.05, 0, 0] };
@@ -170,6 +174,7 @@
       const fala = janela(49.0, 49.3, 52.9, 53.2, t);
       p = misturaPose(p, somaPose(p, { ombD: [-2.8 + 0.25 * Math.sin(t * 6), 0, 0.15], cotD: -0.3, cab: [-0.1, 0, 0.1 * Math.sin(t * 4)] }), fala);
     }
+    p.riso = janela(49.2, 49.5, 52.5, 53, t) * 0.8; p.espanto = Math.max(p.espanto || 0, boca > 0.1 && t < 40 ? 0.6 : 0);
     p.boca = boca; p.pisca = pisca(t, 2.9); if (t > 20.4 && t < 40) p.espanto = 1;
     vend.pose(p); vend.olhar(t < T_IMPACTO && t > 21 ? posEU : camPos, 1);
   }
@@ -185,7 +190,7 @@
   // ---------- mãos do protagonista ----------
   const mBase = new THREE.Matrix4(), qMao = new THREE.Quaternion();
   const baseMao = (f, b) => { const z = f.clone().normalize().negate(); const y = b.clone().sub(z.clone().multiplyScalar(b.dot(z))).normalize(); const x = V(0, 0, 0).crossVectors(y, z); mBase.makeBasis(x, y, z); return qMao.setFromRotationMatrix(mBase).clone(); };
-  function pos_mao(lado, pose, p, f, b) { const m = maos[lado][pose]; m.visible = true; m.position.copy(p); m.quaternion.copy(baseMao(f, b)); return m; }
+  function pos_mao(lado, pose, p, f, b) { const m = maos[lado][pose]; m.visible = false; m.position.copy(p); m.quaternion.copy(baseMao(f, b)); return m; }
   function atualizaMaos(t, cm) {
     for (const l of ["D", "E"]) for (const k in maos[l]) maos[l][k].visible = false;
     coco.visible = false; siri.visible = false;
@@ -194,7 +199,7 @@
       // segurando o coco; gole de canudo em 2.0–3.9
       const gole = janela(1.9, 2.5, 3.4, 4.0, t), lev = janela(15.55, 15.8, 16.1, 16.4, t), cai = smooth(19.35, 19.62, t);
       const c = V(lerp(0.06, 0.015, gole), lerp(-0.29, -0.19, gole) - 0.05 * lev + 0.006 * sw(t * 1.3) + 0.05 * cai, lerp(-0.44, -0.34, gole));
-      coco.visible = true; coco.position.copy(c); coco.quaternion.setFromEuler(new THREE.Euler(0.25 + 0.45 * gole, 0, -0.12)); coco.scale.setScalar(0.62);
+      c.y -= 0.075; c.x += 0.03; coco.visible = true; coco.position.copy(c); coco.quaternion.setFromEuler(new THREE.Euler(0.25 + 0.45 * gole, 0, -0.12)); coco.scale.setScalar(0.62);
       pos_mao("D", "caneca", c.clone().add(V(0.1, -0.012, 0.05)), V(-1, 0.1, -0.35), V(0.2, 0.3, 1));
       if (t > 15.55 && t < 19.35) pos_mao("E", "aberta", V(-0.1, -0.34 + 0.08 * lev, -0.34), V(0.15, 0.2, -1), V(0, 1, 0.1));
     }
@@ -287,14 +292,14 @@
       raios.forEach((m, i) => { m.position.set(-3 + i, 3, -2 - (i % 3)); m.rotation.set(0.2, i * 0.4, 0.25 + 0.1 * Math.sin(t + i)); m.material.opacity = 0.12 + 0.06 * Math.sin(t * 2 + i); });
       voando.forEach((v, i) => { const kk = clamp(k / 2.5); v.o.position.copy(v.a.clone().lerp(v.b, kk)).applyAxisAngle(V(0, 1, 0), k * 1.2); v.o.rotation.set(v.w.x * k, v.w.y * k, v.w.z * k); });
     } else {
-      scene.fog.color.copy(COR_NEVOA); scene.fog.density = depois ? 0.0018 : 0.0011; uNevoa.value.copy(COR_NEVOA); uDens.value = scene.fog.density; scene.background = null;
+      scene.fog.color.copy(COR_NEVOA); scene.fog.density = depois ? 0.0008 : 0.0005; uNevoa.value.copy(COR_NEVOA); uDens.value = scene.fog.density; scene.background = null;
     }
     // ---------- luz ----------
     solEm(camera.position.clone().addScaledVector(cm.dir, 14));
     renderer.toneMappingExposure = 1.15;
     // ---------- foco, pós ----------
     uDof.uFoco.value = chave(FOCO, t);
-    { const d = camera.getWorldDirection(V(0, 0, 0)).add(camera.position); const a = d.project(camAnt); final.uniforms.uBlur.value.set(-a.x * 0.5, -a.y * 0.5).clampLength(0, 0.012); }
+    { const d = camera.getWorldDirection(V(0, 0, 0)).add(camera.position); const a = d.project(camAnt); final.uniforms.uBlur.value.set(-a.x * 0.5, -a.y * 0.5).clampLength(0, 0.0022); }
     final.uniforms.uT.value = t;
     final.uniforms.uAgua.value = debaixo ? 1 : 0;
     final.uniforms.uBranco.value = smooth(39.15, 39.55, t) * (1 - smooth(39.6, 39.9, t)) * 0.92;
@@ -303,7 +308,7 @@
     // ---------- desenha ----------
     renderer.setRenderTarget(rtCena); renderer.render(scene, camera);
     uDof.uNear.value = camera.near; uDof.uFar.value = camera.far;
-    renderer.setRenderTarget(rtDof); renderer.render(cenaDof, camOrto); renderer.setRenderTarget(null);
+    renderer.setRenderTarget(null);
     composer.render();
   }
   return { quadro };

@@ -31,14 +31,14 @@ ANTES = 1 - DEPOIS
 # ======================= AMBIENTE =======================
 # arrebentação na beira (até o mar recuar): quebra a cada ~5 s + espuma chiando
 surf = np.zeros(N)
-for tm in [0.6, 5.4, 10.6]:
+for tm in [0.2, 3.3, 6.6, 9.4, 10.6]:
     d = 4.2; tq = tt_(d); x = rng.standard_normal(len(tq))
     lo = filt(x, "lowpass", 500) * np.exp(-tq * 1.6) * np.minimum(1, tq / 0.25) * 1.4
     hi = filt(x, "bandpass", [1200, 7000]) * np.minimum(1, tq / 0.5) * np.exp(-tq * 0.9) * 0.6
     i = int(tm * SR); n = min(len(tq), N - i); surf[i:i + n] += (lo + hi)[:n] * (0.35 if tm > 10 else 1.0)
 surf += ruidoN(900, 6000) * 0.12 * (0.7 + 0.3 * np.sin(2 * np.pi * t / 5.0))
 surf *= 1 - sm(10.2, 12.6, t)
-amb[:, 0] += surf * db(-18); amb[:, 1] += np.roll(surf, 211) * db(-18)
+amb[:, 0] += surf * db(-13); amb[:, 1] += np.roll(surf, 211) * db(-13)
 # mar sendo sugado (água escorrendo para trás, gorgolejo) 9.7–13.5
 drena = ruidoN(150, 1400) * (np.abs(np.sin(2 * np.pi * 3.1 * t + 2 * np.sin(2 * np.pi * 0.7 * t))) ** 3 * 0.7 + 0.3)
 drena *= sm(9.7, 10.4, t) * (1 - sm(12.6, 13.8, t))
@@ -61,11 +61,11 @@ def gaivota(d=0.45):
     tq = tt_(d); f = 1500 + 900 * np.sin(np.pi * tq / d) ** 2 - 500 * tq / d; x = np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.4 * np.sin(4 * np.pi * np.cumsum(f) / SR)
     return filt(x * (1 + 0.5 * np.sin(2 * np.pi * 28 * tq)), "bandpass", [900, 5000]) * np.sin(np.pi * tq / d)
 for tm in [1.2, 3.9, 7.1, 8.0, 10.4, 10.7, 11.0, 11.35, 11.8, 50.5, 54.0, 57.6]:
-    for k in range(rng.integers(1, 3)): put(amb, tm + k * 0.5, gaivota(rng.uniform(0.35, 0.55)), db(-34), rng.uniform(-0.9, 0.9))
+    for k in range(rng.integers(1, 3)): put(amb, tm + k * 0.5, gaivota(rng.uniform(0.35, 0.55)), db(-29), rng.uniform(-0.9, 0.9))
 # o ronco da onda chegando: grave crescendo + estrondo médio
 ronco = ruidoN(28, 140, 2) * 1.0 + ruidoN(180, 1400, 2) * 0.55 * sm(26, 38, t) + ruidoN(1500, 6000, 2) * 0.25 * sm(33, 39, t)
 ronco *= curva([(16.6, 0.0), (18.5, 0.25), (19.3, 0.45), (25, 0.55), (32, 0.75), (36, 1.0), (38.5, 1.6), (IMP, 2.0), (IMP + 0.01, 0), (60, 0)])
-amb += np.stack([ronco, np.roll(ronco, 300)], 1) * db(-14)
+amb += np.stack([ronco, np.roll(ronco, 300)], 1) * db(-11)
 # enchente: marolas batendo, destroços se chocando
 lap = np.zeros(N)
 for tm in np.arange(42.1, 60, 0.37):
@@ -77,6 +77,26 @@ amb += np.stack([lap, np.roll(lap, 1500)], 1) * db(-23)
 def toc(f0=180, d=0.25):   # madeira/plástico batendo
     tq = tt_(d); return (np.sin(2 * np.pi * f0 * tq) + 0.5 * np.sin(2 * np.pi * f0 * 2.7 * tq)) * np.exp(-tq * 22) + filt(rng.standard_normal(len(tq)), "bandpass", [800, 4000]) * np.exp(-tq * 60) * 0.4
 for tm in [43.2, 45.1, 47.9, 50.2, 52.7, 55.1, 57.3, 58.8]: put(amb, tm, toc(rng.uniform(120, 260)), db(-30), rng.uniform(-0.8, 0.8))
+# passarinhos (bem-te-vi e sabiá): cantam na praia calma, somem com a onda, voltam no fim
+def bemtevi():
+    out = []
+    for f0, d in [(2900, 0.09), (3400, 0.08), (2600, 0.22)]:
+        tq = tt_(d); f = f0 * (1 + 0.12 * np.sin(np.pi * tq / d)); out.append(np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * tq / d) ** 0.6); out.append(np.zeros(int(0.05 * SR)))
+    return np.concatenate(out)
+def trinado(d=0.7):
+    tq = tt_(d); f = 3800 + 900 * np.sin(2 * np.pi * 14 * tq) - 1200 * tq / d; return np.sin(2 * np.pi * np.cumsum(f) / SR) * (0.5 + 0.5 * np.sin(2 * np.pi * 14 * tq)) * np.sin(np.pi * tq / d)
+def piu(): tq = tt_(0.07); return np.sin(2 * np.pi * np.cumsum(5200 - 22000 * tq) / SR) * np.sin(np.pi * tq / 0.07)
+for tm in np.arange(0.5, 17, 1.3):
+    tm += rng.uniform(-0.4, 0.4); k = rng.integers(0, 3); x = bemtevi() if k == 0 else trinado(rng.uniform(0.4, 0.9)) if k == 1 else np.concatenate([piu(), np.zeros(1500), piu()])
+    put(amb, tm, x, db(-33 + rng.uniform(-4, 2)), rng.uniform(-0.9, 0.9))
+for tm in np.arange(46, 59.5, 1.7):
+    put(amb, tm + rng.uniform(-0.4, 0.4), trinado(rng.uniform(0.4, 0.8)) if rng.random() < 0.5 else bemtevi(), db(-36 + rng.uniform(-3, 2)), rng.uniform(-0.9, 0.9))
+# revoada fugindo da onda (asas batendo) e a crista arrebentando (chiado forte crescendo)
+for tm in [17.2, 18.1, 19.6]:
+    d = 1.6; tq = tt_(d); x = filt(rng.standard_normal(len(tq)), "bandpass", [300, 3000]) * (0.5 + 0.5 * np.sin(2 * np.pi * 11 * tq)) * np.sin(np.pi * tq / d)
+    put(amb, tm, x, db(-30), rng.uniform(-0.7, 0.7))
+crista = ruidoN(2000, 9000, 2) * curva([(18, 0), (22, 0.3), (32, 0.6), (38.5, 1.3), (IMP, 1.6), (IMP + 0.01, 0), (60, 0)])
+amb += np.stack([crista, np.roll(crista, 700)], 1) * db(-24)
 # alarme de carro lá longe na orla (depois da onda)
 alarme = np.sin(2 * np.pi * np.cumsum(900 + 350 * np.sign(np.sin(2 * np.pi * 1.6 * t))) / SR)
 alarme = filt(alarme, "bandpass", [600, 2500]) * sm(44, 45, t) * (1 - sm(58.6, 59.6, t))

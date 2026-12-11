@@ -47,11 +47,12 @@
     let dir = dirDe(yaw, pitch);
     const seg = (alvo, k) => { if (k <= 0) return; const d2 = alvo.clone().sub(p).normalize(); dir.lerp(d2, k).normalize(); };
     const cab = (pp) => { pp.raiz.updateMatrixWorld(true); return pp.pesc.localToWorld(V(0, 0.15, 0.05)); };
+    const wV = janela(5.75, 6.2, 9.5, 9.9, t) * 0.9 + janela(26.35, 26.8, 28.6, 29.0, t) * 0.85 + janela(49.2, 49.7, 52.6, 53.1, t) * 0.85, wC = janela(12.2, 12.7, 16.9, 17.6, t) * 0.75 + janela(46.4, 46.8, 48.5, 48.9, t) * 0.85 + janela(56.5, 57.0, 60.5, 61, t) * 0.85;
     seg(cab(vend), janela(5.75, 6.2, 9.5, 9.9, t) * 0.9 + janela(26.35, 26.8, 28.6, 29.0, t) * 0.85 + janela(29.25, 29.7, 30.4, 30.8, t) * 0.8 + janela(49.2, 49.7, 52.6, 53.1, t) * 0.85);
     seg(cab(cida), janela(12.2, 12.7, 16.9, 17.6, t) * 0.75 + janela(34.75, 35.1, 35.8, 36.1, t) * 0.8 + janela(46.4, 46.8, 48.5, 48.9, t) * 0.85 + janela(56.5, 57.0, 60.5, 61, t) * 0.85);
     seg(sunga.position.clone(), janela(54.9, 55.3, 56.0, 56.3, t) * 0.8);
     // corrida: a direção do caminho manda no yaw quando olha para frente
-    let fov = 66 - 10 * janela(19.3, 19.8, 22.6, 23.1, t) + 4 * janela(36.1, 36.6, 39.0, 39.6, t) + 6 * (onde === "fundo");
+    let fov = 66 - 16 * Math.min(1, wV + wC) - 10 * janela(19.3, 19.8, 22.6, 23.1, t) + 4 * janela(36.1, 36.6, 39.0, 39.6, t) + 6 * (onde === "fundo");
     let roll = 0;
     if (onde === "fundo") { const k = t - T_IMPACTO; dir = dirDe(yaw + k * 3.8 + Math.sin(k * 5) * 0.8, Math.sin(k * 2.7) * 1.1 - 0.2); roll = k * 2.6 + Math.sin(k * 4) * 0.6; }
     return { p, dir, fov, onde, passo, roll };
@@ -66,12 +67,12 @@
     return s;
   };
   function poseCamera(t) {
-    const c = cam(t), s = tremor(t), mao = 0.022;
+    const c = cam(t), eb = bocaDe("EU", t) * ((t > 19.9 && t < 40) || t > 42 ? 1 : 0.25), s = tremor(t) + 0.9 * eb, mao = 0.022;
     let bx = 0, by = 0;
     if (c.passo > 0) { const ph = c.passo * Math.PI; const corre = c.onde === "corre" ? 1 : 0.4; by = -Math.abs(Math.sin(ph)) * 0.06 * corre; bx = Math.sin(ph) * 0.035 * corre; }
     const off = V(bx + ruido(t, 0.7) * mao + ruido(t + 9, 14) * 0.02 * s, by + ruido(t + 3, 0.6) * mao + ruido(t + 5, 15) * 0.02 * s, 0);
     const dir = c.dir.clone().applyAxisAngle(V(0, 1, 0), ruido(t + 2, 0.45) * 0.035 + ruido(t + 11, 11) * 0.016 * s).applyAxisAngle(V(1, 0, 0), ruido(t + 4, 0.4) * 0.025 + ruido(t + 13, 10) * 0.014 * s);
-    return { p: c.p.clone().add(off), dir, fov: c.fov, roll: c.roll + ruido(t + 7, 0.35) * 0.05 + ruido(t + 17, 9) * 0.03 * s + bx * 0.9, onde: c.onde, passo: c.passo };
+    return { p: c.p.clone().add(off), dir, fov: c.fov - 7 * eb, roll: c.roll + ruido(t + 7, 0.35) * 0.05 + ruido(t + 17, 9) * 0.03 * s + bx * 0.9, onde: c.onde, passo: c.passo };
   }
-  function aplicaCamera(cm, cmr) { cmr.position.copy(cm.p); cmr.up.set(0, 1, 0); cmr.lookAt(cm.p.clone().add(cm.dir)); cmr.rotateZ(cm.roll); cmr.fov = 2 * Math.atan(Math.tan(cm.fov * D / 2) * 1.39) / D; cmr.updateProjectionMatrix(); cmr.updateMatrixWorld(); }
+  function aplicaCamera(cm, cmr) { cmr.position.copy(cm.p); cmr.up.set(0, 1, 0); cmr.lookAt(cm.p.clone().add(cm.dir)); cmr.rotateZ(cm.roll); cmr.fov = 2 * Math.atan(Math.tan(cm.fov * D / 2) * 1.158) / D; cmr.updateProjectionMatrix(); cmr.updateMatrixWorld(); }
   const camAnt = new THREE.PerspectiveCamera(66, W / H, 0.05, 6000);

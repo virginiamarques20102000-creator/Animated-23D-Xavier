@@ -5,7 +5,7 @@
     "vend_cabeca", "vend_queixo", "vend_tronco", "vend_braco", "vend_antebraco", "vend_coxa", "vend_canela"]) G[n] = await carregaMalha(n);
   function espelhaX(g) { const h = g.clone(); h.scale(-1, 1, 1); const ix = h.index.array; for (let i = 0; i < ix.length; i += 3) { const t = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = t; } h.index.needsUpdate = true; h.computeVertexNormals(); return h; }
   const GE = {}; const espelho = (n) => GE[n] || (GE[n] = espelhaX(G[n]));
-  const texIris = (cor) => canvasTex(128, 128, (g, w) => { g.fillStyle = "#f7f3ea"; g.fillRect(0, 0, w, w); g.fillStyle = "#120c08"; g.beginPath(); g.arc(w / 2, w / 2, 23, 0, 7); g.fill(); g.fillStyle = "#ffffff"; g.beginPath(); g.arc(w / 2 + 8, w / 2 - 8, 5, 0, 7); g.fill(); });   // olho de desenho: branco grande, pupila preta
+  const texIris = (cor) => canvasTex(128, 128, (g, w) => { g.fillStyle = "#f7f3ea"; g.fillRect(0, 0, w, w); g.fillStyle = "#120c08"; g.beginPath(); g.arc(w / 2, w / 2, 30, 0, 7); g.fill(); g.fillStyle = "#ffffff"; g.beginPath(); g.arc(w / 2 + 10, w / 2 - 10, 7, 0, 7); g.fill(); });   // olho de desenho: branco grande, pupila preta
   const HING = V(0.0, 0.122, 0.005);
   class Pessoa {
     constructor(nome, { iris = "#4a3420", escala = 1, tinta = null, pai = scene } = {}) {
@@ -25,6 +25,11 @@
         const pal = new THREE.Mesh(new THREE.SphereGeometry(0.0195, 18, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), mp); const pg = new THREE.Group(); pg.add(pal); g.add(pg);
         this.olhos.push({ g, oo, pg });
       }
+      // sobrancelhas grossas de desenho (sobem no susto, mexem quando fala)
+      this.sobr = [];
+      const ms = new THREE.MeshStandardMaterial({ color: "#2a1a10", roughness: 0.9 });
+      for (const s of [-1, 1]) { const g = new THREE.Group(); g.position.set(0.036 * s, 0.193, 0.092); this.pesc.add(g);
+        const b = new THREE.Mesh(new RoundedBoxGeometry(0.036, 0.009, 0.01, 2, 0.004), ms); b.rotation.x = -0.25; g.add(b); this.sobr.push({ g, s }); }
       this.bracos = []; this.pernas = [];
       for (const s of [1, -1]) {   // 1 = direito (x negativo do boneco é a esquerda dele; o rosto olha +z, então a direita dele é -x)
         const omb = new THREE.Group(); omb.position.set(-0.18 * s, 0.46, 0); this.torso.add(omb);
@@ -45,12 +50,15 @@
       const z = (o, a) => o.rotation.set(a?.[0] || 0, a?.[1] || 0, a?.[2] || 0);
       this.quadril.position.y = 0.9 + (p.alt || 0);
       z(this.quadril, p.quadril); z(this.torso, p.torso); z(this.pesc, p.cab);
-      this.queixo.rotation.x = 0.32 * (p.boca || 0);
+      const bo = p.boca || 0; this.queixo.rotation.x = 0.58 * Math.pow(bo, 0.8);
+      const esp = p.espanto || 0, ri = p.riso || 0;
       const [bd, be] = this.bracos, [pd, pe] = this.pernas;
       z(bd.omb, p.ombD); z(be.omb, p.ombE); bd.cot.rotation.set(p.cotD || 0, 0, 0); be.cot.rotation.set(p.cotE || 0, 0, 0);
       z(pd.qd, p.quadD); z(pe.qd, p.quadE); pd.joe.rotation.x = p.joeD || 0; pe.joe.rotation.x = p.joeE || 0;
       const pis = p.pisca || 0;
-      this.olhos.forEach((o) => { o.pg.rotation.x = lerp(-0.4 - 0.35 * (p.espanto || 0), 1.45, pis); });
+      this.olhos.forEach((o) => { o.pg.rotation.x = lerp(-0.4 - 0.5 * esp + 0.18 * ri, 1.45, pis); o.g.scale.setScalar(1 + 0.28 * esp - 0.1 * ri); });
+      this.sobr.forEach((b) => { b.g.position.y = 0.193 + 0.014 * esp + 0.007 * bo + 0.004 * ri; b.g.rotation.z = b.s * (0.32 * esp - 0.18 * ri + 0.1 * bo); });
+      if (bo > 0) { this.pesc.rotation.x += -0.12 * bo; this.pesc.rotation.z += 0.05 * bo * Math.sin(bo * 9); }   // cabeça acompanha a fala
     }
     olhar(alvoMundo, peso = 1) {
       this.raiz.updateMatrixWorld(true);

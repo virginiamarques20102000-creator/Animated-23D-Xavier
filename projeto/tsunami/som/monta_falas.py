@@ -3,7 +3,7 @@
 import json, numpy as np, soundfile as sf
 from scipy.signal import resample_poly
 R = json.load(open("som/roteiro.json"))
-FONTE = {}  # sem aceleração: a v3 já fala no ritmo natural
+FONTE = {i: 'som/free' for i in range(40)}  # vozes nativas pt-BR (Edge/Piper)
 out = []
 for i, f in enumerate(R):
     x, sr = sf.read(f"{FONTE.get(i,'som/eleven')}/{i:02d}.wav")
@@ -12,7 +12,7 @@ for i, f in enumerate(R):
     h = int(sr * 0.01); e = np.array([np.sqrt(np.mean(x[k:k+h]**2)) for k in range(0, len(x) - h, h)])
     ok = e > max(e.max() * 0.03, 1e-4)
     idx = np.where(ok)[0]; a, b = idx[0], idx[-1] + 1
-    seg, k = [], a; keep_gap = 22  # 220 ms
+    seg, k = [], a; keep_gap = 14  # 140 ms
     while k < b:
         if ok[k]: seg.append(x[k*h:(k+1)*h]); k += 1; continue
         j = k
