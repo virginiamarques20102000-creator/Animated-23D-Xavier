@@ -28,7 +28,7 @@
         .replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
           reflectedLight.directSpecular *= 0.12; reflectedLight.indirectSpecular *= 0.3;`);
     };
-    mat.customProgramCacheKey = () => "toon|" + suja + "|" + (prev ? prev.toString() : "");
+    mat.customProgramCacheKey = () => "toon|" + suja + "|" + (mat.userData.chave || "") + "|" + (prev ? prev.toString() : "");
     mat.needsUpdate = true;
   }
   scene.traverse((o) => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(toonifica); });

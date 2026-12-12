@@ -45,7 +45,8 @@ const T_PORAO = 56.3;    // porta do porão abre sozinha
 const T_MRB = 63.5;      // maromba no porão
 const T_VEND = 77.4;     // vendedor surge na janela de fora
 const CHAO_FORA = -0.36, CHAO_PORAO = -3.0;
-const SUSTOS = [T_BATE, T_CIDA, T_PANELA, T_JUVE, T_VEND];
+const T_FIM = 93.35;   // ela pula na cara
+const SUSTOS = [T_BATE, T_CIDA, T_PANELA, T_JUVE, T_VEND, T_FIM];
 
 // ---------- montagem ----------
 export async function criarCena(canvas, T) {

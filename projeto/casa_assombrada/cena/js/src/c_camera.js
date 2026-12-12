@@ -64,4 +64,4 @@
   const camAnt = new THREE.PerspectiveCamera(66, W / H, 0.03, 300);
   // lanterna: liga com um clique no começo, falha nos sustos e quando a Dona Cida aparece
   const lanternaK = (t) => { if (t < 0.45) return 0; let k = 1; const falha = (a, b, fq) => { if (t > a && t < b) k *= n1(t * fq) > -0.1 ? 1 : 0.08; };
-    falha(8.0, 8.5, 37); falha(20.3, 21.0, 41); falha(30.6, 31.3, 23); falha(42.7, 43.0, 33); falha(62.6, 63.5, 29); falha(77.38, 77.9, 45); return k; };
+    falha(8.0, 8.5, 37); falha(20.3, 21.0, 41); falha(30.6, 31.3, 23); falha(42.7, 43.0, 33); falha(62.6, 63.5, 29); falha(77.38, 77.9, 45); falha(63.0, 63.14, 200); falha(T_FIM, T_FIM + 0.4, 38); return k; };

@@ -11,7 +11,9 @@ def soma(*xs):
     return y
 def clamp(x, a=0.0, b=1.0): return np.minimum(b, np.maximum(a, x))
 T_ABRE, T_BATE, T_CIDA, T_PANELA, T_JUVE, T_PORAO, T_MRB, T_VEND = 5.6, 8.0, 20.6, 42.4, 44.5, 56.3, 63.5, 77.4
-SUSTOS = [T_BATE, T_CIDA, T_PANELA, T_JUVE, T_VEND]
+T_FIM = 93.35
+SUSTOS = [T_BATE, T_CIDA, T_PANELA, T_JUVE, T_VEND, T_FIM]
+PULOS = [(8.18, 0.45), (20.56, 1.0), (44.42, 0.9), (63.03, 0.5), (77.37, 1.0), (T_FIM, 1.25)]   # aparições de susto (instante, força)
 FORA = 1 - sm(6.9, 7.6, t) + sm(77.0, 77.5, t)                 # a câmera está do lado de fora
 PORAO = sm(61.0, 63.0, t) * (1 - sm(77.0, 77.5, t))
 DENTRO = 1 - FORA
@@ -181,7 +183,7 @@ tensao(1.0, 8.0, [57, 58], -26); tensao(13.0, 20.5, [62, 63, 68], -22, 6); tensa
 tensao(57.0, 63.4, [58, 59, 64], -22, 5); tensao(72.5, 77.35, [63, 64, 69, 70], -20, 9)
 # caixinha de música desafinada, bem longe (começo e fim)
 def caixinha(f, d=1.6):
-    tq = tt_(d); f2 = f * (1 + 0.006 * np.sin(2 * np.pi * 0.7 * tq)); return (np.sin(2 * np.pi * np.cumsum(f2) / SR) + 0.35 * np.sin(2 * np.pi * np.cumsum(f2 * 3.98) / SR) * np.exp(-tq * 6)) * np.exp(-tq * 2.6) * np.minimum(1, tq / 0.004)
+    tq = tt_(d); f2 = f * (1 + 0.014 * np.sin(2 * np.pi * 0.9 * tq)); return (np.sin(2 * np.pi * np.cumsum(f2) / SR) + 0.35 * np.sin(2 * np.pi * np.cumsum(f2 * 3.98) / SR) * np.exp(-tq * 6)) * np.exp(-tq * 2.6) * np.minimum(1, tq / 0.004)
 MEL = [76, 79, 83, 82, 79, 76, 75, 76, 79, 83, 88, 87, 83, 79, 78, 79]
 for i, m in enumerate(MEL): tp(0.6 + i * 0.42 * (1 + 0.04 * i), caixinha(nota(m) * (1 - 0.003 * i)), -30 + 0.4 * i, -0.4)
 for i, m in enumerate(MEL[:12]): tp(88.6 + i * 0.47 * (1 + 0.05 * i), caixinha(nota(m) * (1 - 0.005 * i)), -28, 0.4)
@@ -197,9 +199,43 @@ def susto_hit(forca=1.0):
     return (x + gr + gu) * forca
 def reverso(d):   # chiado que cresce até o susto
     x = chiado(d, 1500, 9000); k = np.linspace(0, 1, len(x)); return x * k ** 4
-for ts, g in [(T_BATE + 0.08, -14), (T_CIDA, -10), (T_PANELA + 0.38, -17), (T_JUVE, -12), (T_VEND, -8)]:
-    tp(ts, susto_hit(), g); tp(ts - 1.2, reverso(1.2), g - 8)
-tp(T_MRB, susto_hit(0.5), -20)
+tp(T_BATE + 0.08, susto_hit(), -14); tp(T_BATE - 1.2, reverso(1.2), -22); tp(T_PANELA + 0.38, susto_hit(), -17); tp(T_PANELA - 1.2, reverso(1.2), -25)
+# grito de fantasma sintetizado (serra com formantes de voz, vibrato nervoso, saturado) + estrondo grave
+def grito_f(d=1.3, f0=560, sem=0):
+    r = np.random.default_rng(sem); tq = tt_(d)
+    f = f0 * (1 + 0.6 * np.exp(-tq * 4)) * (1 + 0.035 * np.sin(2 * np.pi * (6 + 3 * r.random()) * tq)) * (1 - 0.3 * tq / d)
+    ph = np.cumsum(f) / SR; x = 0
+    for k, dt in enumerate((0.0, 0.011, -0.013)): saw = 2 * ((ph * (1 + dt)) % 1) - 1; x = x + saw
+    x = filt(x, "bandpass", [850, 1350], 2) + 0.9 * filt(x, "bandpass", [2300, 3300], 2) + 0.5 * filt(x, "bandpass", [4000, 5600], 2) + 0.35 * chiado(d, 1800, 8000)
+    x = np.tanh(x * 2.5) * np.minimum(1, tq / 0.008) * np.exp(-tq * 1.6)
+    return x
+def estrondo(d=2.2):
+    tq = tt_(d); x = np.sin(2 * np.pi * np.cumsum(48 * (1 - 0.45 * tq / d)) / SR) * np.exp(-tq * 1.8) + filt(rng.standard_normal(len(tq)), "lowpass", 160) * np.exp(-tq * 5) * 2
+    return np.tanh(x * 1.5)
+for k, (ts, fo) in enumerate(PULOS):
+    longo = fo >= 0.9
+    tp(ts, grito_f(1.3 if longo else 0.45, 560 + 90 * k, k) * (1 if longo else 0.8), -2 + 6 * np.log10(fo), 0.15 * np.sin(k * 2.1))
+    tp(ts, estrondo(2.4 if longo else 0.8), -3 + 6 * np.log10(fo))
+    if longo: tp(ts, susto_hit(), -6 + 6 * np.log10(fo))
+# coro dissonante (vogais "ooo/aaa" em cluster) entrando devagar quando um fantasma vai se formar
+def coro(ms, d, sem):
+    r = np.random.default_rng(sem); tq = tt_(d); x = 0
+    for m in ms:
+        for dd in (-0.12, 0.0, 0.13):
+            f = nota(m) * (1 + dd / 100) * (1 + 0.004 * np.sin(2 * np.pi * (4.5 + r.random()) * tq + r.random() * 6)); x = x + 2 * ((np.cumsum(f) / SR) % 1) - 1
+    v = filt(x, "bandpass", [380, 900], 2) + 0.6 * filt(x, "bandpass", [1000, 1500], 2)
+    k = np.linspace(0, 1, len(tq)); return v * k ** 1.6 * np.minimum(1, (d - tq) / 0.2) / len(ms)
+for a, b, ms, g in [(14.0, 20.5, [57, 58, 63], -20), (41.0, 44.4, [55, 56, 61], -20), (59.5, 63.0, [52, 53, 58], -21), (73.5, 77.3, [59, 60, 65], -19), (88.5, 93.3, [57, 58, 64], -21)]:
+    x = coro(ms, b - a, int(a)); tp(a, x, g, -0.3); tp(a + 0.02, x, g, 0.3)
+# metal raspado / arco em prato: parciais inarmônicas que crescem e somem, de longe, de vez em quando
+def metal_arco(f0, d, sem):
+    r = np.random.default_rng(sem); tq = tt_(d); env = np.sin(np.pi * tq / d) ** 2
+    x = sum(np.sin(2 * np.pi * f0 * h * tq * (1 + 0.002 * np.sin(2 * np.pi * 0.3 * tq + i))) / (i + 1) for i, h in enumerate((1, 2.76, 5.40, 8.93)))
+    return x * env * (0.7 + 0.3 * np.sin(2 * np.pi * (5 + r.random() * 3) * tq))
+for k, tm in enumerate([3.0, 11.5, 24.0, 33.0, 48.5, 55.0, 67.5, 82.5, 86.0]): tp(tm, metal_arco(180 + 70 * (k % 4), 4.5, k), -29, 0.7 * np.sin(k * 1.9))
+# grave subterrâneo (quase só sentido), pulsando lento
+sub = np.sin(2 * np.pi * 31 * t) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.23 * t)) + 0.5 * np.sin(2 * np.pi * 36.7 * t)
+tr += np.stack([sub, sub], 1) * (db(-17) * (0.4 + 0.6 * DENTRO) * (1 - sm(T_FIM + 0.35, T_FIM + 0.4, t)))[:, None]
 # depois que ele sai: o grave some aos poucos, só fica a caixinha lá dentro
 mus = tr * db(-6)
 
@@ -225,7 +261,7 @@ for i, f in enumerate(T["falas"]):
         y = soma(x, fftconvolve(x, ir) * mol)
         put(voz, ti, y, GAN[q], PAN[q])
     else:
-        sec = coro_fant(x); eco = fftconvolve(filt(sec, "highpass", 250), IR_FANT) * (0.42 if not fora else 0.26)
+        sec = coro_fant(x); sec = sec + 0.3 * filt(x * np.sin(2 * np.pi * 47 * np.arange(len(x)) / SR), "lowpass", 1800); eco = fftconvolve(filt(sec, "highpass", 250), IR_FANT) * (0.42 if not fora else 0.26)
         pre = fftconvolve(x[::-1], IR_FANT[: int(0.9 * SR)])[::-1] * 0.3   # o eco chega antes da voz (reverso)
         y = soma(np.zeros(len(pre) - len(x)), soma(sec, eco)); y = soma(y, pre)
         off = len(pre) - len(x)
@@ -247,9 +283,17 @@ fala = np.zeros(N)
 for f in T["falas"]:
     i, j = int((f["ini"] - 0.1) * SR), int((f["ini"] + f["dur"] + 0.15) * SR); fala[i:j] = 1
 fala = np.convolve(fala, np.ones(int(0.15 * SR)) / int(0.15 * SR), "same")
-mix = voz + (amb + mus) * (1 - 0.4 * fala)[:, None] + sfx * (1 - 0.25 * fala)[:, None]
+sil = np.ones(N)
+for ts, fo in PULOS:
+    if fo >= 0.9: sil *= 1 - 0.88 * sm(ts - 0.9, ts - 0.25, t) * (1 - sm(ts - 0.005, ts, t))
+mix = voz + (amb + mus) * ((1 - 0.4 * fala) * sil)[:, None] + sfx * ((1 - 0.25 * fala) * (0.35 + 0.65 * sil))[:, None]
 mix[: int(0.45 * SR)] *= np.linspace(0, 1, int(0.45 * SR))[:, None] ** 0.5
-mix[int((DUR - 0.6) * SR):] *= np.linspace(1, 0, N - int((DUR - 0.6) * SR))[:, None]
-mix /= np.abs(mix).max() / 0.89
+c0 = int((T_FIM + 0.4) * SR); mix[c0:c0 + int(0.03 * SR)] *= np.linspace(1, 0, int(0.03 * SR))[:, None]; mix[c0 + int(0.03 * SR):] = 0
+fora_pulo = np.ones(N, bool)
+for ts, fo in PULOS + [(T_BATE, 1), (T_PANELA, 1)]: fora_pulo &= ~((t > ts - 0.05) & (t < ts + 2.0))
+fora_pulo &= t < T_FIM
+ref = np.percentile(np.abs(mix[fora_pulo]), 99.98)
+mix /= ref / 0.8
+a = np.abs(mix); mix = np.where(a < 0.8, mix, np.sign(mix) * (0.8 + 0.17 * np.tanh((a - 0.8) / 0.17)))
 sf.write("som/mix_bruto.wav", mix.astype(np.float32), SR)
 print("ok", mix.shape)
