@@ -1,0 +1,68 @@
+[
+ {
+  "ini": 4.1,
+  "quem": "EU",
+  "texto": "[whispers] Ah, não... eu já olhei.",
+  "dur": 2.16
+ },
+ {
+  "ini": 8.7,
+  "quem": "CAMINHONEIRO",
+  "texto": "[low, slow] Abre aí, parceiro... só quero um café.",
+  "dur": 2.72
+ },
+ {
+  "ini": 13.6,
+  "quem": "MAE",
+  "texto": "[whispers] Filho... abre pra mamãe.",
+  "dur": 1.98
+ },
+ {
+  "ini": 23.3,
+  "quem": "MULHER",
+  "texto": "[whispers] A chave... do banheiro.",
+  "dur": 2.81
+ },
+ {
+  "ini": 26.4,
+  "quem": "EU",
+  "texto": "[nervous] T-tá quebrado.",
+  "dur": 1.25
+ },
+ {
+  "ini": 28.3,
+  "quem": "MULHER",
+  "texto": "[whispers] Então eu espero... aqui atrás.",
+  "dur": 3.16
+ },
+ {
+  "ini": 33.7,
+  "quem": "EU",
+  "texto": "[terrified whisper] Não olha... não olha...",
+  "dur": 2.2
+ },
+ {
+  "ini": 41.0,
+  "quem": "FRENTISTA",
+  "texto": "[raspy] Ô, novato... cê leu as regras, né?",
+  "dur": 2.6
+ },
+ {
+  "ini": 44.3,
+  "quem": "EU",
+  "texto": "[whispers] ...li.",
+  "dur": 0.96
+ },
+ {
+  "ini": 45.6,
+  "quem": "FRENTISTA",
+  "texto": "[whispers] Então já sabe quem escreveu a última.",
+  "dur": 2.29
+ },
+ {
+  "ini": 53.6,
+  "quem": "ZE",
+  "texto": "[calm, low, slow] Esse aqui... tá comigo.",
+  "dur": 1.86
+ }
+]
