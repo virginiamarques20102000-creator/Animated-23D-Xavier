@@ -1,0 +1,92 @@
+[
+ {
+  "ini": 0.8,
+  "quem": "EU",
+  "texto": "[whispers] Só vou pegar meu celular... rapidinho... ninguém vai saber."
+ },
+ {
+  "ini": 9.0,
+  "quem": "EU",
+  "texto": "[panicked] Não, não, não... a porta trancou sozinha. [whispers] Puta que pariu..."
+ },
+ {
+  "ini": 16.0,
+  "quem": "CIDA",
+  "texto": "[whispers] Menino... você não devia... estar aqui..."
+ },
+ {
+  "ini": 20.6,
+  "quem": "EU",
+  "texto": "[screaming] QUEM FALOU ISSO?! [panting]"
+ },
+ {
+  "ini": 24.8,
+  "quem": "CIDA",
+  "texto": "[whispers] Calma, meu filho. Eu morri faz trinta anos... engasgada com moqueca."
+ },
+ {
+  "ini": 30.4,
+  "quem": "EU",
+  "texto": "[whispers] Dona Cida?! A senhora virou fantasma?! Ai, minha Nossa Senhora..."
+ },
+ {
+  "ini": 35.8,
+  "quem": "CIDA",
+  "texto": "[whispers] A saída é pela cozinha. Mas cuidado... com o Juvenal."
+ },
+ {
+  "ini": 44.5,
+  "quem": "JUVENAL",
+  "texto": "[whispers] Quem... mexeu... na minha... marmita..."
+ },
+ {
+  "ini": 50.1,
+  "quem": "EU",
+  "texto": "[whispers] Ninguém! Eu juro! Eu nem gosto de marmita!"
+ },
+ {
+  "ini": 53.9,
+  "quem": "JUVENAL",
+  "texto": "[whispers] Então desce pro porão. A janela de lá... abre."
+ },
+ {
+  "ini": 63.5,
+  "quem": "MAROMBA",
+  "texto": "[whispers] Ô, vizinho... morri no supino... sem ninguém pra segurar a barra..."
+ },
+ {
+  "ini": 69.0,
+  "quem": "EU",
+  "texto": "[panting] Caralho, até morto tu tá treinando?!"
+ },
+ {
+  "ini": 71.8,
+  "quem": "MAROMBA",
+  "texto": "[whispers] A janela é ali. Sobe no meu ombro, vai."
+ },
+ {
+  "ini": 77.4,
+  "quem": "VENDEDOR",
+  "texto": "[shouting] OLHA O PICOLÉ!"
+ },
+ {
+  "ini": 78.9,
+  "quem": "EU",
+  "texto": "[screaming] AAAH! Vai tomar no cu, quase morri do coração!"
+ },
+ {
+  "ini": 82.3,
+  "quem": "VENDEDOR",
+  "texto": "[whispers] Foi mal... força do hábito."
+ },
+ {
+  "ini": 86.4,
+  "quem": "EU",
+  "texto": "[panting] Saí... eu saí! [whispers] Mas... meu celular ficou lá dentro."
+ },
+ {
+  "ini": 91.0,
+  "quem": "CIDA",
+  "texto": "[whispers] A gente guarda pra você... menino."
+ }
+]

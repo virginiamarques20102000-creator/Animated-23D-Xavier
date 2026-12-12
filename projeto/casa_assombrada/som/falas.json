@@ -1,0 +1,110 @@
+[
+ {
+  "ini": 0.8,
+  "quem": "EU",
+  "texto": "[whispers] Só vou pegar meu celular... rapidinho... ninguém vai saber.",
+  "dur": 4.09
+ },
+ {
+  "ini": 9.0,
+  "quem": "EU",
+  "texto": "[panicked] Não, não, não... a porta trancou sozinha. [whispers] Puta que pariu...",
+  "dur": 4.53
+ },
+ {
+  "ini": 16.0,
+  "quem": "CIDA",
+  "texto": "[whispers] Menino... você não devia... estar aqui...",
+  "dur": 4.14
+ },
+ {
+  "ini": 20.6,
+  "quem": "EU",
+  "texto": "[screaming] QUEM FALOU ISSO?! [panting]",
+  "dur": 1.46
+ },
+ {
+  "ini": 24.8,
+  "quem": "CIDA",
+  "texto": "[whispers] Calma, meu filho. Eu morri faz trinta anos... engasgada com moqueca.",
+  "dur": 5.07
+ },
+ {
+  "ini": 30.4,
+  "quem": "EU",
+  "texto": "[whispers] Dona Cida?! A senhora virou fantasma?! Ai, minha Nossa Senhora...",
+  "dur": 4.83
+ },
+ {
+  "ini": 35.8,
+  "quem": "CIDA",
+  "texto": "[whispers] A saída é pela cozinha. Mas cuidado... com o Juvenal.",
+  "dur": 4.15
+ },
+ {
+  "ini": 44.5,
+  "quem": "JUVENAL",
+  "texto": "[whispers] Quem... mexeu... na minha... marmita...",
+  "dur": 5.28
+ },
+ {
+  "ini": 50.1,
+  "quem": "EU",
+  "texto": "[whispers] Ninguém! Eu juro! Eu nem gosto de marmita!",
+  "dur": 3.4
+ },
+ {
+  "ini": 53.9,
+  "quem": "JUVENAL",
+  "texto": "[whispers] Então desce pro porão. A janela de lá... abre.",
+  "dur": 4.91
+ },
+ {
+  "ini": 63.5,
+  "quem": "MAROMBA",
+  "texto": "[whispers] Ô, vizinho... morri no supino... sem ninguém pra segurar a barra...",
+  "dur": 5.24
+ },
+ {
+  "ini": 69.0,
+  "quem": "EU",
+  "texto": "[panting] Caralho, até morto tu tá treinando?!",
+  "dur": 2.49
+ },
+ {
+  "ini": 71.8,
+  "quem": "MAROMBA",
+  "texto": "[whispers] A janela é ali. Sobe no meu ombro, vai.",
+  "dur": 2.91
+ },
+ {
+  "ini": 77.4,
+  "quem": "VENDEDOR",
+  "texto": "[shouting] OLHA O PICOLÉ!",
+  "dur": 1.38
+ },
+ {
+  "ini": 78.9,
+  "quem": "EU",
+  "texto": "[screaming] AAAH! Vai tomar no cu, quase morri do coração!",
+  "dur": 2.96
+ },
+ {
+  "ini": 82.3,
+  "quem": "VENDEDOR",
+  "texto": "[whispers] Foi mal... força do hábito.",
+  "dur": 2.14
+ },
+ {
+  "ini": 86.4,
+  "quem": "EU",
+  "texto": "[panting] Saí... eu saí! [whispers] Mas... meu celular ficou lá dentro.",
+  "dur": 4.48
+ },
+ {
+  "ini": 91.0,
+  "quem": "CIDA",
+  "texto": "[whispers] A gente guarda pra você... menino.",
+  "dur": 2.29
+ }
+]
