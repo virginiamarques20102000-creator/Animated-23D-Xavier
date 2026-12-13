@@ -1,0 +1,2142 @@
+[
+{
+"word": "Dia",
+"start": 0.0,
+"end": 0.26
+},
+{
+"word": "vinte",
+"start": 0.26,
+"end": 0.58
+},
+{
+"word": "e",
+"start": 0.58,
+"end": 0.644
+},
+{
+"word": "sete.",
+"start": 0.644,
+"end": 0.9
+},
+{
+"word": "Faltavam",
+"start": 1.38,
+"end": 1.78
+},
+{
+"word": "apenas",
+"start": 1.86,
+"end": 2.02
+},
+{
+"word": "três",
+"start": 2.02,
+"end": 2.42
+},
+{
+"word": "dias",
+"start": 2.52,
+"end": 2.78
+},
+{
+"word": "para",
+"start": 2.78,
+"end": 3.0
+},
+{
+"word": "terminar",
+"start": 3.0,
+"end": 3.34
+},
+{
+"word": "meu",
+"start": 3.34,
+"end": 3.6
+},
+{
+"word": "desafio.",
+"start": 3.6,
+"end": 4.12
+},
+{
+"word": "Eu",
+"start": 4.42,
+"end": 4.54
+},
+{
+"word": "já",
+"start": 4.54,
+"end": 4.74
+},
+{
+"word": "tinha",
+"start": 4.74,
+"end": 4.92
+},
+{
+"word": "enfrentado",
+"start": 4.92,
+"end": 5.48
+},
+{
+"word": "o",
+"start": 5.48,
+"end": 5.48
+},
+{
+"word": "Nether,",
+"start": 5.48,
+"end": 5.86
+},
+{
+"word": "derrotado",
+"start": 6.3,
+"end": 6.56
+},
+{
+"word": "o",
+"start": 6.56,
+"end": 6.56
+},
+{
+"word": "Ender",
+"start": 6.56,
+"end": 6.88
+},
+{
+"word": "Dragon",
+"start": 6.88,
+"end": 7.2
+},
+{
+"word": "e",
+"start": 7.2,
+"end": 7.4
+},
+{
+"word": "construído",
+"start": 7.58,
+"end": 7.86
+},
+{
+"word": "uma",
+"start": 7.86,
+"end": 8.02
+},
+{
+"word": "fortaleza",
+"start": 8.14,
+"end": 8.56
+},
+{
+"word": "gigantesca.",
+"start": 8.56,
+"end": 9.3
+},
+{
+"word": "Mas",
+"start": 9.58,
+"end": 9.74
+},
+{
+"word": "ainda",
+"start": 9.74,
+"end": 9.92
+},
+{
+"word": "precisava",
+"start": 9.92,
+"end": 10.5
+},
+{
+"word": "garantir",
+"start": 10.5,
+"end": 11.02
+},
+{
+"word": "que",
+"start": 11.02,
+"end": 11.16
+},
+{
+"word": "conseguiria",
+"start": 11.16,
+"end": 11.72
+},
+{
+"word": "sobreviver",
+"start": 11.72,
+"end": 12.24
+},
+{
+"word": "até",
+"start": 12.24,
+"end": 12.52
+},
+{
+"word": "o",
+"start": 12.52,
+"end": 12.7
+},
+{
+"word": "último",
+"start": 12.7,
+"end": 12.98
+},
+{
+"word": "dia.",
+"start": 12.98,
+"end": 13.38
+},
+{
+"word": "Passei",
+"start": 13.86,
+"end": 14.2
+},
+{
+"word": "o",
+"start": 14.2,
+"end": 14.26
+},
+{
+"word": "dia",
+"start": 14.26,
+"end": 14.42
+},
+{
+"word": "organizando",
+"start": 14.42,
+"end": 15.0
+},
+{
+"word": "meus",
+"start": 15.0,
+"end": 15.2
+},
+{
+"word": "baús,",
+"start": 15.2,
+"end": 15.7
+},
+{
+"word": "fabricando",
+"start": 16.07,
+"end": 16.28
+},
+{
+"word": "equipamentos",
+"start": 16.35,
+"end": 16.82
+},
+{
+"word": "extras",
+"start": 16.88,
+"end": 17.3
+},
+{
+"word": "e",
+"start": 17.47,
+"end": 17.64
+},
+{
+"word": "preparando",
+"start": 17.64,
+"end": 18.14
+},
+{
+"word": "bastante",
+"start": 18.14,
+"end": 18.5
+},
+{
+"word": "comida.",
+"start": 18.71,
+"end": 19.12
+},
+{
+"word": "Também",
+"start": 19.44,
+"end": 19.76
+},
+{
+"word": "reparei",
+"start": 19.76,
+"end": 20.24
+},
+{
+"word": "as",
+"start": 20.24,
+"end": 20.34
+},
+{
+"word": "partes",
+"start": 20.34,
+"end": 20.64
+},
+{
+"word": "danificadas",
+"start": 20.71,
+"end": 21.34
+},
+{
+"word": "da",
+"start": 21.34,
+"end": 21.52
+},
+{
+"word": "fortaleza",
+"start": 21.68,
+"end": 22.16
+},
+{
+"word": "e",
+"start": 22.16,
+"end": 22.26
+},
+{
+"word": "reforcei",
+"start": 22.26,
+"end": 22.76
+},
+{
+"word": "os",
+"start": 22.76,
+"end": 22.86
+},
+{
+"word": "portões.",
+"start": 23.01,
+"end": 23.28
+},
+{
+"word": "Quando",
+"start": 23.64,
+"end": 23.78
+},
+{
+"word": "terminei,",
+"start": 23.78,
+"end": 24.34
+},
+{
+"word": "subi",
+"start": 24.42,
+"end": 24.6
+},
+{
+"word": "na",
+"start": 24.6,
+"end": 24.7
+},
+{
+"word": "muralha",
+"start": 24.7,
+"end": 25.1
+},
+{
+"word": "para",
+"start": 25.1,
+"end": 25.24
+},
+{
+"word": "observar",
+"start": 25.24,
+"end": 25.72
+},
+{
+"word": "o",
+"start": 25.72,
+"end": 25.82
+},
+{
+"word": "horizonte.",
+"start": 25.82,
+"end": 26.26
+},
+{
+"word": "O",
+"start": 26.62,
+"end": 26.7
+},
+{
+"word": "céu",
+"start": 26.7,
+"end": 26.82
+},
+{
+"word": "estava",
+"start": 26.82,
+"end": 27.1
+},
+{
+"word": "escurecendo",
+"start": 27.1,
+"end": 27.64
+},
+{
+"word": "e",
+"start": 27.64,
+"end": 27.82
+},
+{
+"word": "uma",
+"start": 27.82,
+"end": 27.94
+},
+{
+"word": "tempestade",
+"start": 27.94,
+"end": 28.58
+},
+{
+"word": "começava",
+"start": 28.58,
+"end": 29.18
+},
+{
+"word": "a",
+"start": 29.18,
+"end": 29.28
+},
+{
+"word": "se",
+"start": 29.28,
+"end": 29.36
+},
+{
+"word": "aproximar.",
+"start": 29.36,
+"end": 29.9
+},
+{
+"word": "Eu",
+"start": 30.22,
+"end": 30.3
+},
+{
+"word": "tinha",
+"start": 30.3,
+"end": 30.52
+},
+{
+"word": "uma",
+"start": 30.52,
+"end": 30.66
+},
+{
+"word": "sensação",
+"start": 30.66,
+"end": 31.2
+},
+{
+"word": "muito",
+"start": 31.2,
+"end": 31.44
+},
+{
+"word": "ruim.",
+"start": 31.44,
+"end": 31.78
+},
+{
+"word": "Dia",
+"start": 32.16,
+"end": 32.38
+},
+{
+"word": "vinte",
+"start": 32.4,
+"end": 32.63
+},
+{
+"word": "e",
+"start": 32.63,
+"end": 32.68
+},
+{
+"word": "oito.",
+"start": 32.68,
+"end": 32.88
+},
+{
+"word": "Quando",
+"start": 33.66,
+"end": 33.84
+},
+{
+"word": "olhei",
+"start": 33.84,
+"end": 34.12
+},
+{
+"word": "para",
+"start": 34.12,
+"end": 34.36
+},
+{
+"word": "fora",
+"start": 34.41,
+"end": 34.64
+},
+{
+"word": "da",
+"start": 34.64,
+"end": 34.78
+},
+{
+"word": "fortaleza,",
+"start": 34.78,
+"end": 35.44
+},
+{
+"word": "não",
+"start": 35.6,
+"end": 35.66
+},
+{
+"word": "consegui",
+"start": 35.66,
+"end": 36.14
+},
+{
+"word": "acreditar",
+"start": 36.14,
+"end": 36.7
+},
+{
+"word": "no",
+"start": 36.7,
+"end": 36.88
+},
+{
+"word": "que",
+"start": 36.88,
+"end": 37.0
+},
+{
+"word": "estava",
+"start": 37.0,
+"end": 37.24
+},
+{
+"word": "vendo.",
+"start": 37.24,
+"end": 37.64
+},
+{
+"word": "Uma",
+"start": 37.92,
+"end": 38.1
+},
+{
+"word": "horda",
+"start": 38.1,
+"end": 38.32
+},
+{
+"word": "inteira",
+"start": 38.38,
+"end": 38.66
+},
+{
+"word": "de",
+"start": 38.66,
+"end": 38.82
+},
+{
+"word": "monstros",
+"start": 38.82,
+"end": 39.18
+},
+{
+"word": "estava",
+"start": 39.18,
+"end": 39.5
+},
+{
+"word": "vindo",
+"start": 39.5,
+"end": 39.82
+},
+{
+"word": "em",
+"start": 39.82,
+"end": 40.04
+},
+{
+"word": "minha",
+"start": 40.04,
+"end": 40.22
+},
+{
+"word": "direção.",
+"start": 40.22,
+"end": 40.78
+},
+{
+"word": "Havia",
+"start": 41.16,
+"end": 41.34
+},
+{
+"word": "zumbis,",
+"start": 41.34,
+"end": 41.78
+},
+{
+"word": "esqueletos,",
+"start": 41.99,
+"end": 42.44
+},
+{
+"word": "aranhas",
+"start": 42.56,
+"end": 42.86
+},
+{
+"word": "e",
+"start": 42.86,
+"end": 43.02
+},
+{
+"word": "Creepers.",
+"start": 43.2,
+"end": 43.38
+},
+{
+"word": "Todos",
+"start": 43.78,
+"end": 43.96
+},
+{
+"word": "avançavam",
+"start": 43.96,
+"end": 44.52
+},
+{
+"word": "diretamente",
+"start": 44.52,
+"end": 45.22
+},
+{
+"word": "para",
+"start": 45.22,
+"end": 45.44
+},
+{
+"word": "minha",
+"start": 45.44,
+"end": 45.58
+},
+{
+"word": "base.",
+"start": 45.58,
+"end": 45.98
+},
+{
+"word": "Comecei",
+"start": 46.24,
+"end": 46.62
+},
+{
+"word": "a",
+"start": 46.62,
+"end": 46.68
+},
+{
+"word": "defender",
+"start": 46.68,
+"end": 46.96
+},
+{
+"word": "as",
+"start": 46.96,
+"end": 47.22
+},
+{
+"word": "muralhas.",
+"start": 47.22,
+"end": 47.68
+},
+{
+"word": "Os",
+"start": 48.06,
+"end": 48.18
+},
+{
+"word": "esqueletos",
+"start": 48.18,
+"end": 48.68
+},
+{
+"word": "disparavam",
+"start": 48.68,
+"end": 49.2
+},
+{
+"word": "flechas,",
+"start": 49.27,
+"end": 49.72
+},
+{
+"word": "os",
+"start": 49.94,
+"end": 50.04
+},
+{
+"word": "zumbis",
+"start": 50.04,
+"end": 50.36
+},
+{
+"word": "tentavam",
+"start": 50.36,
+"end": 50.86
+},
+{
+"word": "alcançar",
+"start": 50.86,
+"end": 51.32
+},
+{
+"word": "os",
+"start": 51.32,
+"end": 51.48
+},
+{
+"word": "portões",
+"start": 51.65,
+"end": 51.92
+},
+{
+"word": "e",
+"start": 51.92,
+"end": 52.08
+},
+{
+"word": "os",
+"start": 52.08,
+"end": 52.16
+},
+{
+"word": "Creepers",
+"start": 52.16,
+"end": 52.54
+},
+{
+"word": "explodiam",
+"start": 52.63,
+"end": 53.26
+},
+{
+"word": "perto",
+"start": 53.3,
+"end": 53.56
+},
+{
+"word": "das",
+"start": 53.56,
+"end": 53.84
+},
+{
+"word": "paredes.",
+"start": 53.84,
+"end": 54.48
+},
+{
+"word": "Minha",
+"start": 54.66,
+"end": 54.92
+},
+{
+"word": "fortaleza",
+"start": 54.92,
+"end": 55.56
+},
+{
+"word": "estava",
+"start": 55.56,
+"end": 55.8
+},
+{
+"word": "sendo",
+"start": 55.8,
+"end": 56.1
+},
+{
+"word": "atacada",
+"start": 56.1,
+"end": 56.7
+},
+{
+"word": "por",
+"start": 56.7,
+"end": 56.9
+},
+{
+"word": "todos",
+"start": 56.92,
+"end": 57.2
+},
+{
+"word": "os",
+"start": 57.2,
+"end": 57.44
+},
+{
+"word": "lados.",
+"start": 57.44,
+"end": 57.74
+},
+{
+"word": "Consegui",
+"start": 58.14,
+"end": 58.6
+},
+{
+"word": "derrotar",
+"start": 58.6,
+"end": 58.98
+},
+{
+"word": "vários",
+"start": 58.98,
+"end": 59.3
+},
+{
+"word": "monstros,",
+"start": 59.3,
+"end": 59.84
+},
+{
+"word": "mas",
+"start": 59.96,
+"end": 60.08
+},
+{
+"word": "a",
+"start": 60.08,
+"end": 60.18
+},
+{
+"word": "quantidade",
+"start": 60.18,
+"end": 60.52
+},
+{
+"word": "deles",
+"start": 60.52,
+"end": 60.88
+},
+{
+"word": "parecia",
+"start": 60.88,
+"end": 61.36
+},
+{
+"word": "não",
+"start": 61.36,
+"end": 61.52
+},
+{
+"word": "ter",
+"start": 61.52,
+"end": 61.72
+},
+{
+"word": "fim.",
+"start": 61.75,
+"end": 61.98
+},
+{
+"word": "Passei",
+"start": 62.32,
+"end": 62.66
+},
+{
+"word": "a",
+"start": 62.66,
+"end": 62.72
+},
+{
+"word": "noite",
+"start": 62.72,
+"end": 62.9
+},
+{
+"word": "inteira",
+"start": 62.9,
+"end": 63.36
+},
+{
+"word": "lutando.",
+"start": 63.5,
+"end": 63.8
+},
+{
+"word": "Quando",
+"start": 64.12,
+"end": 64.26
+},
+{
+"word": "finalmente",
+"start": 64.26,
+"end": 64.74
+},
+{
+"word": "o",
+"start": 64.74,
+"end": 64.98
+},
+{
+"word": "sol",
+"start": 64.98,
+"end": 65.14
+},
+{
+"word": "começou",
+"start": 65.14,
+"end": 65.44
+},
+{
+"word": "a",
+"start": 65.44,
+"end": 65.66
+},
+{
+"word": "nascer,",
+"start": 65.66,
+"end": 66.02
+},
+{
+"word": "percebi",
+"start": 66.14,
+"end": 66.5
+},
+{
+"word": "que",
+"start": 66.5,
+"end": 66.66
+},
+{
+"word": "a",
+"start": 66.66,
+"end": 66.74
+},
+{
+"word": "batalha",
+"start": 66.79,
+"end": 67.08
+},
+{
+"word": "ainda",
+"start": 67.08,
+"end": 67.28
+},
+{
+"word": "não",
+"start": 67.28,
+"end": 67.48
+},
+{
+"word": "tinha",
+"start": 67.48,
+"end": 67.72
+},
+{
+"word": "terminado.",
+"start": 67.72,
+"end": 68.32
+},
+{
+"word": "Dia",
+"start": 68.62,
+"end": 68.84
+},
+{
+"word": "vinte",
+"start": 68.86,
+"end": 69.05
+},
+{
+"word": "e",
+"start": 69.05,
+"end": 69.092
+},
+{
+"word": "nove.",
+"start": 69.092,
+"end": 69.26
+},
+{
+"word": "Quando",
+"start": 69.98,
+"end": 70.12
+},
+{
+"word": "observei",
+"start": 70.12,
+"end": 70.68
+},
+{
+"word": "minha",
+"start": 70.68,
+"end": 70.82
+},
+{
+"word": "fortaleza,",
+"start": 71.01,
+"end": 71.54
+},
+{
+"word": "fiquei",
+"start": 71.6,
+"end": 71.84
+},
+{
+"word": "completamente",
+"start": 71.9,
+"end": 72.52
+},
+{
+"word": "desesperado.",
+"start": 72.69,
+"end": 73.48
+},
+{
+"word": "Uma",
+"start": 73.74,
+"end": 73.9
+},
+{
+"word": "parte",
+"start": 73.92,
+"end": 74.24
+},
+{
+"word": "da",
+"start": 74.24,
+"end": 74.4
+},
+{
+"word": "muralha",
+"start": 74.4,
+"end": 74.78
+},
+{
+"word": "havia",
+"start": 74.78,
+"end": 74.98
+},
+{
+"word": "desaparecido.",
+"start": 74.98,
+"end": 75.84
+},
+{
+"word": "Havia",
+"start": 76.16,
+"end": 76.36
+},
+{
+"word": "buracos",
+"start": 76.36,
+"end": 76.8
+},
+{
+"word": "enormes",
+"start": 76.8,
+"end": 77.22
+},
+{
+"word": "na",
+"start": 77.22,
+"end": 77.34
+},
+{
+"word": "construção,",
+"start": 77.34,
+"end": 77.9
+},
+{
+"word": "meus",
+"start": 78.2,
+"end": 78.34
+},
+{
+"word": "recursos",
+"start": 78.46,
+"end": 78.7
+},
+{
+"word": "estavam",
+"start": 78.7,
+"end": 79.1
+},
+{
+"word": "espalhados",
+"start": 79.1,
+"end": 79.74
+},
+{
+"word": "e",
+"start": 79.74,
+"end": 79.86
+},
+{
+"word": "alguns",
+"start": 79.86,
+"end": 80.12
+},
+{
+"word": "monstros",
+"start": 80.12,
+"end": 80.66
+},
+{
+"word": "ainda",
+"start": 80.66,
+"end": 80.92
+},
+{
+"word": "estavam",
+"start": 80.92,
+"end": 81.32
+},
+{
+"word": "dentro",
+"start": 81.32,
+"end": 81.62
+},
+{
+"word": "do",
+"start": 81.62,
+"end": 81.8
+},
+{
+"word": "pátio.",
+"start": 81.8,
+"end": 82.22
+},
+{
+"word": "Eu",
+"start": 82.5,
+"end": 82.58
+},
+{
+"word": "tinha",
+"start": 82.58,
+"end": 82.74
+},
+{
+"word": "passado",
+"start": 82.74,
+"end": 83.1
+},
+{
+"word": "tantos",
+"start": 83.1,
+"end": 83.5
+},
+{
+"word": "dias",
+"start": 83.54,
+"end": 83.78
+},
+{
+"word": "construindo",
+"start": 83.78,
+"end": 84.32
+},
+{
+"word": "aquele",
+"start": 84.32,
+"end": 84.54
+},
+{
+"word": "lugar...",
+"start": 84.54,
+"end": 84.96
+},
+{
+"word": "E",
+"start": 85.2,
+"end": 85.36
+},
+{
+"word": "agora",
+"start": 85.36,
+"end": 85.58
+},
+{
+"word": "estava",
+"start": 85.58,
+"end": 85.82
+},
+{
+"word": "quase",
+"start": 85.87,
+"end": 86.14
+},
+{
+"word": "tudo",
+"start": 86.14,
+"end": 86.36
+},
+{
+"word": "destruído.",
+"start": 86.36,
+"end": 86.96
+},
+{
+"word": "Mas",
+"start": 87.28,
+"end": 87.42
+},
+{
+"word": "não",
+"start": 87.42,
+"end": 87.58
+},
+{
+"word": "podia",
+"start": 87.58,
+"end": 87.92
+},
+{
+"word": "desistir.",
+"start": 87.92,
+"end": 88.54
+},
+{
+"word": "Recolhi",
+"start": 88.8,
+"end": 89.16
+},
+{
+"word": "os",
+"start": 89.16,
+"end": 89.26
+},
+{
+"word": "equipamentos",
+"start": 89.26,
+"end": 89.84
+},
+{
+"word": "que",
+"start": 89.84,
+"end": 90.06
+},
+{
+"word": "ainda",
+"start": 90.06,
+"end": 90.24
+},
+{
+"word": "estavam",
+"start": 90.24,
+"end": 90.56
+},
+{
+"word": "inteiros",
+"start": 90.7,
+"end": 91.1
+},
+{
+"word": "e",
+"start": 91.24,
+"end": 91.42
+},
+{
+"word": "comecei",
+"start": 91.42,
+"end": 91.86
+},
+{
+"word": "a",
+"start": 91.86,
+"end": 91.92
+},
+{
+"word": "reparar",
+"start": 91.92,
+"end": 92.36
+},
+{
+"word": "as",
+"start": 92.36,
+"end": 92.5
+},
+{
+"word": "partes",
+"start": 92.5,
+"end": 92.82
+},
+{
+"word": "mais",
+"start": 92.82,
+"end": 93.14
+},
+{
+"word": "importantes",
+"start": 93.14,
+"end": 93.82
+},
+{
+"word": "da",
+"start": 93.82,
+"end": 94.04
+},
+{
+"word": "construção.",
+"start": 94.04,
+"end": 94.62
+},
+{
+"word": "Precisava",
+"start": 94.84,
+"end": 95.38
+},
+{
+"word": "proteger",
+"start": 95.38,
+"end": 95.82
+},
+{
+"word": "o",
+"start": 95.82,
+"end": 96.0
+},
+{
+"word": "portão",
+"start": 96.09,
+"end": 96.26
+},
+{
+"word": "principal.",
+"start": 96.26,
+"end": 96.8
+},
+{
+"word": "Enquanto",
+"start": 97.16,
+"end": 97.46
+},
+{
+"word": "trabalhava,",
+"start": 97.52,
+"end": 98.12
+},
+{
+"word": "percebi",
+"start": 98.18,
+"end": 98.52
+},
+{
+"word": "que",
+"start": 98.52,
+"end": 98.66
+},
+{
+"word": "os",
+"start": 98.66,
+"end": 98.82
+},
+{
+"word": "monstros",
+"start": 98.82,
+"end": 99.14
+},
+{
+"word": "estavam",
+"start": 99.14,
+"end": 99.48
+},
+{
+"word": "se",
+"start": 99.48,
+"end": 99.64
+},
+{
+"word": "aproximando",
+"start": 99.64,
+"end": 100.18
+},
+{
+"word": "novamente.",
+"start": 100.18,
+"end": 100.6
+},
+{
+"word": "Eu",
+"start": 101.2,
+"end": 101.32
+},
+{
+"word": "tinha",
+"start": 101.32,
+"end": 101.48
+},
+{
+"word": "apenas",
+"start": 101.48,
+"end": 101.76
+},
+{
+"word": "mais",
+"start": 101.76,
+"end": 102.12
+},
+{
+"word": "um",
+"start": 102.12,
+"end": 102.28
+},
+{
+"word": "dia",
+"start": 102.3,
+"end": 102.52
+},
+{
+"word": "para",
+"start": 102.52,
+"end": 102.66
+},
+{
+"word": "terminar",
+"start": 102.66,
+"end": 102.98
+},
+{
+"word": "o",
+"start": 102.98,
+"end": 103.16
+},
+{
+"word": "desafio.",
+"start": 103.16,
+"end": 103.64
+},
+{
+"word": "E",
+"start": 103.64,
+"end": 103.96
+},
+{
+"word": "não",
+"start": 103.96,
+"end": 104.06
+},
+{
+"word": "pretendia",
+"start": 104.06,
+"end": 104.62
+},
+{
+"word": "morrer",
+"start": 104.62,
+"end": 104.94
+},
+{
+"word": "justamente",
+"start": 104.94,
+"end": 105.24
+},
+{
+"word": "agora.",
+"start": 105.38,
+"end": 105.72
+},
+{
+"word": "Dia",
+"start": 106.0,
+"end": 106.14
+},
+{
+"word": "trinta.",
+"start": 106.14,
+"end": 106.5
+},
+{
+"word": "Chegou",
+"start": 106.72,
+"end": 107.02
+},
+{
+"word": "o",
+"start": 107.02,
+"end": 107.18
+},
+{
+"word": "último",
+"start": 107.18,
+"end": 107.44
+},
+{
+"word": "dia.",
+"start": 107.44,
+"end": 107.8
+},
+{
+"word": "Eu",
+"start": 108.12,
+"end": 108.28
+},
+{
+"word": "estava",
+"start": 108.28,
+"end": 108.52
+},
+{
+"word": "cansado,",
+"start": 108.54,
+"end": 109.1
+},
+{
+"word": "minha",
+"start": 109.2,
+"end": 109.32
+},
+{
+"word": "fortaleza",
+"start": 109.32,
+"end": 109.9
+},
+{
+"word": "estava",
+"start": 109.9,
+"end": 110.18
+},
+{
+"word": "destruída",
+"start": 110.18,
+"end": 110.78
+},
+{
+"word": "e",
+"start": 110.78,
+"end": 110.88
+},
+{
+"word": "quase",
+"start": 110.88,
+"end": 111.06
+},
+{
+"word": "todos",
+"start": 111.17,
+"end": 111.4
+},
+{
+"word": "os",
+"start": 111.4,
+"end": 111.68
+},
+{
+"word": "meus",
+"start": 111.68,
+"end": 111.8
+},
+{
+"word": "recursos",
+"start": 111.99,
+"end": 112.28
+},
+{
+"word": "tinham",
+"start": 112.28,
+"end": 112.64
+},
+{
+"word": "acabado.",
+"start": 112.64,
+"end": 113.22
+},
+{
+"word": "Mas",
+"start": 113.48,
+"end": 113.66
+},
+{
+"word": "ainda",
+"start": 113.66,
+"end": 113.92
+},
+{
+"word": "estava",
+"start": 113.92,
+"end": 114.2
+},
+{
+"word": "vivo.",
+"start": 114.2,
+"end": 114.52
+},
+{
+"word": "Peguei",
+"start": 114.8,
+"end": 115.14
+},
+{
+"word": "minha",
+"start": 115.14,
+"end": 115.24
+},
+{
+"word": "espada,",
+"start": 115.24,
+"end": 115.66
+},
+{
+"word": "preparei",
+"start": 115.82,
+"end": 116.16
+},
+{
+"word": "meu",
+"start": 116.16,
+"end": 116.28
+},
+{
+"word": "escudo",
+"start": 116.28,
+"end": 116.66
+},
+{
+"word": "e",
+"start": 116.66,
+"end": 116.8
+},
+{
+"word": "fui",
+"start": 116.8,
+"end": 116.92
+},
+{
+"word": "enfrentar",
+"start": 116.92,
+"end": 117.5
+},
+{
+"word": "os",
+"start": 117.5,
+"end": 117.64
+},
+{
+"word": "últimos",
+"start": 117.64,
+"end": 117.98
+},
+{
+"word": "monstros.",
+"start": 117.98,
+"end": 118.52
+},
+{
+"word": "A",
+"start": 118.9,
+"end": 119.0
+},
+{
+"word": "batalha",
+"start": 119.06,
+"end": 119.3
+},
+{
+"word": "aconteceu",
+"start": 119.3,
+"end": 119.76
+},
+{
+"word": "dentro",
+"start": 119.76,
+"end": 120.06
+},
+{
+"word": "da",
+"start": 120.07,
+"end": 120.26
+},
+{
+"word": "própria",
+"start": 120.26,
+"end": 120.52
+},
+{
+"word": "fortaleza.",
+"start": 120.71,
+"end": 121.24
+},
+{
+"word": "Consegui",
+"start": 121.52,
+"end": 121.9
+},
+{
+"word": "derrotar",
+"start": 121.9,
+"end": 122.28
+},
+{
+"word": "os",
+"start": 122.28,
+"end": 122.44
+},
+{
+"word": "zumbis",
+"start": 122.44,
+"end": 122.72
+},
+{
+"word": "que",
+"start": 122.72,
+"end": 122.86
+},
+{
+"word": "haviam",
+"start": 122.86,
+"end": 123.12
+},
+{
+"word": "invadido",
+"start": 123.12,
+"end": 123.64
+},
+{
+"word": "o",
+"start": 123.64,
+"end": 123.76
+},
+{
+"word": "pátio,",
+"start": 123.76,
+"end": 124.16
+},
+{
+"word": "escapei",
+"start": 124.47,
+"end": 124.7
+},
+{
+"word": "de",
+"start": 124.7,
+"end": 124.78
+},
+{
+"word": "uma",
+"start": 124.78,
+"end": 124.9
+},
+{
+"word": "explosão",
+"start": 124.9,
+"end": 125.36
+},
+{
+"word": "de",
+"start": 125.36,
+"end": 125.52
+},
+{
+"word": "Creeper",
+"start": 125.53,
+"end": 125.96
+},
+{
+"word": "e",
+"start": 125.96,
+"end": 126.04
+},
+{
+"word": "finalmente",
+"start": 126.04,
+"end": 126.4
+},
+{
+"word": "consegui",
+"start": 126.4,
+"end": 127.08
+},
+{
+"word": "eliminar",
+"start": 127.08,
+"end": 127.5
+},
+{
+"word": "os",
+"start": 127.5,
+"end": 127.64
+},
+{
+"word": "últimos",
+"start": 127.64,
+"end": 127.96
+},
+{
+"word": "inimigos.",
+"start": 127.96,
+"end": 128.52
+},
+{
+"word": "Quando",
+"start": 128.96,
+"end": 129.1
+},
+{
+"word": "tudo",
+"start": 129.1,
+"end": 129.32
+},
+{
+"word": "ficou",
+"start": 129.32,
+"end": 129.64
+},
+{
+"word": "em",
+"start": 129.64,
+"end": 129.84
+},
+{
+"word": "silêncio,",
+"start": 129.84,
+"end": 130.36
+},
+{
+"word": "percebi",
+"start": 130.52,
+"end": 130.84
+},
+{
+"word": "que",
+"start": 130.84,
+"end": 131.0
+},
+{
+"word": "tinha",
+"start": 131.0,
+"end": 131.22
+},
+{
+"word": "conseguido.",
+"start": 131.22,
+"end": 131.88
+},
+{
+"word": "Trinta",
+"start": 132.22,
+"end": 132.42
+},
+{
+"word": "dias",
+"start": 132.5,
+"end": 132.78
+},
+{
+"word": "atrás,",
+"start": 132.78,
+"end": 133.14
+},
+{
+"word": "eu",
+"start": 133.34,
+"end": 133.5
+},
+{
+"word": "não",
+"start": 133.5,
+"end": 133.62
+},
+{
+"word": "tinha",
+"start": 133.62,
+"end": 133.86
+},
+{
+"word": "absolutamente",
+"start": 133.86,
+"end": 134.3
+},
+{
+"word": "nada.",
+"start": 134.3,
+"end": 134.88
+},
+{
+"word": "Agora",
+"start": 135.28,
+"end": 135.5
+},
+{
+"word": "tinha",
+"start": 135.5,
+"end": 135.74
+},
+{
+"word": "explorado",
+"start": 135.74,
+"end": 136.18
+},
+{
+"word": "cavernas,",
+"start": 136.19,
+"end": 136.76
+},
+{
+"word": "encontrado",
+"start": 136.88,
+"end": 137.26
+},
+{
+"word": "diamantes,",
+"start": 137.32,
+"end": 137.86
+},
+{
+"word": "construído",
+"start": 138.33,
+"end": 138.6
+},
+{
+"word": "uma",
+"start": 138.6,
+"end": 138.74
+},
+{
+"word": "fortaleza,",
+"start": 138.89,
+"end": 139.38
+},
+{
+"word": "viajado",
+"start": 139.38,
+"end": 139.82
+},
+{
+"word": "até",
+"start": 139.82,
+"end": 139.98
+},
+{
+"word": "o",
+"start": 139.98,
+"end": 140.08
+},
+{
+"word": "Nether,",
+"start": 140.08,
+"end": 140.34
+},
+{
+"word": "derrotado",
+"start": 140.68,
+"end": 141.12
+},
+{
+"word": "o",
+"start": 141.12,
+"end": 141.2
+},
+{
+"word": "Ender",
+"start": 141.2,
+"end": 141.44
+},
+{
+"word": "Dragon",
+"start": 141.44,
+"end": 141.74
+},
+{
+"word": "e",
+"start": 141.74,
+"end": 141.9
+},
+{
+"word": "sobrevivido",
+"start": 141.9,
+"end": 142.46
+},
+{
+"word": "a",
+"start": 142.46,
+"end": 142.5
+},
+{
+"word": "criaturas",
+"start": 142.5,
+"end": 142.96
+},
+{
+"word": "que",
+"start": 142.96,
+"end": 143.14
+},
+{
+"word": "quase",
+"start": 143.14,
+"end": 143.36
+},
+{
+"word": "acabaram",
+"start": 143.36,
+"end": 143.8
+},
+{
+"word": "comigo.",
+"start": 143.8,
+"end": 144.18
+},
+{
+"word": "Aquele",
+"start": 144.66,
+"end": 144.86
+},
+{
+"word": "mundo",
+"start": 144.86,
+"end": 145.08
+},
+{
+"word": "tentou",
+"start": 145.08,
+"end": 145.54
+},
+{
+"word": "me",
+"start": 145.54,
+"end": 145.64
+},
+{
+"word": "destruir",
+"start": 145.64,
+"end": 146.08
+},
+{
+"word": "de",
+"start": 146.08,
+"end": 146.18
+},
+{
+"word": "todas",
+"start": 146.21,
+"end": 146.44
+},
+{
+"word": "as",
+"start": 146.44,
+"end": 146.7
+},
+{
+"word": "maneiras",
+"start": 146.7,
+"end": 147.08
+},
+{
+"word": "possíveis.",
+"start": 147.08,
+"end": 147.7
+},
+{
+"word": "Mas",
+"start": 148.08,
+"end": 148.22
+},
+{
+"word": "eu",
+"start": 148.22,
+"end": 148.34
+},
+{
+"word": "sobrevivi",
+"start": 148.34,
+"end": 148.92
+},
+{
+"word": "aos",
+"start": 148.92,
+"end": 149.04
+},
+{
+"word": "trinta",
+"start": 149.04,
+"end": 149.36
+},
+{
+"word": "dias.",
+"start": 149.36,
+"end": 149.78
+},
+{
+"word": "E,",
+"start": 150.1,
+"end": 150.28
+},
+{
+"word": "sinceramente,",
+"start": 150.4,
+"end": 151.1
+},
+{
+"word": "acho",
+"start": 151.32,
+"end": 151.5
+},
+{
+"word": "que",
+"start": 151.5,
+"end": 151.66
+},
+{
+"word": "nunca",
+"start": 151.66,
+"end": 151.8
+},
+{
+"word": "mais",
+"start": 151.8,
+"end": 152.24
+},
+{
+"word": "vou",
+"start": 152.24,
+"end": 152.38
+},
+{
+"word": "olhar",
+"start": 152.38,
+"end": 152.66
+},
+{
+"word": "para",
+"start": 152.72,
+"end": 152.9
+},
+{
+"word": "um",
+"start": 152.9,
+"end": 153.02
+},
+{
+"word": "Creeper",
+"start": 153.02,
+"end": 153.42
+},
+{
+"word": "da",
+"start": 153.42,
+"end": 153.5
+},
+{
+"word": "mesma",
+"start": 153.5,
+"end": 153.72
+},
+{
+"word": "maneira.",
+"start": 153.72,
+"end": 154.12
+}
+]

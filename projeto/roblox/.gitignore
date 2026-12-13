@@ -1,0 +1,16 @@
+videos/*/frames/
+videos/*/blend/
+videos/*/preview/
+videos/*/render_log_*.txt
+videos/*/final.log
+videos/*/audio/raw_fast.wav
+videos/*/audio/trimmed.wav
+videos/*/audio/whisper.json
+src/
+__pycache__/
+frames_hud/
+videos/*/preview.log
+videos/*/music/score.wav
+videos/*/audio/sent/
+videos/*/out/
+videos/*/preview_old/

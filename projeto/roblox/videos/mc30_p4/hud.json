@@ -1,0 +1,346 @@
+[
+ {
+  "t0": 0.1,
+  "t1": 2.3,
+  "title": "DIA 12",
+  "hotbar": false
+ },
+ {
+  "t0": 2.3,
+  "t1": 7.06,
+  "hearts": 10,
+  "food": 10,
+  "armor": 8,
+  "xp": 0.2,
+  "level": 10,
+  "hotbar": false
+ },
+ {
+  "t0": 7.06,
+  "t1": 11.54,
+  "hearts": 10,
+  "food": 10,
+  "armor": 8,
+  "xp": 0.2,
+  "level": 10,
+  "hotbar": false
+ },
+ {
+  "t0": 12.8,
+  "t1": 15.34,
+  "hearts": 10,
+  "food": 10,
+  "armor": 8,
+  "xp": 0.2,
+  "level": 10,
+  "hotbar": false
+ },
+ {
+  "t0": 22.3,
+  "t1": 24.86,
+  "hearts": 10,
+  "food": 10,
+  "armor": 8,
+  "xp": 0.2,
+  "level": 10,
+  "hotbar": false
+ },
+ {
+  "t0": 24.86,
+  "t1": 29.64,
+  "hearts": 10,
+  "food": 10,
+  "armor": 8,
+  "xp": 0.2,
+  "level": 10,
+  "hotbar": false
+ },
+ {
+  "t0": 29.64,
+  "t1": 34.82,
+  "hearts": 10,
+  "food": 10,
+  "armor": 8,
+  "xp": 0.2,
+  "level": 10,
+  "hotbar": false
+ },
+ {
+  "t0": 34.92,
+  "t1": 36.68,
+  "title": "DIA 13",
+  "hotbar": false
+ },
+ {
+  "t0": 36.68,
+  "t1": 39.74,
+  "hearts": 9,
+  "food": 8,
+  "armor": 7,
+  "xp": 0.4,
+  "level": 10,
+  "hotbar": false
+ },
+ {
+  "t0": 39.74,
+  "t1": 44.42,
+  "hearts": 9,
+  "hearts1": 6,
+  "food": 8,
+  "armor": 7,
+  "xp": 0.4,
+  "level": 10,
+  "hotbar": false
+ },
+ {
+  "t0": 44.42,
+  "t1": 47.98,
+  "hearts": 6,
+  "food": 7,
+  "armor": 7,
+  "xp": 0.4,
+  "level": 10,
+  "hotbar": false
+ },
+ {
+  "t0": 47.98,
+  "t1": 52.42,
+  "cross": true,
+  "hearts": 6,
+  "food": 7,
+  "armor": 7,
+  "xp": 0.4,
+  "xp1": 0.8,
+  "level": 10,
+  "hotbar": false
+ },
+ {
+  "t0": 52.42,
+  "t1": 58.17,
+  "hearts": 7,
+  "food": 6,
+  "armor": 7,
+  "xp": 0.8,
+  "level": 10,
+  "hotbar": false
+ },
+ {
+  "t0": 59.74,
+  "t1": 61.82,
+  "hearts": 7,
+  "food": 6,
+  "armor": 7,
+  "xp": 0.8,
+  "level": 10,
+  "hotbar": false
+ },
+ {
+  "t0": 65.64,
+  "t1": 67.46,
+  "title": "DIA 14",
+  "hotbar": false
+ },
+ {
+  "t0": 67.46,
+  "t1": 74.3,
+  "hearts": 8,
+  "food": 6,
+  "armor": 6,
+  "xp": 0.8,
+  "level": 10,
+  "hotbar": false
+ },
+ {
+  "t0": 78.4,
+  "t1": 84.58,
+  "hearts": 8,
+  "hearts1": 4,
+  "food": 5,
+  "armor": 6,
+  "armor1": 3,
+  "xp": 0.8,
+  "xp1": 0.3,
+  "level": 10,
+  "level1": 11,
+  "hotbar": false
+ },
+ {
+  "t0": 84.58,
+  "t1": 88.18,
+  "hearts": 4,
+  "food": 2,
+  "food1": 1,
+  "armor": 3,
+  "xp": 0.3,
+  "level": 11,
+  "hotbar": false
+ },
+ {
+  "t0": 88.18,
+  "t1": 90.7,
+  "hearts": 4,
+  "food": 1,
+  "armor": 3,
+  "xp": 0.3,
+  "level": 11,
+  "hotbar": false
+ },
+ {
+  "t0": 90.7,
+  "t1": 92.78,
+  "hearts": 6,
+  "food": 4,
+  "armor": 3,
+  "xp": 0.3,
+  "level": 11,
+  "hotbar": false
+ },
+ {
+  "t0": 96.68,
+  "t1": 98.4,
+  "title": "DIA 15",
+  "hotbar": false
+ },
+ {
+  "t0": 98.4,
+  "t1": 101.72,
+  "hearts": 10,
+  "food": 10,
+  "armor": 8,
+  "xp": 0.6,
+  "level": 14,
+  "hotbar": false
+ },
+ {
+  "t0": 101.72,
+  "t1": 107.4,
+  "hearts": 10,
+  "food": 10,
+  "armor": 8,
+  "xp": 0.6,
+  "level": 14,
+  "hotbar": false
+ },
+ {
+  "t0": 107.4,
+  "t1": 109.68,
+  "hearts": 10,
+  "food": 10,
+  "armor": 8,
+  "xp": 0.6,
+  "level": 14,
+  "hotbar": false
+ },
+ {
+  "t0": 111.62,
+  "t1": 118.51,
+  "hearts": 10,
+  "food": 10,
+  "armor": 8,
+  "xp": 0.6,
+  "level": 14,
+  "hotbar": false
+ },
+ {
+  "t0": 118.51,
+  "t1": 123.52,
+  "hearts": 10,
+  "food": 10,
+  "armor": 8,
+  "xp": 0.6,
+  "level": 14,
+  "hotbar": false
+ },
+ {
+  "t0": 123.52,
+  "t1": 127.16,
+  "hearts": 10,
+  "food": 10,
+  "armor": 8,
+  "xp": 0.6,
+  "level": 14,
+  "hotbar": false
+ },
+ {
+  "t0": 127.26,
+  "t1": 129.18,
+  "title": "DIA 16",
+  "hotbar": false
+ },
+ {
+  "t0": 129.18,
+  "t1": 131.18,
+  "hearts": 10,
+  "food": 10,
+  "armor": 8,
+  "xp": 0.6,
+  "level": 14,
+  "hotbar": false
+ },
+ {
+  "t0": 131.18,
+  "t1": 138.55,
+  "hearts": 10,
+  "food": 10,
+  "armor": 8,
+  "xp": 0.6,
+  "level": 14,
+  "hotbar": false
+ },
+ {
+  "t0": 138.55,
+  "t1": 142.22,
+  "hearts": 10,
+  "food": 10,
+  "armor": 8,
+  "xp": 0.6,
+  "level": 14,
+  "hotbar": false
+ },
+ {
+  "t0": 142.22,
+  "t1": 145.82,
+  "hearts": 10,
+  "food": 10,
+  "armor": 8,
+  "xp": 0.6,
+  "level": 14,
+  "hotbar": false
+ },
+ {
+  "t0": 145.82,
+  "t1": 147.35,
+  "hearts": 10,
+  "hearts1": 5,
+  "food": 9,
+  "armor": 8,
+  "armor1": 5,
+  "xp": 0.6,
+  "level": 14,
+  "hurt_at": 146.82,
+  "hotbar": false
+ },
+ {
+  "t0": 147.35,
+  "t1": 154.2,
+  "hearts": 5,
+  "hearts1": 3,
+  "food": 8,
+  "armor": 5,
+  "armor1": 2,
+  "xp": 0.6,
+  "xp1": 1.0,
+  "level": 14,
+  "hotbar": false
+ },
+ {
+  "t0": 154.2,
+  "t1": 156.83,
+  "hearts": 4,
+  "food": 7,
+  "armor": 2,
+  "xp": 0.1,
+  "level": 15,
+  "hotbar": false
+ }
+]

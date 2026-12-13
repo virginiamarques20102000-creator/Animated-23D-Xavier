@@ -1,0 +1,497 @@
+[
+ {
+  "text": "Dia vinte e sete.",
+  "start": 0.0,
+  "end": 0.9,
+  "startFrame": 0,
+  "endFrame": 27,
+  "words": [
+   0,
+   3
+  ]
+ },
+ {
+  "text": "Faltavam apenas três dias para terminar meu desafio.",
+  "start": 1.38,
+  "end": 4.12,
+  "startFrame": 41,
+  "endFrame": 124,
+  "words": [
+   4,
+   11
+  ]
+ },
+ {
+  "text": "Eu já tinha enfrentado o Nether, derrotado o Ender Dragon e construído uma fortaleza gigantesca.",
+  "start": 4.42,
+  "end": 9.3,
+  "startFrame": 133,
+  "endFrame": 279,
+  "words": [
+   12,
+   26
+  ]
+ },
+ {
+  "text": "Mas ainda precisava garantir que conseguiria sobreviver até o último dia.",
+  "start": 9.58,
+  "end": 13.38,
+  "startFrame": 287,
+  "endFrame": 401,
+  "words": [
+   27,
+   37
+  ]
+ },
+ {
+  "text": "Passei o dia organizando meus baús, fabricando equipamentos extras e preparando bastante comida.",
+  "start": 13.86,
+  "end": 19.12,
+  "startFrame": 416,
+  "endFrame": 574,
+  "words": [
+   38,
+   50
+  ]
+ },
+ {
+  "text": "Também reparei as partes danificadas da fortaleza e reforcei os portões.",
+  "start": 19.44,
+  "end": 23.28,
+  "startFrame": 583,
+  "endFrame": 698,
+  "words": [
+   51,
+   61
+  ]
+ },
+ {
+  "text": "Quando terminei, subi na muralha para observar o horizonte.",
+  "start": 23.64,
+  "end": 26.26,
+  "startFrame": 709,
+  "endFrame": 788,
+  "words": [
+   62,
+   70
+  ]
+ },
+ {
+  "text": "O céu estava escurecendo e uma tempestade começava a se aproximar.",
+  "start": 26.62,
+  "end": 29.9,
+  "startFrame": 799,
+  "endFrame": 897,
+  "words": [
+   71,
+   81
+  ]
+ },
+ {
+  "text": "Eu tinha uma sensação muito ruim.",
+  "start": 30.22,
+  "end": 31.78,
+  "startFrame": 907,
+  "endFrame": 953,
+  "words": [
+   82,
+   87
+  ]
+ },
+ {
+  "text": "Dia vinte e oito.",
+  "start": 32.16,
+  "end": 32.88,
+  "startFrame": 965,
+  "endFrame": 986,
+  "words": [
+   88,
+   91
+  ]
+ },
+ {
+  "text": "Quando olhei para fora da fortaleza, não consegui acreditar no que estava vendo.",
+  "start": 33.66,
+  "end": 37.64,
+  "startFrame": 1010,
+  "endFrame": 1129,
+  "words": [
+   92,
+   104
+  ]
+ },
+ {
+  "text": "Uma horda inteira de monstros estava vindo em minha direção.",
+  "start": 37.92,
+  "end": 40.78,
+  "startFrame": 1138,
+  "endFrame": 1223,
+  "words": [
+   105,
+   114
+  ]
+ },
+ {
+  "text": "Havia zumbis, esqueletos, aranhas e Creepers.",
+  "start": 41.16,
+  "end": 43.38,
+  "startFrame": 1235,
+  "endFrame": 1301,
+  "words": [
+   115,
+   120
+  ]
+ },
+ {
+  "text": "Todos avançavam diretamente para minha base.",
+  "start": 43.78,
+  "end": 45.98,
+  "startFrame": 1313,
+  "endFrame": 1379,
+  "words": [
+   121,
+   126
+  ]
+ },
+ {
+  "text": "Comecei a defender as muralhas.",
+  "start": 46.24,
+  "end": 47.68,
+  "startFrame": 1387,
+  "endFrame": 1430,
+  "words": [
+   127,
+   131
+  ]
+ },
+ {
+  "text": "Os esqueletos disparavam flechas, os zumbis tentavam alcançar os portões e os Creepers explodiam perto das paredes.",
+  "start": 48.06,
+  "end": 54.48,
+  "startFrame": 1442,
+  "endFrame": 1634,
+  "words": [
+   132,
+   148
+  ]
+ },
+ {
+  "text": "Minha fortaleza estava sendo atacada por todos os lados.",
+  "start": 54.66,
+  "end": 57.74,
+  "startFrame": 1640,
+  "endFrame": 1732,
+  "words": [
+   149,
+   157
+  ]
+ },
+ {
+  "text": "Consegui derrotar vários monstros, mas a quantidade deles parecia não ter fim.",
+  "start": 58.14,
+  "end": 61.98,
+  "startFrame": 1744,
+  "endFrame": 1859,
+  "words": [
+   158,
+   169
+  ]
+ },
+ {
+  "text": "Passei a noite inteira lutando.",
+  "start": 62.32,
+  "end": 63.8,
+  "startFrame": 1870,
+  "endFrame": 1914,
+  "words": [
+   170,
+   174
+  ]
+ },
+ {
+  "text": "Quando finalmente o sol começou a nascer, percebi que a batalha ainda não tinha terminado.",
+  "start": 64.12,
+  "end": 68.32,
+  "startFrame": 1924,
+  "endFrame": 2050,
+  "words": [
+   175,
+   189
+  ]
+ },
+ {
+  "text": "Dia vinte e nove.",
+  "start": 68.62,
+  "end": 69.26,
+  "startFrame": 2059,
+  "endFrame": 2078,
+  "words": [
+   190,
+   193
+  ]
+ },
+ {
+  "text": "Quando observei minha fortaleza, fiquei completamente desesperado.",
+  "start": 69.98,
+  "end": 73.48,
+  "startFrame": 2099,
+  "endFrame": 2204,
+  "words": [
+   194,
+   200
+  ]
+ },
+ {
+  "text": "Uma parte da muralha havia desaparecido.",
+  "start": 73.74,
+  "end": 75.84,
+  "startFrame": 2212,
+  "endFrame": 2275,
+  "words": [
+   201,
+   206
+  ]
+ },
+ {
+  "text": "Havia buracos enormes na construção, meus recursos estavam espalhados e alguns monstros ainda estavam dentro do pátio.",
+  "start": 76.16,
+  "end": 82.22,
+  "startFrame": 2285,
+  "endFrame": 2467,
+  "words": [
+   207,
+   223
+  ]
+ },
+ {
+  "text": "Eu tinha passado tantos dias construindo aquele lugar...",
+  "start": 82.5,
+  "end": 84.96,
+  "startFrame": 2475,
+  "endFrame": 2549,
+  "words": [
+   224,
+   231
+  ]
+ },
+ {
+  "text": "E agora estava quase tudo destruído.",
+  "start": 85.2,
+  "end": 86.96,
+  "startFrame": 2556,
+  "endFrame": 2609,
+  "words": [
+   232,
+   237
+  ]
+ },
+ {
+  "text": "Mas não podia desistir.",
+  "start": 87.28,
+  "end": 88.54,
+  "startFrame": 2618,
+  "endFrame": 2656,
+  "words": [
+   238,
+   241
+  ]
+ },
+ {
+  "text": "Recolhi os equipamentos que ainda estavam inteiros e comecei a reparar as partes mais importantes da construção.",
+  "start": 88.8,
+  "end": 94.62,
+  "startFrame": 2664,
+  "endFrame": 2839,
+  "words": [
+   242,
+   258
+  ]
+ },
+ {
+  "text": "Precisava proteger o portão principal.",
+  "start": 94.84,
+  "end": 96.8,
+  "startFrame": 2845,
+  "endFrame": 2904,
+  "words": [
+   259,
+   263
+  ]
+ },
+ {
+  "text": "Enquanto trabalhava, percebi que os monstros estavam se aproximando novamente.",
+  "start": 97.16,
+  "end": 100.6,
+  "startFrame": 2915,
+  "endFrame": 3018,
+  "words": [
+   264,
+   273
+  ]
+ },
+ {
+  "text": "Eu tinha apenas mais um dia para terminar o desafio.",
+  "start": 101.2,
+  "end": 103.64,
+  "startFrame": 3036,
+  "endFrame": 3109,
+  "words": [
+   274,
+   283
+  ]
+ },
+ {
+  "text": "E não pretendia morrer justamente agora.",
+  "start": 103.64,
+  "end": 105.72,
+  "startFrame": 3109,
+  "endFrame": 3172,
+  "words": [
+   284,
+   289
+  ]
+ },
+ {
+  "text": "Dia trinta.",
+  "start": 106.0,
+  "end": 106.5,
+  "startFrame": 3180,
+  "endFrame": 3195,
+  "words": [
+   290,
+   291
+  ]
+ },
+ {
+  "text": "Chegou o último dia.",
+  "start": 106.72,
+  "end": 107.8,
+  "startFrame": 3202,
+  "endFrame": 3234,
+  "words": [
+   292,
+   295
+  ]
+ },
+ {
+  "text": "Eu estava cansado, minha fortaleza estava destruída e quase todos os meus recursos tinham acabado.",
+  "start": 108.12,
+  "end": 113.22,
+  "startFrame": 3244,
+  "endFrame": 3397,
+  "words": [
+   296,
+   310
+  ]
+ },
+ {
+  "text": "Mas ainda estava vivo.",
+  "start": 113.48,
+  "end": 114.52,
+  "startFrame": 3404,
+  "endFrame": 3436,
+  "words": [
+   311,
+   314
+  ]
+ },
+ {
+  "text": "Peguei minha espada, preparei meu escudo e fui enfrentar os últimos monstros.",
+  "start": 114.8,
+  "end": 118.52,
+  "startFrame": 3444,
+  "endFrame": 3556,
+  "words": [
+   315,
+   326
+  ]
+ },
+ {
+  "text": "A batalha aconteceu dentro da própria fortaleza.",
+  "start": 118.9,
+  "end": 121.24,
+  "startFrame": 3567,
+  "endFrame": 3637,
+  "words": [
+   327,
+   333
+  ]
+ },
+ {
+  "text": "Consegui derrotar os zumbis que haviam invadido o pátio, escapei de uma explosão de Creeper e finalmente consegui eliminar os últimos inimigos.",
+  "start": 121.52,
+  "end": 128.52,
+  "startFrame": 3646,
+  "endFrame": 3856,
+  "words": [
+   334,
+   355
+  ]
+ },
+ {
+  "text": "Quando tudo ficou em silêncio, percebi que tinha conseguido.",
+  "start": 128.96,
+  "end": 131.88,
+  "startFrame": 3869,
+  "endFrame": 3956,
+  "words": [
+   356,
+   364
+  ]
+ },
+ {
+  "text": "Trinta dias atrás, eu não tinha absolutamente nada.",
+  "start": 132.22,
+  "end": 134.88,
+  "startFrame": 3967,
+  "endFrame": 4046,
+  "words": [
+   365,
+   372
+  ]
+ },
+ {
+  "text": "Agora tinha explorado cavernas, encontrado diamantes, construído uma fortaleza, viajado até o Nether, derrotado o Ender Dragon e sobrevivido a criaturas que quase acabaram comigo.",
+  "start": 135.28,
+  "end": 144.18,
+  "startFrame": 4058,
+  "endFrame": 4325,
+  "words": [
+   373,
+   397
+  ]
+ },
+ {
+  "text": "Aquele mundo tentou me destruir de todas as maneiras possíveis.",
+  "start": 144.66,
+  "end": 147.7,
+  "startFrame": 4340,
+  "endFrame": 4431,
+  "words": [
+   398,
+   407
+  ]
+ },
+ {
+  "text": "Mas eu sobrevivi aos trinta dias.",
+  "start": 148.08,
+  "end": 149.78,
+  "startFrame": 4442,
+  "endFrame": 4493,
+  "words": [
+   408,
+   413
+  ]
+ },
+ {
+  "text": "E, sinceramente, acho que nunca mais vou olhar para um Creeper da mesma maneira.",
+  "start": 150.1,
+  "end": 154.12,
+  "startFrame": 4503,
+  "endFrame": 4624,
+  "words": [
+   414,
+   427
+  ]
+ }
+]

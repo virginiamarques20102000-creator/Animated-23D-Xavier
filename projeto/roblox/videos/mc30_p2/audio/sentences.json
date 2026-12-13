@@ -1,0 +1,343 @@
+[
+ {
+  "text": "Dia quatro.",
+  "start": 0.51,
+  "end": 1.12,
+  "startFrame": 15,
+  "endFrame": 34,
+  "words": [
+   0,
+   1
+  ]
+ },
+ {
+  "text": "Depois de passar alguns dias naquele abrigo improvisado, percebi que precisava construir algo melhor.",
+  "start": 2.22,
+  "end": 7.52,
+  "startFrame": 67,
+  "endFrame": 226,
+  "words": [
+   2,
+   15
+  ]
+ },
+ {
+  "text": "Eu não poderia continuar vivendo em uma caixa de terra para sempre.",
+  "start": 7.94,
+  "end": 11.22,
+  "startFrame": 238,
+  "endFrame": 337,
+  "words": [
+   16,
+   27
+  ]
+ },
+ {
+  "text": "Então comecei a procurar um terreno adequado para construir minha primeira casa de verdade.",
+  "start": 11.54,
+  "end": 15.94,
+  "startFrame": 346,
+  "endFrame": 478,
+  "words": [
+   28,
+   41
+  ]
+ },
+ {
+  "text": "Encontrei uma área próxima do rio e comecei a coletar madeira e pedra.",
+  "start": 16.46,
+  "end": 20.22,
+  "startFrame": 494,
+  "endFrame": 607,
+  "words": [
+   42,
+   54
+  ]
+ },
+ {
+  "text": "Passei boa parte do dia construindo paredes, colocando janelas e preparando um espaço para guardar meus recursos.",
+  "start": 20.5,
+  "end": 26.08,
+  "startFrame": 615,
+  "endFrame": 782,
+  "words": [
+   55,
+   71
+  ]
+ },
+ {
+  "text": "Também construí uma pequena plantação ao lado da casa.",
+  "start": 26.48,
+  "end": 28.98,
+  "startFrame": 794,
+  "endFrame": 869,
+  "words": [
+   72,
+   80
+  ]
+ },
+ {
+  "text": "Quando terminei, finalmente tinha um lugar confortável para dormir e organizar meus equipamentos.",
+  "start": 29.23,
+  "end": 33.86,
+  "startFrame": 877,
+  "endFrame": 1016,
+  "words": [
+   81,
+   93
+  ]
+ },
+ {
+  "text": "Mas ainda faltava uma coisa essencial.",
+  "start": 34.22,
+  "end": 36.18,
+  "startFrame": 1027,
+  "endFrame": 1085,
+  "words": [
+   94,
+   99
+  ]
+ },
+ {
+  "text": "Eu precisava de ferro para fabricar uma armadura e parar de ser derrotado por qualquer monstro que aparecesse.",
+  "start": 36.66,
+  "end": 42.32,
+  "startFrame": 1100,
+  "endFrame": 1270,
+  "words": [
+   100,
+   117
+  ]
+ },
+ {
+  "text": "Dia cinco.",
+  "start": 43.06,
+  "end": 43.62,
+  "startFrame": 1292,
+  "endFrame": 1309,
+  "words": [
+   118,
+   119
+  ]
+ },
+ {
+  "text": "Preparei algumas tochas, uma espada e uma picareta de pedra antes de entrar em uma caverna próxima da minha base.",
+  "start": 44.88,
+  "end": 50.1,
+  "startFrame": 1346,
+  "endFrame": 1503,
+  "words": [
+   120,
+   139
+  ]
+ },
+ {
+  "text": "No começo, encontrei apenas carvão e bastante pedra.",
+  "start": 50.4,
+  "end": 53.02,
+  "startFrame": 1512,
+  "endFrame": 1591,
+  "words": [
+   140,
+   147
+  ]
+ },
+ {
+  "text": "Mas quanto mais fundo eu descia, mais interessantes ficavam os recursos.",
+  "start": 53.28,
+  "end": 56.38,
+  "startFrame": 1598,
+  "endFrame": 1691,
+  "words": [
+   148,
+   158
+  ]
+ },
+ {
+  "text": "Finalmente encontrei ferro!",
+  "start": 56.82,
+  "end": 58.26,
+  "startFrame": 1705,
+  "endFrame": 1748,
+  "words": [
+   159,
+   161
+  ]
+ },
+ {
+  "text": "Comecei a minerar tudo o que conseguia encontrar.",
+  "start": 58.36,
+  "end": 60.72,
+  "startFrame": 1751,
+  "endFrame": 1822,
+  "words": [
+   162,
+   169
+  ]
+ },
+ {
+  "text": "Só que havia um problema: aquela caverna estava cheia de monstros.",
+  "start": 61.04,
+  "end": 64.28,
+  "startFrame": 1831,
+  "endFrame": 1928,
+  "words": [
+   170,
+   180
+  ]
+ },
+ {
+  "text": "Um zumbi apareceu atrás de mim e, logo depois, dois esqueletos começaram a disparar flechas.",
+  "start": 64.6,
+  "end": 69.52,
+  "startFrame": 1938,
+  "endFrame": 2086,
+  "words": [
+   181,
+   195
+  ]
+ },
+ {
+  "text": "Tentei encontrar uma saída, mas acabei entrando em uma passagem ainda mais profunda.",
+  "start": 69.88,
+  "end": 73.9,
+  "startFrame": 2096,
+  "endFrame": 2217,
+  "words": [
+   196,
+   208
+  ]
+ },
+ {
+  "text": "Por pouco não caí em uma enorme ravina.",
+  "start": 74.2,
+  "end": 76.0,
+  "startFrame": 2226,
+  "endFrame": 2280,
+  "words": [
+   209,
+   216
+  ]
+ },
+ {
+  "text": "Consegui escapar levando uma boa quantidade de ferro, mas aquela exploração me mostrou que precisava estar muito mais preparado.",
+  "start": 76.34,
+  "end": 82.78,
+  "startFrame": 2290,
+  "endFrame": 2483,
+  "words": [
+   217,
+   235
+  ]
+ },
+ {
+  "text": "Dia seis.",
+  "start": 83.6,
+  "end": 84.08,
+  "startFrame": 2508,
+  "endFrame": 2522,
+  "words": [
+   236,
+   237
+  ]
+ },
+ {
+  "text": "Depois de fundir todo o ferro que havia encontrado, finalmente consegui fabricar minha primeira armadura completa.",
+  "start": 85.36,
+  "end": 91.06,
+  "startFrame": 2561,
+  "endFrame": 2732,
+  "words": [
+   238,
+   253
+  ]
+ },
+ {
+  "text": "Também preparei uma espada melhor, um escudo e algumas ferramentas extras.",
+  "start": 91.56,
+  "end": 95.04,
+  "startFrame": 2747,
+  "endFrame": 2851,
+  "words": [
+   254,
+   264
+  ]
+ },
+ {
+  "text": "Agora eu estava muito mais protegido.",
+  "start": 95.46,
+  "end": 97.12,
+  "startFrame": 2864,
+  "endFrame": 2914,
+  "words": [
+   265,
+   270
+  ]
+ },
+ {
+  "text": "Decidi aproveitar o restante do dia para melhorar minha base.",
+  "start": 97.4,
+  "end": 100.34,
+  "startFrame": 2922,
+  "endFrame": 3010,
+  "words": [
+   271,
+   280
+  ]
+ },
+ {
+  "text": "Aumentei minha plantação, construí cercas para proteger os animais e organizei os recursos dentro dos baús.",
+  "start": 100.72,
+  "end": 106.32,
+  "startFrame": 3022,
+  "endFrame": 3190,
+  "words": [
+   281,
+   296
+  ]
+ },
+ {
+  "text": "Minha pequena casa estava começando a funcionar como uma verdadeira fazenda.",
+  "start": 106.74,
+  "end": 110.5,
+  "startFrame": 3202,
+  "endFrame": 3315,
+  "words": [
+   297,
+   307
+  ]
+ },
+ {
+  "text": "Pela primeira vez, senti que estava conseguindo controlar minha sobrevivência.",
+  "start": 110.73,
+  "end": 115.04,
+  "startFrame": 3322,
+  "endFrame": 3451,
+  "words": [
+   308,
+   317
+  ]
+ },
+ {
+  "text": "Mas eu não queria passar os próximos dias apenas plantando batatas.",
+  "start": 115.34,
+  "end": 118.92,
+  "startFrame": 3460,
+  "endFrame": 3568,
+  "words": [
+   318,
+   328
+  ]
+ },
+ {
+  "text": "Eu queria encontrar diamantes e descobrir tudo o que aquele mundo tinha para oferecer.",
+  "start": 119.44,
+  "end": 123.84,
+  "startFrame": 3583,
+  "endFrame": 3715,
+  "words": [
+   329,
+   342
+  ]
+ }
+]

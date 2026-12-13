@@ -1,0 +1,134 @@
+[
+ {
+  "t": 0.0,
+  "name": "whoosh",
+  "vol": 1.0,
+  "shot": 1
+ },
+ {
+  "t": 0.1,
+  "name": "crowd",
+  "vol": 0.6,
+  "shot": 1
+ },
+ {
+  "t": 0.99,
+  "name": "whoosh",
+  "vol": 0.8,
+  "shot": 2
+ },
+ {
+  "t": 1.21,
+  "name": "ding",
+  "vol": 1.0,
+  "shot": 2
+ },
+ {
+  "t": 3.48,
+  "name": "cashier",
+  "vol": 1.0,
+  "shot": 4
+ },
+ {
+  "t": 3.58,
+  "name": "sparkle",
+  "vol": 1.0,
+  "shot": 4
+ },
+ {
+  "t": 4.3,
+  "name": "rise",
+  "vol": 0.6,
+  "shot": 5
+ },
+ {
+  "t": 5.7,
+  "name": "sparkle",
+  "vol": 0.6,
+  "shot": 6
+ },
+ {
+  "t": 6.82,
+  "name": "whoosh",
+  "vol": 1.0,
+  "shot": 7
+ },
+ {
+  "t": 7.32,
+  "name": "footsteps",
+  "vol": 0.7,
+  "shot": 7
+ },
+ {
+  "t": 10.1,
+  "name": "buzzer",
+  "vol": 0.7,
+  "shot": 8
+ },
+ {
+  "t": 10.76,
+  "name": "alarm",
+  "vol": 0.6,
+  "shot": 9
+ },
+ {
+  "t": 11.41,
+  "name": "stomp",
+  "vol": 1.0,
+  "shot": 10
+ },
+ {
+  "t": 12.21,
+  "name": "thud",
+  "vol": 0.8,
+  "shot": 11
+ },
+ {
+  "t": 12.85,
+  "name": "whoosh",
+  "vol": 0.7,
+  "shot": 12
+ },
+ {
+  "t": 13.2,
+  "name": "thud",
+  "vol": 1.0,
+  "shot": 12
+ },
+ {
+  "t": 13.44,
+  "name": "buzzer",
+  "vol": 1.0,
+  "shot": 13
+ },
+ {
+  "t": 13.96,
+  "name": "whoosh",
+  "vol": 0.8,
+  "shot": 14
+ },
+ {
+  "t": 14.45,
+  "name": "thud",
+  "vol": 1.0,
+  "shot": 14
+ },
+ {
+  "t": 14.7,
+  "name": "thud",
+  "vol": 0.8,
+  "shot": 14
+ },
+ {
+  "t": 14.9,
+  "name": "cheer",
+  "vol": 1.0,
+  "shot": 15
+ },
+ {
+  "t": 14.9,
+  "name": "confetti",
+  "vol": 1.0,
+  "shot": 15
+ }
+]

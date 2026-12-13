@@ -1,0 +1,607 @@
+[
+ {
+  "text": "Dia sete.",
+  "start": 0.51,
+  "end": 1.1,
+  "startFrame": 15,
+  "endFrame": 33,
+  "words": [
+   0,
+   1
+  ]
+ },
+ {
+  "text": "Decidi sair em uma expedição para encontrar recursos mais raros.",
+  "start": 2.28,
+  "end": 5.58,
+  "startFrame": 68,
+  "endFrame": 167,
+  "words": [
+   2,
+   11
+  ]
+ },
+ {
+  "text": "Depois de atravessar uma floresta e algumas montanhas, encontrei uma estrutura antiga.",
+  "start": 6.03,
+  "end": 10.2,
+  "startFrame": 181,
+  "endFrame": 306,
+  "words": [
+   12,
+   23
+  ]
+ },
+ {
+  "text": "Era um portal em ruínas, parcialmente destruído e escondido no meio da natureza.",
+  "start": 10.54,
+  "end": 14.96,
+  "startFrame": 316,
+  "endFrame": 449,
+  "words": [
+   24,
+   36
+  ]
+ },
+ {
+  "text": "Perto dele havia um baú com alguns itens interessantes.",
+  "start": 15.34,
+  "end": 18.14,
+  "startFrame": 460,
+  "endFrame": 544,
+  "words": [
+   37,
+   45
+  ]
+ },
+ {
+  "text": "Consegui recursos de ouro e outros materiais que poderiam ser úteis no futuro.",
+  "start": 18.58,
+  "end": 22.56,
+  "startFrame": 557,
+  "endFrame": 677,
+  "words": [
+   46,
+   58
+  ]
+ },
+ {
+  "text": "Aquilo despertou minha curiosidade.",
+  "start": 22.98,
+  "end": 24.44,
+  "startFrame": 689,
+  "endFrame": 733,
+  "words": [
+   59,
+   62
+  ]
+ },
+ {
+  "text": "Eu sabia que existiam outras dimensões naquele mundo, e aquele portal parecia ser apenas o começo de algo muito maior.",
+  "start": 24.96,
+  "end": 30.9,
+  "startFrame": 749,
+  "endFrame": 927,
+  "words": [
+   63,
+   82
+  ]
+ },
+ {
+  "text": "Mas ainda não tinha equipamentos suficientes para enfrentar os perigos que encontraria.",
+  "start": 31.24,
+  "end": 35.48,
+  "startFrame": 937,
+  "endFrame": 1064,
+  "words": [
+   83,
+   94
+  ]
+ },
+ {
+  "text": "Então guardei aquela descoberta e voltei para casa.",
+  "start": 35.7,
+  "end": 38.54,
+  "startFrame": 1071,
+  "endFrame": 1156,
+  "words": [
+   95,
+   102
+  ]
+ },
+ {
+  "text": "Minha próxima missão seria encontrar diamantes.",
+  "start": 38.86,
+  "end": 41.22,
+  "startFrame": 1166,
+  "endFrame": 1237,
+  "words": [
+   103,
+   108
+  ]
+ },
+ {
+  "text": "Dia oito.",
+  "start": 42.16,
+  "end": 42.67,
+  "startFrame": 1265,
+  "endFrame": 1280,
+  "words": [
+   109,
+   110
+  ]
+ },
+ {
+  "text": "Passei o dia procurando uma caverna profunda.",
+  "start": 43.84,
+  "end": 45.9,
+  "startFrame": 1315,
+  "endFrame": 1377,
+  "words": [
+   111,
+   117
+  ]
+ },
+ {
+  "text": "Eu precisava de diamantes para fabricar equipamentos melhores e conseguir obsidiana.",
+  "start": 46.2,
+  "end": 50.46,
+  "startFrame": 1386,
+  "endFrame": 1514,
+  "words": [
+   118,
+   128
+  ]
+ },
+ {
+  "text": "Depois de bastante exploração, encontrei uma enorme abertura no chão.",
+  "start": 50.8,
+  "end": 54.12,
+  "startFrame": 1524,
+  "endFrame": 1624,
+  "words": [
+   129,
+   138
+  ]
+ },
+ {
+  "text": "Desci cuidadosamente e comecei a iluminar o caminho.",
+  "start": 54.46,
+  "end": 57.08,
+  "startFrame": 1634,
+  "endFrame": 1712,
+  "words": [
+   139,
+   146
+  ]
+ },
+ {
+  "text": "A caverna era gigantesca.",
+  "start": 57.58,
+  "end": 58.98,
+  "startFrame": 1727,
+  "endFrame": 1769,
+  "words": [
+   147,
+   150
+  ]
+ },
+ {
+  "text": "Havia cachoeiras, lava, minérios e passagens que pareciam não ter fim.",
+  "start": 59.15,
+  "end": 62.88,
+  "startFrame": 1774,
+  "endFrame": 1886,
+  "words": [
+   151,
+   161
+  ]
+ },
+ {
+  "text": "Depois de explorar por bastante tempo, finalmente encontrei meus primeiros diamantes.",
+  "start": 63.32,
+  "end": 67.56,
+  "startFrame": 1900,
+  "endFrame": 2027,
+  "words": [
+   162,
+   172
+  ]
+ },
+ {
+  "text": "Comecei a minerar, mas ouvi um barulho atrás de mim.",
+  "start": 67.96,
+  "end": 70.28,
+  "startFrame": 2039,
+  "endFrame": 2108,
+  "words": [
+   173,
+   182
+  ]
+ },
+ {
+  "text": "Quando virei, havia um Creeper praticamente encostado nas minhas costas.",
+  "start": 70.66,
+  "end": 74.1,
+  "startFrame": 2120,
+  "endFrame": 2223,
+  "words": [
+   183,
+   192
+  ]
+ },
+ {
+  "text": "A explosão destruiu parte do caminho e quase me jogou na lava.",
+  "start": 74.46,
+  "end": 77.68,
+  "startFrame": 2234,
+  "endFrame": 2330,
+  "words": [
+   193,
+   204
+  ]
+ },
+ {
+  "text": "Consegui escapar por muito pouco.",
+  "start": 77.96,
+  "end": 79.6,
+  "startFrame": 2339,
+  "endFrame": 2388,
+  "words": [
+   205,
+   209
+  ]
+ },
+ {
+  "text": "Eu tinha encontrado diamantes, mas aquela caverna estava se tornando um verdadeiro pesadelo.",
+  "start": 80.06,
+  "end": 84.48,
+  "startFrame": 2402,
+  "endFrame": 2534,
+  "words": [
+   210,
+   222
+  ]
+ },
+ {
+  "text": "Dia nove.",
+  "start": 85.32,
+  "end": 85.86,
+  "startFrame": 2560,
+  "endFrame": 2576,
+  "words": [
+   223,
+   224
+  ]
+ },
+ {
+  "text": "Eu não queria sair daquela caverna sem os diamantes.",
+  "start": 87.1,
+  "end": 89.52,
+  "startFrame": 2613,
+  "endFrame": 2686,
+  "words": [
+   225,
+   233
+  ]
+ },
+ {
+  "text": "Então voltei mais preparado, levando mais tochas, comida e equipamentos.",
+  "start": 89.87,
+  "end": 93.78,
+  "startFrame": 2696,
+  "endFrame": 2813,
+  "words": [
+   234,
+   243
+  ]
+ },
+ {
+  "text": "Dessa vez, consegui coletar todos os diamantes que havia encontrado.",
+  "start": 94.18,
+  "end": 97.88,
+  "startFrame": 2825,
+  "endFrame": 2936,
+  "words": [
+   244,
+   253
+  ]
+ },
+ {
+  "text": "Também descobri uma região ainda mais profunda, onde havia bastante lava e outros minérios.",
+  "start": 98.16,
+  "end": 103.06,
+  "startFrame": 2945,
+  "endFrame": 3092,
+  "words": [
+   254,
+   267
+  ]
+ },
+ {
+  "text": "Com os recursos que consegui, finalmente pude fabricar minha primeira picareta de diamante.",
+  "start": 103.38,
+  "end": 107.98,
+  "startFrame": 3101,
+  "endFrame": 3239,
+  "words": [
+   268,
+   280
+  ]
+ },
+ {
+  "text": "Agora eu tinha condições de conseguir obsidiana e começar a preparar uma viagem para o Nether.",
+  "start": 108.31,
+  "end": 112.66,
+  "startFrame": 3249,
+  "endFrame": 3380,
+  "words": [
+   281,
+   296
+  ]
+ },
+ {
+  "text": "Depois de tanto esforço, estava finalmente começando a ficar poderoso.",
+  "start": 113.15,
+  "end": 116.88,
+  "startFrame": 3394,
+  "endFrame": 3506,
+  "words": [
+   297,
+   306
+  ]
+ },
+ {
+  "text": "Dia dez.",
+  "start": 117.78,
+  "end": 118.28,
+  "startFrame": 3533,
+  "endFrame": 3548,
+  "words": [
+   307,
+   308
+  ]
+ },
+ {
+  "text": "Dez dias haviam passado desde que cheguei naquele mundo.",
+  "start": 119.46,
+  "end": 122.34,
+  "startFrame": 3584,
+  "endFrame": 3670,
+  "words": [
+   309,
+   317
+  ]
+ },
+ {
+  "text": "Minha pequena casa estava ficando para trás.",
+  "start": 122.64,
+  "end": 124.58,
+  "startFrame": 3679,
+  "endFrame": 3737,
+  "words": [
+   318,
+   324
+  ]
+ },
+ {
+  "text": "Eu tinha conseguido bastante ferro, diamantes, comida e vários outros recursos.",
+  "start": 125.04,
+  "end": 129.32,
+  "startFrame": 3751,
+  "endFrame": 3880,
+  "words": [
+   325,
+   335
+  ]
+ },
+ {
+  "text": "Então decidi transformar minha base em uma verdadeira fortaleza.",
+  "start": 129.74,
+  "end": 133.28,
+  "startFrame": 3892,
+  "endFrame": 3998,
+  "words": [
+   336,
+   344
+  ]
+ },
+ {
+  "text": "Comecei construindo muralhas, torres de observação e um portão enorme.",
+  "start": 133.6,
+  "end": 137.32,
+  "startFrame": 4008,
+  "endFrame": 4120,
+  "words": [
+   345,
+   354
+  ]
+ },
+ {
+  "text": "Também iluminei toda a região para evitar que monstros aparecessem dentro da minha propriedade.",
+  "start": 137.66,
+  "end": 142.22,
+  "startFrame": 4130,
+  "endFrame": 4267,
+  "words": [
+   355,
+   368
+  ]
+ },
+ {
+  "text": "Passei o dia inteiro trabalhando na construção.",
+  "start": 142.54,
+  "end": 144.74,
+  "startFrame": 4276,
+  "endFrame": 4342,
+  "words": [
+   369,
+   375
+  ]
+ },
+ {
+  "text": "Quando finalmente terminei uma parte importante da fortaleza, subi em uma das torres para observar o território.",
+  "start": 145.02,
+  "end": 150.6,
+  "startFrame": 4351,
+  "endFrame": 4518,
+  "words": [
+   376,
+   392
+  ]
+ },
+ {
+  "text": "Foi quando percebi algo preocupante.",
+  "start": 150.86,
+  "end": 152.7,
+  "startFrame": 4526,
+  "endFrame": 4581,
+  "words": [
+   393,
+   397
+  ]
+ },
+ {
+  "text": "Havia muito mais monstros se aproximando da minha base do que nos dias anteriores.",
+  "start": 153.0,
+  "end": 156.94,
+  "startFrame": 4590,
+  "endFrame": 4708,
+  "words": [
+   398,
+   411
+  ]
+ },
+ {
+  "text": "Dia onze.",
+  "start": 157.84,
+  "end": 158.42,
+  "startFrame": 4735,
+  "endFrame": 4753,
+  "words": [
+   412,
+   413
+  ]
+ },
+ {
+  "text": "Naquela noite, minha fortaleza foi atacada.",
+  "start": 159.5,
+  "end": 161.66,
+  "startFrame": 4785,
+  "endFrame": 4850,
+  "words": [
+   414,
+   419
+  ]
+ },
+ {
+  "text": "Vários zumbis começaram a se aproximar das muralhas, enquanto esqueletos disparavam flechas de longe.",
+  "start": 162.0,
+  "end": 166.78,
+  "startFrame": 4860,
+  "endFrame": 5003,
+  "words": [
+   420,
+   433
+  ]
+ },
+ {
+  "text": "Precisei subir nas torres e defender minha construção.",
+  "start": 167.08,
+  "end": 169.74,
+  "startFrame": 5012,
+  "endFrame": 5092,
+  "words": [
+   434,
+   441
+  ]
+ },
+ {
+  "text": "No começo, consegui controlar a situação.",
+  "start": 170.06,
+  "end": 172.24,
+  "startFrame": 5102,
+  "endFrame": 5167,
+  "words": [
+   442,
+   447
+  ]
+ },
+ {
+  "text": "Mas os monstros continuavam chegando.",
+  "start": 172.6,
+  "end": 174.5,
+  "startFrame": 5178,
+  "endFrame": 5235,
+  "words": [
+   448,
+   452
+  ]
+ },
+ {
+  "text": "Um grupo conseguiu se aproximar do portão e começou a danificar a entrada.",
+  "start": 174.76,
+  "end": 178.74,
+  "startFrame": 5243,
+  "endFrame": 5362,
+  "words": [
+   453,
+   465
+  ]
+ },
+ {
+  "text": "Desci da muralha e precisei enfrentar os zumbis de perto.",
+  "start": 179.04,
+  "end": 181.84,
+  "startFrame": 5371,
+  "endFrame": 5455,
+  "words": [
+   466,
+   475
+  ]
+ },
+ {
+  "text": "Depois de uma batalha complicada, consegui derrotar os últimos monstros.",
+  "start": 182.24,
+  "end": 185.98,
+  "startFrame": 5467,
+  "endFrame": 5579,
+  "words": [
+   476,
+   485
+  ]
+ },
+ {
+  "text": "Mas algumas partes da construção estavam danificadas.",
+  "start": 186.32,
+  "end": 188.96,
+  "startFrame": 5590,
+  "endFrame": 5669,
+  "words": [
+   486,
+   492
+  ]
+ },
+ {
+  "text": "Aquilo me mostrou que minha base ainda não estava preparada para ataques maiores.",
+  "start": 189.36,
+  "end": 193.1,
+  "startFrame": 5681,
+  "endFrame": 5793,
+  "words": [
+   493,
+   505
+  ]
+ },
+ {
+  "text": "Eu precisava de equipamentos melhores e de uma forma mais eficiente de me defender.",
+  "start": 193.52,
+  "end": 198.0,
+  "startFrame": 5806,
+  "endFrame": 5940,
+  "words": [
+   506,
+   519
+  ]
+ }
+]

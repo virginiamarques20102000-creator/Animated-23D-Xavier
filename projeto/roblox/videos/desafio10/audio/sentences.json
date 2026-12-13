@@ -1,0 +1,145 @@
+[
+ {
+  "text": "Dez pessoas.",
+  "start": 0.0,
+  "end": 0.64,
+  "startFrame": 0,
+  "endFrame": 19,
+  "words": [
+   0,
+   1
+  ]
+ },
+ {
+  "text": "Quatro desafios.",
+  "start": 1.01,
+  "end": 2.0,
+  "startFrame": 30,
+  "endFrame": 60,
+  "words": [
+   2,
+   3
+  ]
+ },
+ {
+  "text": "E só uma vai sair daqui com um milhão!",
+  "start": 2.14,
+  "end": 4.14,
+  "startFrame": 64,
+  "endFrame": 124,
+  "words": [
+   4,
+   12
+  ]
+ },
+ {
+  "text": "Eu sou o apresentador, e o prêmio tá bem aqui!",
+  "start": 4.3,
+  "end": 6.54,
+  "startFrame": 129,
+  "endFrame": 196,
+  "words": [
+   13,
+   22
+  ]
+ },
+ {
+  "text": "Desafio um: último a sair do círculo!",
+  "start": 6.82,
+  "end": 8.88,
+  "startFrame": 205,
+  "endFrame": 266,
+  "words": [
+   23,
+   29
+  ]
+ },
+ {
+  "text": "Pisou fora, tá eliminado!",
+  "start": 9.1,
+  "end": 10.6,
+  "startFrame": 273,
+  "endFrame": 318,
+  "words": [
+   30,
+   33
+  ]
+ },
+ {
+  "text": "Já!",
+  "start": 10.76,
+  "end": 10.98,
+  "startFrame": 323,
+  "endFrame": 329,
+  "words": [
+   34,
+   34
+  ]
+ },
+ {
+  "text": "Empurra!",
+  "start": 11.41,
+  "end": 11.78,
+  "startFrame": 342,
+  "endFrame": 353,
+  "words": [
+   35,
+   35
+  ]
+ },
+ {
+  "text": "Empurra!",
+  "start": 12.21,
+  "end": 12.6,
+  "startFrame": 366,
+  "endFrame": 378,
+  "words": [
+   36,
+   36
+  ]
+ },
+ {
+  "text": "Caiu!",
+  "start": 12.8,
+  "end": 13.24,
+  "startFrame": 384,
+  "endFrame": 397,
+  "words": [
+   37,
+   37
+  ]
+ },
+ {
+  "text": "Fora!",
+  "start": 13.41,
+  "end": 13.7,
+  "startFrame": 402,
+  "endFrame": 411,
+  "words": [
+   38,
+   38
+  ]
+ },
+ {
+  "text": "Mais um!",
+  "start": 13.98,
+  "end": 14.54,
+  "startFrame": 419,
+  "endFrame": 436,
+  "words": [
+   39,
+   40
+  ]
+ },
+ {
+  "text": "Sobraram sete!",
+  "start": 14.8,
+  "end": 15.56,
+  "startFrame": 444,
+  "endFrame": 467,
+  "words": [
+   41,
+   42
+  ]
+ }
+]

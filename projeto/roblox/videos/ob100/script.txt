@@ -1,0 +1,435 @@
+@intro
+Eu tinha um único bloco.
+Um bloco, flutuando no meio do nada.
+Embaixo de mim, só o vazio.
+Um passo errado e eu cairia para sempre.
+Nos próximos cem dias, esse bloco ia se transformar em florestas, oceanos, cavernas e até no Nether.
+Eu ia enfrentar monstros que nunca tinha visto, construir uma ilha inteira do zero...
+e descobrir que eu não estava sozinho.
+Alguém estava me observando.
+Essa é a história dos meus cem dias em um único bloco.
+@phase 1 A PLANÍCIE
+@day 1
+Dia um.
+Quando abri os olhos, eu estava em pé em cima de um bloco de grama. Só isso.
+Nenhuma árvore, nenhum chão, nada ao redor.
+Quebrei o bloco com as mãos e, no mesmo instante, ele voltou.
+Foi aí que eu entendi: esse bloco era infinito.
+Ele era a minha única chance de sobreviver.
+@day 2
+Dia dois.
+Quebrei o bloco tantas vezes que perdi a conta.
+Terra, grama e, finalmente, madeira!
+Fiz minha primeira mesa de trabalho em cima do vazio, com muito cuidado para não cair.
+@day 3
+Dia três.
+Do bloco saiu uma muda de árvore.
+Plantei na ponta da minha pequena ilha e fiquei olhando para ela como se fosse um tesouro.
+@day 4
+Dia quatro.
+A árvore cresceu. Agora eu tinha madeira de verdade e comecei a aumentar a ilha, bloco por bloco.
+@day 5
+Dia cinco.
+Uma ovelha apareceu do nada em cima do bloco.
+Quase caiu no vazio.
+Eu a puxei de volta e ela virou minha primeira companheira.
+@day 6
+Dia seis.
+Choveu pela primeira vez.
+Construí um telhado de madeira às pressas e, olhando o bloco de perto, notei uma coisa estranha: havia símbolos gravados nele. Pareciam números.
+@day 7
+Dia sete.
+Na primeira noite de verdade, um zumbi apareceu do bloco.
+Lutei na beirada da ilha, com o vazio a centímetros dos meus pés, e consegui empurrá-lo para baixo.
+@day 8
+Dia oito.
+Do bloco saiu um baú.
+Dentro dele havia sementes, uma tocha e um mapa rasgado.
+Metade do mapa estava faltando.
+@day 9
+Dia nove.
+Plantei a minha primeira horta.
+Pela primeira vez eu tinha comida garantida.
+@day 10
+Dia dez.
+Quando a noite caiu, vi uma luz bem longe, no meio do vazio.
+Uma luz parada, como uma tocha.
+Alguém tinha acendido aquilo.
+E no mesmo instante, o meu bloco começou a tremer.
+@phase 2 O SUBTERRÂNEO
+@day 11
+Dia onze.
+O bloco tinha mudado.
+Agora ele era de pedra.
+A fase da planície tinha acabado e começado uma nova.
+@day 12
+Dia doze.
+Fiz minha primeira picareta de pedra.
+Agora eu podia quebrar o bloco muito mais rápido.
+@day 13
+Dia treze.
+Carvão! Finalmente eu podia fazer tochas e iluminar a ilha à noite.
+@day 14
+Dia catorze.
+Comecei a cavar para baixo da ilha e criei um porão pendurado sobre o vazio.
+Era assustador, mas era o lugar mais seguro que eu tinha.
+@day 15
+Dia quinze.
+Ferro! Fiz um balde, uma espada e minha primeira fornalha.
+@day 16
+Dia dezesseis.
+Do bloco saiu uma aranha gigante da caverna.
+Ela subiu pelas paredes do porão e me encurralou no escuro.
+Venci por pouco, com metade da vida.
+@day 17
+Dia dezessete.
+Encontrei o meu primeiro diamante. Só um.
+Guardei como se fosse ouro.
+@day 18
+Dia dezoito.
+Os símbolos do bloco mudaram de novo.
+Agora eu tinha certeza: era uma contagem regressiva.
+Faltavam oitenta e dois dias. Mas para quê?
+@day 19
+Dia dezenove.
+Uma fileira de morcegos saiu voando do bloco, todos na mesma direção: direto para aquela luz distante.
+@day 20
+Dia vinte.
+Lancei uma flecha na direção da luz.
+Ela não caiu no vazio.
+Ela bateu em alguma coisa sólida.
+Havia uma ilha lá.
+@phase 3 O REINO DE GELO
+@day 21
+Dia vinte e um.
+Acordei com tudo branco.
+O bloco agora era de neve, e o frio começou a me congelar.
+@day 22
+Dia vinte e dois.
+Construí um iglu em cima da ilha para fugir da nevasca.
+@day 23
+Dia vinte e três.
+Um lobo saiu do bloco.
+Dei um osso para ele e ele virou meu cachorro.
+Dei a ele o nome de Bloco.
+@day 24
+Dia vinte e quatro.
+Um urso polar apareceu e eu não tinha para onde fugir.
+O Bloco latiu e o distraiu, e eu consegui escapar pela escada.
+@day 25
+Dia vinte e cinco.
+Descobri que gelo não derrete aqui em cima.
+Comecei a construir uma ponte de gelo na direção da luz.
+@day 26
+Dia vinte e seis.
+Uma tempestade de neve destruiu metade da ponte. Recomecei do zero.
+@day 27
+Dia vinte e sete.
+Do bloco saiu um baú congelado.
+Dentro dele estava a outra metade do mapa.
+Quando juntei as duas, entendi: o mapa mostrava a ilha distante.
+@day 28
+Dia vinte e oito.
+Esqueletos de gelo atacaram durante a noite.
+Suas flechas me deixavam lento.
+Lutei de dentro do iglu até o sol nascer.
+@day 29
+Dia vinte e nove.
+Terminei a ponte até a metade do caminho e, de lá, vi uma silhueta parada na ilha distante.
+Ela estava olhando para mim.
+@day 30
+Dia trinta.
+Quando pisquei, a silhueta tinha sumido.
+E a ponte inteira derreteu de uma só vez.
+@phase 4 O OCEANO
+@day 31
+Dia trinta e um.
+Água. O bloco virou água, e a água começou a escorrer pela beirada, caindo no vazio como uma cachoeira sem fim.
+@day 32
+Dia trinta e dois.
+Construí um tanque de vidro para guardar a água.
+Agora a minha ilha tinha um lago.
+@day 33
+Dia trinta e três.
+Do bloco saíram peixes, e eu comi a minha primeira refeição de verdade em dias.
+@day 34
+Dia trinta e quatro.
+Um afogado saiu da água no meio da noite, segurando um tridente.
+Ele me derrubou até a beira do vazio.
+@day 35
+Dia trinta e cinco.
+Derrotei o afogado e fiquei com o tridente dele.
+Agora eu podia atacar de longe.
+@day 36
+Dia trinta e seis.
+O bloco me deu areia. Muita areia.
+Fiz vidro e comecei a construir uma cúpula sobre o lago.
+@day 37
+Dia trinta e sete.
+Uma tartaruga saiu do bloco e botou ovos na minha pequena praia.
+Prometi que ia protegê-los.
+@day 38
+Dia trinta e oito.
+Um guardião apareceu dentro do tanque, disparando seu laser em mim.
+Foi a luta mais estranha da minha vida: um monstro do fundo do mar no meio do céu.
+@day 39
+Dia trinta e nove.
+Os ovos de tartaruga chocaram.
+Pequenas tartarugas andando pela minha ilha.
+@day 40
+Dia quarenta.
+À noite, a luz distante piscou três vezes. Uma pausa. Mais três vezes. Era um sinal.
+Alguém estava tentando falar comigo.
+@phase 5 A SELVA
+@day 41
+Dia quarenta e um.
+O bloco virou terra de selva, e dele brotaram árvores gigantes.
+Em poucas horas, minha ilha parecia uma floresta flutuante.
+@day 42
+Dia quarenta e dois.
+Usei os cipós para descer pela lateral da ilha e explorar o lado de baixo.
+@day 43
+Dia quarenta e três.
+Um papagaio saiu do bloco e pousou no meu ombro.
+Ele repetia um som estranho, parecido com o de um zumbi. Era um aviso.
+@day 44
+Dia quarenta e quatro.
+Naquela noite, uma horda de zumbis subiu pelos cipós.
+O papagaio me acordou bem a tempo.
+@day 45
+Dia quarenta e cinco.
+Do bloco saiu um templo da selva inteiro, encaixado debaixo da ilha.
+@day 46
+Dia quarenta e seis.
+Entrei no templo e pisei numa armadilha.
+Flechas começaram a sair das paredes.
+Escapei com um baú nos braços.
+@day 47
+Dia quarenta e sete.
+Dentro do baú havia um livro.
+Na primeira página, alguém tinha escrito: "Se você está lendo isso, o bloco também te escolheu."
+@day 48
+Dia quarenta e oito.
+Uma jaguatirica saiu da mata e ficou me seguindo.
+Dei peixe a ela e ela passou a afastar os creepers.
+@day 49
+Dia quarenta e nove.
+Plantei cacau e melancia.
+Pela primeira vez, a ilha tinha comida de sobra.
+@day 50
+Dia cinquenta.
+Metade da jornada. Olhei para tudo o que eu tinha construído a partir de um único bloco.
+E então o bloco começou a brilhar em vermelho.
+@phase 6 O DESERTO PERDIDO
+@day 51
+Dia cinquenta e um.
+Areia, cactos e um calor insuportável.
+A selva tinha dado lugar a um deserto suspenso no céu.
+@day 52
+Dia cinquenta e dois.
+Uma tempestade de areia cobriu metade das minhas plantações.
+@day 53
+Dia cinquenta e três.
+Um zumbi do deserto, um husk, saiu do bloco.
+Ele não pegava fogo no sol.
+Lutei com ele debaixo do sol do meio-dia.
+@day 54
+Dia cinquenta e quatro.
+O bloco me deu um poço antigo.
+No fundo do poço havia uma mensagem escrita em placas: "Ele ainda está preso lá."
+@day 55
+Dia cinquenta e cinco.
+Quem estava preso? Onde? Passei o dia inteiro pensando nisso.
+@day 56
+Dia cinquenta e seis.
+Encontrei TNT dentro de uma pirâmide que saiu do bloco.
+Quase explodi a ilha inteira por acidente.
+@day 57
+Dia cinquenta e sete.
+Usei a TNT com cuidado para abrir uma câmara secreta.
+Lá dentro havia ouro e uma placa com um único nome: "O Vigia".
+@day 58
+Dia cinquenta e oito.
+Um coelho do deserto roubou as minhas cenouras.
+Foi o primeiro dia em que eu ri desde que cheguei aqui.
+@day 59
+Dia cinquenta e nove.
+Construí um farol no topo da ilha e respondi o sinal: três piscadas, uma pausa, três piscadas.
+@day 60
+Dia sessenta.
+A luz respondeu. E dessa vez, ela estava mais perto.
+@phase 7 O NETHER
+@day 61
+Dia sessenta e um.
+O bloco ficou vermelho como fogo. Netherrack.
+A temperatura subiu e o céu escureceu.
+@day 62
+Dia sessenta e dois.
+Lava começou a sair do bloco.
+Tive que construir paredes de pedra em volta para não perder a ilha inteira.
+@day 63
+Dia sessenta e três.
+Do bloco saiu obsidiana.
+Bloco após bloco, até eu ter o suficiente para um portal.
+@day 64
+Dia sessenta e quatro.
+Um ghast saiu do portal e começou a atirar bolas de fogo.
+Rebati uma delas com a espada e o derrubei.
+@day 65
+Dia sessenta e cinco.
+Piglins apareceram. Joguei ouro para eles e, em troca, ganhei pérolas do ender.
+@day 66
+Dia sessenta e seis.
+Um piglin bruto me atacou de surpresa.
+Perdi metade das minhas coisas, mas sobrevivi.
+@day 67
+Dia sessenta e sete.
+Com as pérolas, eu podia me teletransportar.
+Atirei uma na direção da ilha distante... e ela caiu no vazio.
+Ainda estava longe demais.
+@day 68
+Dia sessenta e oito.
+Encontrei restos antigos, o metal mais raro do jogo.
+Fiz minha primeira ferramenta de netherite.
+@day 69
+Dia sessenta e nove.
+Os símbolos no bloco mudaram pela última vez antes do fim: faltavam trinta e um dias.
+@day 70
+Dia setenta.
+Eu tomei uma decisão.
+Não ia esperar mais.
+Ia construir uma ponte até a ilha do Vigia, custasse o que custasse.
+@phase 8 A PONTE
+@day 71
+Dia setenta e um.
+O bloco começou a me dar madeira, pedra e tijolos, tudo que eu precisava para construir.
+Era como se ele quisesse que eu fosse até lá.
+@day 72
+Dia setenta e dois.
+A ponte passou de cem blocos de comprimento.
+@day 73
+Dia setenta e três.
+Phantoms. Criaturas voadoras atacando enquanto eu construía no meio do nada.
+Coloquei um teto de pedra em toda a ponte.
+@day 74
+Dia setenta e quatro.
+Um creeper apareceu bem no meio da ponte.
+A explosão abriu um buraco enorme.
+Fiquei pendurado na borda, segurando com uma das mãos.
+@day 75
+Dia setenta e cinco.
+Consertei a ponte e coloquei tochas em cada bloco, para nenhum monstro aparecer.
+@day 76
+Dia setenta e seis.
+A ponte chegou a duzentos blocos.
+Eu já conseguia ver a ilha do Vigia claramente.
+Era uma base enorme... e abandonada.
+@day 77
+Dia setenta e sete.
+Pisei na ilha. Tudo estava coberto de teias.
+Havia baús vazios, camas desfeitas e um diário aberto sobre a mesa.
+@day 78
+Dia setenta e oito.
+Li o diário. O Vigia também tinha começado em um único bloco.
+Ele chegou ao dia noventa e nove... e nunca escreveu o dia cem.
+@day 79
+Dia setenta e nove.
+No fim do diário havia um desenho: um portal escuro, debaixo da ilha, cheio de olhos do ender.
+@day 80
+Dia oitenta.
+Naquela noite, ouvi passos na minha ilha.
+Corri de volta pela ponte.
+Não havia ninguém, só pegadas que iam até a beira do vazio.
+@phase 9 O ABISMO
+@day 81
+Dia oitenta e um.
+O bloco virou sculk.
+Escuro, pulsando, como se estivesse vivo.
+@day 82
+Dia oitenta e dois.
+Cada passo meu fazia o sculk brilhar.
+Aprendi a andar agachado, em silêncio.
+@day 83
+Dia oitenta e três.
+Um sensor de sculk saiu do bloco e começou a apitar sem parar.
+Alguma coisa estava vindo.
+@day 84
+Dia oitenta e quatro.
+O chão tremeu. Do bloco subiu um Warden.
+A criatura mais poderosa que eu já tinha visto.
+Ele não enxergava, mas ouvia tudo.
+@day 85
+Dia oitenta e cinco.
+Fiquei escondido o dia inteiro, sem me mexer, enquanto o Warden andava pela minha ilha.
+@day 86
+Dia oitenta e seis.
+Joguei bolas de neve para longe para distraí-lo e consegui atravessar a ponte até a ilha do Vigia.
+@day 87
+Dia oitenta e sete.
+Debaixo da ilha do Vigia encontrei o portal do desenho.
+Faltavam olhos do ender.
+@day 88
+Dia oitenta e oito.
+O Warden atravessou a ponte atrás de mim.
+Precisei destruir a ponte que demorei dez dias para construir.
+Ele caiu no vazio.
+@day 89
+Dia oitenta e nove.
+Voltei para a minha ilha com uma escada de blocos no meio do nada.
+Fiquei sem nada: sem ponte, sem armadura e quase sem comida.
+@day 90
+Dia noventa.
+O bloco me deu um único olho do ender.
+Ele flutuou no ar e apontou para baixo, para o vazio.
+@phase 10 O FIM
+@day 91
+Dia noventa e um.
+O bloco virou pedra do End.
+Endermen começaram a aparecer na minha ilha, olhando fixamente para mim.
+@day 92
+Dia noventa e dois.
+Derrotei os endermen um por um sem olhar nos olhos deles e consegui mais olhos do ender.
+@day 93
+Dia noventa e três.
+Um shulker saiu do bloco.
+Ele me acertou e eu comecei a flutuar para cima, longe da ilha.
+Desci bem a tempo, comendo uma maçã dourada.
+@day 94
+Dia noventa e quatro.
+Reconstruí a ponte até a ilha do Vigia, dessa vez com obsidiana.
+Nada mais ia derrubar essa ponte.
+@day 95
+Dia noventa e cinco.
+Coloquei os olhos do ender no portal.
+Só faltava mais um olho.
+@day 96
+Dia noventa e seis.
+Os símbolos no bloco pararam de mudar. Faltavam quatro dias.
+E eu ainda não tinha o último olho.
+@day 97
+Dia noventa e sete.
+O bloco me deu um ovo.
+Um ovo preto, roxo e brilhante.
+Quando eu o toquei, o céu inteiro escureceu.
+@day 98
+Dia noventa e oito.
+Do ovo nasceu um Wither.
+Três cabeças, explosões, e minha ilha começou a desmoronar no vazio.
+@day 99
+Dia noventa e nove.
+Lutei contra o Wither a noite inteira, pulando de bloco em bloco enquanto a ilha caía.
+No último golpe, ele explodiu... e deixou cair o último olho do ender.
+@day 100
+Dia cem.
+Era o último dia.
+Coloquei o último olho no portal.
+Ele se acendeu, e de dentro dele saiu uma pessoa: o Vigia.
+Ele estava preso ali havia anos, esperando alguém chegar ao dia cem.
+O bloco embaixo de nós começou a crescer, se espalhando para todos os lados, criando montanhas, rios e florestas.
+Em poucos segundos, o vazio tinha virado um mundo inteiro.
+Eu comecei com um único bloco.
+Terminei com um mundo inteiro e um amigo.
+Mas quando olhei para o bloco uma última vez, os símbolos tinham voltado a aparecer.
+Uma nova contagem tinha começado.
+@outro
+Se você quer saber o que vem depois dessa contagem, se inscreve no canal e ativa o sininho, porque essa história ainda não acabou.

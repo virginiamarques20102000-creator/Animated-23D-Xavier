@@ -1,0 +1,59 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Word,Arial Black,118,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,0,0,0,0,100,100,1,0,1,9,3,5,20,20,20,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:00.14,Word,,0,0,0,,{\pos(960,712)}EU
+Dialogue: 0,0:00:00.14,0:00:00.62,Word,,0,0,0,,{\pos(960,712)}ESTAVA
+Dialogue: 0,0:00:00.62,0:00:00.92,Word,,0,0,0,,{\pos(960,712)}CERCADO
+Dialogue: 0,0:00:00.92,0:00:01.10,Word,,0,0,0,,{\pos(960,712)}POR
+Dialogue: 0,0:00:01.10,0:00:01.92,Word,,0,0,0,,{\pos(960,712)}MONSTROS
+Dialogue: 0,0:00:01.92,0:00:02.12,Word,,0,0,0,,{\pos(960,712)}MINHA
+Dialogue: 0,0:00:02.12,0:00:02.76,Word,,0,0,0,,{\pos(960,712)}FORTALEZA
+Dialogue: 0,0:00:02.76,0:00:03.00,Word,,0,0,0,,{\pos(960,712)}ESTAVA
+Dialogue: 0,0:00:03.00,0:00:03.30,Word,,0,0,0,,{\pos(960,712)}SENDO
+Dialogue: 0,0:00:03.30,0:00:04.10,Word,,0,0,0,,{\pos(960,712)}DESTRUÍDA
+Dialogue: 0,0:00:04.10,0:00:04.20,Word,,0,0,0,,{\pos(960,712)}MEUS
+Dialogue: 0,0:00:04.20,0:00:04.82,Word,,0,0,0,,{\pos(960,712)}EQUIPAMENTOS
+Dialogue: 0,0:00:04.82,0:00:05.21,Word,,0,0,0,,{\pos(960,712)}ESTAVAM
+Dialogue: 0,0:00:05.21,0:00:05.42,Word,,0,0,0,,{\pos(960,712)}QUASE
+Dialogue: 0,0:00:05.42,0:00:05.98,Word,,0,0,0,,{\pos(960,712)}QUEBRANDO
+Dialogue: 0,0:00:05.98,0:00:06.12,Word,,0,0,0,,{\pos(960,712)}E
+Dialogue: 0,0:00:06.12,0:00:06.24,Word,,0,0,0,,{\pos(960,712)}EU
+Dialogue: 0,0:00:06.24,0:00:06.49,Word,,0,0,0,,{\pos(960,712)}TINHA
+Dialogue: 0,0:00:06.49,0:00:07.08,Word,,0,0,0,,{\pos(960,712)}POUQUÍSSIMA
+Dialogue: 0,0:00:07.08,0:00:07.86,Word,,0,0,0,,{\pos(960,712)}COMIDA
+Dialogue: 0,0:00:07.86,0:00:07.96,Word,,0,0,0,,{\pos(960,712)}NA
+Dialogue: 0,0:00:07.96,0:00:08.18,Word,,0,0,0,,{\pos(960,712)}MINHA
+Dialogue: 0,0:00:08.18,0:00:08.76,Word,,0,0,0,,{\pos(960,712)}FRENTE
+Dialogue: 0,0:00:08.76,0:00:09.14,Word,,0,0,0,,{\pos(960,712)}DEZENAS
+Dialogue: 0,0:00:09.14,0:00:09.22,Word,,0,0,0,,{\pos(960,712)}DE
+Dialogue: 0,0:00:09.22,0:00:09.60,Word,,0,0,0,,{\pos(960,712)}ZUMBIS
+Dialogue: 0,0:00:09.60,0:00:10.10,Word,,0,0,0,,{\pos(960,712)}TENTAVAM
+Dialogue: 0,0:00:10.10,0:00:10.64,Word,,0,0,0,,{\pos(960,712)}INVADIR
+Dialogue: 0,0:00:10.64,0:00:10.78,Word,,0,0,0,,{\pos(960,712)}MINHA
+Dialogue: 0,0:00:10.78,0:00:11.65,Word,,0,0,0,,{\pos(960,712)}BASE
+Dialogue: 0,0:00:11.65,0:00:11.92,Word,,0,0,0,,{\pos(960,712)}ATRÁS
+Dialogue: 0,0:00:11.92,0:00:12.06,Word,,0,0,0,,{\pos(960,712)}DE
+Dialogue: 0,0:00:12.06,0:00:12.40,Word,,0,0,0,,{\pos(960,712)}MIM
+Dialogue: 0,0:00:12.40,0:00:12.50,Word,,0,0,0,,{\pos(960,712)}UM
+Dialogue: 0,0:00:12.50,0:00:12.84,Word,,0,0,0,,{\pos(960,712)}CREEPER
+Dialogue: 0,0:00:12.84,0:00:13.17,Word,,0,0,0,,{\pos(960,712)}ESTAVA
+Dialogue: 0,0:00:13.17,0:00:13.70,Word,,0,0,0,,{\pos(960,712)}PRESTES
+Dialogue: 0,0:00:13.70,0:00:13.76,Word,,0,0,0,,{\pos(960,712)}A
+Dialogue: 0,0:00:13.76,0:00:14.68,Word,,0,0,0,,{\pos(960,712)}EXPLODIR
+Dialogue: 0,0:00:14.68,0:00:14.80,Word,,0,0,0,,{\pos(960,712)}EU
+Dialogue: 0,0:00:14.80,0:00:15.04,Word,,0,0,0,,{\pos(960,712)}TINHA
+Dialogue: 0,0:00:15.04,0:00:15.66,Word,,0,0,0,,{\pos(960,712)}CONSTRUÍDO
+Dialogue: 0,0:00:15.66,0:00:15.82,Word,,0,0,0,,{\pos(960,712)}TUDO
+Dialogue: 0,0:00:15.82,0:00:16.12,Word,,0,0,0,,{\pos(960,712)}AQUILO
+Dialogue: 0,0:00:16.12,0:00:16.32,Word,,0,0,0,,{\pos(960,712)}DO
+Dialogue: 0,0:00:16.32,0:00:16.94,Word,,0,0,0,,{\pos(960,712)}ZERO
