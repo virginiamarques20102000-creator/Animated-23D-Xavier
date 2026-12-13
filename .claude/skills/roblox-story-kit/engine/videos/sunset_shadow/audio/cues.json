@@ -1,0 +1,98 @@
+[
+ {
+  "t": 0.0,
+  "name": "whoosh",
+  "vol": 0.7,
+  "shot": 1
+ },
+ {
+  "t": 1.2,
+  "name": "ding",
+  "vol": 0.6,
+  "shot": 1
+ },
+ {
+  "t": 2.22,
+  "name": "wind",
+  "vol": 0.5,
+  "shot": 2
+ },
+ {
+  "t": 3.26,
+  "name": "whoosh",
+  "vol": 0.5,
+  "shot": 3
+ },
+ {
+  "t": 4.44,
+  "name": "stomp",
+  "vol": 0.9,
+  "shot": 4
+ },
+ {
+  "t": 7.74,
+  "name": "cheer",
+  "vol": 1.0,
+  "shot": 6
+ },
+ {
+  "t": 8.04,
+  "name": "confetti",
+  "vol": 0.6,
+  "shot": 6
+ },
+ {
+  "t": 10.13,
+  "name": "whoosh",
+  "vol": 1.0,
+  "shot": 7
+ },
+ {
+  "t": 10.13,
+  "name": "thud",
+  "vol": 0.5,
+  "shot": 7
+ },
+ {
+  "t": 11.56,
+  "name": "bonk",
+  "vol": 1.0,
+  "shot": 8
+ },
+ {
+  "t": 11.61,
+  "name": "rocket",
+  "vol": 0.8,
+  "shot": 8
+ },
+ {
+  "t": 13.2,
+  "name": "rise",
+  "vol": 0.6,
+  "shot": 9
+ },
+ {
+  "t": 13.94,
+  "name": "rise",
+  "vol": 1.0,
+  "shot": 10
+ },
+ {
+  "t": 16.3,
+  "name": "gasp",
+  "vol": 0.7,
+  "shot": 11
+ },
+ {
+  "t": 17.02,
+  "name": "boing",
+  "vol": 0.7,
+  "shot": 12
+ },
+ {
+  "t": 18.4,
+  "name": "rimshot",
+  "vol": 0.7,
+  "shot": 12
+ }
+]
