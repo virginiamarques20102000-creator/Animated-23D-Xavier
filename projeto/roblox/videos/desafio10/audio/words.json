@@ -2,216 +2,521 @@
 {
 "word": "Dez",
 "start": 0.0,
-"end": 0.22
+"end": 0.18
 },
 {
 "word": "pessoas.",
-"start": 0.22,
-"end": 0.64
+"start": 0.18,
+"end": 0.66
 },
 {
-"word": "Quatro",
-"start": 1.01,
-"end": 1.26
+"word": "Três",
+"start": 1.04,
+"end": 1.32
 },
 {
 "word": "desafios.",
-"start": 1.26,
-"end": 2.0
+"start": 1.32,
+"end": 1.96
 },
 {
 "word": "E",
-"start": 2.14,
-"end": 2.32
+"start": 2.18,
+"end": 2.44
 },
 {
 "word": "só",
-"start": 2.32,
-"end": 2.54
+"start": 2.44,
+"end": 2.6
 },
 {
 "word": "uma",
-"start": 2.54,
-"end": 2.72
+"start": 2.6,
+"end": 2.78
 },
 {
 "word": "vai",
-"start": 2.72,
-"end": 2.88
+"start": 2.78,
+"end": 2.94
 },
 {
 "word": "sair",
-"start": 2.88,
-"end": 3.12
+"start": 2.94,
+"end": 3.18
 },
 {
 "word": "daqui",
-"start": 3.12,
-"end": 3.36
+"start": 3.18,
+"end": 3.42
 },
 {
 "word": "com",
-"start": 3.36,
-"end": 3.62
+"start": 3.42,
+"end": 3.68
 },
 {
 "word": "um",
-"start": 3.62,
-"end": 3.86
+"start": 3.68,
+"end": 3.84
 },
 {
-"word": "milhão!",
-"start": 3.86,
-"end": 4.14
+"word": "milhão",
+"start": 3.84,
+"end": 4.12
 },
 {
-"word": "Eu",
-"start": 4.3,
-"end": 4.42
+"word": "de",
+"start": 4.12,
+"end": 4.24
 },
 {
-"word": "sou",
-"start": 4.48,
-"end": 4.64
+"word": "reais!",
+"start": 4.24,
+"end": 4.54
 },
 {
-"word": "o",
-"start": 4.64,
-"end": 4.76
+"word": "Primeiro",
+"start": 4.82,
+"end": 5.22
 },
 {
-"word": "apresentador,",
-"start": 4.76,
-"end": 5.3
-},
-{
-"word": "e",
-"start": 5.5,
-"end": 5.56
+"word": "desafio:",
+"start": 5.22,
+"end": 5.74
 },
 {
 "word": "o",
-"start": 5.56,
-"end": 5.62
-},
-{
-"word": "prêmio",
-"start": 5.62,
-"end": 5.94
-},
-{
-"word": "tá",
-"start": 5.94,
-"end": 6.06
-},
-{
-"word": "bem",
-"start": 6.06,
-"end": 6.28
-},
-{
-"word": "aqui!",
-"start": 6.28,
-"end": 6.54
-},
-{
-"word": "Desafio",
-"start": 6.82,
-"end": 7.3
-},
-{
-"word": "um:",
-"start": 7.3,
-"end": 7.42
-},
-{
-"word": "último",
-"start": 7.56,
-"end": 7.82
-},
-{
-"word": "a",
-"start": 7.82,
-"end": 7.98
-},
-{
-"word": "sair",
-"start": 7.98,
-"end": 8.22
-},
-{
-"word": "do",
-"start": 8.22,
-"end": 8.4
+"start": 5.86,
+"end": 5.98
 },
 {
 "word": "círculo!",
-"start": 8.4,
-"end": 8.88
+"start": 5.98,
+"end": 6.4
 },
 {
-"word": "Pisou",
-"start": 9.1,
-"end": 9.42
+"word": "Quem",
+"start": 6.68,
+"end": 6.8
 },
 {
-"word": "fora,",
-"start": 9.46,
-"end": 9.74
+"word": "sair",
+"start": 6.8,
+"end": 7.14
+},
+{
+"word": "do",
+"start": 7.14,
+"end": 7.34
+},
+{
+"word": "círculo,",
+"start": 7.34,
+"end": 7.78
 },
 {
 "word": "tá",
-"start": 9.94,
-"end": 10.04
+"start": 7.92,
+"end": 8.02
 },
 {
-"word": "eliminado!",
-"start": 10.04,
-"end": 10.6
+"word": "eliminado.",
+"start": 8.02,
+"end": 8.56
 },
 {
-"word": "Já!",
-"start": 10.76,
-"end": 10.98
+"word": "Valendo!",
+"start": 8.88,
+"end": 9.32
 },
 {
-"word": "Empurra!",
-"start": 11.41,
-"end": 11.78
+"word": "Bia,",
+"start": 9.56,
+"end": 9.92
 },
 {
-"word": "Empurra!",
-"start": 12.21,
-"end": 12.6
+"word": "sai",
+"start": 10.1,
+"end": 10.28
 },
 {
-"word": "Caiu!",
-"start": 12.8,
-"end": 13.24
+"word": "do",
+"start": 10.28,
+"end": 10.42
 },
 {
-"word": "Fora!",
-"start": 13.41,
-"end": 13.7
+"word": "círculo",
+"start": 10.42,
+"end": 10.86
 },
 {
-"word": "Mais",
-"start": 13.98,
-"end": 14.28
+"word": "que",
+"start": 10.86,
+"end": 11.02
 },
 {
-"word": "um!",
-"start": 14.28,
-"end": 14.54
+"word": "eu",
+"start": 11.02,
+"end": 11.1
 },
 {
-"word": "Sobraram",
-"start": 14.8,
+"word": "te",
+"start": 11.1,
+"end": 11.18
+},
+{
+"word": "dou",
+"start": 11.18,
+"end": 11.32
+},
+{
+"word": "metade",
+"start": 11.32,
+"end": 11.72
+},
+{
+"word": "do",
+"start": 11.72,
+"end": 11.88
+},
+{
+"word": "prêmio!",
+"start": 11.88,
+"end": 12.24
+},
+{
+"word": "Metade?",
+"start": 12.42,
+"end": 12.92
+},
+{
+"word": "Eu",
+"start": 13.22,
+"end": 13.32
+},
+{
+"word": "quero",
+"start": 13.32,
+"end": 13.52
+},
+{
+"word": "o",
+"start": 13.52,
+"end": 13.68
+},
+{
+"word": "milhão",
+"start": 13.68,
+"end": 13.9
+},
+{
+"word": "inteiro!",
+"start": 13.9,
+"end": 14.2
+},
+{
+"word": "Caio,",
+"start": 14.46,
+"end": 14.84
+},
+{
+"word": "se",
+"start": 14.98,
+"end": 15.08
+},
+{
+"word": "você",
+"start": 15.08,
 "end": 15.3
 },
 {
-"word": "sete!",
+"word": "sair",
 "start": 15.3,
-"end": 15.56
+"end": 15.52
+},
+{
+"word": "agora,",
+"start": 15.52,
+"end": 15.88
+},
+{
+"word": "eu",
+"start": 16.14,
+"end": 16.2
+},
+{
+"word": "te",
+"start": 16.2,
+"end": 16.3
+},
+{
+"word": "pago",
+"start": 16.3,
+"end": 16.5
+},
+{
+"word": "uma",
+"start": 16.5,
+"end": 16.68
+},
+{
+"word": "pizza",
+"start": 16.68,
+"end": 16.92
+},
+{
+"word": "gigante.",
+"start": 16.92,
+"end": 17.46
+},
+{
+"word": "Pizza",
+"start": 17.66,
+"end": 18.0
+},
+{
+"word": "gigante?",
+"start": 18.0,
+"end": 18.64
+},
+{
+"word": "Fechado!",
+"start": 19.02,
+"end": 19.52
+},
+{
+"word": "Número",
+"start": 19.8,
+"end": 20.22
+},
+{
+"word": "cinco,",
+"start": 20.22,
+"end": 20.52
+},
+{
+"word": "eliminado!",
+"start": 20.86,
+"end": 21.34
+},
+{
+"word": "Ai,",
+"start": 21.48,
+"end": 21.76
+},
+{
+"word": "minha",
+"start": 22.04,
+"end": 22.16
+},
+{
+"word": "perna",
+"start": 22.16,
+"end": 22.5
+},
+{
+"word": "tá",
+"start": 22.5,
+"end": 22.66
+},
+{
+"word": "dormindo...",
+"start": 22.66,
+"end": 23.02
+},
+{
+"word": "ai,",
+"start": 23.44,
+"end": 23.72
+},
+{
+"word": "ai,",
+"start": 23.94,
+"end": 24.1
+},
+{
+"word": "ai!",
+"start": 24.34,
+"end": 24.54
+},
+{
+"word": "Número",
+"start": 24.72,
+"end": 25.18
+},
+{
+"word": "nove,",
+"start": 25.18,
+"end": 25.46
+},
+{
+"word": "eliminado!",
+"start": 25.68,
+"end": 26.22
+},
+{
+"word": "Alô,",
+"start": 26.38,
+"end": 26.72
+},
+{
+"word": "mãe?",
+"start": 26.86,
+"end": 27.0
+},
+{
+"word": "Tô",
+"start": 27.32,
+"end": 27.42
+},
+{
+"word": "ganhando",
+"start": 27.42,
+"end": 27.74
+},
+{
+"word": "um",
+"start": 27.74,
+"end": 27.92
+},
+{
+"word": "milhão!",
+"start": 27.92,
+"end": 28.26
+},
+{
+"word": "Como",
+"start": 28.47,
+"end": 28.7
+},
+{
+"word": "assim,",
+"start": 28.85,
+"end": 29.02
+},
+{
+"word": "lavar",
+"start": 29.3,
+"end": 29.58
+},
+{
+"word": "a",
+"start": 29.58,
+"end": 29.64
+},
+{
+"word": "louça",
+"start": 29.64,
+"end": 29.92
+},
+{
+"word": "agora?",
+"start": 29.92,
+"end": 30.26
+},
+{
+"word": "Número",
+"start": 30.44,
+"end": 30.9
+},
+{
+"word": "quatro,",
+"start": 30.9,
+"end": 31.14
+},
+{
+"word": "eliminado!",
+"start": 31.4,
+"end": 31.98
+},
+{
+"word": "Sobraram",
+"start": 32.25,
+"end": 32.76
+},
+{
+"word": "sete!",
+"start": 32.76,
+"end": 33.1
+},
+{
+"word": "Agora",
+"start": 33.36,
+"end": 33.68
+},
+{
+"word": "ninguém",
+"start": 33.68,
+"end": 34.0
+},
+{
+"word": "mais",
+"start": 34.0,
+"end": 34.42
+},
+{
+"word": "sai",
+"start": 34.42,
+"end": 34.68
+},
+{
+"word": "daqui!",
+"start": 34.68,
+"end": 34.96
+},
+{
+"word": "Os",
+"start": 35.22,
+"end": 35.36
+},
+{
+"word": "sete",
+"start": 35.36,
+"end": 35.64
+},
+{
+"word": "vão",
+"start": 35.64,
+"end": 35.88
+},
+{
+"word": "para",
+"start": 35.88,
+"end": 36.08
+},
+{
+"word": "o",
+"start": 36.08,
+"end": 36.16
+},
+{
+"word": "próximo",
+"start": 36.16,
+"end": 36.42
+},
+{
+"word": "desafio.",
+"start": 36.56,
+"end": 37.04
+},
+{
+"word": "E",
+"start": 37.2,
+"end": 37.38
+},
+{
+"word": "esse é",
+"start": 37.38,
+"end": 37.58
+},
+{
+"word": "muito",
+"start": 37.68,
+"end": 37.96
+},
+{
+"word": "maior.",
+"start": 37.96,
+"end": 38.24
 }
 ]

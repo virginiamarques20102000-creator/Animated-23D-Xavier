@@ -1,0 +1,7 @@
+H pt-BR-AntonioNeural +12% +6Hz
+leo ko-KR-HyunsuMultilingualNeural +10% +0Hz
+bia pt-BR-FranciscaNeural +10% +18Hz
+duda pt-BR-ThalitaMultilingualNeural +6% +0Hz
+caio it-IT-GiuseppeMultilingualNeural +8% +0Hz
+rafa en-AU-WilliamMultilingualNeural +10% +0Hz
+gabi en-US-EmmaMultilingualNeural +10% +10Hz

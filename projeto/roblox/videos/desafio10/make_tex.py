@@ -27,15 +27,15 @@ im.save(os.path.join(OUT, "dz_show.png"))
 im = grad(2048, 768, (30, 140, 255), (20, 40, 160)); d = ImageDraw.Draw(im)
 d.rounded_rectangle((20, 20, 2028, 748), 60, outline=(255, 255, 255), width=28)
 outlined(d, (1024, 230), "DESAFIO 1", 260, (255, 215, 60))
-outlined(d, (1024, 540), "ÚLTIMO A SAIR DO CÍRCULO", 128, (255, 255, 255))
+outlined(d, (1024, 540), "O CÍRCULO", 220, (255, 255, 255))
 im.save(os.path.join(OUT, "dz_d1.png"))
 
 # 4 challenges board
 im = grad(2048, 1024, (40, 30, 70), (15, 10, 30)); d = ImageDraw.Draw(im)
-outlined(d, (1024, 200), "4 DESAFIOS", 230, (255, 255, 255))
-cols = [(255, 70, 80), (255, 150, 30), (60, 200, 90), (60, 140, 255)]
+outlined(d, (1024, 200), "3 DESAFIOS", 230, (255, 255, 255))
+cols = [(255, 70, 80), (255, 150, 30), (60, 140, 255)]
 for i, c in enumerate(cols):
-    x = 280 + i * 496
+    x = 424 + i * 600
     d.rounded_rectangle((x - 200, 400, x + 200, 900), 50, fill=c, outline=(255, 255, 255), width=18)
     outlined(d, (x, 650), str(i + 1), 330, (255, 255, 255))
 im.save(os.path.join(OUT, "dz_board4.png"))
@@ -46,4 +46,10 @@ d.rectangle((6, 6, 249, 121), outline=(230, 255, 230), width=6)
 d.ellipse((96, 32, 160, 96), fill=(40, 130, 70))
 outlined(d, (128, 64), "R$", 40, (230, 255, 230), stroke=(30, 90, 50), sw=3)
 im.save(os.path.join(OUT, "dz_bill.png"))
+# mystery tarp
+im = Image.new("RGB", (1024, 1024), (170, 20, 30)); d = ImageDraw.Draw(im)
+for y in range(0, 1024, 64):
+    d.line([(0, y), (1024, y + 20)], fill=(140, 12, 22), width=10)
+outlined(d, (512, 470), "?", 760, (255, 215, 60))
+im.save(os.path.join(OUT, "dz_tarp.png"))
 print("ok")

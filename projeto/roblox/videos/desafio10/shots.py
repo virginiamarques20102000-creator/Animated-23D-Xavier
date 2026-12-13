@@ -1,7 +1,7 @@
 """desafio10: challenge show "QUEM FICA COM O MILHÃO?" - the user is the host.
-Draft = intro + challenge 1 (last one out of the circle). Shots keyed to script word indices."""
+Part 1 = intro + challenge 1 (the circle; contestants talk among themselves, the host only announces). Shots keyed to script word indices."""
 from shotkit import *
-from rbx import story
+from rbx import story, skins
 from rbx.story import *
 import math, random
 from mathutils import Vector
@@ -79,7 +79,7 @@ def prize(t_open=None, loc=CASE_P):
 
 
 def board4(loc=(-10.5, 10, 5.5), lit_from=None):
-    """'4 DESAFIOS' screen on legs."""
+    """'3 DESAFIOS' screen on legs."""
     Mt = mat("truss", hexc("#2b2b38"), 0.4, metal=0.6)
     for sx in (-4.5, 4.5):
         box(f"b4leg{sx}", (0.5, 0.5, loc[2]), (loc[0] + sx, loc[1], loc[2] / 2), Mt, 0.03)
@@ -88,105 +88,224 @@ def board4(loc=(-10.5, 10, 5.5), lit_from=None):
     return loc
 
 
+def tarp_tower(loc=(0, 75, 0)):
+    """Challenge 2 teaser: a giant structure under a red tarp with a '?', lit by searchlights."""
+    x, y, z = loc
+    Mt = img_mat("dz_tarp", os.path.join(TEX, "dz_tarp.png"), 0.8, emit=0.15)
+    box("tarp", (36, 30, 46), (x, y, 23), mat("tarp_red", hexc("#aa1420"), 0.8), 1.2)
+    card("tarp_q", 30, 30, (x, y - 15.7, 24), Mt, "-Y")
+    Mb = mat("beam", hexc("#fff4c0"), 0.2, emit=hexc("#fff0b0"), estr=1.5, alpha=0.18)
+    for k, sx in enumerate((-24, -12, 12, 24)):
+        b = cyl(f"beam{k}", 3.5, 70, (x + sx, y - 22, 30), Mb, 24, r2=0.6)
+        b.rotation_euler = (math.radians(15), math.radians(sx * 0.9), 0)
+        noise(b, "rotation_euler", 1, 0.08, 18)
+
+
 # ------------------------------------------------------------------ cast
 def host(t0, t1, expr="grin"):
-    """The user's character: red bandana with a gem, ginger beard, big pink nose, angry brows, olive outfit,
-    backpack straps."""
-    H = chars.Char("Host", skin="#f1d0b0", shirt="#6f7a3a", pants="#4a4a2c", hair="none", face="hero",
-                   sleeves="short", extras=("beard:#c8622a",))
-    c = H.coll
-    Mr = mat("bandana", hexc("#d8262e"), 0.6)
-    cyl("Host_band", 0.665, 0.34, (0, 0, 0.36), Mr, 40, bev=0.06, parent=H.head, coll=c)
-    sphere("Host_dome", 0.64, (0, 0, 0.42), Mr, (1, 1, 0.5), parent=H.head, coll=c, seg=20)
-    for k, (dx, dz, ry) in enumerate(((0.12, 0.32, 25), (-0.12, 0.22, -30))):
-        box(f"Host_knot{k}", (0.18, 0.5, 0.12), (dx, 0.86, dz), Mr, 0.05, rot=(0, ry, 0), parent=H.head, coll=c)
-    sphere("Host_gem", 0.12, (0, -0.68, 0.38), mat("gem", hexc("#3cd0ff"), 0.05, emit=hexc("#40d8ff"), estr=2.5),
-           (1, 0.6, 1.2), parent=H.head, coll=c, seg=8)
-    sphere("Host_nose", 0.17, (0, -0.68, -0.05), mat("nose", hexc("#f08a9a"), 0.45), (1.0, 0.8, 0.85), parent=H.head,
-           coll=c, seg=16)
-    Ms = mat("straps", hexc("#3a3322"), 0.7)
-    for sx in (-0.55, 0.55):
-        box(f"Host_strap{sx}", (0.24, 0.06, 2.0), (sx, -0.52, 1.0), Ms, 0.02, parent=H.hip, coll=c)
-    box("Host_pack", (1.6, 0.7, 1.5), (0, 0.82, 1.1), mat("pack", hexc("#8a6a3a"), 0.7), 0.15, parent=H.hip, coll=c)
-    # microphone in the right hand
-    mic = empty("Host_mic", (0, -0.15, -1.45), parent=H.shR, coll=c, rot=(90, 0, 0))
-    cyl("Host_mic_h", 0.12, 0.9, (0, 0, 0.3), mat("mic", hexc("#202028"), 0.3, 0.6), 12, parent=mic, coll=c)
-    sphere("Host_mic_b", 0.22, (0, 0, 0.82), mat("micb", hexc("#9a9aa8"), 0.4, 0.8), parent=mic, coll=c, seg=12)
-    return story._live(H, t0, t1, expr)
+    return story._live(skins.host(), t0, t1, expr)
 
 
-CONTESTANTS = [
-    dict(name="Bia", skin="#e6b896", shirt="#e84a8a", pants="#3a2a5a", hair="bob", hair_color="#2a1a14", face="girl"),
-    dict(name="Leo", skin="#f1dfc6", shirt="#2ec4d8", pants="#2a3a5a", hair="spiky", hair_color="#6a3a1e", face="kid"),
-]
+INK = None
 
 
-def contestant(i, t0, t1, expr="neutral"):
-    """i 0..9. 0 = Bia, 1 = Leo, the rest crowd kids. Each wears a number bib."""
-    if i < 2:
-        ch = chars.Char(**CONTESTANTS[i])
-    else:
-        ch = chars.kid(i + 3)
-    box(ch.name + "_bib", (1.1, 0.05, 0.85), (0, -0.53, 1.1), mat("bib", hexc("#ffffff"), 0.6), 0.04, parent=ch.hip,
-        coll=ch.coll)
-    text(ch.name + "_num", str(i + 1), (0, -0.565, 1.08), 0.72, mat("ink", hexc("#18181f"), 0.6), extrude=0.01,
-         coll=ch.coll, parent=ch.hip, font="/usr/share/fonts/opentype/inter/InterDisplay-Black.otf")
+def contestant(key, t0, t1, expr="neutral"):
+    """A contestant with a premium skin and a numbered chest badge (1..10 in skins.ORDER)."""
+    ch = skins.make(key)
+    num = skins.ORDER.index(key) + 1
+    if key != "rafa":                               # Rafa's jersey already shows his 9
+        cyl(ch.name + "_badge", 0.36, 0.06, (0.52, -0.62, 1.55), mat("badge", hexc("#ffffff"), 0.4), 28,
+            rot=(90, 0, 0), parent=ch.hip, coll=ch.coll)
+        text(ch.name + "_num", str(num), (0.52, -0.66, 1.54), 0.42, mat("ink", hexc("#18181f"), 0.6), extrude=0.01,
+             coll=ch.coll, parent=ch.hip, font=skins.FONT)
     return story._live(ch, t0, t1, expr)
 
 
-def ring_spot(i, r=4.6):
-    """Start position of contestant i inside the ring (two loose rings)."""
-    if i < 7:
-        a = math.radians(-90 + i * 360 / 7 + 12)
-        rr = r
-    else:
-        a = math.radians(-60 + (i - 7) * 120)
-        rr = 1.6
-    return (math.cos(a) * rr, math.sin(a) * rr, 0.0)
+def polar(deg, r):
+    a = math.radians(deg)
+    return (round(math.cos(a) * r, 3), round(math.sin(a) * r, 3), 0.0)
 
 
-def ring_cast(t0, t1, out=(), expr="determined", jitter=True, skip=()):
-    """All ten in the ring facing the centre-front, gently shuffling. out = indices already eliminated
-    (stand outside, slumped)."""
+SPOT = {"bia": polar(-112, 4.5), "leo": polar(-68, 4.5), "theo": polar(-22, 4.6), "duda": polar(28, 4.5),
+        "caio": polar(68, 4.5), "nina": polar(122, 4.6), "rafa": polar(168, 4.5), "gabi": polar(-90, 1.7),
+        "kenji": polar(25, 1.9), "lia": polar(150, 1.9)}
+HEAD = 4.6
+
+
+def head(key, dz=0.0):
+    return up(SPOT[key], HEAD + dz)
+
+
+def ring_cast(t0, t1, gone=(), skip=(), expr="determined", sway=True):
+    """Everyone still in the game, standing inside the ring, facing the middle-front; gone = already out
+    (not on the set any more)."""
     cs = {}
-    for i in range(10):
-        if i in skip:
+    for k in skins.ORDER:
+        if k in gone or k in skip:
             continue
-        c = contestant(i, t0, t1, expr)
-        if i in out:
-            a = math.radians(-150 + 40 * list(out).index(i))
-            p = (math.cos(a) * 10.5, math.sin(a) * 10.5 - 2, 0)
-            c.pose(t0, loc=p, rot=facing(p, (0, -20)))
-            c.act(t0, "slump", settle=0.01, expr="cry")
-        else:
-            p = ring_spot(i)
-            c.pose(t0, loc=p, rot=facing(p, (0, -6)))
-            if jitter:
-                c.pose(t0, armL=(40, 18), armR=(40, 18), hipz=-0.15, torso=(0, 8, 0))
-                noise(c.root, "location", 0, 0.12, 6)
-                noise(c.root, "location", 1, 0.12, 6)
-        cs[i] = c
+        c = contestant(k, t0, t1, expr)
+        p = SPOT[k]
+        c.pose(t0, loc=p, rot=facing(p, (0, -3)))
+        if sway:
+            noise(c.hip, "rotation_euler", 2, 0.05, 12)
+        cs[k] = c
     return cs
 
 
-# ================================================================== INTRO
-@S(1, 0, 2, "HOOK: ten contestants lined up on the stage, crane down")
+def face_each_other(a, b, ka, kb, t):
+    a.pose(t, rot=facing(SPOT[ka], SPOT[kb]))
+    b.pose(t, rot=facing(SPOT[kb], SPOT[ka]))
+
+
+def ots(cam, t0, t1, speaker, listener, side=1.0, d=3.2, push=0.8, lens=30):
+    """Over-the-shoulder: behind the listener, looking at the speaker's face, slow push."""
+    s, l = Vector(SPOT[speaker]), Vector(SPOT[listener])
+    back = (l - s).normalized()
+    perp = Vector((-back.y, back.x, 0)) * side
+    p0 = l + back * d + perp * 1.3 + Vector((0, 0, 5.3))
+    p1 = l + back * (d - push) + perp * 1.2 + Vector((0, 0, 5.2))
+    tgt = Vector(head(speaker))
+    cam.key(t0, tuple(p0), tuple(tgt), lens=lens, focus=tuple(tgt), fstop=2.8)
+    cam.key(t1, tuple(p1), tuple(tgt), lens=lens, focus=tuple(tgt), fstop=2.8)
+    cam.handheld(0.5)
+
+
+def view(cam, t0, t1, speaker, listener=None, dist=6.5, ang=38, lens=30, push=1.0, dz=0.0, toward=None):
+    """Camera in front of the speaker (toward the listener, +-ang degrees), on whichever side lies further
+    outside the ring, so nobody stands between the lens and the face."""
+    sp = Vector(SPOT[speaker])
+    to = Vector(SPOT[listener]) if listener else Vector(toward or (0, -12, 0))
+    base = math.atan2(to.y - sp.y, to.x - sp.x)
+    best = None
+    for a in (base + math.radians(ang), base - math.radians(ang)):
+        d = Vector((math.cos(a), math.sin(a), 0))
+        p = sp + d * dist
+        if best is None or p.length > best[0].length:
+            best = (p, d)
+    p, d = best
+    tgt = Vector(head(speaker, -0.15 + dz))
+    p0 = p + Vector((0, 0, 4.9 + dz))
+    p1 = sp + d * (dist - push) + Vector((0, 0, 4.8 + dz))
+    cam.key(t0, tuple(p0), tuple(tgt), lens=lens, focus=tuple(tgt), fstop=2.8)
+    cam.key(t1, tuple(p1), tuple(tgt), lens=lens, focus=tuple(tgt), fstop=2.8)
+    cam.handheld(0.5)
+
+
+def two_shot(cam, t0, t1, ka, kb, side=-1, d=8.5, lens=28, drift=12):
+    a, b = Vector(SPOT[ka]), Vector(SPOT[kb])
+    mid = (a + b) / 2
+    ab = (b - a).normalized()
+    n = Vector((-ab.y, ab.x, 0))
+    if n.dot(mid) < 0:
+        n = -n
+    yaw = math.degrees(math.atan2(n.x, -n.y))
+    cam.orbit(t0, t1, up(tuple(mid), 4.3), d, yaw - drift / 2, yaw + drift / 2, pitch=6, lens=lens)
+    cam.handheld(0.5)
+
+
+def close(cam, t0, t1, key, d0=5.2, d1=4.2, yaw=None, lens=32, pitch=4):
+    p = SPOT[key]
+    yaw = yaw if yaw is not None else facing(p, (0, -3))
+    cam.push(t0, t1, head(key, -0.2), d0, d1, yaw=yaw, pitch=pitch, lens=lens)
+    cam.handheld(0.5)
+
+
+def phone(ch):
+    root = empty(ch.name + "_phone", (0, -0.35, -1.45), parent=ch.shR, coll=ch.coll, rot=(0, 0, 0))
+    box(ch.name + "_phoneb", (0.42, 0.12, 0.8), (0, 0, 0), mat("phone", hexc("#18181f"), 0.2, 0.5), 0.05,
+        parent=root, coll=ch.coll)
+    card(ch.name + "_phones", 0.36, 0.7, (0, -0.07, 0), mat("screen", hexc("#7ad8ff"), 0.2, emit=hexc("#7ad8ff"),
+                                                             estr=1.5), "-Y", parent=root, coll=ch.coll)
+
+
+def pizza(name, loc, t, s=1.0):
+    """Giant pizza that pops in at t."""
+    root = empty(name, loc)
+    cyl(name + "_crust", 1.6, 0.25, (0, 0, 0), mat("crust", hexc("#e0a050"), 0.7), 40, bev=0.1, parent=root)
+    cyl(name + "_sauce", 1.42, 0.27, (0, 0, 0.02), mat("cheese", hexc("#ffd060"), 0.5), 40, parent=root)
+    rnd = random.Random(3)
+    for i in range(9):
+        a, r = rnd.uniform(0, math.tau), rnd.uniform(0.2, 1.1)
+        cyl(f"{name}_pep{i}", 0.22, 0.3, (math.cos(a) * r, math.sin(a) * r, 0.05), mat("pep", hexc("#c8261e"), 0.5), 16,
+            parent=root)
+    root.scale = (0.01,) * 3
+    root.keyframe_insert("scale", frame=F(t))
+    root.scale = (s * 1.2,) * 3
+    root.keyframe_insert("scale", frame=F(t + 0.15))
+    root.scale = (s,) * 3
+    root.keyframe_insert("scale", frame=F(t + 0.3))
+    sfx(t, "pop")
+    return root
+
+
+def face_cam(ob):
+    c = ob.constraints.new("TRACK_TO")
+    c.target = bpy.context.scene.camera
+    c.track_axis = "TRACK_Z"
+    c.up_axis = "UP_Y"
+
+
+def leave(c, key, t, dur=1.4, mode="walk"):
+    """Walk (or hop) straight out of the ring and off the floor."""
+    p0 = Vector(SPOT[key])
+    d = Vector((p0.x, p0.y, 0)).normalized() if p0.length > 0.5 else Vector((0, -1, 0))
+    p1 = p0 + d * 10.0
+    if mode == "walk":
+        c.walk(t, t + dur, tuple(p0), tuple(p1))
+    else:
+        c.pose(t, rot=facing(tuple(p0), tuple(p1)))
+        n = 5
+        for i in range(n + 1):
+            k = i / n
+            q = p0 + (p1 - p0) * k * 0.6
+            c.pose(t + dur * k, loc=(q.x, q.y, 0.0 if i % 2 == 0 else 1.1), legL=(70, 0), legR=(0, 0))
+    return tuple(p1)
+
+
+def host_call(t0, t1, expr="shout", gesture="point", cam_yaw=-30):
+    """Host announces (elimination / rules): mid close-up with a crash zoom."""
+    arena()
+    ring_cast(t0, t1, gone=GONE_AT(t0), sway=False)
+    H = host(t0, t1, expr)
+    H.pose(t0, loc=HOST_P, rot=-25)
+    H.act(t0 + 0.03, gesture, expr=expr, armR=(95, 25) if gesture == "point" else None) if gesture == "point" else \
+        H.act(t0 + 0.03, gesture, expr=expr)
+    lips(H, t0, t1)
+    cam = Cam()
+    cam.push(t0, t1, up(HOST_P, 4.4), 6.5, 5.2, yaw=cam_yaw, pitch=4, lens=26)
+    cam.crash(t0 + 0.05, 26, 32, 0.08)
+    cam.handheld(0.9)
+    return H
+
+
+def GONE_AT(t):
+    out = []
+    if t >= w(57):
+        out.append("caio")
+    if t >= w(68):
+        out.append("rafa")
+    if t >= w(83):
+        out.append("gabi")
+    return tuple(out)
+
+
+# ================================================================== INTRO (host)
+@S(1, 0, 2, "HOOK: the ten contestants in their skins, crane down")
 def s01(t0, t1):
     arena()
-    for i in range(10):
-        c = contestant(i, t0, t1, "smile" if i % 3 else "gasp")
-        p = (-9 + i * 2.0, -1.0 + (i % 2) * 0.6, 0)
-        c.pose(t0, loc=p, rot=0)
+    for i, k in enumerate(skins.ORDER):
+        c = contestant(k, t0, t1, "smile" if i % 3 else "gasp")
+        c.pose(t0, loc=(-9 + i * 2.0, -1.0 + (i % 2) * 0.8, 0), rot=0)
         c.act(t0 + 0.05 + 0.03 * i, "cheer" if i % 2 else "wave", strength=0.9)
     cam = Cam()
     cam.key(t0, (0, -26, 15), (0, 0, 3.0), lens=22)
-    cam.key(t1, (0, -19, 7), (0, 0, 3.4), lens=24, ease="EASE_OUT")
+    cam.key(t1, (0, -17, 6.5), (0, 0, 3.6), lens=24, ease="EASE_OUT")
     cam.handheld(0.8)
     sfx(t0, "whoosh")
     sfx(t0 + 0.1, "crowd", 0.6)
 
 
-@S(2, 2, 4, "'4 DESAFIOS' screen lights up")
+@S(2, 2, 4, "'3 DESAFIOS' screen")
 def s02(t0, t1):
     arena()
     b = board4()
@@ -196,27 +315,26 @@ def s02(t0, t1):
     sfx(t0 + 0.2, "ding")
 
 
-@S(3, 4, 10, "Worried faces: only one leaves with the money (slow orbit)")
+@S(3, 4, 10, "Faces: only one leaves with the money (slow orbit)")
 def s03(t0, t1):
     arena()
     cs = {}
-    for i in range(4):
-        c = contestant(i, t0, t1, "worried")
-        p = (-3 + i * 2.0, -1.0, 0)
-        c.pose(t0, loc=p, rot=(-1) ** i * 8)
-        cs[i] = c
-    cs[2].face(t0 + 0.6, "gasp")
-    look_at(cs[1], t0 + 0.8, (-3, -1, 4.6))
-    cs[0].face(t0 + 1.0, "side_r")
+    for i, k in enumerate(("bia", "leo", "gabi", "caio")):
+        c = contestant(k, t0, t1, "worried")
+        c.pose(t0, loc=(-3 + i * 2.1, -1.0, 0), rot=(-1) ** i * 8)
+        cs[k] = c
+    cs["gabi"].face(t0 + 0.6, "gasp")
+    look_at(cs["leo"], t0 + 0.8, (-3, -1, 4.6))
+    cs["bia"].face(t0 + 1.0, "sus")
     cam = Cam()
-    cam.orbit(t0, t1, (0, -1, 4.6), 9.0, -30, 15, pitch=4, lens=30)
+    cam.orbit(t0, t1, (0.1, -1, 4.6), 9.5, -30, 15, pitch=4, lens=30)
     cam.handheld(0.6)
 
 
-@S(4, 10, 13, "The briefcase pops open: a million!")
+@S(4, 10, 15, "The briefcase pops open: a million!")
 def s04(t0, t1):
     arena()
-    to = t0 + 0.12
+    to = t0 + 0.15
     tgt = prize(to)
     cam = Cam()
     cam.push(t0, t1, tgt, 7.0, 5.0, yaw=-20, pitch=22, lens=30)
@@ -226,198 +344,324 @@ def s04(t0, t1):
     sfx(to + 0.1, "sparkle")
 
 
-@S(5, 13, 17, "The host: 'I'm the host' - arms wide, push in")
+@S(5, 15, 19, "Host: 'Primeiro desafio: o circulo!' - DESAFIO 1 sign behind him")
 def s05(t0, t1):
     arena()
+    card("d1_sign", 9, 3.4, (3.5, -4, 6.8), img_mat("dz_d1", os.path.join(TEX, "dz_d1.png"), 0.4, emit=0.5), "-Y")
+    for sx in (-0.6, 7.6):
+        box(f"d1leg{sx}", (0.3, 0.3, 5.1), (sx, -4, 2.55), mat("truss", hexc("#2b2b38"), 0.4, metal=0.6), 0.03)
     H = host(t0, t1, "grin")
-    H.pose(t0, loc=HOST_P, rot=-25)
+    H.pose(t0, loc=HOST_P, rot=-20)
     H.act(t0 + 0.05, "cheer", expr="joy")
-    H.act(t0 + 0.9, "point", expr="grin", armR=(60, -8))
+    H.act(t0 + 1.3, "point_l", expr="grin")
     lips(H, t0, t1)
     cam = Cam()
-    cam.push(t0, t1, up(HOST_P, 4.4), 9.0, 6.0, yaw=-25, pitch=6, lens=28, yaw1=-15)
+    cam.push(t0, t1, up(HOST_P, 4.8), 11.0, 8.0, yaw=-20, pitch=8, lens=26, look=(1.5, -8, 5.2))
     cam.handheld(0.6)
     sfx(t0, "rise", 0.6)
 
 
-@S(6, 17, 23, "Host points at the prize, camera swings to the case")
+@S(6, 19, 25, "Rules: everyone runs into the red circle (top crane), all inside by the end")
 def s06(t0, t1):
     arena()
-    tgt = prize()
-    H = host(t0, t1, "grin")
-    p = (CASE_P[0] - 4.2, CASE_P[1] - 1.2, 0)
-    H.pose(t0, loc=p, rot=-60)
-    H.act(t0 + 0.2, "point", expr="happy", armR=(92, 10))
-    lips(H, t0, t1)
+    for i, k in enumerate(skins.ORDER):
+        c = contestant(k, t0, t1, "determined")
+        p1 = SPOT[k]
+        a = math.atan2(p1[1], p1[0]) if (p1[0] or p1[1]) else -1.57
+        p0 = (math.cos(a) * 15, math.sin(a) * 15 - 2, 0)
+        tr = t0 + 0.1 + 0.08 * i
+        c.pose(t0, loc=p0)
+        acting.run(c, tr, tr + 1.5, p0, p1)
+        c.pose(tr + 1.55, rot=facing(p1, (0, -3)))
+        c.act(tr + 1.6, "fists", expr="determined")
     cam = Cam()
-    cam.key(t0, (p[0] - 4, p[1] - 14, 6), up(p, 3.6), lens=24)
-    cam.key(t1, (CASE_P[0] - 3, CASE_P[1] - 12, 6.5), (CASE_P[0] - 1.5, CASE_P[1], 3.4), lens=24, ease="EASE_IN_OUT")
-    cam.handheld(0.6)
-    sfx(t0 + 0.2, "sparkle", 0.6)
+    cam.key(t0, (0, -16, 30), (0, 2, 0), lens=22)
+    cam.key(t1, (0, -21, 15), (0, 0, 2), lens=24, ease="EASE_IN_OUT")
+    cam.handheld(0.5)
+    sfx(t0 + 0.1, "footsteps", 0.7)
 
 
-# ================================================================== CHALLENGE 1
-@S(7, 23, 30, "DESAFIO 1: everyone runs into the red circle, high crane")
+@S(7, 25, 26, "'Valendo!' - host throws his arms up, horn, everyone braces")
 def s07(t0, t1):
     arena()
-    card("d1_sign", 14, 5.25, (0, 16.4, 4.2), img_mat("dz_d1", os.path.join(TEX, "dz_d1.png"), 0.4, emit=0.4), "-Y")
-    for i in range(10):
-        c = contestant(i, t0, t1, "determined")
-        p1 = ring_spot(i)
-        a = math.atan2(p1[1], p1[0])
-        p0 = (math.cos(a) * 15, math.sin(a) * 15 - 3, 0)
-        tr = t0 + 0.4 + 0.12 * i
-        c.pose(t0, loc=p0)
-        acting.run(c, tr, tr + 1.6, p0, p1)
-        c.pose(tr + 1.7, rot=facing(p1, (0, -6)))
-    cam = Cam()
-    cam.key(t0, (0, -14, 30), (0, 4, 0), lens=22)
-    cam.key(t1, (0, -20, 16), (0, 2, 2), lens=24, ease="EASE_IN_OUT")
-    cam.handheld(0.5)
-    sfx(t0, "whoosh")
-    sfx(t0 + 0.5, "footsteps", 0.7)
-
-
-@S(8, 30, 34, "Close on a foot touching the red line - host waves 'out'")
-def s08(t0, t1):
-    arena()
-    c = contestant(5, t0, t1, "worried")
-    p = (0.8, -R_RING + 1.6, 0)
-    c.pose(t0, loc=p, rot=0)
-    c.pose(t0 + 0.5, legL=(25, 0))
-    c.pose(t0 + 0.9, legL=(40, 0), loc=(0.8, -R_RING - 0.2, 0))
-    c.face(t0 + 0.9, "shock")
-    H = host(t0, t1, "angry")
-    H.pose(t0, loc=HOST_P, rot=0)
-    H.act(t0 + 1.0, "point", expr="shout", armR=(92, 20))
-    cam = Cam()
-    cam.push(t0, t1, (0.6, -R_RING - 1.5, 2.6), 13.0, 10.0, yaw=-55, pitch=10, lens=24, yaw1=-40)
-    cam.handheld(0.8)
-    sfx(t0 + 1.0, "buzzer", 0.7)
-
-
-@S(9, 34, 35, "JÁ! host blows the start, everyone crouches")
-def s09(t0, t1):
-    arena()
-    cs = ring_cast(t0, t1, jitter=False)
+    cs = ring_cast(t0, t1, sway=False)
     for c in cs.values():
         c.act(t0 + 0.05, "brace", expr="determined")
     H = host(t0, t1, "shout")
     H.pose(t0, loc=HOST_P, rot=0)
     H.act(t0, "cheer", expr="shout")
+    lips(H, t0, t1)
     cam = Cam()
-    cam.push(t0, t1, (0, -2, 2.5), 20.0, 17.0, yaw=0, pitch=24, lens=22)
-    cam.crash(t0 + 0.05, 22, 28, 0.08)
-    cam.handheld(1.2)
-    sfx(t0, "alarm", 0.6)
+    cam.push(t0, t1, (0, -3, 2.5), 21.0, 18.0, yaw=0, pitch=22, lens=22)
+    cam.crash(t0 + 0.05, 22, 27, 0.08)
+    cam.handheld(1.0)
+    sfx(t0, "alarm", 0.5)
+    sfx(t0 + 0.05, "crowd", 0.5)
 
 
-@S(10, 35, 36, "EMPURRA! shoving close-up, handheld")
+# ================================================================== CHALLENGE 1: the contestants talk
+@S(8, 26, 30, "Leo: 'Bia, sai do circulo...' (over Bia's shoulder)")
+def s08(t0, t1):
+    arena()
+    cs = ring_cast(t0, t1)
+    L, B = cs["leo"], cs["bia"]
+    face_each_other(L, B, "leo", "bia", t0)
+    L.face(t0, "smug")
+    L.act(t0 + 0.4, "point_l", expr="smug")
+    lips(L, t0, t1)
+    cam = Cam()
+    view(cam, t0, t1, "leo", "bia")
+
+
+@S(9, 30, 37, "Leo: '...que eu te dou metade do premio!' two-shot, Bia suspicious")
+def s09(t0, t1):
+    arena()
+    cs = ring_cast(t0, t1)
+    L, B = cs["leo"], cs["bia"]
+    face_each_other(L, B, "leo", "bia", t0)
+    L.act(t0 + 0.1, "shrug", expr="happy")
+    L.act(t0 + 0.9, "reach", expr="grin")
+    B.face(t0 + 0.3, "sus")
+    B.act(t0 + 0.5, "cross", expr="sus")
+    lips(L, t0, t1)
+    cam = Cam()
+    two_shot(cam, t0, t1, "leo", "bia", side=-1)
+
+
+@S(10, 37, 38, "Bia: 'Metade?' close, crash zoom")
 def s10(t0, t1):
     arena()
     cs = ring_cast(t0, t1)
-    for i, c in cs.items():
-        c.act(t0 + 0.05 * (i % 3), "push", expr="angry" if i % 2 else "furious")
+    B = cs["bia"]
+    face_each_other(cs["leo"], B, "leo", "bia", t0)
+    B.face(t0, "confused")
+    B.act(t0 + 0.02, "shrug", expr="confused")
+    lips(B, t0, t1)
     cam = Cam()
-    cam.push(t0, t1, (0, -3.5, 3.6), 8.0, 6.5, yaw=-20, pitch=8, lens=26)
-    cam.handheld(2.2)
-    sfx(t0, "stomp")
+    view(cam, t0, t1, "bia", "leo", dist=4.8, ang=30, push=0.6)
+    cam.crash(t0 + 0.04, 32, 40, 0.08)
+    sfx(t0, "whoosh", 0.5)
 
 
-@S(11, 36, 37, "EMPURRA! reverse angle, bodies colliding")
+@S(11, 38, 43, "Bia: 'Eu quero o milhao inteiro!' (over Leo's shoulder); Leo facepalms")
 def s11(t0, t1):
     arena()
     cs = ring_cast(t0, t1)
-    for i, c in cs.items():
-        c.act(t0 + 0.04 * (i % 4), "push" if i % 2 else "brace", expr="furious" if i % 2 else "shout")
+    L, B = cs["leo"], cs["bia"]
+    face_each_other(L, B, "leo", "bia", t0)
+    B.act(t0 + 0.1, "cross", expr="angry")
+    B.act(t0 + 0.9, "fists", expr="shout")
+    lips(B, t0, t1, "shout")
+    L.act(w(42), "facepalm", expr="worried")
     cam = Cam()
-    cam.push(t0, t1, (0, 0, 2.6), 15.0, 13.0, yaw=150, pitch=18, lens=24, yaw1=165)
-    cam.handheld(2.2)
-    sfx(t0, "thud", 0.8)
+    view(cam, t0, t1, "bia", "leo")
 
 
-def fall_out(c, t, p_from, dist=3.6, spin=0.0):
-    """Shoved out of the ring: slide outward and fall flat on the back."""
-    p0 = Vector(p_from)
-    d = Vector((p0.x, p0.y, 0)).normalized()
-    p1 = p0 + d * dist
-    c.pose(t, loc=tuple(p0), rot=facing(tuple(p0), (0, 0)))
-    c.pose(t + 0.35, loc=tuple(p1), interp="BEZIER")
-    c.root.rotation_euler[0] = 0
-    c.root.keyframe_insert("rotation_euler", index=0, frame=F(t))
-    c.root.rotation_euler[0] = math.radians(-82)
-    c.root.keyframe_insert("rotation_euler", index=0, frame=F(t + 0.35))
-    c.act(t, "recoil", expr="scream")
-    c.pose(t + 0.3, armL=(150, 40), armR=(150, 40), legL=(30, 0), legR=(10, 0))
-    return tuple(p1)
-
-
-@S(12, 37, 38, "CAIU! #7 flies out of the circle and lands flat")
+@S(12, 43, 48, "Duda leans to Caio: 'Caio, se voce sair agora...'")
 def s12(t0, t1):
     arena()
-    cs = ring_cast(t0, t1, skip=(6,))
-    c = contestant(6, t0, t1, "scream")
-    tf = t0 + 0.05
-    p1 = fall_out(c, tf, ring_spot(6, 6.2))
-    for i, o in cs.items():
-        look_at(o, tf + 0.2, up(p1, 2))
-        o.face(tf + 0.2, "gasp")
+    cs = ring_cast(t0, t1)
+    D_, C_ = cs["duda"], cs["caio"]
+    face_each_other(D_, C_, "duda", "caio", t0)
+    D_.act(t0 + 0.1, "lean", expr="smug")
+    lips(D_, t0, t1)
+    C_.face(t0 + 0.4, "confused")
     cam = Cam()
-    cam.push(t0, t1, up(p1, 1.0), 10.0, 8.0, yaw=facing(p1, (0, 0)) - 70, pitch=14, lens=26)
-    cam.handheld(1.5)
-    sfx(tf + 0.35, "thud")
-    sfx(tf, "whoosh", 0.7)
+    view(cam, t0, t1, "duda", "caio")
 
 
-@S(13, 38, 39, "FORA! host shouts and points, buzzer")
+@S(13, 48, 54, "'...eu te pago uma pizza gigante' - a giant pizza pops in, Caio dreams")
 def s13(t0, t1):
     arena()
-    ring_cast(t0, t1, out=(6,))
-    H = host(t0, t1, "shout")
-    H.pose(t0, loc=HOST_P, rot=-30)
-    H.act(t0 + 0.03, "point", expr="shout", armR=(95, 25))
-    lips(H, t0, t1)
+    cs = ring_cast(t0, t1)
+    D_, C_ = cs["duda"], cs["caio"]
+    face_each_other(D_, C_, "duda", "caio", t0)
+    D_.act(t0, "shrug", expr="wink")
+    lips(D_, t0, t1)
+    pz = Vector(head("caio", 2.4))
+    pzo = pizza("pizza", tuple(pz), w(52), 0.9)
+    C_.face(w(52) + 0.1, eyes="happy", mouth="open_smile")
+    look_at(C_, w(52) + 0.1, tuple(pz))
     cam = Cam()
-    cam.push(t0, t1, up(HOST_P, 4.4), 6.5, 5.0, yaw=-35, pitch=4, lens=26)
-    cam.crash(t0 + 0.05, 26, 34, 0.08)
-    cam.handheld(1.2)
-    sfx(t0 + 0.03, "buzzer")
+    view(cam, t0, t1, "caio", "duda", dist=7.5, ang=35, lens=28, dz=0.6)
+    face_cam(pzo)
+    sfx(w(52), "sparkle", 0.6)
 
 
-@S(14, 39, 41, "MAIS UM! two more shoved out at once, whip pan")
+@S(14, 54, 56, "Caio: 'Pizza gigante?' close, delighted")
 def s14(t0, t1):
     arena()
-    cs = ring_cast(t0, t1, out=(6,), skip=(3, 8))
-    tf = t0 + 0.12
-    a = contestant(3, t0, t1, "scream")
-    b = contestant(8, t0, t1, "scream")
-    pa = fall_out(a, tf, ring_spot(3, 6.3))
-    pb = fall_out(b, tf + 0.25, ring_spot(8, 6.3) if False else (-1.2, 6.0, 0), dist=3.8)
-    for o in cs.values():
-        o.face(tf + 0.2, "shock" if o.name != "Bia" else "smug")
+    cs = ring_cast(t0, t1)
+    C_ = cs["caio"]
+    face_each_other(cs["duda"], C_, "duda", "caio", t0)
+    C_.act(t0 + 0.05, "hands_face", expr="joy")
+    lips(C_, t0, t1, "laugh")
     cam = Cam()
-    cam.whip(t0, t0 + 0.18, (0, -18, 9), (0, 0, 2), (12, -10, 8), up(pa, 1))
-    cam.key(t1, (14, -6, 7), (1, 4, 1.5), lens=22)
-    cam.handheld(1.2)
-    sfx(tf + 0.35, "thud")
-    sfx(tf + 0.6, "thud", 0.8)
+    view(cam, t0, t1, "caio", "duda", dist=4.8, ang=30, push=0.8)
 
 
-@S(15, 41, None, "SOBRARAM SETE! high wide: seven in the ring, three outside slumped, host cheers")
+@S(15, 56, 57, "'Fechado!' Caio walks happily out of the circle; the others gasp")
 def s15(t0, t1):
     arena()
-    cs = ring_cast(t0, t1, out=(6, 3, 8), jitter=False)
-    for i, c in cs.items():
-        if i not in (6, 3, 8):
-            c.act(t0 + 0.1 + 0.04 * i, "cheer" if i % 2 else "fists", expr="joy" if i % 2 else "grin")
+    cs = ring_cast(t0, t1, skip=("caio",))
+    C_ = contestant("caio", t0, t1, "joy")
+    C_.pose(t0, loc=SPOT["caio"], rot=facing(SPOT["caio"], SPOT["duda"]))
+    lips(C_, t0, t1, "laugh")
+    leave(C_, "caio", t0 + 0.05, 1.6)
+    for k, c in cs.items():
+        c.face(t0 + 0.3, "gasp" if k != "duda" else "smug")
+        look_at(c, t0 + 0.3, head("caio"))
+    cam = Cam()
+    cam.key(t0, (14, -6, 7), (3, 2, 2.4), lens=22)
+    cam.key(t1, (15, -3, 6.5), (5, 5, 2.4), lens=22)
+    cam.handheld(0.8)
+
+
+@S(16, 57, 60, "Host: 'Numero cinco, eliminado!' buzzer")
+def s16(t0, t1):
+    host_call(t0, t1)
+    sfx(t0 + 0.05, "buzzer")
+
+
+@S(17, 60, 65, "Rafa: 'Ai, minha perna ta dormindo...' wincing, holding his leg")
+def s17(t0, t1):
+    arena()
+    cs = ring_cast(t0, t1, gone=GONE_AT(t0))
+    R = cs["rafa"]
+    out = tuple(Vector(SPOT["rafa"]) * 3)
+    R.pose(t0, legL=(40, 0), rot=facing(SPOT["rafa"], out))
+    R.act(t0 + 0.05, "reach", expr="worried", armR=(40, -10), armL=(40, -10))
+    noise(R.hip, "rotation_euler", 1, 0.08, 4)
+    lips(R, t0, t1)
+    cam = Cam()
+    view(cam, t0, t1, "rafa", None, dist=7.0, ang=25, lens=26, push=1.2, dz=-0.8, toward=out)
+
+
+@S(18, 65, 68, "'ai, ai, ai!' Rafa hops on one leg right over the red line")
+def s18(t0, t1):
+    arena()
+    cs = ring_cast(t0, t1, gone=GONE_AT(t0), skip=("rafa",))
+    R = contestant("rafa", t0, t1, "scream")
+    R.pose(t0, loc=SPOT["rafa"])
+    lips(R, t0, t1, "shout")
+    leave(R, "rafa", t0, t1 - t0 + 0.2, mode="hop")
+    for c in cs.values():
+        c.face(t0 + 0.3, "shock")
+        look_at(c, t0 + 0.3, head("rafa"))
+    p = Vector(SPOT["rafa"])
+    cam = Cam()
+    edge = p.normalized() * 7.0
+    cam.key(t0, (edge.x + 2.0, edge.y - 13.0, 5.0), (edge.x, edge.y, 2.6), lens=24)
+    cam.key(t1, (edge.x + 2.5, edge.y - 13.5, 5.4), (edge.x * 1.3, edge.y * 1.3, 2.8), lens=24)
+    cam.handheld(1.2)
+    for i in range(3):
+        sfx(t0 + i * (t1 - t0) / 3, "boing", 0.5)
+
+
+@S(19, 68, 71, "Host: 'Numero nove, eliminado!'")
+def s19(t0, t1):
+    host_call(t0, t1, cam_yaw=-10)
+    sfx(t0 + 0.05, "buzzer")
+
+
+@S(20, 71, 77, "Gabi on the phone: 'Alo, mae? To ganhando um milhao!'")
+def s20(t0, t1):
+    arena()
+    cs = ring_cast(t0, t1, gone=GONE_AT(t0))
+    G = cs["gabi"]
+    phone(G)
+    G.act(t0 + 0.02, "phone", expr="joy")
+    lips(G, t0, t1)
+    cam = Cam()
+    close(cam, t0, t1, "gabi", 5.6, 4.4, lens=30, yaw=-15)
+    sfx(t0, "chat", 0.5)
+
+
+@S(21, 77, 83, "'Como assim, lavar a louca agora?' Gabi shocked, stomps out of the ring")
+def s21(t0, t1):
+    arena()
+    cs = ring_cast(t0, t1, gone=GONE_AT(t0), skip=("gabi",))
+    G = contestant("gabi", t0, t1, "shock")
+    G.pose(t0, loc=SPOT["gabi"], rot=112)
+    phone(G)
+    G.act(t0 + 0.02, "phone", expr="shock")
+    lips(G, t0, t1, "shout")
+    G.act(w(81), "slump", expr="cry")
+    leave(G, "gabi", w(81) + 0.15, t1 - w(81) + 0.4)
+    for c in cs.values():
+        look_at(c, t0 + 0.4, head("gabi"))
+        c.face(t0 + 0.4, "confused")
+    cam = Cam()
+    cam.push(t0, t1, up(SPOT["gabi"], 4.2), 11.0, 9.5, yaw=112, pitch=42, lens=28)
+    cam.handheld(0.7)
+
+
+@S(22, 83, 86, "Host: 'Numero quatro, eliminado!'")
+def s22(t0, t1):
+    host_call(t0, t1, cam_yaw=-40)
+    sfx(t0 + 0.05, "buzzer")
+
+
+@S(23, 86, 88, "'Sobraram sete!' high wide: seven in the ring cheering, confetti")
+def s23(t0, t1):
+    arena()
+    cs = ring_cast(t0, t1, gone=GONE_AT(t0), sway=False)
+    for i, c in enumerate(cs.values()):
+        c.act(t0 + 0.05 + 0.04 * i, "cheer" if i % 2 else "fists", expr="joy" if i % 2 else "grin")
     H = host(t0, t1, "joy")
     H.pose(t0, loc=HOST_P, rot=0)
     H.act(t0 + 0.05, "cheer", expr="joy")
-    lips(H, t0, V.words[-1]["end"])
+    lips(H, t0, t1)
     cam = Cam()
-    cam.key(t0, (0, -24, 12), (0, -1, 2), lens=24)
-    cam.key(t1, (6, -30, 22), (0, 0, 1), lens=24, ease="EASE_OUT")
+    cam.key(t0, (0, -24, 13), (0, -1, 2), lens=24)
+    cam.key(t1, (5, -28, 20), (0, 0, 1), lens=24, ease="EASE_OUT")
     cam.handheld(0.6)
-    confetti("cf", (0, 0, 14), (12, 12, 6), t0 + 0.15, n=90)
-    sfx(t0 + 0.1, "cheer")
-    sfx(t0 + 0.1, "confetti")
+    confetti("cf", (0, 0, 14), (12, 12, 6), t0 + 0.1, n=90)
+    sfx(t0 + 0.05, "cheer")
+    sfx(t0 + 0.05, "confetti")
+
+
+@S(24, 88, 93, "Leo: 'Agora ninguem mais sai daqui!' fists, the others nod")
+def s24(t0, t1):
+    arena()
+    cs = ring_cast(t0, t1, gone=GONE_AT(t0))
+    L = cs["leo"]
+    L.pose(t0, rot=facing(SPOT["leo"], (0, -12)))
+    L.act(t0 + 0.05, "fists", expr="determined")
+    lips(L, t0, t1, "shout")
+    for k, c in cs.items():
+        if k != "leo":
+            c.act(t0 + 0.4, "cross", expr="determined")
+            acting.nod(c, t0 + 0.8)
+    cam = Cam()
+    cam.push(t0, t1, head("leo", -0.4), 8.5, 6.0, yaw=facing(SPOT["leo"], (0, -12)) + 15, pitch=10, lens=26)
+    cam.handheld(0.6)
+
+
+@S(25, 93, 100, "Host: 'Os sete vao para o proximo desafio.' Host walks forward, the seven behind him")
+def s25(t0, t1):
+    arena()
+    ring_cast(t0, t1, gone=GONE_AT(t0))
+    H = host(t0, t1, "grin")
+    H.walk(t0, t1, (0, -9.0, 0), (0, -14.0, 0))
+    H.pose(t0 + 0.3, armR=(70, -6))
+    lips(H, t0, t1)
+    cam = Cam()
+    cam.track(H, t0, t1, offset=(2.0, -9.0, 1.5), look_up=4.2, lens=26)
+    cam.handheld(0.5)
+
+
+@S(26, 100, None, "'E esse e muito maior.' Crane up: a giant tarp-covered structure with a '?' behind the arena")
+def s26(t0, t1):
+    arena()
+    tarp_tower()
+    ring_cast(t0, t1, gone=GONE_AT(t0))
+    H = host(t0, t1, "smug")
+    H.pose(t0, loc=(0, -14, 0), rot=170)
+    H.act(t0 + 0.1, "point", expr="smug", armR=(130, -5))
+    lips(H, t0, t1)
+    cam = Cam()
+    cam.key(t0, (3, -24, 4), (0, -12, 5), lens=26)
+    cam.key(t1, (2, -30, 14), (0, 40, 22), lens=24, ease="EASE_IN_OUT")
+    sfx(t0 + 0.2, "rise")
+    sfx(t1 - 0.6, "boom", 0.7)
