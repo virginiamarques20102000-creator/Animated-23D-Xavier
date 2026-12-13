@@ -1,3 +1,3 @@
-warning: music file looks broken (videos/desafio10/audio/music.wav), mixing without music
-wrote /home/user/Animated-23D-Xavier/projeto/roblox/videos/desafio10/audio/mix.m4a: 16.80s, 22 cues placed (whoosh 5, thud 4, sparkle 2, buzzer 2, crowd 1, ding 1, cashier 1, rise 1, footsteps 1, alarm 1, stomp 1, cheer 1, confetti 1), peak -1.0 dBFS, limiter max dip -0.8 dB
-done: /home/user/Animated-23D-Xavier/projeto/roblox/videos/desafio10/out/final.mp4 16.80s
+music: trilha.wav x1.0 (tempo) -> audio/music.wav
+wrote /home/user/Animated-23D-Xavier/projeto/roblox/videos/desafio10/audio/mix.m4a: 39.60s, 24 cues placed (whoosh 3, buzzer 3, boing 3, crowd 2, sparkle 2, rise 2, ding 1, cashier 1, footsteps 1, alarm 1, pop 1, chat 1, cheer 1, confetti 1, boom 1), music music.wav, peak -1.4 dBFS, limiter max dip 0.0 dB
+done: /home/user/Animated-23D-Xavier/projeto/roblox/videos/desafio10/out/final.mp4 39.60s
