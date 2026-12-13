@@ -90,7 +90,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
 lines = []
 for i, w in enumerate(words):
-    txt = re.sub(r"[^\w'$%,.]", "", w["word"]).strip(",.").upper()
+    txt = " ".join(re.sub(r"[^\w'$%,.]", "", p) for p in w["word"].split()).strip(",. ").upper()
     if not txt:
         continue
     s = 0.0 if i == 0 else w["start"] + LAG
