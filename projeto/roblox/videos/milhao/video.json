@@ -1,1 +1,1 @@
-{"aspect": "9:16", "light": "golden", "length": 67.0, "sun": {"elev": 16, "az": -30, "strength": 12}}
+{"aspect": "9:16", "light": "golden", "length": 82.0, "sun": {"elev": 16, "az": -30, "strength": 12}, "bloom": {"threshold": 0.9, "strength": 0.45, "size": 0.6}}

@@ -26,6 +26,23 @@ from rbx.core import CUES, fix_euler, ensure_motion
 norm = lambda w: re.sub(r"[^a-z0-9]", "", w.lower())
 
 
+def add_bloom(sc, threshold=0.9, strength=0.45, size=0.6):
+    """Soft glow around bright/emissive parts (Blender 5 compositor node group)."""
+    ng = bpy.data.node_groups.new("Bloom", "CompositorNodeTree")
+    ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+    rl = ng.nodes.new("CompositorNodeRLayers")
+    gl = ng.nodes.new("CompositorNodeGlare")
+    out = ng.nodes.new("NodeGroupOutput")
+    gl.inputs["Type"].default_value = "Bloom"
+    gl.inputs["Threshold"].default_value = threshold
+    gl.inputs["Strength"].default_value = strength
+    gl.inputs["Size"].default_value = size
+    ng.links.new(rl.outputs["Image"], gl.inputs["Image"])
+    ng.links.new(gl.outputs["Image"], out.inputs[0])
+    sc.compositing_node_group = ng
+    sc.render.use_compositing = True
+
+
 class Video:
     def __init__(self, shots_file):
         self.dir = os.path.dirname(os.path.abspath(shots_file))
@@ -111,6 +128,8 @@ class Video:
             fix_euler(sc.camera)
             ensure_motion(sc.camera, S["t0"], S["t1"])
         sc.view_settings.exposure = float(self.exposure.get(str(i), 0.0))
+        if self.cfg.get("bloom"):
+            add_bloom(sc, **self.cfg["bloom"]) if isinstance(self.cfg["bloom"], dict) else add_bloom(sc)
         try:
             sc.view_settings.look = look
         except TypeError:

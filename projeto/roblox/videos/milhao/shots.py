@@ -170,7 +170,7 @@ def ots(cam, t0, t1, speaker, listener, side=1.0, d=3.2, push=0.8, lens=30):
     cam.handheld(0.5)
 
 
-def view(cam, t0, t1, speaker, listener=None, dist=6.5, ang=38, lens=30, push=1.0, dz=0.0, toward=None):
+def view(cam, t0, t1, speaker, listener=None, dist=8.5, ang=38, lens=26, push=1.0, dz=0.0, toward=None):
     """Camera in front of the speaker (toward the listener, +-ang degrees), on whichever side lies further
     outside the ring, so nobody stands between the lens and the face."""
     sp = Vector(SPOT[speaker])
@@ -191,6 +191,17 @@ def view(cam, t0, t1, speaker, listener=None, dist=6.5, ang=38, lens=30, push=1.
     cam.handheld(0.5)
 
 
+def duel_cam(cam, t0, t1, lean=0.0, crash=False):
+    """Leo and Bia full-body, from outside the front of the ring (nobody between them and the lens)."""
+    tgt0 = (lean * 0.6, -4.2, 3.3)
+    tgt1 = (lean * 0.9, -4.2, 3.4)
+    cam.key(t0, (lean * 1.5, -15.4, 5.6), tgt0, lens=21)
+    cam.key(t1, (lean * 1.8, -14.2, 5.3), tgt1, lens=21)
+    if crash:
+        cam.crash(t0 + 0.04, 22, 26, 0.08)
+    cam.handheld(0.5)
+
+
 def two_shot(cam, t0, t1, ka, kb, side=-1, d=8.5, lens=28, drift=12):
     a, b = Vector(SPOT[ka]), Vector(SPOT[kb])
     mid = (a + b) / 2
@@ -203,7 +214,7 @@ def two_shot(cam, t0, t1, ka, kb, side=-1, d=8.5, lens=28, drift=12):
     cam.handheld(0.5)
 
 
-def close(cam, t0, t1, key, d0=5.2, d1=4.2, yaw=None, lens=32, pitch=4):
+def close(cam, t0, t1, key, d0=7.5, d1=6.2, yaw=None, lens=28, pitch=4):
     p = SPOT[key]
     yaw = yaw if yaw is not None else facing(p, (0, -3))
     cam.push(t0, t1, head(key, -0.2), d0, d1, yaw=yaw, pitch=pitch, lens=lens)
@@ -290,8 +301,8 @@ def ST(i, t0, t1, desc=""):
     return deco
 
 
-T_CAIO = E(55) - 0.6            # Caio is off the floor
-T_RAFA = E(55) + 0.35            # Rafa nods off
+T_CAIO = E(56) - 0.6            # Caio is off the floor
+T_RAFA = E(56) + 0.35            # Rafa nods off
 T_GABI = T_RAFA + 1.25           # Gabi's legs give out
 
 
@@ -301,7 +312,7 @@ def GONE_AT(t):
         out.append("caio")
     if t >= T_GABI:
         out.append("rafa")
-    if t >= w(56):
+    if t >= w(57):
         out.append("gabi")
     return tuple(out)
 
@@ -368,17 +379,35 @@ def chute(c, t, color="#ff5a4a"):
 
 
 # ================================================================== INTRO
-@S(1, 0, 2, "HOOK: the ten contestants in their skins, crane down")
+LINE_POS = {}
+for _i, _k in enumerate(skins.ORDER):                 # two rows of five; the back row stands on a riser
+    _row, _j = _i % 2, _i // 2
+    LINE_POS[_k] = (-4.0 + _j * 2.0 + (0.5 if _row else 0.0), 0.0 + _row * 2.2, 1.2 * _row)
+
+
+def lineup(t0, t1, exprs=None, dy=0.0):
+    box("riser", (11.5, 2.2, 1.2), (0.3, 2.2 + dy, 0.6), mat("riser", hexc("#ffd23c"), 0.35, 0.2), 0.08)
+    cs = {}
+    for i, k in enumerate(skins.ORDER):
+        c = contestant(k, t0, t1, (exprs or {}).get(k, "determined"))
+        x, y, z = LINE_POS[k]
+        c.pose(t0, loc=(x, y + dy, z), rot=0)
+        noise(c.hip, "rotation_euler", 2, 0.05, 12)
+        cs[k] = c
+    return cs
+
+
+@S(1, 0, 2, "HOOK: all ten contestants in their skins, crane down (everyone in frame)")
 def s01(t0, t1):
     arena()
-    for i, k in enumerate(skins.ORDER):
-        c = contestant(k, t0, t1, "smile" if i % 3 else "gasp")
-        c.pose(t0, loc=(-9 + i * 2.0, -1.0 + (i % 2) * 0.8, 0), rot=0)
+    cs = lineup(t0, t1)
+    for i, (k, c) in enumerate(cs.items()):
+        c.face(t0, "smile" if i % 3 else "gasp")
         c.act(t0 + 0.05 + 0.03 * i, "cheer" if i % 2 else "wave", strength=0.9)
     cam = Cam()
-    cam.key(t0, (0, -26, 15), (0, 0, 3.0), lens=22)
-    cam.key(t1, (0, -17, 6.5), (0, 0, 3.6), lens=24, ease="EASE_OUT")
-    cam.handheld(0.8)
+    cam.key(t0, (0, -27, 16), (0, 1, 3.0), lens=22)
+    cam.key(t1, (0, -19.5, 6.2), (0, 1, 3.4), lens=22, ease="EASE_OUT")
+    cam.handheld(0.6)
     sfx(t0, "whoosh")
     sfx(t0 + 0.1, "crowd", 0.6)
 
@@ -393,20 +422,24 @@ def s02(t0, t1):
     sfx(t0 + 0.2, "ding")
 
 
-@S(3, 4, 11, "Faces: only one leaves with the money (slow orbit)")
+@S(3, 4, 11, "Host IN FRONT of all ten contestants: 'So uma vai sair daqui...' slow push, everyone in frame")
 def s03(t0, t1):
     arena()
-    cs = {}
-    for i, k in enumerate(("bia", "leo", "gabi", "caio")):
-        c = contestant(k, t0, t1, "worried")
-        c.pose(t0, loc=(-3 + i * 2.1, -1.0, 0), rot=(-1) ** i * 8)
-        cs[k] = c
-    cs["gabi"].face(t0 + 0.6, "gasp")
-    look_at(cs["leo"], t0 + 0.8, (-3, -1, 4.6))
-    cs["bia"].face(t0 + 1.0, "sus")
+    cs = lineup(t0, t1, dy=1.0)
+    for i, (k, c) in enumerate(cs.items()):
+        c.face(t0 + 0.2 + 0.05 * i, ("sus", "determined", "smug", "worried")[i % 4])
+    look_at(cs["leo"], t0 + 0.5, up(LINE_POS["bia"], 4.6))
+    look_at(cs["bia"], t0 + 0.7, up(LINE_POS["leo"], 5.8))
+    H = host(t0, t1, "grin")
+    hp = (0.4, -6.0, 0.0)
+    H.pose(t0, loc=hp, rot=-8)
+    H.act(t0 + 0.05, "point", expr="grin", armR=(100, 0))
+    H.act(t0 + 0.9, "fists", expr="joy")
+    lips(H, t0, t1)
     cam = Cam()
-    cam.orbit(t0, t1, (0.1, -1, 4.6), 9.5, -30, 15, pitch=4, lens=30)
-    cam.handheld(0.6)
+    cam.key(t0, (1.2, -20.5, 5.4), (0.2, -1.0, 3.3), lens=24)
+    cam.key(t1, (0.6, -18.5, 5.0), (0.2, -1.0, 3.3), lens=24)
+    cam.handheld(0.5)
 
 
 @S(4, 11, 14, "The briefcase pops open: a million!")
@@ -423,19 +456,22 @@ def s04(t0, t1):
 
 
 # ================================================================== CHALLENGE 1: the circle
-@S(5, 14, 18, "Host: 'Desafio um: o circulo.' - DESAFIO 1 sign behind him")
+@S(5, 14, 18, "Host IN FRONT of the contestants: 'Desafio um: o circulo.' - DESAFIO 1 sign, ring between them")
 def s05(t0, t1):
     arena()
-    card("d1_sign", 9, 3.4, (3.5, -4, 6.8), img_mat("dz_d1", os.path.join(TEX, "dz_d1.png"), 0.4, emit=0.5), "-Y")
-    for sx in (-0.6, 7.6):
-        box(f"d1leg{sx}", (0.3, 0.3, 5.1), (sx, -4, 2.55), mat("truss", hexc("#2b2b38"), 0.4, metal=0.6), 0.03)
+    card("d1_sign", 8, 3.0, (0, 9.5, 9.6), img_mat("dz_d1", os.path.join(TEX, "dz_d1.png"), 0.4, emit=0.5), "-Y")
+    cs = lineup(t0, t1, dy=0.0)
+    for i, c in enumerate(cs.values()):
+        c.face(t0 + 0.3 + 0.04 * i, "gasp" if i % 2 else "determined")
+        c.act(t0 + 0.3 + 0.04 * i, "brace" if i % 2 else "fists", strength=0.7)
     H = host(t0, t1, "grin")
-    H.pose(t0, loc=HOST_P, rot=-20)
+    H.pose(t0, loc=(0.0, -9.0, 0.0), rot=-10)
     H.act(t0 + 0.05, "cheer", expr="joy")
     H.act(t0 + 1.3, "point_l", expr="grin")
     lips(H, t0, t1)
     cam = Cam()
-    cam.push(t0, t1, up(HOST_P, 4.8), 11.0, 8.0, yaw=-20, pitch=8, lens=26, look=(1.5, -8, 5.2))
+    cam.key(t0, (2.2, -22.5, 6.2), (0, -1.5, 3.6), lens=23)
+    cam.key(t1, (1.2, -20.5, 5.6), (0, -1.5, 3.6), lens=23)
     cam.handheld(0.6)
     sfx(t0, "rise", 0.6)
 
@@ -471,7 +507,7 @@ def s07(t0, t1):
     L.act(t0 + 0.4, "point_l", expr="smug")
     lips(L, t0, t1)
     cam = Cam()
-    view(cam, t0, t1, "leo", "bia")
+    duel_cam(cam, t0, t1, lean=0.6)
 
 
 @S(8, 29, 32, "'...metade do premio!' two-shot, Bia suspicious")
@@ -485,7 +521,7 @@ def s08(t0, t1):
     B.act(t0 + 0.5, "cross", expr="sus")
     lips(L, t0, t1)
     cam = Cam()
-    two_shot(cam, t0, t1, "leo", "bia", side=-1)
+    duel_cam(cam, t0, t1, lean=0.0)
 
 
 @S(9, 32, 34, "Bia: 'Nem pensar!' close, crash zoom")
@@ -498,8 +534,7 @@ def s09(t0, t1):
     acting.shake(B, t0 + 0.1)
     lips(B, t0, t1, "shout")
     cam = Cam()
-    view(cam, t0, t1, "bia", "leo", dist=4.8, ang=30, push=0.6)
-    cam.crash(t0 + 0.04, 32, 40, 0.08)
+    duel_cam(cam, t0, t1, lean=-0.6, crash=True)
     sfx(t0, "whoosh", 0.5)
 
 
@@ -513,7 +548,7 @@ def s10(t0, t1):
     lips(B, t0, t1, "shout")
     L.act(w(37), "facepalm", expr="worried")
     cam = Cam()
-    view(cam, t0, t1, "bia", "leo")
+    duel_cam(cam, t0, t1, lean=-0.3)
 
 
 @S(11, 39, 44, "'Ja se passaram seis horas.' TIME-LAPSE: sun sinks, everyone slumps, 6 HORAS clock")
@@ -536,27 +571,28 @@ def s11(t0, t1):
     sfx(t0 + 0.3, "wind", 0.5)
 
 
-@S(12, 44, 51, "Host tempts them with a stack of cash: 'Quem sair agora leva dez mil reais!'")
+@S(12, 44, 51, "Host IN FRONT of the exhausted ring, cash in hand: 'Quem sair agora leva dez mil reais'")
 def s12(t0, t1):
     arena()
     cs = ring_cast(t0, t1)
     for c in cs.values():
         tired(c, t0 - 0.3)
     for k, c in cs.items():
-        look_at(c, t0 + 0.8, (0, -10, 5))
+        look_at(c, t0 + 0.8, (0, -9, 5))
     H = host(t0, t1, "smug")
-    H.pose(t0, loc=(0, -8.6, 0), rot=10)
+    H.pose(t0, loc=(0, -9.0, 0), rot=-15)
     cash(H)
     H.act(t0 + 0.05, "reach", expr="smug", armR=(110, 8))
     acting.wiggle(H, t0 + 0.6, t1, "armR", (12, 6), 4.0, (115, 8))
     lips(H, t0, t1)
     cam = Cam()
-    cam.push(t0, t1, (0.0, -8.6, 4.4), 9.5, 7.5, yaw=-12, pitch=6, lens=26)
+    cam.key(t0, (3.0, -21.5, 6.0), (0, -2.5, 3.4), lens=23)
+    cam.key(t1, (1.8, -19.5, 5.4), (0, -2.5, 3.4), lens=23)
     cam.handheld(0.6)
     sfx(t0 + 0.1, "cashier", 0.8)
 
 
-@S(13, 51, 53, "Caio (exhausted) hears 'Dez mil?' - eyes go wide")
+@S(13, 51, 54, "Caio (exhausted) hears 'Dez mil?' - eyes go wide")
 def s13(t0, t1):
     arena()
     cs = ring_cast(t0, t1)
@@ -567,12 +603,14 @@ def s13(t0, t1):
     C_.act(t0 + 0.05, "recoil", expr="gasp")
     lips(C_, t0, t1)
     cam = Cam()
-    view(cam, t0, t1, "caio", None, dist=5.0, ang=25, push=0.8, toward=(0, -12, 0))
-    cam.crash(t0 + 0.05, 30, 38, 0.08)
+    hc = head("caio", -0.6)
+    cam.key(t0, (hc[0] - 1.0, hc[1] - 8.0, hc[2] + 8.0), hc, lens=26)
+    cam.key(t1, (hc[0] - 0.8, hc[1] - 7.0, hc[2] + 7.2), hc, lens=26)
+    cam.crash(t0 + 0.05, 26, 30, 0.08)
     sfx(t0, "ding", 0.7)
 
 
-@ST(14, w(53), T_RAFA, "'Foi mal, galera!' Caio sprints out of the circle; the others are shocked")
+@ST(14, w(54), T_RAFA, "'Foi mal, galera!' Caio sprints out of the circle; the others are shocked")
 def s14(t0, t1):
     arena()
     cs = ring_cast(t0, t1, skip=("caio",))
@@ -580,7 +618,7 @@ def s14(t0, t1):
         tired(c, t0 - 0.3)
     C_ = contestant("caio", t0, t1, "joy")
     C_.pose(t0, loc=SPOT["caio"], rot=facing(SPOT["caio"], (0, -12)))
-    lips(C_, t0, E(55))
+    lips(C_, t0, E(56))
     p0 = Vector(SPOT["caio"])
     p1 = p0 + Vector((2.0, -10.0, 0))
     acting.run(C_, t0 + 0.2, t1, tuple(p0), tuple(p1))
@@ -618,7 +656,7 @@ def s15(t0, t1):
     cam.handheld(0.7)
 
 
-@ST(16, T_GABI, w(56), "Gabi's legs give out: she wobbles and stumbles backwards over the line")
+@ST(16, T_GABI, w(57), "Gabi's legs give out: she wobbles and stumbles backwards over the line")
 def s16(t0, t1):
     arena()
     cs = ring_cast(t0, t1, gone=("caio", "rafa"), skip=("gabi",))
@@ -647,31 +685,91 @@ def s16(t0, t1):
     cam.handheld(0.9)
 
 
-@S(17, 56, 61, "Host: 'Cinco, nove e quatro: eliminados!' three buzzers")
-def s17(t0, t1):
-    H = host_call(t0, t1)
-    sfx(w(56) + 0.05, "buzzer")
-    sfx(w(57) + 0.05, "buzzer")
-    sfx(w(59) + 0.05, "buzzer")
+OUT1 = {"caio": (-6.4, -5.0, 0.0), "rafa": (-7.6, -2.6, 0.0), "gabi": (6.6, -4.8, 0.0)}
 
 
-@S(18, 61, 63, "'Sobraram sete!' high wide: seven in the ring cheering, confetti")
-def s18(t0, t1):
+def circle_jury(t0, t1, expr_out="worried"):
+    """Seven still in the ring + the three who left, standing just outside the line, all facing the host."""
     arena()
-    cs = ring_cast(t0, t1, gone=GONE_AT(t0), sway=False)
-    for i, c in enumerate(cs.values()):
-        c.act(t0 + 0.05 + 0.04 * i, "cheer" if i % 2 else "fists", expr="joy" if i % 2 else "grin")
-    H = host(t0, t1, "joy")
-    H.pose(t0, loc=HOST_P, rot=0)
-    H.act(t0 + 0.05, "cheer", expr="joy")
+    cs = ring_cast(t0, t1, gone=("caio", "rafa", "gabi"), sway=False)
+    for c in cs.values():
+        tired(c, t0 - 0.3, 0.6)
+    outs = {}
+    for k, p in OUT1.items():
+        c = contestant(k, t0, t1, expr_out)
+        c.pose(t0, loc=p, rot=facing(p, (0, -9)))
+        c.act(t0, "hands_face" if k != "caio" else "think", expr=expr_out, strength=0.8)
+        sweat(c)
+        outs[k] = c
+    return cs, outs
+
+
+@ST(17, w(57), E(59), "SUSPENSE host IN FRONT of everyone: 'Os eliminados sao...' lights dim, heartbeat")
+def s17(t0, t1):
+    cs, outs = circle_jury(t0, t1)
+    H = host(t0, t1, "smug")
+    H.pose(t0, loc=(0, -9.0, 0), rot=-12)
+    H.act(t0 + 0.05, "think", expr="smug")
     lips(H, t0, t1)
+    for c in list(cs.values()) + list(outs.values()):
+        look_at(c, t0 + 0.2, (0, -9, 5))
     cam = Cam()
-    cam.key(t0, (0, -24, 13), (0, -1, 2), lens=24)
-    cam.key(t1, (5, -28, 20), (0, 0, 1), lens=24, ease="EASE_OUT")
+    cam.key(t0, (2.4, -22.0, 6.4), (0, -2.5, 3.2), lens=23)
+    cam.key(t1, (1.4, -19.0, 5.6), (0, -3.5, 3.4), lens=24)
+    cam.handheld(0.5)
+    sfx(t0, "heartbeat", 0.9)
+    sfx(t0 + 0.1, "tension", 0.7)
+
+
+@ST(18, E(59), (E(59) + w(60)) / 2, "SUSPENSE the three outside the line, sweating, slow push")
+def s18(t0, t1):
+    cs, outs = circle_jury(t0, t1, "scared")
+    for k, c in outs.items():
+        c.face(t0 + 0.05, "scared")
+        noise(c.hip, "rotation_euler", 1, 0.05, 9)
+    H = host(t0, t1, "smug")
+    H.pose(t0, loc=(0, -9.0, 0), rot=-12)
+    mid = (-6.8, -3.9, 3.2)
+    cam = Cam()
+    cam.key(t0, (-10.5, -18.0, 5.6), mid, lens=24)
+    cam.key(t1, (-10.3, -16.6, 5.3), mid, lens=24)
+    cam.handheld(0.8)
+    sfx(t0, "drumroll", 0.9)
+
+
+@ST(19, (E(59) + w(60)) / 2, w(60), "SUSPENSE host medium-wide, the ring behind him, slow push")
+def s19(t0, t1):
+    cs, outs = circle_jury(t0, t1, "scared")
+    H = host(t0, t1, "smug")
+    H.pose(t0, loc=(0, -9.0, 0), rot=-12)
+    H.face(t0, "sus")
+    cam = Cam()
+    cam.key(t0, (1.4, -17.5, 5.0), (0, -7.0, 3.6), lens=24)
+    cam.key(t1, (1.0, -15.8, 4.8), (0, -7.0, 3.8), lens=25)
+    cam.handheld(0.7)
+
+
+@S(20, 60, 64, "REVEAL host IN FRONT: 'Cinco, nove e quatro!' three buzzers, they drop their heads, the seven cheer")
+def s20(t0, t1):
+    cs, outs = circle_jury(t0, t1, "scared")
+    H = host(t0, t1, "shout")
+    H.pose(t0, loc=(0, -9.0, 0), rot=-12)
+    H.act(t0 + 0.03, "point", expr="shout", armR=(95, 25))
+    lips(H, t0, t1, "shout")
+    for k, wi in (("caio", 60), ("rafa", 61), ("gabi", 63)):
+        tb = w(wi) + 0.05
+        sfx(tb, "buzzer")
+        outs[k].act(tb + 0.1, "slump", expr="cry")
+    for i, c in enumerate(cs.values()):
+        c.act(E(63) + 0.05 + 0.04 * i, "cheer" if i % 2 else "fists", expr="joy")
+    cam = Cam()
+    cam.key(t0, (2.6, -23.0, 7.0), (0, -2.5, 3.2), lens=22)
+    cam.key(t1, (3.4, -25.0, 9.0), (0, -1.5, 2.8), lens=22, ease="EASE_OUT")
+    cam.crash(t0 + 0.04, 22, 25, 0.08)
     cam.handheld(0.6)
-    confetti("cf", (0, 0, 14), (12, 12, 6), t0 + 0.1, n=90)
-    sfx(t0 + 0.05, "cheer")
-    sfx(t0 + 0.05, "confetti")
+    confetti("cf", (0, 0, 14), (10, 10, 6), E(63) + 0.1, n=80)
+    sfx(t0, "sting")
+    sfx(E(63) + 0.05, "cheer")
 
 
 # ================================================================== CHALLENGE 2: the slime course (colourful)
@@ -680,7 +778,7 @@ PL = {1: (-12, -2), 2: (-8, 2), 3: (-4, -2), 4: (0, 2), 5: (4, -2), 6: (8, 2), 7
 SW_C = (2.0, 0.0)                           # spinning sweeper post
 SW_R = 7.4
 SLIME_Z = 0.4
-T_THEO = E(90) + 0.15 + 0.45                # the arm hits Theo
+T_THEO = E(95) + 0.15 + 0.45                # the arm hits Theo
 
 
 def sw_angle(t):
@@ -832,7 +930,7 @@ def course_host(t0, t1, loc=None, rot=-90, expr="grin"):
     return H
 
 
-@S(19, 63, 68, "REVEAL 'Desafio dois: o chao e slime!' crane over the colourful slime course")
+@S(21, 64, 69, "REVEAL 'Desafio dois: o chao e slime!' crane over the colourful slime course")
 def s19(t0, t1):
     slime_course(t0, t1)
     H = host(t0, t1, "joy")
@@ -853,7 +951,7 @@ def s19(t0, t1):
     sfx(t0 + 0.4, "crowd", 0.5)
 
 
-@S(20, 68, 74, "'So tres chegam do outro lado!' wide: Bia hops to the finish, the arm swats Lia into the slime")
+@S(22, 69, 75, "'So tres chegam do outro lado!' wide: Bia hops to the finish, the arm swats Lia into the slime")
 def s20(t0, t1):
     slime_course(t0, t1)
     H = course_host(t0, t1)
@@ -885,7 +983,7 @@ def s20(t0, t1):
     cam.handheld(0.5)
 
 
-@S(21, 74, 77, "Duda slipping on her platform: 'Kenji, me puxa!'")
+@S(23, 75, 78, "Duda slipping on her platform: 'Kenji, me puxa!'")
 def s21(t0, t1):
     slime_course(t0, t1)
     D_ = contestant("duda", t0, t1, "panic")
@@ -899,12 +997,12 @@ def s21(t0, t1):
     K.act(t0 + 0.4, "reach", expr="worried")
     in_slime(contestant("lia", t0, t1), t0, t1, SLIMED["lia"])
     cam = Cam()
-    cam.push(t0, t1, up(P(1), 4.4), 7.0, 5.6, yaw=facing(P(1), P(2)) - 35, pitch=6, lens=28)
+    cam.push(t0, t1, up(P(1), 4.2), 9.8, 8.2, yaw=facing(P(1), P(2)) - 35, pitch=6, lens=26)
     cam.handheld(0.9)
     sfx(t0, "wind", 0.4)
 
 
-@S(22, 77, 83, "'Eu divido o premio com voce!' Kenji leans out, they grab hands")
+@S(24, 78, 84, "'Eu divido o premio com voce!' Kenji leans out, they grab hands")
 def s22(t0, t1):
     slime_course(t0, t1)
     D_ = contestant("duda", t0, t1, "scared")
@@ -927,7 +1025,7 @@ def s22(t0, t1):
     cam.handheld(0.6)
 
 
-@ST(23, w(83), E(86), "Kenji: 'Ta escorregando!' feet sliding on the slimy platform")
+@ST(25, w(84), E(87), "Kenji: 'Ta escorregando!' feet sliding on the slimy platform")
 def s23(t0, t1):
     slime_course(t0, t1)
     D_ = contestant("duda", t0, t1, "scared")
@@ -941,11 +1039,11 @@ def s23(t0, t1):
     noise(K.root, "location", 0, 0.15, 3)
     lips(K, t0, t1, "shout")
     cam = Cam()
-    cam.push(t0, t1, up(P(2), 4.3), 5.8, 4.6, yaw=facing(P(2), P(1)) + 30, pitch=5, lens=30)
+    cam.push(t0, t1, up(P(2), 4.0), 8.8, 7.2, yaw=facing(P(2), P(1)) + 30, pitch=5, lens=26)
     cam.handheld(1.3)
 
 
-@ST(24, E(86), w(87), "Both fall into the slime: SPLASH")
+@ST(26, E(87), w(88), "Both fall into the slime: SPLASH")
 def s24(t0, t1):
     slime_course(t0, t1)
     in_slime(contestant("lia", t0, t1), t0, t1, SLIMED["lia"])
@@ -962,7 +1060,28 @@ def s24(t0, t1):
     cam.crash(t0 + 0.5, 24, 28, 0.08)
 
 
-@ST(25, w(87), E(90) + 0.15, "Leo behind Theo: 'Sai da frente, Theo!' - he jumps the sweeper arm")
+@ST(27, w(88), w(92), "Theo blocks the narrow platform, arms wide: 'Ninguem passa por mim!' Leo behind him")
+def s24b(t0, t1):
+    slime_course(t0, t1)
+    L = contestant("leo", t0, t1, "angry")
+    T = contestant("theo", t0, t1, "smug")
+    L.pose(t0, loc=P(5), rot=facing(P(5), P(6)))
+    T.pose(t0, loc=P(6), rot=facing(P(6), P(5)))
+    T.act(t0 + 0.05, "brace", expr="smug", armL=(80, -70), armR=(80, -70))
+    lips(T, t0, t1, "shout")
+    L.act(t0 + 0.3, "fists", expr="angry")
+    for k in ("lia", "duda", "kenji"):
+        in_slime(contestant(k, t0, t1), t0, t1, SLIMED[k])
+    mid = (Vector(P(5)) + Vector(P(6))) / 2
+    tgt = (mid.x + 1.0, mid.y, TOP + 3.4)
+    cam = Cam()
+    cam.key(t0, (P(6)[0] + 9.0, P(6)[1] - 9.5, TOP + 6.0), tgt, lens=24)
+    cam.key(t1, (P(6)[0] + 8.0, P(6)[1] - 8.5, TOP + 5.6), tgt, lens=24)
+    cam.handheld(0.6)
+    sfx(t0, "stomp", 0.6)
+
+
+@ST(28, w(92), E(95) + 0.15, "Leo behind Theo: 'Sai da frente, Theo!' - he jumps the sweeper arm")
 def s25(t0, t1):
     slime_course(t0, t1)
     L = contestant("leo", t0, t1, "shout")
@@ -984,7 +1103,7 @@ def s25(t0, t1):
     cam.handheld(0.7)
 
 
-@ST(26, E(90) + 0.15, w(91), "WHAM: the arm sweeps Theo off into the slime; Leo leaps past")
+@ST(29, E(95) + 0.15, w(99), "WHAM: the arm sweeps Theo off into the slime; Leo leaps past")
 def s26(t0, t1):
     slime_course(t0, t1)
     L = contestant("leo", t0, t1, "determined")
@@ -1005,43 +1124,79 @@ def s26(t0, t1):
     cam.crash(T_THEO + 0.02, 24, 29, 0.08)
 
 
-@S(27, 91, 95, "'Bia, Leo e Nina' the three finalists celebrate on the finish deck, confetti")
-def s27(t0, t1):
-    slime_course(t0, t1)
-    H = course_host(t0, t1, loc=deck_pos("finish", -1.0, -3.9), rot=-60)
-    H.act(t0 + 0.05, "point_l", expr="shout")
-    lips(H, t0, t1)
-    for i, k in enumerate(("bia", "leo", "nina")):
-        c = contestant(k, t0, t1, "joy")
-        c.pose(t0, loc=deck_pos("finish", -1.4, -1.8 + i * 1.9), rot=-75)
-        c.act(t0 + 0.05 + 0.1 * i, "cheer", expr="joy")
-        acting.jump(c, t0 + 0.4 + 0.15 * i, 1.0, 0.45, loc=deck_pos("finish", -1.4, -1.8 + i * 1.9))
+FIN_POS = {"bia": (1.0, -2.0), "leo": (1.0, 0.0), "nina": (1.0, 2.0)}
+
+
+def finish_lineup(t0, t1, expr="worried"):
+    cs = {}
+    for k, (dx, dy) in FIN_POS.items():
+        c = contestant(k, t0, t1, expr)
+        c.pose(t0, loc=deck_pos("finish", dx, dy), rot=-90)
+        cs[k] = c
     for k in ("theo", "lia", "duda", "kenji"):
         in_slime(contestant(k, t0, t1), t0, t1, SLIMED[k])
+    return cs
+
+
+@ST(30, w(99), E(103), "SUSPENSE host IN FRONT of the three on the finish deck: 'E os tres finalistas sao...'")
+def s27(t0, t1):
+    slime_course(t0, t1)
+    cs = finish_lineup(t0, t1)
+    for c in cs.values():
+        tired(c, t0 - 0.3, 0.5)
+    hp = deck_pos("finish", -2.4, 0.0)
+    H = course_host(t0, t1, loc=hp, rot=-78, expr="smug")
+    H.act(t0 + 0.05, "think", expr="smug")
+    lips(H, t0, t1)
+    tgt = (hp[0] + 1.2, hp[1], hp[2] + 3.3)
     cam = Cam()
-    cam.push(t0, t1, (FINISH[0] - 1.0, 0.0, TOP + 3.6), 13.0, 10.5, yaw=-65, pitch=8, lens=24)
-    cam.handheld(0.6)
-    confetti("cf", (FINISH[0], 0, TOP + 10), (5, 5, 3), t0 + 0.1, n=70)
-    sfx(t0 + 0.05, "cheer")
-    sfx(t0 + 0.05, "confetti")
+    cam.key(t0, (hp[0] - 12.5, hp[1] - 3.0, hp[2] + 5.0), tgt, lens=24)
+    cam.key(t1, (hp[0] - 10.5, hp[1] - 2.4, hp[2] + 4.6), tgt, lens=24)
+    cam.handheld(0.5)
+    sfx(t0, "heartbeat", 0.9)
+    sfx(t0 + 0.1, "tension", 0.7)
 
 
-@S(28, 95, 99, "Host close: 'voces estao na final!' crash zoom")
+@ST(31, E(103), w(104), "SUSPENSE the three finalists panting, sweat, slow push; drumroll")
 def s28(t0, t1):
     slime_course(t0, t1)
-    hp = deck_pos("finish", -1.0, -3.9)
-    H = course_host(t0, t1, loc=hp, rot=-60, expr="shout")
-    H.act(t0 + 0.05, "point", expr="shout", armR=(95, 20))
-    lips(H, t0, t1, "shout")
-    for i, k in enumerate(("bia", "leo", "nina")):
-        c = contestant(k, t0, t1, "joy")
-        c.pose(t0, loc=deck_pos("finish", -1.4, -1.8 + i * 1.9), rot=-75)
-        c.act(t0 + 0.05, "fists", expr="grin")
+    cs = finish_lineup(t0, t1, "scared")
+    for c in cs.values():
+        tired(c, t0 - 0.3, 0.5)
+        c.face(t0 + 0.1, "scared")
+    hp = deck_pos("finish", -2.4, 0.0)
+    course_host(t0, t1, loc=hp, rot=-78, expr="smug")
+    c3 = deck_pos("finish", 1.0, 0.0)
+    tgt = (c3[0], c3[1], c3[2] + 3.6)
     cam = Cam()
-    cam.push(t0, t1, (hp[0], hp[1], hp[2] + 4.4), 6.5, 5.2, yaw=-30, pitch=4, lens=28)
-    cam.crash(t0 + 0.05, 28, 34, 0.08)
-    cam.handheld(0.9)
-    sfx(t0 + 0.05, "whoosh", 0.6)
+    cam.key(t0, (c3[0] - 9.0, c3[1] + 6.5, c3[2] + 5.2), tgt, lens=26)
+    cam.key(t1, (c3[0] - 7.8, c3[1] + 5.6, c3[2] + 4.8), tgt, lens=26)
+    cam.handheld(0.8)
+    sfx(t0, "drumroll", 0.9)
+
+
+@S(32, 104, 108, "REVEAL 'Bia, Leo e Nina!' host IN FRONT of the three finalists, they celebrate, confetti")
+def s29(t0, t1):
+    slime_course(t0, t1)
+    cs = finish_lineup(t0, t1, "joy")
+    hp = deck_pos("finish", -2.4, 0.0)
+    H = course_host(t0, t1, loc=hp, rot=-78, expr="shout")
+    H.act(t0 + 0.05, "point_l", expr="shout")
+    H.act(t0 + 0.9, "cheer", expr="joy")
+    lips(H, t0, t1, "shout")
+    for i, (k, c) in enumerate(cs.items()):
+        c.act(w(104 + i) + 0.05, "cheer", expr="joy")
+        acting.jump(c, w(104 + i) + 0.3, 1.0, 0.45, loc=deck_pos("finish", *FIN_POS[k]))
+    tgt = (hp[0] + 1.6, hp[1], hp[2] + 3.4)
+    cam = Cam()
+    cam.key(t0, (hp[0] - 11.0, hp[1] - 3.4, hp[2] + 5.0), tgt, lens=23)
+    cam.key(t1, (hp[0] - 13.0, hp[1] - 4.5, hp[2] + 6.4), tgt, lens=23, ease="EASE_OUT")
+    cam.crash(t0 + 0.04, 23, 26, 0.08)
+    cam.handheld(0.6)
+    confetti("cf", (FINISH[0], 0, TOP + 10), (5, 5, 3), t0 + 0.1, n=70)
+    sfx(t0, "sting")
+    sfx(t0 + 0.05, "cheer")
+    sfx(t0 + 0.05, "confetti")
 
 
 # ================================================================== CHALLENGE 3: the case above the clouds (grey night)
@@ -1158,7 +1313,7 @@ def wind_on(cs):
         noise(c.hip, "rotation_euler", 0, 0.05, 3)
 
 
-@S(29, 99, 101, "INDOOR 'Ultimo desafio:' dark grey night, the platform on the ground under a work light, lightning")
+@S(33, 108, 110, "INDOOR 'Ultimo desafio:' dark grey night, the platform on the ground under a work light, lightning")
 def s29(t0, t1):
     night_world(flashes=(t0 + 0.25,))
     plane("yard", 400, 400, (0, 0, 0), mat("yard", hexc("#4a4c50"), 0.85))
@@ -1174,7 +1329,7 @@ def s29(t0, t1):
     sfx(t0, "rise", 0.6)
 
 
-@S(30, 101, 106, "INDOOR 'segurem a mala do milhao.' three pairs of hands grab the gold-banded case")
+@S(34, 110, 115, "INDOOR 'segurem a mala do milhao.' three pairs of hands grab the gold-banded case")
 def s30(t0, t1):
     night_world()
     plane("yard", 400, 400, (0, 0, 0), mat("yard", hexc("#4a4c50"), 0.85))
@@ -1191,7 +1346,7 @@ def s30(t0, t1):
     cam.handheld(0.4)
 
 
-@S(31, 106, 113, "INDOOR 'A plataforma vai subir ate as nuvens!' the platform rockets up through grey clouds")
+@S(35, 115, 122, "INDOOR 'A plataforma vai subir ate as nuvens!' the platform rockets up through grey clouds")
 def s31(t0, t1):
     night_world(flashes=(t1 - 0.5,))
     plane("yard", 400, 400, (0, 0, 0), mat("yard", hexc("#4a4c50"), 0.85))
@@ -1210,7 +1365,7 @@ def s31(t0, t1):
     sfx(t0 + 1.0, "wind", 0.7)
 
 
-@S(32, 113, 118, "INDOOR Nina, way up, looks down: 'Eu tenho medo de altura...' (vertigo high angle)")
+@S(36, 122, 127, "INDOOR Nina, way up, looks down: 'Eu tenho medo de altura...' (vertigo high angle)")
 def s32(t0, t1):
     night_world()
     platform3(ZT)
@@ -1232,17 +1387,17 @@ def s32(t0, t1):
     sfx(t0, "wind", 0.8)
 
 
-@ST(33, w(118), w(123), "INDOOR 'Eu tenho medo de altura!' Nina lets go - parachute - and jumps off")
+@ST(37, w(127), w(132), "INDOOR 'Eu tenho medo de altura!' Nina lets go - parachute - and jumps off")
 def s33(t0, t1):
-    night_world(flashes=(E(122) - 0.1,))
+    night_world(flashes=(E(131) - 0.1,))
     platform3(ZT)
     grey_clouds(ZT - 24)
     cs = cast3(t0, t1, ZT)
     wind_on(cs)
     N = cs["nina"]
     N.face(t0, "panic")
-    lips(N, t0, E(122), "shout")
-    tl = E(122) - 0.35
+    lips(N, t0, E(131), "shout")
+    tl = E(131) - 0.35
     N.pose(tl, armL=(150, 30), armR=(150, 30), torso=(0, 0, 0))
     N.face(tl, "scream")
     chute(N, tl + 0.15, "#ff5ec8")
@@ -1259,7 +1414,7 @@ def s33(t0, t1):
     cam.handheld(0.8)
 
 
-@S(34, 123, 130, "INDOOR Leo across the case: 'Bia, solta que eu te dou metade!'")
+@S(38, 132, 139, "INDOOR Leo across the case: 'Bia, solta que eu te dou metade!'")
 def s34(t0, t1):
     night_world()
     platform3(ZT)
@@ -1280,7 +1435,7 @@ def s34(t0, t1):
     sfx(t0, "wind", 0.5)
 
 
-@S(35, 130, 136, "INDOOR Bia close, smirking: 'Voce ja me ofereceu isso, Leo!'")
+@S(39, 139, 149, "INDOOR Bia close, smirking: 'Voce ja me ofereceu isso, Leo!'")
 def s35(t0, t1):
     night_world()
     platform3(ZT)
@@ -1293,14 +1448,14 @@ def s35(t0, t1):
     lips(B, t0, t1)
     hb = Vector(p3("bia", ZT)) + Vector((0, 0, 4.5))
     cam = Cam()
-    cam.key(t0, tuple(hb + Vector((1.2, -4.6, 0.5))), tuple(hb), lens=32, focus=tuple(hb), fstop=2.8)
-    cam.key(t1, tuple(hb + Vector((1.0, -3.8, 0.4))), tuple(hb), lens=32, focus=tuple(hb), fstop=2.8)
+    cam.key(t0, tuple(hb + Vector((1.8, -7.6, 0.6))), tuple(hb + Vector((0, 0, -0.8))), lens=28)
+    cam.key(t1, tuple(hb + Vector((1.5, -6.8, 0.5))), tuple(hb + Vector((0, 0, -0.8))), lens=28)
     cam.handheld(0.6)
 
 
-@S(36, 136, 140, "INDOOR Leo shaking: 'Eu nao aguento mais!' - lets go, parachute, gone")
+@S(40, 149, 153, "INDOOR Leo shaking: 'Eu nao aguento mais!' - lets go, parachute, gone")
 def s36(t0, t1):
-    night_world(flashes=(E(139) + 0.15,))
+    night_world(flashes=(E(152) + 0.15,))
     platform3(ZT)
     grey_clouds(ZT - 24)
     cs = cast3(t0, t1, ZT, who=("bia", "leo"))
@@ -1308,10 +1463,10 @@ def s36(t0, t1):
     L, B = cs["leo"], cs["bia"]
     tired(L, t0)
     L.pose(t0 + 0.25, armL=(62, -14), armR=(62, -14))
-    acting.wiggle(L, t0, E(139), "armR", (8, 4), 10.0, (62, -14))
+    acting.wiggle(L, t0, E(152), "armR", (8, 4), 10.0, (62, -14))
     L.face(t0, "cry")
-    lips(L, t0, E(139), "shout")
-    tl = E(139) + 0.05
+    lips(L, t0, E(152), "shout")
+    tl = E(152) + 0.05
     L.pose(tl, armL=(150, 30), armR=(150, 30), torso=(0, 0, 0))
     chute(L, tl + 0.12, "#3c8cff")
     pe = p3("leo", ZT, 2.8, 0)
@@ -1321,33 +1476,99 @@ def s36(t0, t1):
     B.face(tl + 0.2, "gasp")
     hl = Vector(p3("leo", ZT)) + Vector((0, 0, 4.4))
     cam = Cam()
-    cam.key(t0, tuple(hl + Vector((-1.2, -4.8, 0.6))), tuple(hl), lens=30)
-    cam.key(tl, tuple(hl + Vector((-1.1, -4.4, 0.5))), tuple(hl), lens=30)
+    cam.key(t0, tuple(hl + Vector((-1.8, -7.6, 0.6))), tuple(hl + Vector((0, 0, -0.8))), lens=28)
+    cam.key(tl, tuple(hl + Vector((-1.6, -7.0, 0.5))), tuple(hl + Vector((0, 0, -0.8))), lens=28)
     cam.key(t1, tuple(hl + Vector((1.0, -9.0, 1.5))), tuple(hl + Vector((1.5, 0, -1.0))), lens=26)
     cam.handheld(0.9)
 
 
-@S(37, 140, 141, "'Bia!' - the sun bursts over the clouds: Bia alone holding the case, the colour comes back")
+@ST(41, w(153), E(158), "INDOOR SUSPENSE host IN FRONT of Bia on the platform: 'E quem fica com o milhao... e...'")
 def s37(t0, t1):
+    night_world(flashes=(t0 + 0.6,))
+    platform3(ZT)
+    grey_clouds(ZT - 24)
+    cs = cast3(t0, t1, ZT, who=("bia", "host"))
+    B, H = cs["bia"], cs["host"]
+    wind_on(cs)
+    tired(B, t0 - 0.2, 0.5)
+    B.pose(t0 + 0.3, armL=(62, -14), armR=(62, -14))
+    H.pose(t0, loc=p3("host", ZT, 1.4, -2.0), rot=-15)
+    H.act(t0 + 0.05, "think", expr="smug")
+    lips(H, t0, t1)
+    c0 = Vector(p3("host", ZT, 2.6, 0.2)) + Vector((0, 0, 3.6))
+    cam = Cam()
+    cam.key(t0, tuple(c0 + Vector((1.5, -11.5, 1.6))), tuple(c0), lens=24)
+    cam.key(t1, tuple(c0 + Vector((1.2, -10.0, 1.3))), tuple(c0), lens=24)
+    cam.handheld(0.6)
+    sfx(t0, "heartbeat", 0.9)
+    sfx(t0 + 0.1, "tension", 0.7)
+
+
+@ST(42, E(158), (E(158) + w(159)) / 2, "INDOOR SUSPENSE Bia alone holding the case, arms shaking, sweat, wind")
+def s38(t0, t1):
+    night_world(flashes=(t0 + 0.9,))
+    platform3(ZT)
+    grey_clouds(ZT - 24)
+    cs = cast3(t0, t1, ZT, who=("bia",))
+    B = cs["bia"]
+    wind_on(cs)
+    tired(B, t0 - 0.2, 0.5)
+    B.pose(t0 + 0.3, armL=(62, -14), armR=(62, -14))
+    acting.wiggle(B, t0, t1, "armR", (6, 3), 11.0, (62, -14))
+    B.face(t0 + 0.1, "scared")
+    hb = Vector(p3("bia", ZT)) + Vector((0, 0, 3.6))
+    cam = Cam()
+    cam.key(t0, tuple(hb + Vector((1.6, -8.5, 1.0))), tuple(hb), lens=26)
+    cam.key(t1, tuple(hb + Vector((1.3, -7.2, 0.8))), tuple(hb), lens=26)
+    cam.handheld(0.8)
+    sfx(t0, "drumroll", 1.0)
+
+
+@ST(43, (E(158) + w(159)) / 2, w(159), "INDOOR SUSPENSE host IN FRONT of Bia, mic up, slow push, lightning")
+def s39(t0, t1):
+    night_world(flashes=(t0 + 0.3,))
+    platform3(ZT)
+    grey_clouds(ZT - 24)
+    cs = cast3(t0, t1, ZT, who=("bia", "host"))
+    B, H = cs["bia"], cs["host"]
+    wind_on(cs)
+    tired(B, t0 - 0.2, 0.5)
+    B.pose(t0 + 0.3, armL=(62, -14), armR=(62, -14))
+    B.face(t0, "scared")
+    H.pose(t0, loc=p3("host", ZT, 1.4, -2.0), rot=-15)
+    H.face(t0, "sus")
+    hh = Vector(p3("host", ZT, 1.9, -1.0)) + Vector((0, 0, 3.8))
+    cam = Cam()
+    cam.key(t0, tuple(hh + Vector((1.0, -8.8, 0.8))), tuple(hh), lens=26)
+    cam.key(t1, tuple(hh + Vector((0.8, -7.4, 0.6))), tuple(hh), lens=26)
+    cam.handheld(0.7)
+
+
+@S(44, 159, 160, "'Bia!' - the sun bursts over the clouds: host IN FRONT points at Bia, the colour comes back")
+def s40(t0, t1):
     W.golden_hour(elev=6, az=-30, strength=14)
     platform3(ZT, warm=True)
     white_clouds(ZT - 24)
-    cs = cast3(t0, t1, ZT, who=("bia",))
-    B = cs["bia"]
+    cs = cast3(t0, t1, ZT, who=("bia", "host"))
+    B, H = cs["bia"], cs["host"]
+    H.pose(t0, loc=p3("host", ZT, 1.4, -2.0), rot=-15)
+    H.act(t0 + 0.03, "point", expr="shout", armR=(95, -30))
+    lips(H, t0, t1, "shout")
     B.face(t0 + 0.05, "joy")
-    B.act(t0 + 0.1, "fists", expr="joy")
-    hb = Vector(p3("bia", ZT)) + Vector((0, 0, 4.2))
+    B.act(t0 + 0.15, "fists", expr="joy")
+    c0 = Vector(p3("host", ZT, 2.6, 0.2)) + Vector((0, 0, 3.6))
     cam = Cam()
-    cam.key(t0, tuple(hb + Vector((2.0, -7.0, 0.6))), tuple(hb), lens=26)
-    cam.key(t1, tuple(hb + Vector((1.8, -6.0, 0.4))), tuple(hb), lens=26)
-    cam.crash(t0 + 0.05, 26, 32, 0.08)
+    cam.key(t0, tuple(c0 + Vector((1.5, -10.5, 1.4))), tuple(c0), lens=24)
+    cam.key(t1, tuple(c0 + Vector((1.8, -11.5, 1.8))), tuple(c0), lens=24)
+    cam.crash(t0 + 0.05, 24, 28, 0.08)
     cam.handheld(0.6)
-    sfx(t0, "rise")
+    sfx(t0, "sting")
+    sfx(t0 + 0.05, "rise")
     sfx(t0 + 0.1, "sparkle")
 
 
-@S(38, 141, None, "'Voce e a nova milionaria!' case bursts open, money confetti, host cheers, pull out over the sea of clouds")
-def s38(t0, t1):
+@S(45, 160, None, "Bia: Eu sou milionaria! case bursts open, money confetti, host cheers, pull out")
+def s41(t0, t1):
     W.golden_hour(elev=6, az=-30, strength=14)
     to = t0 + 0.25
     platform3(ZT, open_t=to, warm=True)
@@ -1356,13 +1577,13 @@ def s38(t0, t1):
     B, H = cs["bia"], cs["host"]
     B.pose(t0, rot=facing(LOC3["bia"], (-2.5, -8.5)))
     H.pose(t0, rot=facing(LOC3["host"], (-2.5, -8.5)))
-    B.act(t0 + 0.05, "hands_face", expr="joy")
+    B.act(t0 + 0.05, "hands_face", expr="cry")
     B.act(to + 0.3, "cheer", expr="joy")
     acting.jump(B, to + 0.6, 1.2, 0.5, loc=p3("bia", ZT))
     acting.jump(B, to + 1.4, 1.2, 0.5, loc=p3("bia", ZT))
     H.act(t0 + 0.05, "point", expr="joy", armR=(100, 10))
     H.act(to + 0.9, "cheer", expr="joy")
-    lips(H, t0, V.words[-1]["end"], "shout")
+    lips(B, t0, V.words[-1]["end"], "shout")
     confetti("cf", (0, 0, ZT + 12), (6, 6, 3), to + 0.1, n=90)
     Mbill = img_mat("dz_bill", os.path.join(TEX, "dz_bill.png"), 0.6)
     rnd = random.Random(9)
@@ -1390,3 +1611,5 @@ def s38(t0, t1):
     sfx(to + 0.05, "confetti")
     sfx(to + 0.1, "cheer")
     sfx(to + 0.2, "coin", 0.6)
+
+

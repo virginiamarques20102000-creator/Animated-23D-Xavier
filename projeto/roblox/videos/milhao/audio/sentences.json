@@ -1,10 +1,10 @@
 [
  {
   "text": "Dez pessoas.",
-  "start": 0.0,
-  "end": 0.68,
-  "startFrame": 0,
-  "endFrame": 20,
+  "start": 0.02,
+  "end": 0.7,
+  "startFrame": 1,
+  "endFrame": 21,
   "words": [
    0,
    1
@@ -12,10 +12,10 @@
  },
  {
   "text": "Três desafios.",
-  "start": 1.63,
-  "end": 2.56,
-  "startFrame": 49,
-  "endFrame": 77,
+  "start": 1.18,
+  "end": 2.06,
+  "startFrame": 35,
+  "endFrame": 62,
   "words": [
    2,
    3
@@ -23,10 +23,10 @@
  },
  {
   "text": "Só uma vai sair daqui com um milhão de reais!",
-  "start": 3.5,
-  "end": 5.64,
-  "startFrame": 105,
-  "endFrame": 169,
+  "start": 2.45,
+  "end": 4.94,
+  "startFrame": 74,
+  "endFrame": 148,
   "words": [
    4,
    13
@@ -34,10 +34,10 @@
  },
  {
   "text": "Desafio um: o círculo.",
-  "start": 5.88,
-  "end": 7.48,
-  "startFrame": 176,
-  "endFrame": 224,
+  "start": 5.36,
+  "end": 7.12,
+  "startFrame": 161,
+  "endFrame": 214,
   "words": [
    14,
    17
@@ -45,299 +45,354 @@
  },
  {
   "text": "Quem sair, tá eliminado!",
-  "start": 8.27,
-  "end": 9.74,
-  "startFrame": 248,
-  "endFrame": 292,
+  "start": 7.54,
+  "end": 9.14,
+  "startFrame": 226,
+  "endFrame": 274,
   "words": [
    18,
    21
   ]
  },
  {
-  "text": "Bia, sai daí que eu te dou metade do prêmio!",
-  "start": 9.8,
-  "end": 12.5,
-  "startFrame": 294,
-  "endFrame": 375,
+  "text": "Bia, sai daí que eu te dou metade do prêmio.",
+  "start": 9.3,
+  "end": 11.8,
+  "startFrame": 279,
+  "endFrame": 354,
   "words": [
    22,
    31
   ]
  },
  {
-  "text": "Nem pensar!",
-  "start": 12.56,
-  "end": 13.26,
-  "startFrame": 377,
-  "endFrame": 398,
+  "text": "Metade?",
+  "start": 12.73,
+  "end": 13.18,
+  "startFrame": 382,
+  "endFrame": 395,
   "words": [
    32,
-   33
+   32
   ]
  },
  {
-  "text": "Eu quero o milhão inteiro!",
-  "start": 13.56,
-  "end": 14.72,
-  "startFrame": 407,
-  "endFrame": 442,
+  "text": "Eu vim buscar o milhão inteiro!",
+  "start": 13.62,
+  "end": 14.96,
+  "startFrame": 409,
+  "endFrame": 449,
   "words": [
-   34,
+   33,
    38
   ]
  },
  {
-  "text": "Já se passaram seis horas.",
-  "start": 14.93,
-  "end": 16.24,
-  "startFrame": 448,
-  "endFrame": 487,
+  "text": "Já se passaram seis horas...",
+  "start": 15.26,
+  "end": 16.8,
+  "startFrame": 458,
+  "endFrame": 504,
   "words": [
    39,
    43
   ]
  },
  {
-  "text": "Quem sair agora leva dez mil reais!",
-  "start": 17.1,
-  "end": 19.2,
-  "startFrame": 513,
-  "endFrame": 576,
+  "text": "Quem sair agora leva dez mil reais.",
+  "start": 17.36,
+  "end": 19.8,
+  "startFrame": 521,
+  "endFrame": 594,
   "words": [
    44,
    50
   ]
  },
  {
-  "text": "Dez mil?",
-  "start": 19.55,
-  "end": 20.18,
-  "startFrame": 586,
-  "endFrame": 605,
+  "text": "Dez mil reais?",
+  "start": 20.12,
+  "end": 21.02,
+  "startFrame": 604,
+  "endFrame": 631,
   "words": [
    51,
-   52
+   53
   ]
  },
  {
   "text": "Foi mal, galera!",
-  "start": 20.63,
-  "end": 22.0,
-  "startFrame": 619,
-  "endFrame": 660,
+  "start": 21.57,
+  "end": 22.34,
+  "startFrame": 647,
+  "endFrame": 670,
   "words": [
-   53,
-   55
+   54,
+   56
   ]
  },
  {
-  "text": "Cinco, nove e quatro: eliminados!",
-  "start": 24.72,
-  "end": 26.96,
-  "startFrame": 742,
-  "endFrame": 809,
+  "text": "Os eliminados são...",
+  "start": 25.05,
+  "end": 26.46,
+  "startFrame": 752,
+  "endFrame": 794,
   "words": [
-   56,
-   60
+   57,
+   59
   ]
  },
  {
-  "text": "Sobraram sete!",
-  "start": 27.87,
-  "end": 28.76,
-  "startFrame": 836,
-  "endFrame": 863,
+  "text": "Cinco, nove e quatro!",
+  "start": 28.07,
+  "end": 29.86,
+  "startFrame": 842,
+  "endFrame": 896,
   "words": [
-   61,
-   62
+   60,
+   63
   ]
  },
  {
   "text": "Desafio dois: o chão é slime!",
-  "start": 28.94,
-  "end": 30.94,
-  "startFrame": 868,
-  "endFrame": 928,
+  "start": 30.62,
+  "end": 32.9,
+  "startFrame": 919,
+  "endFrame": 987,
   "words": [
-   63,
-   67
+   64,
+   68
   ]
  },
  {
-  "text": "Só três chegam do outro lado!",
-  "start": 31.83,
-  "end": 33.46,
-  "startFrame": 955,
-  "endFrame": 1004,
+  "text": "Só três passam pro outro lado!",
+  "start": 33.28,
+  "end": 34.86,
+  "startFrame": 998,
+  "endFrame": 1046,
   "words": [
-   68,
-   73
+   69,
+   74
   ]
  },
  {
   "text": "Kenji, me puxa!",
-  "start": 33.6,
-  "end": 34.66,
-  "startFrame": 1008,
-  "endFrame": 1040,
+  "start": 35.04,
+  "end": 36.26,
+  "startFrame": 1051,
+  "endFrame": 1088,
   "words": [
-   74,
-   76
+   75,
+   77
   ]
  },
  {
   "text": "Eu divido o prêmio com você!",
-  "start": 34.92,
-  "end": 36.38,
-  "startFrame": 1048,
-  "endFrame": 1091,
+  "start": 36.48,
+  "end": 37.7,
+  "startFrame": 1094,
+  "endFrame": 1131,
   "words": [
-   77,
-   82
+   78,
+   83
   ]
  },
  {
   "text": "Tá escorregando!",
-  "start": 36.49,
-  "end": 37.48,
-  "startFrame": 1095,
-  "endFrame": 1124,
+  "start": 37.92,
+  "end": 38.62,
+  "startFrame": 1138,
+  "endFrame": 1159,
   "words": [
-   83,
-   84
+   84,
+   85
   ]
  },
  {
   "text": "Tá escorregando!",
-  "start": 37.48,
-  "end": 39.62,
-  "startFrame": 1124,
-  "endFrame": 1189,
+  "start": 39.05,
+  "end": 39.82,
+  "startFrame": 1172,
+  "endFrame": 1195,
   "words": [
-   85,
-   86
+   86,
+   87
+  ]
+ },
+ {
+  "text": "Ninguém passa por mim!",
+  "start": 41.25,
+  "end": 42.44,
+  "startFrame": 1238,
+  "endFrame": 1273,
+  "words": [
+   88,
+   91
   ]
  },
  {
   "text": "Sai da frente, Theo!",
-  "start": 39.62,
-  "end": 42.04,
-  "startFrame": 1189,
-  "endFrame": 1261,
+  "start": 42.7,
+  "end": 43.66,
+  "startFrame": 1281,
+  "endFrame": 1310,
   "words": [
-   87,
-   90
+   92,
+   95
   ]
  },
  {
-  "text": "Bia, Leo e Nina: vocês estão na final!",
-  "start": 43.33,
-  "end": 45.76,
-  "startFrame": 1300,
-  "endFrame": 1373,
+  "text": "Esse milhão é meu!",
+  "start": 43.94,
+  "end": 45.02,
+  "startFrame": 1318,
+  "endFrame": 1351,
   "words": [
-   91,
+   96,
    98
   ]
  },
  {
-  "text": "Último desafio: segurem a mala do milhão.",
-  "start": 45.88,
-  "end": 48.34,
-  "startFrame": 1376,
-  "endFrame": 1450,
+  "text": "E os três finalistas são...",
+  "start": 46.38,
+  "end": 48.46,
+  "startFrame": 1391,
+  "endFrame": 1454,
   "words": [
    99,
-   105
+   103
+  ]
+ },
+ {
+  "text": "Bia, Leo e Nina!",
+  "start": 50.04,
+  "end": 51.38,
+  "startFrame": 1501,
+  "endFrame": 1541,
+  "words": [
+   104,
+   107
+  ]
+ },
+ {
+  "text": "Último desafio: segurem a mala do milhão.",
+  "start": 51.68,
+  "end": 54.24,
+  "startFrame": 1550,
+  "endFrame": 1627,
+  "words": [
+   108,
+   114
   ]
  },
  {
   "text": "A plataforma vai subir até as nuvens!",
-  "start": 49.09,
-  "end": 51.14,
-  "startFrame": 1473,
-  "endFrame": 1534,
+  "start": 54.24,
+  "end": 56.98,
+  "startFrame": 1627,
+  "endFrame": 1709,
   "words": [
-   106,
-   112
+   115,
+   121
   ]
  },
  {
   "text": "Eu tenho medo de altura...",
-  "start": 51.33,
-  "end": 52.4,
-  "startFrame": 1540,
-  "endFrame": 1572,
+  "start": 57.22,
+  "end": 58.48,
+  "startFrame": 1717,
+  "endFrame": 1754,
   "words": [
-   113,
-   117
+   122,
+   126
   ]
  },
  {
-  "text": "Eu tenho medo de altura!",
-  "start": 52.77,
-  "end": 54.02,
-  "startFrame": 1583,
-  "endFrame": 1621,
+  "text": "eu tenho medo de altura!",
+  "start": 59.1,
+  "end": 60.48,
+  "startFrame": 1773,
+  "endFrame": 1814,
   "words": [
-   118,
-   122
+   127,
+   131
   ]
  },
  {
   "text": "Bia, solta que eu te dou metade!",
-  "start": 55.05,
-  "end": 57.26,
-  "startFrame": 1652,
-  "endFrame": 1718,
+  "start": 62.11,
+  "end": 64.04,
+  "startFrame": 1863,
+  "endFrame": 1921,
   "words": [
-   123,
-   129
+   132,
+   138
   ]
  },
  {
-  "text": "Você já me ofereceu isso, Leo!",
-  "start": 57.39,
-  "end": 59.12,
-  "startFrame": 1722,
-  "endFrame": 1774,
+  "text": "Você já me ofereceu isso, Leo.",
+  "start": 64.24,
+  "end": 65.7,
+  "startFrame": 1927,
+  "endFrame": 1971,
   "words": [
-   130,
-   135
+   139,
+   144
+  ]
+ },
+ {
+  "text": "Eu não vou soltar!",
+  "start": 66.2,
+  "end": 67.7,
+  "startFrame": 1986,
+  "endFrame": 2031,
+  "words": [
+   145,
+   148
   ]
  },
  {
   "text": "Eu não aguento mais!",
-  "start": 59.12,
-  "end": 60.22,
-  "startFrame": 1774,
-  "endFrame": 1807,
+  "start": 67.9,
+  "end": 69.92,
+  "startFrame": 2037,
+  "endFrame": 2098,
   "words": [
-   136,
-   139
+   149,
+   152
+  ]
+ },
+ {
+  "text": "E quem fica com o milhão... é...",
+  "start": 71.15,
+  "end": 72.6,
+  "startFrame": 2134,
+  "endFrame": 2178,
+  "words": [
+   153,
+   158
   ]
  },
  {
   "text": "Bia!",
-  "start": 61.53,
-  "end": 61.96,
-  "startFrame": 1846,
-  "endFrame": 1859,
+  "start": 75.76,
+  "end": 76.4,
+  "startFrame": 2273,
+  "endFrame": 2292,
   "words": [
-   140,
-   140
+   159,
+   159
   ]
  },
  {
-  "text": "Você é a nova milionária!",
-  "start": 62.7,
-  "end": 64.14,
-  "startFrame": 1881,
-  "endFrame": 1924,
+  "text": "Eu sou milionária!",
+  "start": 77.7,
+  "end": 79.16,
+  "startFrame": 2331,
+  "endFrame": 2375,
   "words": [
-   141,
-   144
+   160,
+   162
   ]
  }
 ]

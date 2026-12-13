@@ -12,339 +12,423 @@
   "shot": 1
  },
  {
-  "t": 1.61,
+  "t": 1.16,
   "name": "whoosh",
   "vol": 0.8,
   "shot": 2
  },
  {
-  "t": 1.83,
+  "t": 1.38,
   "name": "ding",
   "vol": 1.0,
   "shot": 2
  },
  {
-  "t": 5.09,
+  "t": 4.13,
   "name": "cashier",
   "vol": 1.0,
   "shot": 4
  },
  {
-  "t": 5.19,
+  "t": 4.23,
   "name": "sparkle",
   "vol": 1.0,
   "shot": 4
  },
  {
-  "t": 5.88,
+  "t": 5.36,
   "name": "rise",
   "vol": 0.6,
   "shot": 5
  },
  {
-  "t": 8.37,
+  "t": 7.64,
   "name": "footsteps",
   "vol": 0.7,
   "shot": 6
  },
  {
-  "t": 9.4,
+  "t": 8.9,
   "name": "alarm",
   "vol": 0.5,
   "shot": 6
  },
  {
-  "t": 12.56,
+  "t": 12.73,
   "name": "whoosh",
   "vol": 0.5,
   "shot": 9
  },
  {
-  "t": 14.93,
+  "t": 15.26,
   "name": "rise",
   "vol": 0.6,
   "shot": 11
  },
  {
-  "t": 15.23,
+  "t": 15.56,
   "name": "wind",
   "vol": 0.5,
   "shot": 11
  },
  {
-  "t": 17.2,
+  "t": 17.46,
   "name": "cashier",
   "vol": 0.8,
   "shot": 12
  },
  {
-  "t": 19.55,
+  "t": 20.12,
   "name": "ding",
   "vol": 0.7,
   "shot": 13
  },
  {
-  "t": 20.83,
+  "t": 21.77,
   "name": "footsteps",
   "vol": 0.7,
   "shot": 14
  },
  {
-  "t": 23.3,
+  "t": 23.64,
   "name": "thud",
   "vol": 1.0,
   "shot": 15
  },
  {
-  "t": 24.62,
+  "t": 24.95,
   "name": "thud",
   "vol": 0.8,
   "shot": 16
  },
  {
-  "t": 24.77,
-  "name": "buzzer",
-  "vol": 1.0,
+  "t": 25.05,
+  "name": "heartbeat",
+  "vol": 0.9,
   "shot": 17
  },
  {
-  "t": 25.43,
-  "name": "buzzer",
-  "vol": 1.0,
-  "shot": 17
- },
- {
-  "t": 26.13,
-  "name": "buzzer",
-  "vol": 1.0,
-  "shot": 17
- },
- {
-  "t": 27.92,
-  "name": "cheer",
-  "vol": 1.0,
-  "shot": 18
- },
- {
-  "t": 27.92,
-  "name": "confetti",
-  "vol": 1.0,
-  "shot": 18
- },
- {
-  "t": 28.94,
-  "name": "whoosh",
-  "vol": 1.0,
-  "shot": 19
- },
- {
-  "t": 29.14,
-  "name": "rise",
+  "t": 25.15,
+  "name": "tension",
   "vol": 0.7,
-  "shot": 19
+  "shot": 17
  },
  {
-  "t": 29.34,
-  "name": "crowd",
-  "vol": 0.5,
-  "shot": 19
+  "t": 26.46,
+  "name": "drumroll",
+  "vol": 0.9,
+  "shot": 18
  },
  {
-  "t": 33.23,
-  "name": "bonk",
+  "t": 28.07,
+  "name": "sting",
   "vol": 1.0,
   "shot": 20
  },
  {
-  "t": 33.6,
-  "name": "wind",
-  "vol": 0.4,
+  "t": 28.12,
+  "name": "buzzer",
+  "vol": 1.0,
+  "shot": 20
+ },
+ {
+  "t": 29.03,
+  "name": "buzzer",
+  "vol": 1.0,
+  "shot": 20
+ },
+ {
+  "t": 29.45,
+  "name": "buzzer",
+  "vol": 1.0,
+  "shot": 20
+ },
+ {
+  "t": 29.91,
+  "name": "cheer",
+  "vol": 1.0,
+  "shot": 20
+ },
+ {
+  "t": 30.62,
+  "name": "whoosh",
+  "vol": 1.0,
   "shot": 21
  },
  {
-  "t": 33.83,
-  "name": "splat",
-  "vol": 1.0,
-  "shot": 20
+  "t": 30.82,
+  "name": "rise",
+  "vol": 0.7,
+  "shot": 21
  },
  {
-  "t": 40.12,
-  "name": "splat",
-  "vol": 1.0,
-  "shot": 24
+  "t": 31.02,
+  "name": "crowd",
+  "vol": 0.5,
+  "shot": 21
  },
  {
-  "t": 40.18,
-  "name": "splat",
-  "vol": 1.0,
-  "shot": 24
- },
- {
-  "t": 40.95,
-  "name": "boing",
-  "vol": 0.6,
-  "shot": 25
- },
- {
-  "t": 42.64,
+  "t": 34.85,
   "name": "bonk",
   "vol": 1.0,
-  "shot": 26
+  "shot": 22
  },
  {
-  "t": 43.24,
+  "t": 35.04,
+  "name": "wind",
+  "vol": 0.4,
+  "shot": 23
+ },
+ {
+  "t": 35.45,
+  "name": "splat",
+  "vol": 1.0,
+  "shot": 22
+ },
+ {
+  "t": 40.32,
   "name": "splat",
   "vol": 1.0,
   "shot": 26
  },
  {
-  "t": 43.38,
-  "name": "cheer",
+  "t": 40.38,
+  "name": "splat",
   "vol": 1.0,
+  "shot": 26
+ },
+ {
+  "t": 41.25,
+  "name": "stomp",
+  "vol": 0.6,
   "shot": 27
  },
  {
-  "t": 43.38,
-  "name": "confetti",
-  "vol": 1.0,
-  "shot": 27
- },
- {
-  "t": 44.63,
-  "name": "whoosh",
+  "t": 42.57,
+  "name": "boing",
   "vol": 0.6,
   "shot": 28
  },
  {
-  "t": 45.88,
-  "name": "rise",
-  "vol": 0.6,
-  "shot": 29
- },
- {
-  "t": 46.23,
-  "name": "boom",
-  "vol": 0.45,
-  "shot": 29
- },
- {
-  "t": 47.51,
-  "name": "click",
-  "vol": 0.6,
-  "shot": 30
- },
- {
-  "t": 47.66,
-  "name": "click",
-  "vol": 0.6,
-  "shot": 30
- },
- {
-  "t": 47.81,
-  "name": "click",
-  "vol": 0.6,
-  "shot": 30
- },
- {
-  "t": 49.29,
-  "name": "rise",
+  "t": 44.26,
+  "name": "bonk",
   "vol": 1.0,
-  "shot": 31
+  "shot": 29
  },
  {
-  "t": 49.49,
-  "name": "rocket",
-  "vol": 0.6,
-  "shot": 31
+  "t": 44.86,
+  "name": "splat",
+  "vol": 1.0,
+  "shot": 29
  },
  {
-  "t": 50.09,
-  "name": "wind",
+  "t": 46.38,
+  "name": "heartbeat",
+  "vol": 0.9,
+  "shot": 30
+ },
+ {
+  "t": 46.48,
+  "name": "tension",
   "vol": 0.7,
+  "shot": 30
+ },
+ {
+  "t": 48.46,
+  "name": "drumroll",
+  "vol": 0.9,
   "shot": 31
  },
  {
-  "t": 50.93,
-  "name": "boom",
-  "vol": 0.45,
-  "shot": 31
- },
- {
-  "t": 51.33,
-  "name": "wind",
-  "vol": 0.8,
+  "t": 50.04,
+  "name": "sting",
+  "vol": 1.0,
   "shot": 32
  },
  {
-  "t": 53.67,
-  "name": "gasp",
-  "vol": 0.7,
-  "shot": 33
- },
- {
-  "t": 53.82,
-  "name": "pop",
+  "t": 50.09,
+  "name": "cheer",
   "vol": 1.0,
+  "shot": 32
+ },
+ {
+  "t": 50.09,
+  "name": "confetti",
+  "vol": 1.0,
+  "shot": 32
+ },
+ {
+  "t": 51.68,
+  "name": "rise",
+  "vol": 0.6,
   "shot": 33
  },
  {
-  "t": 54.02,
+  "t": 52.03,
   "name": "boom",
   "vol": 0.45,
   "shot": 33
  },
  {
-  "t": 55.05,
-  "name": "wind",
-  "vol": 0.5,
+  "t": 53.58,
+  "name": "click",
+  "vol": 0.6,
   "shot": 34
  },
  {
-  "t": 60.39,
-  "name": "pop",
-  "vol": 1.0,
-  "shot": 36
+  "t": 53.73,
+  "name": "click",
+  "vol": 0.6,
+  "shot": 34
  },
  {
-  "t": 60.47,
-  "name": "boom",
-  "vol": 0.45,
-  "shot": 36
+  "t": 53.88,
+  "name": "click",
+  "vol": 0.6,
+  "shot": 34
  },
  {
-  "t": 61.53,
+  "t": 54.44,
   "name": "rise",
   "vol": 1.0,
+  "shot": 35
+ },
+ {
+  "t": 54.64,
+  "name": "rocket",
+  "vol": 0.6,
+  "shot": 35
+ },
+ {
+  "t": 55.24,
+  "name": "wind",
+  "vol": 0.7,
+  "shot": 35
+ },
+ {
+  "t": 56.82,
+  "name": "boom",
+  "vol": 0.45,
+  "shot": 35
+ },
+ {
+  "t": 57.22,
+  "name": "wind",
+  "vol": 0.8,
+  "shot": 36
+ },
+ {
+  "t": 60.13,
+  "name": "gasp",
+  "vol": 0.7,
   "shot": 37
  },
  {
-  "t": 61.63,
+  "t": 60.28,
+  "name": "pop",
+  "vol": 1.0,
+  "shot": 37
+ },
+ {
+  "t": 60.48,
+  "name": "boom",
+  "vol": 0.45,
+  "shot": 37
+ },
+ {
+  "t": 62.11,
+  "name": "wind",
+  "vol": 0.5,
+  "shot": 38
+ },
+ {
+  "t": 70.09,
+  "name": "pop",
+  "vol": 1.0,
+  "shot": 40
+ },
+ {
+  "t": 70.17,
+  "name": "boom",
+  "vol": 0.45,
+  "shot": 40
+ },
+ {
+  "t": 71.15,
+  "name": "heartbeat",
+  "vol": 0.9,
+  "shot": 41
+ },
+ {
+  "t": 71.25,
+  "name": "tension",
+  "vol": 0.7,
+  "shot": 41
+ },
+ {
+  "t": 71.85,
+  "name": "boom",
+  "vol": 0.45,
+  "shot": 41
+ },
+ {
+  "t": 72.6,
+  "name": "drumroll",
+  "vol": 1.0,
+  "shot": 42
+ },
+ {
+  "t": 73.6,
+  "name": "boom",
+  "vol": 0.45,
+  "shot": 42
+ },
+ {
+  "t": 74.58,
+  "name": "boom",
+  "vol": 0.45,
+  "shot": 43
+ },
+ {
+  "t": 75.76,
+  "name": "sting",
+  "vol": 1.0,
+  "shot": 44
+ },
+ {
+  "t": 75.81,
+  "name": "rise",
+  "vol": 1.0,
+  "shot": 44
+ },
+ {
+  "t": 75.86,
   "name": "sparkle",
   "vol": 1.0,
-  "shot": 37
+  "shot": 44
  },
  {
-  "t": 62.95,
+  "t": 77.95,
   "name": "cashier",
   "vol": 1.0,
-  "shot": 38
+  "shot": 45
  },
  {
-  "t": 63.0,
+  "t": 78.0,
   "name": "confetti",
   "vol": 1.0,
-  "shot": 38
+  "shot": 45
  },
  {
-  "t": 63.05,
+  "t": 78.05,
   "name": "cheer",
   "vol": 1.0,
-  "shot": 38
+  "shot": 45
  },
  {
-  "t": 63.15,
+  "t": 78.15,
   "name": "coin",
   "vol": 0.6,
-  "shot": 38
+  "shot": 45
  }
 ]

@@ -212,6 +212,24 @@ def skirt(ch, col):
         r2=1.0)
 
 
+def neon_soles(ch, col):
+    """Glowing sole strips: the premium 'light-up sneakers' touch."""
+    Mn = _m(ch, "neonsole", col, 0.3, emit=col, estr=4.0)
+    for k, piv in enumerate((ch.hpL, ch.hpR)):
+        box(f"{ch.name}_nsole{k}", (1.12, 1.38, 0.06), (0, -0.12, -1.9), Mn, 0.02, parent=piv, coll=ch.coll)
+
+
+def neon_stripes(ch, col, legs=True):
+    """Glowing racing stripes down the sleeves (and legs)."""
+    Mn = _m(ch, "neonstripe", col, 0.3, emit=col, estr=3.5)
+    pivs = [ch.shL, ch.shR] + ([ch.hpL, ch.hpR] if legs else [])
+    for k, piv in enumerate(pivs):
+        sx = 1 if k % 2 == 0 else -1
+        z = -0.55 if k < 2 else -0.85
+        box(f"{ch.name}_nstr{k}", (0.06, 0.24, 1.7 if k < 2 else 1.4), (sx * 0.53, 0, z), Mn, 0.01, parent=piv,
+            coll=ch.coll)
+
+
 def blush(ch):
     Mb = _m(ch, "blush", "#ff8aa8", 0.8)
     for sx in (-1, 1):
@@ -223,22 +241,22 @@ def blush(ch):
 def _bia(n):
     ch = chars.Char(n, skin="#e9bd98", shirt="#ff5aa0", pants="#f4f0ff", hair="none", face="girl", sleeves="long")
     long_hair(ch, "#7a3ad8"); hoodie(ch, "#ff5aa0"); headphones(ch, "#ffffff", "#ff9ac8"); blush(ch)
-    sneakers(ch, "#ffffff", "#ff5aa0", "#7a3ad8")
+    sneakers(ch, "#ffffff", "#ff5aa0", "#7a3ad8"); neon_soles(ch, "#ff5aa0")
     return ch
 
 
 def _leo(n):
-    ch = chars.Char(n, skin="#f1dfc6", shirt="#d8262e", pants="#1e2230", hair="spiky", hair_color="#f2d04a",
+    ch = chars.Char(n, skin="#f1dfc6", shirt="#16161c", pants="#1e2230", hair="spiky", hair_color="#f2d04a",
                     face="hero")
-    jacket(ch, "#16161c"); shades(ch); chain(ch, pendant="$")
-    sneakers(ch, "#d8262e", "#ffffff", "#16161c")
+    jacket(ch, "#d8262e"); shades(ch); chain(ch, pendant="$")
+    sneakers(ch, "#f2c230", "#ffffff", "#d8262e"); neon_soles(ch, "#ff3a3a"); neon_stripes(ch, "#f2c230", legs=False)
     return ch
 
 
 def _theo(n):
     ch = chars.Char(n, skin="#8a5a3c", shirt="#f4f4f4", pants="#2a3550", hair="none", face="kid")
     varsity(ch, "#1f4fd8", "#ffffff", "T", trim="#f2c230"); cap_back(ch, "#f2c230", "#1f4fd8")
-    sneakers(ch, "#ffffff", "#1f4fd8", "#f2c230")
+    sneakers(ch, "#ffffff", "#1f4fd8", "#f2c230"); neon_soles(ch, "#3c8cff")
     return ch
 
 
@@ -246,7 +264,7 @@ def _gabi(n):
     ch = chars.Char(n, skin="#f5d6b8", shirt="#8a3ad8", pants="#8a3ad8", hair="none", face="girl", sleeves="long")
     ponytail(ch, "#f2c25a", "#ffd23c"); crown(ch); skirt(ch, "#c08aff"); blush(ch)
     chain(ch, "#f2c230")
-    sneakers(ch, "#ffd23c", "#ffffff")
+    sneakers(ch, "#ffd23c", "#ffffff"); neon_soles(ch, "#ffd23c")
     return ch
 
 
@@ -254,22 +272,23 @@ def _caio(n):
     ch = chars.Char(n, skin="#c99a72", shirt="#ff8a2a", pants="#2f4a2f", hair="none", face="kid", sleeves="long",
                     scale=1.08)
     hoodie(ch, "#ff8a2a", "#2f2f2f"); beanie(ch, "#2fa84a", "#ffd23c"); headphones(ch, "#202028", "#ff8a2a")
-    sneakers(ch, "#2fa84a", "#ffffff", "#ff8a2a")
+    sneakers(ch, "#2fa84a", "#ffffff", "#ff8a2a"); neon_soles(ch, "#ff8a2a")
     return ch
 
 
 def _nina(n):
-    ch = chars.Char(n, skin="#7a4e33", shirt="#5a5a66", pants="#3a3a44", hair="bob", hair_color="#14100e",
+    ch = chars.Char(n, skin="#7a4e33", shirt="#ff5ac8", pants="#7a2ae0", hair="bob", hair_color="#14100e",
                     face="girl", sleeves="long")
-    armor(ch); headband(ch, "#b8202c")
-    sneakers(ch, "#6a6a76", "#3a3a44")
+    armor(ch, col="#ff5ac8", trim="#ffd23c", cape="#7a2ae0"); headband(ch, "#20e0ff")
+    sneakers(ch, "#ff5ac8", "#ffffff", "#7a2ae0"); neon_soles(ch, "#ff5ac8")
     return ch
 
 
 def _duda(n):
-    ch = chars.Char(n, skin="#f1dfc6", shirt="#ffffff", pants="#1b1b22", hair="bun", hair_color="#3a2418",
+    ch = chars.Char(n, skin="#f1dfc6", shirt="#ffffff", pants="#e8b830", hair="bun", hair_color="#3a2418",
                     face="girl", sleeves="long")
-    suit(ch, "#1b1b22", "#ffffff", "#e2b23a"); shades(ch, "#101014", "#c8c8d0"); blush(ch)
+    suit(ch, "#e8b830", "#ffffff", "#ff2f7a"); shades(ch, "#ff2f7a", "#ffffff"); blush(ch)
+    chain(ch, "#ffffff", pendant="*"); neon_soles(ch, "#ff2f7a")
     return ch
 
 
@@ -279,23 +298,23 @@ def _kenji(n):
     hoodie(ch, "#1c1c26", "#20e0ff"); headband(ch, "#20e0ff")
     box(f"{n}_neon", (2.04, 1.04, 0.1), (0, 0, 0.9), _m(ch, "neon", "#20e0ff", 0.3, emit="#20e0ff", estr=3.0), 0.02,
         parent=ch.hip, coll=ch.coll)
-    sneakers(ch, "#1c1c26", "#20e0ff", "#20e0ff")
+    sneakers(ch, "#1c1c26", "#20e0ff", "#ff2fd0"); neon_soles(ch, "#20e0ff"); neon_stripes(ch, "#ff2fd0")
     return ch
 
 
 def _rafa(n):
-    ch = chars.Char(n, skin="#a8714a", shirt="#18a85a", pants="#ffffff", hair="buzz", hair_color="#1a1210",
+    ch = chars.Char(n, skin="#a8714a", shirt="#2ee86a", pants="#ffffff", hair="buzz", hair_color="#1a1210",
                     face="kid")
-    jersey(ch, "#18a85a", 9); headband(ch, "#ffffff")
-    sneakers(ch, "#ffe23a", "#18a85a", "#18a85a")
+    jersey(ch, "#2ee86a", 9, "#ffffff"); headband(ch, "#ffe23a"); chain(ch, "#f2c230")
+    sneakers(ch, "#ffe23a", "#2ee86a", "#2ee86a"); neon_soles(ch, "#ffe23a")
     return ch
 
 
 def _lia(n):
     ch = chars.Char(n, skin="#f5d6b8", shirt="#bfe6ff", pants="#ffffff", hair="none", face="girl", sleeves="long",
                     shirt_kind="stripes", shirt_c2="#ffffff")
-    long_hair(ch, "#ffffff"); wings(ch); blush(ch)
-    sneakers(ch, "#bfe6ff", "#ffffff")
+    long_hair(ch, "#bfe6ff"); wings(ch); blush(ch)
+    sneakers(ch, "#bfe6ff", "#ffffff"); neon_soles(ch, "#7ad8ff")
     return ch
 
 

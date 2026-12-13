@@ -50,5 +50,17 @@
   },
   "splat": {
     "gain": -2
+  },
+  "heartbeat": {
+    "gain": 0
+  },
+  "drumroll": {
+    "gain": -3
+  },
+  "sting": {
+    "gain": 0
+  },
+  "tension": {
+    "gain": -4
   }
 }
