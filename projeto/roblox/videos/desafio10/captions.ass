@@ -1,0 +1,56 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Word,Arial Black,150,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,0,0,0,0,100,100,1,0,1,9,3,5,20,20,20,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:00.27,Word,,0,0,0,,{\pos(540,1607)}DEZ
+Dialogue: 0,0:00:00.27,0:00:01.06,Word,,0,0,0,,{\pos(540,1607)}PESSOAS
+Dialogue: 0,0:00:01.06,0:00:01.31,Word,,0,0,0,,{\pos(540,1607)}QUATRO
+Dialogue: 0,0:00:01.31,0:00:02.19,Word,,0,0,0,,{\pos(540,1607)}DESAFIOS
+Dialogue: 0,0:00:02.19,0:00:02.37,Word,,0,0,0,,{\pos(540,1607)}E
+Dialogue: 0,0:00:02.37,0:00:02.59,Word,,0,0,0,,{\pos(540,1607)}SÓ
+Dialogue: 0,0:00:02.59,0:00:02.77,Word,,0,0,0,,{\pos(540,1607)}UMA
+Dialogue: 0,0:00:02.77,0:00:02.93,Word,,0,0,0,,{\pos(540,1607)}VAI
+Dialogue: 0,0:00:02.93,0:00:03.17,Word,,0,0,0,,{\pos(540,1607)}SAIR
+Dialogue: 0,0:00:03.17,0:00:03.41,Word,,0,0,0,,{\pos(540,1607)}DAQUI
+Dialogue: 0,0:00:03.41,0:00:03.67,Word,,0,0,0,,{\pos(540,1607)}COM
+Dialogue: 0,0:00:03.67,0:00:03.91,Word,,0,0,0,,{\pos(540,1607)}UM
+Dialogue: 0,0:00:03.91,0:00:04.35,Word,,0,0,0,,{\pos(540,1607)}MILHÃO
+Dialogue: 0,0:00:04.35,0:00:04.53,Word,,0,0,0,,{\pos(540,1607)}EU
+Dialogue: 0,0:00:04.53,0:00:04.69,Word,,0,0,0,,{\pos(540,1607)}SOU
+Dialogue: 0,0:00:04.69,0:00:04.81,Word,,0,0,0,,{\pos(540,1607)}O
+Dialogue: 0,0:00:04.81,0:00:05.55,Word,,0,0,0,,{\pos(540,1607)}APRESENTADOR
+Dialogue: 0,0:00:05.55,0:00:05.61,Word,,0,0,0,,{\pos(540,1607)}E
+Dialogue: 0,0:00:05.61,0:00:05.67,Word,,0,0,0,,{\pos(540,1607)}O
+Dialogue: 0,0:00:05.67,0:00:05.99,Word,,0,0,0,,{\pos(540,1607)}PRÊMIO
+Dialogue: 0,0:00:05.99,0:00:06.11,Word,,0,0,0,,{\pos(540,1607)}TÁ
+Dialogue: 0,0:00:06.11,0:00:06.33,Word,,0,0,0,,{\pos(540,1607)}BEM
+Dialogue: 0,0:00:06.33,0:00:06.87,Word,,0,0,0,,{\pos(540,1607)}AQUI
+Dialogue: 0,0:00:06.87,0:00:07.35,Word,,0,0,0,,{\pos(540,1607)}DESAFIO
+Dialogue: 0,0:00:07.35,0:00:07.61,Word,,0,0,0,,{\pos(540,1607)}UM
+Dialogue: 0,0:00:07.61,0:00:07.87,Word,,0,0,0,,{\pos(540,1607)}ÚLTIMO
+Dialogue: 0,0:00:07.87,0:00:08.03,Word,,0,0,0,,{\pos(540,1607)}A
+Dialogue: 0,0:00:08.03,0:00:08.27,Word,,0,0,0,,{\pos(540,1607)}SAIR
+Dialogue: 0,0:00:08.27,0:00:08.45,Word,,0,0,0,,{\pos(540,1607)}DO
+Dialogue: 0,0:00:08.45,0:00:09.15,Word,,0,0,0,,{\pos(540,1607)}CÍRCULO
+Dialogue: 0,0:00:09.15,0:00:09.51,Word,,0,0,0,,{\pos(540,1607)}PISOU
+Dialogue: 0,0:00:09.51,0:00:09.99,Word,,0,0,0,,{\pos(540,1607)}FORA
+Dialogue: 0,0:00:09.99,0:00:10.09,Word,,0,0,0,,{\pos(540,1607)}TÁ
+Dialogue: 0,0:00:10.09,0:00:10.81,Word,,0,0,0,,{\pos(540,1607)}ELIMINADO
+Dialogue: 0,0:00:10.81,0:00:11.46,Word,,0,0,0,,{\pos(540,1607)}JÁ
+Dialogue: 0,0:00:11.46,0:00:12.26,Word,,0,0,0,,{\pos(540,1607)}EMPURRA
+Dialogue: 0,0:00:12.26,0:00:12.85,Word,,0,0,0,,{\pos(540,1607)}EMPURRA
+Dialogue: 0,0:00:12.85,0:00:13.46,Word,,0,0,0,,{\pos(540,1607)}CAIU
+Dialogue: 0,0:00:13.46,0:00:14.03,Word,,0,0,0,,{\pos(540,1607)}FORA
+Dialogue: 0,0:00:14.03,0:00:14.33,Word,,0,0,0,,{\pos(540,1607)}MAIS
+Dialogue: 0,0:00:14.33,0:00:14.85,Word,,0,0,0,,{\pos(540,1607)}UM
+Dialogue: 0,0:00:14.85,0:00:15.35,Word,,0,0,0,,{\pos(540,1607)}SOBRARAM
+Dialogue: 0,0:00:15.35,0:00:15.96,Word,,0,0,0,,{\pos(540,1607)}SETE
