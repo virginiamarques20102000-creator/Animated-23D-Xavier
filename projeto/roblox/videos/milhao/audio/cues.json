@@ -1,0 +1,350 @@
+[
+ {
+  "t": 0.0,
+  "name": "whoosh",
+  "vol": 1.0,
+  "shot": 1
+ },
+ {
+  "t": 0.1,
+  "name": "crowd",
+  "vol": 0.6,
+  "shot": 1
+ },
+ {
+  "t": 1.61,
+  "name": "whoosh",
+  "vol": 0.8,
+  "shot": 2
+ },
+ {
+  "t": 1.83,
+  "name": "ding",
+  "vol": 1.0,
+  "shot": 2
+ },
+ {
+  "t": 5.09,
+  "name": "cashier",
+  "vol": 1.0,
+  "shot": 4
+ },
+ {
+  "t": 5.19,
+  "name": "sparkle",
+  "vol": 1.0,
+  "shot": 4
+ },
+ {
+  "t": 5.88,
+  "name": "rise",
+  "vol": 0.6,
+  "shot": 5
+ },
+ {
+  "t": 8.37,
+  "name": "footsteps",
+  "vol": 0.7,
+  "shot": 6
+ },
+ {
+  "t": 9.4,
+  "name": "alarm",
+  "vol": 0.5,
+  "shot": 6
+ },
+ {
+  "t": 12.56,
+  "name": "whoosh",
+  "vol": 0.5,
+  "shot": 9
+ },
+ {
+  "t": 14.93,
+  "name": "rise",
+  "vol": 0.6,
+  "shot": 11
+ },
+ {
+  "t": 15.23,
+  "name": "wind",
+  "vol": 0.5,
+  "shot": 11
+ },
+ {
+  "t": 17.2,
+  "name": "cashier",
+  "vol": 0.8,
+  "shot": 12
+ },
+ {
+  "t": 19.55,
+  "name": "ding",
+  "vol": 0.7,
+  "shot": 13
+ },
+ {
+  "t": 20.83,
+  "name": "footsteps",
+  "vol": 0.7,
+  "shot": 14
+ },
+ {
+  "t": 23.3,
+  "name": "thud",
+  "vol": 1.0,
+  "shot": 15
+ },
+ {
+  "t": 24.62,
+  "name": "thud",
+  "vol": 0.8,
+  "shot": 16
+ },
+ {
+  "t": 24.77,
+  "name": "buzzer",
+  "vol": 1.0,
+  "shot": 17
+ },
+ {
+  "t": 25.43,
+  "name": "buzzer",
+  "vol": 1.0,
+  "shot": 17
+ },
+ {
+  "t": 26.13,
+  "name": "buzzer",
+  "vol": 1.0,
+  "shot": 17
+ },
+ {
+  "t": 27.92,
+  "name": "cheer",
+  "vol": 1.0,
+  "shot": 18
+ },
+ {
+  "t": 27.92,
+  "name": "confetti",
+  "vol": 1.0,
+  "shot": 18
+ },
+ {
+  "t": 28.94,
+  "name": "whoosh",
+  "vol": 1.0,
+  "shot": 19
+ },
+ {
+  "t": 29.14,
+  "name": "rise",
+  "vol": 0.7,
+  "shot": 19
+ },
+ {
+  "t": 29.34,
+  "name": "crowd",
+  "vol": 0.5,
+  "shot": 19
+ },
+ {
+  "t": 33.23,
+  "name": "bonk",
+  "vol": 1.0,
+  "shot": 20
+ },
+ {
+  "t": 33.6,
+  "name": "wind",
+  "vol": 0.4,
+  "shot": 21
+ },
+ {
+  "t": 33.83,
+  "name": "splat",
+  "vol": 1.0,
+  "shot": 20
+ },
+ {
+  "t": 40.12,
+  "name": "splat",
+  "vol": 1.0,
+  "shot": 24
+ },
+ {
+  "t": 40.18,
+  "name": "splat",
+  "vol": 1.0,
+  "shot": 24
+ },
+ {
+  "t": 40.95,
+  "name": "boing",
+  "vol": 0.6,
+  "shot": 25
+ },
+ {
+  "t": 42.64,
+  "name": "bonk",
+  "vol": 1.0,
+  "shot": 26
+ },
+ {
+  "t": 43.24,
+  "name": "splat",
+  "vol": 1.0,
+  "shot": 26
+ },
+ {
+  "t": 43.38,
+  "name": "cheer",
+  "vol": 1.0,
+  "shot": 27
+ },
+ {
+  "t": 43.38,
+  "name": "confetti",
+  "vol": 1.0,
+  "shot": 27
+ },
+ {
+  "t": 44.63,
+  "name": "whoosh",
+  "vol": 0.6,
+  "shot": 28
+ },
+ {
+  "t": 45.88,
+  "name": "rise",
+  "vol": 0.6,
+  "shot": 29
+ },
+ {
+  "t": 46.23,
+  "name": "boom",
+  "vol": 0.45,
+  "shot": 29
+ },
+ {
+  "t": 47.51,
+  "name": "click",
+  "vol": 0.6,
+  "shot": 30
+ },
+ {
+  "t": 47.66,
+  "name": "click",
+  "vol": 0.6,
+  "shot": 30
+ },
+ {
+  "t": 47.81,
+  "name": "click",
+  "vol": 0.6,
+  "shot": 30
+ },
+ {
+  "t": 49.29,
+  "name": "rise",
+  "vol": 1.0,
+  "shot": 31
+ },
+ {
+  "t": 49.49,
+  "name": "rocket",
+  "vol": 0.6,
+  "shot": 31
+ },
+ {
+  "t": 50.09,
+  "name": "wind",
+  "vol": 0.7,
+  "shot": 31
+ },
+ {
+  "t": 50.93,
+  "name": "boom",
+  "vol": 0.45,
+  "shot": 31
+ },
+ {
+  "t": 51.33,
+  "name": "wind",
+  "vol": 0.8,
+  "shot": 32
+ },
+ {
+  "t": 53.67,
+  "name": "gasp",
+  "vol": 0.7,
+  "shot": 33
+ },
+ {
+  "t": 53.82,
+  "name": "pop",
+  "vol": 1.0,
+  "shot": 33
+ },
+ {
+  "t": 54.02,
+  "name": "boom",
+  "vol": 0.45,
+  "shot": 33
+ },
+ {
+  "t": 55.05,
+  "name": "wind",
+  "vol": 0.5,
+  "shot": 34
+ },
+ {
+  "t": 60.39,
+  "name": "pop",
+  "vol": 1.0,
+  "shot": 36
+ },
+ {
+  "t": 60.47,
+  "name": "boom",
+  "vol": 0.45,
+  "shot": 36
+ },
+ {
+  "t": 61.53,
+  "name": "rise",
+  "vol": 1.0,
+  "shot": 37
+ },
+ {
+  "t": 61.63,
+  "name": "sparkle",
+  "vol": 1.0,
+  "shot": 37
+ },
+ {
+  "t": 62.95,
+  "name": "cashier",
+  "vol": 1.0,
+  "shot": 38
+ },
+ {
+  "t": 63.0,
+  "name": "confetti",
+  "vol": 1.0,
+  "shot": 38
+ },
+ {
+  "t": 63.05,
+  "name": "cheer",
+  "vol": 1.0,
+  "shot": 38
+ },
+ {
+  "t": 63.15,
+  "name": "coin",
+  "vol": 0.6,
+  "shot": 38
+ }
+]

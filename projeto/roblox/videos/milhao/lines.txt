@@ -1,0 +1,23 @@
+H|Dez pessoas. Três desafios. Só uma vai sair daqui com um milhão de reais!
+H|Desafio um: o círculo. Quem sair, tá eliminado!
+leo|Bia, sai daí que eu te dou metade do prêmio!
+bia|Nem pensar! Eu quero o milhão inteiro!
+H|Já se passaram seis horas. Quem sair agora leva dez mil reais!
+caio|Dez mil? Foi mal, galera!
+PAUSE|2.6
+H|Cinco, nove e quatro: eliminados! Sobraram sete!
+H|Desafio dois: o chão é slime! Só três chegam do outro lado!
+duda|Kenji, me puxa! Eu divido o prêmio com você!
+kenji|Tá escorregando! Tá escorregando!
+PAUSE|1.4
+leo|Sai da frente, Theo!
+PAUSE|1.2
+H|Bia, Leo e Nina: vocês estão na final!
+H|Último desafio: segurem a mala do milhão. A plataforma vai subir até as nuvens!
+nina|Eu tenho medo de altura... Eu tenho medo de altura!
+PAUSE|1.0
+leo|Bia, solta que eu te dou metade!
+bia|Você já me ofereceu isso, Leo!
+leo|Eu não aguento mais!
+PAUSE|1.0
+H|Bia! Você é a nova milionária!
