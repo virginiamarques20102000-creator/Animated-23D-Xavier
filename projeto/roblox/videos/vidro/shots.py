@@ -265,11 +265,13 @@ def hall(mode="show", fz=0.0, flashes=(), screen="vd_show"):
         src = (x, y, zt - 1)
         dz = Vector(src) - Vector(tgt)
         light(f"spot{i}", "SPOT", src, 90000 if mode != "storm" else 30000, tuple(hexc(c)[:3]), 1.0,
-              target=tgt, spot=14, blend=0.4)
-        L = dz.length
-        bm = cyl(f"beam{i}", 4.5, L, tuple(Vector(tgt) + dz / 2), mat(f"beam_{mode}{i % 4}", hexc(c), 0.5,
+              target=tgt, spot=14, blend=0.4, shadow=False)
+        end = Vector(tgt) + dz * ((HF + HH + 3.0) / dz.z)      # beam stops above the house roof
+        seg = Vector(src) - end
+        L = seg.length
+        bm = cyl(f"beam{i}", 4.0, L, tuple(end + seg / 2), mat(f"beam_{mode}{i % 4}", hexc(c), 0.5,
                  emit=hexc(c), estr=1.0, alpha=beam_a), 24, r2=0.6)
-        _aim(bm, src, tgt)
+        _aim(bm, src, tuple(end))
         bm.visible_shadow = False
     # key / fill / rim for the people
     light("hall_key", "AREA", (0, -16, fz + 30), 16000 if mode != "storm" else 7000,
@@ -532,8 +534,8 @@ def face_cam(cam, t0, t1, k, t_pos=None, d0=6.2, d1=5.2, side=0.6, lens=28, dz=0
     """Close-up of one contestant through the front glass."""
     p = Vector(hpos(k, t_pos if t_pos is not None else t0, s))
     hd = p + Vector((0, 0, HZ + dz * CS))
-    cam.key(t0, tuple(hd + Vector((side, -d0, 0.7)) * CS), tuple(hd), lens=lens, focus=tuple(hd), fstop=2.8)
-    cam.key(t1, tuple(hd + Vector((side * 0.7, -d1, 0.6)) * CS), tuple(hd), lens=lens, focus=tuple(hd), fstop=2.8)
+    cam.key(t0, tuple(hd + Vector((side, -d0, 0.7)) * CS * 1.15), tuple(hd), lens=lens, focus=tuple(hd), fstop=2.8)
+    cam.key(t1, tuple(hd + Vector((side * 0.7, -d1, 0.6)) * CS * 1.15), tuple(hd), lens=lens, focus=tuple(hd), fstop=2.8)
     cam.handheld(0.5)
 
 
@@ -592,7 +594,7 @@ def s03(t0, t1):
     to = t0 + 0.15
     tgt = prize(to, loc=CASE_P)
     cam = Cam()
-    cam.push(t0, t1, tgt, 7.0, 5.0, yaw=-20, pitch=22, lens=30)
+    cam.push(t0, t1, tgt, 10.0, 7.5, yaw=-20, pitch=18, lens=30)
     cam.crash(to + 0.05, 30, 40, 0.1)
     confetti("cf", (tgt[0], tgt[1], tgt[2] + 4), (3, 3, 3), to + 0.1, n=50)
     sfx(to, "cashier")
@@ -1062,8 +1064,8 @@ def s24(t0, t1):
     D.act(t0 + 0.3, "cross", expr="determined")
     mid = Vector((0.0, -1.5, ZT + HF + HZ))
     cam = Cam()
-    cam.key(t0, tuple(mid + Vector((0.6, -12.5, 1.0)) * 0.85), tuple(mid), lens=25)
-    cam.key(t1, tuple(mid + Vector((0.4, -11.0, 0.8)) * 0.85), tuple(mid), lens=25)
+    cam.key(t0, tuple(mid + Vector((0.6, -12.5, 1.0)) * 1.0), tuple(mid), lens=25)
+    cam.key(t1, tuple(mid + Vector((0.4, -11.0, 0.8)) * 1.0), tuple(mid), lens=25)
     cam.handheld(0.7)
 
 
@@ -1113,8 +1115,8 @@ def s26(t0, t1):
         c.face(t0 + 0.05, "scared")
     mid = Vector((0.0, -1.5, ZT + HF + HZ))
     cam = Cam()
-    cam.key(t0, tuple(mid + Vector((0.3, -12.0, 0.8)) * 0.85), tuple(mid), lens=26)
-    cam.key(t1, tuple(mid + Vector((0.2, -10.6, 0.7)) * 0.85), tuple(mid), lens=26)
+    cam.key(t0, tuple(mid + Vector((0.3, -12.0, 0.8)) * 1.0), tuple(mid), lens=26)
+    cam.key(t1, tuple(mid + Vector((0.2, -10.6, 0.7)) * 1.0), tuple(mid), lens=26)
     cam.handheld(0.8)
     sfx(t0, "drumroll", 0.9)
 
