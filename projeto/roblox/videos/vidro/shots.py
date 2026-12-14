@@ -2,7 +2,7 @@
 Eight contestants locked in a glass house: it shrinks every hour (challenge 1), slime rain (challenge 2),
 hoisted above the clouds on a crane (challenge 3). Contestants talk; the host only announces."""
 from shotkit import *
-from rbx import story, skins
+from rbx import story, skins, skins2
 from rbx.story import *
 import math, random
 from mathutils import Vector
@@ -10,7 +10,7 @@ from mathutils import Vector
 V = Video(__file__)
 story.bind(V)
 TEX = W.TEX
-CASE_P = (8.6, -7.6, 0.0)
+CASE_P = (11.5, -9.0, 0.0)
 INK = None
 
 def prize(t_open=None, loc=CASE_P):
@@ -50,9 +50,9 @@ def host(t0, t1, expr="grin"):
 
 def contestant(key, t0, t1, expr="neutral"):
     """A contestant with a premium skin and a numbered chest badge (1..10 in skins.ORDER)."""
-    ch = skins.make(key)
-    num = skins.ORDER.index(key) + 1
-    if key != "rafa":                               # Rafa's jersey already shows his 9
+    ch = skins2.make(key)
+    num = skins2.ORDER.index(key) + 1
+    if True:                               # Rafa's jersey already shows his 9
         cyl(ch.name + "_badge", 0.36, 0.06, (0.52, -0.62, 1.55), mat("badge", hexc("#ffffff"), 0.4), 28,
             rot=(90, 0, 0), parent=ch.hip, coll=ch.coll)
         text(ch.name + "_num", str(num), (0.52, -0.66, 1.54), 0.42, mat("ink", hexc("#18181f"), 0.6), extrude=0.01,
@@ -179,14 +179,14 @@ def white_clouds(z, n=46, spread=70, seed=2):
 
 
 # ================================================================== the glass house
-HW, HD, HH = 10.0, 6.4, 6.6        # inner width (x), depth (y), height at scale 1
+HW, HD, HH = 15.0, 9.4, 9.0        # inner width (x), depth (y), height at scale 1
 HF = 0.5                            # floor top
 S1, S2 = 0.84, 0.72                 # after the 1st and 2nd "hour"
 T_SHR1 = (w(22), w(24) + 0.3)       # "a casa encolhe!"
 T_SHR2 = (w(30) + 0.2, w(33) + 0.4)  # while Caio complains
 HOUSE_C = (0.0, 0.0)
-BASE = {"theo": (-3.6, -1.35), "caio": (-1.2, -1.35), "bia": (1.2, -1.35), "kenji": (3.6, -1.35),
-        "nina": (-3.0, 1.45), "leo": (-1.0, 1.45), "duda": (1.0, 1.45), "rafa": (3.0, 1.45)}
+BASE = {"theo": (-5.4, -2.0), "caio": (-1.8, -2.0), "bia": (1.8, -2.0), "kenji": (5.4, -2.0),
+        "nina": (-4.5, 2.3), "leo": (-1.5, 2.3), "duda": (1.5, 2.3), "rafa": (4.5, 2.3)}
 CAST = list(BASE)
 DOOR_Y = 0.0                        # door in the +X side wall
 
@@ -349,7 +349,7 @@ def show_set(sign=True):
         sphere(f"tree{i}", 3.4, (x, y, 6.2), mat("leaf", hexc("#4aa83a"), 0.8), seg=12)
 
 
-HOST_STAND = (-6.4, -9.2, 0.0)
+HOST_STAND = (-9.6, -11.5, 0.0)
 HOST_Z = 0.9
 HOST_AT = (HOST_STAND[0], HOST_STAND[1], HOST_Z)
 HOST_FACE = (2.0, -24.0)
@@ -429,8 +429,8 @@ def s01(t0, t1):
         else:
             c.act(t0 + 0.2 + 0.06 * i, "cheer" if i % 2 else "wave")
     cam = Cam()
-    cam.key(t0, (0.5, -26, 20), (0, 0, 2.6), lens=22)
-    cam.key(t1, (0.6, -17.5, 7.0), (0, -0.5, 3.3), lens=22, ease="EASE_OUT")
+    cam.key(t0, (0.5, -36, 26), (0, 0, 3.5), lens=22)
+    cam.key(t1, (0.8, -25.0, 9.0), (0, -0.5, 4.6), lens=22, ease="EASE_OUT")
     cam.handheld(0.5)
     sfx(t0, "whoosh")
     sfx(t0 + 0.1, "crowd", 0.5)
@@ -447,8 +447,8 @@ def s02(t0, t1):
     H.act(t0 + 0.05, "point_l", expr="grin")
     lips(H, t0, t1)
     cam = Cam()
-    cam.key(t0, (-3.0, -24.0, 6.2), (-3.4, -3.0, 3.6), lens=21)
-    cam.key(t1, (-3.2, -22.0, 5.8), (-3.4, -3.0, 3.6), lens=21)
+    cam.key(t0, (-4.8, -33.0, 7.5), (-5.2, -4.5, 4.2), lens=21)
+    cam.key(t1, (-5.0, -30.5, 7.0), (-5.2, -4.5, 4.2), lens=21)
     cam.handheld(0.5)
 
 
@@ -492,7 +492,7 @@ def s05(t0, t1):
     for i, c in enumerate(cs.values()):
         c.face(T_SHR1[0] + 0.05 * i, "shock")
         c.act(T_SHR1[0] + 0.05 * i, "shock")
-    clk = card("clock", 3.6, 3.6, (5.2, -4.6, 9.0), img_mat("vd_hour", os.path.join(TEX, "vd_hour.png"), 0.4, emit=0.6), "-Y")
+    clk = card("clock", 4.2, 4.2, (7.0, -6.0, 12.5), img_mat("vd_hour", os.path.join(TEX, "vd_hour.png"), 0.4, emit=0.6), "-Y")
     clk.scale = (0.01,) * 3
     clk.keyframe_insert("scale", frame=F(t0 + 0.1))
     clk.scale = (1.1,) * 3
@@ -500,8 +500,8 @@ def s05(t0, t1):
     clk.scale = (1.0,) * 3
     clk.keyframe_insert("scale", frame=F(t0 + 0.45))
     cam = Cam()
-    cam.key(t0, (1.2, -19.5, 9.5), (0.4, -0.5, 3.8), lens=22)
-    cam.key(t1, (0.8, -16.0, 8.0), (0.2, -0.5, 3.4), lens=22)
+    cam.key(t0, (1.2, -27.0, 13.0), (0.4, -0.5, 5.0), lens=22)
+    cam.key(t1, (0.8, -22.5, 10.5), (0.2, -0.5, 4.6), lens=22)
     cam.handheld(0.6)
     sfx(t0 + 0.1, "ding")
     sfx(T_SHR1[0], "alarm", 0.6)
@@ -561,8 +561,8 @@ def s08(t0, t1):
     acting.wiggle(H, t0 + 0.6, t1, "armR", (12, 6), 4.0, (115, 8))
     lips(H, t0, t1)
     cam = Cam()
-    cam.key(t0, (-3.6, -23.5, 6.0), (-3.6, -3.0, 3.6), lens=21)
-    cam.key(t1, (-3.8, -21.5, 5.6), (-3.6, -3.0, 3.6), lens=21)
+    cam.key(t0, (-4.8, -33.0, 7.5), (-5.2, -4.5, 4.2), lens=21)
+    cam.key(t1, (-5.0, -30.5, 7.0), (-5.2, -4.5, 4.2), lens=21)
     cam.handheld(0.6)
     sfx(t0 + 0.1, "cashier", 0.8)
 
@@ -582,8 +582,8 @@ def s09(t0, t1):
         c.face(td + 0.2, "gasp")
         look_at(c, td + 0.2, (HW * S2 / 2 + 1, 0, 4))
     cam = Cam()
-    cam.key(t0, (11.5, -12.5, 6.5), (2.6, 0.0, 3.4), lens=24)
-    cam.key(t1, (13.0, -11.0, 6.0), (4.0, -0.5, 3.0), lens=24)
+    cam.key(t0, (16.5, -16.5, 7.5), (3.6, 0.0, 4.0), lens=24)
+    cam.key(t1, (18.5, -15.0, 7.0), (5.5, -0.5, 3.6), lens=24)
     cam.handheld(0.6)
 
 
@@ -606,8 +606,8 @@ def s10(t0, t1):
     for c in cs.values():
         c.face(td, "gasp")
     cam = Cam()
-    cam.key(t0, (12.5, -8.0, 6.0), (3.4, -0.6, 3.6), lens=26)
-    cam.key(t1, (13.5, -9.5, 5.8), (5.0, -1.5, 3.2), lens=26)
+    cam.key(t0, (16.0, -10.0, 6.5), (4.6, -0.6, 4.0), lens=26)
+    cam.key(t1, (17.5, -12.0, 6.2), (6.5, -1.5, 3.6), lens=26)
     cam.handheld(0.6)
 
 
@@ -619,7 +619,7 @@ T_SL = w(54)
 @S(11, 52, 57, "Host on his stand with the DESAFIO 2 sign: 'Desafio dois: chuva de slime!' - the sprinklers open")
 def s11(t0, t1):
     show_set(sign=False)
-    card("d2_sign", 14, 5.25, (0, 14, 13), img_mat("vd_d2", os.path.join(TEX, "vd_d2.png"), 0.4, emit=0.5), "-Y")
+    card("d2_sign", 16, 6.0, (0, 16, 16), img_mat("vd_d2", os.path.join(TEX, "vd_d2.png"), 0.4, emit=0.5), "-Y")
     house(t0, t1, s=S2, slime=(T_SL, T_SL + 3.5))
     slime_rain(T_SL, t1, S2)
     cs = inside(t0, t1, who=LEFT2, s=S2, tiredk=0.6)
@@ -629,8 +629,8 @@ def s11(t0, t1):
     H.act(t0 + 0.05, "cheer", expr="joy")
     lips(H, t0, t1, "shout")
     cam = Cam()
-    cam.key(t0, (-3.0, -24.0, 7.0), (-2.6, -2.0, 4.2), lens=21)
-    cam.key(t1, (-1.5, -20.0, 6.4), (-1.6, -1.0, 3.8), lens=21)
+    cam.key(t0, (-4.6, -33.0, 8.5), (-4.2, -3.0, 4.8), lens=21)
+    cam.key(t1, (-2.5, -28.0, 8.0), (-2.6, -2.0, 4.6), lens=21)
     cam.handheld(0.6)
     sfx(t0, "rise", 0.6)
     sfx(T_SL, "splat")
@@ -670,8 +670,8 @@ def s13(t0, t1):
     D.face(t0 + 0.2, "sus")
     mid = (Vector(hpos("leo", t0, S2)) + Vector(hpos("duda", t0, S2))) / 2 + Vector((0, 0, 4.0))
     cam = Cam()
-    cam.key(t0, tuple(mid + Vector((0.5, -8.2, 1.4))), tuple(mid), lens=26)
-    cam.key(t1, tuple(mid + Vector((0.3, -7.0, 1.2))), tuple(mid), lens=26)
+    cam.key(t0, tuple(mid + Vector((0.5, -10.5, 1.4))), tuple(mid), lens=26)
+    cam.key(t1, tuple(mid + Vector((0.3, -9.2, 1.2))), tuple(mid), lens=26)
     cam.handheld(0.5)
 
 
@@ -701,7 +701,7 @@ def s14(t0, t1):
 
 
 # suspense: who gave up?
-OUT2 = {"kenji": (8.2, -4.0, 0.0), "caio": (9.8, -2.2, 0.0)}
+OUT2 = {"kenji": (9.0, -5.6, 0.0), "caio": (11.0, -3.6, 0.0)}
 
 
 def jury2(t0, t1, front=True):
@@ -727,8 +727,8 @@ def s15(t0, t1):
     H.act(t0 + 0.05, "think", expr="smug")
     lips(H, t0, t1)
     cam = Cam()
-    cam.key(t0, (-1.0, -25.0, 6.4), (-1.6, -3.0, 3.6), lens=21)
-    cam.key(t1, (-1.2, -22.5, 6.0), (-1.6, -3.0, 3.6), lens=21)
+    cam.key(t0, (-3.0, -34.0, 8.0), (-3.4, -4.0, 4.4), lens=21)
+    cam.key(t1, (-3.2, -31.0, 7.5), (-3.4, -4.0, 4.4), lens=21)
     cam.handheld(0.5)
     sfx(t0, "heartbeat", 0.9)
     sfx(t0 + 0.1, "tension", 0.7)
@@ -741,8 +741,8 @@ def s16(t0, t1):
     for i, c in enumerate(cs.values()):
         c.face(t0 + 0.05 * i, "scared")
     cam = Cam()
-    cam.key(t0, (0.4, -12.5, 6.4), (0.0, 0.0, 4.0), lens=24)
-    cam.key(t1, (0.3, -10.8, 6.0), (0.0, 0.0, 4.0), lens=25)
+    cam.key(t0, (0.4, -16.5, 7.4), (0.0, 0.0, 4.4), lens=24)
+    cam.key(t1, (0.3, -14.5, 7.0), (0.0, 0.0, 4.4), lens=25)
     cam.handheld(0.7)
     sfx(t0, "drumroll", 0.9)
 
@@ -786,8 +786,8 @@ def s19(t0, t1):
     for c in outs.values():
         c.act(t0, "slump", expr="cry")
     cam = Cam()
-    cam.key(t0, (1.5, -18.0, 7.5), (0.5, -1.0, 3.4), lens=22)
-    cam.key(t1, (2.0, -20.0, 8.5), (0.5, -1.0, 3.2), lens=22, ease="EASE_OUT")
+    cam.key(t0, (1.5, -25.0, 9.5), (0.5, -1.0, 4.4), lens=22)
+    cam.key(t1, (2.0, -28.0, 11.0), (0.5, -1.0, 4.2), lens=22, ease="EASE_OUT")
     cam.handheld(0.6)
     confetti("cf", (0, 0, 14), (10, 8, 6), t0 - 0.2, n=70)
     sfx(t0 - 0.1, "cheer")
@@ -796,7 +796,7 @@ def s19(t0, t1):
 # ------------------------------------------------------------------ CHALLENGE 3: the house above the clouds
 ZT = 60.0
 FIN = ("theo", "bia", "leo", "duda")
-POS3 = {"duda": (-1.5, -1.0), "bia": (1.5, -1.0), "theo": (-1.5, 1.2), "leo": (1.5, 1.2)}
+POS3 = {"duda": (-2.2, -1.5), "bia": (2.2, -1.5), "theo": (-2.2, 1.9), "leo": (2.2, 1.9)}
 
 
 def cable_house(t0, t1, z0, z1=None, tr=None, door_t=(), sway=True, slime=True, front=True):
@@ -804,7 +804,7 @@ def cable_house(t0, t1, z0, z1=None, tr=None, door_t=(), sway=True, slime=True, 
     root = house(s=S2, name="h3", loc=(0, 0, z0), door_t=door_t, slime=(t0 - 5, t0 - 4) if slime else None, front=front)
     Mc = mat("cable", hexc("#1a1a1d"), 0.4, 0.6)
     for sx in (-1, 1):
-        cb = cyl(f"cable{sx}", 0.07, 9.0, (sx * 2.2, 0, HF + HH + 4.0), Mc, 8, parent=root)
+        cb = cyl(f"cable{sx}", 0.07, 9.0, (sx * 3.0, 0, HF + HH + 4.0), Mc, 8, parent=root)
         cb.rotation_euler[1] = math.radians(-sx * 14)
     cyl("hook", 0.5, 0.8, (0, 0, HF + HH + 8.2), mat("hookm", hexc("#e8c23a"), 0.4, 0.6), 16, parent=root)
     cyl("cable_main", 0.09, 120, (0, 0, HF + HH + 68), Mc, 8, parent=root)
@@ -847,13 +847,13 @@ def jump_out(c, root, k, t, dur=1.1):
 def s20(t0, t1):
     night_world(flashes=(t0 + 0.2,))
     plane("grass", 400, 400, (0, 0, -0.02), mat("grass_n", hexc("#2b3a2a"), 0.9))
-    card("d3_sign", 12, 4.5, (0, 12, 9), img_mat("vd_d3", os.path.join(TEX, "vd_d3.png"), 0.4, emit=0.7), "-Y")
+    card("d3_sign", 14, 5.25, (0, 14, 13), img_mat("vd_d3", os.path.join(TEX, "vd_d3.png"), 0.4, emit=0.7), "-Y")
     root = cable_house(t0, t1, 0.0, sway=False)
     cast_in(root, t0, t1, FIN, "worried")
     light("work", "AREA", (0, -6, 14), 3000, (1.0, 0.88, 0.7), 8, rot=(20, 0, 0))
     cam = Cam()
-    cam.key(t0, (1.0, -21.0, 5.5), (0, 0, 5.0), lens=22)
-    cam.key(t1, (0.8, -19.0, 5.0), (0, 0, 5.2), lens=22)
+    cam.key(t0, (1.0, -30.0, 7.0), (0, 0, 7.0), lens=22)
+    cam.key(t1, (0.8, -27.0, 6.5), (0, 0, 7.2), lens=22)
     cam.handheld(0.5)
     sfx(t0, "wind", 0.6)
 
@@ -868,9 +868,9 @@ def s21(t0, t1):
         c.act(t0 + 0.4 + 0.05 * i, "hands_head", expr="scream")
     light("work", "AREA", (0, -8, ZT + 14), 2500, (1.0, 0.88, 0.7), 8, rot=(25, 0, 0))
     cam = Cam()
-    cam.key(t0, (2.0, -22.0, 5.0), (0, 0, 6.0), lens=22)
-    cam.key(t0 + 1.0, (2.5, -22.0, 14.0), (0, 0, 22.0), lens=22)
-    cam.key(t1, (2.0, -19.0, ZT + 9.0), (0, 0, ZT + 4.5), lens=22)
+    cam.key(t0, (2.0, -30.0, 6.0), (0, 0, 7.5), lens=22)
+    cam.key(t0 + 1.0, (2.5, -30.0, 16.0), (0, 0, 24.0), lens=22)
+    cam.key(t1, (2.0, -26.0, ZT + 11.0), (0, 0, ZT + 5.5), lens=22)
     cam.handheld(0.8)
     sfx(t0 + 0.2, "rocket", 0.6)
     sfx(t0 + 0.4, "rise")
@@ -897,9 +897,9 @@ def s22(t0, t1):
         if k != "theo":
             c.act(t0 + 0.2, "brace", expr="scared")
     cam = Cam()
-    c0 = Vector((1.0, 0.0, ZT + 4.2))
-    cam.key(t0, tuple(c0 + Vector((5.0, -12.0, 1.5))), tuple(c0), lens=24)
-    cam.key(t1, tuple(c0 + Vector((7.0, -12.5, 0.5))), tuple(c0 + Vector((2.5, -0.5, -1.0))), lens=24)
+    c0 = Vector((1.5, 0.0, ZT + 4.6))
+    cam.key(t0, tuple(c0 + Vector((7.0, -16.0, 2.0))), tuple(c0), lens=24)
+    cam.key(t1, tuple(c0 + Vector((9.5, -16.5, 0.5))), tuple(c0 + Vector((3.5, -0.5, -1.5))), lens=24)
     cam.handheld(1.0)
     sfx(t0, "wind", 0.8)
 
@@ -913,9 +913,9 @@ def s23(t0, t1):
     lips(L, t0, t1, "shout")
     jump_out(L, root, "leo", td + 0.1)
     cam = Cam()
-    c0 = Vector((1.5, 0.6, ZT + 4.2))
-    cam.key(t0, tuple(c0 + Vector((3.5, -10.0, 1.2))), tuple(c0), lens=26)
-    cam.key(t1, tuple(c0 + Vector((6.0, -11.0, 0.2))), tuple(c0 + Vector((2.5, -1.0, -1.2))), lens=26)
+    c0 = Vector((2.2, 0.8, ZT + 4.6))
+    cam.key(t0, tuple(c0 + Vector((5.0, -13.5, 1.5))), tuple(c0), lens=26)
+    cam.key(t1, tuple(c0 + Vector((8.0, -14.5, 0.2))), tuple(c0 + Vector((3.5, -1.0, -1.5))), lens=26)
     cam.handheld(0.9)
 
 
@@ -929,15 +929,15 @@ def s24(t0, t1):
     for k in range(4):
         sfx(t0 + 0.3 + k * 0.6, "window", 0.5)
     D.act(t0 + 0.3, "cross", expr="determined")
-    mid = Vector((0.0, -1.0, ZT + 4.0))
+    mid = Vector((0.0, -1.5, ZT + 5.0))
     cam = Cam()
-    cam.key(t0, tuple(mid + Vector((0.6, -8.0, 0.8))), tuple(mid), lens=26)
-    cam.key(t1, tuple(mid + Vector((0.4, -6.6, 0.6))), tuple(mid), lens=26)
+    cam.key(t0, tuple(mid + Vector((0.6, -12.5, 1.0))), tuple(mid), lens=25)
+    cam.key(t1, tuple(mid + Vector((0.4, -11.0, 0.8))), tuple(mid), lens=25)
     cam.handheld(0.7)
 
 
 # host on his own floating stand next to the house
-HOST3 = (-9.0, -6.0, 0.0)
+HOST3 = (-12.0, -7.0, 0.0)
 
 
 def floating_stand(t0, t1, expr="smug"):
@@ -964,8 +964,8 @@ def s25(t0, t1):
     H.act(t0 + 0.05, "think", expr="smug")
     lips(H, t0, t1)
     cam = Cam()
-    cam.key(t0, (-4.0, -26.0, ZT + 6.0), (-4.2, -3.0, ZT + 3.6), lens=21)
-    cam.key(t1, (-4.2, -23.0, ZT + 5.6), (-4.2, -3.0, ZT + 3.6), lens=21)
+    cam.key(t0, (-5.5, -35.0, ZT + 7.5), (-5.8, -4.0, ZT + 4.4), lens=21)
+    cam.key(t1, (-5.7, -32.0, ZT + 7.0), (-5.8, -4.0, ZT + 4.4), lens=21)
     cam.handheld(0.5)
     sfx(t0, "heartbeat", 0.9)
     sfx(t0 + 0.1, "tension", 0.7)
@@ -980,10 +980,10 @@ def s26(t0, t1):
     for c in cs.values():
         tired(c, t0 - 0.3, 0.7)
         c.face(t0 + 0.05, "scared")
-    mid = Vector((0.0, -1.0, ZT + 4.2))
+    mid = Vector((0.0, -1.5, ZT + 5.0))
     cam = Cam()
-    cam.key(t0, tuple(mid + Vector((0.3, -7.4, 0.6))), tuple(mid), lens=27)
-    cam.key(t1, tuple(mid + Vector((0.2, -6.2, 0.5))), tuple(mid), lens=28)
+    cam.key(t0, tuple(mid + Vector((0.3, -12.0, 0.8))), tuple(mid), lens=26)
+    cam.key(t1, tuple(mid + Vector((0.2, -10.6, 0.7))), tuple(mid), lens=26)
     cam.handheld(0.8)
     sfx(t0, "drumroll", 0.9)
 
@@ -995,10 +995,10 @@ def s27(t0, t1):
     B.face(t0, "cry")
     jump_out(B, root, "bia", t0 + 0.15, 1.0)
     cs["duda"].face(t0 + 0.4, "gasp")
-    c0 = Vector((2.0, 0.0, ZT + 4.0))
+    c0 = Vector((3.0, 0.0, ZT + 4.4))
     cam = Cam()
-    cam.key(t0, tuple(c0 + Vector((6.0, -11.0, 1.5))), tuple(c0), lens=24)
-    cam.key(t1, tuple(c0 + Vector((8.0, -11.0, 0.5))), tuple(c0 + Vector((2.5, -1.0, -1.5))), lens=24)
+    cam.key(t0, tuple(c0 + Vector((8.0, -15.0, 2.0))), tuple(c0), lens=24)
+    cam.key(t1, tuple(c0 + Vector((10.5, -15.0, 0.5))), tuple(c0 + Vector((3.5, -1.0, -1.5))), lens=24)
     cam.handheld(0.9)
 
 
@@ -1014,8 +1014,8 @@ def s28(t0, t1):
     H.act(t0 + 0.03, "point", expr="shout", armR=(95, -30))
     lips(H, t0, t1, "shout")
     cam = Cam()
-    cam.key(t0, (-4.0, -24.0, ZT + 5.8), (-4.4, -3.0, ZT + 3.6), lens=21)
-    cam.key(t1, (-4.2, -25.5, ZT + 6.2), (-4.4, -3.0, ZT + 3.6), lens=21)
+    cam.key(t0, (-5.5, -33.0, ZT + 7.5), (-6.0, -4.0, ZT + 4.4), lens=21)
+    cam.key(t1, (-5.7, -35.0, ZT + 8.0), (-6.0, -4.0, ZT + 4.4), lens=21)
     cam.crash(t0 + 0.05, 22, 26, 0.08)
     cam.handheld(0.6)
     sfx(t0, "sting")
@@ -1046,7 +1046,7 @@ def s29(t0, t1):
     hd = Vector((POS3["duda"][0], POS3["duda"][1], ZT + HF + 4.0))
     cam = Cam()
     cam.key(t0, tuple(hd + Vector((0.4, -6.0, 0.6))), tuple(hd), lens=28)
-    cam.key(t1, tuple(hd + Vector((1.0, -24.0, 5.0))), tuple(hd + Vector((0, 0, 0.5))), lens=24, ease="EASE_IN_OUT")
+    cam.key(t1, tuple(hd + Vector((1.0, -32.0, 7.0))), tuple(hd + Vector((0, 0, 0.5))), lens=24, ease="EASE_IN_OUT")
     cam.handheld(0.5)
     confetti("cf", (0, 0, ZT + 12), (8, 6, 4), t0, n=60)
     sfx(t0, "cheer")
