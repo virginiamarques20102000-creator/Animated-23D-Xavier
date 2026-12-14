@@ -798,13 +798,13 @@ def out_close(t0, t1, k, wi):
     cam.handheld(0.6)
 
 
-@S(20, 60, 61, "REVEAL 'Cinco,' - close on Caio (#5): buzzer, he crumbles")
+@ST(20, w(60), w(61) - 0.3, "REVEAL 'Cinco,' - close on Caio (#5): buzzer, he crumbles")
 def s20(t0, t1):
     out_close(t0, t1, "caio", 60)
     sfx(t0, "sting")
 
 
-@S(21, 61, 62, "REVEAL 'nove' - close on Rafa (#9): buzzer")
+@ST(21, w(61) - 0.3, w(62), "REVEAL 'nove' - close on Rafa (#9): buzzer")
 def s20b(t0, t1):
     out_close(t0, t1, "rafa", 61)
 
