@@ -1,0 +1,422 @@
+[
+ {
+  "t": 0.0,
+  "name": "whoosh",
+  "vol": 1.0,
+  "shot": 1
+ },
+ {
+  "t": 0.1,
+  "name": "crowd",
+  "vol": 0.5,
+  "shot": 1
+ },
+ {
+  "t": 0.5,
+  "name": "window",
+  "vol": 0.35,
+  "shot": 1
+ },
+ {
+  "t": 0.6,
+  "name": "window",
+  "vol": 0.35,
+  "shot": 1
+ },
+ {
+  "t": 0.7,
+  "name": "window",
+  "vol": 0.35,
+  "shot": 1
+ },
+ {
+  "t": 0.8,
+  "name": "window",
+  "vol": 0.35,
+  "shot": 1
+ },
+ {
+  "t": 3.47,
+  "name": "cashier",
+  "vol": 1.0,
+  "shot": 3
+ },
+ {
+  "t": 3.57,
+  "name": "sparkle",
+  "vol": 1.0,
+  "shot": 3
+ },
+ {
+  "t": 5.04,
+  "name": "tension",
+  "vol": 0.6,
+  "shot": 4
+ },
+ {
+  "t": 6.24,
+  "name": "ding",
+  "vol": 1.0,
+  "shot": 5
+ },
+ {
+  "t": 7.05,
+  "name": "alarm",
+  "vol": 0.6,
+  "shot": 5
+ },
+ {
+  "t": 7.15,
+  "name": "rise",
+  "vol": 0.8,
+  "shot": 5
+ },
+ {
+  "t": 8.03,
+  "name": "stomp",
+  "vol": 1.0,
+  "shot": 5
+ },
+ {
+  "t": 8.46,
+  "name": "window",
+  "vol": 0.6,
+  "shot": 6
+ },
+ {
+  "t": 10.28,
+  "name": "alarm",
+  "vol": 0.5,
+  "shot": 7
+ },
+ {
+  "t": 11.2,
+  "name": "stomp",
+  "vol": 1.0,
+  "shot": 7
+ },
+ {
+  "t": 12.1,
+  "name": "cashier",
+  "vol": 0.8,
+  "shot": 8
+ },
+ {
+  "t": 15.86,
+  "name": "door",
+  "vol": 0.8,
+  "shot": 9
+ },
+ {
+  "t": 15.86,
+  "name": "footsteps",
+  "vol": 0.6,
+  "shot": 9
+ },
+ {
+  "t": 17.2,
+  "name": "window",
+  "vol": 0.6,
+  "shot": 10
+ },
+ {
+  "t": 17.55,
+  "name": "window",
+  "vol": 0.6,
+  "shot": 10
+ },
+ {
+  "t": 17.9,
+  "name": "window",
+  "vol": 0.6,
+  "shot": 10
+ },
+ {
+  "t": 18.38,
+  "name": "door",
+  "vol": 0.8,
+  "shot": 10
+ },
+ {
+  "t": 19.06,
+  "name": "rise",
+  "vol": 0.6,
+  "shot": 11
+ },
+ {
+  "t": 20.31,
+  "name": "splat",
+  "vol": 1.0,
+  "shot": 11
+ },
+ {
+  "t": 20.41,
+  "name": "hiss",
+  "vol": 0.6,
+  "shot": 11
+ },
+ {
+  "t": 21.54,
+  "name": "splat",
+  "vol": 0.7,
+  "shot": 12
+ },
+ {
+  "t": 25.61,
+  "name": "splat",
+  "vol": 0.5,
+  "shot": 14
+ },
+ {
+  "t": 27.84,
+  "name": "door",
+  "vol": 0.8,
+  "shot": 14
+ },
+ {
+  "t": 27.84,
+  "name": "footsteps",
+  "vol": 0.6,
+  "shot": 14
+ },
+ {
+  "t": 27.84,
+  "name": "footsteps",
+  "vol": 0.6,
+  "shot": 14
+ },
+ {
+  "t": 29.39,
+  "name": "heartbeat",
+  "vol": 0.9,
+  "shot": 15
+ },
+ {
+  "t": 29.49,
+  "name": "tension",
+  "vol": 0.7,
+  "shot": 15
+ },
+ {
+  "t": 31.56,
+  "name": "drumroll",
+  "vol": 0.9,
+  "shot": 16
+ },
+ {
+  "t": 33.04,
+  "name": "sting",
+  "vol": 1.0,
+  "shot": 17
+ },
+ {
+  "t": 33.09,
+  "name": "buzzer",
+  "vol": 1.0,
+  "shot": 17
+ },
+ {
+  "t": 33.75,
+  "name": "buzzer",
+  "vol": 1.0,
+  "shot": 18
+ },
+ {
+  "t": 34.38,
+  "name": "cheer",
+  "vol": 1.0,
+  "shot": 19
+ },
+ {
+  "t": 35.0,
+  "name": "wind",
+  "vol": 0.6,
+  "shot": 20
+ },
+ {
+  "t": 35.3,
+  "name": "boom",
+  "vol": 0.45,
+  "shot": 20
+ },
+ {
+  "t": 36.3,
+  "name": "rocket",
+  "vol": 0.6,
+  "shot": 21
+ },
+ {
+  "t": 36.5,
+  "name": "rise",
+  "vol": 1.0,
+  "shot": 21
+ },
+ {
+  "t": 38.0,
+  "name": "boom",
+  "vol": 0.45,
+  "shot": 21
+ },
+ {
+  "t": 38.5,
+  "name": "wind",
+  "vol": 0.8,
+  "shot": 22
+ },
+ {
+  "t": 39.0,
+  "name": "boom",
+  "vol": 0.45,
+  "shot": 22
+ },
+ {
+  "t": 39.74,
+  "name": "door",
+  "vol": 0.8,
+  "shot": 22
+ },
+ {
+  "t": 40.29,
+  "name": "whoosh",
+  "vol": 1.0,
+  "shot": 22
+ },
+ {
+  "t": 40.59,
+  "name": "pop",
+  "vol": 1.0,
+  "shot": 22
+ },
+ {
+  "t": 41.52,
+  "name": "door",
+  "vol": 0.8,
+  "shot": 23
+ },
+ {
+  "t": 42.07,
+  "name": "whoosh",
+  "vol": 1.0,
+  "shot": 23
+ },
+ {
+  "t": 42.37,
+  "name": "pop",
+  "vol": 1.0,
+  "shot": 23
+ },
+ {
+  "t": 42.76,
+  "name": "window",
+  "vol": 0.5,
+  "shot": 24
+ },
+ {
+  "t": 43.36,
+  "name": "window",
+  "vol": 0.5,
+  "shot": 24
+ },
+ {
+  "t": 43.96,
+  "name": "boom",
+  "vol": 0.45,
+  "shot": 24
+ },
+ {
+  "t": 43.96,
+  "name": "window",
+  "vol": 0.5,
+  "shot": 24
+ },
+ {
+  "t": 44.56,
+  "name": "window",
+  "vol": 0.5,
+  "shot": 24
+ },
+ {
+  "t": 46.4,
+  "name": "heartbeat",
+  "vol": 0.9,
+  "shot": 25
+ },
+ {
+  "t": 46.5,
+  "name": "tension",
+  "vol": 0.7,
+  "shot": 25
+ },
+ {
+  "t": 48.4,
+  "name": "boom",
+  "vol": 0.45,
+  "shot": 25
+ },
+ {
+  "t": 48.6,
+  "name": "drumroll",
+  "vol": 0.9,
+  "shot": 26
+ },
+ {
+  "t": 49.2,
+  "name": "boom",
+  "vol": 0.45,
+  "shot": 26
+ },
+ {
+  "t": 50.62,
+  "name": "door",
+  "vol": 0.8,
+  "shot": 27
+ },
+ {
+  "t": 51.02,
+  "name": "whoosh",
+  "vol": 1.0,
+  "shot": 27
+ },
+ {
+  "t": 51.32,
+  "name": "pop",
+  "vol": 1.0,
+  "shot": 27
+ },
+ {
+  "t": 51.72,
+  "name": "sting",
+  "vol": 1.0,
+  "shot": 28
+ },
+ {
+  "t": 51.77,
+  "name": "rise",
+  "vol": 1.0,
+  "shot": 28
+ },
+ {
+  "t": 51.82,
+  "name": "sparkle",
+  "vol": 1.0,
+  "shot": 28
+ },
+ {
+  "t": 53.1,
+  "name": "cheer",
+  "vol": 1.0,
+  "shot": 29
+ },
+ {
+  "t": 53.2,
+  "name": "cashier",
+  "vol": 1.0,
+  "shot": 29
+ },
+ {
+  "t": 53.4,
+  "name": "confetti",
+  "vol": 1.0,
+  "shot": 29
+ }
+]

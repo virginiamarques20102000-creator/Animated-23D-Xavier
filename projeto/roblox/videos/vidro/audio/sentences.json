@@ -1,0 +1,299 @@
+[
+ {
+  "text": "Oito pessoas trancadas numa casa de vidro.",
+  "start": 0.0,
+  "end": 2.22,
+  "startFrame": 0,
+  "endFrame": 67,
+  "words": [
+   0,
+   6
+  ]
+ },
+ {
+  "text": "Quem sair por último leva quinhentos mil reais!",
+  "start": 2.48,
+  "end": 4.8,
+  "startFrame": 74,
+  "endFrame": 144,
+  "words": [
+   7,
+   14
+  ]
+ },
+ {
+  "text": "Mas tem um detalhe: a cada hora, a casa encolhe!",
+  "start": 5.04,
+  "end": 8.18,
+  "startFrame": 151,
+  "endFrame": 245,
+  "words": [
+   15,
+   24
+  ]
+ },
+ {
+  "text": "Ei, para de me empurrar!",
+  "start": 8.36,
+  "end": 9.64,
+  "startFrame": 251,
+  "endFrame": 289,
+  "words": [
+   25,
+   29
+  ]
+ },
+ {
+  "text": "Não tem mais espaço aqui dentro!",
+  "start": 10.08,
+  "end": 11.62,
+  "startFrame": 302,
+  "endFrame": 349,
+  "words": [
+   30,
+   35
+  ]
+ },
+ {
+  "text": "Quem sair agora leva cinco mil reais.",
+  "start": 12.0,
+  "end": 14.34,
+  "startFrame": 360,
+  "endFrame": 430,
+  "words": [
+   36,
+   42
+  ]
+ },
+ {
+  "text": "Cinco mil?",
+  "start": 14.68,
+  "end": 15.48,
+  "startFrame": 440,
+  "endFrame": 464,
+  "words": [
+   43,
+   44
+  ]
+ },
+ {
+  "text": "Tô fora!",
+  "start": 15.96,
+  "end": 16.7,
+  "startFrame": 479,
+  "endFrame": 501,
+  "words": [
+   45,
+   46
+  ]
+ },
+ {
+  "text": "Eu também!",
+  "start": 17.0,
+  "end": 17.48,
+  "startFrame": 510,
+  "endFrame": 524,
+  "words": [
+   47,
+   48
+  ]
+ },
+ {
+  "text": "Abre essa porta!",
+  "start": 17.94,
+  "end": 18.74,
+  "startFrame": 538,
+  "endFrame": 562,
+  "words": [
+   49,
+   51
+  ]
+ },
+ {
+  "text": "Desafio dois: chuva de slime!",
+  "start": 19.06,
+  "end": 21.14,
+  "startFrame": 572,
+  "endFrame": 634,
+  "words": [
+   52,
+   56
+  ]
+ },
+ {
+  "text": "Tá entrando no meu nariz!",
+  "start": 21.44,
+  "end": 22.62,
+  "startFrame": 643,
+  "endFrame": 679,
+  "words": [
+   57,
+   61
+  ]
+ },
+ {
+  "text": "Duda, sai daqui que eu te dou cem mil.",
+  "start": 22.9,
+  "end": 25.1,
+  "startFrame": 687,
+  "endFrame": 753,
+  "words": [
+   62,
+   70
+  ]
+ },
+ {
+  "text": "Cem mil?",
+  "start": 25.51,
+  "end": 26.3,
+  "startFrame": 765,
+  "endFrame": 789,
+  "words": [
+   71,
+   72
+  ]
+ },
+ {
+  "text": "Eu vou levar os quinhentos!",
+  "start": 26.7,
+  "end": 27.56,
+  "startFrame": 801,
+  "endFrame": 827,
+  "words": [
+   73,
+   77
+  ]
+ },
+ {
+  "text": "Quem desistiu foi...",
+  "start": 29.39,
+  "end": 31.56,
+  "startFrame": 882,
+  "endFrame": 947,
+  "words": [
+   78,
+   80
+  ]
+ },
+ {
+  "text": "Kenji e Caio!",
+  "start": 33.04,
+  "end": 34.18,
+  "startFrame": 991,
+  "endFrame": 1025,
+  "words": [
+   81,
+   83
+  ]
+ },
+ {
+  "text": "Último desafio: a casa vai subir até as nuvens!",
+  "start": 35.0,
+  "end": 38.24,
+  "startFrame": 1050,
+  "endFrame": 1147,
+  "words": [
+   84,
+   92
+  ]
+ },
+ {
+  "text": "Tá balançando!",
+  "start": 38.5,
+  "end": 39.34,
+  "startFrame": 1155,
+  "endFrame": 1180,
+  "words": [
+   93,
+   94
+  ]
+ },
+ {
+  "text": "Eu vou pular!",
+  "start": 39.62,
+  "end": 40.22,
+  "startFrame": 1189,
+  "endFrame": 1207,
+  "words": [
+   95,
+   97
+  ]
+ },
+ {
+  "text": "Eu também, eu não aguento mais!",
+  "start": 40.5,
+  "end": 42.18,
+  "startFrame": 1215,
+  "endFrame": 1265,
+  "words": [
+   98,
+   103
+  ]
+ },
+ {
+  "text": "Eu quero descer!",
+  "start": 42.46,
+  "end": 43.44,
+  "startFrame": 1274,
+  "endFrame": 1303,
+  "words": [
+   104,
+   106
+  ]
+ },
+ {
+  "text": "Eu quero descer!",
+  "start": 44.12,
+  "end": 45.22,
+  "startFrame": 1324,
+  "endFrame": 1357,
+  "words": [
+   107,
+   109
+  ]
+ },
+ {
+  "text": "E quem leva os quinhentos mil... é...",
+  "start": 46.4,
+  "end": 48.6,
+  "startFrame": 1392,
+  "endFrame": 1458,
+  "words": [
+   110,
+   115
+  ]
+ },
+ {
+  "text": "Duda!",
+  "start": 51.72,
+  "end": 52.22,
+  "startFrame": 1552,
+  "endFrame": 1567,
+  "words": [
+   116,
+   116
+  ]
+ },
+ {
+  "text": "Eu sou rica!",
+  "start": 53.1,
+  "end": 54.36,
+  "startFrame": 1593,
+  "endFrame": 1631,
+  "words": [
+   117,
+   119
+  ]
+ },
+ {
+  "text": "Eu sou rica!",
+  "start": 54.6,
+  "end": 55.32,
+  "startFrame": 1638,
+  "endFrame": 1660,
+  "words": [
+   120,
+   122
+  ]
+ }
+]

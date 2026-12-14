@@ -22,3 +22,7 @@ videos/*/cut60.log
 videos/milhao60/
 videos/*/preview[0-9]*.log
 videos/*/cues.log
+videos/vidro/frames/
+videos/vidro/preview/
+videos/vidro/out/
+videos/vidro/*.log

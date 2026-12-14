@@ -1,0 +1,617 @@
+[
+{
+"word": "Oito",
+"start": 0.0,
+"end": 0.24
+},
+{
+"word": "pessoas",
+"start": 0.46,
+"end": 0.68
+},
+{
+"word": "trancadas",
+"start": 0.79,
+"end": 1.28
+},
+{
+"word": "numa",
+"start": 1.28,
+"end": 1.46
+},
+{
+"word": "casa",
+"start": 1.46,
+"end": 1.7
+},
+{
+"word": "de",
+"start": 1.7,
+"end": 1.88
+},
+{
+"word": "vidro.",
+"start": 1.88,
+"end": 2.22
+},
+{
+"word": "Quem",
+"start": 2.48,
+"end": 2.64
+},
+{
+"word": "sair",
+"start": 2.64,
+"end": 2.86
+},
+{
+"word": "por",
+"start": 2.86,
+"end": 3.06
+},
+{
+"word": "último",
+"start": 3.06,
+"end": 3.32
+},
+{
+"word": "leva",
+"start": 3.32,
+"end": 3.52
+},
+{
+"word": "quinhentos",
+"start": 3.52,
+"end": 3.94
+},
+{
+"word": "mil",
+"start": 3.94,
+"end": 4.4
+},
+{
+"word": "reais!",
+"start": 4.4,
+"end": 4.8
+},
+{
+"word": "Mas",
+"start": 5.04,
+"end": 5.18
+},
+{
+"word": "tem",
+"start": 5.18,
+"end": 5.34
+},
+{
+"word": "um",
+"start": 5.34,
+"end": 5.4
+},
+{
+"word": "detalhe:",
+"start": 5.4,
+"end": 5.84
+},
+{
+"word": "a",
+"start": 6.14,
+"end": 6.24
+},
+{
+"word": "cada",
+"start": 6.24,
+"end": 6.48
+},
+{
+"word": "hora,",
+"start": 6.48,
+"end": 6.8
+},
+{
+"word": "a",
+"start": 7.05,
+"end": 7.26
+},
+{
+"word": "casa",
+"start": 7.26,
+"end": 7.52
+},
+{
+"word": "encolhe!",
+"start": 7.73,
+"end": 8.18
+},
+{
+"word": "Ei,",
+"start": 8.36,
+"end": 8.62
+},
+{
+"word": "para",
+"start": 8.86,
+"end": 8.98
+},
+{
+"word": "de",
+"start": 8.98,
+"end": 9.14
+},
+{
+"word": "me",
+"start": 9.14,
+"end": 9.2
+},
+{
+"word": "empurrar!",
+"start": 9.2,
+"end": 9.64
+},
+{
+"word": "Não",
+"start": 10.08,
+"end": 10.22
+},
+{
+"word": "tem",
+"start": 10.26,
+"end": 10.46
+},
+{
+"word": "mais",
+"start": 10.46,
+"end": 10.64
+},
+{
+"word": "espaço",
+"start": 10.8,
+"end": 11.08
+},
+{
+"word": "aqui",
+"start": 11.08,
+"end": 11.26
+},
+{
+"word": "dentro!",
+"start": 11.26,
+"end": 11.62
+},
+{
+"word": "Quem",
+"start": 12.0,
+"end": 12.2
+},
+{
+"word": "sair",
+"start": 12.2,
+"end": 12.46
+},
+{
+"word": "agora",
+"start": 12.46,
+"end": 12.86
+},
+{
+"word": "leva",
+"start": 13.06,
+"end": 13.34
+},
+{
+"word": "cinco",
+"start": 13.34,
+"end": 13.7
+},
+{
+"word": "mil",
+"start": 13.7,
+"end": 14.0
+},
+{
+"word": "reais.",
+"start": 14.0,
+"end": 14.34
+},
+{
+"word": "Cinco",
+"start": 14.68,
+"end": 15.02
+},
+{
+"word": "mil?",
+"start": 15.02,
+"end": 15.48
+},
+{
+"word": "Tô",
+"start": 15.96,
+"end": 16.14
+},
+{
+"word": "fora!",
+"start": 16.32,
+"end": 16.7
+},
+{
+"word": "Eu",
+"start": 17.0,
+"end": 17.16
+},
+{
+"word": "também!",
+"start": 17.16,
+"end": 17.48
+},
+{
+"word": "Abre",
+"start": 17.94,
+"end": 18.18
+},
+{
+"word": "essa",
+"start": 18.18,
+"end": 18.38
+},
+{
+"word": "porta!",
+"start": 18.38,
+"end": 18.74
+},
+{
+"word": "Desafio",
+"start": 19.06,
+"end": 19.48
+},
+{
+"word": "dois:",
+"start": 19.48,
+"end": 19.74
+},
+{
+"word": "chuva",
+"start": 20.31,
+"end": 20.64
+},
+{
+"word": "de",
+"start": 20.64,
+"end": 20.8
+},
+{
+"word": "slime!",
+"start": 20.8,
+"end": 21.14
+},
+{
+"word": "Tá",
+"start": 21.44,
+"end": 21.56
+},
+{
+"word": "entrando",
+"start": 21.56,
+"end": 21.9
+},
+{
+"word": "no",
+"start": 21.9,
+"end": 22.08
+},
+{
+"word": "meu",
+"start": 22.08,
+"end": 22.16
+},
+{
+"word": "nariz!",
+"start": 22.16,
+"end": 22.62
+},
+{
+"word": "Duda,",
+"start": 22.9,
+"end": 23.18
+},
+{
+"word": "sai",
+"start": 23.66,
+"end": 23.92
+},
+{
+"word": "daqui",
+"start": 23.92,
+"end": 24.02
+},
+{
+"word": "que",
+"start": 24.02,
+"end": 24.2
+},
+{
+"word": "eu",
+"start": 24.2,
+"end": 24.28
+},
+{
+"word": "te",
+"start": 24.28,
+"end": 24.36
+},
+{
+"word": "dou",
+"start": 24.36,
+"end": 24.48
+},
+{
+"word": "cem",
+"start": 24.61,
+"end": 24.82
+},
+{
+"word": "mil.",
+"start": 24.82,
+"end": 25.1
+},
+{
+"word": "Cem",
+"start": 25.51,
+"end": 26.02
+},
+{
+"word": "mil?",
+"start": 26.02,
+"end": 26.3
+},
+{
+"word": "Eu",
+"start": 26.7,
+"end": 26.84
+},
+{
+"word": "vou",
+"start": 26.84,
+"end": 26.94
+},
+{
+"word": "levar",
+"start": 26.94,
+"end": 27.12
+},
+{
+"word": "os",
+"start": 27.12,
+"end": 27.34
+},
+{
+"word": "quinhentos!",
+"start": 27.34,
+"end": 27.56
+},
+{
+"word": "Quem",
+"start": 29.39,
+"end": 29.84
+},
+{
+"word": "desistiu",
+"start": 29.84,
+"end": 30.44
+},
+{
+"word": "foi...",
+"start": 30.57,
+"end": 31.56
+},
+{
+"word": "Kenji",
+"start": 33.04,
+"end": 33.58
+},
+{
+"word": "e",
+"start": 33.58,
+"end": 33.7
+},
+{
+"word": "Caio!",
+"start": 33.7,
+"end": 34.18
+},
+{
+"word": "Último",
+"start": 35.0,
+"end": 35.22
+},
+{
+"word": "desafio:",
+"start": 35.22,
+"end": 35.76
+},
+{
+"word": "a",
+"start": 36.1,
+"end": 36.28
+},
+{
+"word": "casa",
+"start": 36.28,
+"end": 36.52
+},
+{
+"word": "vai",
+"start": 36.52,
+"end": 36.74
+},
+{
+"word": "subir",
+"start": 36.74,
+"end": 37.04
+},
+{
+"word": "até",
+"start": 37.2,
+"end": 37.54
+},
+{
+"word": "as",
+"start": 37.54,
+"end": 37.78
+},
+{
+"word": "nuvens!",
+"start": 37.78,
+"end": 38.24
+},
+{
+"word": "Tá",
+"start": 38.5,
+"end": 38.66
+},
+{
+"word": "balançando!",
+"start": 38.66,
+"end": 39.34
+},
+{
+"word": "Eu",
+"start": 39.62,
+"end": 39.78
+},
+{
+"word": "vou",
+"start": 39.78,
+"end": 39.94
+},
+{
+"word": "pular!",
+"start": 39.94,
+"end": 40.22
+},
+{
+"word": "Eu",
+"start": 40.5,
+"end": 40.62
+},
+{
+"word": "também,",
+"start": 40.62,
+"end": 40.82
+},
+{
+"word": "eu",
+"start": 41.32,
+"end": 41.42
+},
+{
+"word": "não",
+"start": 41.42,
+"end": 41.52
+},
+{
+"word": "aguento",
+"start": 41.52,
+"end": 41.9
+},
+{
+"word": "mais!",
+"start": 41.9,
+"end": 42.18
+},
+{
+"word": "Eu",
+"start": 42.46,
+"end": 42.6
+},
+{
+"word": "quero",
+"start": 42.6,
+"end": 42.84
+},
+{
+"word": "descer!",
+"start": 43.05,
+"end": 43.44
+},
+{
+"word": "Eu",
+"start": 44.12,
+"end": 44.26
+},
+{
+"word": "quero",
+"start": 44.26,
+"end": 44.48
+},
+{
+"word": "descer!",
+"start": 44.48,
+"end": 45.22
+},
+{
+"word": "E",
+"start": 46.4,
+"end": 46.56
+},
+{
+"word": "quem",
+"start": 46.56,
+"end": 46.72
+},
+{
+"word": "leva",
+"start": 46.72,
+"end": 47.22
+},
+{
+"word": "os",
+"start": 47.46,
+"end": 47.74
+},
+{
+"word": "quinhentos",
+"start": 47.74,
+"end": 48.14
+},
+{
+"word": "mil... é...",
+"start": 48.14,
+"end": 48.6
+},
+{
+"word": "Duda!",
+"start": 51.72,
+"end": 52.22
+},
+{
+"word": "Eu",
+"start": 53.1,
+"end": 53.62
+},
+{
+"word": "sou",
+"start": 53.62,
+"end": 53.92
+},
+{
+"word": "rica!",
+"start": 53.92,
+"end": 54.36
+},
+{
+"word": "Eu",
+"start": 54.6,
+"end": 54.7
+},
+{
+"word": "sou",
+"start": 54.7,
+"end": 54.9
+},
+{
+"word": "rica!",
+"start": 54.9,
+"end": 55.32
+}
+]

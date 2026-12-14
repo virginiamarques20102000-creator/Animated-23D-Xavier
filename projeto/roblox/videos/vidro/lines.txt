@@ -1,0 +1,24 @@
+H|[excited] Oito pessoas trancadas numa casa de vidro. Quem sair por último leva quinhentos mil reais!
+H|Mas tem um detalhe: a cada hora, a casa encolhe!
+theo|[annoyed] Ei, para de me empurrar!
+caio|[frustrated] Não tem mais espaço aqui dentro!
+H|[serious] Quem sair agora leva cinco mil reais.
+rafa|[excited] Cinco mil? Tô fora!
+nina|[tired] Eu também! Abre essa porta!
+H|[excited] Desafio dois: chuva de slime!
+kenji|[panicking] Tá entrando no meu nariz!
+leo|[smug] Duda, sai daqui que eu te dou cem mil.
+duda|[laughs] Cem mil? Eu vou levar os quinhentos!
+PAUSE|1.0
+H|[dramatic] Quem desistiu foi...
+PAUSE|1.4
+H|[shouting] Kenji e Caio!
+H|Último desafio: a casa vai subir até as nuvens!
+theo|[scared] Tá balançando! Eu vou pular!
+leo|[desperate] Eu também, eu não aguento mais!
+bia|[crying] Eu quero descer! Eu quero descer!
+PAUSE|1.0
+H|[dramatic] E quem leva os quinhentos mil... é...
+PAUSE|1.6
+H|[shouting] Duda!
+duda|[crying happily] Eu sou rica! Eu sou rica!
