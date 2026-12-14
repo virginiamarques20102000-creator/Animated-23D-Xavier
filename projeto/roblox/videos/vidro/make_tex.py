@@ -1,3 +1,4 @@
+import random
 """Signs for vidro (Pillow)."""
 import os, math
 from PIL import Image, ImageDraw, ImageFont
@@ -52,3 +53,19 @@ outlined(d, (512, 470), "+1", 400, (40, 160, 255))
 outlined(d, (512, 760), "HORA", 150, (30, 30, 40), stroke=(250, 250, 245), sw=2)
 im.save(os.path.join(OUT, "vd_hour.png"))
 print("ok")
+
+# crowd silhouettes with phone lights (for the hall tiers)
+rnd = random.Random(3)
+im = Image.new("RGB", (2048, 512), (14, 10, 30)); d = ImageDraw.Draw(im)
+for row in range(4):
+    y = 140 + row * 110
+    for i in range(36):
+        x = i * 58 + (row % 2) * 29 + rnd.randint(-8, 8)
+        c = (24 + row * 6, 18 + row * 4, 50 + row * 8)
+        d.rounded_rectangle((x - 22, y, x + 22, y + 120), 10, fill=c)
+        d.rounded_rectangle((x - 17, y - 40, x + 17, y - 4), 8, fill=c)
+        if rnd.random() < 0.35:
+            col = rnd.choice([(255, 255, 255), (120, 230, 255), (255, 120, 220), (255, 230, 120)])
+            d.rectangle((x + 10, y - 50, x + 22, y - 30), fill=col)
+im.save(os.path.join(OUT, "vd_crowd.png"))
+print("crowd ok")

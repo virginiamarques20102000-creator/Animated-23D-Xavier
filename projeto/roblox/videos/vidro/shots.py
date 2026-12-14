@@ -44,7 +44,9 @@ def prize(t_open=None, loc=CASE_P):
 
 
 def host(t0, t1, expr="grin"):
-    return story._live(skins.host(), t0, t1, expr)
+    ch = skins.host()
+    ch.root.scale = tuple(v * CS for v in ch.root.scale)
+    return story._live(ch, t0, t1, expr)
 
 
 
@@ -57,6 +59,7 @@ def contestant(key, t0, t1, expr="neutral"):
             rot=(90, 0, 0), parent=ch.hip, coll=ch.coll)
         text(ch.name + "_num", str(num), (0.52, -0.66, 1.54), 0.42, mat("ink", hexc("#18181f"), 0.6), extrude=0.01,
              coll=ch.coll, parent=ch.hip, font=skins.FONT)
+    ch.root.scale = tuple(v * CS for v in ch.root.scale)
     return story._live(ch, t0, t1, expr)
 
 
@@ -167,19 +170,130 @@ def grey_clouds(z, n=46, spread=70, seed=2, sea=True):
     mat("cloud_white", (0.42, 0.44, 0.48), 0.95, emit=(0.1, 0.1, 0.12), estr=0.4)
     W.cloud_field("gc", (0, 0, z), (spread, spread, 3), n, seed=seed, scale=(2.2, 4.2))
     if sea:
-        plane("cloud_sea", 600, 600, (0, 0, z - 2.0), mat("cloud_sea", (0.3, 0.32, 0.35), 0.95, emit=(0.06, 0.06, 0.07), estr=0.3))
+        plane("cloud_sea", 2 * HALL_X - 2, HALL_Y1 - HALL_Y0 - 2, (0, (HALL_Y0 + HALL_Y1) / 2, z - 2.0), mat("cloud_sea", (0.3, 0.32, 0.35), 0.95, emit=(0.06, 0.06, 0.07), estr=0.3))
 
 
 
 def white_clouds(z, n=46, spread=70, seed=2):
     mat("cloud_white", (0.98, 0.9, 0.82), 0.9, emit=(0.9, 0.6, 0.4), estr=0.25)
     W.cloud_field("wc", (0, 0, z), (spread, spread, 3), n, seed=seed, scale=(2.2, 4.2))
-    plane("cloud_sea", 600, 600, (0, 0, z - 2.0), mat("cloud_sea", (0.95, 0.8, 0.7), 0.95, emit=(0.8, 0.5, 0.35), estr=0.25))
+    plane("cloud_sea", 2 * HALL_X - 2, HALL_Y1 - HALL_Y0 - 2, (0, (HALL_Y0 + HALL_Y1) / 2, z - 2.0), mat("cloud_sea", (0.95, 0.8, 0.7), 0.95, emit=(0.8, 0.5, 0.35), estr=0.25))
 
+
+
+
+# ================================================================== the giant hall (indoor TV studio)
+HALL_X, HALL_Y0, HALL_Y1, HALL_H = 72.0, -95.0, 72.0, 100.0
+CS = 0.75                            # character scale: the house and the hall read huge around them
+HZ = 4.62 * CS                       # root -> head centre
+
+
+def _aim(ob, src, dst):
+    d = Vector(src) - Vector(dst)
+    ob.rotation_euler = d.to_track_quat("Z", "Y").to_euler()
+
+
+def hall(mode="show", fz=0.0, flashes=(), screen="vd_show"):
+    """Giant dark studio hall: glossy floor with a neon grid, round neon stage, a huge LED screen on the
+    back wall, light strips, audience tiers with phone lights, ceiling trusses with coloured spots and
+    visible beams. mode: show (party colours), storm (dim blue, strobe flashes), gold (winner)."""
+    W.sky(0.2, top=(0.006, 0.004, 0.02), bottom=(0.03, 0.015, 0.06))
+    cy, ly = (HALL_Y0 + HALL_Y1) / 2, HALL_Y1 - HALL_Y0
+    plane("hall_floor", 2 * HALL_X, ly, (0, cy, -0.02), mat("hall_floor", hexc("#140c30"), 0.16, 0.4))
+    grid_c = {"show": "#2ad4ff", "storm": "#3a5cff", "gold": "#ffc23a"}[mode]
+    Mg = mat("hall_grid_" + mode, hexc(grid_c), 0.3, emit=hexc(grid_c), estr=1.6)
+    for i in range(-5, 6):
+        box(f"gx{i}", (0.12, ly, 0.03), (i * 12, cy, 0.0), Mg, 0.0)
+    for j in range(-7, 6):
+        box(f"gy{j}", (2 * HALL_X, 0.12, 0.03), (0, j * 12, 0.0), Mg, 0.0)
+    # round stage with two neon rings
+    rim_c = {"show": "#ff2fd0", "storm": "#5a7cff", "gold": "#ffd23c"}[mode]
+    Mrim = mat("hall_rim_" + mode, hexc(rim_c), 0.3, emit=hexc(rim_c), estr=4.0)
+    cyl("stage_rim", 26.5, 0.3, (0, 0, -0.06), Mrim, 96)
+    cyl("stage", 26.0, 0.36, (0, 0, -0.04), mat("stage", hexc("#24104a"), 0.22, 0.3), 96)
+    cyl("stage_ring", 18.4, 0.02, (0, 0, 0.15), Mrim, 96)
+    cyl("stage_in", 18.0, 0.02, (0, 0, 0.16), mat("stage", hexc("#24104a"), 0.22, 0.3), 96)
+    # walls
+    Mw = mat("hall_wall", hexc("#0e0a24"), 0.6)
+    box("wall_back", (2 * HALL_X, 1.0, HALL_H), (0, HALL_Y1, HALL_H / 2), Mw, 0.0)
+    for sx in (-1, 1):
+        box(f"wall_side{sx}", (1.0, ly, HALL_H), (sx * HALL_X, cy, HALL_H / 2), Mw, 0.0)
+    plane("ceiling", 2 * HALL_X, ly, (0, cy, HALL_H), Mw)
+    # giant LED screen
+    sc_e = {"show": 1.3, "storm": 0.5, "gold": 1.6}[mode]
+    card("screen", 64, 24, (0, HALL_Y1 - 0.7, 30), img_mat(screen + "_hall", os.path.join(TEX, screen + ".png"), 0.4, emit=sc_e), "-Y")
+    box("screen_frame", (66.5, 0.4, 26.5), (0, HALL_Y1 - 0.4, 30), Mrim, 0.0)
+    # light strips (vertical on all walls, horizontal bands on the back)
+    cols = {"show": ("#2ad4ff", "#ff2fd0", "#9b5cff"), "storm": ("#3a5cff", "#1a2a6a", "#5a7cff"),
+            "gold": ("#ffd23c", "#ff9a2a", "#fff0a0")}[mode]
+    Ms = [mat(f"strip_{mode}{k}", hexc(c), 0.3, emit=hexc(c), estr=3.0) for k, c in enumerate(cols)]
+    for i, x in enumerate(range(-66, 67, 12)):
+        if abs(x) > 34:
+            box(f"vs_b{i}", (0.7, 0.3, HALL_H), (x, HALL_Y1 - 0.6, HALL_H / 2), Ms[i % 3], 0.0)
+    for k, z in enumerate((48, 62, 76, 90)):
+        box(f"hs_b{k}", (2 * HALL_X, 0.3, 0.7), (0, HALL_Y1 - 0.6, z), Ms[k % 3], 0.0)
+    for sx in (-1, 1):
+        for i, y in enumerate(range(-80, 70, 14)):
+            box(f"vs_s{sx}{i}", (0.3, 0.7, HALL_H), (sx * (HALL_X - 0.6), y, HALL_H / 2), Ms[(i + 1) % 3], 0.0)
+        for k, z in enumerate((40, 60, 80)):
+            box(f"hs_s{sx}{k}", (0.3, ly, 0.7), (sx * (HALL_X - 0.6), cy, z), Ms[(k + 2) % 3], 0.0)
+    # audience tiers with phone lights
+    Mt = mat("tier", hexc("#1c1440"), 0.5)
+    Mc = img_mat("vd_crowd", os.path.join(TEX, "vd_crowd.png"), 0.6, emit=0.9 if mode != "storm" else 0.5)
+    for sx in (-1, 1):
+        for i in range(3):
+            top = 4 + i * 7
+            x = sx * (52 + i * 5)
+            box(f"tier{sx}{i}", (5, 130, top), (x, -12, top / 2), Mt, 0.0)
+            box(f"tier_led{sx}{i}", (0.2, 130, 0.3), (x - sx * 2.55, -12, top - 0.2), Ms[i % 3], 0.0)
+            for j, y in enumerate((-60, -12, 36)):
+                card(f"crowd{sx}{i}{j}", 48, 12, (x - sx * 1.5, y, top + 5.6), Mc, "+X" if sx < 0 else "-X")
+    # ceiling trusses, a crane trolley and coloured spots with visible beams
+    Mtr = mat("truss", hexc("#2b2b38"), 0.4, metal=0.6)
+    zt = HALL_H - 8
+    for x in range(-48, 49, 24):
+        box(f"trx{x}", (1.2, ly, 1.2), (x, cy, zt), Mtr, 0.05)
+    for y in range(-72, 61, 24):
+        box(f"try{y}", (2 * HALL_X, 1.2, 1.2), (0, y, zt), Mtr, 0.05)
+    box("crane_trolley", (6, 4, 3), (0, 0, zt - 2.2), mat("crane", hexc("#ffc23a"), 0.4, 0.4), 0.1)
+    tgt = (0, 0, fz + 4)
+    spot_c = {"show": ("#ff2fd0", "#2ad4ff", "#9b5cff", "#ffd23c"), "storm": ("#5a7cff",) * 4,
+              "gold": ("#ffd23c", "#fff0a0", "#ff9a2a", "#ffd23c")}[mode]
+    beam_a = {"show": 0.07, "storm": 0.035, "gold": 0.09}[mode]
+    for i, (x, y) in enumerate(((-36, -24), (36, -24), (-30, 30), (30, 30), (-48, 6), (48, 6))):
+        c = spot_c[i % 4]
+        src = (x, y, zt - 1)
+        dz = Vector(src) - Vector(tgt)
+        light(f"spot{i}", "SPOT", src, 90000 if mode != "storm" else 30000, tuple(hexc(c)[:3]), 1.0,
+              target=tgt, spot=14, blend=0.4)
+        L = dz.length
+        bm = cyl(f"beam{i}", 4.5, L, tuple(Vector(tgt) + dz / 2), mat(f"beam_{mode}{i % 4}", hexc(c), 0.5,
+                 emit=hexc(c), estr=1.0, alpha=beam_a), 24, r2=0.6)
+        _aim(bm, src, tgt)
+        bm.visible_shadow = False
+    # key / fill / rim for the people
+    light("hall_key", "AREA", (0, -16, fz + 30), 16000 if mode != "storm" else 7000,
+          (1.0, 0.92, 0.82) if mode != "gold" else (1.0, 0.8, 0.5), 30, rot=(28, 0, 0))
+    light("hall_fill", "AREA", (0, -44, fz + 10), 5000, (0.8, 0.75, 1.0), 20, rot=(82, 0, 0), shadow=False)
+    light("hall_rim", "AREA", (0, 22, fz + 22), 6000, tuple(hexc(cols[0])[:3]), 20, rot=(-45, 0, 0), shadow=False)
+    if flashes:
+        fl = light("strobe", "AREA", (0, -20, HALL_H - 4), 0.0, (0.85, 0.9, 1.0), 60, shadow=False)
+        for t in flashes:
+            fl.data.energy = 0
+            fl.data.keyframe_insert("energy", frame=F(t - 0.05))
+            fl.data.energy = 90000
+            fl.data.keyframe_insert("energy", frame=F(t))
+            fl.data.energy = 15000
+            fl.data.keyframe_insert("energy", frame=F(t + 0.08))
+            fl.data.energy = 70000
+            fl.data.keyframe_insert("energy", frame=F(t + 0.14))
+            fl.data.energy = 0
+            fl.data.keyframe_insert("energy", frame=F(t + 0.4))
+            sfx(t + 0.1, "boom", 0.45)
 
 
 # ================================================================== the glass house
-HW, HD, HH = 15.0, 9.4, 9.0        # inner width (x), depth (y), height at scale 1
+HW, HD, HH = 15.0, 9.4, 10.5        # inner width (x), depth (y), height at scale 1
 HF = 0.5                            # floor top
 S1, S2 = 0.84, 0.72                 # after the 1st and 2nd "hour"
 T_SHR1 = (w(22), w(24) + 0.3)       # "a casa encolhe!"
@@ -219,7 +333,7 @@ def house(t0=None, t1=None, s=None, name="house", loc=(0, 0, 0), door_t=(), slim
     Mg = mat("glass", hexc("#e8fbff"), 0.02, alpha=0.05, spec=0.9)
     Mf = mat("hframe", hexc("#ffd23c"), 0.25, 0.85)
     Msh = mat("shine", hexc("#ffffff"), 0.1, emit=hexc("#ffffff"), estr=0.8, alpha=0.14)
-    box(name + "_base", (w_ + 1.2, d_ + 1.2, HF), (0, 0, HF / 2), mat("hbase", hexc("#ff3fa4"), 0.35), 0.1, parent=root)
+    box(name + "_base", (w_ + 1.2, d_ + 1.2, HF), (0, 0, HF / 2), mat("hbase", hexc("#1c1236"), 0.3, 0.3), 0.1, parent=root)
     box(name + "_floor", (w_, d_, 0.06), (0, 0, HF + 0.01), mat("hfloor", hexc("#f6f2ff"), 0.4), 0.0, parent=root)
     cyl(name + "_neon", 0.08, 1, (0, 0, 0), Mf, 8, parent=root).hide_render = True
     # glass panes (front/back/left, right wall split around the door)
@@ -257,6 +371,24 @@ def house(t0=None, t1=None, s=None, name="house", loc=(0, 0, 0), door_t=(), slim
         key(hinge, "rotation_euler", F(td + 0.95), (0, 0, math.radians(-95)))
         key(hinge, "rotation_euler", F(td + 1.25), (0, 0, 0))
         sfx(td, "door", 0.8)
+    # luxury: neon base trim, red carpet to the door, chandelier, roof sign
+    Mn = mat("hneon", hexc("#ff2fd0"), 0.2, emit=hexc("#ff2fd0"), estr=4.0)
+    for sy in (-1, 1):
+        box(f"{name}_nb{sy}", (w_ + 1.3, 0.14, 0.14), (0, sy * (d_ + 1.2) / 2, HF - 0.05), Mn, 0.0, parent=root)
+    for sx in (-1, 1):
+        box(f"{name}_nbx{sx}", (0.14, d_ + 1.3, 0.14), (sx * (w_ + 1.2) / 2, 0, HF - 0.05), Mn, 0.0, parent=root)
+    box(name + "_carpet", (7.0, 2.6, 0.06), (w_ / 2 + 4.1, 0, 0.03), mat("carpet", hexc("#c8102e"), 0.7), 0.0, parent=root)
+    for k in range(2):
+        box(f"{name}_step{k}", (0.6, 2.6, HF * (1 - k * 0.5)), (w_ / 2 + 0.9 + k * 0.6, 0, HF * (1 - k * 0.5) / 2), Mf, 0.02, parent=root)
+    cz = HF + h_ - 1.6
+    cyl(name + "_chrod", 0.05, 1.4, (0, 0, HF + h_ - 0.7), Mf, 8, parent=root)
+    sphere(name + "_chand", 0.55, (0, 0, cz), Mf, (1, 1, 0.6), seg=16, parent=root)
+    Mbulb = mat("chbulb", hexc("#fff2c0"), 0.2, emit=hexc("#ffe08a"), estr=6.0)
+    for k in range(8):
+        a = k / 8 * math.tau
+        sphere(f"{name}_chb{k}", 0.16, (math.cos(a) * 0.95, math.sin(a) * 0.95, cz - 0.15), Mbulb, seg=8, parent=root)
+    if front:
+        card(name + "_roofsign", 7.2, 2.7, (0, -d_ / 2 + 0.6, HF + h_ + 1.6), img_mat("vd_show", os.path.join(TEX, "vd_show.png"), 0.4, emit=1.0), "-Y", parent=root)
     # LED strip on the roof edge
     box(name + "_led", (w_ + 0.5, 0.12, 0.12), (0, -d_ / 2 - 0.18, HF + h_ - 0.2), mat("hled", hexc("#2ad4ff"), 0.2, emit=hexc("#2ad4ff"), estr=4.0), 0.0, parent=root)
     if slime:
@@ -399,9 +531,9 @@ def house_cam(cam, t0, t1, d0=16.5, d1=15.0, x=0.6, z=6.8, tz=3.3, lens=22):
 def face_cam(cam, t0, t1, k, t_pos=None, d0=6.2, d1=5.2, side=0.6, lens=28, dz=0.0, s=None):
     """Close-up of one contestant through the front glass."""
     p = Vector(hpos(k, t_pos if t_pos is not None else t0, s))
-    hd = p + Vector((0, 0, 4.0 + dz))
-    cam.key(t0, tuple(hd + Vector((side, -d0, 0.7))), tuple(hd), lens=lens, focus=tuple(hd), fstop=2.8)
-    cam.key(t1, tuple(hd + Vector((side * 0.7, -d1, 0.6))), tuple(hd), lens=lens, focus=tuple(hd), fstop=2.8)
+    hd = p + Vector((0, 0, HZ + dz * CS))
+    cam.key(t0, tuple(hd + Vector((side, -d0, 0.7)) * CS), tuple(hd), lens=lens, focus=tuple(hd), fstop=2.8)
+    cam.key(t1, tuple(hd + Vector((side * 0.7, -d1, 0.6)) * CS), tuple(hd), lens=lens, focus=tuple(hd), fstop=2.8)
     cam.handheld(0.5)
 
 
@@ -418,7 +550,7 @@ def exit_run(c, t, k, s, dur=1.2, mode="run"):
 # ------------------------------------------------------------------ INTRO
 @S(1, 0, 7, "HOOK: crane down to the glass house, all eight inside knocking on the glass")
 def s01(t0, t1):
-    show_set()
+    hall("show")
     house(t0, t1)
     cs = inside(t0, t1)
     for i, (k, c) in enumerate(cs.items()):
@@ -438,11 +570,11 @@ def s01(t0, t1):
 
 @S(2, 7, 11, "Host on his stand in front of the house: 'Quem sair por ultimo...'")
 def s02(t0, t1):
-    show_set()
+    hall("show")
     house(t0, t1)
     cs = inside(t0, t1)
     for k, c in cs.items():
-        look_at(c, t0 + 0.3, up(HOST_AT, 4.6))
+        look_at(c, t0 + 0.3, up(HOST_AT, HZ))
     H = host_at_stand(t0, t1, "grin")
     H.act(t0 + 0.05, "point_l", expr="grin")
     lips(H, t0, t1)
@@ -454,7 +586,7 @@ def s02(t0, t1):
 
 @S(3, 11, 15, "'...leva quinhentos mil reais!' the briefcase pops open")
 def s03(t0, t1):
-    show_set()
+    hall("show")
     house(t0, t1)
     inside(t0, t1)
     to = t0 + 0.15
@@ -469,16 +601,16 @@ def s03(t0, t1):
 
 @S(4, 15, 19, "Host close on his stand: 'Mas tem um detalhe:' smug")
 def s04(t0, t1):
-    show_set()
+    hall("show")
     house(t0, t1)
     inside(t0, t1)
     H = host_at_stand(t0, t1, "smug")
     H.act(t0 + 0.05, "think", expr="smug")
     lips(H, t0, t1)
-    hd = Vector(HOST_AT) + Vector((0, 0, 4.3))
+    hd = Vector(HOST_AT) + Vector((0, 0, HZ))
     cam = Cam()
-    cam.key(t0, tuple(hd + Vector((1.2, -8.5, 0.6))), tuple(hd), lens=28)
-    cam.key(t1, tuple(hd + Vector((1.0, -7.0, 0.5))), tuple(hd), lens=28)
+    cam.key(t0, tuple(hd + Vector((1.2, -8.5, 0.6)) * CS), tuple(hd), lens=28)
+    cam.key(t1, tuple(hd + Vector((1.0, -7.0, 0.5)) * CS), tuple(hd), lens=28)
     cam.crash(t0 + 0.04, 28, 32, 0.08)
     cam.handheld(0.5)
     sfx(t0, "tension", 0.6)
@@ -486,7 +618,7 @@ def s04(t0, t1):
 
 @S(5, 19, 25, "'a cada hora, a casa encolhe!' +1 HORA clock, the glass walls slide in, everyone squeezed")
 def s05(t0, t1):
-    show_set()
+    hall("show")
     house(t0, t1)
     cs = inside(t0, t1)
     for i, c in enumerate(cs.values()):
@@ -512,7 +644,7 @@ def s05(t0, t1):
 # ------------------------------------------------------------------ CHALLENGE 1: the shrinking house
 @S(6, 25, 30, "Theo squeezed against the glass: 'Ei, para de me empurrar!' Leo shoves")
 def s06(t0, t1):
-    show_set(sign=False)
+    hall("show")
     house(t0, t1, front=False)
     cs = inside(t0, t1, tiredk=0.5)
     T, L = cs["theo"], cs["leo"]
@@ -528,12 +660,12 @@ def s06(t0, t1):
 
 
 def head_of(c):
-    return tuple(Vector(c.root.location) + Vector((0, 0, 4.4)))
+    return tuple(Vector(c.root.location) + Vector((0, 0, HZ)))
 
 
 @S(7, 30, 36, "Caio's face pressed on the glass as the walls close in again: 'Nao tem mais espaco aqui dentro!'")
 def s07(t0, t1):
-    show_set(sign=False)
+    hall("show")
     house(t0, t1, front=False)
     cs = inside(t0, t1, tiredk=0.7)
     C_ = cs["caio"]
@@ -550,11 +682,11 @@ def s07(t0, t1):
 
 @S(8, 36, 43, "Host on his stand with a stack of cash, the squeezed house behind: 'Quem sair agora leva cinco mil reais.'")
 def s08(t0, t1):
-    show_set()
+    hall("show")
     house(t0, t1)
     cs = inside(t0, t1, tiredk=0.8)
     for c in cs.values():
-        look_at(c, t0 + 0.6, up(HOST_AT, 4.6))
+        look_at(c, t0 + 0.6, up(HOST_AT, HZ))
     H = host_at_stand(t0, t1, "smug")
     cash(H)
     H.act(t0 + 0.05, "reach", expr="smug", armR=(110, 8))
@@ -569,7 +701,7 @@ def s08(t0, t1):
 
 @S(9, 43, 47, "Rafa: 'Cinco mil? To fora!' - he bolts out of the door")
 def s09(t0, t1):
-    show_set(sign=False)
+    hall("show")
     td = w(45) - 0.1
     house(t0, t1, door_t=(td,))
     cs = inside(t0, t1, who=[k for k in CAST if k != "rafa"], tiredk=0.8)
@@ -589,7 +721,7 @@ def s09(t0, t1):
 
 @S(10, 47, 52, "Nina: 'Eu tambem! Abre essa porta!' - she pounds the glass, the door opens, she runs")
 def s10(t0, t1):
-    show_set(sign=False)
+    hall("show")
     td = w(51)
     house(t0, t1, door_t=(td,))
     cs = inside(t0, t1, who=[k for k in CAST if k not in ("rafa", "nina")], tiredk=0.8)
@@ -618,7 +750,7 @@ T_SL = w(54)
 
 @S(11, 52, 57, "Host on his stand with the DESAFIO 2 sign: 'Desafio dois: chuva de slime!' - the sprinklers open")
 def s11(t0, t1):
-    show_set(sign=False)
+    hall("show")
     card("d2_sign", 16, 6.0, (0, 16, 16), img_mat("vd_d2", os.path.join(TEX, "vd_d2.png"), 0.4, emit=0.5), "-Y")
     house(t0, t1, s=S2, slime=(T_SL, T_SL + 3.5))
     slime_rain(T_SL, t1, S2)
@@ -638,7 +770,7 @@ def s11(t0, t1):
 
 
 def slime_scene(t0, t1, who=LEFT2, expr="panic"):
-    show_set(sign=False)
+    hall("show")
     house(t0, t1, s=S2, slime=(T_SL, T_SL + 3.5), front=False)
     slime_rain(t0, t1, S2, n=30)
     cs = inside(t0, t1, who=who, s=S2, expr=expr, tiredk=0.4)
@@ -668,17 +800,17 @@ def s13(t0, t1):
     L.act(t0 + 0.05, "lean", expr="smug")
     lips(L, t0, t1)
     D.face(t0 + 0.2, "sus")
-    mid = (Vector(hpos("leo", t0, S2)) + Vector(hpos("duda", t0, S2))) / 2 + Vector((0, 0, 4.0))
+    mid = (Vector(hpos("leo", t0, S2)) + Vector(hpos("duda", t0, S2))) / 2 + Vector((0, 0, HZ))
     cam = Cam()
-    cam.key(t0, tuple(mid + Vector((0.5, -10.5, 1.4))), tuple(mid), lens=26)
-    cam.key(t1, tuple(mid + Vector((0.3, -9.2, 1.2))), tuple(mid), lens=26)
+    cam.key(t0, tuple(mid + Vector((0.5, -10.5, 1.4)) * CS), tuple(mid), lens=26)
+    cam.key(t1, tuple(mid + Vector((0.3, -9.2, 1.2)) * CS), tuple(mid), lens=26)
     cam.handheld(0.5)
 
 
 @ST(14, w(71), w(78), "Duda laughs: 'Cem mil? Eu vou levar os quinhentos!' - behind her Kenji and Caio sneak out the door")
 def s14(t0, t1):
     td = w(77) + 0.5
-    show_set(sign=False)
+    hall("show")
     house(t0, t1, s=S2, slime=(T_SL, T_SL + 3.5), door_t=(td,), front=False)
     slime_rain(t0, t1, S2, n=30)
     cs = inside(t0, t1, who=("theo", "bia", "leo", "duda"), s=S2, tiredk=0.4)
@@ -692,10 +824,10 @@ def s14(t0, t1):
         c.pose(t0, loc=hpos(k, t0, S2), rot=90)
         slimed(c)
         exit_run(c, td, k, S2, 1.6)
-    hd = Vector(hpos("duda", t0, S2)) + Vector((0, 0, 4.0))
+    hd = Vector(hpos("duda", t0, S2)) + Vector((0, 0, HZ))
     cam = Cam()
-    cam.key(t0, tuple(hd + Vector((-1.6, -6.4, 0.8))), tuple(hd + Vector((0.6, 0, 0))), lens=26)
-    cam.key(t1, tuple(hd + Vector((-2.2, -7.6, 1.0))), tuple(hd + Vector((1.2, 0, 0))), lens=26)
+    cam.key(t0, tuple(hd + Vector((-1.6, -6.4, 0.8)) * CS), tuple(hd + Vector((0.6, 0, 0)) * CS), lens=26)
+    cam.key(t1, tuple(hd + Vector((-2.2, -7.6, 1.0)) * CS), tuple(hd + Vector((1.2, 0, 0)) * CS), lens=26)
     cam.handheld(0.5)
     sfx(t0 + 0.1, "splat", 0.5)
 
@@ -705,7 +837,7 @@ OUT2 = {"kenji": (9.0, -5.6, 0.0), "caio": (11.0, -3.6, 0.0)}
 
 
 def jury2(t0, t1, front=True):
-    show_set()
+    hall("show")
     house(t0, t1, s=S2, slime=(T_SL, T_SL + 3.5), front=front)
     cs = inside(t0, t1, who=("theo", "bia", "leo", "duda"), s=S2, tiredk=0.6)
     for c in cs.values():
@@ -758,10 +890,10 @@ def out_close2(t0, t1, k, wi):
     tb = w(wi) + 0.05
     sfx(tb, "buzzer")
     c.act(tb + 0.12, "hands_head", expr="cry")
-    hd = p + Vector((0, 0, 4.0))
+    hd = p + Vector((0, 0, HZ))
     cam = Cam()
-    cam.key(t0, tuple(hd + camd * 6.5 + Vector((0, 0, 0.6))), tuple(hd), lens=30)
-    cam.key(t1, tuple(hd + camd * 5.4 + Vector((0, 0, 0.5))), tuple(hd), lens=30)
+    cam.key(t0, tuple(hd + (camd * 6.5 + Vector((0, 0, 0.6))) * CS), tuple(hd), lens=30)
+    cam.key(t1, tuple(hd + (camd * 5.4 + Vector((0, 0, 0.5))) * CS), tuple(hd), lens=30)
     cam.crash(t0 + 0.04, 30, 36, 0.07)
     cam.handheld(0.6)
 
@@ -845,8 +977,7 @@ def jump_out(c, root, k, t, dur=1.1):
 
 @S(20, 84, 86, "INDOOR 'Ultimo desafio:' grey night, the slimy house on the ground hooked to a crane cable, DESAFIO FINAL sign, lightning")
 def s20(t0, t1):
-    night_world(flashes=(t0 + 0.2,))
-    plane("grass", 400, 400, (0, 0, -0.02), mat("grass_n", hexc("#2b3a2a"), 0.9))
+    hall("storm", flashes=(t0 + 0.2,), screen="vd_d3")
     card("d3_sign", 14, 5.25, (0, 14, 13), img_mat("vd_d3", os.path.join(TEX, "vd_d3.png"), 0.4, emit=0.7), "-Y")
     root = cable_house(t0, t1, 0.0, sway=False)
     cast_in(root, t0, t1, FIN, "worried")
@@ -860,7 +991,7 @@ def s20(t0, t1):
 
 @S(21, 86, 93, "INDOOR 'a casa vai subir ate as nuvens!' the house is hoisted up through grey clouds")
 def s21(t0, t1):
-    night_world(flashes=(t1 - 0.6,))
+    hall("storm", flashes=(t1 - 0.6,), screen="vd_d3")
     grey_clouds(ZT - 20)
     root = cable_house(t0, t1, 2.0, ZT, (t0 + 0.2, t1 + 0.4))
     cs = cast_in(root, t0, t1, FIN, "scared")
@@ -877,7 +1008,7 @@ def s21(t0, t1):
 
 
 def sky3(t0, t1, flashes=(), door_t=(), who=FIN, expr="scared", front=True):
-    night_world(flashes=flashes)
+    hall("storm", fz=ZT, flashes=flashes, screen="vd_d3")
     grey_clouds(ZT - 20)
     root = cable_house(t0, t1, ZT, door_t=door_t, front=front)
     cs = cast_in(root, t0, t1, who, expr)
@@ -929,10 +1060,10 @@ def s24(t0, t1):
     for k in range(4):
         sfx(t0 + 0.3 + k * 0.6, "window", 0.5)
     D.act(t0 + 0.3, "cross", expr="determined")
-    mid = Vector((0.0, -1.5, ZT + 5.0))
+    mid = Vector((0.0, -1.5, ZT + HF + HZ))
     cam = Cam()
-    cam.key(t0, tuple(mid + Vector((0.6, -12.5, 1.0))), tuple(mid), lens=25)
-    cam.key(t1, tuple(mid + Vector((0.4, -11.0, 0.8))), tuple(mid), lens=25)
+    cam.key(t0, tuple(mid + Vector((0.6, -12.5, 1.0)) * 0.85), tuple(mid), lens=25)
+    cam.key(t1, tuple(mid + Vector((0.4, -11.0, 0.8)) * 0.85), tuple(mid), lens=25)
     cam.handheld(0.7)
 
 
@@ -980,10 +1111,10 @@ def s26(t0, t1):
     for c in cs.values():
         tired(c, t0 - 0.3, 0.7)
         c.face(t0 + 0.05, "scared")
-    mid = Vector((0.0, -1.5, ZT + 5.0))
+    mid = Vector((0.0, -1.5, ZT + HF + HZ))
     cam = Cam()
-    cam.key(t0, tuple(mid + Vector((0.3, -12.0, 0.8))), tuple(mid), lens=26)
-    cam.key(t1, tuple(mid + Vector((0.2, -10.6, 0.7))), tuple(mid), lens=26)
+    cam.key(t0, tuple(mid + Vector((0.3, -12.0, 0.8)) * 0.85), tuple(mid), lens=26)
+    cam.key(t1, tuple(mid + Vector((0.2, -10.6, 0.7)) * 0.85), tuple(mid), lens=26)
     cam.handheld(0.8)
     sfx(t0, "drumroll", 0.9)
 
@@ -1004,7 +1135,7 @@ def s27(t0, t1):
 
 @S(28, 116, 117, "'Duda!' - the sun bursts over the clouds, host points from his floating stand, Duda alone in the house")
 def s28(t0, t1):
-    W.golden_hour(elev=6, az=-30, strength=14)
+    hall("gold", fz=ZT)
     white_clouds(ZT - 20)
     root = cable_house(t0, t1, ZT, slime=True)
     cs = cast_in(root, t0, t1, ("duda",), "joy")
@@ -1025,7 +1156,7 @@ def s28(t0, t1):
 
 @S(29, 117, None, "Duda: 'Eu sou rica!' crying happily, money confetti rains in the house, pull out over the clouds")
 def s29(t0, t1):
-    W.golden_hour(elev=6, az=-30, strength=14)
+    hall("gold", fz=ZT)
     white_clouds(ZT - 20)
     root = cable_house(t0, t1, ZT, slime=True, front=False)
     cs = cast_in(root, t0, t1, ("duda",), "joy")
@@ -1043,9 +1174,9 @@ def s29(t0, t1):
         b.keyframe_insert("location", frame=F(ts + rnd.uniform(1.4, 2.4)))
         noise(b, "rotation_euler", 0, 0.8, 6)
         noise(b, "rotation_euler", 2, 0.8, 7)
-    hd = Vector((POS3["duda"][0], POS3["duda"][1], ZT + HF + 4.0))
+    hd = Vector((POS3["duda"][0], POS3["duda"][1], ZT + HF + HZ))
     cam = Cam()
-    cam.key(t0, tuple(hd + Vector((0.4, -6.0, 0.6))), tuple(hd), lens=28)
+    cam.key(t0, tuple(hd + Vector((0.4, -6.0, 0.6)) * CS), tuple(hd), lens=28)
     cam.key(t1, tuple(hd + Vector((1.0, -32.0, 7.0))), tuple(hd + Vector((0, 0, 0.5))), lens=24, ease="EASE_IN_OUT")
     cam.handheld(0.5)
     confetti("cf", (0, 0, ZT + 12), (8, 6, 4), t0, n=60)
