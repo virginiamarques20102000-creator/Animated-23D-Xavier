@@ -17,3 +17,5 @@ videos/*/preview_old/
 videos/*/final2.log
 videos/*/cues.log
 videos/*/preview2.log
+videos/*/final[0-9]*.log
+videos/*/cut60.log
