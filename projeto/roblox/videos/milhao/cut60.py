@@ -6,6 +6,9 @@ import numpy as np, soundfile as sf
 
 FPS = 24
 TARGET = 60.0
+# colour grade: livelier colours, deeper shadows, crisper edges
+GRADE = ("eq=saturation=1.3:contrast=1.12:gamma=0.97,vibrance=intensity=0.22,colorbalance=rm=-0.04:rh=-0.05:bh=0.04,"
+         "curves=all='0/0 0.22/0.16 0.75/0.8 1/1',unsharp=5:5:0.55")
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 SRC = os.path.join(ROOT, "videos", "milhao")
 DST = os.path.join(ROOT, "videos", "milhao60")
@@ -82,14 +85,14 @@ json.dump(vj, open(os.path.join(DST, "video.json"), "w"), indent=1)
 print(f"{n} frames, {length:.2f}s, {len(nw)} words, {len(nc)} cues")
 
 subprocess.run([sys.executable, os.path.join(ROOT, "tools", "finish.py"), "milhao60",
-                "--music", os.path.join(DST, "trilha.wav"), "--music-speed", "1.0"], check=True, cwd=ROOT)
+                "--music", os.path.join(DST, "trilha.wav"), "--music-speed", "1.0", "--music-db", "-9"], check=True, cwd=ROOT)
 
 sp = max(1.0, length / TARGET)
 out = os.path.join(DST, "out")
 src = os.path.join(out, "final.mp4")
 fast = os.path.join(out, "final_1min.mp4")
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-filter_complex",
-                f"[0:v]setpts=PTS/{sp:.4f},fps=30[v];[0:a]atempo={sp:.4f}[a]", "-map", "[v]", "-map", "[a]",
+                f"[0:v]setpts=PTS/{sp:.4f},fps=30,{GRADE}[v];[0:a]atempo={sp:.4f}[a]", "-map", "[v]", "-map", "[a]",
                 "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
                 "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", fast], check=True)
 print(f"speed x{sp:.3f} -> {fast}")
