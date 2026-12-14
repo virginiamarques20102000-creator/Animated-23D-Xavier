@@ -20,3 +20,5 @@ videos/*/preview2.log
 videos/*/final[0-9]*.log
 videos/*/cut60.log
 videos/milhao60/
+videos/*/preview[0-9]*.log
+videos/*/cues.log
