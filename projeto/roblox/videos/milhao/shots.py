@@ -717,7 +717,7 @@ def s16(t0, t1):
 
 
 OUT1 = {"caio": (-5.6, -5.8, 0.0), "rafa": (-8.6, -1.2, 0.0), "gabi": (6.6, -4.8, 0.0)}
-OUT_CAM = {"caio": (-4.0, -16.0), "rafa": (-18.0, -6.0), "gabi": (4.0, -16.0)}
+OUT_CAM = {"caio": (-15.0, -13.0), "rafa": (-18.0, -6.0), "gabi": (4.0, -16.0)}
 
 
 def circle_jury(t0, t1, expr_out="worried"):
@@ -786,7 +786,7 @@ def out_close(t0, t1, k, wi):
     c.face(t0, "scared")
     tb = w(wi) + 0.05
     sfx(tb, "buzzer")
-    c.act(tb + 0.12, "hands_head" if k == "caio" else "slump", expr="cry")
+    c.act(tb + 0.12, "slump" if k == "rafa" else "hands_head", expr="cry")
     p = Vector(OUT1[k])
     d = (Vector(OUT_CAM[k] + (0,)) - p).normalized()
     side = Vector((-d.y, d.x, 0))
@@ -828,6 +828,164 @@ def s20d(t0, t1):
     cam.handheld(0.6)
     confetti("cf", (0, 0, 14), (10, 10, 6), t0 - 0.2, n=80)
     sfx(t0 - 0.2, "cheer")
+
+# ================================================================== CHALLENGE 2: the slime course (colourful)
+TOP = 3.0                                   # platform tops
+PL = {1: (-12, -2), 2: (-8, 2), 3: (-4, -2), 4: (0, 2), 5: (4, -2), 6: (8, 2), 7: (12, -2)}
+SW_C = (2.0, 0.0)                           # spinning sweeper post
+SW_R = 7.4
+SLIME_Z = 0.4
+T_THEO = E(95) + 0.15 + 0.45                # the arm hits Theo
+
+
+def sw_angle(t):
+    """Arm direction (deg); it lines up with Theo's platform at T_THEO and turns 45 deg/s."""
+    a_theo = math.degrees(math.atan2(PL[6][1] - SW_C[1], PL[6][0] - SW_C[0]))
+    return a_theo + 45.0 * (t - T_THEO)
+
+
+def P(n, dz=0.0):
+    x, y = PL[n]
+    return (x, y, TOP + dz)
+
+
+START = (-18.0, 0.0)
+FINISH = (18.0, 0.0)
+
+
+def deck_pos(side, dx=0.0, dy=0.0):
+    c = START if side == "start" else FINISH
+    return (c[0] + dx, c[1] + dy, TOP)
+
+
+def slime_course(t0, t1):
+    W.sky(1.0)
+    plane("grass", 400, 400, (0, 0, -0.02), mat("grass", hexc("#6cbf4a"), 0.9))
+    # the slime pool
+    Msl = mat("slime", hexc("#7dff2a"), 0.06, emit=hexc("#4ee01a"), estr=0.35, coat=0.6)
+    pool = plane("slime", 34, 20, (0, 0, SLIME_Z), Msl)
+    noise(pool, "location", 2, 0.05, 8)
+    Mw = [mat("tube_pink", hexc("#ff4fa3"), 0.3), mat("tube_cyan", hexc("#2ad4ff"), 0.3), mat("tube_yel", hexc("#ffd92e"), 0.3)]
+    for i in range(9):
+        cyl(f"tubeN{i}", 1.0, 3.8, (-15.2 + i * 3.8, 10.6, 0.9), Mw[i % 3], 24, rot=(0, 90, 0))
+        cyl(f"tubeS{i}", 1.0, 3.8, (-15.2 + i * 3.8, -10.6, 0.9), Mw[(i + 1) % 3], 24, rot=(0, 90, 0))
+    # stepping platforms (candy colours, striped)
+    cols = ["#ff4a5a", "#ffb02e", "#3cc86a", "#3c8cff", "#b45cff", "#ff5ec8", "#2ad4ff"]
+    for n, (x, y) in PL.items():
+        cyl(f"pl{n}", 1.6, TOP - 0.3, (x, y, (TOP - 0.3) / 2), mat(f"plc{n}", hexc(cols[n - 1]), 0.3), 32, bev=0.1)
+        cyl(f"pl{n}_top", 1.7, 0.3, (x, y, TOP - 0.15), mat("pltop", hexc("#ffffff"), 0.3), 32, bev=0.08)
+    # start / finish decks
+    for nm, (x, y), c in (("start", START, "#3c8cff"), ("finish", FINISH, "#ff4fa3")):
+        box(f"deck_{nm}", (6, 10, TOP), (x, y, TOP / 2), mat(f"deck_{nm}", hexc(c), 0.35), 0.15)
+        box(f"deck_{nm}_t", (6.2, 10.2, 0.25), (x, y, TOP - 0.1), mat("deck_top", hexc("#ffd92e"), 0.35), 0.1)
+    # finish arch with sign
+    Mar = mat("arch", hexc("#ff4a5a"), 0.35)
+    for sy in (-4.2, 4.2):
+        cyl(f"arch{sy}", 0.6, 8, (FINISH[0] + 1.5, sy, TOP + 4), Mar, 20)
+    card("finish_sign", 9.6, 2.4, (FINISH[0] + 1.5, 0, TOP + 8.4), img_mat("mm_finish", os.path.join(TEX, "mm_finish.png"), 0.4, emit=0.5),
+         "-X", rot_extra=0)
+    # the big challenge sign on a truss behind the course
+    Mt = mat("truss", hexc("#2b2b38"), 0.4, metal=0.6)
+    for sx in (-11, 11):
+        box(f"truss{sx}", (0.8, 0.8, 16), (sx, 22, 8), Mt, 0.05)
+    card("d2_sign", 22, 8.25, (0, 21.5, 12), img_mat("mm_d2", os.path.join(TEX, "mm_d2.png"), 0.4, emit=0.4), "-Y")
+    # giant inflatables / balloon arches all around
+    rnd = random.Random(5)
+    bcols = ["#ff4a5a", "#ffb02e", "#3cc86a", "#3c8cff", "#b45cff", "#ff5ec8", "#2ad4ff", "#ffd92e"]
+    for k in range(26):
+        a = math.pi * k / 25
+        x, y = math.cos(a) * 28, 14 + math.sin(a) * 16
+        sphere(f"bal{k}", 1.3, (x, y, 1.3 + math.sin(a) * 14), mat(f"bal{k % 8}", hexc(bcols[k % 8]), 0.25, coat=0.5), seg=14)
+    for i, (x, y) in enumerate(((-26, 4), (26, 4), (-24, 18), (24, 18), (-8, 30), (8, 30))):
+        for j in range(4):
+            sphere(f"tow{i}_{j}", 2.4 - j * 0.35, (x, y, 2.2 + j * 3.6), mat(f"bal{(i + j) % 8}", hexc(bcols[(i + j) % 8]), 0.25, coat=0.5), seg=18)
+    # spinning sweeper
+    cyl("sw_post", 0.6, TOP + 2.0, (SW_C[0], SW_C[1], (TOP + 2.0) / 2), mat("sw_post", hexc("#ffd92e"), 0.3), 24)
+    piv = empty("sw_piv", (SW_C[0], SW_C[1], TOP + 1.2))
+    box("sw_arm", (SW_R * 2, 0.6, 0.6), (0, 0, 0), mat("sw_arm", hexc("#ff3b3b"), 0.3), 0.2, parent=piv)
+    for sx in (-1, 1):
+        cyl(f"sw_pad{sx}", 0.55, 1.6, (sx * (SW_R - 0.8), 0, 0), mat("sw_pad", hexc("#2a2a33"), 0.5), 20, rot=(0, 90, 0), parent=piv)
+    cyl("sw_hub", 1.0, 1.0, (0, 0, 0), mat("sw_post", hexc("#ffd92e"), 0.3), 24, parent=piv)
+    ta, tb = t0 - 0.3, t1 + 0.3
+    piv.rotation_euler[2] = math.radians(sw_angle(ta))
+    piv.keyframe_insert("rotation_euler", index=2, frame=F(ta))
+    piv.rotation_euler[2] = math.radians(sw_angle(tb))
+    piv.keyframe_insert("rotation_euler", index=2, frame=F(tb))
+    set_interp(piv, "rotation_euler", F(ta), "LINEAR")
+    set_interp(piv, "rotation_euler", F(tb), "LINEAR")
+
+
+def splash(name, loc, t, s=1.0):
+    """Slime splash: a crown of green blobs and a ring."""
+    Msl = mat("slime_blob", hexc("#7dff2a"), 0.08, emit=hexc("#4ee01a"), estr=0.5)
+    rnd = random.Random(hash(name) % 1000)
+    for i in range(12):
+        a = i / 12 * math.tau + rnd.uniform(-0.2, 0.2)
+        ob = sphere(f"{name}_{i}", 0.35 * s, (loc[0], loc[1], SLIME_Z), Msl, seg=10)
+        ob.scale = (0.01,) * 3
+        ob.keyframe_insert("scale", frame=F(t - 0.04))
+        ob.scale = (1,) * 3
+        ob.keyframe_insert("scale", frame=F(t + 0.05))
+        ob.keyframe_insert("location", frame=F(t))
+        r = rnd.uniform(1.5, 3.2) * s
+        ob.location = (loc[0] + math.cos(a) * r * 0.6, loc[1] + math.sin(a) * r * 0.6, SLIME_Z + rnd.uniform(2.0, 3.8) * s)
+        ob.keyframe_insert("location", frame=F(t + 0.25))
+        ob.location = (loc[0] + math.cos(a) * r, loc[1] + math.sin(a) * r, SLIME_Z)
+        ob.keyframe_insert("location", frame=F(t + 0.6))
+        ob.scale = (0.01,) * 3
+        ob.keyframe_insert("scale", frame=F(t + 0.65))
+    ring = cyl(f"{name}_ring", 1.0, 0.15, (loc[0], loc[1], SLIME_Z + 0.05), Msl, 32)
+    ring.scale = (0.1, 0.1, 1)
+    ring.keyframe_insert("scale", frame=F(t))
+    ring.scale = (3.2 * s, 3.2 * s, 1)
+    ring.keyframe_insert("scale", frame=F(t + 0.5))
+    ring.scale = (0.01, 0.01, 1)
+    ring.keyframe_insert("scale", frame=F(t + 0.9))
+    sfx(t, "splat")
+
+
+def hop(c, t, p0, p1, h=1.8, dur=0.5):
+    p0, p1 = Vector(p0), Vector(p1)
+    c.pose(t, loc=tuple(p0), hipz=-0.35, rot=facing(tuple(p0), tuple(p1)))
+    mid = (p0 + p1) / 2 + Vector((0, 0, h))
+    c.pose(t + dur * 0.5, loc=tuple(mid), hipz=0, legL=(40, 0), legR=(-20, 0), armL=(140, 30), armR=(140, 30))
+    c.pose(t + dur, loc=tuple(p1), hipz=-0.3, legL=(0, 0), legR=(0, 0), armL=(30, 30), armR=(30, 30))
+    c.pose(t + dur + 0.12, hipz=0.0)
+
+
+def fall_in(c, t, p0, p1, dur=0.55, spin=1.0, splash_s=1.0):
+    """Fly from p0 into the slime at p1 (ends waist-deep, flailing)."""
+    p0, p1 = Vector(p0), Vector(p1)
+    c.pose(t, loc=tuple(p0))
+    mid = (p0 + p1) / 2 + Vector((0, 0, 1.6))
+    c.pose(t + dur * 0.45, loc=tuple(mid), armL=(160, 50), armR=(160, 50), legL=(30, 10), legR=(-20, 10))
+    c.pose(t + dur, loc=(p1.x, p1.y, SLIME_Z - 2.9))
+    r = c.root
+    key(r, "rotation_euler", F(t), None, index=0)
+    r.rotation_euler[0] = math.radians(70 * spin)
+    key(r, "rotation_euler", F(t + dur * 0.6), None, index=0)
+    r.rotation_euler[0] = 0
+    key(r, "rotation_euler", F(t + dur + 0.1), None, index=0)
+    c.face(t, "panic")
+    splash(c.name + "_spl", (p1.x, p1.y), t + dur, splash_s)
+    acting.panic(c, t + dur + 0.1, t + dur + 3.0)
+    c.face(t + dur + 0.15, "cry")
+
+
+def in_slime(c, t0, t1, xy, expr="cry"):
+    c.pose(t0, loc=(xy[0], xy[1], SLIME_Z - 2.9))
+    acting.panic(c, t0, t1, 5.0)
+    c.face(t0, expr)
+
+
+SLIMED = {"lia": (-1.8, 0.4), "duda": (-10.6, 0.4), "kenji": (-9.0, -0.8), "theo": (7.0, 5.4)}
+
+
+def course_host(t0, t1, loc=None, rot=-90, expr="grin"):
+    H = host(t0, t1, expr)
+    H.pose(t0, loc=loc or deck_pos("finish", 0.5, -3.2), rot=rot)
+    return H
+
 
 @S(24, 64, 69, "REVEAL 'Desafio dois: o chao e slime!' crane over the colourful slime course")
 def s19(t0, t1):
