@@ -143,6 +143,7 @@ const POSES = {
   paper: { aLx: 0.05, aLz: 0.2, eL: -0.3, aRx: -1.25, aRz: -0.1, eR: -0.75 },
   stern: { aLx: 0.35, aLz: 0.75, eL: -1.5, aRx: -1.6, aRz: 0.05, eR: -0.05, sp: 0.06 },
   shrug: { aLx: -0.3, aLz: 0.8, eL: -1.3, aRx: -0.3, aRz: -0.8, eR: -1.3 },
+  rock: { aLx: -1.15, aLz: 0.75, eL: -0.45, aRx: -0.55, aRz: 0.45, eR: -1.55, lLx: -0.35, kL: 0.55, lRx: 0.25, kR: 0.35, sp: 0.12 },
 };
 const JOINTS = ["aLx", "aLz", "eL", "aRx", "aRz", "eR", "lLx", "kL", "lRx", "kR", "sp"];
 function poseVals(name, ph, t) {
@@ -158,6 +159,7 @@ function poseVals(name, ph, t) {
     return { aLx: 0.45 * s, aLz: 0.12, eL: -0.4, aRx: -0.45 * s, aRz: -0.12, eR: -0.4, lLx: -0.45 * s, kL: 0.25 + 0.25 * Math.max(0, Math.cos(ph)), lRx: 0.45 * s, kR: 0.25 + 0.25 * Math.max(0, -Math.cos(ph)) };
   }
   const p = { ...(POSES[name] || POSES.stand) };
+  if (name === "rock") { p.aRx += 0.4 * Math.sin(t * 24); p.eR += 0.15 * Math.sin(t * 24 + 0.5); p.sp += 0.08 * Math.abs(Math.sin(t * 9)); }
   if (name === "up" || name === "head") { p.aLz += 0.12 * Math.sin(t * 19); p.aRz -= 0.12 * Math.sin(t * 19 + 1); }
   return p;
 }
@@ -484,7 +486,7 @@ export function criar(canvas, legEl, TL) {
   const trBruno = track([
     [0, 1.2, 2.6, 180, "stand"], [2.5, 1.2, 2.6, 160, "chest"], [6.35, 1.2, 2.6, -110, "up"], [T(4) - 0.1, 1.2, 2.6, -95, "point"],
     [T(6), 1.2, 2.6, -95, "reach"], [T(6) + 1.6, -0.5, 2.55, -95, "reach"], [T(6, "t1") + 0.15, -0.5, 2.55, 85, "run"], [T(7) + 2.4, 4.5, 1.7, 80, "stand", "lin"],
-    [T(7) + 2.5, 4.5, 1.7, 165, "point"], [T(9) + 0.1, 4.5, 1.7, 165, "up"], [T(9) + 1.2, 4.5, 1.7, 80, "run"], [T(10) - 0.1, 9.3, 2.1, 60, "stand", "lin"],
+    [T(7) + 2.5, 4.5, 1.7, 165, "point"], [T(9) + 0.1, 4.5, 1.7, 165, "up"], [F[9].rock[1] + 0.05, 4.5, 1.7, 80, "run"], [T(10) - 0.1, 9.3, 2.1, 60, "stand", "lin"],
     [T(10) + 0.2, 9.3, 2.1, 50, "stand"], [T(11), 9.3, 2.1, 50, "point"], [T(12), 9.3, 2.1, 40, "stand"], [T(13), 9.3, 2.1, 60, "head"],
     [T(14) - 0.6, 9.3, 2.1, -90, "head"], [T(15), 9.3, 2.1, -60, "up"], [T(16) - 0.2, 9.3, 2.1, 80, "run"], [T(16) + 0.3, 11.8, 2.4, 90, "point", "lin"],
     [T(17), 11.8, 2.4, 60, "stand"], [T(18), 11.4, CZ, 90, "pushrun"],
@@ -542,21 +544,39 @@ export function criar(canvas, legEl, TL) {
     { t: T(26) - 0.1, fov: 52, f: front(M, 2.0, -0.7, 0.3, 0.05), push: 0.2 },
     { t: T(27) - 0.15, fov: 56, f: front(G, 1.7, 0.2, 0.0, 0.02), push: 0.45 },
   ];
+  for (const i of [9, 13, 18]) {
+    const [a, b] = F[i].rock;
+    SHOTS.push({ t: a - 0.32, fov: 60, rock: true, f: (k, t) => { const c = i === 18 ? (() => { const hp = headPos(B); return { pos: hp.clone().add(V(1.35, -0.5, 1.25)), look: hp.clone().add(V(0, 0.1, 0)) }; })() : front(B, 1.75, -0.75, 0.25, 0.15)(); const z = ease(k); c.pos.lerp(c.look, 0.3 * z); return c; } });
+  }
+  // depois do trecho cantado, volta para o plano que estava valendo
+  SHOTS.sort((p, q) => p.t - q.t);
+  for (const i of [9, 13, 18]) {
+    const b = F[i].rock[1] + 0.35; const prev = SHOTS.filter((x) => x.t < F[i].rock[0] - 0.32 && !x.rock).pop();
+    if (!SHOTS.some((x) => x.t > F[i].rock[0] && x.t < b + 0.2 && !x.rock)) SHOTS.push({ ...prev, t: b });
+  }
+  SHOTS.sort((p, q) => p.t - q.t);
   // corte com "chicote": 4 quadros de borrão entre planos
   const cam = new THREE.PerspectiveCamera(50, W / H, 0.05, 600);
 
   // ---------------- olho de peixe + grão de cor (pós)
   const rt = new THREE.WebGLRenderTarget(W, H, { samples: 4, colorSpace: THREE.SRGBColorSpace });
   const post = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
-    uniforms: { tex: { value: rt.texture }, k: { value: 0.14 }, blur: { value: 0 }, dir: { value: new THREE.Vector2(1, 0) } },
+    uniforms: { tex: { value: rt.texture }, k: { value: 0.14 }, blur: { value: 0 }, dir: { value: new THREE.Vector2(1, 0) }, rock: { value: 0 }, beat: { value: 0 } },
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position,1.0); }`,
-    fragmentShader: `uniform sampler2D tex; uniform float k; uniform float blur; uniform vec2 dir; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D tex; uniform float k; uniform float blur; uniform vec2 dir; uniform float rock; uniform float beat; varying vec2 vUv;
       vec2 barrel(vec2 uv){ vec2 c = uv - 0.5; c.x *= ${(W / H).toFixed(4)}; float r2 = dot(c,c); c *= 1.0 - k * r2 * 1.2; c.x /= ${(W / H).toFixed(4)}; return c * (1.0 - k*0.18) + 0.5; }
       void main(){ vec2 uv = barrel(vUv); vec4 col = vec4(0.0);
         for (int i = -6; i <= 6; i++) { col += texture2D(tex, uv + dir * float(i) * blur / 13.0); }
         col /= 13.0;
         vec2 q = vUv - 0.5; float vig = 1.0 - dot(q,q) * 0.45;
         col.rgb = pow(col.rgb, vec3(0.97)) * vig; col.rgb = mix(vec3(dot(col.rgb, vec3(0.299,0.587,0.114))), col.rgb, 1.12);
+        if (rock > 0.0) {
+          vec2 p = vUv - vec2(0.5, 0.62); float d = length(p * vec2(1.0, 1.6));
+          vec3 stage = mix(vec3(1.25, 0.55, 1.15), vec3(1.2, 0.85, 0.45), vUv.y);
+          float beams = pow(max(0.0, sin(atan(vUv.x - 0.5, 1.15 - vUv.y) * 9.0 + beat * 2.0)), 6.0) * smoothstep(0.2, 1.0, vUv.y) * 0.35;
+          vec3 r = col.rgb * stage * (1.15 - d * 0.9) + beams * vec3(1.0, 0.8, 0.5) + beat * 0.08;
+          col.rgb = mix(col.rgb, r, rock);
+        }
         gl_FragColor = vec4(col.rgb, 1.0); }`,
     depthTest: false, depthWrite: false,
   }));
@@ -572,7 +592,9 @@ export function criar(canvas, legEl, TL) {
     const key = txt + who;
     if (key !== lastLeg) { legEl.textContent = txt; legEl.style.color = COR[who] || "#fff"; lastLeg = key; }
     const age = w ? t - w.t0 : 1; const s = 1 + 0.22 * Math.exp(-age * 18) * Math.cos(age * 30);
-    legEl.style.transform = `scale(${s.toFixed(3)}) rotate(-2deg)`;
+    const rr = rockAt(t);
+    if (rr > 0.3 && who === "bruno") { legEl.style.color = "#ffe14d"; legEl.style.webkitTextStroke = "16px #7a0d0d"; legEl.style.transform = `scale(${(s * 1.18).toFixed(3)}) rotate(${(-4 + 3 * Math.sin(t * 31)).toFixed(2)}deg) translate(${(6 * Math.sin(t * 47)).toFixed(1)}px, 0)`; }
+    else { legEl.style.webkitTextStroke = "14px #2b160b"; legEl.style.transform = `scale(${s.toFixed(3)}) rotate(-2deg)`; }
   }
 
   // ---------------- boca (falas)
@@ -595,6 +617,8 @@ export function criar(canvas, legEl, TL) {
     if (key !== P.lastFace) { drawFace(P.fg, st); P.ftex.needsUpdate = true; P.lastFace = key; }
   }
 
+  const ROCKS = TL.falas.filter((f) => f.rock).map((f) => [f.rock[0] - 0.32, f.rock[1] + 0.25]);
+  const rockAt = (t) => { for (const [a, b] of ROCKS) if (t >= a && t < b) return Math.min(1, (t - a) / 0.12, (b - t) / 0.2); return 0; };
   // ---------------- quadro
   let prevShot = -1;
   function place(P, tr, t) {
@@ -627,12 +651,15 @@ export function criar(canvas, legEl, TL) {
       B.root.position.set(51.9, h(51.9), 0.9); B.root.userData.yaw = (t < T(22) - 0.3 ? 175 : t < T(25) ? -150 : 180) * Math.PI / 180; B.root.rotation.set(0, B.root.userData.yaw, 0);
       pv = t < T(22) - 0.3 ? POSES.grab : t < T(25) ? POSES.shrug : poseVals("head", 0, t);
     } else { B.root.rotation.x = 0; B.root.rotation.z = 0; }
+    const rk = rockAt(t);
+    if (rk > 0) pv = blendPose(pv, poseVals("rock", 0, t), rk);
     applyPose(B, pv);
     if (sb.pose === "run" && t < T(18)) B.hips.position.y = B.o.leg + 0.08 + Math.abs(Math.sin(ph)) * 0.06; else B.hips.position.y = B.o.leg + 0.08;
     // cabeça acompanha a fala (balanço ao gritar)
     const ob = speaking(t, "bruno");
     B.neck.rotation.x = ob > 0 ? -0.12 - 0.08 * ob : 0; B.neck.rotation.z = ob > 0 ? 0.06 * Math.sin(t * 7) : 0;
-    updFace(B, "bruno", t, t >= CRASH && t < T(21) ? { wide: true, mouth: 2 } : t > T(13) - 0.1 && t < T(14) + 0.5 ? { wide: true, brow: -0.3 } : {});
+    if (rk > 0) { B.neck.rotation.x = lerp(B.neck.rotation.x, -0.25 + 0.3 * Math.abs(Math.sin(t * 9)), rk); B.neck.rotation.z = 0.12 * Math.sin(t * 4.5) * rk; }
+    updFace(B, "bruno", t, rk > 0.5 ? { wide: false, lid: 0.35, brow: 0.35 } : t >= CRASH && t < T(21) ? { wide: true, mouth: 2 } : t > T(13) - 0.1 && t < T(14) + 0.5 ? { wide: true, brow: -0.3 } : {});
     // roupa na cabeça depois da batida
     if (t >= CRASH + 0.3) { if (shirtOnHead.parent !== B.head) { B.head.add(shirtOnHead); shirtOnHead.position.set(0.02, 0.4, -0.04); shirtOnHead.rotation.set(-0.25, 0, 0.3); shirtOnHead.scale.setScalar(1.25); } }
     else if (shirtOnHead.parent) shirtOnHead.parent.remove(shirtOnHead);
@@ -711,7 +738,7 @@ export function criar(canvas, legEl, TL) {
     const dur = (S1 ? S1.t : TL.dur) - S.t, k = clamp((t - S.t) / dur, 0, 1);
     const c = S.f(k, t);
     if (S.push) c.pos.lerp(c.look, S.push * ease(k));
-    const sh = 0.018, ft = t * 1.3;
+    const sh = 0.018 + 0.03 * rockAt(t), ft = t * (1.3 + 3 * rockAt(t));
     c.pos.add(V(noise1(ft) * sh, noise1(ft + 17) * sh, noise1(ft + 33) * sh));
     c.look.add(V(noise1(ft * 0.9 + 5) * sh * 1.6, noise1(ft * 0.9 + 9) * sh * 1.6, 0));
     cam.position.copy(c.pos); cam.fov = S.fov; cam.updateProjectionMatrix(); cam.lookAt(c.look);
@@ -719,6 +746,7 @@ export function criar(canvas, legEl, TL) {
     // chicote nos primeiros quadros de cada plano
     const since = t - S.t; const u = post.material.uniforms;
     u.blur.value = since < 0.1 ? 0.035 * (1 - since / 0.1) : 0; u.dir.value.set(1, 0.15);
+    u.rock.value = rk; u.beat.value = rk > 0 ? Math.exp(-((t * 2.2) % 1) * 5) : 0;
     // sol e sombra acompanham o olhar
     const tgt = c.look.clone(); const cd = cam.position.clone().sub(tgt).setY(0).normalize(); const sd = V(cd.z, 0, -cd.x);
     sun.target.position.copy(tgt); sun.position.copy(tgt).addScaledVector(cd, 6).addScaledVector(sd, 4).add(V(0, 10, 0)); sun.target.updateMatrixWorld();
