@@ -1,0 +1,31 @@
+cuda failed, using cpu: CUDA failed with error CUDA driver version is insufficient for CUDA runtime version
+aligned 127 script words to 130 whisper words: 115 matched exactly, 11 loose stretches
+   script "três"  <-  whisper "3"
+   script "d..."  <-  whisper "Ah,"
+   script "seis"  <-  whisper "6"
+   script "três"  <-  whisper "3"
+   script "três"  <-  whisper "3"
+   script "três"  <-  whisper "3"
+   script "Ac..."  <-  whisper "Ei, si."
+   script "três"  <-  whisper "3"
+   script "seis... dez..."  <-  whisper "6, 10."
+   script "pro"  <-  whisper "para o"
+   script "Seis"  <-  whisper "6"
+voice: 55.64s -> 52.48s (15 pauses tightened)
+wrote 127 captions, last word at frame 1554 (1574 frames of audio)
+cuda failed, using cpu: CUDA failed with error CUDA driver version is insufficient for CUDA runtime version
+aligned 127 script words to 127 whisper words: 115 matched exactly, 11 loose stretches
+   script "três"  <-  whisper "3"
+   script "d..."  <-  whisper ""
+   script "seis"  <-  whisper "6"
+   script "três"  <-  whisper "3"
+   script "três"  <-  whisper "3"
+   script "três"  <-  whisper "3"
+   script "Ac..."  <-  whisper "Ace."
+   script "três"  <-  whisper "3"
+   script "seis... dez..."  <-  whisper "6, 10."
+   script "pro"  <-  whisper "para o"
+   script "Seis"  <-  whisper "6"
+voice: 52.48s, timing kept
+wrote 127 captions, last word at frame 1554 (1574 frames of audio)
+voice ready: /home/user/Animated-23D-Xavier/projeto/roblox/videos/tres/audio/voice.wav (x1.0, silences cut, then timestamped)

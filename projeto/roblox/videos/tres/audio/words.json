@@ -1,0 +1,637 @@
+[
+{
+"word": "Nessa",
+"start": 0.0,
+"end": 0.24
+},
+{
+"word": "cidade,",
+"start": 0.24,
+"end": 0.74
+},
+{
+"word": "a",
+"start": 0.88,
+"end": 0.94
+},
+{
+"word": "cada",
+"start": 0.94,
+"end": 1.08
+},
+{
+"word": "três",
+"start": 1.15,
+"end": 1.46
+},
+{
+"word": "segundos",
+"start": 1.46,
+"end": 1.84
+},
+{
+"word": "acontece",
+"start": 1.84,
+"end": 2.22
+},
+{
+"word": "alguma",
+"start": 2.22,
+"end": 2.58
+},
+{
+"word": "coisa.",
+"start": 2.66,
+"end": 3.02
+},
+{
+"word": "Um",
+"start": 3.22,
+"end": 3.42
+},
+{
+"word": "piano",
+"start": 3.56,
+"end": 4.14
+},
+{
+"word": "cai",
+"start": 4.28,
+"end": 4.6
+},
+{
+"word": "do",
+"start": 4.6,
+"end": 4.84
+},
+{
+"word": "céu.",
+"start": 4.84,
+"end": 5.2
+},
+{
+"word": "A",
+"start": 5.52,
+"end": 5.58
+},
+{
+"word": "rua",
+"start": 5.6,
+"end": 5.9
+},
+{
+"word": "vira",
+"start": 6.08,
+"end": 6.48
+},
+{
+"word": "uma",
+"start": 6.48,
+"end": 6.72
+},
+{
+"word": "piscina.",
+"start": 6.72,
+"end": 7.2
+},
+{
+"word": "Todo",
+"start": 7.64,
+"end": 8.24
+},
+{
+"word": "mundo",
+"start": 8.24,
+"end": 8.52
+},
+{
+"word": "começa",
+"start": 8.52,
+"end": 8.8
+},
+{
+"word": "a",
+"start": 8.8,
+"end": 8.96
+},
+{
+"word": "dançar",
+"start": 8.96,
+"end": 9.32
+},
+{
+"word": "sem",
+"start": 9.32,
+"end": 9.54
+},
+{
+"word": "querer.",
+"start": 9.54,
+"end": 9.78
+},
+{
+"word": "Aqui,",
+"start": 9.96,
+"end": 10.24
+},
+{
+"word": "ninguém",
+"start": 10.64,
+"end": 10.98
+},
+{
+"word": "consegue",
+"start": 10.98,
+"end": 11.42
+},
+{
+"word": "terminar",
+"start": 11.42,
+"end": 11.8
+},
+{
+"word": "uma",
+"start": 11.8,
+"end": 12.02
+},
+{
+"word": "frase.",
+"start": 12.02,
+"end": 12.28
+},
+{
+"word": "Bom",
+"start": 12.52,
+"end": 13.02
+},
+{
+"word": "d...",
+"start": 13.02,
+"end": 13.02
+},
+{
+"word": "Meu",
+"start": 13.38,
+"end": 14.11
+},
+{
+"word": "vizinho",
+"start": 14.11,
+"end": 14.65
+},
+{
+"word": "tenta",
+"start": 14.65,
+"end": 15.03
+},
+{
+"word": "me",
+"start": 15.03,
+"end": 15.17
+},
+{
+"word": "dar",
+"start": 15.17,
+"end": 15.33
+},
+{
+"word": "bom",
+"start": 15.39,
+"end": 15.63
+},
+{
+"word": "dia",
+"start": 15.63,
+"end": 16.01
+},
+{
+"word": "faz",
+"start": 16.24,
+"end": 16.47
+},
+{
+"word": "seis",
+"start": 16.6,
+"end": 16.85
+},
+{
+"word": "anos.",
+"start": 16.85,
+"end": 17.27
+},
+{
+"word": "Então",
+"start": 17.51,
+"end": 17.73
+},
+{
+"word": "a",
+"start": 17.81,
+"end": 17.87
+},
+{
+"word": "gente",
+"start": 17.87,
+"end": 17.97
+},
+{
+"word": "aprendeu",
+"start": 17.97,
+"end": 18.41
+},
+{
+"word": "a",
+"start": 18.41,
+"end": 18.49
+},
+{
+"word": "viver",
+"start": 18.49,
+"end": 18.67
+},
+{
+"word": "em",
+"start": 18.89,
+"end": 19.09
+},
+{
+"word": "três",
+"start": 19.17,
+"end": 19.45
+},
+{
+"word": "segundos.",
+"start": 19.45,
+"end": 19.91
+},
+{
+"word": "O",
+"start": 20.25,
+"end": 20.35
+},
+{
+"word": "barbeiro",
+"start": 20.35,
+"end": 20.91
+},
+{
+"word": "corta",
+"start": 21.01,
+"end": 21.41
+},
+{
+"word": "o",
+"start": 21.41,
+"end": 21.49
+},
+{
+"word": "seu",
+"start": 21.49,
+"end": 21.59
+},
+{
+"word": "cabelo",
+"start": 21.59,
+"end": 22.11
+},
+{
+"word": "em",
+"start": 22.11,
+"end": 22.41
+},
+{
+"word": "três",
+"start": 22.52,
+"end": 22.83
+},
+{
+"word": "segundos.",
+"start": 22.83,
+"end": 23.43
+},
+{
+"word": "O",
+"start": 23.77,
+"end": 23.87
+},
+{
+"word": "ônibus",
+"start": 23.87,
+"end": 24.15
+},
+{
+"word": "para",
+"start": 24.15,
+"end": 24.37
+},
+{
+"word": "por",
+"start": 24.43,
+"end": 24.67
+},
+{
+"word": "três",
+"start": 24.78,
+"end": 25.09
+},
+{
+"word": "segundos.",
+"start": 25.09,
+"end": 25.57
+},
+{
+"word": "Piscou,",
+"start": 26.16,
+"end": 26.35
+},
+{
+"word": "perdeu.",
+"start": 26.53,
+"end": 26.85
+},
+{
+"word": "E",
+"start": 26.93,
+"end": 26.99
+},
+{
+"word": "o",
+"start": 26.99,
+"end": 27.07
+},
+{
+"word": "casamento?",
+"start": 27.07,
+"end": 27.39
+},
+{
+"word": "Mais",
+"start": 27.85,
+"end": 28.05
+},
+{
+"word": "rápido",
+"start": 28.05,
+"end": 28.37
+},
+{
+"word": "ainda.",
+"start": 28.37,
+"end": 28.69
+},
+{
+"word": "Você",
+"start": 28.91,
+"end": 29.23
+},
+{
+"word": "aceita?",
+"start": 29.23,
+"end": 29.63
+},
+{
+"word": "Ac...",
+"start": 29.74,
+"end": 30.17
+},
+{
+"word": "Mas",
+"start": 31.18,
+"end": 31.42
+},
+{
+"word": "hoje...",
+"start": 31.42,
+"end": 31.88
+},
+{
+"word": "aconteceu",
+"start": 32.2,
+"end": 32.76
+},
+{
+"word": "uma",
+"start": 32.76,
+"end": 32.98
+},
+{
+"word": "coisa",
+"start": 32.98,
+"end": 33.34
+},
+{
+"word": "estranha.",
+"start": 33.34,
+"end": 34.34
+},
+{
+"word": "Passaram",
+"start": 34.42,
+"end": 34.96
+},
+{
+"word": "três",
+"start": 35.02,
+"end": 35.36
+},
+{
+"word": "segundos...",
+"start": 35.36,
+"end": 36.06
+},
+{
+"word": "seis...",
+"start": 37.01,
+"end": 37.44
+},
+{
+"word": "dez...",
+"start": 38.67,
+"end": 39.05
+},
+{
+"word": "E",
+"start": 40.21,
+"end": 40.33
+},
+{
+"word": "nada",
+"start": 40.33,
+"end": 40.57
+},
+{
+"word": "aconteceu.",
+"start": 40.57,
+"end": 41.11
+},
+{
+"word": "A",
+"start": 41.39,
+"end": 41.49
+},
+{
+"word": "cidade",
+"start": 41.49,
+"end": 41.75
+},
+{
+"word": "inteira",
+"start": 41.75,
+"end": 42.31
+},
+{
+"word": "parou",
+"start": 42.31,
+"end": 42.73
+},
+{
+"word": "e",
+"start": 42.82,
+"end": 42.99
+},
+{
+"word": "olhou",
+"start": 42.99,
+"end": 43.19
+},
+{
+"word": "pro",
+"start": 43.19,
+"end": 43.37
+},
+{
+"word": "céu.",
+"start": 43.37,
+"end": 43.55
+},
+{
+"word": "Foi",
+"start": 43.69,
+"end": 43.81
+},
+{
+"word": "aí",
+"start": 43.81,
+"end": 44.01
+},
+{
+"word": "que",
+"start": 44.01,
+"end": 44.13
+},
+{
+"word": "eu",
+"start": 44.13,
+"end": 44.17
+},
+{
+"word": "percebi",
+"start": 44.17,
+"end": 44.53
+},
+{
+"word": "uma",
+"start": 44.53,
+"end": 44.65
+},
+{
+"word": "coisa.",
+"start": 44.65,
+"end": 44.95
+},
+{
+"word": "Quando",
+"start": 45.17,
+"end": 45.39
+},
+{
+"word": "essa",
+"start": 45.39,
+"end": 45.61
+},
+{
+"word": "cidade",
+"start": 45.61,
+"end": 46.07
+},
+{
+"word": "fica",
+"start": 46.16,
+"end": 46.37
+},
+{
+"word": "quieta",
+"start": 46.44,
+"end": 46.97
+},
+{
+"word": "demais... é",
+"start": 46.97,
+"end": 47.37
+},
+{
+"word": "porque",
+"start": 48.01,
+"end": 48.23
+},
+{
+"word": "vem",
+"start": 48.23,
+"end": 48.51
+},
+{
+"word": "coisa",
+"start": 48.51,
+"end": 48.85
+},
+{
+"word": "grande.",
+"start": 48.85,
+"end": 49.33
+},
+{
+"word": "Muito",
+"start": 50.04,
+"end": 50.28
+},
+{
+"word": "grande.",
+"start": 50.28,
+"end": 50.76
+},
+{
+"word": "BOM",
+"start": 52.64,
+"end": 52.88
+},
+{
+"word": "DIA!",
+"start": 52.88,
+"end": 53.24
+},
+{
+"word": "Seis",
+"start": 54.36,
+"end": 54.71
+},
+{
+"word": "anos...",
+"start": 54.97,
+"end": 55.41
+},
+{
+"word": "e",
+"start": 56.11,
+"end": 56.21
+},
+{
+"word": "ele",
+"start": 56.21,
+"end": 56.37
+},
+{
+"word": "conseguiu.",
+"start": 56.4,
+"end": 57.05
+}
+]

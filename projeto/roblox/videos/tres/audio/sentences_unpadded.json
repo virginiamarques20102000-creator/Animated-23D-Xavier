@@ -1,0 +1,310 @@
+[
+ {
+  "text": "Nessa cidade, a cada três segundos acontece alguma coisa.",
+  "start": 0.0,
+  "end": 3.02,
+  "startFrame": 0,
+  "endFrame": 91,
+  "words": [
+   0,
+   8
+  ]
+ },
+ {
+  "text": "Um piano cai do céu.",
+  "start": 3.22,
+  "end": 5.2,
+  "startFrame": 97,
+  "endFrame": 156,
+  "words": [
+   9,
+   13
+  ]
+ },
+ {
+  "text": "A rua vira uma piscina.",
+  "start": 5.52,
+  "end": 7.2,
+  "startFrame": 166,
+  "endFrame": 216,
+  "words": [
+   14,
+   18
+  ]
+ },
+ {
+  "text": "Todo mundo começa a dançar sem querer.",
+  "start": 7.64,
+  "end": 9.78,
+  "startFrame": 229,
+  "endFrame": 293,
+  "words": [
+   19,
+   25
+  ]
+ },
+ {
+  "text": "Aqui, ninguém consegue terminar uma frase.",
+  "start": 9.96,
+  "end": 12.28,
+  "startFrame": 299,
+  "endFrame": 368,
+  "words": [
+   26,
+   31
+  ]
+ },
+ {
+  "text": "Bom d...",
+  "start": 12.52,
+  "end": 13.02,
+  "startFrame": 376,
+  "endFrame": 391,
+  "words": [
+   32,
+   33
+  ]
+ },
+ {
+  "text": "Meu vizinho tenta me dar bom dia faz seis anos.",
+  "start": 13.03,
+  "end": 16.92,
+  "startFrame": 391,
+  "endFrame": 508,
+  "words": [
+   34,
+   43
+  ]
+ },
+ {
+  "text": "Então a gente aprendeu a viver em três segundos.",
+  "start": 17.16,
+  "end": 19.56,
+  "startFrame": 515,
+  "endFrame": 587,
+  "words": [
+   44,
+   52
+  ]
+ },
+ {
+  "text": "O barbeiro corta o seu cabelo em três segundos.",
+  "start": 19.9,
+  "end": 23.08,
+  "startFrame": 597,
+  "endFrame": 692,
+  "words": [
+   53,
+   61
+  ]
+ },
+ {
+  "text": "O ônibus para por três segundos.",
+  "start": 23.42,
+  "end": 25.22,
+  "startFrame": 703,
+  "endFrame": 757,
+  "words": [
+   62,
+   67
+  ]
+ },
+ {
+  "text": "Piscou, perdeu.",
+  "start": 25.81,
+  "end": 26.5,
+  "startFrame": 774,
+  "endFrame": 795,
+  "words": [
+   68,
+   69
+  ]
+ },
+ {
+  "text": "E o casamento?",
+  "start": 26.58,
+  "end": 27.04,
+  "startFrame": 797,
+  "endFrame": 811,
+  "words": [
+   70,
+   72
+  ]
+ },
+ {
+  "text": "Mais rápido ainda.",
+  "start": 27.5,
+  "end": 28.34,
+  "startFrame": 825,
+  "endFrame": 850,
+  "words": [
+   73,
+   75
+  ]
+ },
+ {
+  "text": "Você aceita?",
+  "start": 28.56,
+  "end": 29.28,
+  "startFrame": 857,
+  "endFrame": 878,
+  "words": [
+   76,
+   77
+  ]
+ },
+ {
+  "text": "Ac...",
+  "start": 29.39,
+  "end": 29.82,
+  "startFrame": 882,
+  "endFrame": 895,
+  "words": [
+   78,
+   78
+  ]
+ },
+ {
+  "text": "Mas hoje...",
+  "start": 30.38,
+  "end": 31.08,
+  "startFrame": 911,
+  "endFrame": 932,
+  "words": [
+   79,
+   80
+  ]
+ },
+ {
+  "text": "aconteceu uma coisa estranha.",
+  "start": 31.4,
+  "end": 33.54,
+  "startFrame": 942,
+  "endFrame": 1006,
+  "words": [
+   81,
+   84
+  ]
+ },
+ {
+  "text": "Passaram três segundos...",
+  "start": 33.62,
+  "end": 35.26,
+  "startFrame": 1009,
+  "endFrame": 1058,
+  "words": [
+   85,
+   87
+  ]
+ },
+ {
+  "text": "seis...",
+  "start": 35.81,
+  "end": 36.24,
+  "startFrame": 1074,
+  "endFrame": 1087,
+  "words": [
+   88,
+   88
+  ]
+ },
+ {
+  "text": "dez...",
+  "start": 36.92,
+  "end": 37.3,
+  "startFrame": 1108,
+  "endFrame": 1119,
+  "words": [
+   89,
+   89
+  ]
+ },
+ {
+  "text": "E nada aconteceu.",
+  "start": 37.76,
+  "end": 38.66,
+  "startFrame": 1133,
+  "endFrame": 1160,
+  "words": [
+   90,
+   92
+  ]
+ },
+ {
+  "text": "A cidade inteira parou e olhou pro céu.",
+  "start": 38.94,
+  "end": 41.1,
+  "startFrame": 1168,
+  "endFrame": 1233,
+  "words": [
+   93,
+   100
+  ]
+ },
+ {
+  "text": "Foi aí que eu percebi uma coisa.",
+  "start": 41.24,
+  "end": 42.5,
+  "startFrame": 1237,
+  "endFrame": 1275,
+  "words": [
+   101,
+   107
+  ]
+ },
+ {
+  "text": "Quando essa cidade fica quieta demais... é porque vem coisa grande.",
+  "start": 42.72,
+  "end": 46.88,
+  "startFrame": 1282,
+  "endFrame": 1406,
+  "words": [
+   108,
+   117
+  ]
+ },
+ {
+  "text": "Muito grande.",
+  "start": 47.24,
+  "end": 47.96,
+  "startFrame": 1417,
+  "endFrame": 1439,
+  "words": [
+   118,
+   119
+  ]
+ },
+ {
+  "text": "BOM DIA!",
+  "start": 48.34,
+  "end": 48.94,
+  "startFrame": 1450,
+  "endFrame": 1468,
+  "words": [
+   120,
+   121
+  ]
+ },
+ {
+  "text": "Seis anos...",
+  "start": 49.71,
+  "end": 50.76,
+  "startFrame": 1491,
+  "endFrame": 1523,
+  "words": [
+   122,
+   123
+  ]
+ },
+ {
+  "text": "e ele conseguiu.",
+  "start": 51.46,
+  "end": 52.4,
+  "startFrame": 1544,
+  "endFrame": 1572,
+  "words": [
+   124,
+   126
+  ]
+ }
+]

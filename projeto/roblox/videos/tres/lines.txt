@@ -1,0 +1,26 @@
+N|[curious] Nessa cidade, a cada três segundos acontece alguma coisa.
+N|[excited] Um piano cai do céu.
+N|A rua vira uma piscina.
+N|[laughs] Todo mundo começa a dançar sem querer.
+N|Aqui, ninguém consegue terminar uma frase.
+viz|[cheerful] Bom d...
+PAUSE|0.5
+N|[sighs] Meu vizinho tenta me dar bom dia faz seis anos.
+N|Então a gente aprendeu a viver em três segundos.
+N|[excited] O barbeiro corta o seu cabelo em três segundos.
+N|O ônibus para por três segundos. Piscou, perdeu.
+N|E o casamento? Mais rápido ainda.
+padre|[serious] Você aceita?
+noiva|[happy] Ac...
+PAUSE|0.5
+N|[serious] Mas hoje... aconteceu uma coisa estranha.
+N|[whispers] Passaram três segundos... seis... dez...
+N|E nada aconteceu.
+N|[nervous] A cidade inteira parou e olhou pro céu.
+N|Foi aí que eu percebi uma coisa.
+N|[scared] Quando essa cidade fica quieta demais... é porque vem coisa grande.
+PAUSE|0.4
+N|[whispers] Muito grande.
+PAUSE|1.2
+viz|[shouting] BOM DIA!
+N|[amazed] Seis anos... e ele conseguiu.

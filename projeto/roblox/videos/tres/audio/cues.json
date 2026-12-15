@@ -1,0 +1,350 @@
+[
+ {
+  "t": 0.0,
+  "name": "whoosh",
+  "vol": 0.8,
+  "shot": 1
+ },
+ {
+  "t": 0.2,
+  "name": "click",
+  "vol": 0.7,
+  "shot": 1
+ },
+ {
+  "t": 0.75,
+  "name": "click",
+  "vol": 0.7,
+  "shot": 1
+ },
+ {
+  "t": 1.3,
+  "name": "click",
+  "vol": 0.7,
+  "shot": 1
+ },
+ {
+  "t": 1.4,
+  "name": "boing",
+  "vol": 0.7,
+  "shot": 1
+ },
+ {
+  "t": 2.76,
+  "name": "pop",
+  "vol": 0.8,
+  "shot": 2
+ },
+ {
+  "t": 3.56,
+  "name": "whoosh",
+  "vol": 0.9,
+  "shot": 3
+ },
+ {
+  "t": 4.58,
+  "name": "boom",
+  "vol": 1.0,
+  "shot": 3
+ },
+ {
+  "t": 4.6,
+  "name": "clink",
+  "vol": 0.9,
+  "shot": 3
+ },
+ {
+  "t": 5.6,
+  "name": "whoosh",
+  "vol": 0.8,
+  "shot": 4
+ },
+ {
+  "t": 6.08,
+  "name": "splat",
+  "vol": 1.0,
+  "shot": 4
+ },
+ {
+  "t": 6.38,
+  "name": "kids_laugh",
+  "vol": 0.5,
+  "shot": 4
+ },
+ {
+  "t": 7.69,
+  "name": "glitch",
+  "vol": 0.7,
+  "shot": 5
+ },
+ {
+  "t": 7.94,
+  "name": "boing",
+  "vol": 0.5,
+  "shot": 5
+ },
+ {
+  "t": 9.96,
+  "name": "footsteps",
+  "vol": 0.5,
+  "shot": 6
+ },
+ {
+  "t": 12.91,
+  "name": "whoosh",
+  "vol": 0.8,
+  "shot": 7
+ },
+ {
+  "t": 13.26,
+  "name": "boom",
+  "vol": 1.0,
+  "shot": 7
+ },
+ {
+  "t": 13.58,
+  "name": "snort",
+  "vol": 0.7,
+  "shot": 8
+ },
+ {
+  "t": 16.24,
+  "name": "aww",
+  "vol": 0.5,
+  "shot": 8
+ },
+ {
+  "t": 17.81,
+  "name": "whoosh",
+  "vol": 0.5,
+  "shot": 9
+ },
+ {
+  "t": 18.41,
+  "name": "whoosh",
+  "vol": 0.5,
+  "shot": 9
+ },
+ {
+  "t": 19.01,
+  "name": "whoosh",
+  "vol": 0.5,
+  "shot": 9
+ },
+ {
+  "t": 19.17,
+  "name": "ding",
+  "vol": 0.7,
+  "shot": 9
+ },
+ {
+  "t": 19.61,
+  "name": "whoosh",
+  "vol": 0.5,
+  "shot": 9
+ },
+ {
+  "t": 21.01,
+  "name": "whoosh",
+  "vol": 0.6,
+  "shot": 10
+ },
+ {
+  "t": 21.22,
+  "name": "whoosh",
+  "vol": 0.6,
+  "shot": 10
+ },
+ {
+  "t": 21.43,
+  "name": "whoosh",
+  "vol": 0.6,
+  "shot": 10
+ },
+ {
+  "t": 21.64,
+  "name": "whoosh",
+  "vol": 0.6,
+  "shot": 10
+ },
+ {
+  "t": 21.85,
+  "name": "whoosh",
+  "vol": 0.6,
+  "shot": 10
+ },
+ {
+  "t": 22.06,
+  "name": "poof",
+  "vol": 0.9,
+  "shot": 10
+ },
+ {
+  "t": 22.41,
+  "name": "ding",
+  "vol": 0.8,
+  "shot": 10
+ },
+ {
+  "t": 23.67,
+  "name": "hiss",
+  "vol": 0.7,
+  "shot": 11
+ },
+ {
+  "t": 25.34,
+  "name": "jet",
+  "vol": 0.6,
+  "shot": 11
+ },
+ {
+  "t": 25.44,
+  "name": "whoosh",
+  "vol": 0.9,
+  "shot": 11
+ },
+ {
+  "t": 26.16,
+  "name": "wind",
+  "vol": 0.6,
+  "shot": 12
+ },
+ {
+  "t": 26.93,
+  "name": "sparkle",
+  "vol": 0.7,
+  "shot": 13
+ },
+ {
+  "t": 27.13,
+  "name": "ding",
+  "vol": 0.6,
+  "shot": 13
+ },
+ {
+  "t": 30.58,
+  "name": "rocket",
+  "vol": 0.8,
+  "shot": 15
+ },
+ {
+  "t": 31.08,
+  "name": "boom",
+  "vol": 1.0,
+  "shot": 15
+ },
+ {
+  "t": 31.18,
+  "name": "tension",
+  "vol": 0.6,
+  "shot": 16
+ },
+ {
+  "t": 34.42,
+  "name": "crickets",
+  "vol": 0.6,
+  "shot": 17
+ },
+ {
+  "t": 35.02,
+  "name": "click",
+  "vol": 0.9,
+  "shot": 17
+ },
+ {
+  "t": 37.01,
+  "name": "click",
+  "vol": 0.9,
+  "shot": 17
+ },
+ {
+  "t": 37.01,
+  "name": "heartbeat",
+  "vol": 0.7,
+  "shot": 17
+ },
+ {
+  "t": 38.67,
+  "name": "click",
+  "vol": 0.9,
+  "shot": 17
+ },
+ {
+  "t": 40.21,
+  "name": "crickets",
+  "vol": 0.8,
+  "shot": 18
+ },
+ {
+  "t": 40.21,
+  "name": "wind",
+  "vol": 0.5,
+  "shot": 18
+ },
+ {
+  "t": 41.39,
+  "name": "wind",
+  "vol": 0.6,
+  "shot": 19
+ },
+ {
+  "t": 44.17,
+  "name": "sting",
+  "vol": 0.9,
+  "shot": 20
+ },
+ {
+  "t": 45.17,
+  "name": "rise",
+  "vol": 0.9,
+  "shot": 21
+ },
+ {
+  "t": 46.44,
+  "name": "tension",
+  "vol": 0.8,
+  "shot": 21
+ },
+ {
+  "t": 48.51,
+  "name": "heartbeat",
+  "vol": 0.9,
+  "shot": 21
+ },
+ {
+  "t": 50.04,
+  "name": "whoosh",
+  "vol": 1.0,
+  "shot": 22
+ },
+ {
+  "t": 51.64,
+  "name": "boom",
+  "vol": 1.0,
+  "shot": 22
+ },
+ {
+  "t": 51.69,
+  "name": "stomp",
+  "vol": 1.0,
+  "shot": 22
+ },
+ {
+  "t": 52.64,
+  "name": "cheer",
+  "vol": 0.7,
+  "shot": 23
+ },
+ {
+  "t": 56.21,
+  "name": "confetti",
+  "vol": 0.8,
+  "shot": 24
+ },
+ {
+  "t": 56.4,
+  "name": "cheer",
+  "vol": 0.8,
+  "shot": 24
+ }
+]
