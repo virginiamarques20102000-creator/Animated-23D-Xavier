@@ -1,22 +1,44 @@
 import * as THREE from "three";
-import { W, H, ceu } from "./motor.js";
-import { criaBoneco, aplica, pose } from "./boneco.js";
+import { W, H, seg, lerp, ease, clamp } from "./motor.js";
+import { criaPos } from "./pos.js";
+import { criaCozinha, quadroCozinha } from "./cozinha.js";
+import { olhos, boca } from "./boneco.js";
+import { coracao, barra, legenda } from "./hud.js";
+
+const DUR = 12;
 const r = new THREE.WebGLRenderer({ canvas: document.getElementById("gl"), antialias: true, preserveDrawingBuffer: true });
-r.setSize(W, H, false); r.shadowMap.enabled = true; r.toneMapping = THREE.ACESFilmicToneMapping;
-const cena = new THREE.Scene(); cena.fog = new THREE.Fog(0x401810, 10, 60);
-cena.add(ceu([[0, "#1a0808"], [0.35, "#6a1a0a"], [0.5, "#e0641a"], [0.56, "#ffb040"], [1, "#2a1008"]], 3));
-cena.add(new THREE.HemisphereLight(0xffa070, 0x201018, 1.0));
-const d = new THREE.DirectionalLight(0xffc090, 2.2); d.position.set(3, 4, 5); d.castShadow = true; cena.add(d);
-const b = criaBoneco({ seed: 4, camisa: 0x2e3a4e, mangaLonga: true });
-cena.add(b); aplica(b, pose({ px: 0.05 }));
-const b2 = criaBoneco({ seed: 9, pele: [210, 200, 190], camisa: 0x111111, calca: 0x111111, boca: "sorriso", barba: false, bone: 0x101010 });
-b2.position.set(0.9, 0, -0.6); b2.userData.J.matRosto.map = b2.userData.J.rostos.vidrado; cena.add(b2); aplica(b2, pose({}));
-const chao = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshLambertMaterial({ color: 0x5a2a18 })); chao.rotation.x = -Math.PI / 2; chao.receiveShadow = true; cena.add(chao);
-const cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 900);
+r.setPixelRatio(1); r.setSize(W, H, false); r.shadowMap.enabled = true;
+r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0;
+const pos = criaPos(r, W, H, { bloom: 0.4, raio: 0.6, limiar: 0.85 });
+const cam = new THREE.PerspectiveCamera(50, W / H, 0.03, 500);
+const ov = document.getElementById("ov").getContext("2d");
+const C = criaCozinha();
+
 window.__seek = async (t) => {
-  if (t < 1) { cam.position.set(0.35, 1.72, 0.9); cam.lookAt(0, 1.62, 0); }
-  else { cam.position.set(1.2, 1.3, 4.2); cam.lookAt(0.4, 1.0, 0); }
-  r.render(cena, cam);
+  const u = Math.max(0, t - 6.0);
+  quadroCozinha(C, u, cam);
+  const b = C.bon;
+  if (t < 4.5) { // plano aberto empurrando
+    const k = ease(t / 4.5); cam.fov = 60; cam.position.set(lerp(1.1, 0.75, k), lerp(1.6, 1.5, k), lerp(1.6, 0.9, k)); cam.lookAt(-0.05, 1.05, -0.85);
+  } else if (t < 6.5) { // close macro no café
+    const k = ease((t - 4.5) / 2); const cp = C.copo.position;
+    cam.fov = lerp(55, 38, k); cam.position.set(cp.x + 0.05, cp.y + lerp(0.38, 0.22, k), cp.z + lerp(0.32, 0.18, k)); cam.lookAt(cp.x, cp.y + 0.05, cp.z);
+  } else { // rosto
+    const k = ease((t - 6.5) / 5.5); cam.fov = lerp(40, 30, k);
+    cam.position.set(lerp(0.45, 0.3, k), lerp(1.45, 1.42, k), lerp(0.55, 0.2, k)); cam.lookAt(0, 1.25, -1.05);
+  }
+  cam.updateProjectionMatrix();
+  if (t > 10.6) olhos(b, "aberto");
+  pos.render(C.cena, cam);
+  // HUD
+  ov.clearRect(0, 0, W, H);
+  coracao(ov, 50, 70, 13, "#ff5040");
+  const cheio = t < 10.6 ? 10 : 9;
+  barra(ov, 180, 78, 640, 58, 10, cheio, t > 10.6 && t < 11.4 ? (Math.floor(t * 10) % 2) : 0);
+  if (t > 10.6 && t < 11.2) { ov.fillStyle = `rgba(255,40,30,${0.25 * (1 - (t - 10.6) / 0.6)})`; ov.fillRect(0, 0, W, H); }
+  const leg = t < 2.2 ? "04:42 da manhã" : t < 4.5 ? "e ele já tá de pé" : t < 6.5 ? "café ralo, sem açúcar" : t < 9 ? "o único momento dele" : "antes de tudo começar";
+  legenda(ov, leg, W / 2, 1480, 66);
+  ov.fillStyle = `rgba(0,0,0,${clamp(1 - t / 0.4) + clamp((t - 11.6) / 0.4)})`; ov.fillRect(0, 0, W, H);
 };
-document.getElementById("raiz").dataset.duration = 2;
+document.getElementById("raiz").dataset.duration = DUR;
 window.__pronto = true;

@@ -7,13 +7,13 @@ import { criaBoneco, pose, mistura, aplica, olhos, SENTADO } from "./boneco.js";
 export function criaCozinha() {
   const cena = new THREE.Scene();
   cena.fog = new THREE.Fog(0x0a0c08, 3, 10);
-  const cimento = mat(tex(64, 64, (g) => { noise(g, 64, 64, [120, 38, 30], 16, 40, 2); stains(g, 64, 64, "rgb(50,10,8)", 20, 41, 0.35); g.fillStyle = "rgba(255,200,180,0.15)"; g.fillRect(10, 20, 20, 2); }, [2, 2]), 0xffffff);
+  const cimento = mat(tex(64, 64, (g) => { noise(g, 64, 64, [168, 82, 50], 18, 40, 2); g.fillStyle = "rgba(60,25,12,0.9)"; for (let i = 0; i < 64; i += 16) { g.fillRect(i, 0, 1, 64); g.fillRect(0, i, 64, 1); } stains(g, 64, 64, "rgb(70,30,15)", 16, 41, 0.3); }, [3, 3]), 0xffffff);
   const azulejo = mat(tex(64, 64, (g) => {
-    noise(g, 64, 64, [215, 215, 205], 8, 42, 2);
-    g.fillStyle = "rgb(120,115,100)"; for (let i = 0; i < 64; i += 8) { g.fillRect(i, 0, 1, 64); g.fillRect(0, i, 64, 1); }
-    stains(g, 64, 64, "rgb(90,80,40)", 18, 43, 0.3);
+    for (let y = 0; y < 64; y += 16) for (let x = 0; x < 64; x += 16) { const v = ((x + y) / 16) % 2; noise(g, 0, 0, [0, 0, 0], 0); g.fillStyle = v ? "rgb(150,190,150)" : "rgb(228,232,220)"; g.fillRect(x, y, 16, 16); g.fillStyle = "rgba(255,255,255,0.35)"; g.fillRect(x + 2, y + 2, 5, 1); }
+    g.fillStyle = "rgb(110,115,100)"; for (let i = 0; i < 64; i += 16) { g.fillRect(i, 0, 1, 64); g.fillRect(0, i, 64, 1); }
+    stains(g, 64, 64, "rgb(90,80,40)", 10, 43, 0.2);
   }), 0xffffff);
-  const pintura = mat(tex(32, 32, (g) => { noise(g, 32, 32, [190, 170, 110], 14, 44, 2); stains(g, 32, 32, "rgb(60,50,20)", 12, 45, 0.35); }), 0xffffff);
+  const pintura = mat(tex(32, 32, (g) => { noise(g, 32, 32, [214, 200, 170], 10, 44, 2); stains(g, 32, 32, "rgb(60,50,20)", 12, 45, 0.35); }), 0xffffff);
   const metal = mat(null, 0x8a8a88);
 
   const p = plane(4, 4, cimento); p.rotation.x = -Math.PI / 2; cena.add(p);
@@ -87,13 +87,23 @@ export function criaCozinha() {
   for (let i = 0; i < 7; i++) { const v = new THREE.Mesh(new THREE.IcosahedronGeometry(0.025, 0), vm.clone()); cena.add(v); vap.push(v); }
 
   // lâmpada fluorescente
-  box(0.9, 0.05, 0.08, mat(null, 0x666666), 0, 2.46, -0.4, cena);
-  const tuboMat = mat(null, 0x000000, { emissive: 0xe8ffe8, ei: 1, solo: 1 });
-  const tubo = cyl(0.025, 0.025, 0.8, 8, tuboMat, 0, 2.42, -0.4, cena); tubo.rotation.z = Math.PI / 2; tubo.castShadow = false;
-  const luz = new THREE.PointLight(0xd8ffd8, 9, 7, 1.4); luz.position.set(0, 2.3, -0.4); luz.castShadow = true; luz.shadow.mapSize.set(1024, 1024); luz.shadow.bias = -0.002; cena.add(luz);
-  const hemi = new THREE.HemisphereLight(0x405040, 0x201008, 0.5); cena.add(hemi);
+  // luminária pendente cônica (como na referência)
+  cyl(0.006, 0.006, 0.55, 4, mat(null, 0x222222), 0, 2.22, -0.45, cena);
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.26, 0.2, 10, 1, true), mat(null, 0xd8d4c8, { double: true })); cup.position.set(0, 1.86, -0.45); cena.add(cup);
+  const tuboMat = mat(null, 0x000000, { emissive: 0xfff0c0, ei: 1.6, solo: 1 });
+  const tubo = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), tuboMat); tubo.position.set(0, 1.78, -0.45); cena.add(tubo);
+  const luz = new THREE.PointLight(0xffd8a0, 10, 7, 1.3); luz.position.set(0, 1.7, -0.45); luz.castShadow = true; luz.shadow.mapSize.set(1024, 1024); luz.shadow.bias = -0.002; cena.add(luz);
+  const hemi = new THREE.HemisphereLight(0xffe0c0, 0x402010, 0.55); cena.add(hemi);
+  // armários de parede creme com puxador
+  const arm = mat(tex(16, 16, (g) => { noise(g, 16, 16, [222, 210, 180], 8, 52); g.fillStyle = "rgba(0,0,0,0.25)"; g.fillRect(0, 0, 16, 1); g.fillRect(0, 0, 1, 16); }), 0xffffff);
+  for (const x of [-0.95, -0.25]) { boxM(0.68, 0.6, 0.32, arm, x, 2.05, -1.63, cena, 0.7); box(0.25, 0.02, 0.03, mat(null, 0x707070), x, 1.82, -1.46, cena); }
+  // micro-ondas
+  boxM(0.45, 0.28, 0.32, mat(null, 0xe0e0dc), 1.3, 1.02, -0.6, cena); box(0.28, 0.2, 0.01, mat(null, 0x101010, { emissive: 0x103010, ei: 0.4 }), 1.13, 1.02, -0.6, cena).rotation.y = -Math.PI / 2;
+  // vaso de planta na janela
+  cyl(0.06, 0.045, 0.1, 8, mat(null, 0xb05a30), 0.55, 1.5, -1.7, cena);
+  for (let i = 0; i < 6; i++) { const f = esfera(0.05, 5, 3, mat(null, 0x3a8a30), 0.55 + Math.sin(i) * 0.05, 1.6 + (i % 3) * 0.03, -1.7 + Math.cos(i) * 0.04, cena, [0.5, 1.2, 0.3]); f.rotation.z = i; }
 
-  const bon = criaBoneco({ camisa: 0x3a4a6a, calca: 0x2a3040, mangaLonga: true, seed: 4 });
+  const bon = criaBoneco({ camisa: 0x3a4a6a, calca: 0x2a3040, mangaLonga: true, seed: 4, bigode: true, idade: 1 });
   bon.position.set(0, 0, -1.12); cena.add(bon);
   return { cena, bon, copo, vap, tuboMat, luz, chama, hemi };
 }
@@ -114,7 +124,7 @@ function pisca(t) {
 
 export function quadroCozinha(C, u, cam) {
   const pv = pisca(u);
-  C.tuboMat.emissiveIntensity = pv; C.luz.intensity = 9 * pv; C.hemi.intensity = 0.25 + 0.3 * pv;
+  C.tuboMat.emissiveIntensity = 1.2 * pv; C.luz.intensity = 3.2 * pv; C.hemi.intensity = 0.25 + 0.2 * pv;
   C.chama.scale.y = 1 + Math.sin(u * 40) * 0.2;
   let p;
   if (u < 1.6) p = MESA;

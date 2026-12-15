@@ -526,9 +526,9 @@ var Vector2 = class {
    * @param {number} s - The scalar to add.
    * @return {Vector2} A reference to this vector.
    */
-  addScalar(s2) {
-    this.x += s2;
-    this.y += s2;
+  addScalar(s) {
+    this.x += s;
+    this.y += s;
     return this;
   }
   /**
@@ -550,9 +550,9 @@ var Vector2 = class {
    * @param {number} s - The factor that scales `v`.
    * @return {Vector2} A reference to this vector.
    */
-  addScaledVector(v, s2) {
-    this.x += v.x * s2;
-    this.y += v.y * s2;
+  addScaledVector(v, s) {
+    this.x += v.x * s;
+    this.y += v.y * s;
     return this;
   }
   /**
@@ -572,9 +572,9 @@ var Vector2 = class {
    * @param {number} s - The scalar to subtract.
    * @return {Vector2} A reference to this vector.
    */
-  subScalar(s2) {
-    this.x -= s2;
-    this.y -= s2;
+  subScalar(s) {
+    this.x -= s;
+    this.y -= s;
     return this;
   }
   /**
@@ -962,11 +962,11 @@ var Vector2 = class {
    * @return {Vector2} A reference to this vector.
    */
   rotateAround(center, angle) {
-    const c = Math.cos(angle), s2 = Math.sin(angle);
+    const c = Math.cos(angle), s = Math.sin(angle);
     const x = this.x - center.x;
     const y = this.y - center.y;
-    this.x = x * c - y * s2 + center.x;
-    this.y = x * s2 + y * c + center.y;
+    this.x = x * c - y * s + center.x;
+    this.y = x * s + y * c + center.y;
     return this;
   }
   /**
@@ -1026,21 +1026,21 @@ var Quaternion = class {
         w1 = -w1;
         dot = -dot;
       }
-      let s2 = 1 - t;
+      let s = 1 - t;
       if (dot < 0.9995) {
         const theta = Math.acos(dot);
         const sin = Math.sin(theta);
-        s2 = Math.sin(s2 * theta) / sin;
+        s = Math.sin(s * theta) / sin;
         t = Math.sin(t * theta) / sin;
-        x0 = x0 * s2 + x1 * t;
-        y0 = y0 * s2 + y1 * t;
-        z0 = z0 * s2 + z1 * t;
-        w0 = w0 * s2 + w1 * t;
+        x0 = x0 * s + x1 * t;
+        y0 = y0 * s + y1 * t;
+        z0 = z0 * s + z1 * t;
+        w0 = w0 * s + w1 * t;
       } else {
-        x0 = x0 * s2 + x1 * t;
-        y0 = y0 * s2 + y1 * t;
-        z0 = z0 * s2 + z1 * t;
-        w0 = w0 * s2 + w1 * t;
+        x0 = x0 * s + x1 * t;
+        y0 = y0 * s + y1 * t;
+        z0 = z0 * s + z1 * t;
+        w0 = w0 * s + w1 * t;
         const f = 1 / Math.sqrt(x0 * x0 + y0 * y0 + z0 * z0 + w0 * w0);
         x0 *= f;
         y0 *= f;
@@ -1241,10 +1241,10 @@ var Quaternion = class {
    * @return {Quaternion} A reference to this quaternion.
    */
   setFromAxisAngle(axis, angle) {
-    const halfAngle = angle / 2, s2 = Math.sin(halfAngle);
-    this._x = axis.x * s2;
-    this._y = axis.y * s2;
-    this._z = axis.z * s2;
+    const halfAngle = angle / 2, s = Math.sin(halfAngle);
+    this._x = axis.x * s;
+    this._y = axis.y * s;
+    this._z = axis.z * s;
     this._w = Math.cos(halfAngle);
     this._onChangeCallback();
     return this;
@@ -1258,29 +1258,29 @@ var Quaternion = class {
   setFromRotationMatrix(m) {
     const te = m.elements, m11 = te[0], m12 = te[4], m13 = te[8], m21 = te[1], m22 = te[5], m23 = te[9], m31 = te[2], m32 = te[6], m33 = te[10], trace = m11 + m22 + m33;
     if (trace > 0) {
-      const s2 = 0.5 / Math.sqrt(trace + 1);
-      this._w = 0.25 / s2;
-      this._x = (m32 - m23) * s2;
-      this._y = (m13 - m31) * s2;
-      this._z = (m21 - m12) * s2;
+      const s = 0.5 / Math.sqrt(trace + 1);
+      this._w = 0.25 / s;
+      this._x = (m32 - m23) * s;
+      this._y = (m13 - m31) * s;
+      this._z = (m21 - m12) * s;
     } else if (m11 > m22 && m11 > m33) {
-      const s2 = 2 * Math.sqrt(1 + m11 - m22 - m33);
-      this._w = (m32 - m23) / s2;
-      this._x = 0.25 * s2;
-      this._y = (m12 + m21) / s2;
-      this._z = (m13 + m31) / s2;
+      const s = 2 * Math.sqrt(1 + m11 - m22 - m33);
+      this._w = (m32 - m23) / s;
+      this._x = 0.25 * s;
+      this._y = (m12 + m21) / s;
+      this._z = (m13 + m31) / s;
     } else if (m22 > m33) {
-      const s2 = 2 * Math.sqrt(1 + m22 - m11 - m33);
-      this._w = (m13 - m31) / s2;
-      this._x = (m12 + m21) / s2;
-      this._y = 0.25 * s2;
-      this._z = (m23 + m32) / s2;
+      const s = 2 * Math.sqrt(1 + m22 - m11 - m33);
+      this._w = (m13 - m31) / s;
+      this._x = (m12 + m21) / s;
+      this._y = 0.25 * s;
+      this._z = (m23 + m32) / s;
     } else {
-      const s2 = 2 * Math.sqrt(1 + m33 - m11 - m22);
-      this._w = (m21 - m12) / s2;
-      this._x = (m13 + m31) / s2;
-      this._y = (m23 + m32) / s2;
-      this._z = 0.25 * s2;
+      const s = 2 * Math.sqrt(1 + m33 - m11 - m22);
+      this._w = (m21 - m12) / s;
+      this._x = (m13 + m31) / s;
+      this._y = (m23 + m32) / s;
+      this._z = 0.25 * s;
     }
     this._onChangeCallback();
     return this;
@@ -1476,22 +1476,22 @@ var Quaternion = class {
       w = -w;
       dot = -dot;
     }
-    let s2 = 1 - t;
+    let s = 1 - t;
     if (dot < 0.9995) {
       const theta = Math.acos(dot);
       const sin = Math.sin(theta);
-      s2 = Math.sin(s2 * theta) / sin;
+      s = Math.sin(s * theta) / sin;
       t = Math.sin(t * theta) / sin;
-      this._x = this._x * s2 + x * t;
-      this._y = this._y * s2 + y * t;
-      this._z = this._z * s2 + z * t;
-      this._w = this._w * s2 + w * t;
+      this._x = this._x * s + x * t;
+      this._y = this._y * s + y * t;
+      this._z = this._z * s + z * t;
+      this._w = this._w * s + w * t;
       this._onChangeCallback();
     } else {
-      this._x = this._x * s2 + x * t;
-      this._y = this._y * s2 + y * t;
-      this._z = this._z * s2 + z * t;
-      this._w = this._w * s2 + w * t;
+      this._x = this._x * s + x * t;
+      this._y = this._y * s + y * t;
+      this._z = this._z * s + z * t;
+      this._w = this._w * s + w * t;
       this.normalize();
     }
     return this;
@@ -1754,10 +1754,10 @@ var Vector3 = class {
    * @param {number} s - The scalar to add.
    * @return {Vector3} A reference to this vector.
    */
-  addScalar(s2) {
-    this.x += s2;
-    this.y += s2;
-    this.z += s2;
+  addScalar(s) {
+    this.x += s;
+    this.y += s;
+    this.z += s;
     return this;
   }
   /**
@@ -1780,10 +1780,10 @@ var Vector3 = class {
    * @param {number} s - The factor that scales `v`.
    * @return {Vector3} A reference to this vector.
    */
-  addScaledVector(v, s2) {
-    this.x += v.x * s2;
-    this.y += v.y * s2;
-    this.z += v.z * s2;
+  addScaledVector(v, s) {
+    this.x += v.x * s;
+    this.y += v.y * s;
+    this.z += v.z * s;
     return this;
   }
   /**
@@ -1804,10 +1804,10 @@ var Vector3 = class {
    * @param {number} s - The scalar to subtract.
    * @return {Vector3} A reference to this vector.
    */
-  subScalar(s2) {
-    this.x -= s2;
-    this.y -= s2;
-    this.z -= s2;
+  subScalar(s) {
+    this.x -= s;
+    this.y -= s;
+    this.z -= s;
     return this;
   }
   /**
@@ -2310,8 +2310,8 @@ var Vector3 = class {
    * @param {Spherical} s - The spherical coordinates.
    * @return {Vector3} A reference to this vector.
    */
-  setFromSpherical(s2) {
-    return this.setFromSphericalCoords(s2.radius, s2.phi, s2.theta);
+  setFromSpherical(s) {
+    return this.setFromSphericalCoords(s.radius, s.phi, s.theta);
   }
   /**
    * Sets the vector components from the given spherical coordinates.
@@ -2700,17 +2700,17 @@ var Matrix3 = class {
    * @param {number} s - The scalar.
    * @return {Matrix3} A reference to this matrix.
    */
-  multiplyScalar(s2) {
+  multiplyScalar(s) {
     const te = this.elements;
-    te[0] *= s2;
-    te[3] *= s2;
-    te[6] *= s2;
-    te[1] *= s2;
-    te[4] *= s2;
-    te[7] *= s2;
-    te[2] *= s2;
-    te[5] *= s2;
-    te[8] *= s2;
+    te[0] *= s;
+    te[3] *= s;
+    te[6] *= s;
+    te[1] *= s;
+    te[4] *= s;
+    te[7] *= s;
+    te[2] *= s;
+    te[5] *= s;
+    te[8] *= s;
     return this;
   }
   /**
@@ -2807,14 +2807,14 @@ var Matrix3 = class {
    */
   setUvTransform(tx, ty, sx, sy, rotation, cx, cy) {
     const c = Math.cos(rotation);
-    const s2 = Math.sin(rotation);
+    const s = Math.sin(rotation);
     this.set(
       sx * c,
-      sx * s2,
-      -sx * (c * cx + s2 * cy) + cx + tx,
-      -sy * s2,
+      sx * s,
+      -sx * (c * cx + s * cy) + cx + tx,
+      -sy * s,
       sy * c,
-      -sy * (-s2 * cx + c * cy) + cy + ty,
+      -sy * (-s * cx + c * cy) + cy + ty,
       0,
       0,
       1
@@ -2903,12 +2903,12 @@ var Matrix3 = class {
    */
   makeRotation(theta) {
     const c = Math.cos(theta);
-    const s2 = Math.sin(theta);
+    const s = Math.sin(theta);
     this.set(
       c,
-      -s2,
+      -s,
       0,
-      s2,
+      s,
       c,
       0,
       0,
@@ -3825,11 +3825,11 @@ var Vector4 = class {
    * @param {number} s - The scalar to add.
    * @return {Vector4} A reference to this vector.
    */
-  addScalar(s2) {
-    this.x += s2;
-    this.y += s2;
-    this.z += s2;
-    this.w += s2;
+  addScalar(s) {
+    this.x += s;
+    this.y += s;
+    this.z += s;
+    this.w += s;
     return this;
   }
   /**
@@ -3853,11 +3853,11 @@ var Vector4 = class {
    * @param {number} s - The factor that scales `v`.
    * @return {Vector4} A reference to this vector.
    */
-  addScaledVector(v, s2) {
-    this.x += v.x * s2;
-    this.y += v.y * s2;
-    this.z += v.z * s2;
-    this.w += v.w * s2;
+  addScaledVector(v, s) {
+    this.x += v.x * s;
+    this.y += v.y * s;
+    this.z += v.z * s;
+    this.w += v.w * s;
     return this;
   }
   /**
@@ -3879,11 +3879,11 @@ var Vector4 = class {
    * @param {number} s - The scalar to subtract.
    * @return {Vector4} A reference to this vector.
    */
-  subScalar(s2) {
-    this.x -= s2;
-    this.y -= s2;
-    this.z -= s2;
-    this.w -= s2;
+  subScalar(s) {
+    this.x -= s;
+    this.y -= s;
+    this.z -= s;
+    this.w -= s;
     return this;
   }
   /**
@@ -3972,15 +3972,15 @@ var Vector4 = class {
    */
   setAxisAngleFromQuaternion(q) {
     this.w = 2 * Math.acos(q.w);
-    const s2 = Math.sqrt(1 - q.w * q.w);
-    if (s2 < 1e-4) {
+    const s = Math.sqrt(1 - q.w * q.w);
+    if (s < 1e-4) {
       this.x = 1;
       this.y = 0;
       this.z = 0;
     } else {
-      this.x = q.x / s2;
-      this.y = q.y / s2;
-      this.z = q.z / s2;
+      this.x = q.x / s;
+      this.y = q.y / s;
+      this.z = q.z / s;
     }
     return this;
   }
@@ -4040,11 +4040,11 @@ var Vector4 = class {
       this.set(x, y, z, angle);
       return this;
     }
-    let s2 = Math.sqrt((m32 - m23) * (m32 - m23) + (m13 - m31) * (m13 - m31) + (m21 - m12) * (m21 - m12));
-    if (Math.abs(s2) < 1e-3) s2 = 1;
-    this.x = (m32 - m23) / s2;
-    this.y = (m13 - m31) / s2;
-    this.z = (m21 - m12) / s2;
+    let s = Math.sqrt((m32 - m23) * (m32 - m23) + (m13 - m31) * (m13 - m31) + (m21 - m12) * (m21 - m12));
+    if (Math.abs(s) < 1e-3) s = 1;
+    this.x = (m32 - m23) / s;
+    this.y = (m13 - m31) / s;
+    this.z = (m21 - m12) / s;
     this.w = Math.acos((m11 + m22 + m33 - 1) / 2);
     return this;
   }
@@ -5173,24 +5173,24 @@ var Matrix4 = class _Matrix4 {
    * @param {number} s - The scalar.
    * @return {Matrix4} A reference to this matrix.
    */
-  multiplyScalar(s2) {
+  multiplyScalar(s) {
     const te = this.elements;
-    te[0] *= s2;
-    te[4] *= s2;
-    te[8] *= s2;
-    te[12] *= s2;
-    te[1] *= s2;
-    te[5] *= s2;
-    te[9] *= s2;
-    te[13] *= s2;
-    te[2] *= s2;
-    te[6] *= s2;
-    te[10] *= s2;
-    te[14] *= s2;
-    te[3] *= s2;
-    te[7] *= s2;
-    te[11] *= s2;
-    te[15] *= s2;
+    te[0] *= s;
+    te[4] *= s;
+    te[8] *= s;
+    te[12] *= s;
+    te[1] *= s;
+    te[5] *= s;
+    te[9] *= s;
+    te[13] *= s;
+    te[2] *= s;
+    te[6] *= s;
+    te[10] *= s;
+    te[14] *= s;
+    te[3] *= s;
+    te[7] *= s;
+    te[11] *= s;
+    te[15] *= s;
     return this;
   }
   /**
@@ -5403,7 +5403,7 @@ var Matrix4 = class _Matrix4 {
    * @return {Matrix4} A reference to this matrix.
    */
   makeRotationX(theta) {
-    const c = Math.cos(theta), s2 = Math.sin(theta);
+    const c = Math.cos(theta), s = Math.sin(theta);
     this.set(
       1,
       0,
@@ -5411,10 +5411,10 @@ var Matrix4 = class _Matrix4 {
       0,
       0,
       c,
-      -s2,
+      -s,
       0,
       0,
-      s2,
+      s,
       c,
       0,
       0,
@@ -5432,17 +5432,17 @@ var Matrix4 = class _Matrix4 {
    * @return {Matrix4} A reference to this matrix.
    */
   makeRotationY(theta) {
-    const c = Math.cos(theta), s2 = Math.sin(theta);
+    const c = Math.cos(theta), s = Math.sin(theta);
     this.set(
       c,
       0,
-      s2,
+      s,
       0,
       0,
       1,
       0,
       0,
-      -s2,
+      -s,
       0,
       c,
       0,
@@ -5461,13 +5461,13 @@ var Matrix4 = class _Matrix4 {
    * @return {Matrix4} A reference to this matrix.
    */
   makeRotationZ(theta) {
-    const c = Math.cos(theta), s2 = Math.sin(theta);
+    const c = Math.cos(theta), s = Math.sin(theta);
     this.set(
       c,
-      -s2,
+      -s,
       0,
       0,
-      s2,
+      s,
       c,
       0,
       0,
@@ -5492,21 +5492,21 @@ var Matrix4 = class _Matrix4 {
    */
   makeRotationAxis(axis, angle) {
     const c = Math.cos(angle);
-    const s2 = Math.sin(angle);
+    const s = Math.sin(angle);
     const t = 1 - c;
     const x = axis.x, y = axis.y, z = axis.z;
     const tx = t * x, ty = t * y;
     this.set(
       tx * x + c,
-      tx * y - s2 * z,
-      tx * z + s2 * y,
+      tx * y - s * z,
+      tx * z + s * y,
       0,
-      tx * y + s2 * z,
+      tx * y + s * z,
       ty * y + c,
-      ty * z - s2 * x,
+      ty * z - s * x,
       0,
-      tx * z - s2 * y,
-      ty * z + s2 * x,
+      tx * z - s * y,
+      ty * z + s * x,
       t * z * z + c,
       0,
       0,
@@ -7664,14 +7664,14 @@ var Color = class {
    * @param {string} [colorSpace=ColorManagement.workingColorSpace] - The color space.
    * @return {Color} A reference to this color.
    */
-  setHSL(h, s2, l, colorSpace = ColorManagement.workingColorSpace) {
+  setHSL(h, s, l, colorSpace = ColorManagement.workingColorSpace) {
     h = euclideanModulo(h, 1);
-    s2 = clamp(s2, 0, 1);
+    s = clamp(s, 0, 1);
     l = clamp(l, 0, 1);
-    if (s2 === 0) {
+    if (s === 0) {
       this.r = this.g = this.b = l;
     } else {
-      const p = l <= 0.5 ? l * (1 + s2) : l + s2 - l * s2;
+      const p = l <= 0.5 ? l * (1 + s) : l + s - l * s;
       const q = 2 * l - p;
       this.r = hue2rgb(q, p, h + 1 / 3);
       this.g = hue2rgb(q, p, h);
@@ -7941,9 +7941,9 @@ var Color = class {
    * @param {number} l - Lightness value between `0.0` and `1.0`.
    * @return {Color} A reference to this color.
    */
-  offsetHSL(h, s2, l) {
+  offsetHSL(h, s, l) {
     this.getHSL(_hslA);
-    return this.setHSL(_hslA.h + h, _hslA.s + s2, _hslA.l + l);
+    return this.setHSL(_hslA.h + h, _hslA.s + s, _hslA.l + l);
   }
   /**
    * Adds the RGB values of the given color to the RGB values of this color.
@@ -7976,10 +7976,10 @@ var Color = class {
    * @param {number} s - The scalar to add.
    * @return {Color} A reference to this color.
    */
-  addScalar(s2) {
-    this.r += s2;
-    this.g += s2;
-    this.b += s2;
+  addScalar(s) {
+    this.r += s;
+    this.g += s;
+    this.b += s;
     return this;
   }
   /**
@@ -8012,10 +8012,10 @@ var Color = class {
    * @param {number} s - The scalar to multiply.
    * @return {Color} A reference to this color.
    */
-  multiplyScalar(s2) {
-    this.r *= s2;
-    this.g *= s2;
-    this.b *= s2;
+  multiplyScalar(s) {
+    this.r *= s;
+    this.g *= s;
+    this.b *= s;
     return this;
   }
   /**
@@ -8064,9 +8064,9 @@ var Color = class {
     this.getHSL(_hslA);
     color.getHSL(_hslB);
     const h = lerp(_hslA.h, _hslB.h, alpha);
-    const s2 = lerp(_hslA.s, _hslB.s, alpha);
+    const s = lerp(_hslA.s, _hslB.s, alpha);
     const l = lerp(_hslA.l, _hslB.l, alpha);
-    this.setHSL(h, s2, l);
+    this.setHSL(h, s, l);
     return this;
   }
   /**
@@ -13472,122 +13472,6 @@ var IcosahedronGeometry = class _IcosahedronGeometry extends PolyhedronGeometry 
     return new _IcosahedronGeometry(data.radius, data.detail);
   }
 };
-var LatheGeometry = class _LatheGeometry extends BufferGeometry {
-  /**
-   * Constructs a new lathe geometry.
-   *
-   * @param {Array<Vector2|Vector3>} [points] - An array of points in 2D space. The x-coordinate of each point
-   * must be greater than zero.
-   * @param {number} [segments=12] - The number of circumference segments to generate.
-   * @param {number} [phiStart=0] - The starting angle in radians.
-   * @param {number} [phiLength=Math.PI*2] - The radian (0 to 2PI) range of the lathed section 2PI is a
-   * closed lathe, less than 2PI is a portion.
-   */
-  constructor(points = [new Vector2(0, -0.5), new Vector2(0.5, 0), new Vector2(0, 0.5)], segments = 12, phiStart = 0, phiLength = Math.PI * 2) {
-    super();
-    this.type = "LatheGeometry";
-    this.parameters = {
-      points,
-      segments,
-      phiStart,
-      phiLength
-    };
-    segments = Math.floor(segments);
-    phiLength = clamp(phiLength, 0, Math.PI * 2);
-    const indices = [];
-    const vertices = [];
-    const uvs = [];
-    const initNormals = [];
-    const normals = [];
-    const inverseSegments = 1 / segments;
-    const vertex2 = new Vector3();
-    const uv = new Vector2();
-    const normal = new Vector3();
-    const curNormal = new Vector3();
-    const prevNormal = new Vector3();
-    let dx = 0;
-    let dy = 0;
-    for (let j = 0; j <= points.length - 1; j++) {
-      switch (j) {
-        case 0:
-          dx = points[j + 1].x - points[j].x;
-          dy = points[j + 1].y - points[j].y;
-          normal.x = dy * 1;
-          normal.y = -dx;
-          normal.z = dy * 0;
-          prevNormal.copy(normal);
-          normal.normalize();
-          initNormals.push(normal.x, normal.y, normal.z);
-          break;
-        case points.length - 1:
-          prevNormal.normalize();
-          initNormals.push(prevNormal.x, prevNormal.y, prevNormal.z);
-          break;
-        default:
-          dx = points[j + 1].x - points[j].x;
-          dy = points[j + 1].y - points[j].y;
-          normal.x = dy * 1;
-          normal.y = -dx;
-          normal.z = dy * 0;
-          curNormal.copy(normal);
-          normal.x += prevNormal.x;
-          normal.y += prevNormal.y;
-          normal.z += prevNormal.z;
-          normal.normalize();
-          initNormals.push(normal.x, normal.y, normal.z);
-          prevNormal.copy(curNormal);
-      }
-    }
-    for (let i = 0; i <= segments; i++) {
-      const phi = phiStart + i * inverseSegments * phiLength;
-      const sin = Math.sin(phi);
-      const cos = Math.cos(phi);
-      for (let j = 0; j <= points.length - 1; j++) {
-        vertex2.x = points[j].x * sin;
-        vertex2.y = points[j].y;
-        vertex2.z = points[j].x * cos;
-        vertices.push(vertex2.x, vertex2.y, vertex2.z);
-        uv.x = i / segments;
-        uv.y = j / (points.length - 1);
-        uvs.push(uv.x, uv.y);
-        const x = initNormals[3 * j + 0] * sin;
-        const y = initNormals[3 * j + 1];
-        const z = initNormals[3 * j + 0] * cos;
-        normals.push(x, y, z);
-      }
-    }
-    for (let i = 0; i < segments; i++) {
-      for (let j = 0; j < points.length - 1; j++) {
-        const base = j + i * points.length;
-        const a = base;
-        const b = base + points.length;
-        const c = base + points.length + 1;
-        const d = base + 1;
-        indices.push(a, b, d);
-        indices.push(c, d, b);
-      }
-    }
-    this.setIndex(indices);
-    this.setAttribute("position", new Float32BufferAttribute(vertices, 3));
-    this.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
-    this.setAttribute("normal", new Float32BufferAttribute(normals, 3));
-  }
-  copy(source) {
-    super.copy(source);
-    this.parameters = Object.assign({}, source.parameters);
-    return this;
-  }
-  /**
-   * Factory method for creating an instance of this class from the given
-   * JSON object.
-   *
-   * @param {Object} data - A JSON object representing the serialized geometry.
-   * @return {LatheGeometry} A new instance.
-   */
-  static fromJSON(data) {
-    return new _LatheGeometry(data.points, data.segments, data.phiStart, data.phiLength);
-  }
-};
 var PlaneGeometry = class _PlaneGeometry extends BufferGeometry {
   /**
    * Constructs a new plane geometry.
@@ -13749,86 +13633,6 @@ var SphereGeometry = class _SphereGeometry extends BufferGeometry {
    */
   static fromJSON(data) {
     return new _SphereGeometry(data.radius, data.widthSegments, data.heightSegments, data.phiStart, data.phiLength, data.thetaStart, data.thetaLength);
-  }
-};
-var TorusGeometry = class _TorusGeometry extends BufferGeometry {
-  /**
-   * Constructs a new torus geometry.
-   *
-   * @param {number} [radius=1] - Radius of the torus, from the center of the torus to the center of the tube.
-   * @param {number} [tube=0.4] - Radius of the tube. Must be smaller than `radius`.
-   * @param {number} [radialSegments=12] - The number of radial segments.
-   * @param {number} [tubularSegments=48] - The number of tubular segments.
-   * @param {number} [arc=Math.PI*2] - Central angle in radians.
-   * @param {number} [thetaStart=0] - Start of the tubular sweep in radians.
-   * @param {number} [thetaLength=Math.PI*2] - Length of the tubular sweep in radians.
-   */
-  constructor(radius = 1, tube = 0.4, radialSegments = 12, tubularSegments = 48, arc = Math.PI * 2, thetaStart = 0, thetaLength = Math.PI * 2) {
-    super();
-    this.type = "TorusGeometry";
-    this.parameters = {
-      radius,
-      tube,
-      radialSegments,
-      tubularSegments,
-      arc,
-      thetaStart,
-      thetaLength
-    };
-    radialSegments = Math.floor(radialSegments);
-    tubularSegments = Math.floor(tubularSegments);
-    const indices = [];
-    const vertices = [];
-    const normals = [];
-    const uvs = [];
-    const center = new Vector3();
-    const vertex2 = new Vector3();
-    const normal = new Vector3();
-    for (let j = 0; j <= radialSegments; j++) {
-      const v = thetaStart + j / radialSegments * thetaLength;
-      for (let i = 0; i <= tubularSegments; i++) {
-        const u = i / tubularSegments * arc;
-        vertex2.x = (radius + tube * Math.cos(v)) * Math.cos(u);
-        vertex2.y = (radius + tube * Math.cos(v)) * Math.sin(u);
-        vertex2.z = tube * Math.sin(v);
-        vertices.push(vertex2.x, vertex2.y, vertex2.z);
-        center.x = radius * Math.cos(u);
-        center.y = radius * Math.sin(u);
-        normal.subVectors(vertex2, center).normalize();
-        normals.push(normal.x, normal.y, normal.z);
-        uvs.push(i / tubularSegments);
-        uvs.push(j / radialSegments);
-      }
-    }
-    for (let j = 1; j <= radialSegments; j++) {
-      for (let i = 1; i <= tubularSegments; i++) {
-        const a = (tubularSegments + 1) * j + i - 1;
-        const b = (tubularSegments + 1) * (j - 1) + i - 1;
-        const c = (tubularSegments + 1) * (j - 1) + i;
-        const d = (tubularSegments + 1) * j + i;
-        indices.push(a, b, d);
-        indices.push(b, c, d);
-      }
-    }
-    this.setIndex(indices);
-    this.setAttribute("position", new Float32BufferAttribute(vertices, 3));
-    this.setAttribute("normal", new Float32BufferAttribute(normals, 3));
-    this.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
-  }
-  copy(source) {
-    super.copy(source);
-    this.parameters = Object.assign({}, source.parameters);
-    return this;
-  }
-  /**
-   * Factory method for creating an instance of this class from the given
-   * JSON object.
-   *
-   * @param {Object} data - A JSON object representing the serialized geometry.
-   * @return {TorusGeometry} A new instance.
-   */
-  static fromJSON(data) {
-    return new _TorusGeometry(data.radius, data.tube, data.radialSegments, data.tubularSegments, data.arc, data.thetaStart, data.thetaLength);
   }
 };
 function cloneUniforms(src) {
@@ -14525,30 +14329,30 @@ var BezierInterpolant = class extends Interpolant {
       const inTangentOffset = i1 * tangentStride + i * 2;
       const c1x = inTangents[inTangentOffset];
       const c1y = inTangents[inTangentOffset + 1];
-      const s2 = solveBezierParameter(t, t0, c0x, c1x, t1);
-      result[i] = cubicBezier(s2, v0, c0y, c1y, v1);
+      const s = solveBezierParameter(t, t0, c0x, c1x, t1);
+      result[i] = cubicBezier(s, v0, c0y, c1y, v1);
     }
     return result;
   }
 };
-function cubicBezier(s2, p0, p1, p2, p3) {
-  const k = 1 - s2;
-  return k * k * k * p0 + 3 * k * k * s2 * p1 + 3 * k * s2 * s2 * p2 + s2 * s2 * s2 * p3;
+function cubicBezier(s, p0, p1, p2, p3) {
+  const k = 1 - s;
+  return k * k * k * p0 + 3 * k * k * s * p1 + 3 * k * s * s * p2 + s * s * s * p3;
 }
-function cubicBezierSlope(s2, p0, p1, p2, p3) {
-  const k = 1 - s2;
-  return 3 * k * k * (p1 - p0) + 6 * k * s2 * (p2 - p1) + 3 * s2 * s2 * (p3 - p2);
+function cubicBezierSlope(s, p0, p1, p2, p3) {
+  const k = 1 - s;
+  return 3 * k * k * (p1 - p0) + 6 * k * s * (p2 - p1) + 3 * s * s * (p3 - p2);
 }
 function solveBezierParameter(x, x0, x1, x2, x3) {
-  let s2 = (x - x0) / (x3 - x0);
+  let s = (x - x0) / (x3 - x0);
   for (let i = 0; i < 8; i++) {
-    const error2 = cubicBezier(s2, x0, x1, x2, x3) - x;
+    const error2 = cubicBezier(s, x0, x1, x2, x3) - x;
     if (Math.abs(error2) < 1e-10) break;
-    const slope = cubicBezierSlope(s2, x0, x1, x2, x3);
+    const slope = cubicBezierSlope(s, x0, x1, x2, x3);
     if (Math.abs(slope) < 1e-10) break;
-    s2 = Math.max(0, Math.min(1, s2 - error2 / slope));
+    s = Math.max(0, Math.min(1, s - error2 / slope));
   }
-  return s2;
+  return s;
 }
 var KeyframeTrack = class {
   /**
@@ -15850,112 +15654,6 @@ var PerspectiveCamera = class extends Camera {
     return data;
   }
 };
-var SpotLightShadow = class extends LightShadow {
-  /**
-   * Constructs a new spot light shadow.
-   */
-  constructor() {
-    super(new PerspectiveCamera(50, 1, 0.5, 500));
-    this.isSpotLightShadow = true;
-    this.focus = 1;
-    this.aspect = 1;
-  }
-  updateMatrices(light) {
-    const camera = this.camera;
-    const fov2 = RAD2DEG * 2 * light.angle * this.focus;
-    const aspect2 = this.mapSize.width / this.mapSize.height * this.aspect;
-    const far = light.distance || camera.far;
-    if (fov2 !== camera.fov || aspect2 !== camera.aspect || far !== camera.far) {
-      camera.fov = fov2;
-      camera.aspect = aspect2;
-      camera.far = far;
-      camera.updateProjectionMatrix();
-    }
-    super.updateMatrices(light);
-  }
-  copy(source) {
-    super.copy(source);
-    this.focus = source.focus;
-    this.aspect = source.aspect;
-    return this;
-  }
-  /**
-   * Serializes the light shadow into JSON.
-   *
-   * @return {Object} A JSON object representing the serialized light shadow.
-   * @see {@link ObjectLoader#parse}
-   */
-  toJSON() {
-    const object = super.toJSON();
-    object.focus = this.focus;
-    object.aspect = this.aspect;
-    return object;
-  }
-};
-var SpotLight = class extends Light {
-  /**
-   * Constructs a new spot light.
-   *
-   * @param {(number|Color|string)} [color=0xffffff] - The light's color.
-   * @param {number} [intensity=1] - The light's strength/intensity measured in candela (cd).
-   * @param {number} [distance=0] - Maximum range of the light. `0` means no limit.
-   * @param {number} [angle=Math.PI/3] - Maximum angle of light dispersion from its direction whose upper bound is `Math.PI/2`.
-   * @param {number} [penumbra=0] - Percent of the spotlight cone that is attenuated due to penumbra. Value range is `[0,1]`.
-   * @param {number} [decay=2] - The amount the light dims along the distance of the light.
-   */
-  constructor(color, intensity, distance = 0, angle = Math.PI / 3, penumbra = 0, decay = 2) {
-    super(color, intensity);
-    this.isSpotLight = true;
-    this.type = "SpotLight";
-    this.position.copy(Object3D.DEFAULT_UP);
-    this.updateMatrix();
-    this.target = new Object3D();
-    this.distance = distance;
-    this.angle = angle;
-    this.penumbra = penumbra;
-    this.decay = decay;
-    this.map = null;
-    this.shadow = new SpotLightShadow();
-  }
-  /**
-   * The light's power. Power is the luminous power of the light measured in lumens (lm).
-   *  Changing the power will also change the light's intensity.
-   *
-   * @type {number}
-   */
-  get power() {
-    return this.intensity * Math.PI;
-  }
-  set power(power) {
-    this.intensity = power / Math.PI;
-  }
-  dispose() {
-    super.dispose();
-    this.shadow.dispose();
-  }
-  copy(source, recursive) {
-    super.copy(source, recursive);
-    this.distance = source.distance;
-    this.angle = source.angle;
-    this.penumbra = source.penumbra;
-    this.decay = source.decay;
-    this.target = source.target.clone();
-    this.map = source.map;
-    this.shadow = source.shadow.clone();
-    return this;
-  }
-  toJSON(meta) {
-    const data = super.toJSON(meta);
-    data.object.distance = this.distance;
-    data.object.angle = this.angle;
-    data.object.decay = this.decay;
-    data.object.penumbra = this.penumbra;
-    data.object.target = this.target.uuid;
-    if (this.map && this.map.isTexture) data.object.map = this.map.toJSON(meta).uuid;
-    data.object.shadow = this.shadow.toJSON();
-    return data;
-  }
-};
 var PointLightShadow = class extends LightShadow {
   /**
    * Constructs a new point light shadow.
@@ -16129,48 +15827,6 @@ var OrthographicCamera = class extends Camera {
     return data;
   }
 };
-var DirectionalLightShadow = class extends LightShadow {
-  /**
-   * Constructs a new directional light shadow.
-   */
-  constructor() {
-    super(new OrthographicCamera(-5, 5, 5, -5, 0.5, 500));
-    this.isDirectionalLightShadow = true;
-  }
-};
-var DirectionalLight = class extends Light {
-  /**
-   * Constructs a new directional light.
-   *
-   * @param {(number|Color|string)} [color=0xffffff] - The light's color.
-   * @param {number} [intensity=1] - The light's strength/intensity.
-   */
-  constructor(color, intensity) {
-    super(color, intensity);
-    this.isDirectionalLight = true;
-    this.type = "DirectionalLight";
-    this.position.copy(Object3D.DEFAULT_UP);
-    this.updateMatrix();
-    this.target = new Object3D();
-    this.shadow = new DirectionalLightShadow();
-  }
-  dispose() {
-    super.dispose();
-    this.shadow.dispose();
-  }
-  copy(source) {
-    super.copy(source);
-    this.target = source.target.clone();
-    this.shadow = source.shadow.clone();
-    return this;
-  }
-  toJSON(meta) {
-    const data = super.toJSON(meta);
-    data.object.shadow = this.shadow.toJSON();
-    data.object.target = this.target.uuid;
-    return data;
-  }
-};
 var fov = -90;
 var aspect = 1;
 var CubeCamera = class extends Object3D {
@@ -16314,6 +15970,120 @@ var ArrayCamera = class extends PerspectiveCamera {
     this.perCameraFrustumCulled = false;
   }
 };
+var Timer = class {
+  /**
+   * Constructs a new timer.
+   */
+  constructor() {
+    this._previousTime = 0;
+    this._currentTime = 0;
+    this._startTime = performance.now();
+    this._delta = 0;
+    this._elapsed = 0;
+    this._timescale = 1;
+    this._document = null;
+    this._pageVisibilityHandler = null;
+  }
+  /**
+   * Connect the timer to the given document.Calling this method is not mandatory to
+   * use the timer but enables the usage of the Page Visibility API to avoid large time
+   * delta values.
+   *
+   * @param {Document} document - The document.
+   */
+  connect(document2) {
+    this._document = document2;
+    if (document2.hidden !== void 0) {
+      this._pageVisibilityHandler = handleVisibilityChange.bind(this);
+      document2.addEventListener("visibilitychange", this._pageVisibilityHandler, false);
+    }
+  }
+  /**
+   * Disconnects the timer from the DOM and also disables the usage of the Page Visibility API.
+   */
+  disconnect() {
+    if (this._pageVisibilityHandler !== null) {
+      this._document.removeEventListener("visibilitychange", this._pageVisibilityHandler);
+      this._pageVisibilityHandler = null;
+    }
+    this._document = null;
+  }
+  /**
+   * Returns the time delta in seconds.
+   *
+   * @return {number} The time delta in second.
+   */
+  getDelta() {
+    return this._delta / 1e3;
+  }
+  /**
+   * Returns the elapsed time in seconds.
+   *
+   * @return {number} The elapsed time in second.
+   */
+  getElapsed() {
+    return this._elapsed / 1e3;
+  }
+  /**
+   * Returns the timescale.
+   *
+   * @return {number} The timescale.
+   */
+  getTimescale() {
+    return this._timescale;
+  }
+  /**
+   * Sets the given timescale which scale the time delta computation
+   * in `update()`.
+   *
+   * @param {number} timescale - The timescale to set.
+   * @return {Timer} A reference to this timer.
+   */
+  setTimescale(timescale) {
+    this._timescale = timescale;
+    return this;
+  }
+  /**
+   * Resets the time computation for the current simulation step.
+   *
+   * @return {Timer} A reference to this timer.
+   */
+  reset() {
+    this._currentTime = performance.now() - this._startTime;
+    return this;
+  }
+  /**
+   * Can be used to free all internal resources. Usually called when
+   * the timer instance isn't required anymore.
+   */
+  dispose() {
+    this.disconnect();
+  }
+  /**
+   * Updates the internal state of the timer. This method should be called
+   * once per simulation step and before you perform queries against the timer
+   * (e.g. via `getDelta()`).
+   *
+   * @param {number} timestamp - The current time in milliseconds. Can be obtained
+   * from the `requestAnimationFrame` callback argument. If not provided, the current
+   * time will be determined with `performance.now`.
+   * @return {Timer} A reference to this timer.
+   */
+  update(timestamp) {
+    if (this._pageVisibilityHandler !== null && this._document.hidden === true) {
+      this._delta = 0;
+    } else {
+      this._previousTime = this._currentTime;
+      this._currentTime = (timestamp !== void 0 ? timestamp : performance.now()) - this._startTime;
+      this._delta = (this._currentTime - this._previousTime) * this._timescale;
+      this._elapsed += this._delta;
+    }
+    return this;
+  }
+};
+function handleVisibilityChange() {
+  if (this._document.hidden === false) this.reset();
+}
 var _RESERVED_CHARS_RE = "\\[\\]\\.:\\/";
 var _reservedRe = new RegExp("[" + _RESERVED_CHARS_RE + "]", "g");
 var _wordChar = "[^" + _RESERVED_CHARS_RE + "]";
@@ -28326,14 +28096,14 @@ var WebGLRenderer = class {
 var W = 1080;
 var H = 1920;
 function rng(seed) {
-  let s2 = seed >>> 0 || 1;
+  let s = seed >>> 0 || 1;
   return () => {
-    s2 ^= s2 << 13;
-    s2 >>>= 0;
-    s2 ^= s2 >> 17;
-    s2 ^= s2 << 5;
-    s2 >>>= 0;
-    return s2 / 4294967296;
+    s ^= s << 13;
+    s >>>= 0;
+    s ^= s >> 17;
+    s ^= s << 5;
+    s >>>= 0;
+    return s / 4294967296;
   };
 }
 function tex(w, h, draw, rep = [1, 1]) {
@@ -28384,23 +28154,23 @@ function sombra(m, c = true, r2 = true) {
   m.receiveShadow = r2;
   return m;
 }
-function box(w, h, d, m, x = 0, y = 0, z = 0, parent, s2 = true) {
-  const mesh = sombra(new Mesh(new BoxGeometry(w, h, d), m), s2, true);
+function box(w, h, d, m, x = 0, y = 0, z = 0, parent, s = true) {
+  const mesh = sombra(new Mesh(new BoxGeometry(w, h, d), m), s, true);
   mesh.position.set(x, y, z);
   if (parent) parent.add(mesh);
   return mesh;
 }
-function boxM(w, h, d, m, x = 0, y = 0, z = 0, parent, escala = 1, s2 = true) {
+function boxM(w, h, d, m, x = 0, y = 0, z = 0, parent, escala = 1, s = true) {
   const g = new BoxGeometry(w, h, d);
-  const uv = g.attributes.uv, pos = g.attributes.position, nor = g.attributes.normal;
+  const uv = g.attributes.uv, pos2 = g.attributes.position, nor = g.attributes.normal;
   for (let i = 0; i < uv.count; i++) {
     const nx = Math.abs(nor.getX(i)), ny = Math.abs(nor.getY(i));
-    const px = pos.getX(i) + w / 2, py = pos.getY(i) + h / 2, pz = pos.getZ(i) + d / 2;
+    const px = pos2.getX(i) + w / 2, py = pos2.getY(i) + h / 2, pz = pos2.getZ(i) + d / 2;
     if (nx > 0.5) uv.setXY(i, pz / escala, py / escala);
     else if (ny > 0.5) uv.setXY(i, px / escala, pz / escala);
     else uv.setXY(i, px / escala, py / escala);
   }
-  const mesh = sombra(new Mesh(g, m), s2, true);
+  const mesh = sombra(new Mesh(g, m), s, true);
   mesh.position.set(x, y, z);
   if (parent) parent.add(mesh);
   return mesh;
@@ -28428,47 +28198,6 @@ function esfera(r2, ws, hs, m, x = 0, y = 0, z = 0, parent, esc = [1, 1, 1]) {
   if (parent) parent.add(mesh);
   return mesh;
 }
-function ceu(cores, seed = 5, estrelas = 0) {
-  const t = tex(256, 128, (g, w, h) => {
-    const gr = g.createLinearGradient(0, 0, 0, h);
-    cores.forEach(([p, c]) => gr.addColorStop(p, c));
-    g.fillStyle = gr;
-    g.fillRect(0, 0, w, h);
-    const R = rng(seed);
-    for (let i = 0; i < 900; i++) {
-      const y = h * (0.12 + R() * 0.4), x = R() * w, l = 6 + R() * 40;
-      g.globalAlpha = 0.05 + R() * 0.14;
-      g.fillStyle = R() < 0.55 ? "#1a0400" : "#ffcf90";
-      g.fillRect(x, y, l, 1 + (R() * 3 | 0));
-    }
-    g.globalAlpha = 1;
-    g.fillStyle = "#e8e0ff";
-    for (let i = 0; i < estrelas; i++) g.fillRect(R() * w | 0, R() * h * 0.3 | 0, 1, 1);
-  });
-  t.minFilter = NearestFilter;
-  t.generateMipmaps = false;
-  const m = new Mesh(new SphereGeometry(400, 24, 12), new MeshBasicMaterial({ map: t, side: BackSide, fog: false }));
-  return m;
-}
-function textoPixel(g, str, x, y, px, escala, cor = "#fff", alinhar = "center") {
-  const c = document.createElement("canvas");
-  c.width = 600;
-  c.height = px * 2;
-  const k = c.getContext("2d");
-  k.font = `bold ${px}px "DejaVu Sans Mono", monospace`;
-  k.textBaseline = "top";
-  k.fillStyle = "#fff";
-  const off = Math.round(px * 0.35);
-  k.fillText(str, 0, off);
-  const tw = Math.ceil(k.measureText(str).width);
-  const img = k.getImageData(0, 0, c.width, c.height);
-  const x0 = alinhar === "center" ? x - tw * escala / 2 : x;
-  for (const [col, d] of [["rgba(0,0,0,0.85)", escala], [cor, 0]]) {
-    g.fillStyle = col;
-    for (let yy = 0; yy < c.height; yy++) for (let xx = 0; xx < tw; xx++)
-      if (img.data[(yy * c.width + xx) * 4 + 3] > 110) g.fillRect(Math.round(x0 + xx * escala + d), Math.round(y + (yy - off) * escala + d), escala, escala);
-  }
-}
 var clamp2 = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 var lerp2 = (a, b, t) => a + (b - a) * t;
 var ease = (t) => {
@@ -28477,284 +28206,1526 @@ var ease = (t) => {
 };
 var seg = (t, a, b) => ease((t - a) / (b - a));
 
+// ../node_modules/three/examples/jsm/shaders/CopyShader.js
+var CopyShader = {
+  name: "CopyShader",
+  uniforms: {
+    "tDiffuse": { value: null },
+    "opacity": { value: 1 }
+  },
+  vertexShader: (
+    /* glsl */
+    `
+
+		varying vec2 vUv;
+
+		void main() {
+
+			vUv = uv;
+			gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+
+		}`
+  ),
+  fragmentShader: (
+    /* glsl */
+    `
+
+		uniform float opacity;
+
+		uniform sampler2D tDiffuse;
+
+		varying vec2 vUv;
+
+		void main() {
+
+			vec4 texel = texture2D( tDiffuse, vUv );
+			gl_FragColor = opacity * texel;
+
+
+		}`
+  )
+};
+
+// ../node_modules/three/examples/jsm/postprocessing/Pass.js
+var Pass = class {
+  /**
+   * Constructs a new pass.
+   */
+  constructor() {
+    this.isPass = true;
+    this.enabled = true;
+    this.needsSwap = true;
+    this.clear = false;
+    this.renderToScreen = false;
+  }
+  /**
+   * Sets the size of the pass.
+   *
+   * @abstract
+   * @param {number} width - The width to set.
+   * @param {number} height - The height to set.
+   */
+  setSize() {
+  }
+  /**
+   * This method holds the render logic of a pass. It must be implemented in all derived classes.
+   *
+   * @abstract
+   * @param {WebGLRenderer} renderer - The renderer.
+   * @param {WebGLRenderTarget} writeBuffer - The write buffer. This buffer is intended as the rendering
+   * destination for the pass.
+   * @param {WebGLRenderTarget} readBuffer - The read buffer. The pass can access the result from the
+   * previous pass from this buffer.
+   * @param {number} deltaTime - The delta time in seconds.
+   * @param {boolean} maskActive - Whether masking is active or not.
+   */
+  render() {
+    console.error("THREE.Pass: .render() must be implemented in derived pass.");
+  }
+  /**
+   * Frees the GPU-related resources allocated by this instance. Call this
+   * method whenever the pass is no longer used in your app.
+   *
+   * @abstract
+   */
+  dispose() {
+  }
+};
+var _camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
+var FullscreenTriangleGeometry = class extends BufferGeometry {
+  constructor() {
+    super();
+    this.setAttribute("position", new Float32BufferAttribute([-1, 3, 0, -1, -1, 0, 3, -1, 0], 3));
+    this.setAttribute("uv", new Float32BufferAttribute([0, 2, 0, 0, 2, 0], 2));
+  }
+};
+var _geometry = new FullscreenTriangleGeometry();
+var FullScreenQuad = class {
+  /**
+   * Constructs a new full screen quad.
+   *
+   * @param {?Material} material - The material to render te full screen quad with.
+   */
+  constructor(material) {
+    this._mesh = new Mesh(_geometry, material);
+  }
+  /**
+   * Frees the GPU-related resources allocated by this instance. Call this
+   * method whenever the instance is no longer used in your app.
+   */
+  dispose() {
+    this._mesh.geometry.dispose();
+  }
+  /**
+   * Renders the full screen quad.
+   *
+   * @param {WebGLRenderer} renderer - The renderer.
+   */
+  render(renderer) {
+    renderer.render(this._mesh, _camera);
+  }
+  /**
+   * The quad's material.
+   *
+   * @type {?Material}
+   */
+  get material() {
+    return this._mesh.material;
+  }
+  set material(value) {
+    this._mesh.material = value;
+  }
+};
+
+// ../node_modules/three/examples/jsm/postprocessing/ShaderPass.js
+var ShaderPass = class extends Pass {
+  /**
+   * Constructs a new shader pass.
+   *
+   * @param {Object|ShaderMaterial} [shader] - A shader object holding vertex and fragment shader as well as
+   * defines and uniforms. It's also valid to pass a custom shader material.
+   * @param {string} [textureID='tDiffuse'] - The name of the texture uniform that should sample
+   * the read buffer.
+   */
+  constructor(shader, textureID = "tDiffuse") {
+    super();
+    this.textureID = textureID;
+    this.uniforms = null;
+    this.material = null;
+    if (shader instanceof ShaderMaterial) {
+      this.uniforms = shader.uniforms;
+      this.material = shader;
+    } else if (shader) {
+      this.uniforms = UniformsUtils.clone(shader.uniforms);
+      this.material = new ShaderMaterial({
+        name: shader.name !== void 0 ? shader.name : "unspecified",
+        defines: Object.assign({}, shader.defines),
+        uniforms: this.uniforms,
+        vertexShader: shader.vertexShader,
+        fragmentShader: shader.fragmentShader
+      });
+    }
+    this._fsQuad = new FullScreenQuad(this.material);
+  }
+  /**
+   * Performs the shader pass.
+   *
+   * @param {WebGLRenderer} renderer - The renderer.
+   * @param {WebGLRenderTarget} writeBuffer - The write buffer. This buffer is intended as the rendering
+   * destination for the pass.
+   * @param {WebGLRenderTarget} readBuffer - The read buffer. The pass can access the result from the
+   * previous pass from this buffer.
+   * @param {number} deltaTime - The delta time in seconds.
+   * @param {boolean} maskActive - Whether masking is active or not.
+   */
+  render(renderer, writeBuffer, readBuffer) {
+    if (this.uniforms[this.textureID]) {
+      this.uniforms[this.textureID].value = readBuffer.texture;
+    }
+    this._fsQuad.material = this.material;
+    if (this.renderToScreen) {
+      renderer.setRenderTarget(null);
+      this._fsQuad.render(renderer);
+    } else {
+      renderer.setRenderTarget(writeBuffer);
+      if (this.clear) renderer.clear(renderer.autoClearColor, renderer.autoClearDepth, renderer.autoClearStencil);
+      this._fsQuad.render(renderer);
+    }
+  }
+  /**
+   * Frees the GPU-related resources allocated by this instance. Call this
+   * method whenever the pass is no longer used in your app.
+   */
+  dispose() {
+    this.material.dispose();
+    this._fsQuad.dispose();
+  }
+};
+
+// ../node_modules/three/examples/jsm/postprocessing/MaskPass.js
+var MaskPass = class extends Pass {
+  /**
+   * Constructs a new mask pass.
+   *
+   * @param {Scene} scene - The 3D objects in this scene will define the mask.
+   * @param {Camera} camera - The camera.
+   */
+  constructor(scene, camera) {
+    super();
+    this.scene = scene;
+    this.camera = camera;
+    this.clear = true;
+    this.needsSwap = false;
+    this.inverse = false;
+  }
+  /**
+   * Performs a mask pass with the configured scene and camera.
+   *
+   * @param {WebGLRenderer} renderer - The renderer.
+   * @param {WebGLRenderTarget} writeBuffer - The write buffer. This buffer is intended as the rendering
+   * destination for the pass.
+   * @param {WebGLRenderTarget} readBuffer - The read buffer. The pass can access the result from the
+   * previous pass from this buffer.
+   * @param {number} deltaTime - The delta time in seconds.
+   * @param {boolean} maskActive - Whether masking is active or not.
+   */
+  render(renderer, writeBuffer, readBuffer) {
+    const context = renderer.getContext();
+    const state = renderer.state;
+    state.buffers.color.setMask(false);
+    state.buffers.depth.setMask(false);
+    state.buffers.color.setLocked(true);
+    state.buffers.depth.setLocked(true);
+    let writeValue, clearValue;
+    if (this.inverse) {
+      writeValue = 0;
+      clearValue = 1;
+    } else {
+      writeValue = 1;
+      clearValue = 0;
+    }
+    state.buffers.stencil.setTest(true);
+    state.buffers.stencil.setOp(context.REPLACE, context.REPLACE, context.REPLACE);
+    state.buffers.stencil.setFunc(context.ALWAYS, writeValue, 4294967295);
+    state.buffers.stencil.setClear(clearValue);
+    state.buffers.stencil.setLocked(true);
+    renderer.setRenderTarget(readBuffer);
+    if (this.clear) renderer.clear();
+    renderer.render(this.scene, this.camera);
+    renderer.setRenderTarget(writeBuffer);
+    if (this.clear) renderer.clear();
+    renderer.render(this.scene, this.camera);
+    state.buffers.color.setLocked(false);
+    state.buffers.depth.setLocked(false);
+    state.buffers.color.setMask(true);
+    state.buffers.depth.setMask(true);
+    state.buffers.stencil.setLocked(false);
+    state.buffers.stencil.setFunc(context.EQUAL, 1, 4294967295);
+    state.buffers.stencil.setOp(context.KEEP, context.KEEP, context.KEEP);
+    state.buffers.stencil.setLocked(true);
+  }
+};
+var ClearMaskPass = class extends Pass {
+  /**
+   * Constructs a new clear mask pass.
+   */
+  constructor() {
+    super();
+    this.needsSwap = false;
+  }
+  /**
+   * Performs the clear of the currently defined mask.
+   *
+   * @param {WebGLRenderer} renderer - The renderer.
+   * @param {WebGLRenderTarget} writeBuffer - The write buffer. This buffer is intended as the rendering
+   * destination for the pass.
+   * @param {WebGLRenderTarget} readBuffer - The read buffer. The pass can access the result from the
+   * previous pass from this buffer.
+   * @param {number} deltaTime - The delta time in seconds.
+   * @param {boolean} maskActive - Whether masking is active or not.
+   */
+  render(renderer) {
+    renderer.state.buffers.stencil.setLocked(false);
+    renderer.state.buffers.stencil.setTest(false);
+  }
+};
+
+// ../node_modules/three/examples/jsm/postprocessing/EffectComposer.js
+var EffectComposer = class {
+  /**
+   * Constructs a new effect composer.
+   *
+   * @param {WebGLRenderer} renderer - The renderer.
+   * @param {WebGLRenderTarget} [renderTarget] - This render target and a clone will
+   * be used as the internal read and write buffers. If not given, the composer creates
+   * the buffers automatically.
+   */
+  constructor(renderer, renderTarget) {
+    this.renderer = renderer;
+    this._pixelRatio = renderer.getPixelRatio();
+    if (renderTarget === void 0) {
+      const size = renderer.getSize(new Vector2());
+      this._width = size.width;
+      this._height = size.height;
+      renderTarget = new WebGLRenderTarget(this._width * this._pixelRatio, this._height * this._pixelRatio, { type: HalfFloatType });
+      renderTarget.texture.name = "EffectComposer.rt1";
+    } else {
+      this._width = renderTarget.width;
+      this._height = renderTarget.height;
+    }
+    this.renderTarget1 = renderTarget;
+    this.renderTarget2 = renderTarget.clone();
+    this.renderTarget2.texture.name = "EffectComposer.rt2";
+    this.writeBuffer = this.renderTarget1;
+    this.readBuffer = this.renderTarget2;
+    this.renderToScreen = true;
+    this.passes = [];
+    this.copyPass = new ShaderPass(CopyShader);
+    this.copyPass.material.blending = NoBlending;
+    this.timer = new Timer();
+  }
+  /**
+   * Swaps the internal read/write buffers.
+   */
+  swapBuffers() {
+    const tmp = this.readBuffer;
+    this.readBuffer = this.writeBuffer;
+    this.writeBuffer = tmp;
+  }
+  /**
+   * Adds the given pass to the pass chain.
+   *
+   * @param {Pass} pass - The pass to add.
+   */
+  addPass(pass) {
+    this.passes.push(pass);
+    pass.setSize(this._width * this._pixelRatio, this._height * this._pixelRatio);
+  }
+  /**
+   * Inserts the given pass at a given index.
+   *
+   * @param {Pass} pass - The pass to insert.
+   * @param {number} index - The index into the pass chain.
+   */
+  insertPass(pass, index) {
+    this.passes.splice(index, 0, pass);
+    pass.setSize(this._width * this._pixelRatio, this._height * this._pixelRatio);
+  }
+  /**
+   * Removes the given pass from the pass chain.
+   *
+   * @param {Pass} pass - The pass to remove.
+   */
+  removePass(pass) {
+    const index = this.passes.indexOf(pass);
+    if (index !== -1) {
+      this.passes.splice(index, 1);
+    }
+  }
+  /**
+   * Returns `true` if the pass for the given index is the last enabled pass in the pass chain.
+   *
+   * @param {number} passIndex - The pass index.
+   * @return {boolean} Whether the pass for the given index is the last pass in the pass chain.
+   */
+  isLastEnabledPass(passIndex) {
+    for (let i = passIndex + 1; i < this.passes.length; i++) {
+      if (this.passes[i].enabled) {
+        return false;
+      }
+    }
+    return true;
+  }
+  /**
+   * Executes all enabled post-processing passes in order to produce the final frame.
+   *
+   * @param {number} deltaTime - The delta time in seconds. If not given, the composer computes
+   * its own time delta value.
+   */
+  render(deltaTime) {
+    this.timer.update();
+    if (deltaTime === void 0) {
+      deltaTime = this.timer.getDelta();
+    }
+    const currentRenderTarget = this.renderer.getRenderTarget();
+    let maskActive = false;
+    for (let i = 0, il = this.passes.length; i < il; i++) {
+      const pass = this.passes[i];
+      if (pass.enabled === false) continue;
+      pass.renderToScreen = this.renderToScreen && this.isLastEnabledPass(i);
+      pass.render(this.renderer, this.writeBuffer, this.readBuffer, deltaTime, maskActive);
+      if (pass.needsSwap) {
+        if (maskActive) {
+          const context = this.renderer.getContext();
+          const stencil = this.renderer.state.buffers.stencil;
+          stencil.setFunc(context.NOTEQUAL, 1, 4294967295);
+          this.copyPass.render(this.renderer, this.writeBuffer, this.readBuffer, deltaTime);
+          stencil.setFunc(context.EQUAL, 1, 4294967295);
+        }
+        this.swapBuffers();
+      }
+      if (MaskPass !== void 0) {
+        if (pass instanceof MaskPass) {
+          maskActive = true;
+        } else if (pass instanceof ClearMaskPass) {
+          maskActive = false;
+        }
+      }
+    }
+    this.renderer.setRenderTarget(currentRenderTarget);
+  }
+  /**
+   * Resets the internal state of the EffectComposer.
+   *
+   * @param {WebGLRenderTarget} [renderTarget] - This render target has the same purpose like
+   * the one from the constructor. If set, it is used to setup the read and write buffers.
+   */
+  reset(renderTarget) {
+    if (renderTarget === void 0) {
+      const size = this.renderer.getSize(new Vector2());
+      this._pixelRatio = this.renderer.getPixelRatio();
+      this._width = size.width;
+      this._height = size.height;
+      renderTarget = this.renderTarget1.clone();
+      renderTarget.setSize(this._width * this._pixelRatio, this._height * this._pixelRatio);
+    }
+    this.renderTarget1.dispose();
+    this.renderTarget2.dispose();
+    this.renderTarget1 = renderTarget;
+    this.renderTarget2 = renderTarget.clone();
+    this.writeBuffer = this.renderTarget1;
+    this.readBuffer = this.renderTarget2;
+  }
+  /**
+   * Resizes the internal read and write buffers as well as all passes. Similar to {@link WebGLRenderer#setSize},
+   * this method honors the current pixel ration.
+   *
+   * @param {number} width - The width in logical pixels.
+   * @param {number} height - The height in logical pixels.
+   */
+  setSize(width, height) {
+    this._width = width;
+    this._height = height;
+    const effectiveWidth = this._width * this._pixelRatio;
+    const effectiveHeight = this._height * this._pixelRatio;
+    this.renderTarget1.setSize(effectiveWidth, effectiveHeight);
+    this.renderTarget2.setSize(effectiveWidth, effectiveHeight);
+    for (let i = 0; i < this.passes.length; i++) {
+      this.passes[i].setSize(effectiveWidth, effectiveHeight);
+    }
+  }
+  /**
+   * Sets device pixel ratio. This is usually used for HiDPI device to prevent blurring output.
+   * Setting the pixel ratio will automatically resize the composer.
+   *
+   * @param {number} pixelRatio - The pixel ratio to set.
+   */
+  setPixelRatio(pixelRatio) {
+    this._pixelRatio = pixelRatio;
+    this.setSize(this._width, this._height);
+  }
+  /**
+   * Frees the GPU-related resources allocated by this instance. Call this
+   * method whenever the composer is no longer used in your app.
+   */
+  dispose() {
+    this.renderTarget1.dispose();
+    this.renderTarget2.dispose();
+    this.copyPass.dispose();
+  }
+};
+
+// ../node_modules/three/examples/jsm/postprocessing/RenderPass.js
+var RenderPass = class extends Pass {
+  /**
+   * Constructs a new render pass.
+   *
+   * @param {Scene} scene - The scene to render.
+   * @param {Camera} camera - The camera.
+   * @param {?Material} [overrideMaterial=null] - The override material. If set, this material is used
+   * for all objects in the scene.
+   * @param {?(number|Color|string)} [clearColor=null] - The clear color of the render pass.
+   * @param {?number} [clearAlpha=null] - The clear alpha of the render pass.
+   */
+  constructor(scene, camera, overrideMaterial = null, clearColor = null, clearAlpha = null) {
+    super();
+    this.scene = scene;
+    this.camera = camera;
+    this.overrideMaterial = overrideMaterial;
+    this.clearColor = clearColor;
+    this.clearAlpha = clearAlpha;
+    this.clear = true;
+    this.clearDepth = false;
+    this.needsSwap = false;
+    this.isRenderPass = true;
+    this._oldClearColor = new Color();
+  }
+  /**
+   * Performs a beauty pass with the configured scene and camera.
+   *
+   * @param {WebGLRenderer} renderer - The renderer.
+   * @param {WebGLRenderTarget} writeBuffer - The write buffer. This buffer is intended as the rendering
+   * destination for the pass.
+   * @param {WebGLRenderTarget} readBuffer - The read buffer. The pass can access the result from the
+   * previous pass from this buffer.
+   * @param {number} deltaTime - The delta time in seconds.
+   * @param {boolean} maskActive - Whether masking is active or not.
+   */
+  render(renderer, writeBuffer, readBuffer) {
+    const oldAutoClear = renderer.autoClear;
+    renderer.autoClear = false;
+    let oldClearAlpha, oldOverrideMaterial;
+    if (this.overrideMaterial !== null) {
+      oldOverrideMaterial = this.scene.overrideMaterial;
+      this.scene.overrideMaterial = this.overrideMaterial;
+    }
+    if (this.clearColor !== null) {
+      renderer.getClearColor(this._oldClearColor);
+      renderer.setClearColor(this.clearColor, renderer.getClearAlpha());
+    }
+    if (this.clearAlpha !== null) {
+      oldClearAlpha = renderer.getClearAlpha();
+      renderer.setClearAlpha(this.clearAlpha);
+    }
+    if (this.clearDepth == true) {
+      renderer.clearDepth();
+    }
+    renderer.setRenderTarget(this.renderToScreen ? null : readBuffer);
+    if (this.clear === true) {
+      renderer.clear(renderer.autoClearColor, renderer.autoClearDepth, renderer.autoClearStencil);
+    }
+    renderer.render(this.scene, this.camera);
+    if (this.clearColor !== null) {
+      renderer.setClearColor(this._oldClearColor);
+    }
+    if (this.clearAlpha !== null) {
+      renderer.setClearAlpha(oldClearAlpha);
+    }
+    if (this.overrideMaterial !== null) {
+      this.scene.overrideMaterial = oldOverrideMaterial;
+    }
+    renderer.autoClear = oldAutoClear;
+  }
+};
+
+// ../node_modules/three/examples/jsm/shaders/LuminosityHighPassShader.js
+var LuminosityHighPassShader = {
+  name: "LuminosityHighPassShader",
+  uniforms: {
+    "tDiffuse": { value: null },
+    "luminosityThreshold": { value: 1 },
+    "smoothWidth": { value: 1 },
+    "defaultColor": { value: new Color(0) },
+    "defaultOpacity": { value: 0 }
+  },
+  vertexShader: (
+    /* glsl */
+    `
+
+		varying vec2 vUv;
+
+		void main() {
+
+			vUv = uv;
+
+			gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+
+		}`
+  ),
+  fragmentShader: (
+    /* glsl */
+    `
+
+		uniform sampler2D tDiffuse;
+		uniform vec3 defaultColor;
+		uniform float defaultOpacity;
+		uniform float luminosityThreshold;
+		uniform float smoothWidth;
+
+		varying vec2 vUv;
+
+		void main() {
+
+			vec4 texel = texture2D( tDiffuse, vUv );
+
+			float v = luminance( texel.xyz );
+
+			vec4 outputColor = vec4( defaultColor.rgb, defaultOpacity );
+
+			float alpha = smoothstep( luminosityThreshold, luminosityThreshold + smoothWidth, v );
+
+			gl_FragColor = mix( outputColor, texel, alpha );
+
+		}`
+  )
+};
+
+// ../node_modules/three/examples/jsm/postprocessing/UnrealBloomPass.js
+var UnrealBloomPass = class _UnrealBloomPass extends Pass {
+  /**
+   * Constructs a new Unreal Bloom pass.
+   *
+   * @param {Vector2} [resolution] - The effect's resolution.
+   * @param {number} [strength=1] - The Bloom strength.
+   * @param {number} radius - The Bloom radius.
+   * @param {number} threshold - The luminance threshold limits which bright areas contribute to the Bloom effect.
+   */
+  constructor(resolution, strength = 1, radius, threshold) {
+    super();
+    this.strength = strength;
+    this.radius = radius;
+    this.threshold = threshold;
+    this.resolution = resolution !== void 0 ? new Vector2(resolution.x, resolution.y) : new Vector2(256, 256);
+    this.clearColor = new Color(0, 0, 0);
+    this.needsSwap = false;
+    this.renderTargetsHorizontal = [];
+    this.renderTargetsVertical = [];
+    this.nMips = 5;
+    let resx = Math.round(this.resolution.x / 2);
+    let resy = Math.round(this.resolution.y / 2);
+    this.renderTargetBright = new WebGLRenderTarget(resx, resy, { type: HalfFloatType, depthBuffer: false });
+    this.renderTargetBright.texture.name = "UnrealBloomPass.bright";
+    this.renderTargetBright.texture.generateMipmaps = false;
+    for (let i = 0; i < this.nMips; i++) {
+      const renderTargetHorizontal = new WebGLRenderTarget(resx, resy, { type: HalfFloatType, depthBuffer: false });
+      renderTargetHorizontal.texture.name = "UnrealBloomPass.h" + i;
+      renderTargetHorizontal.texture.generateMipmaps = false;
+      this.renderTargetsHorizontal.push(renderTargetHorizontal);
+      const renderTargetVertical = new WebGLRenderTarget(resx, resy, { type: HalfFloatType, depthBuffer: false });
+      renderTargetVertical.texture.name = "UnrealBloomPass.v" + i;
+      renderTargetVertical.texture.generateMipmaps = false;
+      this.renderTargetsVertical.push(renderTargetVertical);
+      resx = Math.round(resx / 2);
+      resy = Math.round(resy / 2);
+    }
+    const highPassShader = LuminosityHighPassShader;
+    this.highPassUniforms = UniformsUtils.clone(highPassShader.uniforms);
+    this.highPassUniforms["luminosityThreshold"].value = threshold;
+    this.highPassUniforms["smoothWidth"].value = 0.01;
+    this.materialHighPassFilter = new ShaderMaterial({
+      uniforms: this.highPassUniforms,
+      vertexShader: highPassShader.vertexShader,
+      fragmentShader: highPassShader.fragmentShader
+    });
+    this.separableBlurMaterials = [];
+    const kernelSizeArray = [6, 10, 14, 18, 22];
+    resx = Math.round(this.resolution.x / 2);
+    resy = Math.round(this.resolution.y / 2);
+    for (let i = 0; i < this.nMips; i++) {
+      this.separableBlurMaterials.push(this._getSeparableBlurMaterial(kernelSizeArray[i]));
+      this.separableBlurMaterials[i].uniforms["invSize"].value = new Vector2(1 / resx, 1 / resy);
+      resx = Math.round(resx / 2);
+      resy = Math.round(resy / 2);
+    }
+    this.compositeMaterial = this._getCompositeMaterial(this.nMips);
+    this.compositeMaterial.uniforms["blurTexture1"].value = this.renderTargetsVertical[0].texture;
+    this.compositeMaterial.uniforms["blurTexture2"].value = this.renderTargetsVertical[1].texture;
+    this.compositeMaterial.uniforms["blurTexture3"].value = this.renderTargetsVertical[2].texture;
+    this.compositeMaterial.uniforms["blurTexture4"].value = this.renderTargetsVertical[3].texture;
+    this.compositeMaterial.uniforms["blurTexture5"].value = this.renderTargetsVertical[4].texture;
+    this.compositeMaterial.uniforms["bloomStrength"].value = strength;
+    this.compositeMaterial.uniforms["bloomRadius"].value = 0.1;
+    const bloomFactors = [1, 0.8, 0.6, 0.4, 0.2];
+    this.compositeMaterial.uniforms["bloomFactors"].value = bloomFactors;
+    this.bloomTintColors = [new Vector3(1, 1, 1), new Vector3(1, 1, 1), new Vector3(1, 1, 1), new Vector3(1, 1, 1), new Vector3(1, 1, 1)];
+    this.compositeMaterial.uniforms["bloomTintColors"].value = this.bloomTintColors;
+    this.copyUniforms = UniformsUtils.clone(CopyShader.uniforms);
+    this.blendMaterial = new ShaderMaterial({
+      uniforms: this.copyUniforms,
+      vertexShader: CopyShader.vertexShader,
+      fragmentShader: CopyShader.fragmentShader,
+      premultipliedAlpha: true,
+      blending: AdditiveBlending,
+      depthTest: false,
+      depthWrite: false,
+      transparent: true
+    });
+    this._oldClearColor = new Color();
+    this._oldClearAlpha = 1;
+    this._basic = new MeshBasicMaterial();
+    this._fsQuad = new FullScreenQuad(null);
+  }
+  /**
+   * Frees the GPU-related resources allocated by this instance. Call this
+   * method whenever the pass is no longer used in your app.
+   */
+  dispose() {
+    for (let i = 0; i < this.renderTargetsHorizontal.length; i++) {
+      this.renderTargetsHorizontal[i].dispose();
+    }
+    for (let i = 0; i < this.renderTargetsVertical.length; i++) {
+      this.renderTargetsVertical[i].dispose();
+    }
+    this.renderTargetBright.dispose();
+    for (let i = 0; i < this.separableBlurMaterials.length; i++) {
+      this.separableBlurMaterials[i].dispose();
+    }
+    this.compositeMaterial.dispose();
+    this.blendMaterial.dispose();
+    this._basic.dispose();
+    this._fsQuad.dispose();
+  }
+  /**
+   * Sets the size of the pass.
+   *
+   * @param {number} width - The width to set.
+   * @param {number} height - The height to set.
+   */
+  setSize(width, height) {
+    let resx = Math.round(width / 2);
+    let resy = Math.round(height / 2);
+    this.renderTargetBright.setSize(resx, resy);
+    for (let i = 0; i < this.nMips; i++) {
+      this.renderTargetsHorizontal[i].setSize(resx, resy);
+      this.renderTargetsVertical[i].setSize(resx, resy);
+      this.separableBlurMaterials[i].uniforms["invSize"].value = new Vector2(1 / resx, 1 / resy);
+      resx = Math.round(resx / 2);
+      resy = Math.round(resy / 2);
+    }
+  }
+  /**
+   * Performs the Bloom pass.
+   *
+   * @param {WebGLRenderer} renderer - The renderer.
+   * @param {WebGLRenderTarget} writeBuffer - The write buffer. This buffer is intended as the rendering
+   * destination for the pass.
+   * @param {WebGLRenderTarget} readBuffer - The read buffer. The pass can access the result from the
+   * previous pass from this buffer.
+   * @param {number} deltaTime - The delta time in seconds.
+   * @param {boolean} maskActive - Whether masking is active or not.
+   */
+  render(renderer, writeBuffer, readBuffer, deltaTime, maskActive) {
+    renderer.getClearColor(this._oldClearColor);
+    this._oldClearAlpha = renderer.getClearAlpha();
+    const oldAutoClear = renderer.autoClear;
+    renderer.autoClear = false;
+    renderer.setClearColor(this.clearColor, 0);
+    if (maskActive) renderer.state.buffers.stencil.setTest(false);
+    if (this.renderToScreen) {
+      this._fsQuad.material = this._basic;
+      this._basic.map = readBuffer.texture;
+      renderer.setRenderTarget(null);
+      renderer.clear();
+      this._fsQuad.render(renderer);
+    }
+    this.highPassUniforms["tDiffuse"].value = readBuffer.texture;
+    this.highPassUniforms["luminosityThreshold"].value = this.threshold;
+    this._fsQuad.material = this.materialHighPassFilter;
+    renderer.setRenderTarget(this.renderTargetBright);
+    renderer.clear();
+    this._fsQuad.render(renderer);
+    let inputRenderTarget = this.renderTargetBright;
+    for (let i = 0; i < this.nMips; i++) {
+      this._fsQuad.material = this.separableBlurMaterials[i];
+      this.separableBlurMaterials[i].uniforms["colorTexture"].value = inputRenderTarget.texture;
+      this.separableBlurMaterials[i].uniforms["direction"].value = _UnrealBloomPass.BlurDirectionX;
+      renderer.setRenderTarget(this.renderTargetsHorizontal[i]);
+      renderer.clear();
+      this._fsQuad.render(renderer);
+      this.separableBlurMaterials[i].uniforms["colorTexture"].value = this.renderTargetsHorizontal[i].texture;
+      this.separableBlurMaterials[i].uniforms["direction"].value = _UnrealBloomPass.BlurDirectionY;
+      renderer.setRenderTarget(this.renderTargetsVertical[i]);
+      renderer.clear();
+      this._fsQuad.render(renderer);
+      inputRenderTarget = this.renderTargetsVertical[i];
+    }
+    this._fsQuad.material = this.compositeMaterial;
+    this.compositeMaterial.uniforms["bloomStrength"].value = this.strength;
+    this.compositeMaterial.uniforms["bloomRadius"].value = this.radius;
+    this.compositeMaterial.uniforms["bloomTintColors"].value = this.bloomTintColors;
+    renderer.setRenderTarget(this.renderTargetsHorizontal[0]);
+    renderer.clear();
+    this._fsQuad.render(renderer);
+    this._fsQuad.material = this.blendMaterial;
+    this.copyUniforms["tDiffuse"].value = this.renderTargetsHorizontal[0].texture;
+    if (maskActive) renderer.state.buffers.stencil.setTest(true);
+    if (this.renderToScreen) {
+      renderer.setRenderTarget(null);
+      this._fsQuad.render(renderer);
+    } else {
+      renderer.setRenderTarget(readBuffer);
+      this._fsQuad.render(renderer);
+    }
+    renderer.setClearColor(this._oldClearColor, this._oldClearAlpha);
+    renderer.autoClear = oldAutoClear;
+  }
+  // internals
+  _getSeparableBlurMaterial(kernelRadius) {
+    const coefficients = [];
+    const sigma = kernelRadius / 3;
+    for (let i = 0; i < kernelRadius; i++) {
+      coefficients.push(0.39894 * Math.exp(-0.5 * i * i / (sigma * sigma)) / sigma);
+    }
+    const offsets = [];
+    const weights = [];
+    for (let i = 1; i < kernelRadius; i += 2) {
+      const wa = coefficients[i];
+      const wb = i + 1 < kernelRadius ? coefficients[i + 1] : 0;
+      const w = wa + wb;
+      offsets.push((i * wa + (i + 1) * wb) / w);
+      weights.push(w);
+    }
+    return new ShaderMaterial({
+      defines: {
+        "KERNEL_PAIRS": offsets.length
+      },
+      uniforms: {
+        "colorTexture": { value: null },
+        "invSize": { value: new Vector2(0.5, 0.5) },
+        // inverse texture size
+        "direction": { value: new Vector2(0.5, 0.5) },
+        "centerWeight": { value: coefficients[0] },
+        "gaussianOffsets": { value: offsets },
+        "gaussianWeights": { value: weights }
+      },
+      vertexShader: (
+        /* glsl */
+        `
+
+				varying vec2 vUv;
+
+				void main() {
+
+					vUv = uv;
+					gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+
+				}`
+      ),
+      fragmentShader: (
+        /* glsl */
+        `
+
+				#include <common>
+
+				varying vec2 vUv;
+
+				uniform sampler2D colorTexture;
+				uniform vec2 invSize;
+				uniform vec2 direction;
+				uniform float centerWeight;
+				uniform float gaussianOffsets[KERNEL_PAIRS];
+				uniform float gaussianWeights[KERNEL_PAIRS];
+
+				void main() {
+
+					vec3 diffuseSum = texture2D( colorTexture, vUv ).rgb * centerWeight;
+
+					for ( int i = 0; i < KERNEL_PAIRS; i ++ ) {
+
+						vec2 uvOffset = direction * invSize * gaussianOffsets[ i ];
+						vec3 sample1 = texture2D( colorTexture, vUv + uvOffset ).rgb;
+						vec3 sample2 = texture2D( colorTexture, vUv - uvOffset ).rgb;
+						diffuseSum += ( sample1 + sample2 ) * gaussianWeights[ i ];
+
+					}
+
+					gl_FragColor = vec4( diffuseSum, 1.0 );
+
+				}`
+      )
+    });
+  }
+  _getCompositeMaterial(nMips) {
+    return new ShaderMaterial({
+      defines: {
+        "NUM_MIPS": nMips
+      },
+      uniforms: {
+        "blurTexture1": { value: null },
+        "blurTexture2": { value: null },
+        "blurTexture3": { value: null },
+        "blurTexture4": { value: null },
+        "blurTexture5": { value: null },
+        "bloomStrength": { value: 1 },
+        "bloomFactors": { value: null },
+        "bloomTintColors": { value: null },
+        "bloomRadius": { value: 0 }
+      },
+      vertexShader: (
+        /* glsl */
+        `
+
+				varying vec2 vUv;
+
+				void main() {
+
+					vUv = uv;
+					gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+
+				}`
+      ),
+      fragmentShader: (
+        /* glsl */
+        `
+
+				varying vec2 vUv;
+
+				uniform sampler2D blurTexture1;
+				uniform sampler2D blurTexture2;
+				uniform sampler2D blurTexture3;
+				uniform sampler2D blurTexture4;
+				uniform sampler2D blurTexture5;
+				uniform float bloomStrength;
+				uniform float bloomRadius;
+				uniform float bloomFactors[NUM_MIPS];
+				uniform vec3 bloomTintColors[NUM_MIPS];
+
+				float lerpBloomFactor( const in float factor ) {
+
+					float mirrorFactor = 1.2 - factor;
+					return mix( factor, mirrorFactor, bloomRadius );
+
+				}
+
+				void main() {
+
+					// 3.0 for backwards compatibility with previous alpha-based intensity
+					vec3 bloom = 3.0 * bloomStrength * (
+						lerpBloomFactor( bloomFactors[ 0 ] ) * bloomTintColors[ 0 ] * texture2D( blurTexture1, vUv ).rgb +
+						lerpBloomFactor( bloomFactors[ 1 ] ) * bloomTintColors[ 1 ] * texture2D( blurTexture2, vUv ).rgb +
+						lerpBloomFactor( bloomFactors[ 2 ] ) * bloomTintColors[ 2 ] * texture2D( blurTexture3, vUv ).rgb +
+						lerpBloomFactor( bloomFactors[ 3 ] ) * bloomTintColors[ 3 ] * texture2D( blurTexture4, vUv ).rgb +
+						lerpBloomFactor( bloomFactors[ 4 ] ) * bloomTintColors[ 4 ] * texture2D( blurTexture5, vUv ).rgb
+					);
+
+					float bloomAlpha = max( bloom.r, max( bloom.g, bloom.b ) );
+					gl_FragColor = vec4( bloom, bloomAlpha );
+
+				}`
+      )
+    });
+  }
+};
+UnrealBloomPass.BlurDirectionX = new Vector2(1, 0);
+UnrealBloomPass.BlurDirectionY = new Vector2(0, 1);
+
+// ../node_modules/three/examples/jsm/shaders/OutputShader.js
+var OutputShader = {
+  name: "OutputShader",
+  uniforms: {
+    "tDiffuse": { value: null },
+    "toneMappingExposure": { value: 1 }
+  },
+  vertexShader: (
+    /* glsl */
+    `
+		precision highp float;
+
+		uniform mat4 modelViewMatrix;
+		uniform mat4 projectionMatrix;
+
+		attribute vec3 position;
+		attribute vec2 uv;
+
+		varying vec2 vUv;
+
+		void main() {
+
+			vUv = uv;
+			gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+
+		}`
+  ),
+  fragmentShader: (
+    /* glsl */
+    `
+
+		precision highp float;
+
+		uniform sampler2D tDiffuse;
+
+		#include <tonemapping_pars_fragment>
+		#include <colorspace_pars_fragment>
+
+		varying vec2 vUv;
+
+		void main() {
+
+			gl_FragColor = texture2D( tDiffuse, vUv );
+
+			// tone mapping
+
+			#ifdef LINEAR_TONE_MAPPING
+
+				gl_FragColor.rgb = LinearToneMapping( gl_FragColor.rgb );
+
+			#elif defined( REINHARD_TONE_MAPPING )
+
+				gl_FragColor.rgb = ReinhardToneMapping( gl_FragColor.rgb );
+
+			#elif defined( CINEON_TONE_MAPPING )
+
+				gl_FragColor.rgb = CineonToneMapping( gl_FragColor.rgb );
+
+			#elif defined( ACES_FILMIC_TONE_MAPPING )
+
+				gl_FragColor.rgb = ACESFilmicToneMapping( gl_FragColor.rgb );
+
+			#elif defined( AGX_TONE_MAPPING )
+
+				gl_FragColor.rgb = AgXToneMapping( gl_FragColor.rgb );
+
+			#elif defined( NEUTRAL_TONE_MAPPING )
+
+				gl_FragColor.rgb = NeutralToneMapping( gl_FragColor.rgb );
+
+			#elif defined( CUSTOM_TONE_MAPPING )
+
+				gl_FragColor.rgb = CustomToneMapping( gl_FragColor.rgb );
+
+			#endif
+
+			// color space
+
+			#ifdef SRGB_TRANSFER
+
+				gl_FragColor = sRGBTransferOETF( gl_FragColor );
+
+			#endif
+
+		}`
+  )
+};
+
+// ../node_modules/three/examples/jsm/postprocessing/OutputPass.js
+var OutputPass = class extends Pass {
+  /**
+   * Constructs a new output pass.
+   */
+  constructor() {
+    super();
+    this.isOutputPass = true;
+    this.uniforms = UniformsUtils.clone(OutputShader.uniforms);
+    this.material = new RawShaderMaterial({
+      name: OutputShader.name,
+      uniforms: this.uniforms,
+      vertexShader: OutputShader.vertexShader,
+      fragmentShader: OutputShader.fragmentShader
+    });
+    this._fsQuad = new FullScreenQuad(this.material);
+    this._outputColorSpace = null;
+    this._toneMapping = null;
+  }
+  /**
+   * Performs the output pass.
+   *
+   * @param {WebGLRenderer} renderer - The renderer.
+   * @param {WebGLRenderTarget} writeBuffer - The write buffer. This buffer is intended as the rendering
+   * destination for the pass.
+   * @param {WebGLRenderTarget} readBuffer - The read buffer. The pass can access the result from the
+   * previous pass from this buffer.
+   * @param {number} deltaTime - The delta time in seconds.
+   * @param {boolean} maskActive - Whether masking is active or not.
+   */
+  render(renderer, writeBuffer, readBuffer) {
+    this.uniforms["tDiffuse"].value = readBuffer.texture;
+    this.uniforms["toneMappingExposure"].value = renderer.toneMappingExposure;
+    if (this._outputColorSpace !== renderer.outputColorSpace || this._toneMapping !== renderer.toneMapping) {
+      this._outputColorSpace = renderer.outputColorSpace;
+      this._toneMapping = renderer.toneMapping;
+      this.material.defines = {};
+      if (ColorManagement.getTransfer(this._outputColorSpace) === SRGBTransfer) this.material.defines.SRGB_TRANSFER = "";
+      if (this._toneMapping === LinearToneMapping) this.material.defines.LINEAR_TONE_MAPPING = "";
+      else if (this._toneMapping === ReinhardToneMapping) this.material.defines.REINHARD_TONE_MAPPING = "";
+      else if (this._toneMapping === CineonToneMapping) this.material.defines.CINEON_TONE_MAPPING = "";
+      else if (this._toneMapping === ACESFilmicToneMapping) this.material.defines.ACES_FILMIC_TONE_MAPPING = "";
+      else if (this._toneMapping === AgXToneMapping) this.material.defines.AGX_TONE_MAPPING = "";
+      else if (this._toneMapping === NeutralToneMapping) this.material.defines.NEUTRAL_TONE_MAPPING = "";
+      else if (this._toneMapping === CustomToneMapping) this.material.defines.CUSTOM_TONE_MAPPING = "";
+      this.material.needsUpdate = true;
+    }
+    if (this.renderToScreen === true) {
+      renderer.setRenderTarget(null);
+      this._fsQuad.render(renderer);
+    } else {
+      renderer.setRenderTarget(writeBuffer);
+      if (this.clear) renderer.clear(renderer.autoClearColor, renderer.autoClearDepth, renderer.autoClearStencil);
+      this._fsQuad.render(renderer);
+    }
+  }
+  /**
+   * Frees the GPU-related resources allocated by this instance. Call this
+   * method whenever the pass is no longer used in your app.
+   */
+  dispose() {
+    this.material.dispose();
+    this._fsQuad.dispose();
+  }
+};
+
+// src/pos.js
+var Final = {
+  uniforms: { tDiffuse: { value: null }, res: { value: new Vector2(1080, 1920) }, ca: { value: 3.5 }, sharp: { value: 0.55 }, vin: { value: 0.35 }, sat: { value: 1.12 }, quente: { value: 0.04 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+  fragmentShader: `
+    uniform sampler2D tDiffuse; uniform vec2 res; uniform float ca, sharp, vin, sat, quente; varying vec2 vUv;
+    void main(){
+      vec2 c = vUv - 0.5; float d = length(c);
+      vec2 off = c * ca * (0.4 + d * 1.6) / res * 2.0;
+      vec3 col;
+      col.r = texture2D(tDiffuse, vUv + off).r;
+      col.g = texture2D(tDiffuse, vUv).g;
+      col.b = texture2D(tDiffuse, vUv - off).b;
+      vec2 px = 1.0 / res * 1.5;
+      vec3 blur = (texture2D(tDiffuse, vUv + vec2(px.x,0.)).rgb + texture2D(tDiffuse, vUv - vec2(px.x,0.)).rgb + texture2D(tDiffuse, vUv + vec2(0.,px.y)).rgb + texture2D(tDiffuse, vUv - vec2(0.,px.y)).rgb) * 0.25;
+      col += (col - blur) * sharp * 2.0;
+      float l = dot(col, vec3(0.299,0.587,0.114)); col = mix(vec3(l), col, sat);
+      col += vec3(quente, quente*0.4, -quente*0.6);
+      col *= 1.0 - vin * smoothstep(0.35, 0.85, d * 1.25);
+      gl_FragColor = vec4(clamp(col,0.,1.), 1.0);
+    }`
+};
+function criaPos(r2, W2, H2, o = {}) {
+  const comp = new EffectComposer(r2);
+  comp.setPixelRatio(1);
+  comp.setSize(W2, H2);
+  const rp = new RenderPass(new Scene(), new PerspectiveCamera());
+  const bloom = new UnrealBloomPass(new Vector2(W2 / 2, H2 / 2), o.bloom ?? 0.55, o.raio ?? 0.65, o.limiar ?? 0.72);
+  const out = new OutputPass();
+  const fin = new ShaderPass(Final);
+  fin.uniforms.res.value.set(W2, H2);
+  comp.addPass(rp);
+  comp.addPass(bloom);
+  comp.addPass(out);
+  comp.addPass(fin);
+  return { comp, rp, bloom, fin, render(cena, cam2) {
+    rp.scene = cena;
+    rp.camera = cam2;
+    comp.render();
+  } };
+}
+
 // src/boneco.js
-var s = (m) => {
+var rgb = (h) => [h >> 16 & 255, h >> 8 & 255, h & 255];
+var sh = (m) => {
   m.castShadow = true;
   m.receiveShadow = true;
   return m;
 };
-function cabecaGeo(o) {
-  const g = new SphereGeometry(1, 26, 18);
-  const p = g.attributes.position, v = new Vector3();
-  const nar = o.nariz ?? 1, mand = o.mandibula ?? 1;
+var cs = (r2, g, b, a = 1) => `rgba(${r2 | 0},${g | 0},${b | 0},${a})`;
+function pintaRosto(o, olhos2 = "aberto", boca2 = "fechada") {
+  return tex(128, 160, (g) => {
+    const [r2, gg, b] = o.pele;
+    const R = rng(o.seed);
+    const k = (f, a = 1) => cs(r2 * f, gg * f * 0.97, b * f * 0.95, a);
+    const blob = (x, y, rx, ry, cor, rot = 0) => {
+      g.save();
+      g.translate(x, y);
+      g.rotate(rot);
+      g.scale(1, ry / rx);
+      const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx);
+      gr.addColorStop(0, cor);
+      gr.addColorStop(1, cor.replace(/[\d.]+\)$/, "0)"));
+      g.fillStyle = gr;
+      g.beginPath();
+      g.arc(0, 0, rx, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+    };
+    g.fillStyle = k(1);
+    g.fillRect(0, 0, 128, 160);
+    const gv = g.createRadialGradient(64, 80, 10, 64, 84, 78);
+    gv.addColorStop(0, k(1.12, 1));
+    gv.addColorStop(0.6, k(0.98, 1));
+    gv.addColorStop(1, k(0.62, 1));
+    g.fillStyle = gv;
+    g.fillRect(0, 0, 128, 160);
+    blob(64, 42, 34, 16, k(1.15, 0.5));
+    blob(22, 70, 14, 30, k(0.6, 0.6));
+    blob(106, 70, 14, 30, k(0.6, 0.6));
+    blob(40, 104, 14, 16, k(0.78, 0.55));
+    blob(88, 104, 14, 16, k(0.78, 0.55));
+    blob(64, 150, 40, 14, k(0.55, 0.7));
+    if (o.idade) {
+      g.strokeStyle = k(0.75, 0.6);
+      g.lineWidth = 1;
+      for (const y of [34, 39, 44]) {
+        g.beginPath();
+        g.moveTo(44, y);
+        g.quadraticCurveTo(64, y - 3, 84, y);
+        g.stroke();
+      }
+    }
+    for (const sx of [41, 87]) {
+      blob(sx, 71, 19, 12, k(0.55, o.olheira ?? 0.65));
+      blob(sx, 82, 12, 5, cs(90, 50, 60, 0.35 * (o.olheira ?? 0.65)));
+    }
+    blob(64, 82, 5, 20, k(1.22, 0.55));
+    blob(54, 92, 6, 14, k(0.62, 0.65));
+    blob(74, 92, 6, 14, k(0.66, 0.55));
+    blob(64, 100, 10, 7, k(1.15, 0.6));
+    blob(64, 107, 15, 3.5, k(0.45, 0.65));
+    g.fillStyle = cs(40, 20, 18, 0.9);
+    g.fillRect(55, 104, 5, 3);
+    g.fillRect(68, 104, 5, 3);
+    g.strokeStyle = k(0.62, 0.55);
+    g.lineWidth = 2;
+    for (const s of [-1, 1]) {
+      g.beginPath();
+      g.moveTo(64 + s * 10, 100);
+      g.quadraticCurveTo(64 + s * 18, 112, 64 + s * 15, 124);
+      g.stroke();
+    }
+    const [hr, hg, hb] = o.cabelo;
+    for (const s of [-1, 1]) for (let i = 0; i < 70; i++) {
+      const tt = R();
+      const x = 64 + s * (9 + tt * 27);
+      const y = 60 - Math.sin(tt * Math.PI) * 4 + (o.bravo ? s * 0 + (1 - tt) * 4 : 0) + R() * 3;
+      g.fillStyle = cs(hr * 0.8, hg * 0.8, hb * 0.8, 0.7);
+      g.fillRect(x, y, 2, 2);
+    }
+    for (const s of [-1, 1]) {
+      const ex = 64 + s * 23, ey = 72;
+      if (olhos2 === "fechado") {
+        g.strokeStyle = cs(50, 30, 28, 0.9);
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(ex - 9, ey);
+        g.quadraticCurveTo(ex, ey + 3, ex + 9, ey);
+        g.stroke();
+        continue;
+      }
+      const ab = olhos2 === "meio" ? 2.6 : olhos2 === "arregalado" ? 7 : 4.8;
+      g.save();
+      g.beginPath();
+      g.ellipse(ex, ey + 1, 11, ab, 0, 0, Math.PI * 2);
+      g.clip();
+      g.fillStyle = cs(222, 210, 200);
+      g.fillRect(ex - 10, ey - 7, 20, 14);
+      g.fillStyle = cs(200, 140, 130, 0.5);
+      g.fillRect(ex - 10, ey + 1, 20, 6);
+      const ix = ex + (o.olharX || 0) * 3;
+      g.fillStyle = cs(o.iris?.[0] ?? 70, o.iris?.[1] ?? 42, o.iris?.[2] ?? 24);
+      g.beginPath();
+      g.arc(ix, ey + 1, olhos2 === "arregalado" ? 3.5 : 4.6, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = cs(10, 6, 5);
+      g.beginPath();
+      g.arc(ix, ey + 1, 1.7, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = cs(255, 255, 250);
+      g.fillRect(ix + 1, ey - 1, 1, 1);
+      g.restore();
+      g.strokeStyle = cs(30, 18, 15);
+      g.lineWidth = 2;
+      g.beginPath();
+      g.ellipse(ex, ey + 1, 11, ab, 0, Math.PI, Math.PI * 2);
+      g.stroke();
+      if (olhos2 !== "arregalado") blob(ex, ey - 5, 12, 3.5, k(0.66, 0.75));
+    }
+    if (boca2 === "aberta" || boca2 === "grito") {
+      const h = boca2 === "grito" ? 12 : 6;
+      g.fillStyle = cs(45, 12, 12);
+      g.beginPath();
+      g.ellipse(64, 125, 13, h, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = cs(225, 215, 190);
+      g.fillRect(54, 125 - h + 1, 20, 3);
+      g.fillStyle = cs(150, 60, 60);
+      g.beginPath();
+      g.ellipse(64, 125 + h - 3, 7, 3, 0, 0, Math.PI * 2);
+      g.fill();
+    } else {
+      g.fillStyle = cs(r2 * 0.72, gg * 0.48, b * 0.45);
+      g.beginPath();
+      g.ellipse(64, 121, 16, 3.5, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = cs(r2 * 0.85, gg * 0.58, b * 0.52);
+      g.beginPath();
+      g.ellipse(64, 127, 14, 4, 0, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = cs(50, 22, 20, 0.95);
+      g.lineWidth = 1.5;
+      g.beginPath();
+      g.moveTo(48, 125);
+      g.quadraticCurveTo(64, 123, 80, 125);
+      g.stroke();
+      blob(64, 128, 6, 1.5, k(1.25, 0.5));
+    }
+    if (o.bigode) {
+      for (let i = 0; i < 420; i++) {
+        const x = 46 + R() * 36, y = 109 + R() * 10 - Math.abs(R() * 36 - 18) * 0.12;
+        g.fillStyle = cs(hr * 0.9, hg * 0.9, hb * 0.9, 0.7);
+        g.fillRect(x, y, 1, 2);
+      }
+    }
+    if (o.barba) {
+      for (let i = 0; i < 900; i++) {
+        const a = R() * Math.PI, rr = 26 + R() * 30;
+        const x = 64 + Math.cos(a) * rr * 1.05, y = 112 + Math.sin(a) * rr * 0.75;
+        if (y < 158) {
+          g.fillStyle = cs(hr, hg, hb, 0.4);
+          g.fillRect(x, y, 1, 1);
+        }
+      }
+    }
+    for (let i = 0; i < 1400; i++) {
+      const v = (R() - 0.5) * 0.12;
+      g.fillStyle = k(1 + v, 0.35);
+      g.fillRect(R() * 128, R() * 160, 1, 1);
+    }
+    g.fillStyle = cs(hr, hg, hb);
+    g.fillRect(0, 0, 128, o.careca ? 0 : 18);
+    for (let x = 0; x < 128; x += 2) {
+      const d = (o.careca ? 0 : 18) + R() * 5 + (Math.abs(x - 64) > 40 ? 10 : 0);
+      g.fillRect(x, 0, 2, d);
+    }
+  });
+}
+function cabecaGeo() {
+  const g = new BoxGeometry(1, 1, 1, 3, 4, 3);
+  const p = g.attributes.position, uv = g.attributes.uv, v = new Vector3();
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i);
-    let { x, y, z } = v;
-    if (z < 0) z *= 0.92;
-    if (y < -0.05) {
-      const k = Math.min(1, (-y - 0.05) / 0.9);
-      x *= 1 - 0.32 * k * (2 - mand);
-      z = z > 0 ? z * (1 - 0.1 * k) + 0.06 * k * mand : z * (1 - 0.35 * k);
+    const n = v.clone().normalize().multiplyScalar(0.62);
+    v.lerp(n, 0.5);
+    if (v.y < -0.15) {
+      const k = Math.min(1, (-v.y - 0.15) / 0.4);
+      v.x *= 1 - 0.22 * k;
+      v.z *= 1 - 0.12 * k;
     }
-    if (z > 0) z *= 0.93;
-    const front = Math.max(0, z);
-    const wn = Math.exp(-((x / 0.14) ** 2 + ((y + 0.06) / 0.2) ** 2)) * (front > 0.6 ? 1 : 0);
-    z += 0.22 * nar * wn * (0.6 + 0.4 * Math.max(0, -y * 3));
-    const wb = Math.exp(-(((y - 0.24) / 0.07) ** 2)) * Math.max(0, 1 - Math.abs(x) * 1.6) * (front > 0.55 ? 1 : 0);
-    z += 0.07 * wb;
-    for (const sx of [-0.33, 0.33]) z -= 0.09 * Math.exp(-(((x - sx) / 0.15) ** 2 + ((y - 0.13) / 0.09) ** 2)) * (front > 0.4 ? 1 : 0);
-    x *= 1 + 0.06 * Math.exp(-(((y + 0.02) / 0.15) ** 2)) * (front > 0.3 ? 1 : 0);
-    z -= 0.03 * Math.exp(-((x / 0.25) ** 2 + ((y + 0.42) / 0.06) ** 2)) * (front > 0.5 ? 1 : 0);
-    p.setXYZ(i, x * 0.86, y * 1.18, z * 0.98);
+    if (v.z > 0.2 && Math.abs(v.x) < 0.12 && v.y > -0.22 && v.y < 0.12) v.z += 0.05;
+    p.setXYZ(i, v.x * 0.2, v.y * 0.27, v.z * 0.235);
+    uv.setXY(i, v.x / 1 + 0.5, v.y / 1 + 0.5);
   }
   g.computeVertexNormals();
   return g;
 }
-function rostoTex(o, olhos2 = "aberto") {
-  return tex(256, 128, (g) => {
-    const [r2, gg, b] = o.pele, R = rng(o.seed || 3);
-    noise(g, 256, 128, [r2, gg, b], 14, o.seed || 3, 2);
-    const cx = 64;
-    const ell = (x, y, rx, ry, col, a = 1) => {
-      g.globalAlpha = a;
-      g.fillStyle = col;
-      g.beginPath();
-      g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-      g.fill();
-      g.globalAlpha = 1;
-    };
-    const esc = (k) => `rgb(${r2 * k},${gg * k * 0.95},${b * k * 0.95})`;
-    ell(cx - 22, 52, 7, 14, esc(0.72), 0.5);
-    ell(cx + 22, 52, 7, 14, esc(0.72), 0.5);
-    ell(cx, 96, 30, 14, esc(0.7), 0.5);
-    const ol = o.olheira ?? 0.7;
-    for (const sx of [-11, 11]) {
-      ell(cx + sx, 44, 9, 7, esc(0.45), ol);
-      ell(cx + sx, 49, 7, 3, "rgb(70,35,50)", ol * 0.5);
-    }
-    g.fillStyle = "rgb(30,22,18)";
-    for (const sx of [-1, 1]) for (let i = 0; i < 9; i++) g.fillRect(cx + sx * (5 + i), 37 - (i < 4 ? 1 : 0) + (o.tristeza ? sx * i * 0 + (i > 5 ? 1 : 0) : 0), 1, 2);
-    for (const sx of [-11, 11]) {
-      if (olhos2 === "fechado") {
-        g.fillStyle = "rgb(40,25,25)";
-        g.fillRect(cx + sx - 4, 45, 9, 1);
-        continue;
-      }
-      const alt = olhos2 === "meio" ? 3 : olhos2 === "vidrado" ? 6 : 5;
-      g.fillStyle = "rgb(215,195,185)";
-      g.fillRect(cx + sx - 5, 46 - alt / 2, 11, alt);
-      g.fillStyle = "rgb(190,90,90)";
-      g.fillRect(cx + sx - 5, 46 - alt / 2 + alt - 1, 9, 1);
-      g.fillStyle = olhos2 === "vidrado" ? "rgb(20,10,10)" : "rgb(50,30,20)";
-      const pw = olhos2 === "vidrado" ? 2 : 4;
-      g.fillStyle = olhos2 === "vidrado" ? "rgb(20,10,10)" : "rgb(70,42,25)";
-      g.fillRect(cx + sx - (pw >> 1), 46 - alt / 2, pw, alt);
-      if (olhos2 !== "vidrado") {
-        g.fillStyle = "rgb(15,8,6)";
-        g.fillRect(cx + sx - 1, 46 - alt / 2 + 1, 2, alt - 2);
-      }
-      if (olhos2 !== "meio") {
-        g.fillStyle = "rgb(250,250,245)";
-        g.fillRect(cx + sx + 1, 45 - alt / 2 + 1, 1, 1);
-      }
-      g.fillStyle = "rgb(25,15,12)";
-      g.fillRect(cx + sx - 5, 46 - alt / 2 - 1, 11, 1);
-    }
-    g.fillStyle = esc(0.6);
-    g.fillRect(cx - 4, 50, 2, 9);
-    g.fillRect(cx - 4, 58, 9, 2);
-    g.fillStyle = "rgb(40,20,18)";
-    g.fillRect(cx - 3, 60, 2, 1);
-    g.fillRect(cx + 2, 60, 2, 1);
-    if (o.barba) {
-      g.globalAlpha = 0.45;
-      noise(g, 0, 0, [0, 0, 0], 0);
-      g.fillStyle = "rgb(35,25,22)";
-      for (let i = 0; i < 520; i++) {
-        const a = R() * Math.PI * 2, rr = 12 + R() * 16;
-        const x = cx + Math.cos(a) * rr * 1.1, y = 74 + Math.sin(a) * rr * 0.75;
-        if (y > 60) g.fillRect(x | 0, y | 0, 1, 1);
-      }
-      g.globalAlpha = 1;
-    }
-    if (o.boca === "sorriso") {
-      g.fillStyle = "rgb(40,10,10)";
-      g.fillRect(cx - 10, 66, 21, 6);
-      g.fillStyle = "rgb(200,185,120)";
-      for (let x = -9; x < 10; x += 2) g.fillRect(cx + x, 66, 1, 2), g.fillRect(cx + x, 70, 1, 2);
-      g.fillStyle = esc(0.55);
-      g.fillRect(cx - 13, 63, 3, 2);
-      g.fillRect(cx + 11, 63, 3, 2);
-    } else {
-      g.fillStyle = esc(0.62);
-      g.fillRect(cx - 9, 62, 1, 7);
-      g.fillRect(cx + 9, 62, 1, 7);
-      g.fillStyle = "rgb(120,62,55)";
-      g.fillRect(cx - 7, 66, 15, 2);
-      g.fillStyle = "rgb(60,25,22)";
-      g.fillRect(cx - 7, 68, 15, 1);
-      g.fillStyle = "rgb(135,75,65)";
-      g.fillRect(cx - 6, 69, 13, 2);
-      g.fillStyle = esc(0.6);
-      g.fillRect(cx - 5, 74, 11, 1);
-      g.fillStyle = esc(0.7);
-      g.fillRect(cx - 6, 69, 13, 1);
-      g.fillRect(cx - 9, 69, 2, 2);
-      g.fillRect(cx + 8, 69, 2, 2);
-    }
-    g.fillStyle = esc(0.78);
-    g.fillRect(cx - 10, 30, 21, 1);
-    g.fillRect(cx - 7, 33, 15, 1);
-    const [hr, hg, hb] = o.cabelo;
-    noise(g, 256, 22, [hr, hg, hb], 20, 9, 2);
-    for (let x = 0; x < 256; x += 2) {
-      const d = 22 + (R() * 4 | 0) + (Math.abs(x - 64) > 30 ? 8 : 0) + (Math.abs(x - 192) < 50 ? 18 : 0);
-      g.fillStyle = cc2(hr, hg, hb);
-      g.fillRect(x, 20, 2, d - 20);
-    }
-  });
+function prisma(rt, rb, h, m, desloc = -0.5, lados = 6, prof = 0.85) {
+  const g = new CylinderGeometry(rt, rb, h, lados, 1);
+  g.rotateY(Math.PI / lados);
+  g.scale(1, 1, prof);
+  g.translate(0, desloc * h, 0);
+  return sh(new Mesh(g, m));
 }
-var rgb = (h) => [h >> 16 & 255, h >> 8 & 255, h & 255];
-var cc2 = (r2, g, b) => `rgb(${r2 | 0},${g | 0},${b | 0})`;
-function capsula(r2, l, m, desloc, esc = [1, 1, 1]) {
-  const g = new CapsuleGeometry(r2, l, 2, 8);
-  g.translate(0, desloc, 0);
-  g.scale(...esc);
-  return s(new Mesh(g, m));
+function camisetaTex(o) {
+  return tex(64, 64, (g) => {
+    noise(g, 64, 64, rgb(o.camisa), 14, o.seed + 2, 2);
+    const R = rng(o.seed + 5);
+    for (let i = 0; i < 26; i++) {
+      g.fillStyle = `rgba(0,0,0,${0.08 + R() * 0.12})`;
+      g.fillRect(R() * 64, R() * 64, 1 + R() * 2, 6 + R() * 16);
+    }
+    for (let i = 0; i < 12; i++) {
+      g.fillStyle = `rgba(255,255,255,${0.06 + R() * 0.08})`;
+      g.fillRect(R() * 64, R() * 64, 1, 5 + R() * 10);
+    }
+    if (o.mancha !== false) {
+      g.fillStyle = "rgba(90,50,20,0.55)";
+      g.fillRect(36, 24, 3, 4);
+      g.fillRect(38, 29, 2, 3);
+      g.fillRect(24, 40, 2, 2);
+    }
+    g.fillStyle = "rgba(0,0,0,0.25)";
+    g.fillRect(0, 60, 64, 4);
+  });
 }
 function criaBoneco(o) {
-  o = { pele: [150, 104, 78], cabelo: [24, 20, 18], camisa: 4872810, calca: 2764602, sapato: 1710102, barba: true, largura: 1, altura: 1, seed: 3, ...o };
-  const pele = mat(tex(16, 16, (g) => noise(g, 16, 16, o.pele, 12, o.seed + 1)), 16777215);
-  const camTex = o.camisaTex || tex(32, 32, (g) => {
-    noise(g, 32, 32, rgb(o.camisa), 18, o.seed + 2, 2);
-    g.fillStyle = "rgba(0,0,0,0.18)";
-    const R = rng(o.seed);
-    for (let i = 0; i < 14; i++) g.fillRect(R() * 32, R() * 32, 1, 4 + R() * 8);
+  o = { pele: [164, 112, 80], cabelo: [32, 24, 20], camisa: 3428490, calca: 5922406, sapato: 2761760, barba: true, bigode: false, largura: 1, seed: 3, ...o };
+  o.seed = Math.floor(o.seed);
+  const peleT = tex(16, 32, (g) => {
+    noise(g, 16, 32, o.pele, 10, o.seed + 1, 2);
+    g.fillStyle = "rgba(0,0,0,0.12)";
+    g.fillRect(0, 0, 3, 32);
+    g.fillRect(13, 0, 3, 32);
+    g.fillStyle = "rgba(255,230,210,0.12)";
+    g.fillRect(6, 0, 3, 32);
   });
-  const camisa = mat(camTex, 16777215);
-  const calcaTex = tex(16, 32, (g) => {
-    noise(g, 16, 32, rgb(o.calca), 16, o.seed + 3, 2);
+  const pele = mat(peleT, 16777215);
+  const camisa = mat(o.camisaTex || camisetaTex(o), 16777215);
+  const calca = mat(tex(16, 32, (g) => {
+    noise(g, 16, 32, rgb(o.calca), 14, o.seed + 3, 2);
     g.fillStyle = "rgba(0,0,0,0.2)";
     g.fillRect(7, 0, 1, 32);
-  });
-  const calca = mat(calcaTex, 16777215);
+    g.fillRect(0, 0, 16, 2);
+  }), 16777215);
   const sapato = mat(null, o.sapato);
+  const cabelo = mat(tex(16, 16, (g) => noise(g, 16, 16, o.cabelo, 22, o.seed + 4, 1)), 16777215);
   const L = o.largura;
   const raiz = new Group();
-  raiz.scale.setScalar(o.altura);
   const quadril = new Group();
   quadril.position.y = 0.95;
   raiz.add(quadril);
-  const pelve = new Mesh(new SphereGeometry(0.17, 9, 6), calca);
-  pelve.scale.set(1.05 * L, 0.62, 0.72);
-  s(pelve);
+  const pelve = prisma(0.17 * L, 0.16 * L, 0.2, calca, 0, 6, 0.7);
   quadril.add(pelve);
+  const cint = prisma(0.172 * L, 0.172 * L, 0.04, mat(null, 2760214), 0, 6, 0.72);
+  cint.position.y = 0.09;
+  quadril.add(cint);
   const coluna = new Group();
-  coluna.position.y = 0.04;
+  coluna.position.y = 0.08;
   quadril.add(coluna);
-  const perfil = [[0, -0.02], [0.155, -0.02], [0.17, 0.1], [0.16, 0.24], [0.18, 0.38], [0.205, 0.48], [0.2, 0.54], [0.15, 0.58], [0.065, 0.61], [0, 0.61]].map(([r2, y]) => new Vector2(r2 * L, y));
-  const tg = new LatheGeometry(perfil, 9);
-  tg.scale(1.08, 1, 0.66);
-  coluna.add(s(new Mesh(tg, camisa)));
+  const tronco = prisma(0.235 * L, 0.175 * L, 0.52, camisa, 0.5, 6, 0.62);
+  coluna.add(tronco);
   if (o.barriga) {
-    const b = new Mesh(new SphereGeometry(0.15, 8, 6), camisa);
-    b.position.set(0, 0.14, 0.05);
-    b.scale.set(1.1 * L, 1, 0.8 * o.barriga);
-    coluna.add(s(b));
+    const bb = new Mesh(new SphereGeometry(0.15, 7, 5), camisa);
+    bb.position.set(0, 0.13, 0.05);
+    bb.scale.set(1.1 * L, 0.9, 0.75 * o.barriga);
+    coluna.add(sh(bb));
   }
-  const gola = new Mesh(new TorusGeometry(0.07, 0.018, 4, 9), camisa);
-  gola.rotation.x = Math.PI / 2;
-  gola.position.y = 0.6;
-  coluna.add(gola);
+  const ombros = prisma(0.1, 0.235 * L, 0.07, camisa, 0.5, 6, 0.62);
+  ombros.position.y = 0.52;
+  coluna.add(ombros);
   const pescoco = new Group();
-  pescoco.position.y = 0.58;
+  pescoco.position.y = 0.56;
   coluna.add(pescoco);
-  const pesc = new Mesh(new CylinderGeometry(0.052, 0.062, 0.14, 8), pele);
-  pesc.position.y = 0.06;
-  pescoco.add(s(pesc));
-  const rostos = { aberto: rostoTex(o, "aberto"), meio: rostoTex(o, "meio"), fechado: rostoTex(o, "fechado"), vidrado: rostoTex(o, "vidrado") };
-  const matRosto = mat(rostos.aberto, 16777215, { solo: Math.random() });
-  const cab = new Mesh(cabecaGeo(o), matRosto);
-  cab.scale.setScalar(0.112);
-  cab.position.set(0, 0.2, 0.01);
-  pescoco.add(s(cab));
-  const cabeloMat = mat(tex(16, 16, (g) => noise(g, 16, 16, o.cabelo, 24, o.seed + 4)), 16777215);
+  pescoco.add(prisma(0.055, 0.062, 0.13, pele, 0.5, 6, 0.95));
+  const rostos = {};
+  for (const ol of ["aberto", "meio", "fechado", "arregalado"]) for (const bo of ["fechada", "aberta", "grito"]) rostos[ol + "_" + bo] = pintaRosto(o, ol, bo);
+  const matRosto = mat(rostos.aberto_fechada, 16777215, { solo: Math.random() });
+  const cab = new Mesh(cabecaGeo(), matRosto);
+  cab.position.set(0, 0.235, 0.01);
+  pescoco.add(sh(cab));
   if (!o.careca) {
-    const cg = new SphereGeometry(1, 14, 6, 0, Math.PI * 2, 0, Math.PI * 0.42);
-    const ca = new Mesh(cg, cabeloMat);
-    ca.scale.set(0.103, 0.14, 0.113);
-    ca.position.set(0, 0.215, -8e-3);
-    ca.rotation.x = -0.32;
-    pescoco.add(s(ca));
+    const cg = new BoxGeometry(1, 1, 1, 2, 1, 2);
+    const cp = cg.attributes.position, v = new Vector3();
+    for (let i = 0; i < cp.count; i++) {
+      v.fromBufferAttribute(cp, i);
+      const n = v.clone().normalize().multiplyScalar(0.62);
+      v.lerp(n, 0.3);
+      cp.setXYZ(i, v.x, v.y, v.z);
+    }
+    cg.computeVertexNormals();
+    const ca = new Mesh(cg, cabelo);
+    ca.scale.set(0.215, 0.1 * (o.topete ?? 1), 0.245);
+    ca.position.set(0, 0.36, -0.01);
+    pescoco.add(sh(ca));
+    const nu = new Mesh(new BoxGeometry(0.21, 0.16, 0.05), cabelo);
+    nu.position.set(0, 0.3, -0.105);
+    pescoco.add(sh(nu));
   }
   if (o.bone) {
     const bm = mat(null, o.bone);
-    const b = new Mesh(new SphereGeometry(1, 12, 5, 0, Math.PI * 2, 0, Math.PI * 0.45), bm);
-    b.scale.set(0.108, 0.13, 0.12);
-    b.position.set(0, 0.235, 0);
-    b.rotation.x = -0.15;
-    pescoco.add(s(b));
-    const aba = new Mesh(new CylinderGeometry(0.09, 0.09, 0.012, 10, 1, false, -Math.PI / 2, Math.PI), bm);
-    aba.position.set(0, 0.27, 0.1);
-    aba.rotation.x = 0.12;
-    pescoco.add(s(aba));
+    const b = new Mesh(new CylinderGeometry(0.11, 0.12, 0.09, 8), bm);
+    b.position.set(0, 0.37, 0);
+    pescoco.add(sh(b));
+    const aba = new Mesh(new BoxGeometry(0.18, 0.015, 0.11), bm);
+    aba.position.set(0, 0.335, 0.15);
+    aba.rotation.x = 0.15;
+    pescoco.add(sh(aba));
   }
   for (const sx of [-1, 1]) {
-    const e = new Mesh(new SphereGeometry(0.03, 6, 5), pele);
-    e.scale.set(0.45, 1, 0.8);
-    e.position.set(sx * 0.098, 0.2, -5e-3);
-    pescoco.add(s(e));
+    const e = new Mesh(new BoxGeometry(0.025, 0.06, 0.045), pele);
+    e.position.set(sx * 0.1, 0.24, -0.01);
+    pescoco.add(sh(e));
   }
-  const J = { raiz, quadril, coluna, pescoco, cab, matRosto, rostos };
+  const J = { raiz, quadril, coluna, pescoco, cab, matRosto, rostos, olhar: "aberto", boca: "fechada" };
   for (const [lado, sx] of [["e", 1], ["d", -1]]) {
     const ombro = new Group();
-    ombro.position.set(0.19 * sx * L, 0.5, 0);
+    ombro.position.set(0.215 * sx * L, 0.5, 0);
     coluna.add(ombro);
-    const capOmbro = new Mesh(new SphereGeometry(0.075, 8, 6), camisa);
-    capOmbro.scale.set(1, 0.9, 0.9);
-    ombro.add(s(capOmbro));
-    ombro.add(capsula(0.058, 0.2, o.mangaLonga ? camisa : pele, -0.13));
-    ombro.add(capsula(0.068, 0.07, camisa, -0.06));
+    ombro.add(prisma(0.075, 0.068, 0.15, o.mangaLonga ? camisa : camisa, -0.35, 6, 0.9));
+    ombro.add(prisma(0.058, 0.05, 0.29, o.mangaLonga ? camisa : pele, -0.5, 6, 0.9));
     const cot = new Group();
     cot.position.y = -0.285;
     ombro.add(cot);
-    cot.add(capsula(0.047, 0.2, o.mangaLonga ? camisa : pele, -0.12, [1, 1, 0.92]));
+    cot.add(prisma(0.05, 0.04, 0.26, o.mangaLonga ? camisa : pele, -0.5, 6, 0.85));
     const mao = new Group();
-    mao.position.y = -0.27;
+    mao.position.y = -0.26;
     cot.add(mao);
-    const palma = new Mesh(new SphereGeometry(0.05, 7, 5), pele);
-    palma.scale.set(0.72, 1.35, 0.5);
-    palma.position.y = -0.045;
-    mao.add(s(palma));
-    const ded = capsula(0.016, 0.04, pele, -0.02);
-    ded.position.set(0.03 * sx, -0.02, 0.025);
-    ded.rotation.z = 0.5 * sx;
-    mao.add(ded);
+    const palma = new Mesh(new BoxGeometry(0.075, 0.085, 0.028), pele);
+    palma.position.y = -0.04;
+    mao.add(sh(palma));
+    const dedos = [];
+    for (let i = 0; i < 4; i++) {
+      const d = new Group();
+      d.position.set((i - 1.5) * 0.019, -0.083, 0);
+      mao.add(d);
+      const f1 = new Mesh(new BoxGeometry(0.016, 0.04, 0.018), pele);
+      f1.position.y = -0.02;
+      d.add(sh(f1));
+      const d2 = new Group();
+      d2.position.y = -0.04;
+      d.add(d2);
+      const f2 = new Mesh(new BoxGeometry(0.014, 0.032, 0.016), pele);
+      f2.position.y = -0.016;
+      d2.add(sh(f2));
+      dedos.push([d, d2]);
+    }
+    const pol = new Group();
+    pol.position.set(0.035 * sx, -0.03, 0.01);
+    pol.rotation.z = 0.6 * sx;
+    mao.add(pol);
+    const pf = new Mesh(new BoxGeometry(0.017, 0.045, 0.018), pele);
+    pf.position.y = -0.022;
+    pol.add(sh(pf));
     const coxa = new Group();
     coxa.position.set(0.095 * sx * L, -0.03, 0);
     quadril.add(coxa);
-    coxa.add(capsula(0.078, 0.32, calca, -0.22, [L, 1, 1]));
+    coxa.add(prisma(0.085 * L, 0.068, 0.45, calca, -0.5, 6, 0.95));
     const joelho = new Group();
     joelho.position.y = -0.45;
     coxa.add(joelho);
-    joelho.add(capsula(0.062, 0.32, calca, -0.21));
-    const pe = new Mesh(new SphereGeometry(0.06, 8, 5), sapato);
-    pe.scale.set(1, 0.72, 2);
-    pe.position.set(0, -0.445, 0.055);
-    joelho.add(s(pe));
+    joelho.add(prisma(0.066, 0.05, 0.43, o.bermuda ? pele : calca, -0.5, 6, 0.95));
+    const pe = new Mesh(new BoxGeometry(0.1, 0.075, 0.25), sapato);
+    pe.position.set(0, -0.445, 0.05);
+    joelho.add(sh(pe));
     J["ombro" + lado] = ombro;
     J["cot" + lado] = cot;
     J["coxa" + lado] = coxa;
     J["joelho" + lado] = joelho;
     J["mao" + lado] = mao;
     J["pe" + lado] = pe;
+    J["dedos" + lado] = dedos;
   }
   raiz.userData.J = J;
+  fecharMao(raiz, 0.25);
   return raiz;
 }
-function olhos(bon, tipo) {
+function troca(bon) {
   const J = bon.userData.J;
-  J.matRosto.map = J.rostos[tipo];
+  J.matRosto.map = J.rostos[J.olhar + "_" + J.boca];
+}
+function olhos(bon, tipo) {
+  if (tipo === "vidrado") tipo = "arregalado";
+  bon.userData.J.olhar = tipo;
+  troca(bon);
+}
+function fecharMao(bon, k, lado = null) {
+  const J = bon.userData.J;
+  for (const l of lado ? [lado] : ["e", "d"]) for (const [d, d2] of J["dedos" + l]) {
+    d.rotation.x = -k * 1.2;
+    d2.rotation.x = -k * 1.4;
+  }
 }
 var POSE0 = {
   y: 0,
@@ -28801,261 +29772,39 @@ function aplica(bon, p) {
   J.coxad.rotation.set(p.pdX, 0, p.pdZ);
   J.joelhod.rotation.x = p.jdX;
 }
-function andar(fase, f = 1) {
-  const sn = Math.sin(fase * Math.PI * 2), c = Math.cos(fase * Math.PI * 2);
-  return pose({
-    y: -0.03 * Math.abs(c) * f,
-    cy: 0.07 * sn * f,
-    cx: 0.07,
-    px: 0.05,
-    peX: -0.45 * sn * f,
-    pdX: 0.45 * sn * f,
-    jeX: (Math.max(0, c) * 0.75 + 0.06) * f,
-    jdX: (Math.max(0, -c) * 0.75 + 0.06) * f,
-    beX: 0.35 * sn * f,
-    bdX: -0.35 * sn * f,
-    ceX: -0.3,
-    cdX: -0.3
-  });
-}
-function parado(t, cansado = 0, fase = 0) {
-  const r2 = Math.sin(t * 1.6 + fase);
-  return pose({ cx: 0.02 * r2 + cansado * 0.1, px: 0.05 + cansado * 0.22, y: -4e-3 * r2, beZ: 0.1, bdZ: -0.1 });
-}
 var SENTADO = { y: -0.45, peX: -1.5, pdX: -1.5, jeX: 1.5, jdX: 1.5 };
-
-// src/quarto.js
-function criaQuarto() {
-  const cena = new Scene();
-  cena.fog = new Fog(328714, 3, 11);
-  const piso = mat(tex(64, 64, (g) => {
-    noise(g, 64, 64, [108, 70, 44], 24, 11, 2);
-    g.fillStyle = "rgba(30,15,6,0.85)";
-    for (let y = 0; y < 64; y += 16) g.fillRect(0, y, 64, 1);
-    for (const [x, y] of [[20, 0], [50, 16], [8, 32], [38, 48]]) g.fillRect(x, y, 1, 16);
-    stains(g, 64, 64, "rgb(20,10,5)", 10, 4, 0.3);
-  }, [3, 3]), 16777215);
-  const parede = mat(tex(64, 64, (g) => {
-    noise(g, 64, 64, [150, 160, 132], 14, 12, 2);
-    stains(g, 64, 64, "rgb(40,48,28)", 22, 13, 0.35);
-    g.fillStyle = "rgba(30,30,20,0.4)";
-    g.fillRect(0, 60, 64, 4);
-  }, [1, 1]), 16777215, { flat: true });
-  const madeira = mat(tex(16, 32, (g) => {
-    noise(g, 16, 32, [92, 58, 34], 20, 15);
-    g.fillStyle = "rgba(40,20,8,0.5)";
-    for (let x = 0; x < 16; x += 4) g.fillRect(x, 0, 1, 32);
-  }), 16777215);
-  const lencol = mat(tex(32, 32, (g) => {
-    noise(g, 32, 32, [120, 30, 34], 18, 16, 2);
-    g.fillStyle = "rgba(240,210,150,0.7)";
-    for (let y = 3; y < 32; y += 8) for (let x = y % 16 ? 2 : 6; x < 32; x += 8) {
-      g.fillRect(x, y, 3, 1);
-      g.fillRect(x + 1, y - 1, 1, 3);
-    }
-  }, [2, 2]), 16777215);
-  const metal = mat(null, 2763824);
-  const p = plane(5, 5, piso);
-  p.rotation.x = -Math.PI / 2;
-  cena.add(p);
-  const tt = plane(5, 5, mat(tex(16, 16, (g) => noise(g, 16, 16, [170, 165, 150], 12, 14)), 16777215));
-  tt.rotation.x = Math.PI / 2;
-  tt.position.y = 2.6;
-  cena.add(tt);
-  const pa = (w, h, x, y, z, ry) => {
-    const m = new Mesh(new PlaneGeometry(w, h, 4, 4), parede);
-    m.position.set(x, y, z);
-    m.rotation.y = ry;
-    m.receiveShadow = true;
-    m.castShadow = true;
-    const uv = m.geometry.attributes.uv;
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 1.6, uv.getY(i) * h / 1.6);
-    cena.add(m);
-    return m;
-  };
-  pa(5, 2.6, 0, 1.3, -2.5, 0);
-  pa(5, 2.6, -2.5, 1.3, 0, Math.PI / 2);
-  pa(5, 2.6, 0, 1.3, 2.5, Math.PI);
-  pa(1.6, 2.6, 2.5, 1.3, -1.7, -Math.PI / 2);
-  pa(2.2, 2.6, 2.5, 1.3, 1.4, -Math.PI / 2);
-  pa(1.2, 1, 2.5, 0.5, -0.3, -Math.PI / 2);
-  pa(1.2, 0.6, 2.5, 2.3, -0.3, -Math.PI / 2);
-  for (const lado of [1]) {
-    const pp = pa(1.2, 2.6, 2.5, 1.3, -0.3, Math.PI / 2);
-    pp.visible = false;
-    pp.castShadow = false;
-  }
-  const c = ceu([[0, "#020206"], [0.38, "#140810"], [0.5, "#4a1410"], [0.55, "#8a3010"], [1, "#100404"]], 21, 40);
-  c.scale.setScalar(0.1);
-  c.position.set(2.5, 1, 0);
-  cena.add(c);
-  boxM(0.3, 2.4, 6, mat(tex(32, 32, (g) => {
-    noise(g, 32, 32, [60, 56, 52], 20, 30, 2);
-  }), 16777215), 4.6, 1.2, -0.3, cena, 2);
-  for (let i = 0; i < 5; i++) cyl(0.015, 0.015, 1, 5, metal, 2.52, 1.5, -0.8 + i * 0.25, cena);
-  for (let i = 0; i < 3; i++) {
-    const b = cyl(0.015, 0.015, 1.2, 5, metal, 2.52, 1.02 + i * 0.48, -0.3, cena);
-    b.rotation.x = Math.PI / 2;
-  }
-  const cort = mat(tex(16, 32, (g) => {
-    noise(g, 16, 32, [90, 70, 50], 20, 18, 2);
-    g.fillStyle = "rgba(0,0,0,0.3)";
-    for (let x = 0; x < 16; x += 3) g.fillRect(x, 0, 1, 32);
-  }), 16777215, { double: true });
-  const ct = new Mesh(new PlaneGeometry(0.45, 2, 6, 3), cort);
-  const cp = ct.geometry.attributes.position;
-  for (let i = 0; i < cp.count; i++) cp.setZ(i, Math.sin(cp.getX(i) * 40) * 0.03);
-  ct.geometry.computeVertexNormals();
-  ct.position.set(2.42, 1.55, -1.1);
-  ct.rotation.y = -Math.PI / 2;
-  ct.castShadow = true;
-  cena.add(ct);
-  const cama = new Group();
-  cama.position.set(0.9, 0, -1.25);
-  cena.add(cama);
-  boxM(1, 0.35, 2, madeira, 0, 0.175, 0, cama, 0.5);
-  boxM(1.04, 0.85, 0.07, madeira, 0, 0.42, -1.03, cama, 0.5);
-  box(0.96, 0.16, 1.94, mat(tex(8, 8, (g) => noise(g, 8, 8, [190, 180, 160], 16, 17)), 16777215), 0, 0.43, 0, cama);
-  esfera(0.3, 8, 5, mat(null, 11577496), 0, 0.56, -0.78, cama, [0.95, 0.28, 0.55]);
-  const cg = new BoxGeometry(1.04, 0.22, 1.28, 6, 1, 8);
-  const pos = cg.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i), z = pos.getZ(i);
-    if (pos.getY(i) > 0) pos.setY(i, pos.getY(i) + Math.sin(z * 9 + x * 3) * 0.025 + (Math.abs(x) < 0.3 ? 0.04 : 0));
-  }
-  cg.computeVertexNormals();
-  const cob = new Mesh(cg, lencol);
-  cob.position.set(0, 0.62, 0.36);
-  cob.castShadow = cob.receiveShadow = true;
-  cama.add(cob);
-  const cm = new Group();
-  cm.position.set(-0.02, 0, -2.1);
-  cena.add(cm);
-  boxM(0.45, 0.55, 0.4, madeira, 0, 0.275, 0, cm, 0.5);
-  cyl(0.04, 0.035, 0.11, 8, mat(null, 13686992, { transp: true, opacity: 0.6 }), 0.13, 0.605, -0.08, cm);
-  const telaMat = mat(null, 0, { emissive: 10475775, ei: 1, solo: 1 });
-  box(0.08, 0.012, 0.16, mat(null, 657930), -0.06, 0.556, 0.05, cm);
-  const tela = box(0.07, 4e-3, 0.14, telaMat, -0.06, 0.564, 0.05, cm);
-  boxM(0.6, 2, 1.4, madeira, -2.15, 1, -0.8, cena, 0.5);
-  box(0.62, 0.02, 0.02, mat(null, 1708040), -2.15, 1, -0.8, cena);
-  const vent = new Group();
-  vent.position.set(-1.3, 0, 0.6);
-  vent.rotation.y = 0.7;
-  cena.add(vent);
-  cyl(0.2, 0.22, 0.05, 10, mat(null, 2763310), 0, 0.03, 0, vent);
-  cyl(0.018, 0.018, 1.1, 6, mat(null, 9079434), 0, 0.6, 0, vent);
-  const mot = cyl(0.09, 0.09, 0.15, 10, mat(null, 2763310), 0, 1.2, 0, vent);
-  mot.rotation.x = Math.PI / 2;
-  const gr = new Mesh(new TorusGeometry(0.25, 0.01, 4, 16), mat(null, 11579568));
-  gr.position.set(0, 1.2, 0.13);
-  vent.add(gr);
-  const helice = new Group();
-  helice.position.set(0, 1.2, 0.11);
-  vent.add(helice);
-  for (let i = 0; i < 3; i++) {
-    const h = esfera(0.11, 6, 4, mat(null, 3832496), 0, 0.12, 0, null, [0.6, 1, 0.08]);
-    const gp = new Group();
-    gp.rotation.z = i * 2.094;
-    gp.add(h);
-    helice.add(gp);
-  }
-  const cad = new Group();
-  cad.position.set(-0.7, 0, 1.6);
-  cad.rotation.y = 2.6;
-  cena.add(cad);
-  box(0.42, 0.04, 0.42, mat(null, 9054752), 0, 0.45, 0, cad);
-  for (const [x, z] of [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]]) cyl(0.015, 0.015, 0.45, 5, metal, x, 0.22, z, cad);
-  box(0.42, 0.4, 0.03, mat(null, 9054752), 0, 0.68, -0.2, cad);
-  box(0.48, 0.5, 0.02, mat(null, 3820138), 0.02, 0.66, -0.17, cad).rotation.z = -0.1;
-  box(0.3, 0.4, 0.02, mat(tex(16, 24, (g) => {
-    g.fillStyle = "#2a1a10";
-    g.fillRect(0, 0, 16, 24);
-    g.fillStyle = "#c89a50";
-    g.fillRect(2, 2, 12, 20);
-    g.fillStyle = "#6a3020";
-    g.fillRect(5, 5, 6, 7);
-    g.fillStyle = "#e0c0a0";
-    g.fillRect(6, 6, 4, 4);
-    g.fillStyle = "#3050a0";
-    g.fillRect(4, 12, 8, 9);
-  }), 16777215), -0.9, 1.75, -2.49, cena);
-  box(0.1, 0.02, 0.25, mat(null, 1720480), 0.25, 0.01, 0.2, cena).rotation.y = 0.3;
-  box(0.1, 0.02, 0.25, mat(null, 1720480), 0.4, 0.01, 0.35, cena).rotation.y = -0.2;
-  cena.add(new HemisphereLight(3156032, 1050632, 0.35));
-  const sp = new SpotLight(16747066, 60, 14, 0.45, 0.5, 1.6);
-  sp.position.set(5.5, 2.9, 0.2);
-  sp.target.position.set(0.3, 1, -1.1);
-  sp.castShadow = true;
-  sp.shadow.mapSize.set(1536, 1536);
-  sp.shadow.bias = -8e-4;
-  cena.add(sp, sp.target);
-  const fill = new PointLight(5929152, 1.6, 3.2, 1.2);
-  fill.position.set(1.7, 1.7, -0.4);
-  cena.add(fill);
-  const luzCel = new PointLight(9425151, 2, 2.8, 1.5);
-  luzCel.position.set(0.85, 0.8, -2);
-  cena.add(luzCel);
-  const bon = criaBoneco({ camisa: 13157560, calca: 2766160, seed: 4 });
-  bon.position.set(0.9, 0.62 - 0.95, -1.15);
-  cena.add(bon);
-  bon.userData.J.pee.visible = bon.userData.J.ped.visible = false;
-  return { cena, bon, telaMat, luzCel, helice };
-}
-var DEITADO = pose({ qx: -Math.PI / 2, px: 0.12, beZ: 0.2, bdZ: -0.2, ceX: -0.3, cdX: -0.3 });
-var ALCANCA = pose({ qx: -Math.PI / 2, px: -0.05, py: 0.55, cy: 0.25, beZ: 0.2, ceX: -0.3, bdX: -0.5, bdZ: -1.25, cdX: -0.2 });
-var SENTADO2 = pose({ qx: -0.08, cx: 0.22, px: 0.3, peX: -Math.PI / 2 + 0.08, pdX: -Math.PI / 2 + 0.08, beX: -0.25, beZ: 0.12, ceX: -0.7, bdX: -0.25, bdZ: -0.12, cdX: -0.7 });
-var MAO = pose({ qx: -0.1, cx: 0.32, px: 0.35, py: 0.12, peX: -Math.PI / 2 + 0.08, pdX: -Math.PI / 2 + 0.08, beX: -0.3, beZ: 0.12, ceX: -0.8, bdX: -1, bdY: 0.3, bdZ: 0.35, cdX: -2.15 });
-var OLHA = pose({ qx: -0.08, cx: 0.18, cy: 0.25, px: -0.02, py: 0.75, peX: -Math.PI / 2 + 0.08, pdX: -Math.PI / 2 + 0.08, beX: -0.25, beZ: 0.12, ceX: -0.7, bdX: -0.25, bdZ: -0.12, cdX: -0.7 });
-function quadroQuarto(Q2, t, cam2) {
-  const toca = t < 3;
-  const pis = toca ? Math.floor(t * 4) % 2 ? 1 : 0.35 : clamp2(1 - (t - 3) * 0.5, 0.2, 1);
-  Q2.telaMat.emissiveIntensity = pis;
-  Q2.luzCel.intensity = 2.2 * pis;
-  Q2.helice.rotation.z = t * 22;
-  let p;
-  if (t < 1.8) p = DEITADO;
-  else if (t < 3) p = mistura(DEITADO, ALCANCA, seg(t, 1.8, 2.6));
-  else if (t < 3.6) p = mistura(ALCANCA, DEITADO, seg(t, 3, 3.6));
-  else if (t < 5.2) p = mistura(DEITADO, SENTADO2, seg(t, 3.8, 5.2));
-  else if (t < 6.6) p = mistura(SENTADO2, MAO, seg(t, 5.3, 6));
-  else p = mistura(MAO, OLHA, seg(t, 6.6, 7.3));
-  p = { ...p, y: p.y + Math.sin(t * 1.5) * 4e-3 };
-  aplica(Q2.bon, p);
-  olhos(Q2.bon, t < 0.9 ? "fechado" : t < 1 ? "meio" : t < 5.2 ? Math.floor(t * 3) % 7 === 0 ? "fechado" : "meio" : t < 6.6 ? "fechado" : "vidrado");
-  cam2.fov = 66;
-  cam2.updateProjectionMatrix();
-  if (t < 5) {
-    const k = ease(t / 5);
-    cam2.position.set(lerp2(2.2, 1.95, k), lerp2(1.75, 1.5, k), lerp2(0.6, 0.1, k));
-    cam2.lookAt(lerp2(0.5, 0.75, k), lerp2(0.6, 0.85, k), lerp2(-1.7, -1.5, k));
-  } else {
-    const k = ease((t - 5) / 3);
-    cam2.position.set(lerp2(1.95, 1.75, k), lerp2(1.5, 1.5, k), lerp2(0.1, -0.5, k));
-    cam2.lookAt(lerp2(0.75, 0.88, k), lerp2(0.85, 1.32, k), lerp2(-1.5, -1.05, k));
-  }
-}
 
 // src/cozinha.js
 function criaCozinha() {
   const cena = new Scene();
   cena.fog = new Fog(658440, 3, 10);
   const cimento = mat(tex(64, 64, (g) => {
-    noise(g, 64, 64, [120, 38, 30], 16, 40, 2);
-    stains(g, 64, 64, "rgb(50,10,8)", 20, 41, 0.35);
-    g.fillStyle = "rgba(255,200,180,0.15)";
-    g.fillRect(10, 20, 20, 2);
-  }, [2, 2]), 16777215);
-  const azulejo = mat(tex(64, 64, (g) => {
-    noise(g, 64, 64, [215, 215, 205], 8, 42, 2);
-    g.fillStyle = "rgb(120,115,100)";
-    for (let i = 0; i < 64; i += 8) {
+    noise(g, 64, 64, [168, 82, 50], 18, 40, 2);
+    g.fillStyle = "rgba(60,25,12,0.9)";
+    for (let i = 0; i < 64; i += 16) {
       g.fillRect(i, 0, 1, 64);
       g.fillRect(0, i, 64, 1);
     }
-    stains(g, 64, 64, "rgb(90,80,40)", 18, 43, 0.3);
+    stains(g, 64, 64, "rgb(70,30,15)", 16, 41, 0.3);
+  }, [3, 3]), 16777215);
+  const azulejo = mat(tex(64, 64, (g) => {
+    for (let y = 0; y < 64; y += 16) for (let x = 0; x < 64; x += 16) {
+      const v = (x + y) / 16 % 2;
+      noise(g, 0, 0, [0, 0, 0], 0);
+      g.fillStyle = v ? "rgb(150,190,150)" : "rgb(228,232,220)";
+      g.fillRect(x, y, 16, 16);
+      g.fillStyle = "rgba(255,255,255,0.35)";
+      g.fillRect(x + 2, y + 2, 5, 1);
+    }
+    g.fillStyle = "rgb(110,115,100)";
+    for (let i = 0; i < 64; i += 16) {
+      g.fillRect(i, 0, 1, 64);
+      g.fillRect(0, i, 64, 1);
+    }
+    stains(g, 64, 64, "rgb(90,80,40)", 10, 43, 0.2);
   }), 16777215);
   const pintura = mat(tex(32, 32, (g) => {
-    noise(g, 32, 32, [190, 170, 110], 14, 44, 2);
+    noise(g, 32, 32, [214, 200, 170], 10, 44, 2);
     stains(g, 32, 32, "rgb(60,50,20)", 12, 45, 0.35);
   }), 16777215);
   const metal = mat(null, 9079432);
@@ -29188,20 +29937,40 @@ function criaCozinha() {
     cena.add(v);
     vap.push(v);
   }
-  box(0.9, 0.05, 0.08, mat(null, 6710886), 0, 2.46, -0.4, cena);
-  const tuboMat = mat(null, 0, { emissive: 15269864, ei: 1, solo: 1 });
-  const tubo = cyl(0.025, 0.025, 0.8, 8, tuboMat, 0, 2.42, -0.4, cena);
-  tubo.rotation.z = Math.PI / 2;
-  tubo.castShadow = false;
-  const luz = new PointLight(14221272, 9, 7, 1.4);
-  luz.position.set(0, 2.3, -0.4);
+  cyl(6e-3, 6e-3, 0.55, 4, mat(null, 2236962), 0, 2.22, -0.45, cena);
+  const cup = new Mesh(new CylinderGeometry(0.07, 0.26, 0.2, 10, 1, true), mat(null, 14210248, { double: true }));
+  cup.position.set(0, 1.86, -0.45);
+  cena.add(cup);
+  const tuboMat = mat(null, 0, { emissive: 16773312, ei: 1.6, solo: 1 });
+  const tubo = new Mesh(new SphereGeometry(0.07, 8, 6), tuboMat);
+  tubo.position.set(0, 1.78, -0.45);
+  cena.add(tubo);
+  const luz = new PointLight(16767136, 10, 7, 1.3);
+  luz.position.set(0, 1.7, -0.45);
   luz.castShadow = true;
   luz.shadow.mapSize.set(1024, 1024);
   luz.shadow.bias = -2e-3;
   cena.add(luz);
-  const hemi = new HemisphereLight(4214848, 2101256, 0.5);
+  const hemi = new HemisphereLight(16769216, 4202512, 0.55);
   cena.add(hemi);
-  const bon = criaBoneco({ camisa: 3820138, calca: 2764864, mangaLonga: true, seed: 4 });
+  const arm = mat(tex(16, 16, (g) => {
+    noise(g, 16, 16, [222, 210, 180], 8, 52);
+    g.fillStyle = "rgba(0,0,0,0.25)";
+    g.fillRect(0, 0, 16, 1);
+    g.fillRect(0, 0, 1, 16);
+  }), 16777215);
+  for (const x of [-0.95, -0.25]) {
+    boxM(0.68, 0.6, 0.32, arm, x, 2.05, -1.63, cena, 0.7);
+    box(0.25, 0.02, 0.03, mat(null, 7368816), x, 1.82, -1.46, cena);
+  }
+  boxM(0.45, 0.28, 0.32, mat(null, 14737628), 1.3, 1.02, -0.6, cena);
+  box(0.28, 0.2, 0.01, mat(null, 1052688, { emissive: 1060880, ei: 0.4 }), 1.13, 1.02, -0.6, cena).rotation.y = -Math.PI / 2;
+  cyl(0.06, 0.045, 0.1, 8, mat(null, 11557424), 0.55, 1.5, -1.7, cena);
+  for (let i = 0; i < 6; i++) {
+    const f = esfera(0.05, 5, 3, mat(null, 3836464), 0.55 + Math.sin(i) * 0.05, 1.6 + i % 3 * 0.03, -1.7 + Math.cos(i) * 0.04, cena, [0.5, 1.2, 0.3]);
+    f.rotation.z = i;
+  }
+  const bon = criaBoneco({ camisa: 3820138, calca: 2764864, mangaLonga: true, seed: 4, bigode: true, idade: 1 });
   bon.position.set(0, 0, -1.12);
   cena.add(bon);
   return { cena, bon, copo, vap, tuboMat, luz, chama, hemi };
@@ -29219,9 +29988,9 @@ function pisca(t) {
 }
 function quadroCozinha(C2, u, cam2) {
   const pv = pisca(u);
-  C2.tuboMat.emissiveIntensity = pv;
-  C2.luz.intensity = 9 * pv;
-  C2.hemi.intensity = 0.25 + 0.3 * pv;
+  C2.tuboMat.emissiveIntensity = 1.2 * pv;
+  C2.luz.intensity = 3.2 * pv;
+  C2.hemi.intensity = 0.25 + 0.2 * pv;
   C2.chama.scale.y = 1 + Math.sin(u * 40) * 0.2;
   let p;
   if (u < 1.6) p = MESA;
@@ -29254,580 +30023,106 @@ function quadroCozinha(C2, u, cam2) {
   cam2.lookAt(lerp2(0, 0, k), lerp2(1.05, 1.38, k), lerp2(-1, -1.05, k));
 }
 
-// src/ponto.js
-function criaOnibusExt() {
-  const bus = new Group();
-  const lata = mat(tex(64, 16, (g) => {
-    noise(g, 64, 16, [222, 218, 205], 10, 60);
-    g.fillStyle = "#1e4a90";
-    g.fillRect(0, 10, 64, 3);
-    g.fillStyle = "#c89020";
-    g.fillRect(0, 13, 64, 1);
-    stains(g, 64, 16, "rgb(70,50,30)", 18, 61, 0.35);
-  }), 16777215);
-  const vidro = mat(tex(64, 8, (g) => {
-    g.fillStyle = "#d8b860";
-    g.fillRect(0, 0, 64, 8);
-    g.fillStyle = "#1a1810";
-    for (let x = 0; x < 64; x += 8) g.fillRect(x, 0, 1, 8);
-    const R = rng(62);
-    g.fillStyle = "#3a2a18";
-    for (let x = 2; x < 64; x += 4) if (R() < 0.6) g.fillRect(x, 3 + (R() * 2 | 0), 2, 5);
-  }), 16777215, { emissive: 16765056, ei: 0.55, emissiveMap: true });
-  const L = 12, A = 3.1, P2 = 2.5;
-  boxM(L, A - 0.5, P2, lata, 0, 0.5 + (A - 0.5) / 2, 0, bus, 3);
-  box(L - 1.6, 0.95, P2 + 0.02, vidro, 0.4, 2.15, 0, bus);
-  box(0.06, 1.25, P2 - 0.3, mat(tex(8, 8, (g) => {
-    g.fillStyle = "#2a3440";
-    g.fillRect(0, 0, 8, 8);
-    g.fillStyle = "#6a7a8a";
-    g.fillRect(1, 1, 3, 1);
-    g.fillStyle = "#14161a";
-    g.fillRect(5, 4, 2, 4);
-  }), 16777215, { emissive: 3156e3, ei: 1 }), -L / 2 - 0.01, 2.05, 0, bus);
-  const let_ = new Mesh(new PlaneGeometry(P2 - 0.4, 0.32), mat(tex(48, 8, (g) => {
-    g.fillStyle = "#0c0600";
-    g.fillRect(0, 0, 48, 8);
-    g.fillStyle = "#ffa020";
-    const F = { C: ["111", "100", "100", "100", "111"], E: ["111", "100", "110", "100", "111"], N: ["101", "111", "111", "111", "101"], T: ["111", "010", "010", "010", "010"], R: ["110", "101", "110", "101", "101"], O: ["111", "101", "101", "101", "111"] };
-    let x = 12;
-    for (const ch of "CENTRO") {
-      for (let y = 0; y < 5; y++) for (let k = 0; k < 3; k++) if (F[ch][y][k] === "1") g.fillRect(x + k, y + 1, 1, 1);
-      x += 4;
-    }
-  }), 16777215, { emissive: 16752672, ei: 1, emissiveMap: true }));
-  let_.position.set(-L / 2 - 0.04, 2.95, 0);
-  let_.rotation.y = -Math.PI / 2;
-  bus.add(let_);
-  box(0.3, 0.22, P2, mat(null, 1710618), -L / 2 - 0.1, 0.55, 0, bus);
-  const farol = mat(null, 0, { emissive: 16773824, ei: 2 });
-  for (const z of [-0.9, 0.9]) {
-    const f = esfera(0.1, 8, 6, farol, -L / 2 - 0.22, 0.78, z, bus);
-    f.castShadow = false;
-  }
-  const rodas = [];
-  for (const x of [-L / 2 + 2.2, L / 2 - 2.6]) for (const z of [-P2 / 2 + 0.05, P2 / 2 - 0.05]) {
-    const r2 = cyl(0.5, 0.5, 0.3, 12, mat(null, 1315860), x, 0.5, z, bus);
-    r2.rotation.x = Math.PI / 2;
-    rodas.push(r2);
-    cyl(0.26, 0.26, 0.32, 8, mat(null, 8026746), x, 0.5, z, bus).rotation.x = Math.PI / 2;
-  }
-  box(1, 2, 0.04, mat(null, 2238510), -L / 2 + 1, 1.5, -P2 / 2 - 0.01, bus);
-  return { bus, rodas, L };
+// src/hud.js
+function coracao(g, x, y, s, cor = "#ff4a3a") {
+  const m = ["0110110", "1111111", "1111111", "0111110", "0011100", "0001000"];
+  g.fillStyle = "rgba(0,0,0,0.35)";
+  m.forEach((l, j) => [...l].forEach((c, i) => c === "1" && g.fillRect(x + i * s + 3, y + j * s + 3, s, s)));
+  g.fillStyle = cor;
+  m.forEach((l, j) => [...l].forEach((c, i) => c === "1" && g.fillRect(x + i * s, y + j * s, s, s)));
+  g.fillStyle = "rgba(255,255,255,0.6)";
+  g.fillRect(x + s, y + s, s, s);
 }
-function criaPonto() {
-  const cena = new Scene();
-  cena.fog = new Fog(5909018, 8, 85);
-  const R = rng(77);
-  const asfalto = mat(tex(64, 64, (g) => {
-    noise(g, 64, 64, [58, 54, 56], 20, 21, 2);
-    stains(g, 64, 64, "rgb(20,18,20)", 30, 22, 0.35);
-    for (let i = 0; i < 6; i++) {
-      g.fillStyle = "rgba(10,10,10,0.6)";
-      g.fillRect(R() * 64, R() * 64, 6 + R() * 10, 1);
-    }
-  }), 16777215);
-  const calcada = mat(tex(32, 32, (g) => {
-    noise(g, 32, 32, [138, 128, 118], 22, 23, 2);
-    g.fillStyle = "rgba(30,30,30,0.6)";
-    g.fillRect(0, 0, 32, 1);
-    g.fillRect(0, 0, 1, 32);
-    stains(g, 32, 32, "rgb(50,45,35)", 10, 24, 0.35);
-  }), 16777215);
-  const bloco = mat(tex(64, 64, (g) => {
-    noise(g, 64, 64, [140, 138, 132], 24, 25, 2);
-    g.fillStyle = "rgb(85,82,78)";
-    for (let y = 0; y < 64; y += 16) {
-      g.fillRect(0, y, 64, 2);
-      for (let x = y / 16 % 2 ? 0 : 16; x < 64; x += 32) g.fillRect(x, y, 2, 16);
-    }
-    stains(g, 64, 64, "rgb(40,40,30)", 14, 27, 0.3);
-  }), 16777215);
-  const tijolo = mat(tex(64, 64, (g) => {
-    noise(g, 64, 64, [160, 76, 50], 30, 26, 2);
-    g.fillStyle = "rgb(110,90,80)";
-    for (let y = 0; y < 64; y += 8) {
-      g.fillRect(0, y, 64, 2);
-      for (let x = y / 8 % 2 ? 0 : 8; x < 64; x += 16) g.fillRect(x, y, 2, 8);
-    }
-  }), 16777215);
-  const reboco = (c, s2) => mat(tex(32, 32, (g) => {
-    noise(g, 32, 32, c, 16, s2, 2);
-    stains(g, 32, 32, "rgb(40,35,30)", 14, s2 + 1, 0.4);
-  }), 16777215);
-  const cores = [reboco([200, 170, 100], 30), reboco([110, 150, 140], 32), reboco([180, 110, 110], 34), reboco([210, 205, 190], 36)];
-  const portao = mat(tex(16, 16, (g) => {
-    noise(g, 16, 16, [50, 60, 80], 14, 40);
-    g.fillStyle = "rgba(0,0,0,0.5)";
-    for (let x = 0; x < 16; x += 2) g.fillRect(x, 0, 1, 16);
-    stains(g, 16, 16, "rgb(120,50,20)", 7, 41, 0.6);
-  }), 16777215);
-  const acesa = mat(null, 0, { emissive: 16760944, ei: 1 }), apagada = mat(null, 1381402);
-  const concreto = mat(tex(16, 16, (g) => noise(g, 16, 16, [140, 136, 130], 18, 42)), 16777215);
-  const fio = mat(null, 526344);
-  const LX = 300;
-  {
-    const g = new PlaneGeometry(LX, 7, 60, 2);
-    const uv = g.attributes.uv;
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * LX / 5, uv.getY(i) * 7 / 5);
-    const m = new Mesh(g, asfalto);
-    m.rotation.x = -Math.PI / 2;
-    m.position.set(-110, 0, -3.5);
-    m.receiveShadow = true;
-    cena.add(m);
-  }
-  for (let x = -250; x < 40; x += 6) box(2.4, 0.01, 0.12, mat(null, 11571248), x, 0.012, -3.5, cena, false);
-  boxM(LX, 0.15, 0.2, concreto, -110, 0.075, 0.1, cena, 1, false);
-  {
-    const g = new PlaneGeometry(LX, 2.4, 60, 1);
-    const uv = g.attributes.uv;
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * LX / 1.2, uv.getY(i) * 2);
-    const m = new Mesh(g, calcada);
-    m.rotation.x = -Math.PI / 2;
-    m.position.set(-110, 0.15, 1.4);
-    m.receiveShadow = true;
-    cena.add(m);
-  }
-  boxM(LX, 0.15, 2.4, concreto, -110, 0.075, -8.2, cena, 1, false);
-  const casa = (x, z, lado) => {
-    const w = 5 + R() * 4, h = 2.8 + (R() < 0.45 ? 2.8 : 0), d = 6;
-    const g = new Group();
-    g.position.set(x + w / 2, 0, z + (lado > 0 ? d / 2 : -d / 2));
-    cena.add(g);
-    const m = R() < 0.5 ? R() < 0.5 ? bloco : tijolo : cores[R() * cores.length | 0];
-    boxM(w, h, d, m, 0, h / 2, 0, g, 2.2);
-    if (h > 3 && R() < 0.6) boxM(w * 0.6, 2.6, d * 0.6, R() < 0.5 ? bloco : tijolo, -w * 0.15, h + 1.3, 0, g, 2.2);
-    const fz = lado > 0 ? -d / 2 - 0.01 : d / 2 + 0.01;
-    box(2.4, 2, 0.06, portao, w * 0.25, 1, fz, g, false);
-    box(1, 0.7, 0.05, R() < 0.3 ? acesa : apagada, -w * 0.2, 1.6, fz, g, false);
-    if (h > 3) box(0.9, 0.7, 0.05, R() < 0.25 ? acesa : apagada, w * 0.1, 4.2, fz, g, false);
-    if (R() < 0.5) cyl(0.55, 0.45, 0.8, 10, mat(null, 2775720), w * 0.3, h + 0.4, 0, g);
-    if (R() < 0.4) for (let k = 0; k < 4; k++) cyl(0.012, 0.012, 1.2, 4, mat(null, 5913120), -w / 2 + 0.3 + k * 0.4, h + 0.6, d * 0.3, g);
-    return w;
-  };
-  for (let x = -280; x < 30; ) x += casa(x, 2.6, 1) + 0.3 + R() * 0.8;
-  for (let x = -280; x < 30; ) x += casa(x, -9.4, -1) + 0.3 + R() * 0.8;
-  const postes = [];
-  const lamp = mat(null, 0, { emissive: 16752704, ei: 2 });
-  for (let x = -254; x < 30; x += 24) {
-    const g = new Group();
-    g.position.set(x, 0, 0.45);
-    cena.add(g);
-    cyl(0.1, 0.16, 8.5, 6, concreto, 0, 4.25, 0, g);
-    box(0.06, 0.06, 1.6, concreto, 0, 7.6, -0.75, g);
-    box(0.3, 0.12, 0.45, mat(null, 3159098), 0, 7.55, -1.5, g);
-    box(0.24, 0.04, 0.36, lamp, 0, 7.48, -1.5, g, false);
-    box(1.2, 0.08, 0.08, concreto, 0, 8, 0, g);
-    box(0.35, 0.5, 0.35, mat(null, 5264730), 0.2, 6.6, 0.15, g);
-    postes.push(x);
-  }
-  for (let i = 0; i < postes.length - 1; i++) for (const [dz, dy] of [[-0.5, 8.05], [0, 8.05], [0.5, 8.05], [0, 7], [0.2, 6.2]]) {
-    const a = postes[i], b = postes[i + 1], n = 8;
-    for (let k = 0; k < n; k++) {
-      const x0 = lerp2(a, b, k / n), x1 = lerp2(a, b, (k + 1) / n), y0 = dy - Math.sin(Math.PI * k / n) * 0.9, y1 = dy - Math.sin(Math.PI * (k + 1) / n) * 0.9;
-      const f = box(Math.hypot(x1 - x0, y1 - y0), 0.02, 0.02, fio, (x0 + x1) / 2, (y0 + y1) / 2, 0.45 + dz, cena, false);
-      f.rotation.z = Math.atan2(y1 - y0, x1 - x0);
+function barra(g, x, y, w, h, n, cheios, piscaUltimo = 0, cor = "#33d04a") {
+  g.fillStyle = "#101418";
+  g.fillRect(x - 8, y - 8, w + 16, h + 16);
+  g.fillStyle = "#f0f0f0";
+  g.fillRect(x - 5, y - 5, w + 10, h + 10);
+  g.fillStyle = "#101418";
+  g.fillRect(x - 2, y - 2, w + 4, h + 4);
+  const bw = (w - (n - 1) * 6) / n;
+  for (let i = 0; i < n; i++) {
+    let c = i < Math.floor(cheios) ? cor : "#3a2a2a";
+    if (i === Math.floor(cheios) && piscaUltimo > 0) c = piscaUltimo > 0.5 ? "#ffffff" : cor;
+    g.fillStyle = c;
+    g.fillRect(x + i * (bw + 6), y, bw, h);
+    if (c === cor) {
+      g.fillStyle = "rgba(255,255,255,0.3)";
+      g.fillRect(x + i * (bw + 6), y, bw, h * 0.25);
     }
   }
-  for (const dx of [0, 0.12]) esfera(0.06, 6, 4, mat(null, 14737632), -9 + dx, 7, 0.45, cena, [0.8, 1, 2]);
-  const ab = new Group();
-  ab.position.set(1.5, 0.15, 1.7);
-  cena.add(ab);
-  const tubo = mat(null, 6975349);
-  for (const x of [-1.3, 1.3]) for (const z of [-0.4, 0.6]) cyl(0.04, 0.04, 2.4, 6, tubo, x, 1.2, z, ab);
-  box(2.9, 0.08, 1.4, mat(tex(16, 8, (g) => {
-    noise(g, 16, 8, [60, 80, 100], 18, 63);
-    stains(g, 16, 8, "rgb(30,20,10)", 6, 64, 0.5);
-  }), 16777215), 0, 2.42, 0.1, ab);
-  box(2.4, 0.06, 0.35, mat(null, 8028037), 0, 0.48, 0.45, ab);
-  box(2.6, 1.2, 0.04, mat(tex(32, 16, (g) => {
-    noise(g, 32, 16, [170, 165, 150], 30, 50, 2);
-    g.fillStyle = "#a02020";
-    g.fillRect(3, 3, 10, 6);
-    g.fillStyle = "#203080";
-    g.fillRect(18, 2, 10, 10);
-    g.fillStyle = "#111";
-    g.fillRect(5, 10, 20, 1);
-  }), 16777215), 0, 1.4, 0.65, ab);
-  cyl(0.035, 0.035, 2.6, 6, tubo, -2, 1.3, -0.6, ab);
-  box(0.5, 0.35, 0.04, mat(tex(8, 8, (g) => {
-    g.fillStyle = "#1a4fa0";
-    g.fillRect(0, 0, 8, 8);
-    g.fillStyle = "#fff";
-    g.fillRect(2, 2, 4, 1);
-    g.fillRect(2, 4, 4, 1);
-  }), 16777215), -2, 2.5, -0.6, ab);
-  box(0.3, 0.1, 0.2, mat(null, 14211288), 3.3, 0.2, 0.5, cena).rotation.y = 0.5;
-  esfera(0.15, 6, 4, mat(null, 1118481), 2.9, 0.26, 2.4, cena, [1, 0.7, 1]);
-  const O = criaOnibusExt();
-  cena.add(O.bus);
-  const bon = criaBoneco({ camisa: 3030618, calca: 2764602, mangaLonga: true, seed: 4 });
-  const moch = esfera(0.17, 8, 6, mat(null, 1710618), 0, 0.3, -0.19, null, [1, 1.3, 0.6]);
-  bon.userData.J.coluna.add(moch);
-  cena.add(bon);
-  const sen = criaBoneco({ pele: [110, 72, 52], cabelo: [70, 70, 70], camisa: 9054810, calca: 4208686, barba: false, seed: 9, largura: 1.15, barriga: 1.2 });
-  sen.scale.setScalar(0.93);
-  sen.position.set(0.9, 0.15, 2.05);
-  sen.rotation.y = Math.PI * 0.82;
-  cena.add(sen);
-  aplica(sen, pose({ ...SENTADO, cx: 0.15, px: 0.3, beX: -0.6, bdX: -0.6, ceX: -0.7, cdX: -0.7 }));
-  olhos(sen, "meio");
-  const jov = criaBoneco({ pele: [190, 140, 105], cabelo: [20, 15, 12], camisa: 6973984, calca: 3158074, barba: false, seed: 12, bone: 9048080 });
-  jov.position.set(-0.6, 0.15, 1.6);
-  jov.rotation.y = -Math.PI * 0.55;
-  cena.add(jov);
-  cena.add(ceu([[0, "#120404"], [0.3, "#4a0e08"], [0.44, "#b0300c"], [0.5, "#f07a1a"], [0.53, "#ffc060"], [0.6, "#5a2010"], [1, "#1a0804"]], 7));
-  cena.add(new HemisphereLight(16748640, 3153952, 1.3));
-  const sol = new DirectionalLight(16742976, 1.4);
-  sol.position.set(-40, 12, -20);
-  sol.target.position.set(0, 0, 0);
-  sol.castShadow = true;
-  sol.shadow.mapSize.set(2048, 2048);
-  Object.assign(sol.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 120 });
-  sol.shadow.bias = -5e-4;
-  cena.add(sol, sol.target);
-  const pl = new PointLight(16748608, 30, 16, 1.6);
-  pl.position.set(10, 7.3, -1);
-  cena.add(pl);
-  const pl2 = new PointLight(16748608, 30, 16, 1.6);
-  pl2.position.set(-14, 7.3, -1);
-  cena.add(pl2);
-  const farois = new SpotLight(16773312, 80, 45, 0.5, 0.6, 1.2);
-  cena.add(farois, farois.target);
-  return { cena, ...O, bon, jov, farois };
 }
-function quadroPonto(Pn, u, cam2) {
-  const parar = 5.2;
-  const bx = u < parar ? lerp2(-150, -4.2, 1 - Math.pow(1 - u / parar, 2.6)) : -4.2;
-  Pn.bus.rotation.y = Math.PI;
-  Pn.bus.position.set(bx, Math.sin(u * 9) * 0.015, -1.55);
-  for (const r2 of Pn.rodas) r2.rotation.y = -bx * 2;
-  Pn.farois.position.set(bx + 6.3, 0.9, -1.55);
-  Pn.farois.target.position.set(bx + 30, 0, -1.2);
-  const b = Pn.bon;
-  let p, x = 3.3, z = 1.3, ry = Math.PI * 1.15;
-  if (u < 6.2) {
-    p = parado(u, 1);
-    p.py = -0.5 + seg(u, 2, 3) * 0.35;
-    p.bdX = -0.1;
-  } else {
-    const k2 = clamp2((u - 6.4) / 2.2);
-    p = andar((u - 6.4) * 1.5, seg(u, 6.3, 6.7));
-    ry = lerp2(Math.PI * 1.15, Math.PI * 1.5, seg(u, 6.2, 6.8));
-    x = lerp2(3.3, 1, k2);
-    z = lerp2(1.3, 0.55, k2);
-  }
-  b.position.set(x, 0.15, z);
-  b.rotation.y = ry;
-  aplica(b, p);
-  olhos(b, u % 3.7 < 0.12 ? "fechado" : "meio");
-  aplica(Pn.jov, parado(u, 0.6, 2));
-  olhos(Pn.jov, "meio");
-  cam2.fov = 58;
-  cam2.updateProjectionMatrix();
-  const k = ease(u / 10);
-  cam2.position.set(lerp2(7.8, 6.8, k), lerp2(1.55, 1.5, k), lerp2(0.8, 0.95, k));
-  cam2.lookAt(lerp2(-12, -9, k), lerp2(2, 1.6, k), lerp2(-0.6, -0.2, k));
+function legenda(g, txt, cx, y, tam = 64) {
+  g.save();
+  g.font = `italic 900 ${tam}px "DejaVu Sans", sans-serif`;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.lineJoin = "round";
+  g.shadowColor = "rgba(120,190,255,0.9)";
+  g.shadowBlur = 18;
+  g.strokeStyle = "#ffffff";
+  g.lineWidth = tam * 0.2;
+  g.strokeText(txt, cx, y);
+  g.shadowBlur = 0;
+  const gr = g.createLinearGradient(0, y - tam / 2, 0, y + tam / 2);
+  gr.addColorStop(0, "#7cc4ff");
+  gr.addColorStop(1, "#2a6cff");
+  g.fillStyle = gr;
+  g.fillText(txt, cx, y);
+  g.restore();
 }
 
-// src/onibus.js
-var PELES = [[150, 104, 78], [110, 72, 52], [190, 140, 105], [90, 58, 42], [205, 165, 135], [130, 88, 62]];
-var CABELOS = [[24, 20, 18], [60, 40, 25], [15, 12, 10], [90, 90, 90], [40, 25, 15]];
-var ROUPAS = [6957610, 2771514, 9075290, 3816026, 5921370, 10111514, 1718890, 8022666, 2763306, 10526864];
-function criaOnibus() {
-  const cena = new Scene();
-  cena.fog = new Fog(1313800, 4, 16);
-  const R = rng(91);
-  const int = new Group();
-  cena.add(int);
-  const piso = mat(tex(16, 32, (g) => {
-    noise(g, 16, 32, [70, 70, 72], 12, 70);
-    g.fillStyle = "rgba(0,0,0,0.5)";
-    for (let y = 0; y < 32; y += 2) g.fillRect(0, y, 16, 1);
-    stains(g, 16, 32, "rgb(30,25,20)", 6, 71, 0.4);
-  }, [3, 12]), 16777215);
-  const lat = mat(tex(32, 32, (g) => {
-    noise(g, 32, 32, [190, 186, 172], 10, 72, 2);
-    stains(g, 32, 32, "rgb(80,60,40)", 14, 73, 0.3);
-  }, [6, 1]), 16777215);
-  const assento = mat(tex(16, 16, (g) => {
-    noise(g, 16, 16, [40, 70, 130], 22, 74);
-    g.fillStyle = "rgba(200,180,60,0.5)";
-    for (let i = 0; i < 16; i += 4) g.fillRect(i, i * 3 % 16, 2, 1);
-  }), 16777215);
-  const amarelo = mat(null, 14198808);
-  const L = 12, Wd = 2.4, Hh = 2.3;
-  const p = plane(Wd, L, piso);
-  p.rotation.x = -Math.PI / 2;
-  int.add(p);
-  const te = plane(Wd, L, mat(null, 14210248));
-  te.rotation.x = Math.PI / 2;
-  te.position.y = Hh;
-  int.add(te);
-  for (const sx of [-1, 1]) {
-    const lw = plane(L, 1, lat, [6, 1]);
-    lw.rotation.y = -sx * Math.PI / 2;
-    lw.position.set(sx * Wd / 2, 0.5, 0);
-    int.add(lw);
-    const up = plane(L, 0.38, lat, [6, 0.4]);
-    up.rotation.y = -sx * Math.PI / 2;
-    up.position.set(sx * Wd / 2, Hh - 0.19, 0);
-    int.add(up);
-    for (let z = -5.5; z <= 5.5; z += 1.1) box(0.06, 0.95, 0.12, lat, sx * (Wd / 2 - 0.03), 1.45, z, int, false);
-    const fora = tex(256, 64, (g) => {
-      const gr = g.createLinearGradient(0, 0, 0, 64);
-      gr.addColorStop(0, "#1a0604");
-      gr.addColorStop(0.55, "#9a3412");
-      gr.addColorStop(0.7, "#e07020");
-      gr.addColorStop(1, "#2a0e06");
-      g.fillStyle = gr;
-      g.fillRect(0, 0, 256, 64);
-      const r2 = rng(80 + sx);
-      for (let x = 0; x < 256; ) {
-        const w = 10 + r2() * 26, h = 14 + r2() * 26;
-        g.fillStyle = "#120806";
-        g.fillRect(x, 64 - h, w, h);
-        if (r2() < 0.5) {
-          g.fillStyle = "#e0a040";
-          g.fillRect(x + 3, 64 - h + 5, 3, 3);
-        }
-        if (r2() < 0.3) {
-          g.fillStyle = "#0a0404";
-          g.fillRect(x + w * 0.4, 64 - h - 30, 2, 30);
-          g.fillStyle = "#ffb050";
-          g.fillRect(x + w * 0.4 - 2, 64 - h - 30, 5, 2);
-        }
-        x += w + r2() * 4;
-      }
-      g.fillStyle = "#070303";
-      g.fillRect(0, 60, 256, 4);
-    });
-    fora.wrapS = RepeatWrapping;
-    fora.repeat.set(2, 1);
-    const fm = new Mesh(new PlaneGeometry(40, 9), new MeshBasicMaterial({ map: fora, fog: false }));
-    fm.rotation.y = -sx * Math.PI / 2;
-    fm.position.set(sx * 4.5, 1.3, 0);
-    int.add(fm);
-    int.userData["fora" + sx] = fora;
-  }
-  const fundo = plane(Wd, Hh, lat);
-  fundo.position.set(0, Hh / 2, -L / 2);
-  int.add(fundo);
-  for (const sx of [-0.38, 0.38]) {
-    const b = cyl(0.02, 0.02, L - 1, 8, amarelo, sx, 2, 0, int);
-    b.rotation.x = Math.PI / 2;
-  }
-  const lugares = [];
-  for (let z = 3.6, i = 0; z > -5.2; z -= 0.88, i++) for (const sx of [-1, 1]) {
-    const g = new Group();
-    g.position.set(sx * 0.78, 0, z);
-    int.add(g);
-    box(0.86, 0.1, 0.42, assento, 0, 0.45, 0, g);
-    box(0.86, 0.55, 0.08, assento, 0, 0.75, -0.22, g);
-    box(0.86, 0.04, 0.1, mat(null, 2105376), 0, 1.03, -0.22, g);
-    cyl(0.025, 0.025, 0.45, 6, mat(null, 5592405), 0, 0.22, 0, g);
-    if (i % 2 === 0) cyl(0.02, 0.02, 1.55, 8, amarelo, -sx * 0.45, 1.23, -0.22, g);
-    for (const dx of [-0.21, 0.21]) lugares.push(new Vector3(sx * 0.78 + dx, 0, z));
-  }
-  const fluo = mat(null, 0, { emissive: 15794160, ei: 1, solo: 1 });
-  for (let z = -5; z <= 5; z += 2) box(0.18, 0.03, 1.4, fluo, 0, Hh - 0.02, z, int, false);
-  const luzes = [];
-  for (const z of [3.5, 0, -3.5]) {
-    const l = new PointLight(14217416, 6, 6, 1.3);
-    l.position.set(0, 2.1, z);
-    int.add(l);
-    luzes.push(l);
-  }
-  luzes[1].castShadow = true;
-  luzes[1].shadow.mapSize.set(1024, 1024);
-  luzes[1].shadow.bias = -3e-3;
-  const hemi = new HemisphereLight(16752752, 2101264, 0.55);
-  cena.add(hemi);
-  const gente = [];
-  lugares.forEach((pos, i) => {
-    if (R() < 0.3) return;
-    const b = criaBoneco({ pele: PELES[R() * PELES.length | 0], cabelo: CABELOS[R() * CABELOS.length | 0], camisa: ROUPAS[R() * ROUPAS.length | 0], calca: ROUPAS[R() * ROUPAS.length | 0], barba: R() < 0.4, seed: 100 + i, largura: 0.9 + R() * 0.3, barriga: R() < 0.3 ? 1.2 : 0, careca: R() < 0.12, bone: R() < 0.15 ? 2107968 : null, mangaLonga: R() < 0.5 });
-    b.position.set(pos.x, 0, pos.z + 0.05);
-    int.add(b);
-    const olhar = R() < 0.5 ? (pos.x > 0 ? -0.9 : 0.9) * (0.5 + R() * 0.5) : (R() - 0.5) * 0.4;
-    gente.push({ b, sentado: true, olhar, cair: R() * 0.35, fase: R() * 6 });
-  });
-  for (const [z, ry] of [[-0.4, -0.5], [-1.8, 2.6], [-3.4, 1.2]]) {
-    const b = criaBoneco({ pele: PELES[R() * PELES.length | 0], cabelo: CABELOS[R() * CABELOS.length | 0], camisa: ROUPAS[R() * ROUPAS.length | 0], calca: ROUPAS[R() * ROUPAS.length | 0], barba: R() < 0.5, seed: 200 + z * 10, mangaLonga: true });
-    b.position.set((R() - 0.5) * 0.3, 0, z);
-    b.rotation.y = ry;
-    int.add(b);
-    gente.push({ b, sentado: false, olhar: (R() - 0.5) * 0.6, cair: 0.15, fase: R() * 6, braco: R() < 0.6 ? "d" : "e" });
-  }
-  const bon = criaBoneco({ camisa: 3030618, calca: 2764602, mangaLonga: true, seed: 4 });
-  const moch = esfera(0.17, 8, 6, mat(null, 1710618), 0, 0.3, -0.19, null, [1, 1.3, 0.6]);
-  bon.userData.J.coluna.add(moch);
-  bon.position.set(0.12, 0, 2.2);
-  bon.rotation.y = 1.15;
-  int.add(bon);
-  return { cena, int, gente, bon, luzes, fluo, hemi };
-}
-function falha(u) {
-  if (u < 8.6) return 1;
-  const k = Math.floor(u * 24);
-  const r2 = Math.abs(Math.sin(k * 78.233) * 43758.5453 % 1);
-  if (u > 10.2) return u > 11.3 ? 0.12 : 0.35 + 0.1 * Math.sin(u * 50);
-  return r2 > 0.55 ? 0.08 : 1;
-}
-function quadroOnibus(B2, u, cam2) {
-  const f = falha(u);
-  B2.fluo.emissiveIntensity = f;
-  B2.luzes.forEach((l) => l.intensity = 7 * f);
-  B2.hemi.intensity = 0.2 + 0.35 * f;
-  B2.int.userData["fora1"].offset.x = u * 0.22;
-  B2.int.userData["fora-1"].offset.x = -u * 0.22;
-  const bal = Math.sin(u * 1.4) * 0.012 + Math.sin(u * 3.7) * 4e-3 + (Math.sin(u * 0.9) > 0.97 ? 0.01 : 0);
-  B2.int.rotation.z = bal;
-  cam2.position.set(0.05 + Math.sin(u * 1.1) * 0.02, 1.62 + Math.sin(u * 7) * 4e-3, 5.2);
-  const encara = seg(u, 9.4, 10);
-  cam2.updateMatrixWorld();
-  const camW = cam2.position.clone();
-  B2.gente.forEach((g, i) => {
-    let p2 = g.sentado ? pose({ ...SENTADO, cx: 0.05 + g.cair * 0.4, px: 0.15 + g.cair, py: g.olhar, beX: -0.45, bdX: -0.45, ceX: -0.9, cdX: -0.9, beZ: 0.05, bdZ: -0.05 }) : soma(parado(u, 0.6, g.fase), g.braco === "d" ? { bdX: -2.9, bdZ: 0.15, cdX: -0.2 } : { beX: -2.9, beZ: -0.15, ceX: -0.2 });
-    p2.cz = (p2.cz || 0) - bal * 2.5 * (1 + i % 3 * 0.3);
-    const head2 = new Vector3();
-    g.b.getWorldPosition(head2);
-    const alvo = Math.atan2(camW.x - head2.x, camW.z - head2.z) - g.b.rotation.y;
-    const al2 = Math.atan2(Math.sin(alvo), Math.cos(alvo));
-    const e2 = clamp2(encara * 1.25 - i % 5 * 0.06);
-    p2.py = lerp2(p2.py, clamp2(al2 * 0.6, -1.2, 1.2), e2);
-    p2.cy = lerp2(p2.cy, clamp2(al2 * 0.4, -0.8, 0.8), e2);
-    p2.px = lerp2(p2.px, -0.08, e2);
-    aplica(g.b, p2);
-    olhos(g.b, e2 > 0.5 ? "vidrado" : (u + g.fase) % 4.3 < 0.13 ? "fechado" : "meio");
-  });
-  let p = soma(parado(u, 0.9), { bdX: -2.95, bdZ: 0.1, cdX: -0.15 });
-  p.cz = -bal * 3;
-  p.px = 0.25 + Math.sin(u * 0.8) * 0.08 + seg(u, 3, 6) * 0.15;
-  const e = seg(u, 10, 10.6);
-  const head = new Vector3();
-  B2.bon.getWorldPosition(head);
-  const al = Math.atan2(camW.x - head.x, camW.z - head.z) - B2.bon.rotation.y;
-  p.py = lerp2(0, al * 0.7, e);
-  p.cy = lerp2(0, al * 0.3, e);
-  p.px = lerp2(p.px, -0.05, e);
-  aplica(B2.bon, p);
-  olhos(B2.bon, e > 0.5 ? "vidrado" : u > 4 && u < 7 ? Math.floor(u * 2) % 3 ? "fechado" : "meio" : "meio");
-  cam2.fov = lerp2(64, 46, ease(u / 11));
-  cam2.updateProjectionMatrix();
-  cam2.lookAt(lerp2(0, 0.1, ease(u / 11)), lerp2(1.3, 1.55, ease(u / 11)), 0);
-}
-function soma(a, d) {
-  const r2 = { ...a };
-  for (const k in d) r2[k] = d[k];
-  return r2;
-}
-
-// src/main.js
-var PLANOS = [
-  { de: 0, ate: 8, hora: "04:30", sub: "SEGUNDA-FEIRA" },
-  { de: 8, ate: 16, hora: "04:42", sub: "CAF\xC9" },
-  { de: 16, ate: 26, hora: "05:12", sub: "PONTO DE \xD4NIBUS" },
-  { de: 26, ate: 37.6, hora: "05:40", sub: "1H50 AT\xC9 O SERVI\xC7O" }
-];
-var DUR = 39;
+// src/teste.js
+var DUR = 12;
 var r = new WebGLRenderer({ canvas: document.getElementById("gl"), antialias: true, preserveDrawingBuffer: true });
 r.setPixelRatio(1);
 r.setSize(W, H, false);
 r.shadowMap.enabled = true;
-r.shadowMap.type = PCFSoftShadowMap;
 r.toneMapping = ACESFilmicToneMapping;
-r.toneMappingExposure = 1.15;
-var cam = new PerspectiveCamera(45, W / H, 0.05, 1e3);
+r.toneMappingExposure = 1;
+var pos = criaPos(r, W, H, { bloom: 0.4, raio: 0.6, limiar: 0.85 });
+var cam = new PerspectiveCamera(50, W / H, 0.03, 500);
 var ov = document.getElementById("ov").getContext("2d");
-var Q = criaQuarto();
 var C = criaCozinha();
-var P = criaPonto();
-var B = criaOnibus();
-var vin = document.createElement("canvas");
-vin.width = W;
-vin.height = H;
-{
-  const g = vin.getContext("2d");
-  const gr = g.createRadialGradient(W / 2, H / 2, H * 0.22, W / 2, H / 2, H * 0.62);
-  gr.addColorStop(0, "rgba(0,0,0,0)");
-  gr.addColorStop(1, "rgba(10,0,0,0.78)");
-  g.fillStyle = gr;
-  g.fillRect(0, 0, W, H);
-}
-var graos = [0, 1, 2, 3].map((s2) => {
-  const c = document.createElement("canvas");
-  c.width = W / 3;
-  c.height = H / 3;
-  const g = c.getContext("2d");
-  const img = g.createImageData(c.width, c.height);
-  const R = rng(s2 + 1);
-  for (let i = 0; i < img.data.length; i += 4) {
-    const v = R() * 255;
-    img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
-    img.data[i + 3] = 22;
-  }
-  g.putImageData(img, 0, 0);
-  return c;
-});
-function overlay(t, pl) {
-  ov.clearRect(0, 0, W, H);
-  ov.imageSmoothingEnabled = false;
-  ov.drawImage(graos[Math.floor(t * 24) % 4], 0, 0, W, H);
-  ov.drawImage(vin, 0, 0);
-  if (pl) {
-    const u = t - pl.de;
-    if (u > 0.4 && u < pl.ate - pl.de - 0.4) {
-      textoPixel(ov, pl.hora, W / 2, 150, 22, 7, "#f2e6c8");
-      if (u > 1) textoPixel(ov, pl.sub, W / 2, 330, 12, 4, "#d89a5a");
-    }
-  } else {
-    const u = t - 37.6;
-    if (u > 0.2) textoPixel(ov, "AINDA FALTAM", W / 2, 800, 14, 5, "#c8b8a0");
-    if (u > 0.5) textoPixel(ov, "17 HORAS", W / 2, 920, 22, 7, "#b02a1a");
-  }
-  let f = 0;
-  for (const c of [8, 16, 26, 37.6]) f = Math.max(f, 1 - Math.abs(t - c) / 0.35);
-  f = Math.max(f, 1 - t / 0.6, t > 37.6 ? 1 : 0, t > DUR - 0.01 ? 1 : 0);
-  if (f > 0 && t < 37.6) {
-    ov.fillStyle = `rgba(0,0,0,${clamp2(f)})`;
-    ov.fillRect(0, 0, W, H);
-  }
-  if (t >= 37.6) {
-    ov.globalCompositeOperation = "destination-over";
-    ov.fillStyle = "#000";
-    ov.fillRect(0, 0, W, H);
-    ov.globalCompositeOperation = "source-over";
-  }
-}
 window.__seek = async (t) => {
-  const pl = PLANOS.find((p) => t >= p.de && t < p.ate);
-  if (pl) {
-    const u = t - pl.de;
-    if (pl.de === 0) {
-      quadroQuarto(Q, u, cam);
-      r.render(Q.cena, cam);
-    } else if (pl.de === 8) {
-      quadroCozinha(C, u, cam);
-      r.render(C.cena, cam);
-    } else if (pl.de === 16) {
-      quadroPonto(P, u, cam);
-      r.render(P.cena, cam);
-    } else {
-      quadroOnibus(B, u, cam);
-      r.render(B.cena, cam);
-    }
+  const u = Math.max(0, t - 6);
+  quadroCozinha(C, u, cam);
+  const b = C.bon;
+  if (t < 4.5) {
+    const k = ease(t / 4.5);
+    cam.fov = 60;
+    cam.position.set(lerp2(1.1, 0.75, k), lerp2(1.6, 1.5, k), lerp2(1.6, 0.9, k));
+    cam.lookAt(-0.05, 1.05, -0.85);
+  } else if (t < 6.5) {
+    const k = ease((t - 4.5) / 2);
+    const cp = C.copo.position;
+    cam.fov = lerp2(55, 38, k);
+    cam.position.set(cp.x + 0.05, cp.y + lerp2(0.38, 0.22, k), cp.z + lerp2(0.32, 0.18, k));
+    cam.lookAt(cp.x, cp.y + 0.05, cp.z);
   } else {
-    r.setClearColor(0);
-    r.clear();
+    const k = ease((t - 6.5) / 5.5);
+    cam.fov = lerp2(40, 30, k);
+    cam.position.set(lerp2(0.45, 0.3, k), lerp2(1.45, 1.42, k), lerp2(0.55, 0.2, k));
+    cam.lookAt(0, 1.25, -1.05);
   }
-  overlay(t, pl);
+  cam.updateProjectionMatrix();
+  if (t > 10.6) olhos(b, "aberto");
+  pos.render(C.cena, cam);
+  ov.clearRect(0, 0, W, H);
+  coracao(ov, 50, 70, 13, "#ff5040");
+  const cheio = t < 10.6 ? 10 : 9;
+  barra(ov, 180, 78, 640, 58, 10, cheio, t > 10.6 && t < 11.4 ? Math.floor(t * 10) % 2 : 0);
+  if (t > 10.6 && t < 11.2) {
+    ov.fillStyle = `rgba(255,40,30,${0.25 * (1 - (t - 10.6) / 0.6)})`;
+    ov.fillRect(0, 0, W, H);
+  }
+  const leg = t < 2.2 ? "04:42 da manh\xE3" : t < 4.5 ? "e ele j\xE1 t\xE1 de p\xE9" : t < 6.5 ? "caf\xE9 ralo, sem a\xE7\xFAcar" : t < 9 ? "o \xFAnico momento dele" : "antes de tudo come\xE7ar";
+  legenda(ov, leg, W / 2, 1480, 66);
+  ov.fillStyle = `rgba(0,0,0,${clamp2(1 - t / 0.4) + clamp2((t - 11.6) / 0.4)})`;
+  ov.fillRect(0, 0, W, H);
 };
 document.getElementById("raiz").dataset.duration = DUR;
 window.__pronto = true;
-export {
-  PLANOS
-};
 /*! Bundled license information:
 
 three/build/three.core.js:
