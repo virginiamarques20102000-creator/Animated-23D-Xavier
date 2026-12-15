@@ -105,13 +105,43 @@ def boing(seed=17):
 
 
 
-# ------------------------------------------------------------ canto do Bruno (base de rock em canto.py)
-import canto
-from canto import BEAT, BAR, KEY, stretch, tune, band
-AFINAR = False          # True = puxa a voz para as notas da escala (versão B do teste)
-SUNG = {i for i, (w, _) in enumerate(L) if w == "bruno"}
-BIG = {9, 13, 18, 25}   # refrões com luz de show
-GRID = 2 * BEAT          # o canto entra sempre no tempo 1 ou 3 do compasso
+# ------------------------------------------------------------ guitarra de rock (falas cantadas)
+SUNG = set()   # Bruno fala gritando (sem trechos cantados)
+def ks_string(f, dur, seed, bright=0.6, damp=0.996):
+    r = rng(seed); n = ns(dur); N = max(2, int(SR / f))
+    buf = r.uniform(-1, 1, N); buf = lp(np.concatenate([buf, buf]), 2000 + 6000 * bright)[:N]
+    out = np.empty(n); idx = 0
+    for k in range(n):
+        v = buf[idx]; nxt = buf[(idx + 1) % N]
+        buf[idx] = damp * 0.5 * (v + nxt); out[k] = v; idx = (idx + 1) % N
+    return out
+def power_chord(f0, dur, seed, mute=False, vib=False):
+    n = ns(dur); t = np.arange(n) / SR
+    y = np.zeros(n)
+    for j, m in enumerate([1.0, 1.4983, 2.0]):          # tônica, quinta, oitava
+        y += ks_string(f0 * m * (1 + 0.002 * j), dur, seed + j, bright=0.3 if mute else 0.8, damp=0.96 if mute else 0.9985)
+    if vib:  # vibrato de alavanca no fim
+        y = y * (1 + 0.0 * t)
+    drive = 9.0 if not mute else 5.0
+    y = np.tanh(drive * y / (np.abs(y).max() + 1e-9))                 # distorção
+    y = hp(y, 90); y = peq(y, 120, 3, 1.0); y = peq(y, 1600, 5, 1.2); y = lp(y, 4800, 4)  # caixa do amplificador
+    env = np.clip(t / 0.004, 0, 1) * (np.exp(-t / 0.07) if mute else np.clip((dur - t) / 0.25, 0, 1))
+    return y * env
+def kick():
+    t = tt(0.4); return np.sin(TAU * np.cumsum(55 + 90 * np.exp(-t / 0.03)) / SR) * np.exp(-t / 0.15)
+def crash_cym(seed=31):
+    r = rng(seed); t = tt(2.2); return hp(r.standard_normal(len(t)), 4000) * np.exp(-t / 0.6) * 0.6
+def guitar_sting(f_sung, dur, seed):
+    f0 = f_sung
+    while f0 > 165: f0 /= 2                                   # tônica na região grave da guitarra
+    y = np.zeros((2, ns(dur + 1.6)))
+    pre = 0.32
+    for k, dt in enumerate([0.0, 0.16]):
+        place(y, power_chord(f0, 0.18, seed + 10 * k, mute=True) * 0.8, dt)
+    big = power_chord(f0, dur + 0.5, seed + 50)
+    place(y, big, pre)
+    place(y, kick() * 0.9, pre); place(y, crash_cym(seed) * 0.5, pre)
+    return y, pre
 
 # ------------------------------------------------------------ linha do tempo
 t = 0.0; falas = []; sfx = []
@@ -138,12 +168,6 @@ for i, (who, text) in enumerate(L):
             cur["w"] += c; cur["t1"] = b - raw0
         if cur: words.append(cur)
         for w in words: w["t0"] = max(0.0, w["t0"]); w["t1"] = min(len(x) / SR, max(w["t1"], w["t0"] + 0.08))
-    if i in SUNG:
-        t = np.ceil((t - 0.12) / GRID) * GRID          # entra no tempo
-        beats = max(4, 2 * round(len(x) / SR / BEAT / 2))
-        d0 = len(x) / SR; x = stretch(x, beats * BEAT / d0); k = (len(x) / SR) / d0
-        if AFINAR: x = tune(x, KEY, 0.85)
-        for w in words: w["t0"] *= k; w["t1"] *= k
     d = len(x) / SR
     # abertura da boca por quadro (RMS normalizado)
     nf = int(np.ceil(d * FPS)); hop = SR // FPS
@@ -151,8 +175,8 @@ for i, (who, text) in enumerate(L):
     ref = np.percentile(rms, 90) + 1e-9
     mouth = np.clip((20 * np.log10(rms / ref) + 24) / 22, 0, 1)
     rock = None
-    if i in BIG: rock = [round(t, 3), round(t + d, 3)]
-    falas.append({"i": i, "who": who, "sung": i in SUNG, "text": text, "t0": round(t, 3), "t1": round(t + d, 3), "x": x, "rock": rock,
+    if i in SUNG: rock = [round(t + words[-1]["t0"], 3), round(t + d, 3)]
+    falas.append({"i": i, "who": who, "text": text, "t0": round(t, 3), "t1": round(t + d, 3), "x": x, "rock": rock,
                   "words": [{"w": w["w"], "t0": round(t + w["t0"], 3), "t1": round(t + w["t1"], 3)} for w in words],
                   "mouth": [round(float(v), 2) for v in mouth]})
     t += d
@@ -170,14 +194,34 @@ sfx += [(crash(), F[20]["t0"] - 0.45, -6)]
 sfx += [(paper(1.1), F[23]["t1"] - 0.1, -12)]
 sfx += [(whoosh(0.25, 8, 600, 3000), F[3]["t0"] - 0.2, -18), (whoosh(0.25, 9, 600, 3000), F[10]["t0"] - 0.3, -16)]
 
-# ------------------------------------------------------------ música: marchinha de desenho (tuba + pizzicato + escovinha)
-r = rng(21)
-silence = (F[24]["t0"] - 0.3, F[26]["t0"] - 0.1)      # silêncio cômico na revelação
-secs = [(0.0, silence[0], 0.45), (silence[1], T, 0.45)]
+rocks = []
 for f in falas:
-    if f["sung"]: secs.append((f["t0"] - BAR, f["t1"] + BEAT, 1.0))
-secs.append((roll_a, roll_b + 0.3, 1.0))
-mus = band(T, secs)
+    if not f["rock"]: continue
+    a, b = f["rock"]
+    seg = f["x"][ns(a - f["t0"]):ns(b - f["t0"])]
+    snd = parselmouth.Sound(seg, SR); fr = snd.to_pitch(pitch_floor=80, pitch_ceiling=900).selected_array["frequency"]; fs = float(np.median(fr[fr > 0]))
+    g, pre = guitar_sting(fs, b - a, f["i"])
+    rocks.append((g, a - pre, (a - pre - 0.15, b + 0.6)))
+# ------------------------------------------------------------ música: marchinha de desenho (tuba + pizzicato + escovinha)
+BPM = 128; beat = 60 / BPM
+prog = [(53, [65, 69, 72]), (48, [64, 67, 70]), (53, [65, 69, 72]), (48, [64, 67, 72]),
+        (58, [62, 65, 70]), (53, [65, 69, 72]), (48, [64, 67, 70]), (53, [65, 69, 72])]
+mus = np.zeros((2, ns(T + 2))); r = rng(21)
+silence = (F[24]["t0"] - 0.3, F[26]["t0"])          # silêncio cômico na revelação
+fast = (roll_a, roll_b + 0.4)                          # descida: dobra a escovinha
+nb = int(T / beat) + 1
+for b in range(nb):
+    tb = b * beat
+    if silence[0] - beat < tb < silence[1]: continue
+    if any(lo - beat < tb < hi for _, _, (lo, hi) in rocks): continue
+    root, ch = prog[(b // 4) % len(prog)]
+    if b % 2 == 0: place(mus, brass(m2f(root - 12 + (7 if b % 4 == 2 else 0)), beat * 0.8, 0.75, r, "tuba"), tb, 0.55)
+    else:
+        for m in ch: place(mus, pluck(m2f(m), 0.5, r, 0.4), tb + r.uniform(0, 0.008), 0.18)
+    place(mus, brush(0.5 if b % 2 else 0.3, r), tb, 0.6)
+    if fast[0] < tb < fast[1]:
+        place(mus, brush(0.4, r), tb + beat / 2, 0.6)
+        place(mus, snare(0.4, r, 0.2), tb + beat / 2, 0.15)
 # glock de "pensei bem" nos finais de frase do bode
 for i in (5, 27):
     for k, m in enumerate([84, 88, 91]): place(mus, glock(m2f(m), 0.5, r, 1.2), F[i]["t1"] + 0.05 + k * 0.09, 0.25)
@@ -185,9 +229,8 @@ for i in (5, 27):
 # ducking da música sob as falas
 duck = np.ones(mus.shape[1])
 for f in falas:
-    if f["sung"]: continue
     a, b = ns(f["t0"] - 0.08), ns(f["t1"] + 0.15)
-    duck[max(0, a):b] = dbg(-7)
+    duck[max(0, a):b] = dbg(-9)
 duck = np.convolve(duck, np.ones(ns(0.08)) / ns(0.08), "same")
 mus *= duck
 
@@ -198,14 +241,15 @@ for f in falas:
     g = 1.0 if f["who"] != "bode" else 0.8
     place(voz, f["x"] / (np.abs(f["x"]).max() + 1e-9) * 0.8 * g, f["t0"])
 for x, at, db in sfx: place(ef, x / (np.abs(x).max() + 1e-9), at, dbg(db))
-mix = voz + ef * 0.9 + mus[:, :N] / (np.abs(mus).max() + 1e-9) * dbg(-9)
+for g, at, _ in rocks: place(ef, g / (np.abs(g).max() + 1e-9), at, dbg(-7))
+mix = voz + ef * 0.9 + mus[:, :N] * dbg(-17)
 lufs = integrated(mix); mix *= dbg(-14.5 - lufs)
 pk = np.abs(mix).max()
 if pk > dbg(-1.2): mix = np.tanh(mix / dbg(-1.2)) * dbg(-1.2)
 write_wav(f"{AQUI}/mix.wav", mix)
 print(f"duração {T:.2f}s  LUFS {integrated(mix):.1f}  pico {20*np.log10(np.abs(mix).max()):.1f} dB")
 
-json.dump({"fps": FPS, "bpm": canto.BPM, "dur": round(T, 3), "roll": [round(roll_a, 3), round(roll_b, 3)],
+json.dump({"fps": FPS, "dur": round(T, 3), "roll": [round(roll_a, 3), round(roll_b, 3)],
            "falas": [{k: v for k, v in f.items() if k != "x"} for f in falas]},
           open(f"{AQUI}/timeline.json", "w"), ensure_ascii=False, indent=0)
 for f in falas: print(f'{f["i"]:2d} {f["who"]:5s} {f["t0"]:6.2f}-{f["t1"]:6.2f} {" ".join(w["w"] for w in f["words"])}')

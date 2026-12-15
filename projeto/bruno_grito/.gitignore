@@ -5,3 +5,7 @@ cena/*.mp4
 som/mix.wav
 *.mp4
 __pycache__/
+cena2/out/
+cena2/fotos/
+cena2/render.log
+cena2/*.mp4
