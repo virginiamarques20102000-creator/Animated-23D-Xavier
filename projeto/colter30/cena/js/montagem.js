@@ -26,6 +26,15 @@ export async function criarCena(cv) {
   for (let i = 0; i < id.data.length; i += 4) { const v = 128 + (r0() - 0.5) * 120; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; }
   gx.putImageData(id, 0, 0);
 
+  // sangue escorrendo da narina (desenhado por cima da pintura); x,y = narina, k = escala
+  const sangue = (x, y, k, t) => {
+    const g = 1 + 0.08 * Math.sin(t * 2.5);
+    ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+    shape(ctx, [[-9, 0], [9, 0], [7, 30], [5, 70 * g], [0, 92 * g], [-6, 72 * g], [-8, 30]], "#9e1219", 2.2, { seed: 95 });
+    shape(ctx, [[-4, 104 * g], [3, 113 * g], [-3, 122 * g], [-9, 113 * g]], "#9e1219", 1.8, { seed: 96 });
+    ctx.fillStyle = "rgba(255,190,190,0.55)"; ctx.beginPath(); ctx.ellipse(3, 34, 2, 10, 0, 0, 7); ctx.fill();
+    ctx.restore();
+  };
   const cam = (s, fx, fy, ox = 0, oy = 0) => ctx.setTransform(s, 0, 0, s, fx - fx * s + ox, fy - fy * s + oy);
   const reset = () => { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.filter = "none"; ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over"; };
   const placa = (img, blur = 0) => { ctx.filter = blur ? `blur(${blur}px)` : "none"; ctx.drawImage(img, (W - img.width) / 2, (H - img.height) / 2); ctx.filter = "none"; };
@@ -110,7 +119,7 @@ export async function criarCena(cv) {
     ctx.filter = "blur(16px)"; ctx.drawImage(I.bg_flo, -off - 300, -600, 2700, 2400); ctx.filter = "none";
     raios(ctx, 700, -200, Math.PI * 0.62, 5, 2000, "rgba(255,236,200,A)", 0.3, rng(6), 110);
     ctx.save(); ctx.translate(540, 900); ctx.rotate(bob * 0.018); ctx.translate(-540 + bob * 8, -900 - Math.abs(bob) * 22);
-    ctx.drawImage(I[Math.floor(lt * 6) % 2 ? "c5_b" : "c5_a"], 0, 0); ctx.restore();
+    ctx.drawImage(I[Math.floor(lt * 6) % 2 ? "c5_b" : "c5_a"], 0, 0); sangue(508, 1062, 1.0, t); ctx.restore();
   }
   // ---- 6: olha para trás; um guerreiro se aproxima ----
   function p6(t) {
@@ -122,7 +131,7 @@ export async function criarCena(cv) {
     const g = lerp(0.6, 1.5, easeIO(u)), gx0 = lerp(80, 40, u), gy0 = lerp(700, 420, u) + Math.abs(Math.sin(lt * 9)) * -14;
     ctx.save(); ctx.filter = `blur(${lerp(12, 6, u)}px)`; ctx.translate(gx0, gy0); ctx.scale(g, g); ctx.drawImage(F.capE, -200, 0, 700, 1400); ctx.restore();
     ctx.save(); ctx.translate(540, 900); ctx.rotate(bob * 0.015); ctx.translate(-540 + 60, -900 - Math.abs(bob) * 18);
-    troca([[0, "c6_a"], [15.55, "c6_b"], [15.68, "c6_a"]], t); ctx.restore();
+    troca([[0, "c6_a"], [15.55, "c6_b"], [15.68, "c6_a"]], t); sangue(508, 1062, 1.0, t); ctx.restore();
   }
   // ---- 7: vira o jogo, com a lança ----
   function p7(t) {
@@ -131,7 +140,7 @@ export async function criarCena(cv) {
     cam(s * 1.3, 540, 700, tre); ctx.filter = "blur(10px)"; ctx.drawImage(I.bg_flo, -540, -200, 2160, 1920); ctx.filter = "none";
     raios(ctx, 900, -300, Math.PI * 0.7, 6, 2200, "rgba(255,240,210,A)", 0.4, rng(12), 120);
     cam(s, 540, 760, tre);
-    troca([[0, "c7_a"], [17.85, "c7_b"]], t);
+    troca([[0, "c7_a"], [17.85, "c7_b"]], t); sangue(546, 718, 0.36, t);
     reset(); poeira(t, 30, "rgba(255,240,210,A)", 7);
   }
   // ---- 8: escondido no rio à noite ----
