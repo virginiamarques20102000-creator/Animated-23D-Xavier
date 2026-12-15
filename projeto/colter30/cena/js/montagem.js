@@ -84,7 +84,7 @@ export async function criarCena(cv) {
     const lt = t - 7.2;
     cam(1, 540, 960, 0, Math.sin(lt * 20) * 3);
     const off = (lt * 400) % 1000;
-    ctx.filter = "blur(7px)"; ctx.drawImage(I.bg_flo, -off - 200, -380, 2160, 1920); ctx.filter = "none";
+    ctx.filter = "blur(7px)"; ctx.drawImage(I.bg_flo, -off - 60, -380, 2160, 1920); ctx.filter = "none";
     const go = (lt * 1150) % 1200;
     ctx.drawImage(I.bg_chao, -go, 1380); ctx.drawImage(I.bg_chao, 2400 - go, 1380);
     ctx.drawImage(I[`c3_${Math.floor(lt * 12) % 28}`], 0, 0);
@@ -140,6 +140,7 @@ export async function criarCena(cv) {
     cam(s * 1.3, 540, 700, tre); ctx.filter = "blur(10px)"; ctx.drawImage(I.bg_flo, -540, -200, 2160, 1920); ctx.filter = "none";
     raios(ctx, 900, -300, Math.PI * 0.7, 6, 2200, "rgba(255,240,210,A)", 0.4, rng(12), 120);
     cam(s, 540, 760, tre);
+    ctx.translate(540, 420); ctx.scale(1.13, 1.13); ctx.translate(-540, -420);
     troca([[0, "c7_a"], [17.85, "c7_b"]], t); sangue(546, 718, 0.36, t);
     reset(); poeira(t, 30, "rgba(255,240,210,A)", 7);
   }
@@ -186,10 +187,10 @@ export async function criarCena(cv) {
   }
   function p9(t) {
     const lt = t - 24.0, u = lt / 3.6;
-    cam(1.0, 540, 960, lerp(250, -250, easeIO(u)) - 360, 0); placa(I.bg_plan);
+    cam(1.0, 540, 960, lerp(330, -330, easeIO(u)), 0); placa(I.bg_plan);
     raios(ctx, 1460, 1100, Math.PI * 1.15, 6, 1600, "rgba(255,236,200,A)", 0.25, rng(14), 90);
     reset();
-    cam(1.0, 540, 960, lerp(250, -250, easeIO(u)) - 360 + 300, 0);
+    cam(1.0, 540, 960, lerp(250, -250, easeIO(u)) - 60, 0);
     andarilho(lerp(560, 640, u), lerp(1620, 1530, u), lerp(0.62, 0.52, u), lt);
     reset(); poeira(t, 50, "rgba(255,236,200,A)", 9);
   }
