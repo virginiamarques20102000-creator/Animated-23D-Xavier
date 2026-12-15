@@ -237,7 +237,7 @@ export async function criarCena(cv) {
     cam(lerp(1.0, 1.15, u), 640, 900); placa(I.bg_pegadas);
     reset();
     const ciclo = (lt * 1.6) % 1; // dia → noite rápidos
-    const noite = Math.pow(Math.sin(ciclo * Math.PI), 2);
+    const noite = 0.6 * Math.pow(Math.sin(ciclo * Math.PI), 2);
     ctx.globalCompositeOperation = "multiply"; ctx.fillStyle = `rgba(${Math.round(lerp(255, 70, noite))},${Math.round(lerp(255, 80, noite))},${Math.round(lerp(255, 150, noite))},1)`; ctx.fillRect(0, 0, W, H);
     reset();
     const sx = lerp(-100, 1180, (lt * 1.6 + 0.5) % 1), sy = 700 - Math.sin(((lt * 1.6 + 0.5) % 1) * Math.PI) * 500;
@@ -262,16 +262,16 @@ export async function criarCena(cv) {
     const lt = t - 55.0, u = clamp(lt / 1.9);
     cam(lerp(1.0, 1.08, easeIO(clamp(lt / 2.75))), 600, 1000); placa(I.bg_mapa);
     reset();
-    const rota = [[260, 1350], [340, 1240], [430, 1180], [520, 1110], [610, 1000], [700, 930], [790, 860], [870, 790]];
+    const rota = [[260, 1150], [340, 1040], [430, 980], [520, 910], [610, 800], [700, 730], [790, 660], [870, 590]];
     const n = 1 + Math.floor(u * (rota.length - 1)), fr = u * (rota.length - 1) - Math.floor(u * (rota.length - 1));
     const pts = rota.slice(0, n); if (n < rota.length) pts.push([lerp(rota[n - 1][0], rota[n][0], fr), lerp(rota[n - 1][1], rota[n][1], fr)]);
     ctx.setLineDash([26, 18]); ctx.lineWidth = 12; ctx.lineCap = "round"; ctx.strokeStyle = "#b3201a";
     ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = "#b3201a"; ctx.beginPath(); ctx.arc(260, 1350, 16, 0, 7); ctx.fill();
+    ctx.fillStyle = "#b3201a"; ctx.beginPath(); ctx.arc(260, 1150, 16, 0, 7); ctx.fill();
     const fim = pts[pts.length - 1];
     if (u >= 1) { const k = smooth(55.0 + 1.9, 55.0 + 2.2, t); ctx.save(); ctx.translate(fim[0], fim[1]); ctx.scale(k, k); ink(ctx, [[-26, -26], [26, 26]], 12, { color: "#b3201a", seed: 1 }); ink(ctx, [[26, -26], [-26, 26]], 12, { color: "#b3201a", seed: 2 }); ctx.restore(); }
     ctx.font = '800 58px "Jost"'; ctx.textAlign = "center"; ctx.lineJoin = "round";
-    for (const [txt, x, y] of [["MARROCOS", 280, 1480], ["ARGÉLIA", 860, 700]]) { ctx.lineWidth = 10; ctx.strokeStyle = "#e6d0a2"; ctx.strokeText(txt, x, y); ctx.fillStyle = "#4a2a1a"; ctx.fillText(txt, x, y); }
+    for (const [txt, x, y] of [["MARROCOS", 270, 1250], ["ARGÉLIA", 860, 500]]) { ctx.lineWidth = 10; ctx.strokeStyle = "#e6d0a2"; ctx.strokeText(txt, x, y); ctx.fillStyle = "#4a2a1a"; ctx.fillText(txt, x, y); }
   }
   // ---- 24: no hospital, 18 kg a menos ----
   function p24(t) {
