@@ -73,7 +73,7 @@ export async function criarCena(cv) {
     const lt = t - 5.85, k = Math.floor(lt * 12) % 24, fase = (Math.floor(lt * 12) / 12) * Math.PI * 2 * 1.5;
     const off = (lt * 260) % 1000;
     cam(1, 540, 900, Math.sin(lt * 9) * 4, 0);
-    ctx.filter = "blur(8px)"; ctx.drawImage(I.bg_dunas, -off - 40, -200, 2160, 1920); ctx.filter = "none";
+    ctx.filter = "blur(8px)"; ctx.drawImage(I.bg_dunas, -off - 40, -100, 2400, 2134); ctx.filter = "none";
     raios(ctx, 800, -200, Math.PI * 0.62, 5, 2000, "rgba(255,240,210,A)", 0.3, rng(8), 100);
     cam(1, 540, 900, Math.sin(lt * 9) * 4, -Math.abs(Math.cos(fase)) * 30);
     ctx.drawImage(I[`m2_${k}`], 0, 0);
