@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>Colter — 30 s</title>
+<style>
+@font-face { font-family: "Jost"; font-weight: 800; src: url("assets/jost-latin-800-normal.woff2") format("woff2"); }
+* { margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+#raiz { position: relative; width: 1080px; height: 1920px; }
+canvas { display: block; }
+</style>
+</head>
+<body>
+<div id="raiz" data-duration="30.5"><canvas id="palco" width="1080" height="1920"></canvas></div>
+<script type="module">
+import { criarCena } from "./js/montagem.js";
+let cena = null, ultimo = 0;
+async function montar() {
+  await document.fonts.load('800 76px "Jost"');
+  cena = await criarCena(document.getElementById("palco"));
+  cena.quadro(ultimo);
+}
+window.__hf = { buildReady: { cena: montar() } };
+window.addEventListener("hf-seek", (e) => { ultimo = e.detail.time; if (cena) cena.quadro(ultimo); });
+</script>
+</body>
+</html>
