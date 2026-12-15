@@ -538,7 +538,7 @@ export function criar(canvas, legEl, TL) {
     { t: T(20) - 0.05, fov: 50, f: front(C, 1.5, -0.4, 0.15, 0.05), push: 0.3 },
     { t: T(21) - 0.15, fov: 50, f: front(B, 1.5, -0.45, 0.2, 0.15), push: 0.2 },
     { t: T(22) - 0.25, fov: 64, f: (k) => { const b = headPos(B), m = headPos(M); const mid = b.clone().lerp(m, 0.5); return { pos: V(mid.x + 0.3, mid.y - 0.15, -2.4), look: mid.clone().add(V(0, -0.3, 0)) }; } },
-    { t: T(23) - 0.1, fov: 56, f: (k, t) => { const g = goatHead(), m = headPos(M); const base = front(G, 1.6, 0.3, -0.3)(); return { pos: base.pos, look: g.clone().lerp(m, ease((t - T(23) - 0.45) / 0.8) * 0.6) }; } },
+    { t: T(23) - 0.1, fov: 56, f: (k, t) => { const g = goatHead(), m = headPos(M); const base = front(G, 1.8, 0.35, -1.0)(); return { pos: base.pos, look: g.clone().lerp(m, ease((t - T(23) - 0.45) / 0.8) * 0.35) }; } },
     { t: T(24) - 0.2, fov: 48, f: front(M, 2.2, -0.15, 0.3, -0.25), push: 0.15 },
     { t: T(25) - 0.1, fov: 44, f: front(B, 1.45, -0.1, 0.05), push: 0.25 },
     { t: T(26) - 0.1, fov: 52, f: front(M, 2.0, -0.7, 0.3, 0.05), push: 0.2 },
