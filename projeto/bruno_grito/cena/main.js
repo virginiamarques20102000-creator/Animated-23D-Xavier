@@ -484,7 +484,7 @@ export function criar(canvas, legEl, TL) {
   const trBruno = track([
     [0, 1.2, 2.6, 180, "stand"], [2.5, 1.2, 2.6, 160, "chest"], [6.35, 1.2, 2.6, -110, "up"], [T(4) - 0.1, 1.2, 2.6, -95, "point"],
     [T(6), 1.2, 2.6, -95, "reach"], [T(6) + 1.6, -0.5, 2.55, -95, "reach"], [T(6, "t1") + 0.15, -0.5, 2.55, 85, "run"], [T(7) + 2.4, 4.5, 1.7, 80, "stand", "lin"],
-    [T(7) + 2.5, 4.5, 1.7, -40, "point"], [T(9) + 0.1, 4.5, 1.7, -40, "up"], [T(9) + 1.2, 4.5, 1.7, 80, "run"], [T(10) - 0.1, 9.3, 2.1, 60, "stand", "lin"],
+    [T(7) + 2.5, 4.5, 1.7, 165, "point"], [T(9) + 0.1, 4.5, 1.7, 165, "up"], [T(9) + 1.2, 4.5, 1.7, 80, "run"], [T(10) - 0.1, 9.3, 2.1, 60, "stand", "lin"],
     [T(10) + 0.2, 9.3, 2.1, 50, "stand"], [T(11), 9.3, 2.1, 50, "point"], [T(12), 9.3, 2.1, 40, "stand"], [T(13), 9.3, 2.1, 60, "head"],
     [T(14) - 0.6, 9.3, 2.1, -90, "head"], [T(15), 9.3, 2.1, -60, "up"], [T(16) - 0.2, 9.3, 2.1, 80, "run"], [T(16) + 0.3, 11.8, 2.4, 90, "point", "lin"],
     [T(17), 11.8, 2.4, 60, "stand"], [T(18), 11.4, CZ, 90, "pushrun"],
@@ -514,12 +514,12 @@ export function criar(canvas, legEl, TL) {
     { t: 6.45, fov: 50, f: front(G, 1.15, 0.05, 0.35, -0.05), push: 0.2 },
     { t: 7.55, fov: 50, f: front(B, 1.4, -0.35, -0.3, 0.05), push: 0.3 },
     { t: T(3) - 0.15, fov: 52, f: front(VO, 2.4, -0.4, 0.35, -0.05), push: 0.2 },
-    { t: T(4) - 0.12, fov: 55, f: () => { const hp = headPos(B), g = goatHead(); return { pos: hp.clone().add(V(0.9, 0.25, 0.9)), look: g.clone().lerp(hp, 0.25) }; } },
+    { t: T(4) - 0.12, fov: 55, f: () => { const hp = headPos(B), g = goatHead(); return { pos: hp.clone().add(V(1.5, 0.2, 0.75)), look: g.clone().lerp(hp, 0.2) }; } },
     { t: T(5) - 0.1, fov: 56, f: front(G, 1.3, 0.42, -0.45, 0.0), push: 0.3 },
     { t: T(6) - 0.1, fov: 48, f: (k, t) => { const g = goatHead(), b = headPos(B); const look = b.clone().lerp(g, 0.5); look.y = 0.9; if (t > T(6, "t1") - 0.2) look.x = lerp(look.x, g.x, ease((t - T(6, "t1") + 0.2) / 0.8)); return { pos: V(look.x + 0.6, 2.4, 8.6), look }; } },
-    { t: T(7) - 0.12, fov: 50, f: (k) => { const hp = headPos(B); return { pos: hp.clone().add(V(2.3, -0.15, 1.4)), look: hp.clone().add(V(0.2, 0, 0)) }; } },
+    { t: T(7) - 0.12, fov: 52, f: front(B, 2.1, -0.15, 0.5) },
     { t: T(8) - 0.12, fov: 52, f: front(VO, 2.3, -0.45, -0.3, -0.05), push: 0.2 },
-    { t: T(9) - 0.1, fov: 48, f: (k, t) => { const hp = headPos(B); const p0 = V(4.5, 1.25, 1.7).add(V(-0.6, 0, 1.6)); return { pos: t < T(9) + 1.2 ? p0 : p0.clone().lerp(hp.clone().add(V(-1.5, 0.1, 1.6)), ease((t - T(9) - 1.2) / 1.2)), look: hp }; } },
+    { t: T(9) - 0.1, fov: 50, f: front(B, 1.8, -0.1, 0.35) },
     { t: T(10) - 0.35, fov: 52, f: front(C, 1.8, -0.55, 0.2, 0.05), push: 0.25 },
     { t: T(11) - 0.1, fov: 48, f: front(B, 1.45, -0.15, -0.35), push: 0.25 },
     { t: T(12) - 0.1, fov: 54, f: (k) => { const hp = headPos(C); return { pos: hp.clone().add(V(-2.1, -0.6, 2.6)), look: hp.clone().add(V(-0.5, -0.4, 0.5)) }; } },
@@ -643,7 +643,7 @@ export function criar(canvas, legEl, TL) {
       world.chair.rotation.x = 0.07 * Math.sin(t * 2.2);
       applyPose(VO, poseVals(t > T(14) - 0.1 && t < T(15) ? "head" : "sit", 0, t));
     } else {
-      VO.root.rotation.set(0, Math.PI / 2, 0); VO.root.position.set(cx + 0.15, h(cx) + 0.04, CZ); VO.root.rotateX(-slopeAng(cx));
+      VO.root.rotation.set(0, Math.PI / 2, 0); VO.root.userData.yaw = Math.PI / 2; VO.root.position.set(cx + 0.15, h(cx) + 0.04, CZ); VO.root.rotateX(-slopeAng(cx));
       if (t >= CRASH) VO.root.rotation.z = 0.35 * Math.exp(-(t - CRASH) * 3) * Math.sin((t - CRASH) * 18);
       applyPose(VO, { ...POSES.cart, ...(t > T(17) && t < CRASH ? { aLz: 2.3, aRz: -2.3, aLx: -0.3, aRx: -0.3 } : {}) });
       world.chair.rotation.x = 0;
