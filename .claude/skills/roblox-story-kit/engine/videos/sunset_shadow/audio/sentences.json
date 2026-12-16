@@ -1,0 +1,90 @@
+[
+ {
+  "text": "I just lifted a car with one finger.",
+  "start": 0.0,
+  "end": 1.84,
+  "startFrame": 0,
+  "endFrame": 55,
+  "words": [
+   0,
+   7
+  ]
+ },
+ {
+  "text": "You see, in this world, the longer your shadow, the stronger you are.",
+  "start": 2.22,
+  "end": 5.38,
+  "startFrame": 67,
+  "endFrame": 161,
+  "words": [
+   8,
+   20
+  ]
+ },
+ {
+  "text": "So every evening, when the sun gets low, the whole town goes crazy.",
+  "start": 5.66,
+  "end": 9.14,
+  "startFrame": 170,
+  "endFrame": 274,
+  "words": [
+   21,
+   33
+  ]
+ },
+ {
+  "text": "Grandma tosses trucks.",
+  "start": 9.68,
+  "end": 10.7,
+  "startFrame": 290,
+  "endFrame": 321,
+  "words": [
+   34,
+   36
+  ]
+ },
+ {
+  "text": "Kids kick footballs into space.",
+  "start": 11.2,
+  "end": 12.84,
+  "startFrame": 336,
+  "endFrame": 385,
+  "words": [
+   37,
+   41
+  ]
+ },
+ {
+  "text": "But tonight, my shadow got longer than anyone's.",
+  "start": 13.2,
+  "end": 15.8,
+  "startFrame": 396,
+  "endFrame": 474,
+  "words": [
+   42,
+   49
+  ]
+ },
+ {
+  "text": "And now...",
+  "start": 16.0,
+  "end": 16.44,
+  "startFrame": 480,
+  "endFrame": 493,
+  "words": [
+   50,
+   51
+  ]
+ },
+ {
+  "text": "I can't put the car down.",
+  "start": 16.72,
+  "end": 18.0,
+  "startFrame": 502,
+  "endFrame": 540,
+  "words": [
+   52,
+   57
+  ]
+ }
+]
