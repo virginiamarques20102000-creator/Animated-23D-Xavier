@@ -40,7 +40,7 @@ def card(path, lines, y, sizes, colors, band=None, glow=(200, 0, 0)):
     im.save(path)
 
 
-def main(slug):
+def main(slug, src="final.mp4", dst="final_tiktok.mp4"):
     vdir = os.path.join(ROOT, "videos", slug)
     odir = os.path.join(vdir, "overlays"); os.makedirs(odir, exist_ok=True)
     words = json.load(open(os.path.join(vdir, "audio", "words.json"), encoding="utf-8"))
@@ -52,12 +52,12 @@ def main(slug):
     card(os.path.join(odir, "regra4.png"), ["REGRA", "Nº 4 ?"], 420, [96, 190], [WHITE, RED])
     card(os.path.join(odir, "segue.png"), ["SEGUE PRA", "PARTE 2"], 470, [110, 150], [WHITE, RED])
     end = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
-                                os.path.join(vdir, "out", "final.mp4")], capture_output=True, text=True).stdout)
+                                os.path.join(vdir, "out", src)], capture_output=True, text=True).stdout)
     # (png, t0, t1) word indices: 51 "Regra" (1), 108 (2), 118 (3), 162 "Quer" (4), 168 "Me segue"
     items = [("tag.png", 0.0, 4.6),
              ("regra1.png", st(51), st(61)), ("regra2.png", st(108), st(118)), ("regra3.png", st(118), st(126)),
              ("regra4.png", st(162), st(168)), ("segue.png", st(168), end)]
-    inputs = ["-i", os.path.join(vdir, "out", "final.mp4")]
+    inputs = ["-i", os.path.join(vdir, "out", src)]
     for p, _, _ in items:
         inputs += ["-loop", "1", "-framerate", "30", "-t", f"{end:.3f}", "-i", os.path.join(odir, p)]
     fl = []
@@ -69,7 +69,7 @@ def main(slug):
         fl.append(f"[{cur}][o{k}]overlay=0:0:enable='between(t,{a:.3f},{b:.3f})'[{nxt}]")
         cur = nxt
     fl.append(f"[{cur}]fade=t=out:st={end - 0.8:.3f}:d=0.8[vout]")
-    out = os.path.join(vdir, "out", "final_tiktok.mp4")
+    out = os.path.join(vdir, "out", dst)
     subprocess.run(["ffmpeg", "-v", "error", "-y"] + inputs + ["-filter_complex", ";".join(fl), "-map", "[vout]", "-map", "0:a",
                     "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
                     "-movflags", "+faststart", out], check=True)
@@ -77,4 +77,4 @@ def main(slug):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(*sys.argv[1:4])
