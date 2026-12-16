@@ -1,0 +1,111 @@
+{
+  "whoosh": {
+    "gain": -2,
+    "lead": 0.15
+  },
+  "poof": {
+    "gain": -2
+  },
+  "sparkle": {
+    "gain": -4
+  },
+  "confetti": {
+    "gain": -2
+  },
+  "boom": {
+    "gain": 3
+  },
+  "rise": {
+    "gain": -4
+  },
+  "zombie": {
+    "gain": -3
+  },
+  "crickets": {
+    "gain": -2
+  },
+  "crowd": {
+    "gain": -4
+  },
+  "footsteps": {
+    "gain": -2
+  },
+  "sneeze": {
+    "gain": -3,
+    "lead": 0.39
+  },
+  "meow": {
+    "gain": -4,
+    "lead": 0.2
+  },
+  "jet": {
+    "gain": -2,
+    "lead": 0.25
+  },
+  "gasp": {
+    "gain": -3
+  },
+  "alarm": {
+    "gain": -4
+  },
+  "splat": {
+    "gain": -2
+  },
+  "boom_low": {
+    "gain": 2
+  },
+  "sting": {
+    "gain": 0
+  },
+  "hit": {
+    "gain": 0
+  },
+  "drone": {
+    "gain": -3
+  },
+  "heartbeat": {
+    "gain": 2
+  },
+  "whistle": {
+    "gain": -1
+  },
+  "creak": {
+    "gain": -4
+  },
+  "static": {
+    "gain": -8
+  },
+  "news": {
+    "gain": -6
+  },
+  "stamp": {
+    "gain": -2
+  },
+  "door_slam": {
+    "gain": 0
+  },
+  "car_door": {
+    "gain": -2
+  },
+  "chain": {
+    "gain": -4
+  },
+  "drag": {
+    "gain": -8
+  },
+  "power_off": {
+    "gain": -6
+  },
+  "gasp_f": {
+    "gain": -4
+  },
+  "yawn_f": {
+    "gain": -8
+  },
+  "shh": {
+    "gain": -6
+  },
+  "scream_far": {
+    "gain": -10
+  }
+}

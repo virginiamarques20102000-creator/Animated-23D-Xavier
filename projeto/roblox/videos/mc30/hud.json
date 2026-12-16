@@ -1,0 +1,8 @@
+[
+ {"t0": 4.06, "t1": 6.95, "hearts": 4.0, "hearts1": 3.5, "food": 2.0, "food1": 1.5, "armor": 3, "xp": 0.42, "level": 12, "slot": 0, "dur": 0.16, "dur1": 0.07, "cross": true},
+ {"t0": 6.95, "t1": 7.82, "hearts": 3.5, "food": 1.5, "armor": 3, "xp": 0.42, "level": 12, "slot": 2, "dur": 0.07, "cross": true},
+ {"t0": 7.82, "t1": 10.06, "hearts": 3.5, "food": 1.5, "armor": 3, "xp": 0.42, "level": 12, "slot": 0, "dur": 0.07},
+ {"t0": 11.61, "t1": 14.64, "hearts": 3.5, "food": 1.5, "armor": 3, "xp": 0.42, "level": 12, "slot": 0, "dur": 0.07},
+ {"t0": 16.95, "t1": 17.25, "hearts": 3.5, "food": 1.5, "armor": 3, "xp": 0.42, "level": 12, "slot": 0, "dur": 0.07},
+ {"t0": 17.25, "t1": 20.0, "hearts": 0.5, "food": 1.0, "armor": 1, "xp": 0.42, "level": 12, "slot": 0, "dur": 0.02, "hurt_at": 17.25}
+]

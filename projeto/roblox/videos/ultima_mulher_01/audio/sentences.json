@@ -1,0 +1,332 @@
+[
+ {
+  "text": "Você acorda, liga a televisão...",
+  "start": 0.01,
+  "end": 1.8,
+  "startFrame": 0,
+  "endFrame": 54,
+  "words": [
+   0,
+   4
+  ]
+ },
+ {
+  "text": "e descobre que é a única mulher que sobrou no mundo.",
+  "start": 1.95,
+  "end": 4.38,
+  "startFrame": 58,
+  "endFrame": 131,
+  "words": [
+   5,
+   14
+  ]
+ },
+ {
+  "text": "No jornal, a notícia: das três últimas mulheres vivas, duas já foram capturadas.",
+  "start": 4.62,
+  "end": 9.14,
+  "startFrame": 139,
+  "endFrame": 274,
+  "words": [
+   15,
+   27
+  ]
+ },
+ {
+  "text": "Só falta você.",
+  "start": 9.48,
+  "end": 10.36,
+  "startFrame": 284,
+  "endFrame": 311,
+  "words": [
+   28,
+   30
+  ]
+ },
+ {
+  "text": "Pela janela, você vê os homens na rua.",
+  "start": 10.58,
+  "end": 12.64,
+  "startFrame": 317,
+  "endFrame": 379,
+  "words": [
+   31,
+   38
+  ]
+ },
+ {
+  "text": "Todos parados.",
+  "start": 12.92,
+  "end": 13.72,
+  "startFrame": 388,
+  "endFrame": 412,
+  "words": [
+   39,
+   40
+  ]
+ },
+ {
+  "text": "Todos olhando pra sua casa.",
+  "start": 14.06,
+  "end": 15.46,
+  "startFrame": 422,
+  "endFrame": 464,
+  "words": [
+   41,
+   45
+  ]
+ },
+ {
+  "text": "Você precisa sair dali.",
+  "start": 15.8,
+  "end": 17.16,
+  "startFrame": 474,
+  "endFrame": 515,
+  "words": [
+   46,
+   49
+  ]
+ },
+ {
+  "text": "Agora.",
+  "start": 17.44,
+  "end": 17.78,
+  "startFrame": 523,
+  "endFrame": 533,
+  "words": [
+   50,
+   50
+  ]
+ },
+ {
+  "text": "Regra número um: nunca confie em quem sorri pra você.",
+  "start": 18.22,
+  "end": 20.88,
+  "startFrame": 547,
+  "endFrame": 626,
+  "words": [
+   51,
+   60
+  ]
+ },
+ {
+  "text": "A Júlia confiou.",
+  "start": 21.18,
+  "end": 22.04,
+  "startFrame": 635,
+  "endFrame": 661,
+  "words": [
+   61,
+   63
+  ]
+ },
+ {
+  "text": "Um homem ofereceu comida e abrigo.",
+  "start": 22.28,
+  "end": 24.02,
+  "startFrame": 668,
+  "endFrame": 721,
+  "words": [
+   64,
+   69
+  ]
+ },
+ {
+  "text": "Ela foi.",
+  "start": 24.22,
+  "end": 24.72,
+  "startFrame": 727,
+  "endFrame": 742,
+  "words": [
+   70,
+   71
+  ]
+ },
+ {
+  "text": "Hoje ela vive acorrentada num porão, lavando louça dia e noite, sem ver a luz do sol.",
+  "start": 25.04,
+  "end": 29.3,
+  "startFrame": 751,
+  "endFrame": 879,
+  "words": [
+   72,
+   88
+  ]
+ },
+ {
+  "text": "A Bia também confiou.",
+  "start": 29.54,
+  "end": 30.74,
+  "startFrame": 886,
+  "endFrame": 922,
+  "words": [
+   89,
+   92
+  ]
+ },
+ {
+  "text": "Levaram ela pro Galpão.",
+  "start": 30.94,
+  "end": 32.14,
+  "startFrame": 928,
+  "endFrame": 964,
+  "words": [
+   93,
+   96
+  ]
+ },
+ {
+  "text": "Ninguém fala o que acontece lá dentro.",
+  "start": 32.4,
+  "end": 34.18,
+  "startFrame": 972,
+  "endFrame": 1025,
+  "words": [
+   97,
+   103
+  ]
+ },
+ {
+  "text": "Ela nunca mais saiu.",
+  "start": 34.5,
+  "end": 35.64,
+  "startFrame": 1035,
+  "endFrame": 1069,
+  "words": [
+   104,
+   107
+  ]
+ },
+ {
+  "text": "Regra número dois: nunca durma duas noites no mesmo lugar.",
+  "start": 35.88,
+  "end": 38.9,
+  "startFrame": 1076,
+  "endFrame": 1167,
+  "words": [
+   108,
+   117
+  ]
+ },
+ {
+  "text": "Regra número três: se ouvir um assobio...",
+  "start": 39.2,
+  "end": 41.26,
+  "startFrame": 1176,
+  "endFrame": 1238,
+  "words": [
+   118,
+   124
+  ]
+ },
+ {
+  "text": "corre.",
+  "start": 41.48,
+  "end": 41.74,
+  "startFrame": 1244,
+  "endFrame": 1252,
+  "words": [
+   125,
+   125
+  ]
+ },
+ {
+  "text": "Naquela noite, você ouve.",
+  "start": 42.2,
+  "end": 43.56,
+  "startFrame": 1266,
+  "endFrame": 1307,
+  "words": [
+   126,
+   129
+  ]
+ },
+ {
+  "text": "Você se esconde dentro de um carro velho, sem respirar.",
+  "start": 43.76,
+  "end": 46.72,
+  "startFrame": 1313,
+  "endFrame": 1402,
+  "words": [
+   130,
+   139
+  ]
+ },
+ {
+  "text": "Uma lanterna passa pelo vidro...",
+  "start": 46.9,
+  "end": 48.48,
+  "startFrame": 1407,
+  "endFrame": 1454,
+  "words": [
+   140,
+   144
+  ]
+ },
+ {
+  "text": "e para.",
+  "start": 48.56,
+  "end": 48.96,
+  "startFrame": 1457,
+  "endFrame": 1469,
+  "words": [
+   145,
+   146
+  ]
+ },
+ {
+  "text": "Então você percebe uma coisa.",
+  "start": 49.24,
+  "end": 50.74,
+  "startFrame": 1477,
+  "endFrame": 1522,
+  "words": [
+   147,
+   151
+  ]
+ },
+ {
+  "text": "Ele não está te procurando.",
+  "start": 51.02,
+  "end": 52.2,
+  "startFrame": 1531,
+  "endFrame": 1566,
+  "words": [
+   152,
+   156
+  ]
+ },
+ {
+  "text": "Ele está chamando os outros.",
+  "start": 52.48,
+  "end": 53.56,
+  "startFrame": 1574,
+  "endFrame": 1607,
+  "words": [
+   157,
+   161
+  ]
+ },
+ {
+  "text": "Quer saber a regra número quatro?",
+  "start": 53.98,
+  "end": 55.38,
+  "startFrame": 1619,
+  "endFrame": 1661,
+  "words": [
+   162,
+   167
+  ]
+ },
+ {
+  "text": "Me segue.",
+  "start": 55.7,
+  "end": 56.16,
+  "startFrame": 1671,
+  "endFrame": 1685,
+  "words": [
+   168,
+   169
+  ]
+ }
+]

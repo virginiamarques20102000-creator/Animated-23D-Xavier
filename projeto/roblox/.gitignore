@@ -1,0 +1,11 @@
+videos/*/frames/
+videos/*/frames_hud/
+videos/*/blend/
+videos/*/preview/
+videos/*/__pycache__/
+videos/*/render_log_*.txt
+videos/*/audio/raw_fast.wav
+videos/*/audio/trimmed.wav
+videos/_teste*/
+__pycache__/
+*.pyc
