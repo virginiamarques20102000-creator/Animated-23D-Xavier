@@ -3,15 +3,15 @@
 # melodia de onda suave com vibrato, bateria abafada em 12 bits com swing, baixo grave com
 # "pumping" do bumbo, chiado de fita. Composição própria (não copia nenhuma música).
 #   python3 musica.py saida.wav [duracao] [entra_bateria]
-import sys, wave
+import sys, wave, os
 import numpy as np
 
 SR = 44100
 DUR = float(sys.argv[2]) if len(sys.argv) > 2 else 40.0
 BAT = float(sys.argv[3]) if len(sys.argv) > 3 else 6.4
 N = int(SR * DUR); t = np.arange(N) / SR
-rng = np.random.default_rng(42)
-BPM = 78; BEAT = 60 / BPM; BAR = 4 * BEAT
+rng = np.random.default_rng(int(os.environ.get('SEED', 42)))
+BPM = float(os.environ.get('BPM', 78)); TRANSP = float(os.environ.get('TRANSP', 0)); BEAT = 60 / BPM; BAR = 4 * BEAT
 
 def fftconv(x, h):
     n = 1 << int(np.ceil(np.log2(len(x) + len(h)))); return np.fft.irfft(np.fft.rfft(x, n) * np.fft.rfft(h, n), n)[:len(x)]
@@ -22,7 +22,7 @@ def reverb(x, seg=2.5, seed=1, brilho=4000):
     r = np.random.default_rng(seed); k = int(seg * SR)
     ir = r.standard_normal(k) * np.exp(-np.arange(k) / SR * 6.9 / seg); ir = lp(ir, brilho); ir[:200] = 0
     return fftconv(x, ir / np.sqrt(np.sum(ir ** 2)) * 0.5)
-def nota(m): return 440 * 2 ** ((m - 69) / 12)
+def nota(m): return 440 * 2 ** ((m + TRANSP - 69) / 12)
 def adsr(n, a, d, s, r_, total):
     e = np.ones(n) * s; ia, idd, ir = int(a * SR), int(d * SR), int(r_ * SR)
     ia = min(ia, n); e[:ia] = np.linspace(0, 1, ia, endpoint=False)
