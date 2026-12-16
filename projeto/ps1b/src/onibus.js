@@ -8,7 +8,7 @@ const PELES = [[150, 104, 78], [110, 72, 52], [190, 140, 105], [90, 58, 42], [20
 const CABELOS = [[24, 20, 18], [60, 40, 25], [15, 12, 10], [90, 90, 90], [40, 25, 15]];
 const ROUPAS = [0x6a2a2a, 0x2a4a3a, 0x8a7a5a, 0x3a3a5a, 0x5a5a5a, 0x9a4a1a, 0x1a3a6a, 0x7a6a8a, 0x2a2a2a, 0xa0a090];
 
-export function criaOnibus() {
+export function criaOnibus(noite = false) {
   const cena = new THREE.Scene();
   cena.fog = new THREE.Fog(0x140c08, 4, 16);
   const R = rng(91);
@@ -27,10 +27,10 @@ export function criaOnibus() {
     for (let z = -5.5; z <= 5.5; z += 1.1) box(0.06, 0.95, 0.12, lat, sx * (Wd / 2 - 0.03), 1.45, z, int, false);
     // cidade passando lá fora
     const fora = tex(256, 64, (g) => {
-      const gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, "#1a0604"); gr.addColorStop(0.55, "#9a3412"); gr.addColorStop(0.7, "#e07020"); gr.addColorStop(1, "#2a0e06");
+      const gr = g.createLinearGradient(0, 0, 0, 64); if (noite) { gr.addColorStop(0, "#010104"); gr.addColorStop(0.6, "#0a0c1c"); gr.addColorStop(0.75, "#1a1430"); gr.addColorStop(1, "#040208"); } else { gr.addColorStop(0, "#1a0604"); gr.addColorStop(0.55, "#9a3412"); gr.addColorStop(0.7, "#e07020"); gr.addColorStop(1, "#2a0e06"); }
       g.fillStyle = gr; g.fillRect(0, 0, 256, 64);
       const r2 = rng(80 + sx);
-      for (let x = 0; x < 256;) { const w = 10 + r2() * 26, h = 14 + r2() * 26; g.fillStyle = "#120806"; g.fillRect(x, 64 - h, w, h); if (r2() < 0.5) { g.fillStyle = "#e0a040"; g.fillRect(x + 3, 64 - h + 5, 3, 3); } if (r2() < 0.3) { g.fillStyle = "#0a0404"; g.fillRect(x + w * 0.4, 64 - h - 30, 2, 30); g.fillStyle = "#ffb050"; g.fillRect(x + w * 0.4 - 2, 64 - h - 30, 5, 2); } x += w + r2() * 4; }
+      for (let x = 0; x < 256;) { const w = 10 + r2() * 26, h = 14 + r2() * 26; g.fillStyle = "#120806"; g.fillRect(x, 64 - h, w, h); if (r2() < 0.5) { g.fillStyle = "#e0a040"; g.fillRect(x + 3, 64 - h + 5, 3, 3); if (noite) g.fillRect(x + 9, 64 - h + 12, 3, 3); } if (r2() < 0.3) { g.fillStyle = "#0a0404"; g.fillRect(x + w * 0.4, 64 - h - 30, 2, 30); g.fillStyle = "#ffb050"; g.fillRect(x + w * 0.4 - 2, 64 - h - 30, 5, 2); } x += w + r2() * 4; }
       g.fillStyle = "#070303"; g.fillRect(0, 60, 256, 4);
     });
     fora.wrapS = THREE.RepeatWrapping; fora.repeat.set(2, 1);
@@ -57,7 +57,8 @@ export function criaOnibus() {
   const luzes = [];
   for (const z of [3.5, 0, -3.5]) { const l = new THREE.PointLight(0xd8f0c8, 6, 6, 1.3); l.position.set(0, 2.1, z); int.add(l); luzes.push(l); }
   luzes[1].castShadow = true; luzes[1].shadow.mapSize.set(1024, 1024); luzes[1].shadow.bias = -0.003;
-  const hemi = new THREE.HemisphereLight(0xffa070, 0x201010, 0.55); cena.add(hemi);
+  const hemi = new THREE.HemisphereLight(noite ? 0x6070b0 : 0xffa070, 0x201010, 0.55); cena.add(hemi);
+  if (noite) cena.fog.color.set(0x04050c);
 
   // passageiros
   const gente = [];
@@ -78,7 +79,7 @@ export function criaOnibus() {
   const bon = criaBoneco({ camisa: 0x2e3e5a, calca: 0x2a2f3a, mangaLonga: true, seed: 4 });
   const moch = esfera(0.17, 8, 6, mat(null, 0x1a1a1a), 0, 0.3, -0.19, null, [1, 1.3, 0.6]); bon.userData.J.coluna.add(moch);
   bon.position.set(0.12, 0, 2.2); bon.rotation.y = 1.15; int.add(bon);
-  return { cena, int, gente, bon, luzes, fluo, hemi };
+  return { cena, int, gente, bon, luzes, fluo, hemi, noite };
 }
 
 function falha(u) {
@@ -90,7 +91,7 @@ function falha(u) {
 
 export function quadroOnibus(B, u, cam) {
   const f = falha(u);
-  B.fluo.emissiveIntensity = f; B.luzes.forEach((l) => (l.intensity = 7 * f)); B.hemi.intensity = 0.2 + 0.35 * f;
+  const nf = B.noite ? 0.6 : 1; B.fluo.emissiveIntensity = f * nf; B.luzes.forEach((l) => (l.intensity = 7 * f * nf)); B.hemi.intensity = (0.2 + 0.35 * f) * nf;
   B.int.userData["fora1"].offset.x = u * 0.22; B.int.userData["fora-1"].offset.x = -u * 0.22;
   const bal = Math.sin(u * 1.4) * 0.012 + Math.sin(u * 3.7) * 0.004 + (Math.sin(u * 0.9) > 0.97 ? 0.01 : 0);
   B.int.rotation.z = bal;

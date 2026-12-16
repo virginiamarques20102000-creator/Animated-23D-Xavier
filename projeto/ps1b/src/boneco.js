@@ -1,7 +1,6 @@
-// Boneco no estilo da referência (jogo de PS1/PS2): cabeça em bloco arredondado com ROSTO REALISTA
-// pintado numa textura pequena (projetada de frente, laterais esticadas como nos jogos antigos),
-// cabelo em calota facetada, tronco em prisma com camiseta texturizada, braços e pernas em prismas
-// de 6 lados, mão com dedos separados.
+// Boneco low poly ORGÂNICO (arredondado e facetado) com rosto realista pintado: cabeça esculpida,
+// rosto projetado de frente (laterais esticadas como nos jogos antigos), cabelo em calota, tronco em
+// torno (lathe), braços e pernas em cápsulas, mão arredondada com dedos em cápsulas. Expressões por troca de textura.
 import * as THREE from "three";
 import { mat, tex, noise, rng, lerp } from "./motor.js";
 
@@ -82,22 +81,38 @@ function pintaRosto(o, olhos = "aberto", boca = "fechada") {
   });
 }
 
-// cabeça: caixa arredondada (blocos com chanfro), UV projetado de frente
+// ---------- cabeça orgânica: esfera esculpida (queixo, maçãs, nariz, órbitas), rosto projetado de frente ----------
 function cabecaGeo() {
-  const g = new THREE.BoxGeometry(1, 1, 1, 3, 4, 3); const p = g.attributes.position, uv = g.attributes.uv, v = new THREE.Vector3();
+  let g = new THREE.SphereGeometry(1, 22, 16);
+  const p = g.attributes.position, v = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) {
-    v.fromBufferAttribute(p, i);
-    const n = v.clone().normalize().multiplyScalar(0.62); v.lerp(n, 0.5);
-    if (v.y < -0.15) { const k = Math.min(1, (-v.y - 0.15) / 0.4); v.x *= 1 - 0.22 * k; v.z *= 1 - 0.12 * k; } // queixo
-    if (v.z > 0.2 && Math.abs(v.x) < 0.12 && v.y > -0.22 && v.y < 0.12) v.z += 0.05; // nariz
-    p.setXYZ(i, v.x * 0.2, v.y * 0.27, v.z * 0.235);
-    uv.setXY(i, v.x / 1.0 + 0.5, v.y / 1.0 + 0.5);
+    v.fromBufferAttribute(p, i); let { x, y, z } = v;
+    if (y < 0) { const k = Math.min(1, -y / 0.95); x *= 1 - 0.3 * k * k; z = z > 0 ? z * (1 - 0.12 * k) : z * (1 - 0.3 * k); } // queixo e maxilar
+    if (z < 0) z *= 0.9;
+    const f = z > 0.45 ? 1 : 0;
+    z += 0.2 * f * Math.exp(-((x / 0.15) ** 2 + ((y + 0.17) / 0.17) ** 2)); // nariz
+    z += 0.06 * f * Math.exp(-(((y - 0.26) / 0.07) ** 2)) * Math.max(0, 1 - Math.abs(x) * 1.5); // sobrancelha
+    for (const sx of [-0.36, 0.36]) z -= 0.08 * f * Math.exp(-(((x - sx) / 0.16) ** 2 + ((y - 0.1) / 0.09) ** 2)); // órbitas
+    x *= 1 + 0.05 * Math.exp(-(((y + 0.05) / 0.15) ** 2)) * f; // maçãs
+    z -= 0.03 * f * Math.exp(-((x / 0.3) ** 2 + ((y + 0.55) / 0.07) ** 2)); // boca
+    p.setXYZ(i, x * 0.84, y * 1.12, z * 0.96);
   }
-  g.computeVertexNormals(); return g;
+  g = g.toNonIndexed(); g.computeVertexNormals();
+  const pp = g.attributes.position, uv = g.attributes.uv; g.clearGroups();
+  for (let i = 0; i < pp.count; i++) uv.setXY(i, pp.getX(i) / 1.72 + 0.5, pp.getY(i) / 2.24 + 0.5);
+  // frente (rosto) e trás (cabelo/pele) em materiais separados
+  let atual = -1, ini = 0;
+  for (let tri = 0; tri < pp.count / 3; tri++) {
+    const zc = (pp.getZ(tri * 3) + pp.getZ(tri * 3 + 1) + pp.getZ(tri * 3 + 2)) / 3;
+    const m = zc > -0.05 ? 0 : 1;
+    if (m !== atual) { if (atual >= 0) g.addGroup(ini, tri * 3 - ini, atual); atual = m; ini = tri * 3; }
+  }
+  g.addGroup(ini, pp.count - ini, atual);
+  return g;
 }
 
-function prisma(rt, rb, h, m, desloc = -0.5, lados = 6, prof = 0.85) {
-  const g = new THREE.CylinderGeometry(rt, rb, h, lados, 1); g.rotateY(Math.PI / lados); g.scale(1, 1, prof); g.translate(0, desloc * h, 0);
+function capsula(r, l, m, desloc, esc = [1, 1, 1], radial = 8) {
+  const g = new THREE.CapsuleGeometry(r, l, 2, radial); g.translate(0, desloc, 0); g.scale(...esc);
   return sh(new THREE.Mesh(g, m));
 }
 
@@ -105,73 +120,80 @@ function camisetaTex(o) {
   return tex(64, 64, (g) => {
     noise(g, 64, 64, rgb(o.camisa), 14, o.seed + 2, 2);
     const R = rng(o.seed + 5);
-    for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(0,0,0,${0.08 + R() * 0.12})`; g.fillRect(R() * 64, R() * 64, 1 + R() * 2, 6 + R() * 16); } // dobras
+    for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(0,0,0,${0.08 + R() * 0.12})`; g.fillRect(R() * 64, R() * 64, 1 + R() * 2, 6 + R() * 16); }
     for (let i = 0; i < 12; i++) { g.fillStyle = `rgba(255,255,255,${0.06 + R() * 0.08})`; g.fillRect(R() * 64, R() * 64, 1, 5 + R() * 10); }
     if (o.mancha !== false) { g.fillStyle = "rgba(90,50,20,0.55)"; g.fillRect(36, 24, 3, 4); g.fillRect(38, 29, 2, 3); g.fillRect(24, 40, 2, 2); }
-    g.fillStyle = "rgba(0,0,0,0.25)"; g.fillRect(0, 60, 64, 4);
+    if (o.gravata) { g.fillStyle = o.gravata; g.fillRect(29, 0, 6, 46); g.fillRect(28, 40, 8, 8); }
   });
 }
 
 export function criaBoneco(o) {
   o = { pele: [164, 112, 80], cabelo: [32, 24, 20], camisa: 0x34508a, calca: 0x5a5e66, sapato: 0x2a2420, barba: true, bigode: false, largura: 1, seed: 3, ...o };
   o.seed = Math.floor(o.seed);
-  const peleT = tex(16, 32, (g) => { noise(g, 16, 32, o.pele, 10, o.seed + 1, 2); g.fillStyle = "rgba(0,0,0,0.12)"; g.fillRect(0, 0, 3, 32); g.fillRect(13, 0, 3, 32); g.fillStyle = "rgba(255,230,210,0.12)"; g.fillRect(6, 0, 3, 32); });
-  const pele = mat(peleT, 0xffffff);
+  const pele = mat(tex(16, 16, (g) => noise(g, 16, 16, o.pele, 8, o.seed + 1, 2)), 0xffffff);
   const camisa = mat(o.camisaTex || camisetaTex(o), 0xffffff);
-  const calca = mat(tex(16, 32, (g) => { noise(g, 16, 32, rgb(o.calca), 14, o.seed + 3, 2); g.fillStyle = "rgba(0,0,0,0.2)"; g.fillRect(7, 0, 1, 32); g.fillRect(0, 0, 16, 2); }), 0xffffff);
+  const calca = mat(tex(16, 32, (g) => { noise(g, 16, 32, rgb(o.calca), 14, o.seed + 3, 2); g.fillStyle = "rgba(0,0,0,0.2)"; g.fillRect(7, 0, 1, 32); }), 0xffffff);
   const sapato = mat(null, o.sapato);
   const cabelo = mat(tex(16, 16, (g) => noise(g, 16, 16, o.cabelo, 22, o.seed + 4, 1)), 0xffffff);
   const L = o.largura;
 
   const raiz = new THREE.Group();
   const quadril = new THREE.Group(); quadril.position.y = 0.95; raiz.add(quadril);
-  const pelve = prisma(0.17 * L, 0.16 * L, 0.2, calca, 0, 6, 0.7); quadril.add(pelve);
-  const cint = prisma(0.172 * L, 0.172 * L, 0.04, mat(null, 0x2a1e16), 0, 6, 0.72); cint.position.y = 0.09; quadril.add(cint);
-  const coluna = new THREE.Group(); coluna.position.y = 0.08; quadril.add(coluna);
-  const tronco = prisma(0.235 * L, 0.175 * L, 0.52, camisa, 0.5, 6, 0.62); coluna.add(tronco);
-  if (o.barriga) { const bb = new THREE.Mesh(new THREE.SphereGeometry(0.15, 7, 5), camisa); bb.position.set(0, 0.13, 0.05); bb.scale.set(1.1 * L, 0.9, 0.75 * o.barriga); coluna.add(sh(bb)); }
-  const ombros = prisma(0.1, 0.235 * L, 0.07, camisa, 0.5, 6, 0.62); ombros.position.y = 0.52; coluna.add(ombros);
-  const pescoco = new THREE.Group(); pescoco.position.y = 0.56; coluna.add(pescoco);
-  pescoco.add(prisma(0.055, 0.062, 0.13, pele, 0.5, 6, 0.95));
+  const pelve = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 7), calca); pelve.scale.set(1.05 * L, 0.65, 0.72); quadril.add(sh(pelve));
+  const coluna = new THREE.Group(); coluna.position.y = 0.04; quadril.add(coluna);
+  const perfil = [[0, -0.02], [0.155, -0.02], [0.168, 0.1], [0.16, 0.24], [0.178, 0.38], [0.2, 0.47], [0.195, 0.53], [0.15, 0.575], [0.065, 0.6], [0, 0.6]].map(([r, y]) => new THREE.Vector2(r * L, y));
+  const tg = new THREE.LatheGeometry(perfil, 12); tg.scale(1.1, 1, 0.66);
+  coluna.add(sh(new THREE.Mesh(tg, camisa)));
+  if (o.barriga) { const bb = new THREE.Mesh(new THREE.SphereGeometry(0.15, 9, 6), camisa); bb.position.set(0, 0.14, 0.05); bb.scale.set(1.1 * L, 1, 0.8 * o.barriga); coluna.add(sh(bb)); }
+  const gola = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.016, 5, 12), camisa); gola.rotation.x = Math.PI / 2; gola.position.y = 0.59; coluna.add(gola);
+  const pescoco = new THREE.Group(); pescoco.position.y = 0.57; coluna.add(pescoco);
+  const pesc = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.14, 9), pele); pesc.position.y = 0.06; pescoco.add(sh(pesc));
   const rostos = {};
-  for (const ol of ["aberto", "meio", "fechado", "arregalado"]) for (const bo of ["fechada", "aberta", "grito"]) rostos[ol + "_" + bo] = pintaRosto(o, ol, bo);
+  for (const ol of ["aberto", "meio", "fechado", "arregalado"]) for (const bo of ["fechada", "aberta", "grito"]) { const t = pintaRosto(o, ol, bo); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; rostos[ol + "_" + bo] = t; }
   const matRosto = mat(rostos.aberto_fechada, 0xffffff, { solo: Math.random() });
-  const cab = new THREE.Mesh(cabecaGeo(), matRosto); cab.position.set(0, 0.235, 0.01); pescoco.add(sh(cab));
+  const traseira = o.careca ? pele : cabelo;
+  const cab = new THREE.Mesh(cabecaGeo(), [matRosto, traseira]); cab.scale.setScalar(0.118); cab.position.set(0, 0.215, 0.01); pescoco.add(sh(cab));
   if (!o.careca) {
-    const cg = new THREE.BoxGeometry(1, 1, 1, 2, 1, 2); const cp = cg.attributes.position, v = new THREE.Vector3();
-    for (let i = 0; i < cp.count; i++) { v.fromBufferAttribute(cp, i); const n = v.clone().normalize().multiplyScalar(0.62); v.lerp(n, 0.3); cp.setXYZ(i, v.x, v.y, v.z); }
-    cg.computeVertexNormals();
-    const ca = new THREE.Mesh(cg, cabelo); ca.scale.set(0.215, 0.1 * (o.topete ?? 1), 0.245); ca.position.set(0, 0.36, -0.01); pescoco.add(sh(ca));
-    const nu = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.16, 0.05), cabelo); nu.position.set(0, 0.3, -0.105); pescoco.add(sh(nu));
+    const cg = new THREE.SphereGeometry(1, 16, 7, 0, Math.PI * 2, 0, Math.PI * 0.43);
+    const ca = new THREE.Mesh(cg, cabelo); ca.scale.set(0.106, 0.15 * (o.topete ?? 1), 0.12); ca.position.set(0, 0.235, -0.006); ca.rotation.x = -0.28; pescoco.add(sh(ca));
   }
-  if (o.bone) { const bm = mat(null, o.bone); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.09, 8), bm); b.position.set(0, 0.37, 0); pescoco.add(sh(b)); const aba = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.015, 0.11), bm); aba.position.set(0, 0.335, 0.15); aba.rotation.x = 0.15; pescoco.add(sh(aba)); }
-  for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.06, 0.045), pele); e.position.set(sx * 0.1, 0.24, -0.01); pescoco.add(sh(e)); }
+  if (o.bone) { const bm = mat(null, o.bone); const b = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 6, 0, Math.PI * 2, 0, Math.PI * 0.45), bm); b.scale.set(0.112, 0.13, 0.125); b.position.set(0, 0.25, 0); b.rotation.x = -0.12; pescoco.add(sh(b)); const aba = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.012, 12, 1, false, -Math.PI / 2, Math.PI), bm); aba.position.set(0, 0.285, 0.1); aba.rotation.x = 0.12; pescoco.add(sh(aba)); }
+  for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.03, 7, 5), pele); e.scale.set(0.45, 1, 0.8); e.position.set(sx * 0.1, 0.215, -0.005); pescoco.add(sh(e)); }
+  if (o.fone) { // headset de telemarketing
+    const fm = mat(null, 0x1a1a1a);
+    const arco = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.008, 4, 14, Math.PI), fm); arco.position.set(0, 0.24, 0); arco.rotation.y = Math.PI / 2; arco.rotation.x = 0; pescoco.add(arco);
+    for (const sx of [-1, 1]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.025, 10), fm); c.rotation.z = Math.PI / 2; c.position.set(sx * 0.112, 0.215, 0); pescoco.add(sh(c)); }
+    const mic = new THREE.Mesh(new THREE.CapsuleGeometry(0.005, 0.11, 2, 4), fm); mic.position.set(0.09, 0.16, 0.06); mic.rotation.set(1.1, 0, 0.6); pescoco.add(mic);
+    const pon = new THREE.Mesh(new THREE.SphereGeometry(0.012, 6, 4), fm); pon.position.set(0.05, 0.13, 0.1); pescoco.add(pon);
+  }
 
   const J = { raiz, quadril, coluna, pescoco, cab, matRosto, rostos, olhar: "aberto", boca: "fechada" };
   for (const [lado, sx] of [["e", 1], ["d", -1]]) {
-    const ombro = new THREE.Group(); ombro.position.set(0.215 * sx * L, 0.5, 0); coluna.add(ombro);
-    ombro.add(prisma(0.075, 0.068, 0.15, o.mangaLonga ? camisa : camisa, -0.35, 6, 0.9)); // manga
-    ombro.add(prisma(0.058, 0.05, 0.29, o.mangaLonga ? camisa : pele, -0.5, 6, 0.9));
+    const ombro = new THREE.Group(); ombro.position.set(0.195 * sx * L, 0.49, 0); coluna.add(ombro);
+    const capO = new THREE.Mesh(new THREE.SphereGeometry(0.072, 9, 7), camisa); capO.scale.set(1, 0.9, 0.9); ombro.add(sh(capO));
+    ombro.add(capsula(0.066, 0.08, camisa, -0.07));
+    ombro.add(capsula(0.055, 0.2, o.mangaLonga ? camisa : pele, -0.14));
     const cot = new THREE.Group(); cot.position.y = -0.285; ombro.add(cot);
-    cot.add(prisma(0.05, 0.04, 0.26, o.mangaLonga ? camisa : pele, -0.5, 6, 0.85));
-    const mao = new THREE.Group(); mao.position.y = -0.26; cot.add(mao);
-    const palma = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.085, 0.028), pele); palma.position.y = -0.04; mao.add(sh(palma));
+    cot.add(capsula(0.046, 0.19, o.mangaLonga ? camisa : pele, -0.12, [1, 1, 0.92]));
+    const pulso = new THREE.Group(); pulso.position.y = -0.255; cot.add(pulso);
+    const mao = new THREE.Group(); pulso.add(mao);
+    const palma = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), pele); palma.scale.set(0.85, 1.05, 0.48); palma.position.y = -0.04; mao.add(sh(palma));
     const dedos = [];
     for (let i = 0; i < 4; i++) {
-      const d = new THREE.Group(); d.position.set((i - 1.5) * 0.019, -0.083, 0); mao.add(d);
-      const f1 = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.04, 0.018), pele); f1.position.y = -0.02; d.add(sh(f1));
-      const d2 = new THREE.Group(); d2.position.y = -0.04; d.add(d2);
-      const f2 = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.032, 0.016), pele); f2.position.y = -0.016; d2.add(sh(f2));
+      const d = new THREE.Group(); d.position.set((i - 1.5) * 0.017, -0.078, 0.002); mao.add(d);
+      d.add(capsula(0.0085, 0.022, pele, -0.016, [1, 1, 1], 6));
+      const d2 = new THREE.Group(); d2.position.y = -0.034; d.add(d2);
+      d2.add(capsula(0.0078, 0.016, pele, -0.012, [1, 1, 1], 6));
       dedos.push([d, d2]);
     }
-    const pol = new THREE.Group(); pol.position.set(0.035 * sx, -0.03, 0.01); pol.rotation.z = 0.6 * sx; mao.add(pol);
-    const pf = new THREE.Mesh(new THREE.BoxGeometry(0.017, 0.045, 0.018), pele); pf.position.y = -0.022; pol.add(sh(pf));
+    const pol = new THREE.Group(); pol.position.set(0.032 * sx, -0.03, 0.012); pol.rotation.set(-0.3, 0, 0.7 * sx); mao.add(pol);
+    pol.add(capsula(0.01, 0.026, pele, -0.02, [1, 1, 1], 6));
     const coxa = new THREE.Group(); coxa.position.set(0.095 * sx * L, -0.03, 0); quadril.add(coxa);
-    coxa.add(prisma(0.085 * L, 0.068, 0.45, calca, -0.5, 6, 0.95));
+    coxa.add(capsula(0.078, 0.32, calca, -0.22, [L, 1, 1]));
     const joelho = new THREE.Group(); joelho.position.y = -0.45; coxa.add(joelho);
-    joelho.add(prisma(0.066, 0.05, 0.43, o.bermuda ? pele : calca, -0.5, 6, 0.95));
-    const pe = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.075, 0.25), sapato); pe.position.set(0, -0.445, 0.05); joelho.add(sh(pe));
-    J["ombro" + lado] = ombro; J["cot" + lado] = cot; J["coxa" + lado] = coxa; J["joelho" + lado] = joelho; J["mao" + lado] = mao; J["pe" + lado] = pe; J["dedos" + lado] = dedos;
+    joelho.add(capsula(0.062, 0.32, calca, -0.21));
+    const pe = new THREE.Mesh(new THREE.SphereGeometry(0.06, 9, 6), sapato); pe.scale.set(1, 0.7, 2.0); pe.position.set(0, -0.445, 0.055); joelho.add(sh(pe));
+    J["ombro" + lado] = ombro; J["cot" + lado] = cot; J["coxa" + lado] = coxa; J["joelho" + lado] = joelho; J["mao" + lado] = mao; J["pulso" + lado] = pulso; J["pe" + lado] = pe; J["dedos" + lado] = dedos; J["palma" + lado] = palma;
   }
   raiz.userData.J = J;
   fecharMao(raiz, 0.25);
@@ -183,11 +205,23 @@ export function olhos(bon, tipo) { if (tipo === "vidrado") tipo = "arregalado"; 
 export function boca(bon, tipo) { bon.userData.J.boca = tipo; troca(bon); }
 export function fecharMao(bon, k, lado = null) {
   const J = bon.userData.J;
-  for (const l of lado ? [lado] : ["e", "d"]) for (const [d, d2] of J["dedos" + l]) { d.rotation.x = -k * 1.2; d2.rotation.x = -k * 1.4; }
+  for (const l of lado ? [lado] : ["e", "d"]) for (const [d, d2] of J["dedos" + l]) { d.rotation.x = -k * 1.3; d2.rotation.x = -k * 1.5; }
+}
+// segura um objeto do lado de dentro da palma (sem atravessar a mão): posição = centro da palma
+// + normal da palma * dist; o objeto fica em pé (com inclinação opcional ao beber).
+const _v = new THREE.Vector3(), _n = new THREE.Vector3(), _q = new THREE.Quaternion();
+export function segura(bon, lado, obj, dist = 0.06, inclina = 0, alturaY = -0.05) {
+  const J = bon.userData.J; bon.updateMatrixWorld(true);
+  const palma = J["palma" + lado];
+  _v.set(0, 0, 0); palma.localToWorld(_v);
+  palma.getWorldQuaternion(_q); _n.set(0, 0, 1).applyQuaternion(_q).normalize();
+  obj.position.copy(_v).addScaledVector(_n, dist); obj.position.y += alturaY;
+  obj.rotation.set(0, 0, 0);
+  if (inclina) { const dir = _n.clone(); dir.y = 0; dir.normalize(); const eixo = new THREE.Vector3(dir.z, 0, -dir.x); obj.quaternion.setFromAxisAngle(eixo, -inclina); }
 }
 
 export const POSE0 = { y: 0, qx: 0, cx: 0, cy: 0, cz: 0, px: 0, py: 0, pz: 0,
-  beX: 0, beY: 0, beZ: 0.1, ceX: -0.1, bdX: 0, bdY: 0, bdZ: -0.1, cdX: -0.1,
+  beX: 0, beY: 0, beZ: 0.1, ceX: -0.1, meY: 0, meZ: 0, bdX: 0, bdY: 0, bdZ: -0.1, cdX: -0.1, mdY: 0, mdZ: 0,
   peX: 0, peZ: 0, jeX: 0, pdX: 0, pdZ: 0, jdX: 0 };
 export const pose = (p) => ({ ...POSE0, ...p });
 export function mistura(a, b, t) { const r = {}; for (const k in POSE0) r[k] = lerp(a[k] ?? 0, b[k] ?? 0, t); return r; }
@@ -195,8 +229,8 @@ export function aplica(bon, p) {
   const J = bon.userData.J;
   J.quadril.position.y = 0.95 + p.y; J.quadril.rotation.x = p.qx;
   J.coluna.rotation.set(p.cx, p.cy, p.cz); J.pescoco.rotation.set(p.px, p.py, p.pz);
-  J.ombroe.rotation.set(p.beX, p.beY, p.beZ); J.cote.rotation.x = p.ceX;
-  J.ombrod.rotation.set(p.bdX, p.bdY, p.bdZ); J.cotd.rotation.x = p.cdX;
+  J.ombroe.rotation.set(p.beX, p.beY, p.beZ); J.cote.rotation.x = p.ceX; J.pulsoe.rotation.set(0, p.meY ?? 0, p.meZ ?? 0);
+  J.ombrod.rotation.set(p.bdX, p.bdY, p.bdZ); J.cotd.rotation.x = p.cdX; J.pulsod.rotation.set(0, p.mdY ?? 0, p.mdZ ?? 0);
   J.coxae.rotation.set(p.peX, 0, p.peZ); J.joelhoe.rotation.x = p.jeX;
   J.coxad.rotation.set(p.pdX, 0, p.pdZ); J.joelhod.rotation.x = p.jdX;
 }

@@ -30,14 +30,7 @@ window.__seek = async (t) => {
   cam.updateProjectionMatrix();
   if (t > 10.6) olhos(b, "aberto");
   pos.render(C.cena, cam);
-  // HUD
   ov.clearRect(0, 0, W, H);
-  coracao(ov, 50, 70, 13, "#ff5040");
-  const cheio = t < 10.6 ? 10 : 9;
-  barra(ov, 180, 78, 640, 58, 10, cheio, t > 10.6 && t < 11.4 ? (Math.floor(t * 10) % 2) : 0);
-  if (t > 10.6 && t < 11.2) { ov.fillStyle = `rgba(255,40,30,${0.25 * (1 - (t - 10.6) / 0.6)})`; ov.fillRect(0, 0, W, H); }
-  const leg = t < 2.2 ? "04:42 da manhã" : t < 4.5 ? "e ele já tá de pé" : t < 6.5 ? "café ralo, sem açúcar" : t < 9 ? "o único momento dele" : "antes de tudo começar";
-  legenda(ov, leg, W / 2, 1480, 66);
   ov.fillStyle = `rgba(0,0,0,${clamp(1 - t / 0.4) + clamp((t - 11.6) / 0.4)})`; ov.fillRect(0, 0, W, H);
 };
 document.getElementById("raiz").dataset.duration = DUR;

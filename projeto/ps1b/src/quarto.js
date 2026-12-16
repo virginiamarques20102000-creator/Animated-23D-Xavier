@@ -54,9 +54,16 @@ export function criaQuarto() {
   const cm = new THREE.Group(); cm.position.set(-0.02, 0, -2.1); cena.add(cm);
   boxM(0.45, 0.55, 0.4, madeira, 0, 0.275, 0, cm, 0.5);
   cyl(0.04, 0.035, 0.11, 8, mat(null, 0xd0d8d0, { transp: true, opacity: 0.6 }), 0.13, 0.605, -0.08, cm);
-  const telaMat = mat(null, 0x000000, { emissive: 0x9fd8ff, ei: 1, solo: 1 });
+  const telaTex = tex(64, 128, (g) => {
+    const gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, "#0a1830"); gr.addColorStop(1, "#1a0a20"); g.fillStyle = gr; g.fillRect(0, 0, 64, 128);
+    g.fillStyle = "#ffffff"; g.font = "bold 19px monospace"; g.textAlign = "center"; g.fillText("04:30", 32, 40);
+    g.font = "7px monospace"; g.fillStyle = "#a8c8ff"; g.fillText("ALARME", 32, 54);
+    g.fillStyle = "#e03030"; g.beginPath(); g.arc(18, 100, 8, 0, 7); g.fill(); g.fillStyle = "#30c050"; g.beginPath(); g.arc(46, 100, 8, 0, 7); g.fill();
+  });
+  telaTex.wrapS = telaTex.wrapT = THREE.ClampToEdgeWrapping; telaTex.center.set(0.5, 0.5); telaTex.rotation = -Math.PI / 2; telaTex.repeat.set(1, -1);
+  const telaMat = mat(null, 0x000000, { emissive: 0xffffff, ei: 1, solo: 1 }); telaMat.emissiveMap = telaTex;
   box(0.08, 0.012, 0.16, mat(null, 0x0a0a0a), -0.06, 0.556, 0.05, cm);
-  const tela = box(0.07, 0.004, 0.14, telaMat, -0.06, 0.564, 0.05, cm);
+  const tela = new THREE.Mesh(new THREE.PlaneGeometry(0.07, 0.14), telaMat); tela.rotation.x = -Math.PI / 2; tela.rotation.z = Math.PI / 2; tela.position.set(-0.06, 0.5635, 0.05); cm.add(tela);
   // guarda-roupa, ventilador, cadeira com roupa, quadro de santo
   boxM(0.6, 2.0, 1.4, madeira, -2.15, 1.0, -0.8, cena, 0.5);
   box(0.62, 0.02, 0.02, mat(null, 0x1a1008), -2.15, 1.0, -0.8, cena);
@@ -85,14 +92,14 @@ export function criaQuarto() {
   const bon = criaBoneco({ camisa: 0xc8c4b8, calca: 0x2a3550, seed: 4 });
   bon.position.set(0.9, 0.62 - 0.95, -1.15); cena.add(bon);
   bon.userData.J.pee.visible = bon.userData.J.ped.visible = false;
-  return { cena, bon, telaMat, luzCel, helice };
+  return { cena, bon, telaMat, luzCel, helice, tela, cm };
 }
 
-const DEITADO = pose({ qx: -Math.PI / 2, px: 0.12, beZ: 0.2, bdZ: -0.2, ceX: -0.3, cdX: -0.3 });
-const ALCANCA = pose({ qx: -Math.PI / 2, px: -0.05, py: 0.55, cy: 0.25, beZ: 0.2, ceX: -0.3, bdX: -0.5, bdZ: -1.25, cdX: -0.2 });
-const SENTADO = pose({ qx: -0.08, cx: 0.22, px: 0.3, peX: -Math.PI / 2 + 0.08, pdX: -Math.PI / 2 + 0.08, beX: -0.25, beZ: 0.12, ceX: -0.7, bdX: -0.25, bdZ: -0.12, cdX: -0.7 });
-const MAO = pose({ qx: -0.1, cx: 0.32, px: 0.35, py: 0.12, peX: -Math.PI / 2 + 0.08, pdX: -Math.PI / 2 + 0.08, beX: -0.3, beZ: 0.12, ceX: -0.8, bdX: -1.0, bdY: 0.3, bdZ: 0.35, cdX: -2.15 });
-const OLHA = pose({ qx: -0.08, cx: 0.18, cy: 0.25, px: -0.02, py: 0.75, peX: -Math.PI / 2 + 0.08, pdX: -Math.PI / 2 + 0.08, beX: -0.25, beZ: 0.12, ceX: -0.7, bdX: -0.25, bdZ: -0.12, cdX: -0.7 });
+export const DEITADO = pose({ qx: -Math.PI / 2, px: 0.12, beZ: 0.2, bdZ: -0.2, ceX: -0.3, cdX: -0.3 });
+export const ALCANCA = pose({ qx: -Math.PI / 2, px: -0.05, py: 0.55, cy: 0.25, beZ: 0.2, ceX: -0.3, bdX: -0.5, bdZ: -1.25, cdX: -0.2 });
+export const SENTADO = pose({ qx: -0.08, cx: 0.22, px: 0.3, peX: -Math.PI / 2 + 0.08, pdX: -Math.PI / 2 + 0.08, beX: -0.25, beZ: 0.12, ceX: -0.7, bdX: -0.25, bdZ: -0.12, cdX: -0.7 });
+export const MAO = pose({ qx: -0.1, cx: 0.32, px: 0.35, py: 0.12, peX: -Math.PI / 2 + 0.08, pdX: -Math.PI / 2 + 0.08, beX: -0.3, beZ: 0.12, ceX: -0.8, bdX: -1.0, bdY: 0.3, bdZ: 0.35, cdX: -2.15 });
+export const OLHA = pose({ qx: -0.08, cx: 0.18, cy: 0.25, px: -0.02, py: 0.75, peX: -Math.PI / 2 + 0.08, pdX: -Math.PI / 2 + 0.08, beX: -0.25, beZ: 0.12, ceX: -0.7, bdX: -0.25, bdZ: -0.12, cdX: -0.7 });
 
 export function quadroQuarto(Q, t, cam) {
   const toca = t < 3.0;

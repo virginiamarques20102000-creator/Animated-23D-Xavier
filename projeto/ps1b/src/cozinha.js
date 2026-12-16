@@ -2,7 +2,7 @@
 // piscando. Ele toma café no copo americano e fica olhando pro nada.
 import * as THREE from "three";
 import { mat, tex, noise, stains, box, boxM, plane, cyl, esfera, ceu, seg, lerp, ease, clamp, rng } from "./motor.js";
-import { criaBoneco, pose, mistura, aplica, olhos, SENTADO } from "./boneco.js";
+import { criaBoneco, pose, mistura, aplica, olhos, SENTADO, segura, fecharMao } from "./boneco.js";
 
 export function criaCozinha() {
   const cena = new THREE.Scene();
@@ -108,7 +108,8 @@ export function criaCozinha() {
   return { cena, bon, copo, vap, tuboMat, luz, chama, hemi };
 }
 
-const BASE = { ...SENTADO, cx: 0.12, px: 0.1, beX: -0.85, beZ: 0.08, beY: -0.2, ceX: -0.9, bdX: -0.95, bdZ: -0.05, cdX: -0.75 };
+export let MDY = 1.5;
+const BASE = { ...SENTADO, cx: 0.12, px: 0.1, beX: -0.85, beZ: 0.08, beY: -0.2, ceX: -0.9, bdX: -0.95, bdZ: -0.05, cdX: -0.75, mdY: MDY };
 const MESA = pose(BASE);
 const BEBE = pose({ ...BASE, px: -0.12, cx: 0.05, bdX: -1.45, bdZ: 0.3, bdY: 0.35, cdX: -2.3 });
 const OLHAR = pose({ ...BASE, px: 0.02, cx: 0.06, py: 0.04 });
@@ -134,14 +135,11 @@ export function quadroCozinha(C, u, cam) {
   p = { ...p, y: p.y + Math.sin(u * 1.5) * 0.004, cx: p.cx + Math.sin(u * 1.5) * 0.01 };
   aplica(C.bon, p);
   olhos(C.bon, u < 2.6 ? (u > 1.2 && u < 1.35 ? "fechado" : "meio") : u < 3.4 ? "fechado" : u < 5.4 ? "meio" : "vidrado");
-  // copo segue a mão direita
-  C.bon.updateMatrixWorld(true);
-  const m = C.bon.userData.J.maod; const w = new THREE.Vector3(0, -0.06, 0.035); m.localToWorld(w);
+  // copo preso do lado de dentro da palma (não atravessa a mão)
   const beber = seg(u, 2.0, 2.6) * (1 - seg(u, 3.3, 3.9));
-  C.copo.position.copy(w).add(new THREE.Vector3(0.02, -0.05 + 0.02 * seg(u, 1.6, 2.2) * (1 - seg(u, 3.6, 4.3)), 0.11 * seg(u, 1.6, 2.2) * (1 - seg(u, 3.6, 4.3)) + 0.02));
-  C.copo.rotation.set(-0.9 * beber, 0, 0);
-  if (u < 1.6 || u > 4.3) C.copo.position.y = Math.max(C.copo.position.y, 0.775);
-  window.__copo = C.copo.position.toArray().map((v) => v.toFixed(2)).join(","); window.__mao = w.toArray().map((v) => v.toFixed(2)).join(",");
+  fecharMao(C.bon, 0.55, "d");
+  segura(C.bon, "d", C.copo, 0.062, 1.0 * beber, -0.055);
+  const w = C.copo.position;
   C.vap.forEach((v, i) => {
     const f = ((u * 0.35 + i / C.vap.length) % 1);
     v.position.set(C.copo.position.x + Math.sin(u * 2 + i * 1.7) * 0.03 * f, C.copo.position.y + 0.1 + f * 0.35, C.copo.position.z + Math.cos(u * 1.3 + i) * 0.02);
