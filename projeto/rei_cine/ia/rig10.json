@@ -1,0 +1,13 @@
+[
+ {"nome": "p_rei_a", "seed": 101, "estilo": 0.45, "prompt": "full body young king in shiny steel plate armor, red sash, red cape, short red hair, golden crown, standing front view, arms slightly away from body, plain white background"},
+ {"nome": "p_rei_b", "seed": 102, "estilo": 0.45, "prompt": "full body young king in shiny steel plate armor, red sash, red cape, short red hair, golden crown, standing front view, arms slightly away from body, plain white background"},
+ {"nome": "p_busto_a", "seed": 111, "estilo": 0.45, "prompt": "portrait bust of young king, steel armor, golden crown, short curly red hair, thin red mustache, long pointed nose, front view, plain white background"},
+ {"nome": "p_busto_b", "seed": 112, "estilo": 0.45, "prompt": "portrait bust of young king, steel armor, golden crown, short curly red hair, thin red mustache, long pointed nose, front view, plain white background"},
+ {"nome": "p_bispo_a", "seed": 121, "estilo": 0.45, "prompt": "full body old bishop in white and gold robe and tall mitre, side view profile facing right, standing, plain white background"},
+ {"nome": "p_bispo_b", "seed": 122, "estilo": 0.45, "prompt": "full body old bishop in white and gold robe and tall mitre, side view profile facing right, standing, plain white background"},
+ {"nome": "p_menino_a", "seed": 131, "estilo": 0.45, "prompt": "full body small boy three years old in golden royal robe, short black hair, sitting front view, plain white background"},
+ {"nome": "p_coroa", "seed": 141, "estilo": 0.3, "w": 1024, "h": 1024, "prompt": "golden royal crown with red jewels and a cross on top, front view, plain white background"},
+ {"nome": "bg_salao", "seed": 151, "prompt": "empty long gothic throne hall, red carpet down the central aisle, nobles kneeling on both sides, tall windows, sun rays, view down the aisle"},
+ {"nome": "bg_catedral", "seed": 161, "prompt": "cathedral interior, huge empty golden throne in the center, candles, sun rays, nobles watching from the sides"},
+ {"nome": "bg_sala", "seed": 171, "prompt": "dark gothic throne room interior, candles, red banners, stone columns, empty, warm candle light"}
+]

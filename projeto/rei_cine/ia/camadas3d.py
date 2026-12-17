@@ -58,7 +58,13 @@ def preparar(img_path, cortes=(0.45, 0.72), casco=False, H_=H, W_=W):
     return planos
 
 
-def quadro(planos, z, ox, oy, respira=0.0, piv=(0.5, 0.6)):
+def cam_M(z, ox, oy, f, piv=(0.5, 0.6)):
+    """matriz 3x3 da câmera para um objeto na profundidade f (0 fundo, 1 frente)"""
+    zz = 1 + (z - 1) * (0.35 + 0.9 * f); px, py = W * piv[0], H * piv[1]
+    return np.float32([[zz, 0, px - zz * px + ox * (0.25 + 0.75 * f)], [0, zz, py - zz * py + oy * (0.25 + 0.75 * f)], [0, 0, 1]])
+
+
+def quadro(planos, z, ox, oy, respira=0.0, piv=(0.5, 0.6), extra=None):
     """z: zoom da câmera; ox, oy: deslocamento (px no plano da frente). Planos perto andam/crescem mais."""
     n = len(planos); out = None
     for k, (cor, a) in enumerate(planos):
@@ -68,6 +74,7 @@ def quadro(planos, z, ox, oy, respira=0.0, piv=(0.5, 0.6)):
         px, py = W * piv[0], H * piv[1]
         M = np.float32([[zz, 0, px - zz * px + ox * (0.25 + 0.75 * f)],
                         [0, zz * sy, py - zz * sy * py + oy * (0.25 + 0.75 * f)]])
+        if extra and k in extra: M = (np.vstack([M, [0, 0, 1]]) @ extra[k])[:2].astype(np.float32)
         c = cv2.warpAffine(cor, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
         if out is None: out = c; continue
         aa = cv2.warpAffine(a, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)[..., None]

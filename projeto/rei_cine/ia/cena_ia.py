@@ -26,6 +26,7 @@ cenas = json.load(open(sys.argv[1])); rx = re.compile(sys.argv[2] if len(sys.arg
 for c in cenas:
     if not rx.search(c["nome"]): continue
     t0 = time.time()
+    p.set_ip_adapter_scale({"up": {"block_0": [0.0, c.get("estilo", FORCA), 0.0]}})
     img = p(prompt=ESTILO + c["prompt"], negative_prompt=NEG, width=c.get("w", 768), height=c.get("h", 1344), num_inference_steps=4, guidance_scale=0,
             ip_adapter_image=[REFS], generator=torch.Generator().manual_seed(c.get("seed", 1))).images[0]
     img.save(f"{OUT}/{c['nome']}{os.environ.get('SUF', '')}.png"); print(c["nome"], f"{time.time()-t0:.0f}s", flush=True)

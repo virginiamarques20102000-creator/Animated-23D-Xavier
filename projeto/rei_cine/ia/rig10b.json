@@ -1,0 +1,6 @@
+[
+ {"nome": "p_coroa2", "seed": 201, "estilo": 0.0, "w": 1024, "h": 1024, "prompt": "a golden royal crown object with red rubies, simple flat illustration, isolated on plain white background, no people, no face"},
+ {"nome": "p_coroa3", "seed": 202, "estilo": 0.0, "w": 1024, "h": 1024, "prompt": "a golden royal crown object with red rubies, simple flat illustration, isolated on plain white background, no people, no face"},
+ {"nome": "p_menino_b", "seed": 211, "estilo": 0.3, "prompt": "small boy three years old in golden royal robe and red cape, short black hair, sitting on a stool, full body, front view, isolated on plain white background"},
+ {"nome": "p_menino_c", "seed": 212, "estilo": 0.3, "prompt": "small boy three years old in golden royal robe and red cape, short black hair, sitting on a stool, full body, front view, isolated on plain white background"}
+]
