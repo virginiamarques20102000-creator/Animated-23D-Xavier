@@ -1,0 +1,6 @@
+[
+ {"nome": "porto", "img": "s1b.png", "ini": 0, "fim": 4.3, "cortes": [0.45, 0.72], "cam": {"z": [1.06, 1.2], "y": [50, -30], "x": [-20, 20]}, "fx": ["raios", "poeira"], "raio_x": 300, "raio_ang": -0.4},
+ {"nome": "salao", "img": "s2f.png", "ini": 4.3, "fim": 7.2, "cortes": [0.5], "casco": true, "piv": [0.5, 0.3], "cam": {"z": [1.0, 1.22]}, "respira": 0.004, "fx": ["raios", "poeira"]},
+ {"nome": "close", "img": "s3f.png", "ini": 7.2, "fim": 8.9, "cortes": [0.5], "casco": true, "piv": [0.5, 0.35], "cam": {"z": [1.04, 1.14], "x": [25, -25]}, "respira": 0.004, "fx": ["vela", "brasa"]},
+ {"nome": "trono", "img": "s4b.png", "ini": 8.9, "fim": 11.3, "cortes": [0.5], "casco": true, "piv": [0.5, 0.4], "cam": {"z": [1.18, 1.03], "y": [-20, 10]}, "respira": 0.003, "fx": ["vela", "poeira"]}
+]

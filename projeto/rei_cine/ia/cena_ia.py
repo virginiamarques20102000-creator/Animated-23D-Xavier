@@ -9,7 +9,7 @@ torch.set_num_threads(4)
 M = "/home/user/modelos"; DT = torch.bfloat16
 AQUI = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(AQUI, "..", "cenas"); os.makedirs(OUT, exist_ok=True)
 ESTILO = "flat 2d animation still, bold black ink outlines, fine ink hatching texture, flat bright colors, cinematic lighting, "
-NEG = "3d render, photo, realistic, text, letters, watermark, signature, deformed, extra fingers, blurry, frame, border"
+NEG = "shirtless, bare chest, naked, nude, muscles, fur coat, duplicate face, two heads, two faces, 3d render, photo, realistic, text, letters, watermark, signature, deformed, extra fingers, blurry, frame, border"
 vae = AutoencoderKL.from_pretrained(f"{M}/vaefix", torch_dtype=DT)
 enc = CLIPVisionModelWithProjection.from_pretrained(f"{M}/ipadapter/models/image_encoder", torch_dtype=DT)
 p = StableDiffusionXLPipeline.from_pretrained(f"{M}/sdxl", vae=vae, image_encoder=enc, torch_dtype=DT, variant="fp16", use_safetensors=True)

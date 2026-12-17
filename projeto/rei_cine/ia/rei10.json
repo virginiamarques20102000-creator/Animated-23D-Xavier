@@ -1,0 +1,10 @@
+[
+ {"nome": "s1a", "seed": 31, "prompt": "high angle view of Lisbon harbor in 1578 at golden sunset, many tall galleons with white sails, old city on hills, cathedral towers, seagulls, warm light, long shadows"},
+ {"nome": "s1b", "seed": 32, "prompt": "high angle view of Lisbon harbor in 1578 at golden sunset, many tall galleons with white sails, old city on hills, cathedral towers, seagulls, warm light, long shadows"},
+ {"nome": "s2a", "seed": 41, "prompt": "full body, young king with short ginger hair and golden crown, steel armor, red sash, red cape, walking toward camera in a long gothic throne hall, nobles kneeling on both sides, sun rays from tall windows"},
+ {"nome": "s2b", "seed": 42, "prompt": "full body, young king with short ginger hair and golden crown, steel armor, red sash, red cape, walking toward camera in a long gothic throne hall, nobles kneeling on both sides, sun rays from tall windows"},
+ {"nome": "s3a", "seed": 51, "prompt": "close-up portrait, proud young king, short curly ginger hair, thin ginger mustache, long pointed nose, pale pink skin, golden crown, steel armor collar, red velvet, dark throne room, warm candle light"},
+ {"nome": "s3b", "seed": 52, "prompt": "close-up portrait, proud young king, short curly ginger hair, thin ginger mustache, long pointed nose, pale pink skin, golden crown, steel armor collar, red velvet, dark throne room, warm candle light"},
+ {"nome": "s4a", "seed": 61, "prompt": "small boy of three years old sitting on a huge golden throne, oversized crown on his head, old bishop holding crown above him, cathedral interior, candles, sun rays, nobles watching"},
+ {"nome": "s4b", "seed": 62, "prompt": "small boy of three years old sitting on a huge golden throne, oversized crown on his head, old bishop holding crown above him, cathedral interior, candles, sun rays, nobles watching"}
+]
