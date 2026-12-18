@@ -37,6 +37,11 @@ SONGS = {
     (10, "todos", [("volta", "C5:.5 A4:.5"), ("volta", "C5:.5 A4:.5"), ("volta", "C5:.5 A4:.5"), ("pro quintal", "G4:.5 A4:.5 G4:2")]),
     (12, "todos", [("A turminha", "C5:.5 C5:.5 D5:.5 E5:.5"), ("vai voltar", "D5:.5 D5:.5 C5:3")]),
    ]),
+ "boi": dict(bars=4, refrao=1, chords="C C G F C C".split(), hook="G5 E5 G5 G5 A5 G5 F5 E5".split(),
+   lines=[
+    (1, "todos", [("Boi boi boi", "G5:1 E5:1 G5:1"), ("boi da cara preta", "G5:.5 A5:.5 G5:.5 F5:.5 E5:.5 D5:1.5")]),
+    (3, "todos", [("é nosso amigo", "E5:.5 F5:.5 G5:.5 A5:.5 G5:.5 F5:.5"), ("não precisa ter careta", "F5:.5 E5:.5 D5:.5 E5:.5 F5:.5 E5:.5 D5:.5 C5:1.5")]),
+   ]),
  "fim": dict(bars=11, refrao=1, chords="C C G C F G C G C F G C".split(),
    lines=[
     (1, "todos", [("tchau", "G4:.5"), ("tchau", "C5:.5"), ("tchau", "G4:.5"), ("tchau", "C5:.5"), ("até amanhã", "D5:.5 E5:.5 D5:.5 C5:2")]),
@@ -312,7 +317,7 @@ def fazer(nome, outdir):
             put(trilha["glock"], glock(m + 12 if m > 60 else m + 24, 0.7), t + d0, 0.04)
             falas.append({"t": round(t + d0, 2), "fim": round(t + d1, 2), "quem": quem, "palavra": w, "linha": bar})
     # introdução: o xilofone toca o gancho do refrão
-    for k, nn in enumerate(["E5", "E5", "D5", "C5", "E5", "E5", "D5", "C5"]):
+    for k, nn in enumerate(S.get("hook", ["E5", "E5", "D5", "C5", "E5", "E5", "D5", "C5"])):
         put(trilha["glock"], glock(midi(nn) + 12 + TR, 0.8), k * SPB / 2, 0.09)
     voz = sum(vozes.values()); voz = reverb(voz, 1.0, 0.12)
     inst = trilha["uke"] * 0.9 + trilha["bass"] * 0.9 + reverb(trilha["glock"], 1.4, 0.3) + trilha["drum"] * 0.6 + reverb(trilha["clap"], 0.6, 0.2) * 0.5

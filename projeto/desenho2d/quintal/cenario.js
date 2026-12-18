@@ -161,3 +161,57 @@ function cenarioIlha() {
   s += `<g filter="url(#lapis)">${c}</g>`;
   return s;
 }
+
+// ---------------- mundo imaginado 3: a fazenda (episódio do Boi da Cara Preta) ----------------
+function cenarioFazenda() {
+  let s = baseDefs(`<linearGradient id="ceuF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fbfe6"/><stop offset="0.6" stop-color="#c4e4ee"/><stop offset="1" stop-color="#f3ecc4"/></linearGradient>
+    <linearGradient id="pastoF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cc65a"/><stop offset="1" stop-color="#6e9a3a"/></linearGradient>
+    <clipPath id="cpCeleiro"><path d="M1200 470 L1420 330 L1640 470 L1640 800 L1200 800Z"/></clipPath>
+    <clipPath id="cpPastoF"><path d="M-40 760 C 400 740, 900 755, 1960 745 L1960 1100 L-40 1100Z"/></clipPath>
+    <clipPath id="cpFeno"><path d="M190 870 C 170 760, 240 690, 330 680 C 420 690, 490 760, 470 870Z"/></clipPath>`);
+  s += `<g filter="url(#aquarela)"><rect width="1920" height="900" fill="url(#ceuF)"/></g><circle cx="420" cy="170" r="200" fill="url(#solM)"/>`;
+  s += `<g filter="url(#aquarela)" opacity="0.9" fill="#f8f4e6"><path d="M900 160 C 960 110, 1080 110, 1140 140 C 1200 100, 1320 110, 1350 160 C 1300 180, 980 190, 900 160Z"/><path d="M1550 260 C 1600 230, 1700 230, 1740 260 C 1800 235, 1880 250, 1900 280 C 1810 300, 1600 300, 1550 260Z"/></g>`;
+  // morros
+  s += `<g filter="url(#aquarela)"><path d="M-40 620 C 240 520, 520 540, 760 600 C 1000 520, 1300 500, 1560 580 C 1720 540, 1840 550, 1960 590 L1960 900 L-40 900Z" fill="url(#morroL)"/></g>`;
+  s += hatch('cpMorroL', [0, 500, 1920, 300], { col: '#647d66', w: 1.8, n: 300, ang: -30, len: 22, op: 0.3, seed: 51 });
+  // plantação em faixas no morro
+  s += `<g filter="url(#aquarela)" opacity="0.8">${[0, 1, 2, 3, 4].map(k => `<path d="M${60 + k * 70} ${640 - k * 4} C ${300 + k * 60} ${600 - k * 8}, ${520 + k * 40} ${610 - k * 6}, ${700 + k * 10} ${640 - k * 3}" stroke="${k % 2 ? '#c9b25a' : '#8fae4a'}" stroke-width="22" fill="none"/>`).join('')}</g>`;
+  // pasto
+  s += `<g filter="url(#aquarela)"><path d="M-40 760 C 400 740, 900 755, 1960 745 L1960 1100 L-40 1100Z" fill="url(#pastoF)"/></g>`;
+  s += grass('cpPastoF', [0, 740, 1920, 360], { col: '#4f7a22', w: 2, n: 1100, op: 0.42, seed: 52 });
+  // caminho de terra até o celeiro
+  s += `<g filter="url(#aquarela)"><path d="M1330 800 C 1300 880, 1180 980, 1100 1100 L1380 1100 C 1420 980, 1470 880, 1510 800Z" fill="#d9b884"/></g>`;
+  // celeiro vermelho
+  s += `<g filter="url(#aquarela)"><path d="M1200 470 L1420 330 L1640 470 L1640 800 L1200 800Z" fill="#d2463a"/><path d="M1180 482 L1420 316 L1660 482 L1644 496 L1420 344 L1196 496Z" fill="#f4ecdc"/>
+    <path d="M1320 800 L1320 610 L1520 610 L1520 800Z" fill="#a8302a"/><rect x="1385" y="420" width="70" height="70" fill="#5a2a1e"/></g>`;
+  s += hatch('cpCeleiro', [1200, 330, 440, 470], { col: '#8a2a22', w: 2, n: 200, ang: 90, len: 30, op: 0.45, seed: 53 });
+  s += `<g filter="url(#lapis)" fill="none" stroke="#3b2a1e" stroke-width="2.6" opacity="0.85" stroke-linejoin="round"><path d="M1200 470 L1200 800 L1640 800 L1640 470 M1180 482 L1420 316 L1660 482"/>
+    <path d="M1320 800 L1320 610 L1520 610 L1520 800 M1420 610 L1420 800"/><path d="M1320 610 L1420 800 M1420 610 L1320 800 M1420 610 L1520 800 M1520 610 L1420 800" stroke="#f4ecdc" stroke-width="9" opacity="1"/>
+    <rect x="1385" y="420" width="70" height="70"/><path d="M1385 455 L1455 455 M1420 420 L1420 490" stroke="#f4ecdc" stroke-width="6" opacity="1"/></g>`;
+  // cerca de madeira
+  let cerca = ''; for (let x = -10; x < 1190; x += 110) cerca += `<rect x="${x}" y="700" width="20" height="110" rx="4"/>`;
+  s += `<g filter="url(#aquarela)" fill="#b88a5a">${cerca}<rect x="-40" y="722" width="1230" height="16" rx="5"/><rect x="-40" y="764" width="1230" height="16" rx="5"/></g>`;
+  s += `<g filter="url(#lapis)" fill="none" stroke="#3b2a1e" stroke-width="2.2" opacity="0.7"><path d="M-40 722 L1190 722 M-40 738 L1190 738 M-40 764 L1190 764 M-40 780 L1190 780"/></g>`;
+  // girassóis encostados na cerca
+  let gs = '';
+  for (const [x, h] of [[150, 620], [230, 600], [560, 615], [640, 595], [720, 625], [1040, 610], [1110, 630]]) {
+    gs += `<path d="M${x} 800 Q${x - 6} ${(800 + h) / 2} ${x} ${h}" stroke="#4f7a22" stroke-width="7" fill="none"/><ellipse cx="${x - 14}" cy="${(800 + h) / 2 + 10}" rx="16" ry="7" fill="#5f8a2a"/>`;
+    for (let k = 0; k < 12; k++) gs += `<ellipse cx="${R2(x + Math.cos(k * 0.5236) * 26)}" cy="${R2(h + Math.sin(k * 0.5236) * 26)}" rx="13" ry="6" transform="rotate(${k * 30} ${R2(x + Math.cos(k * 0.5236) * 26)} ${R2(h + Math.sin(k * 0.5236) * 26)})" fill="#ffcf2e"/>`;
+    gs += `<circle cx="${x}" cy="${h}" r="17" fill="#7a4a1e"/>`;
+  }
+  s += `<g filter="url(#lapis)" stroke="#3b2a1e" stroke-width="1.6">${gs}</g>`;
+  // monte de feno (esquerda) e cocho d'água
+  s += `<g filter="url(#aquarela)"><path d="M190 870 C 170 760, 240 690, 330 680 C 420 690, 490 760, 470 870Z" fill="#e9c35e"/></g>`;
+  s += hatch('cpFeno', [170, 670, 320, 210], { col: '#b88a2a', w: 2.2, n: 260, ang: -70, len: 26, op: 0.6, seed: 54, jit: 1.4 });
+  s += `<g filter="url(#lapis)" fill="none" stroke="#3b2a1e" stroke-width="2.4" opacity="0.8"><path d="M190 870 C 170 760, 240 690, 330 680 C 420 690, 490 760, 470 870Z"/></g>`;
+  s += `<g filter="url(#aquarela)"><path d="M1700 860 L1880 860 L1866 920 L1714 920Z" fill="#9a6a44"/><path d="M1706 864 L1874 864 L1870 878 L1710 878Z" fill="#8fd0e6"/></g><g filter="url(#lapis)" fill="none" stroke="#3b2a1e" stroke-width="2.4"><path d="M1700 860 L1880 860 L1866 920 L1714 920Z"/></g>`;
+  // florzinhas no pasto
+  const r = rng(55); let fl = '';
+  for (let i = 0; i < 30; i++) {
+    const x = r() * 1920, y = 860 + r() * 220, c = ['#ffffff', '#ff9ac0', '#ffe14a', '#b99cff'][i % 4], k = 0.6 + r() * 0.6;
+    if (x > 1080 && x < 1520 && y < 1000) continue;
+    fl += `<g transform="translate(${R2(x)} ${R2(y)}) scale(${R2(k)})">` + [0, 72, 144, 216, 288].map(a => `<circle cx="${R2(8 * Math.cos(a * Math.PI / 180))}" cy="${R2(8 * Math.sin(a * Math.PI / 180))}" r="6.5" fill="${c}"/>`).join('') + `<circle r="4" fill="#d9a23a"/></g>`;
+  }
+  s += `<g filter="url(#lapis)" stroke="#3b2a1e" stroke-width="1.6">${fl}</g>`;
+  return s;
+}

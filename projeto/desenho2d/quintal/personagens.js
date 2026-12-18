@@ -214,3 +214,62 @@ function lumi(p) {
   s += `<ellipse cx="-24" cy="10" rx="8" ry="5" fill="#ff9a6a" stroke="none" opacity="0.7"/><ellipse cx="25" cy="10" rx="8" ry="5" fill="#ff9a6a" stroke="none" opacity="0.7"/></g>`;
   return s;
 }
+
+// ---------------- BOI DA CARA PRETA: grandão, branquinho com manchas caramelo, cara preta, sininho no pescoço ----------------
+// pose extra: p.sad (0..1, sobrancelhas tristes), p.tear (lágrimas), p.tail (balanço do rabo)
+function boi(p) {
+  const BODY = '#f4ecdc', BD = '#dcd0b8', SPOT = '#c98a4b', FACE = '#2f2826', MUZ = '#ecb8a6', HORN = '#f3e3b6', HOOF = '#3a2a22';
+  const m = clamp(p.mouth || 0), look = p.look || [0, 0], tilt = p.tilt || 0, lf = p.legs || [0, 0], sad = clamp(p.sad || 0), hap = p.happy || 0;
+  let s = '';
+  // rabo com pompom
+  const tw = Math.sin(p.t * 3.2) * 18 * (1 + (p.tail || 0));
+  s += limb([150, -250], [f(215 + tw * 0.3), -210], [f(200 + tw), -130], 9, BD) + `<ellipse cx="${f(200 + tw)}" cy="-120" rx="16" ry="22" fill="${SPOT}" stroke="${OL}" stroke-width="4"/>`;
+  // patas de trás
+  for (const [sx, lift] of [[-1, lf[1]], [1, lf[0]]]) {
+    s += `<path d="M${sx * 112 - 34} -150 L${sx * 112 - 30} ${f(-28 - lift * 20)} L${sx * 112 + 30} ${f(-28 - lift * 20)} L${sx * 112 + 34} -150Z" fill="${G(BD)}" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/>`;
+    s += `<rect x="${sx * 112 - 34}" y="${f(-34 - lift * 20)}" width="68" height="32" rx="10" fill="${HOOF}" stroke="${OL}" stroke-width="4"/>`;
+  }
+  // corpão
+  s += `<ellipse cx="0" cy="-222" rx="176" ry="124" fill="${G(BODY)}" stroke="${OL}" stroke-width="4"/>`;
+  s += `<path d="M-150 -272 C -140 -322, -70 -332, -60 -292 C -50 -252, -110 -222, -150 -242Z" fill="${SPOT}" opacity="0.9"/><path d="M80 -170 C 90 -220, 160 -220, 160 -180 C 158 -140, 100 -130, 80 -170Z" fill="${SPOT}" opacity="0.9"/>`;
+  s += `<path d="M-120 -140 C -60 -104, 60 -104, 120 -140" fill="none" stroke="${BD}" stroke-width="6" opacity="0.8"/>`;
+  // patas da frente
+  for (const [sx, lift] of [[-1, lf[0]], [1, lf[1]]]) {
+    s += `<path d="M${sx * 62 - 38} -140 L${sx * 62 - 32} ${f(-30 - lift * 34)} L${sx * 62 + 32} ${f(-30 - lift * 34)} L${sx * 62 + 38} -140Z" fill="${G(BODY)}" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/>`;
+    s += `<rect x="${sx * 62 - 38}" y="${f(-36 - lift * 34)}" width="76" height="36" rx="11" fill="${HOOF}" stroke="${OL}" stroke-width="4"/><path d="M${sx * 62} ${f(-30 - lift * 34)} l0 28" stroke="#5a4636" stroke-width="3"/>`;
+  }
+  // coleira vermelha
+  s += `<path d="M-84 -318 Q0 -270 84 -318" fill="none" stroke="${OL}" stroke-width="24" stroke-linecap="round"/><path d="M-84 -318 Q0 -270 84 -318" fill="none" stroke="#d9453a" stroke-width="14" stroke-linecap="round"/>`;
+  // cabeça
+  s += `<g transform="rotate(${f(tilt)} 0 -330)"><g transform="translate(${f((p.turn || 0) * 22)} 0)">`;
+  const ear = (p.ear || 0) * 14;
+  for (const sx of [-1, 1]) s += `<g transform="rotate(${f(sx * (18 + ear * Math.sin(p.t * 9)) + sad * sx * 22)} ${sx * 92} -420)"><ellipse cx="${sx * 140}" cy="-420" rx="52" ry="22" fill="${G(FACE)}" stroke="${OL}" stroke-width="4"/><ellipse cx="${sx * 140}" cy="-420" rx="34" ry="11" fill="#e79a9a"/></g>`;
+  for (const sx of [-1, 1]) s += limb([sx * 60, -470], [sx * 118, -480], [sx * 124, -540], 18, HORN);
+  s += `<path d="M-100 -470 C -118 -400, -108 -340, -80 -310 L80 -310 C 108 -340, 118 -400, 100 -470 C 66 -508, -66 -508, -100 -470Z" fill="${G(FACE)}" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/>`;
+  s += `<circle cx="-18" cy="-492" r="16" fill="${G(BODY)}" stroke="${OL}" stroke-width="3.5"/><circle cx="14" cy="-496" r="18" fill="${G(BODY)}" stroke="${OL}" stroke-width="3.5"/><circle cx="0" cy="-480" r="16" fill="${G(BODY)}" stroke="${OL}" stroke-width="3.5"/>`;
+  // olhos (brancos na cara preta)
+  for (const sx of [-1, 1]) {
+    const cx = sx * 44, cy = -418;
+    if (p.blink || hap > 0.75) s += `<path d="M${cx - 20} ${cy + 4} Q${cx} ${cy - 18} ${cx + 20} ${cy + 4}" fill="none" stroke="#fffaf0" stroke-width="7" stroke-linecap="round"/>`;
+    else {
+      s += `<ellipse cx="${cx}" cy="${cy}" rx="25" ry="29" fill="#fffaf0" stroke="${OL}" stroke-width="3"/>`;
+      const ix = cx + look[0] * 9, iy = cy + 3 + look[1] * 8 + sad * 5;
+      s += `<ellipse cx="${f(ix)}" cy="${f(iy)}" rx="12" ry="15" fill="#1a1412"/><circle cx="${f(ix - 4)}" cy="${f(iy - 6)}" r="4.5" fill="#fff"/>`;
+      if (sad > 0.05) s += `<path d="M${cx - 27} ${cy - 6} Q${cx} ${f(cy - 34 * sad)} ${cx + 27} ${cy - 6} L${cx + 27} ${cy - 34} L${cx - 27} ${cy - 34}Z" fill="${FACE}"/>`;
+    }
+    if (sad > 0.05) s += `<path d="M${sx * 22} ${f(-452 - 10 * sad)} L${sx * 64} -446" stroke="#fffaf0" stroke-width="6" stroke-linecap="round"/>`;
+  }
+  s += `<ellipse cx="-78" cy="-372" rx="16" ry="9" fill="#ff8fa8" opacity="0.35" filter="url(#blush)"/><ellipse cx="78" cy="-372" rx="16" ry="9" fill="#ff8fa8" opacity="0.35" filter="url(#blush)"/>`;
+  // focinho rosado e boca
+  s += `<ellipse cx="0" cy="-336" rx="86" ry="54" fill="${G(MUZ)}" stroke="${OL}" stroke-width="4"/>`;
+  s += `<ellipse cx="-28" cy="-350" rx="11" ry="8" fill="#7a4a44"/><ellipse cx="28" cy="-350" rx="11" ry="8" fill="#7a4a44"/>`;
+  const smile = hap - sad;
+  if (m > 0.12) s += `<path d="M-30 -316 Q0 ${f(-304 + m * 26 + smile * 6)} 30 -316 Q0 -320 -30 -316Z" fill="#7a2a33" stroke="${OL}" stroke-width="3.5" stroke-linejoin="round"/>`;
+  else s += `<path d="M-30 -314 Q0 ${f(-314 + smile * 16)} 30 -314" fill="none" stroke="${OL}" stroke-width="4" stroke-linecap="round"/>`;
+  // lágrimas
+  if (p.tear) for (const sx of [-1, 1]) for (let k = 0; k < 2; k++) { const u = ((p.t * 0.8 + k * 0.5 + (sx > 0 ? 0.25 : 0)) % 1); s += `<path transform="translate(${sx * 62} ${f(-392 + u * 70)}) scale(${f(p.tear * (1 - u * 0.4))})" d="M0 -12 C 6 -2, 9 4, 0 10 C -9 4, -6 -2, 0 -12Z" fill="#7fd0f5" stroke="#2f6a85" stroke-width="2.5" opacity="${f(1 - u)}"/>`; }
+  s += `</g></g>`;
+  // sininho dourado (balança)
+  s += `<g transform="translate(0 -282) rotate(${f(Math.sin(p.t * 6) * 14)})"><path d="M-18 4 C -18 -18, 18 -18, 18 4 L24 20 L-24 20Z" fill="${G('#e8c04a')}" stroke="${OL}" stroke-width="3.5" stroke-linejoin="round"/><circle cx="0" cy="24" r="6" fill="#8a6a1e" stroke="${OL}" stroke-width="2.5"/></g>`;
+  return s;
+}
