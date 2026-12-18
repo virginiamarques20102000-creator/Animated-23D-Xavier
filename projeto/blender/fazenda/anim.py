@@ -331,20 +331,21 @@ def s_fim(t, u):
     arm_wave("ls_", 1, t, 0.74)
 
 # ---------------- render ----------------
-scn.render.use_persistent_data = True
-N = int(math.ceil(DUR * FPS))
-frames = range(N)
-if SEL:
-    if "-" in SEL: a, b = map(int, SEL.split("-")); frames = range(a, min(b + 1, N))
-    else: frames = [int(x) for x in SEL.split(",")]
-starts = [s[0] for s in SHOTS] + [DUR]
-for f in frames:
-    out = os.path.join(OUTDIR, "f%04d.png" % f)
-    if os.path.exists(out) and not SEL: continue
-    t = f / FPS
-    i = max(k for k in range(len(SHOTS)) if starts[k] <= t)
-    t0, fn = SHOTS[i]; u = (t - t0) / max(0.01, starts[i + 1] - t0)
-    fn(t, u)
-    scn.render.filepath = out
-    bpy.ops.render.render(write_still=True)
-    print("QUADRO", f, "cena", i, flush=True)
+if not os.environ.get("ANIM_LIB"):
+    scn.render.use_persistent_data = True
+    N = int(math.ceil(DUR * FPS))
+    frames = range(N)
+    if SEL:
+        if "-" in SEL: a, b = map(int, SEL.split("-")); frames = range(a, min(b + 1, N))
+        else: frames = [int(x) for x in SEL.split(",")]
+    starts = [s[0] for s in SHOTS] + [DUR]
+    for f in frames:
+        out = os.path.join(OUTDIR, "f%04d.png" % f)
+        if os.path.exists(out) and not SEL: continue
+        t = f / FPS
+        i = max(k for k in range(len(SHOTS)) if starts[k] <= t)
+        t0, fn = SHOTS[i]; u = (t - t0) / max(0.01, starts[i + 1] - t0)
+        fn(t, u)
+        scn.render.filepath = out
+        bpy.ops.render.render(write_still=True)
+        print("QUADRO", f, "cena", i, flush=True)

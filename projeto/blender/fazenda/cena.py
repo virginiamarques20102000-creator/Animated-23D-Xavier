@@ -430,7 +430,7 @@ cyl("pote_mel", (3.0, 3.6, 1.05), 0.07, 0.22, mat("mel", hexc("#d99a2a"), 0.1, t
 
 # lá fora: grama, cerca, árvores, céu (vistos pela porta e pela janela)
 box("grama", (0, 12, -0.02), (30, 16, 0.04), GRASS)
-box("grama_j", (3, 12, -0.01), (20, 15, 0.02), GRASS)
+# (grama_j removida: ficava coplanar com a grama e deixava o chão preto)
 for k in range(12):
     x = -5 + k * 0.7; box("cerca%d" % k, (x, 10.5, 0.45), (0.08, 0.08, 0.9), WOOD, bevel=0.01)
 box("cerca_t1", (-1.2, 10.5, 0.75), (9, 0.05, 0.08), WOOD); box("cerca_t2", (-1.2, 10.5, 0.45), (9, 0.05, 0.08), WOOD)
