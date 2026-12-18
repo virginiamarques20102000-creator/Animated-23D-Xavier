@@ -72,14 +72,13 @@ function shadow(x, w) { return `<ellipse cx="${f(x)}" cy="908" rx="${w}" ry="15"
 
 // câmera: plano geral, depois closes de cada um a cada 2 compassos, e geral no final com o título
 function cam(t) {
-  if (t < D.voxStart + 0.01) return [lerp(960, 900, sm(t / D.voxStart)), lerp(560, 620, sm(t / D.voxStart)), lerp(1.0, 1.12, sm(t / D.voxStart))];
-  const b = beat(t) - beat(D.voxStart), k = Math.floor(b / 8), u = (b % 8) / 8;
-  const list = [[640, 700, 1.85], [1000, 700, 1.85], [1360, 700, 1.85], [1000, 620, 1.25], [820, 640, 1.5]];
-  if (t > D.dur - 3.5) { const w = sm((t - (D.dur - 3.5)) / 1.5); return [lerp(1000, 960, w), lerp(620, 540, w), lerp(1.25, 1.0, w)]; }
-  const c = list[k % list.length];
-  return [c[0] + (u - 0.5) * 40, c[1] - u * 10, c[2] * (1 + u * 0.04)];
+  if (D.shots) { // planos da amostra: [início, cx, cy, zoom inicial, zoom final]
+    let i = 0; while (i + 1 < D.shots.length && D.shots[i + 1][0] <= t) i++;
+    const c = D.shots[i], t1 = i + 1 < D.shots.length ? D.shots[i + 1][0] : D.dur, u = sm((t - c[0]) / Math.max(0.1, t1 - c[0]));
+    return [c[1] + (u - 0.5) * 30, c[2], lerp(c[3], c[4], u)];
+  }
+  return [960, 540, 1];
 }
-
 function frame(t) {
   const tc = Math.floor(t * 12) / 12; // personagens animados "em dois", como nos desenhos clássicos
   const [cx, cy, z] = cam(t);

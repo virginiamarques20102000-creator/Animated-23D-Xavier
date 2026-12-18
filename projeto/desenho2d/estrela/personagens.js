@@ -148,7 +148,7 @@ function tata(p) {
     s += limb(sh, el, hd, 14, SKIN) + `<circle cx="${f(hd[0])}" cy="${f(hd[1])}" r="14" fill="${SKD}" stroke="${OL}" stroke-width="4"/>`;
   }
   // bandana vermelha
-  s += `<path d="M-48 -160 Q0 -142 48 -160 L 30 -134 Q0 -114 -30 -134Z" fill="#b9452f" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/><circle cx="-16" cy="-144" r="4" fill="#f3e6cf"/><circle cx="14" cy="-142" r="4" fill="#f3e6cf"/><circle cx="0" cy="-130" r="3.5" fill="#f3e6cf"/>`;
+  s += `<path d="M-48 -146 Q0 -130 48 -146 L 30 -122 Q0 -104 -30 -122Z" fill="#5f86a8" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/><circle cx="-16" cy="-131" r="4" fill="#f3e6cf"/><circle cx="14" cy="-129" r="4" fill="#f3e6cf"/><circle cx="0" cy="-118" r="3.5" fill="#f3e6cf"/>`;
   // cabeça com capacete de casco e focinho comprido
   s += `<g transform="rotate(${f(tilt)} 0 -180)">`;
   for (const sx of [-1, 1]) s += `<g transform="rotate(${sx * 28} ${sx * 46} -282)"><path d="M${sx * 46 - 16} -272 C ${sx * 46 - 18} -310, ${sx * 46 - 4} -330, ${sx * 46} -332 C ${sx * 46 + 4} -330, ${sx * 46 + 18} -310, ${sx * 46 + 16} -272Z" fill="${SKIN}" stroke="${OL}" stroke-width="4"/><path d="M${sx * 46 - 7} -278 C ${sx * 46 - 8} -302, ${sx * 46} -316, ${sx * 46} -316 C ${sx * 46} -316, ${sx * 46 + 8} -302, ${sx * 46 + 7} -278Z" fill="#e4a59b"/></g>`;
@@ -161,7 +161,7 @@ function tata(p) {
   // focinho + boca
   const mo = 3 + m * 18;
   s += `<path d="M-30 -196 Q-26 ${f(-186 + mo * 0.6)} -16 ${f(-184 + mo * 0.5)} M30 -196 Q26 ${f(-186 + mo * 0.6)} 16 ${f(-184 + mo * 0.5)}" fill="none" stroke="${OL}" stroke-width="3.5" stroke-linecap="round"/>`;
-  if (m > 0.15) s += `<ellipse cx="0" cy="-150" rx="${f(8 + m * 4)}" ry="${f(m * 9)}" fill="#7a2a33" stroke="${OL}" stroke-width="3"/>`;
+  if (m > 0.15) s += `<ellipse cx="0" cy="${f(-152 + m * 3)}" rx="${f(8 + m * 4)}" ry="${f(m * 8)}" fill="#7a2a33" stroke="${OL}" stroke-width="3"/>`;
   s += `<path d="M-20 -222 C -22 -196, -16 -172, -12 -164 C -6 -158, 6 -158, 12 -164 C 16 -172, 22 -196, 20 -222Z" fill="${SKIN}" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/>`;
   s += `<path d="M-14 -196 Q0 -192 14 -196 M-13 -182 Q0 -178 13 -182" fill="none" stroke="${SKD}" stroke-width="3"/>`;
   s += `<ellipse cx="0" cy="-163" rx="12" ry="7" fill="#3a2420" stroke="${OL}" stroke-width="3"/>`;
