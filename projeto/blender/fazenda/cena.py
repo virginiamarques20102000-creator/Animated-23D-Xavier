@@ -176,6 +176,9 @@ def kid(prefix, loc, rot_z, o):
         bow = mat("laco", hexc("#1f5fd0"), 0.35, sheen=0.5)
         for s in (-1, 1): objs.append(sphere(prefix + "laco%d" % s, (0.1 + s * 0.055, -0.03, H + 0.16 - s * 0.01), 0.05, bow, scale=(1.0, 0.45, 0.75), rot=(0, s * 0.5, 0)))
         objs.append(sphere(prefix + "laco_n", (0.1, -0.045, H + 0.155), 0.025, bow))
+    for s_ in (-1, 1):  # pálpebras (aparecem só na piscada)
+        lid_ = sphere(prefix + "palp%d" % s_, (s_ * 0.068, -0.122, H + 0.025), er * 1.1, skin, scale=(1, 0.8, 1.06)); lid_.hide_render = True; objs.append(lid_)
+    n_head = len(objs)
     # pescoço + corpo
     objs.append(cyl(prefix + "pescoco", (0, 0.005, H - 0.17), 0.045, 0.06, skin))
     shirt = o["shirt"]
@@ -210,6 +213,8 @@ def kid(prefix, loc, rot_z, o):
         objs.append(sphere(prefix + "mao%d" % s, wr + Vector(arm[2]) * 0.03, 0.042, skin, scale=(0.9, 0.75, 1.0)))
         objs.append(sphere(prefix + "pol%d" % s, wr + Vector(arm[2]) * 0.03 + Vector((-s * 0.03, -0.02, 0.025)), 0.017, skin, scale=(1, 1, 1.5)))
     root = empty(prefix + "raiz", loc, (0, 0, rot_z)); parent(objs, root)
+    piv = empty(prefix + "pivo", (0, 0, H - 0.17)); piv.parent = root
+    for ob in objs[:n_head]: ob.parent = piv; ob.location = ob.location - piv.location
     return root
 
 def vovo(loc, rot_z):
@@ -221,17 +226,25 @@ def vovo(loc, rot_z):
           for a in [i * 0.5 for i in range(13)] for b in (-0.25, 0.1, 0.5, 0.95) if math.cos(a) > -0.35 or b > 0.8]
     el += [("BALL", Vector((0, 0.06, H + 0.15)), 0.08, None), ("BALL", Vector((0.03, 0.08, H + 0.19)), 0.05, None)]
     objs.append(metaball("vo_cabelo", el, hair, res=0.01))
-    objs.append(sphere("vo_orelha", (-0.12, 0, H - 0.01), 0.03, SKIN_G, scale=(0.5, 0.8, 1)))
-    objs.append(sphere("vo_nariz", (-0.06, -0.11, H - 0.02), 0.025, SKIN_G))
-    gold = mat("ouro", hexc("#e8c45a"), 0.2, metal=1.0)
-    torus("vo_oculos", (-0.05, -0.115, H + 0.01), 0.032, 0.004, gold, rot=(math.pi / 2, 0, 0.4)); objs.append(bpy.context.object)
-    objs.append(tube("vo_haste", [(-0.08, -0.1, H + 0.015), (-0.115, -0.02, H + 0.02)], 0.003, gold))
+    n_head = None
+    for s_ in (-1, 1): objs.append(sphere("vo_orelha%d" % s_, (s_ * 0.12, 0, H - 0.01), 0.03, SKIN_G, scale=(0.5, 0.8, 1)))
+    objs.append(sphere("vo_nariz", (0, -0.12, H - 0.02), 0.024, SKIN_G))
+    gold = mat("ouro", hexc("#e8c45a"), 0.2, metal=1.0); eyeL = mat("olho_vo", hexc("#3a2a26"), 0.4)
+    for s_ in (-1, 1):
+        torus("vo_oculos%d" % s_, (s_ * 0.045, -0.118, H + 0.015), 0.03, 0.004, gold, rot=(math.pi / 2, 0, 0)); objs.append(bpy.context.object)
+        objs.append(tube("vo_olho%d" % s_, [(s_ * 0.045 - 0.018, -0.112, H + 0.012), (s_ * 0.045, -0.118, H + 0.024), (s_ * 0.045 + 0.018, -0.112, H + 0.012)], 0.0045, eyeL))
+        objs.append(sphere("vo_boch%d" % s_, (s_ * 0.06, -0.1, H - 0.04), 0.025, BLUSH, scale=(1, 0.4, 0.7)))
+    objs.append(tube("vo_sorriso", [(-0.035, -0.112, H - 0.055), (0, -0.122, H - 0.072), (0.035, -0.112, H - 0.055)], 0.006, MOUTH))
+    objs.append(tube("vo_ponte", [(-0.015, -0.12, H + 0.02), (0.015, -0.12, H + 0.02)], 0.003, gold))
     objs.append(sphere("vo_brinco", (-0.12, -0.01, H - 0.06), 0.012, mat("perola", hexc("#f4efe6"), 0.15, coat=1)))
+    n_head = len(objs)
     knit = node_mat("trico", lambda nt, b: knit_nodes(nt, b, hexc("#c8606a")))
     objs.append(metaball("vo_casaco", [("ELLIPSOID", Vector((0, 0.02, H - 0.36)), 0.3, (0.85, 0.65, 1.0)), ("ELLIPSOID", Vector((0, 0.03, H - 0.6)), 0.3, (0.95, 0.7, 0.6))]
-                         + [("ELLIPSOID", Vector((s * 0.17, 0.02, H - 0.22)), 0.12, (0.9, 0.8, 0.7)) for s in (-1, 1)], knit))
+                         + [("ELLIPSOID", Vector((s * 0.15, 0.02, H - 0.2)), 0.13, (0.9, 0.8, 0.75)) for s in (-1, 1)]
+                         + [("ELLIPSOID", Vector((0, 0.02, H - 0.2)), 0.16, (0.9, 0.7, 0.6))], knit))
+    objs.append(cyl("vo_pescoco", (0, 0.0, H - 0.13), 0.055, 0.16, SKIN_G))
     skirt = node_mat("saia", lambda nt, b: floral_nodes(nt, b))
-    bpy.ops.mesh.primitive_cone_add(vertices=64, radius1=0.33, radius2=0.22, depth=0.62, location=(0, 0.03, H - 1.08)); sk = bpy.context.object; sk.name = "vo_saia"; smooth(sk); sk.data.materials.append(skirt)
+    bpy.ops.mesh.primitive_cone_add(vertices=64, radius1=0.27, radius2=0.2, depth=0.72, location=(0, 0.03, H - 1.04)); sk = bpy.context.object; sk.name = "vo_saia"; smooth(sk); sk.data.materials.append(skirt)
     objs.append(sk)
     for s in (-1, 1):
         objs.append(tube("vo_perna%d" % s, [(s * 0.09, 0.03, 0.4), (s * 0.09, 0.03, 0.06)], 0.04, mat("meia_vo", hexc("#d9b8a0"), 0.6)))
@@ -240,7 +253,10 @@ def vovo(loc, rot_z):
     for s, (e, w) in zip((-1, 1), [((-0.24, -0.1, H - 0.5), (-0.1, -0.32, H - 0.55)), ((0.25, -0.1, H - 0.5), (0.12, -0.34, H - 0.52))]):
         objs.append(tube("vo_braco%d" % s, [(s * 0.2, 0.01, H - 0.24), e, w], 0.055, knit))
         objs.append(sphere("vo_mao%d" % s, Vector(w) + Vector((0, -0.04, 0)), 0.045, SKIN_G))
-    root = empty("vo_raiz", loc, (0, 0, rot_z)); parent(objs, root); return root
+    root = empty("vo_raiz", loc, (0, 0, rot_z)); parent(objs, root)
+    piv = empty("vo_pivo", (0, 0, H - 0.12)); piv.parent = root
+    for ob in objs[:n_head]: ob.parent = piv; ob.location = ob.location - piv.location
+    return root
 
 def knit_nodes(nt, b, c):
     b.inputs["Base Color"].default_value = (*c, 1); b.inputs["Roughness"].default_value = 0.9; b.inputs["Sheen Weight"].default_value = 0.6
@@ -277,7 +293,20 @@ def bezerro(loc, rot_z):
     sc = mat("lenco", hexc("#3a74d8"), 0.7)
     bpy.ops.mesh.primitive_cone_add(vertices=3, radius1=0.15, depth=0.02, location=(0.0, -0.1, -0.05), rotation=(math.pi / 2, 0, math.pi)); lc = bpy.context.object; lc.data.materials.append(sc); objs.append(lc)
     for s in (-1, 1): objs.append(sphere("bz_pata%d" % s, (s * 0.13, -0.14, -0.06), 0.06, fur, scale=(1, 1.2, 0.6)))
-    root = empty("bz_raiz", loc, (0, 0, rot_z)); parent(objs, root); return root
+    tg = sphere("bz_lingua", (0, -0.2, 0.02), 0.05, TONGUE, scale=(0.8, 1.4, 0.4)); tg.hide_render = True; objs.append(tg)
+    for s in (-1, 1):
+        ld = sphere("bz_palp%d" % s, (s * 0.075, -0.12, 0.2), 0.05, fur, scale=(1, 0.8, 1.06)); ld.hide_render = True; objs.append(ld)
+    body = [sphere("bz_corpo", (0, 0.3, -0.12), 0.26, fur, scale=(0.85, 1.25, 0.8))]
+    spot = mat("mancha", hexc("#f4f1ea"), 0.6)
+    body.append(sphere("bz_mancha", (0.12, 0.35, -0.02), 0.09, spot, scale=(1, 1.3, 0.6)))
+    for (x, y) in [(-0.13, 0.08), (0.13, 0.08), (-0.13, 0.5), (0.13, 0.5)]:
+        body.append(cyl("bz_perna%.2f%.2f" % (x, y), (x, y, -0.33), 0.045, 0.3, fur)); body.append(cyl("bz_casco%.2f%.2f" % (x, y), (x, y, -0.47), 0.05, 0.04, mat("casco", hexc("#3a3030"), 0.4)))
+    body.append(tube("bz_rabo", [(0, 0.6, -0.05), (0.03, 0.72, -0.15), (0.02, 0.74, -0.3)], 0.012, fur))
+    for b in body: b.hide_render = True
+    root = empty("bz_raiz", loc, (0, 0, rot_z)); parent(objs + body, root)
+    piv = empty("bz_pivo", (0, 0, 0)); piv.parent = root
+    for ob in objs: ob.parent = piv
+    return root
 
 # ---------------- cozinha ----------------
 def plaster(name, c):
@@ -401,10 +430,10 @@ cyl("pote_mel", (3.0, 3.6, 1.05), 0.07, 0.22, mat("mel", hexc("#d99a2a"), 0.1, t
 
 # lá fora: grama, cerca, árvores, céu (vistos pela porta e pela janela)
 box("grama", (0, 12, -0.02), (30, 16, 0.04), GRASS)
-box("grama_j", (3, 12, 0.6), (20, 15, 0.04), GRASS)
+box("grama_j", (3, 12, -0.01), (20, 15, 0.02), GRASS)
 for k in range(12):
-    x = -5 + k * 0.7; box("cerca%d" % k, (x, 8.0, 0.45), (0.08, 0.08, 0.9), WOOD, bevel=0.01)
-box("cerca_t1", (-1.2, 8.0, 0.75), (9, 0.05, 0.08), WOOD); box("cerca_t2", (-1.2, 8.0, 0.45), (9, 0.05, 0.08), WOOD)
+    x = -5 + k * 0.7; box("cerca%d" % k, (x, 10.5, 0.45), (0.08, 0.08, 0.9), WOOD, bevel=0.01)
+box("cerca_t1", (-1.2, 10.5, 0.75), (9, 0.05, 0.08), WOOD); box("cerca_t2", (-1.2, 10.5, 0.45), (9, 0.05, 0.08), WOOD)
 box("caminho", (-1.75, 6.0, 0.005), (1.0, 3.5, 0.02), mat("caminho", hexc("#d9b58a"), 0.9))
 for (x, y, s) in [(-3.5, 11, 1.3), (-0.5, 13, 1.1), (4, 13, 1.6), (0.5, 14, 1.2), (6.5, 12, 1.0)]:
     cyl("tronco%.0f%.0f" % (x, y), (x, y, s), 0.12 * s, 2 * s, WOOD_D)
@@ -482,6 +511,9 @@ lq = cyl("leite_copo", (0, -0.24, 0.505), 0.04, 0.09, MILK); lq.parent = ll
 # estrelinhas no vestido
 for k in range(9):
     s = sphere("estrela_v%d" % k, (rnd.uniform(-0.1, 0.1), -0.115, 0.78 - 0.25 - rnd.uniform(0, 0.2)), 0.012, mat("est_amarela", hexc("#ffd23a"), 0.4), scale=(1, 0.3, 1), seg=10); s.parent = ll
+kid("ls_", (60, 0, 0), 0, dict(look=(0, 0.05), iris=hexc("#3a78c8"), hair="menina", hair_col=hexc("#e8b860"), shirt=MATS["vestido"], pants=MATS["vestido2"],
+     shoe=MATS["sap_menina"], hz=0.74, eye_r=0.053, mw=0.04, mh=0.028, brow=0.015, feet=[(-0.07, 0.0), (0.07, 0.0)],
+     arms=[((-0.2, -0.02, 0.37), (-0.2, -0.05, 0.22), (0, -1, -1)), ((0.2, -0.02, 0.37), (0.2, -0.05, 0.22), (0, -1, -1))]))
 vovo((0.15, 3.3, 0), math.radians(160))
 bezerro((2.55, 4.3, 1.12), math.radians(-18))
 
@@ -511,5 +543,6 @@ scn.cycles.max_bounces = 6; scn.cycles.diffuse_bounces = 3; scn.cycles.glossy_bo
 scn.cycles.blur_glossy = 1.0; scn.cycles.sample_clamp_indirect = 8.0
 scn.view_settings.view_transform = "AgX"; scn.view_settings.look = "AgX - Punchy"; scn.view_settings.exposure = -0.1
 r.image_settings.file_format = "PNG"; r.filepath = OUT
-bpy.ops.render.render(write_still=True)
-print("ok", OUT)
+if not os.environ.get("NORENDER"):
+    bpy.ops.render.render(write_still=True)
+    print("ok", OUT)
