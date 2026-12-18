@@ -22,11 +22,14 @@ function voice(name, t) {
   return 0;
 }
 function songAt(t) { for (const k of ['ida', 'volta', 'fim']) { const m = M[k]; if (m && t >= m.t0 && t < m.t0 + m.dur) return { k, m, u: t - m.t0 }; } return null; }
-function songE(t) { const s = songAt(t); if (!s) return 0; const v = s.m.vox, i = Math.floor(s.u * 100); if (i >= v.length) return 0; let a = 0; for (let k = -2; k <= 2; k++) a += v[Math.max(0, Math.min(v.length - 1, i + k))]; return a / 5; }
-const beat = (t) => { const s = songAt(t); return s ? (s.u - s.m.beat0) * (s.m.bpm < 105 ? s.m.bpm * 2 : s.m.bpm) / 60 : t * 2; };
+function songE(name, t) { const s = songAt(t); if (!s) return 0; const v = (s.m.boca || {})[name] || [], i = Math.floor(s.u * 100); if (i >= v.length) return 0; let a = 0; for (let k = -2; k <= 2; k++) a += v[Math.max(0, Math.min(v.length - 1, i + k))]; return a / 5; }
+const beat = (t) => { const s = songAt(t); return s ? (s.u - s.m.beat0) * s.m.bpm / 60 : t * 2; };
+// abertura: a animação do teste aprovado é esticada para caber as falas novas ([tempo real, tempo da animação])
+let REAL = 0;
+function warp(t) { const A = D.abertura; if (!A || t >= T.ida) return t; for (let i = 0; i + 1 < A.length; i++) if (t <= A[i + 1][0]) return lerp(A[i][1], A[i + 1][1], (t - A[i][0]) / Math.max(1e-3, A[i + 1][0] - A[i][0])); return Math.min(t, 22.59); }
 
 // ---- mundos: quando cada um aparece ----
-const TROCA1 = T.ida + 11.2, TROCA2 = T.volta + 13.4, TR = 3.2;   // a transformação (círculo mágico que cresce)
+const TROCA1 = T.ida + (M.ida ? M.ida.refrao : 12) - 0.8, TROCA2 = T.volta + (M.volta ? M.volta.refrao : 12) - 0.8, TR = 3.2;   // a transformação (círculo mágico que cresce)
 const IRIS = T.viagem;                                          // navio → ilha (íris que fecha e abre)
 const SWAP = IRIS + 1.15;
 const pirataK = (t) => sm((t - TROCA1 - 1.4) / 0.7) * (1 - sm((t - TROCA2 - 1.4) / 0.7));
@@ -80,7 +83,7 @@ function at(name, t) {
 // ---- poses ----
 const UP2 = (p, w = 0) => { p.armL = [-80, -190, -92 + w, -250]; p.armR = [80, -190, 92 - w, -250]; };
 function pose(name, t) {
-  const A = at(name, t), v = voice(name, t), se = songE(t), S = songAt(t);
+  const A = at(name, t), v = voice(name, t < T.ida ? REAL : t), se = songE(name, t), S = songAt(t);
   const p = { t, blink: blinkAt(t, name.length), look: [0, 0], mouth: v, legs: [0, 0], tilt: 0, turn: 0, pirata: pirataK(t) };
   let dy = 0, lean = 0, sq = 1, rollBall = null, hold = null;
   const speaking = falas.find(l => t >= l.t0 && t <= l.t0 + l.dur + 0.1);
@@ -365,7 +368,7 @@ const I = T.ida, V = T.volta, F = T.fim;
 const SHOTS = [[0, 960, 560, 1.0, 1.0], [1.0, 360, 760, 2.1, 2.2], [3.9, 1600, 760, 2.0, 2.1], [7.0, 1180, 790, 2.0, 2.15], [8.4, 960, 700, 1.25, 1.3],
   [11.4, 900, 850, 1.85, 1.9], [14.3, 1150, 800, 2.6, 2.7], [16.3, 960, 820, 2.6, 2.7], [18.1, 760, 790, 2.5, 2.6], [21.7, 900, 820, 1.6, 1.7],
   // música "Imagina": dança e o quintal vira navio
-  [I, 900, 760, 1.35, 1.45], [I + 4.5, 900, 820, 1.9, 2.0], [TROCA1 - 0.6, 960, 600, 1.0, 1.0], [TROCA1 + TR + 1, 900, 820, 1.7, 1.8], [I + 18.5, 960, 620, 1.08, 1.15],
+  [I, 900, 760, 1.35, 1.45], [I + 4.5, 900, 820, 1.9, 2.0], [TROCA1 - 0.6, 960, 600, 1.0, 1.0], [TROCA1 + TR + 1, 900, 820, 1.7, 1.8], [I + 24, 960, 620, 1.08, 1.15],
   // navio
   [T.navio0, 960, 700, 1.2, 1.25], [T.f8, 760, 780, 2.4, 2.5], [T.f9, 1150, 790, 2.4, 2.5], [T.f10, 960, 810, 2.4, 2.5], [T.mapa, 760, 800, 2.2, 2.5],
   [T.f12, 1000, 700, 1.4, 1.4], [T.sobe, 820, 540, 1.1, 1.15], [T.f13, 590, 40, 2.2, 2.4], [T.x1, 1100, 560, 1.1, 1.1], [T.f15, 960, 680, 1.25, 1.3],
@@ -395,7 +398,8 @@ function cam(t) {
 
 const IMG = { quintal: 'iq', navio: 'in', ilha: 'ii' };
 function frame(t) {
-  const tc = Math.floor(t * 12) / 12;
+  REAL = Math.floor(t * 12) / 12; t = warp(t);
+  const tc = t < T.ida ? warp(REAL) : Math.floor(t * 12) / 12;
   const [cx, cy, z] = cam(t);
   const W = mundos(tc);
   // balanço do navio

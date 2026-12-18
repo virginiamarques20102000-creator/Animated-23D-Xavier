@@ -1,9 +1,8 @@
 """Monta a linha do tempo da história completa de "A Turma do Quintal" (piratas) a partir da duração real
 de cada fala e de cada música. Gera o JSON que o desenho (historia.js) e a mixagem (historia_mix.py) usam.
-Uso: python3 historia_plan.py <pasta_vozes> <ida.wav> <volta.wav> <fim.wav> <saida.json> [dur_ida dur_volta dur_fim]"""
+Uso: python3 historia_plan.py <pasta_vozes> <pasta_musicas> <saida.json>"""
 import sys, json, subprocess, numpy as np
-voz, ida, volta, fim, out = sys.argv[1:6]
-durs = [float(x) for x in sys.argv[6:9]] if len(sys.argv) > 8 else [24.0, 22.0, 26.0]
+voz, mus, out = sys.argv[1:4]
 falas = json.load(open(f"{voz}/falas.json"))["falas"]
 
 def env(path):  # energia da voz a cada 10 ms (para a boca)
@@ -11,13 +10,20 @@ def env(path):  # energia da voz a cada 10 ms (para a boca)
     n = len(a) // 220; e = np.sqrt((a[: n * 220].reshape(n, 220) ** 2).mean(1))
     return [round(float(x), 2) for x in np.clip(e / (np.percentile(e, 92) + 1e-6), 0, 1)]
 
-def song(path, dur):
-    j = path.replace(".wav", "_dados.json")
-    subprocess.run(["python3", "audio/estrela_dados.py", path, j, str(dur)], check=True, capture_output=True)
-    d = json.load(open(j)); d["arquivo"] = path; d["dur"] = dur; return d
+musicas = {k: json.load(open(f"{mus}/{k}.json")) for k in ["ida", "volta", "fim"]}
+
+# abertura: as ações do teste aprovado foram feitas para falas mais curtas; esticamos o tempo da animação
+# entre as falas (mesmos intervalos de ação, falas com a duração nova) → âncoras [tempo novo, tempo antigo]
+VELHO_T = [2.7, 5.4, 8.0, 11.6, 14.4, 16.4, 18.2, 21.8]
+VELHO_D = [1.08, 1.68, 2.57, 2.54, 1.81, 1.47, 3.4, 0.61]
+anc = [[0.0, 0.0]]; t = VELHO_T[0]; t0s = {}
+for i in range(8):
+    if i: t += max(0.25, VELHO_T[i] - (VELHO_T[i - 1] + VELHO_D[i - 1]))
+    anc.append([round(t, 2), VELHO_T[i]]); t0s[i] = round(t, 2); t += falas[i]["dur"]
+    anc.append([round(t, 2), VELHO_T[i] + VELHO_D[i]])
+t += 0.2; anc.append([round(t, 2), 22.6])
 
 # roteiro: ("f", índice da fala, pausa antes) | ("p", rótulo, duração) | ("m", nome da música)
-ABERTURA = [2.7, 5.4, 8.0, 11.6, 14.4, 16.4, 18.2, 21.8]  # igual ao teste aprovado
 ROTEIRO = [
     ("m", "ida"),
     ("p", "navio0", 1.0), ("f", 8, 0), ("f", 9, 0.35), ("f", 10, 0.35), ("p", "mapa", 0.7), ("f", 11, 0),
@@ -33,10 +39,7 @@ ROTEIRO = [
     ("p", "casa0", 0.4), ("f", 34, 0), ("f", 35, 0.3), ("f", 36, 0.35), ("f", 37, 0.3), ("p", "x5", 0.5),
     ("m", "fim"),
 ]
-musicas = {"ida": song(ida, durs[0]), "volta": song(volta, durs[1]), "fim": song(fim, durs[2])}
-T = {}; t0s = {}
-for i, t in enumerate(ABERTURA): t0s[i] = t
-t = ABERTURA[7] + falas[7]["dur"] + 0.15
+T = {}
 for it in ROTEIRO:
     if it[0] == "f":
         t += it[2]; t0s[it[1]] = round(t, 2); T[f"f{it[1]}"] = round(t, 2); t += falas[it[1]]["dur"]
@@ -46,7 +49,5 @@ for it in ROTEIRO:
         T[it[1]] = round(t, 2); musicas[it[1]]["t0"] = round(t, 2); t += musicas[it[1]]["dur"]
 T["fimVideo"] = round(t, 2)
 for i, f in enumerate(falas): f["t0"] = t0s[i]; f["env"] = env(f"{voz}/{i:02d}.wav"); T.setdefault(f"f{i}", t0s[i])
-for k in ["dur"]: pass
-json.dump({"dur": round(t, 2), "T": T, "falas": falas, "musicas": musicas}, open(out, "w"))
-print(f"duração total {t:.1f}s")
-for k, v in T.items(): print(f"  {k:10s} {v:7.2f}")
+json.dump({"dur": round(t, 2), "T": T, "abertura": anc, "falas": falas, "musicas": musicas}, open(out, "w"))
+print(f"duração total {t:.1f}s  (ida {T['ida']:.1f}, volta {T['volta']:.1f}, fim {T['fim']:.1f})")
