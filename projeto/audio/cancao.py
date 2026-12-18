@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from quintal_vozes_fish import tts, VOZ
 
 SR = 48000; BPM = 120; SPB = 60 / BPM; BAR = 4 * SPB
-TRANSP = {"pingo": -5, "zuzu": -5, "tata": -17}      # melodias escritas "em Dó"; tocadas em Sol
+TRANSP = {"pingo": -5, "zuzu": -5, "tata": -17, "boi": -17}      # melodias escritas "em Dó"; tocadas em Sol
 NOTE = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 def midi(n):
     s = 1 if "#" in n else 0; return 12 * (int(n[-1]) + 1) + NOTE[n[0]] + s
@@ -41,6 +41,14 @@ SONGS = {
    lines=[
     (1, "todos", [("Boi boi boi", "G5:1 E5:1 G5:1"), ("boi da cara preta", "G5:.5 A5:.5 G5:.5 F5:.5 E5:.5 D5:1.5")]),
     (3, "todos", [("é nosso amigo", "E5:.5 F5:.5 G5:.5 A5:.5 G5:.5 F5:.5"), ("não precisa ter careta", "F5:.5 E5:.5 D5:.5 E5:.5 F5:.5 E5:.5 D5:.5 C5:1.5")]),
+   ]),
+ "boi_ep": dict(bars=10, refrao=1, chords="C C G F C C G F G F C C".split(), hook="G5 E5 G5 G5 A5 G5 F5 E5".split(),
+   lines=[
+    (1, "todos", [("Boi boi boi", "G5:1 E5:1 G5:1"), ("boi da cara preta", "G5:.5 A5:.5 G5:.5 F5:.5 E5:.5 D5:1.5")]),
+    (3, "todos", [("é nosso amigo", "E5:.5 F5:.5 G5:.5 A5:.5 G5:.5 F5:.5"), ("não precisa ter careta", "F5:.5 E5:.5 D5:.5 E5:.5 F5:.5 E5:.5 D5:.5 C5:1.5")]),
+    (5, "boi", [("Eu sou o boi", "E5:.5 F5:.5 G5:.5 G5:1.5"), ("boi da cara preta", "G5:.5 A5:.5 G5:.5 F5:.5 E5:.5 D5:1.5")]),
+    (7, "todos", [("vem brincar com a gente", "E5:.5 F5:.5 G5:.5 A5:.5 G5:.5 F5:.5 E5:.5"), ("boi da cara preta", "F5:.5 E5:.5 D5:.5 E5:.5 D5:.5 C5:1.5")]),
+    (9, "todos", [("é nosso amigo", "E5:.5 F5:.5 G5:.5 A5:.5 G5:.5 F5:.5"), ("não precisa ter careta", "F5:.5 E5:.5 D5:.5 E5:.5 F5:.5 E5:.5 D5:.5 C5:2.5")]),
    ]),
  "fim": dict(bars=11, refrao=1, chords="C C G C F G C G C F G C".split(),
    lines=[
@@ -278,7 +286,7 @@ def reverb(x, sec=1.2, mix=0.18):
 def fazer(nome, outdir):
     S = SONGS[nome]; nb = S["bars"] + 1; N = int((nb * BAR + 2.5) * SR)
     trilha = {k: np.zeros(N) for k in ["uke", "bass", "glock", "drum", "clap"]}
-    vozes = {k: np.zeros(N) for k in ["pingo", "zuzu", "tata"]}
+    vozes = {k: np.zeros(N) for k in ["pingo", "zuzu", "tata", "boi"]}
     def put(buf, sig, t0, amp=1.0):
         i = int(t0 * SR); e = min(N, i + len(sig))
         if e > i and i >= 0: buf[i:e] += amp * sig[: e - i]

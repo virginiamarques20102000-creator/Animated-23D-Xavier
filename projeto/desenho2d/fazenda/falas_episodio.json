@@ -1,0 +1,124 @@
+{
+ "falas": [
+  {
+   "quem": "pingo",
+   "texto": "Bom dia, quintal! Que dia bonito!"
+  },
+  {
+   "quem": "zuzu",
+   "texto": "Bom dia, Pingo! Dormiu bem?"
+  },
+  {
+   "quem": "tata",
+   "texto": "Ei, me esperem! Já tô chegando!"
+  },
+  {
+   "quem": "pingo",
+   "texto": "E aí, turma... qual vai ser a nossa aventura hoje?"
+  },
+  {
+   "quem": "zuzu",
+   "texto": "Hmm... eu queria conhecer um monte de bichinhos!"
+  },
+  {
+   "quem": "tata",
+   "texto": "E eu queria ver de onde vem o ovo!"
+  },
+  {
+   "quem": "pingo",
+   "texto": "Já sei! Vamos pra uma fazenda! Bora imaginar?"
+  },
+  {
+   "quem": "todos",
+   "texto": "Imagina!"
+  },
+  {
+   "quem": "pingo",
+   "texto": "Chegamos! Bem-vindos à fazenda!"
+  },
+  {
+   "quem": "zuzu",
+   "texto": "Olha quantas galinhas! Oi, dona galinha!"
+  },
+  {
+   "quem": "tata",
+   "texto": "Deixa comigo! Eu vou pegar os ovos no ninho."
+  },
+  {
+   "quem": "tata",
+   "texto": "Ué... esse ovo tá piando!"
+  },
+  {
+   "quem": "zuzu",
+   "texto": "É um pintinho! Ele acha que você é a mamãe dele!"
+  },
+  {
+   "quem": "pingo",
+   "texto": "Agora vamos dar água pros bichinhos!"
+  },
+  {
+   "quem": "pingo",
+   "texto": "Ops! Acho que quem tomou banho fui eu!"
+  },
+  {
+   "quem": "tata",
+   "texto": "Ai, ai, ai! É o Boi da Cara Preta!"
+  },
+  {
+   "quem": "boi",
+   "texto": "Não precisa ter medo... Eu só queria um amigo."
+  },
+  {
+   "quem": "zuzu",
+   "texto": "Boizinho, por que você tá chorando?"
+  },
+  {
+   "quem": "boi",
+   "texto": "Todo mundo foge de mim por causa da minha cara preta... mas eu só gosto de brincar!"
+  },
+  {
+   "quem": "pingo",
+   "texto": "Ele tá triste! Vamos cantar pra ele!"
+  },
+  {
+   "quem": "boi",
+   "texto": "Muuu! Que música linda! Subam aqui, vamos passear!"
+  },
+  {
+   "quem": "tata",
+   "texto": "Uhuul! Segura firme, pintinho!"
+  },
+  {
+   "quem": "boi",
+   "texto": "Obrigado, turma! Agora eu tenho amigos de verdade."
+  },
+  {
+   "quem": "pingo",
+   "texto": "E a gente aprendeu: não dá pra julgar ninguém pela cara!"
+  },
+  {
+   "quem": "zuzu",
+   "texto": "Olhem, o sol tá se pondo. Tá na hora de voltar pro quintal."
+  },
+  {
+   "quem": "boi",
+   "texto": "Até amanhã, turminha! Voltem sempre!"
+  },
+  {
+   "quem": "tata",
+   "texto": "Ufa! Que aventura! Mas... cadê o pintinho?"
+  },
+  {
+   "quem": "zuzu",
+   "texto": "Olha ele aí, na sua cabeça! Ele veio junto!"
+  },
+  {
+   "quem": "pingo",
+   "texto": "Foi uma aventura incrível. Amanhã tem mais!"
+  },
+  {
+   "quem": "todos",
+   "texto": "Tchau, tchau!"
+  }
+ ]
+}
