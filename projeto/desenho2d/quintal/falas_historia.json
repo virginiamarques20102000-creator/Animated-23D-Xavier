@@ -1,0 +1,194 @@
+{
+ "falas": [
+  {
+   "id": "a0",
+   "quem": "pingo",
+   "texto": "Bom dia, quintal!"
+  },
+  {
+   "id": "a1",
+   "quem": "zuzu",
+   "texto": "Quá-quá! Bom dia, Pingo!"
+  },
+  {
+   "id": "a2",
+   "quem": "tata",
+   "texto": "Ei! Me esperem, pessoal!"
+  },
+  {
+   "id": "a3",
+   "quem": "pingo",
+   "texto": "E aí, turma... qual vai ser a nossa aventura hoje?"
+  },
+  {
+   "id": "a4",
+   "quem": "zuzu",
+   "texto": "Hum... eu queria navegar no mar!"
+  },
+  {
+   "id": "a5",
+   "quem": "tata",
+   "texto": "E eu queria achar um tesouro!"
+  },
+  {
+   "id": "a6",
+   "quem": "pingo",
+   "texto": "Já sei! A gente vai ser piratas! Vamos imaginar!"
+  },
+  {
+   "id": "a7",
+   "quem": "todos",
+   "texto": "Imagina!"
+  },
+  {
+   "id": "n0",
+   "quem": "pingo",
+   "texto": "Ahoy, marujos! Eu sou o Capitão Pingo!"
+  },
+  {
+   "id": "n1",
+   "quem": "zuzu",
+   "texto": "E eu sou a marujinha Zuzu! Quá-quá!"
+  },
+  {
+   "id": "n2",
+   "quem": "tata",
+   "texto": "E eu sou o pirata Tatá... e tô com fome!"
+  },
+  {
+   "id": "n3",
+   "quem": "pingo",
+   "texto": "Olhem! O mapa do tesouro! O xis fica na Ilha do Coqueiro!"
+  },
+  {
+   "id": "n4",
+   "quem": "zuzu",
+   "texto": "Deixa que eu olho lá de cima!"
+  },
+  {
+   "id": "n5",
+   "quem": "zuzu",
+   "texto": "Terra à vista! Terra à vista!"
+  },
+  {
+   "id": "n6",
+   "quem": "tata",
+   "texto": "Opa... que onda grande é aquela?"
+  },
+  {
+   "id": "n7",
+   "quem": "todos",
+   "texto": "Segura firme!"
+  },
+  {
+   "id": "n8",
+   "quem": "tata",
+   "texto": "Uhuuul! De novo! De novo!"
+  },
+  {
+   "id": "i0",
+   "quem": "pingo",
+   "texto": "Chegamos na Ilha do Coqueiro! Agora é só achar o xis!"
+  },
+  {
+   "id": "i1",
+   "quem": "zuzu",
+   "texto": "Achei um xis! Tá aqui na areia!"
+  },
+  {
+   "id": "i2",
+   "quem": "tata",
+   "texto": "Deixa comigo! Cavar é comigo mesmo!"
+  },
+  {
+   "id": "i3",
+   "quem": "tata",
+   "texto": "Achei! É o tesouro... ah, não! É uma bota velha!"
+  },
+  {
+   "id": "i4",
+   "quem": "zuzu",
+   "texto": "Eca! Tem um peixinho morando nela!"
+  },
+  {
+   "id": "i5",
+   "quem": "pingo",
+   "texto": "Calma, turma! Vamos tentar ali perto do coqueiro!"
+  },
+  {
+   "id": "i6",
+   "quem": "tata",
+   "texto": "Lá vou eu de novo!"
+  },
+  {
+   "id": "i7",
+   "quem": "tata",
+   "texto": "Ai, ai, ai! Um caranguejo beliscou meu rabinho!"
+  },
+  {
+   "id": "i8",
+   "quem": "zuzu",
+   "texto": "Pingo... acho que o mapa tá de cabeça pra baixo!"
+  },
+  {
+   "id": "i9",
+   "quem": "pingo",
+   "texto": "Ops! Hehe... então o xis é do outro lado!"
+  },
+  {
+   "id": "i10",
+   "quem": "todos",
+   "texto": "Pro outro lado!"
+  },
+  {
+   "id": "i11",
+   "quem": "tata",
+   "texto": "Agora vai! Achei uma coisa bem dura!"
+  },
+  {
+   "id": "i12",
+   "quem": "pingo",
+   "texto": "O baú do tesouro!"
+  },
+  {
+   "id": "i13",
+   "quem": "zuzu",
+   "texto": "Abre, abre, abre!"
+  },
+  {
+   "id": "i14",
+   "quem": "todos",
+   "texto": "Biscoitos de estrela!"
+  },
+  {
+   "id": "i15",
+   "quem": "pingo",
+   "texto": "O melhor tesouro é aquele que a gente divide com os amigos!"
+  },
+  {
+   "id": "i16",
+   "quem": "zuzu",
+   "texto": "Turma... o sol tá indo embora. Hora de voltar pro quintal!"
+  },
+  {
+   "id": "f0",
+   "quem": "tata",
+   "texto": "Ai, ai... imaginar dá uma fome!"
+  },
+  {
+   "id": "f1",
+   "quem": "zuzu",
+   "texto": "Que tal um lanchinho com biscoito de estrela?"
+  },
+  {
+   "id": "f2",
+   "quem": "pingo",
+   "texto": "Foi a melhor aventura! E amanhã tem mais!"
+  },
+  {
+   "id": "f3",
+   "quem": "todos",
+   "texto": "Tchau, tchau!"
+  }
+ ]
+}

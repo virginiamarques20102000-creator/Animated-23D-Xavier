@@ -5,6 +5,8 @@
 <script>
 const c = new URLSearchParams(location.search).get('c');
 if (c === 'fundo') document.getElementById('s').innerHTML = cenario();
+else if (c === 'navio') document.getElementById('s').innerHTML = cenarioNavio();
+else if (c === 'ilha') document.getElementById('s').innerHTML = cenarioIlha();
 else { document.getElementById('s').setAttribute('width', 1920); document.getElementById('s').setAttribute('height', 1080);
   const d = cenario(); document.getElementById('s').innerHTML = d.slice(0, d.indexOf('</defs>') + 7) + acabamento(); }
 </script></body></html>

@@ -87,6 +87,12 @@ function pingo(p) {
   s += `<rect x="-8" y="-207" width="16" height="15" rx="3" fill="#fff" stroke="${OL}" stroke-width="3.5"/>`;
   s += `<ellipse cx="0" cy="-240" rx="15" ry="11" fill="#c9787e" stroke="${OL}" stroke-width="4"/>`;
   s += `</g>`;
+  if (p.pirata) { // chapéu de capitão pirata (tricórnio com estrela)
+    const k = p.pirata;
+    s += `<g transform="translate(0 -322) scale(${f(k)})"><path d="M-96 10 C -70 -20, -40 -70, 0 -72 C 40 -70, 70 -20, 96 10 C 60 -6, 30 -2, 0 8 C -30 -2, -60 -6, -96 10Z" fill="${G('#3c3340')}" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/>` +
+      `<path d="M-90 6 C -60 -8, -30 -4, 0 4 C 30 -4, 60 -8, 90 6" fill="none" stroke="#e2bf5a" stroke-width="5"/>` +
+      `<path d="M0 -50 l6 12 l13 2 l-10 9 l3 13 l-12 -7 l-12 7 l3 -13 l-10 -9 l13 -2z" fill="#f1dc9a" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/></g>`;
+  }
   s += `</g>`;
   return s;
 }
@@ -131,6 +137,12 @@ function zuzu(p) {
   s += `<path d="M-36 -186 C -22 -204, 22 -204, 36 -186 C 20 -176, -20 -176, -36 -186Z" fill="${BEAK}" stroke="${OL}" stroke-width="4.5" stroke-linejoin="round"/>`;
   s += `</g>`;
   s += `<path d="M-8 -196 l4 0 M6 -196 l4 0" stroke="${OL}" stroke-width="3" stroke-linecap="round"/>`;
+  if (p.pirata) { // lenço de pirata vermelho de bolinhas
+    const k = p.pirata;
+    s += `<g transform="translate(0 -262) scale(${f(k)})"><path d="M-70 18 C -66 -30, -30 -54, 0 -54 C 30 -54, 66 -30, 70 18 C 40 4, -40 4, -70 18Z" fill="${G('#c8473a')}" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/>` +
+      `<path d="M62 8 L96 -4 L92 26 Z M62 8 L100 22 L80 44Z" fill="#c8473a" stroke="${OL}" stroke-width="3.5" stroke-linejoin="round"/>` +
+      `<circle cx="-30" cy="-20" r="6" fill="#f3e6cf"/><circle cx="6" cy="-36" r="6" fill="#f3e6cf"/><circle cx="34" cy="-14" r="6" fill="#f3e6cf"/><circle cx="-6" cy="-6" r="5" fill="#f3e6cf"/></g>`;
+  }
   s += `</g>`;
   return s;
 }
@@ -179,6 +191,11 @@ function tata(p) {
   s += `<path d="M-17 -200 Q0 -196 17 -200" fill="none" stroke="${SKD}" stroke-width="3"/>`;
   s += `<ellipse cx="0" cy="-180" rx="11" ry="7" fill="#3a2420" stroke="${OL}" stroke-width="3"/>`;
   s += `</g>`;
+  if (p.pirata) { // tapa-olho e argolinha de ouro
+    const k = p.pirata, tx = (p.turn || 0) * 24;
+    s += `<g opacity="${f(Math.min(1, k))}"><path d="M-64 -262 L${f(52 + tx)} -222" stroke="${OL}" stroke-width="3.5"/><ellipse cx="${f(27 + tx)}" cy="-238" rx="20" ry="17" fill="#2a2226" stroke="${OL}" stroke-width="3"/>` +
+      `<circle cx="66" cy="-262" r="9" fill="none" stroke="#e2bf5a" stroke-width="4"/></g>`;
+  }
   s += `</g>`;
   return s;
 }

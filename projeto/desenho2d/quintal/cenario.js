@@ -92,3 +92,72 @@ function cenario() {
 function acabamento() {
   return `<rect width="1920" height="1080" filter="url(#manchas)" opacity="0.18"/><rect width="1920" height="1080" filter="url(#papelV)"/><rect width="1920" height="1080" fill="url(#vinheta)"/><rect width="1920" height="1080" fill="#f0c890" opacity="0.07"/>`;
 }
+
+// ---------------- mundo imaginado 1: o navio pirata no mar ----------------
+function baseDefs(extra) { const d = cenario(); return d.slice(0, d.indexOf('</defs>')) + (extra || '') + '</defs>'; }
+function ceuMar(s, horiz) {
+  s += `<defs><linearGradient id="ceuMar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb2d0"/><stop offset="0.7" stop-color="#c6e0e2"/><stop offset="1" stop-color="#eee6c4"/></linearGradient>
+    <linearGradient id="mar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f9fb4"/><stop offset="1" stop-color="#2f6a85"/></linearGradient></defs>`;
+  s += `<g filter="url(#aquarela)"><rect width="1920" height="${horiz + 20}" fill="url(#ceuMar)"/></g><circle cx="1500" cy="170" r="190" fill="url(#solM)"/>`;
+  s += `<g filter="url(#aquarela)" opacity="0.9" fill="#f6f1e2"><path d="M200 220 C 260 170, 380 170, 440 200 C 500 160, 620 170, 650 220 C 600 240, 280 250, 200 220Z"/><path d="M980 140 C 1040 110, 1140 110, 1180 140 C 1240 115, 1330 130, 1350 160 C 1260 180, 1040 180, 980 140Z"/></g>`;
+  s += `<g filter="url(#aquarela)"><rect y="${horiz}" width="1920" height="${1100 - horiz}" fill="url(#mar)"/></g>`;
+  s += hatch('cpMarH', [0, horiz, 1920, 1100 - horiz], { col: '#e8f3f2', w: 2.4, n: 220, ang: 0, len: 46, op: 0.55, seed: 31, jit: 0.15 });
+  s += hatch('cpMarH', [0, horiz, 1920, 1100 - horiz], { col: '#24506a', w: 2, n: 260, ang: 4, len: 30, op: 0.35, seed: 32, jit: 0.2 });
+  return s;
+}
+function cenarioNavio() {
+  const H = 560;
+  let s = baseDefs(`<clipPath id="cpMarH"><rect y="${H}" width="1920" height="${1100 - H}"/></clipPath>
+    <clipPath id="cpConves"><path d="M-40 760 L1960 760 L1960 1100 L-40 1100Z"/></clipPath>
+    <clipPath id="cpVela"><path d="M330 120 Q560 80 790 120 Q830 330 790 540 Q560 500 330 540 Q290 330 330 120Z"/></clipPath>`);
+  s = ceuMar(s, H);
+  // ilha ao longe (a "terra à vista")
+  s += `<g filter="url(#aquarela)"><path d="M1560 ${H + 4} C 1600 ${H - 30}, 1700 ${H - 36}, 1760 ${H + 4}Z" fill="#c9b27a"/><path d="M1650 ${H - 20} q-4 -40 6 -60" stroke="#6a4a30" stroke-width="5" fill="none"/><path d="M1656 ${H - 80} q-30 0 -40 14 M1656 ${H - 80} q30 -2 40 14 M1656 ${H - 80} q-10 -20 -30 -22 M1656 ${H - 80} q14 -20 34 -18" stroke="#4f7a3a" stroke-width="7" fill="none" stroke-linecap="round"/></g>`;
+  // mastro, vela e cesto da gávea
+  s += `<g filter="url(#aquarela)"><rect x="540" y="-20" width="40" height="800" fill="#7a5236"/><rect x="300" y="100" width="520" height="22" rx="8" fill="#6a4630"/><rect x="310" y="530" width="500" height="18" rx="8" fill="#6a4630"/>
+    <path d="M330 120 Q560 80 790 120 Q830 330 790 540 Q560 500 330 540 Q290 330 330 120Z" fill="#efe3c6"/>
+    <path d="M470 60 L650 60 L630 110 L490 110Z" fill="#8a6446"/></g>`;
+  s += hatch('cpVela', [290, 80, 560, 470], { col: '#c9b48e', w: 1.6, n: 120, ang: 85, len: 40, op: 0.35, seed: 33 });
+  s += `<g filter="url(#lapis)" fill="none" stroke="#3b2a1e" stroke-width="2.4" opacity="0.8" stroke-linejoin="round"><path d="M330 120 Q560 80 790 120 Q830 330 790 540 Q560 500 330 540 Q290 330 330 120Z"/><path d="M540 -20 L540 780 M580 -20 L580 780"/><path d="M470 60 L650 60 L630 110 L490 110Z"/>
+    <path d="M330 120 L120 740 M790 120 L1000 740" stroke-width="1.8"/></g>`;
+  s += `<g transform="translate(560 320)"><circle r="70" fill="#f3e9d2" stroke="#3b2a1e" stroke-width="3"/><path d="M-30 -10 q30 -40 60 0 q0 20 -14 26 l0 14 l-32 0 l0 -14 q-14 -6 -14 -26z" fill="#3b2a1e" opacity="0.85"/><circle cx="-12" cy="-6" r="7" fill="#f3e9d2"/><circle cx="12" cy="-6" r="7" fill="#f3e9d2"/></g>`;
+  // amurada (corrimão do navio) e convés de tábuas
+  let bal = ''; for (let x = -20; x < 1960; x += 60) bal += `<rect x="${x}" y="690" width="22" height="70" rx="8"/>`;
+  s += `<g filter="url(#aquarela)" fill="#9a6a44">${bal}<rect x="-40" y="672" width="2000" height="26" rx="8" fill="#7a5236"/></g>`;
+  s += `<g filter="url(#aquarela)"><path d="M-40 760 L1960 760 L1960 1100 L-40 1100Z" fill="#c4945e"/></g>`;
+  let tab = ''; for (let k = -12; k <= 12; k++) tab += `<path d="M${960 + k * 70} 760 L${960 + k * 190} 1100"/>`;
+  for (const y of [800, 860, 940, 1040]) tab += `<path d="M-40 ${y} L1960 ${y}" opacity="0.5"/>`;
+  s += `<g filter="url(#lapis)" stroke="#6a4630" stroke-width="2.4" fill="none" opacity="0.6">${tab}</g>`;
+  s += hatch('cpConves', [0, 760, 1920, 340], { col: '#8a6440', w: 1.8, n: 500, ang: 0, len: 26, op: 0.35, seed: 34, jit: 0.2 });
+  s += `<g filter="url(#lapis)" fill="none" stroke="#3b2a1e" stroke-width="2.4" opacity="0.8"><path d="M-40 672 L1960 672 M-40 698 L1960 698 M-40 760 L1960 760"/></g>`;
+  // timão (roda do leme) à direita e barril
+  s += `<g transform="translate(1560 720)" filter="url(#lapis)"><rect x="-10" y="0" width="20" height="80" fill="#6a4630" stroke="#3b2a1e" stroke-width="3"/><circle r="70" fill="none" stroke="#7a5236" stroke-width="14"/><circle r="70" fill="none" stroke="#3b2a1e" stroke-width="2.5"/>` +
+    [0, 45, 90, 135].map(a => `<path transform="rotate(${a})" d="M-92 0 L92 0" stroke="#7a5236" stroke-width="10" stroke-linecap="round"/>`).join('') + `<circle r="16" fill="#e2bf5a" stroke="#3b2a1e" stroke-width="3"/></g>`;
+  s += `<g filter="url(#aquarela)"><path d="M180 760 C 170 800, 170 860, 180 900 L 300 900 C 310 860, 310 800, 300 760Z" fill="#a8743f"/></g><g filter="url(#lapis)" fill="none" stroke="#3b2a1e" stroke-width="2.4"><path d="M180 760 C 170 800, 170 860, 180 900 L 300 900 C 310 860, 310 800, 300 760Z M174 790 L306 790 M174 870 L306 870"/></g>`;
+  return s;
+}
+
+// ---------------- mundo imaginado 2: a Ilha do Coqueiro ----------------
+function cenarioIlha() {
+  const H = 520;
+  let s = baseDefs(`<clipPath id="cpMarH"><rect y="${H}" width="1920" height="${700 - H}"/></clipPath><clipPath id="cpAreia"><path d="M-40 690 C 400 660, 1000 680, 1960 650 L1960 1100 L-40 1100Z"/></clipPath>`);
+  s = ceuMar(s, H);
+  // navio ancorado ao longe
+  s += `<g transform="translate(330 560) scale(0.32)" filter="url(#aquarela)"><path d="M-200 0 L200 0 L160 70 L-160 70Z" fill="#7a5236"/><rect x="-8" y="-260" width="16" height="260" fill="#6a4630"/><path d="M-110 -230 Q0 -250 110 -230 Q124 -130 110 -40 Q0 -56 -110 -40 Q-124 -130 -110 -230Z" fill="#efe3c6"/></g>`;
+  // areia
+  s += `<g filter="url(#aquarela)"><path d="M-40 690 C 400 660, 1000 680, 1960 650 L1960 1100 L-40 1100Z" fill="#e6cf98"/><path d="M-40 690 C 400 660, 1000 680, 1960 650 L1960 672 C 1000 700, 400 684, -40 712Z" fill="#f3ead0" opacity="0.8"/></g>`;
+  s += hatch('cpAreia', [0, 650, 1920, 450], { col: '#c2a46a', w: 1.8, n: 700, ang: 10, len: 14, op: 0.45, seed: 41, jit: 1 });
+  // pedra à esquerda
+  s += `<g filter="url(#aquarela)"><path d="M120 900 C 110 820, 170 770, 250 780 C 330 770, 380 830, 370 900Z" fill="#9a958a"/></g><g filter="url(#lapis)" fill="none" stroke="#3b2a1e" stroke-width="2.4" opacity="0.8"><path d="M120 900 C 110 820, 170 770, 250 780 C 330 770, 380 830, 370 900Z M200 800 q20 30 10 70"/></g>`;
+  // coqueiro grande à direita
+  s += `<g filter="url(#aquarela)"><path d="M1480 900 C 1490 760, 1470 600, 1420 420 L1450 416 C 1510 600, 1530 760, 1530 900Z" fill="#9a7550"/></g>`;
+  let fol = ''; for (const [a, l] of [[-160, 260], [-130, 240], [-100, 200], [-60, 230], [-25, 260], [10, 230], [-80, 180]]) { const r = a * Math.PI / 180, x2 = 1435 + Math.cos(r) * l, y2 = 418 + Math.sin(r) * l * 0.6 + 70; fol += `<path d="M1435 418 Q${R2(1435 + Math.cos(r) * l * 0.5)} ${R2(418 + Math.sin(r) * l * 0.5 - 50)} ${R2(x2)} ${R2(y2)}"/>`; }
+  s += `<g filter="url(#aquarela)" fill="none" stroke="#5d8a3a" stroke-width="34" stroke-linecap="round">${fol}</g><g filter="url(#lapis)" fill="none" stroke="#2f4a1e" stroke-width="2.4" opacity="0.7">${fol}</g>`;
+  s += `<g filter="url(#lapis)"><circle cx="1422" cy="440" r="20" fill="#7a5236" stroke="#3b2a1e" stroke-width="2.5"/><circle cx="1452" cy="446" r="20" fill="#7a5236" stroke="#3b2a1e" stroke-width="2.5"/><circle cx="1436" cy="466" r="20" fill="#7a5236" stroke="#3b2a1e" stroke-width="2.5"/></g>`;
+  s += `<g filter="url(#lapis)" fill="none" stroke="#3b2a1e" stroke-width="2.4" opacity="0.8"><path d="M1480 900 C 1490 760, 1470 600, 1420 420 M1530 900 C 1530 760, 1510 600, 1450 416"/></g>`;
+  // conchinhas
+  const r = rng(44); let c = '';
+  for (let i = 0; i < 12; i++) { const x = r() * 1920, y = 760 + r() * 300; c += `<path transform="translate(${R2(x)} ${R2(y)})" d="M-10 0 Q0 -16 10 0 Z" fill="${['#f3d4c6', '#efe3c6', '#e8b8a0'][i % 3]}" stroke="#3b2a1e" stroke-width="1.8"/>`; }
+  s += `<g filter="url(#lapis)">${c}</g>`;
+  return s;
+}

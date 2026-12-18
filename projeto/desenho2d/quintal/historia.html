@@ -1,0 +1,28 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}svg{display:block}</style></head><body>
+<svg id="s" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+<defs><filter id="blush"><feGaussianBlur stdDeviation="5"/></filter><filter id="sombraChao"><feGaussianBlur stdDeviation="8"/></filter>
+<radialGradient id="brilho" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff4c8" stop-opacity="0.9"/><stop offset="0.3" stop-color="#ffe08a" stop-opacity="0.45"/><stop offset="1" stop-color="#ffd25a" stop-opacity="0"/></radialGradient>
+<radialGradient id="revG" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff"/><stop offset="0.9" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
+<mask id="mRev" maskUnits="userSpaceOnUse" x="-3000" y="-3000" width="8000" height="8000"><circle id="revC" cx="960" cy="760" r="0" fill="url(#revG)"/></mask>
+<filter id="tinta" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/></filter>
+<clipPath id="cpBuraco" clipPathUnits="userSpaceOnUse"><path d="M0 0 L1920 0 L1920 1080 L1300 1080 L1300 900 C 1260 920, 1100 920, 1060 900 L1060 1080 L0 1080Z"/></clipPath>
+<clipPath id="cpAcimaAmurada" clipPathUnits="userSpaceOnUse"><rect x="-300" y="-300" width="2600" height="990"/></clipPath>
+</defs><defs id="gdefs"></defs>
+<g id="mundo">
+  <rect x="-1000" y="-1000" width="4000" height="3000" fill="#5f9fb4"/>
+  <g id="w_quintal"><image href="../../out/quintal/camadas/fundo.png" x="-1" y="-1" width="1922" height="1082"/><g id="p_quintal"></g></g>
+  <g id="w_navio" display="none"><image href="../../out/quintal/camadas/navio.png" x="-1" y="-1" width="1922" height="1082"/><g id="p_navio"></g></g>
+  <g id="w_ilha" display="none"><image href="../../out/quintal/camadas/ilha.png" x="-1" y="-1" width="1922" height="1082"/><g id="p_ilha"></g></g>
+  <g id="atores"></g><g id="frente"></g>
+</g>
+<rect id="tarde" width="1920" height="1080" fill="#ff8a3a" opacity="0" style="mix-blend-mode:multiply"/>
+<path id="iris" fill="#120c08" fill-rule="evenodd" d=""/>
+<image href="../../out/quintal/camadas/papel.png" width="1920" height="1080"/>
+<g id="titulo" opacity="0" font-family="FreeSerif, DejaVu Serif, serif" font-weight="bold" font-style="italic" text-anchor="middle" transform="translate(960 190)">
+  <text y="0" font-size="120" fill="#f6e7c4" stroke="#4a2e1a" stroke-width="14" stroke-linejoin="round" paint-order="stroke">A Turma do Quintal</text>
+  <text y="74" font-size="52" fill="#f6e7c4" stroke="#4a2e1a" stroke-width="8" stroke-linejoin="round" paint-order="stroke">Tchau, tchau! Até amanhã!</text>
+</g>
+<rect id="preto" width="1920" height="1080" fill="#000" opacity="0"/>
+</svg>
+<script src="personagens.js"></script><script src="historia.js"></script>
+</body></html>
