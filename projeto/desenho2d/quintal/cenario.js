@@ -215,3 +215,102 @@ function cenarioFazenda() {
   s += `<g filter="url(#lapis)" stroke="#3b2a1e" stroke-width="1.6">${fl}</g>`;
   return s;
 }
+
+// ---------------- passeio com o boi: milharal, rio com ponte, pomar e alto do morro ----------------
+function ceuDia(s) {
+  s += `<g filter="url(#aquarela)"><rect width="1920" height="900" fill="url(#ceuF)"/></g><circle cx="1500" cy="160" r="190" fill="url(#solM)"/>`;
+  s += `<g filter="url(#aquarela)" opacity="0.9" fill="#f8f4e6"><path d="M300 170 C 360 120, 480 120, 540 150 C 600 110, 720 120, 750 170 C 700 190, 380 200, 300 170Z"/><path d="M1000 260 C 1050 230, 1150 230, 1190 260 C 1250 235, 1330 250, 1350 280 C 1260 300, 1050 300, 1000 260Z"/></g>`;
+  return s;
+}
+const defsDia = (extra) => baseDefs(`<linearGradient id="ceuF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fbfe6"/><stop offset="0.6" stop-color="#c4e4ee"/><stop offset="1" stop-color="#f3ecc4"/></linearGradient>
+  <linearGradient id="pastoF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cc65a"/><stop offset="1" stop-color="#6e9a3a"/></linearGradient>` + (extra || ''));
+function pe(x, y, h, k) { // um pé de milho
+  let s = `<path d="M${x} ${y} Q${x + 6} ${y - h / 2} ${x - 4} ${y - h}" stroke="#5f8a2a" stroke-width="9" fill="none"/>`;
+  for (let j = 0; j < 4; j++) { const yy = y - h * (0.2 + j * 0.2), sd = (j + k) % 2 ? 1 : -1; s += `<path d="M${x} ${R2(yy)} q${sd * 40} -10 ${sd * 70} 30 q${-sd * 34} -20 ${-sd * 70} -22Z" fill="#7aa83a"/>`; }
+  s += `<ellipse cx="${x + 12}" cy="${R2(y - h * 0.55)}" rx="11" ry="26" fill="#f2c94a" transform="rotate(20 ${x + 12} ${R2(y - h * 0.55)})"/><path d="M${x + 6} ${R2(y - h * 0.55 + 20)} q14 -10 22 -40" stroke="#9cc65a" stroke-width="6" fill="none"/>`;
+  return s + `<path d="M${x - 4} ${y - h} l-8 -24 M${x - 4} ${y - h} l6 -26 M${x - 4} ${y - h} l14 -18" stroke="#d9b24a" stroke-width="4"/>`;
+}
+function cenarioMilharal() {
+  let s = defsDia(`<clipPath id="cpTerraM"><path d="M-40 800 C 500 780, 1400 790, 1960 800 L1960 1100 L-40 1100Z"/></clipPath>`);
+  s = ceuDia(s);
+  s += `<g filter="url(#aquarela)"><path d="M-40 600 C 240 520, 520 540, 760 590 C 1000 520, 1300 500, 1560 570 C 1720 540, 1840 550, 1960 580 L1960 900 L-40 900Z" fill="url(#morroL)"/></g>`;
+  const r = rng(61); let m = '';
+  for (let row = 0; row < 3; row++) for (let i = 0; i < 34; i++) { const x = -20 + i * 60 + (row % 2) * 30 + r() * 14, y = 700 + row * 42, h = 250 - row * 10 + r() * 50; m += pe(R2(x), y, R2(h), i + row); }
+  s += `<g filter="url(#aquarela)">${m}</g><g filter="url(#lapis)" opacity="0.35" stroke="#2f4a1e" stroke-width="1.5" fill="none">${m.replace(/fill="[^"]*"/g, 'fill="none"')}</g>`;
+  s += `<g filter="url(#aquarela)"><path d="M-40 800 C 500 780, 1400 790, 1960 800 L1960 1100 L-40 1100Z" fill="#cfa86a"/></g>`;
+  s += hatch('cpTerraM', [0, 780, 1920, 320], { col: '#9a7440', w: 2, n: 500, ang: 5, len: 18, op: 0.4, seed: 62, jit: 0.8 });
+  s += grass('cpTerraM', [0, 1000, 1920, 100], { col: '#4f7a22', w: 2, n: 300, op: 0.5, seed: 63 });
+  // espantalho
+  s += `<g filter="url(#aquarela)"><rect x="1676" y="470" width="16" height="360" fill="#8a6446"/><rect x="1580" y="560" width="210" height="14" fill="#8a6446"/>
+    <path d="M1620 560 L1750 560 L1735 700 L1635 700Z" fill="#d9634a"/><circle cx="1684" cy="520" r="44" fill="#f1d9a0"/><path d="M1620 500 L1750 500 L1716 440 L1652 440Z" fill="#c9a24a"/><rect x="1600" y="494" width="170" height="14" rx="6" fill="#c9a24a"/></g>`;
+  s += `<g filter="url(#lapis)" fill="none" stroke="#3b2a1e" stroke-width="2.4"><circle cx="1684" cy="520" r="44"/><path d="M1666 510 l8 8 M1674 510 l-8 8 M1694 510 l8 8 M1702 510 l-8 8 M1664 540 q20 12 40 0"/><path d="M1620 560 L1750 560 L1735 700 L1635 700Z"/></g>`;
+  return s;
+}
+const lerpC = (a, b, u) => a + (b - a) * u;
+function cenarioRio() {
+  let s = defsDia(`<linearGradient id="rioG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fc3e6"/><stop offset="1" stop-color="#2f8fc0"/></linearGradient>
+    <clipPath id="cpRio"><rect y="720" width="1920" height="215"/></clipPath><clipPath id="cpMargem"><path d="M-40 925 C 500 935, 1400 915, 1960 930 L1960 1100 L-40 1100Z"/></clipPath>`);
+  s = ceuDia(s);
+  s += `<g filter="url(#aquarela)"><path d="M-40 600 C 240 520, 520 540, 760 590 C 1000 520, 1300 500, 1560 570 C 1720 540, 1840 550, 1960 580 L1960 900 L-40 900Z" fill="url(#morroL)"/>
+    <path d="M-40 650 C 500 630, 1400 640, 1960 655 L1960 735 L-40 735Z" fill="#8fba52"/></g>`;
+  s += `<g filter="url(#aquarela)"><rect y="720" width="1920" height="215" fill="url(#rioG)"/></g>`;
+  s += hatch('cpRio', [0, 720, 1920, 215], { col: '#e8f8ff', w: 2.6, n: 160, ang: 0, len: 50, op: 0.7, seed: 71, jit: 0.12 });
+  // margem de cá
+  s += `<g filter="url(#aquarela)"><path d="M-40 925 C 500 935, 1400 915, 1960 930 L1960 1100 L-40 1100Z" fill="url(#pastoF)"/></g>`;
+  s += grass('cpMargem', [0, 910, 1920, 190], { col: '#4f7a22', w: 2, n: 700, op: 0.45, seed: 72 });
+  // ponte de madeira (atravessa o rio, para o fundo)
+  let tab = ''; for (let k = 0; k <= 10; k++) { const u = k / 10, y = lerpC(940, 712, u), hw = lerpC(140, 70, u); tab += `<path d="M${R2(960 - hw)} ${R2(y)} L${R2(960 + hw)} ${R2(y)}"/>`; }
+  s += `<g filter="url(#aquarela)"><path d="M820 945 L1100 945 L1030 712 L890 712Z" fill="#b98a58"/></g><g filter="url(#lapis)" stroke="#6a4630" stroke-width="3" opacity="0.8">${tab}</g>`;
+  s += `<g filter="url(#lapis)" stroke="#3b2a1e" stroke-width="2.6" fill="none"><path d="M820 945 L890 712 M1100 945 L1030 712"/></g>`;
+  for (const sx of [-1, 1]) { let posts = ''; for (let k = 0; k <= 4; k++) { const u = k / 4, y = lerpC(945, 712, u), x = 960 + sx * lerpC(150, 76, u), h = lerpC(70, 38, u); posts += `<rect x="${R2(x - 5)}" y="${R2(y - h)}" width="10" height="${R2(h)}" fill="#8a6446" stroke="#3b2a1e" stroke-width="2"/>`; } s += `<g filter="url(#lapis)">${posts}<path d="M${960 + sx * 150} 875 L${960 + sx * 76} 674" stroke="#8a6446" stroke-width="8"/></g>`; }
+  // pedras e taboas
+  s += `<g filter="url(#aquarela)"><ellipse cx="300" cy="930" rx="60" ry="22" fill="#9a958a"/><ellipse cx="1600" cy="925" rx="80" ry="26" fill="#9a958a"/></g>`;
+  let tb = ''; for (const x of [160, 200, 230, 1720, 1760, 1800]) tb += `<path d="M${x} 940 q-6 -80 4 -150" stroke="#5f8a2a" stroke-width="6" fill="none"/><ellipse cx="${x + 3}" cy="805" rx="7" ry="22" fill="#8a5a2a"/>`;
+  s += `<g filter="url(#lapis)">${tb}</g>`;
+  return s;
+}
+function cenarioPomar() {
+  let s = defsDia(`<clipPath id="cpPastoP"><path d="M-40 780 C 400 760, 900 775, 1960 765 L1960 1100 L-40 1100Z"/></clipPath><clipPath id="cpCopaP"><ellipse cx="1330" cy="380" rx="400" ry="260"/></clipPath>`);
+  s = ceuDia(s);
+  s += `<g filter="url(#aquarela)"><path d="M-40 600 C 240 520, 520 540, 760 590 C 1000 520, 1300 500, 1560 570 C 1720 540, 1840 550, 1960 580 L1960 900 L-40 900Z" fill="url(#morroL)"/></g>`;
+  // arvorezinhas ao fundo
+  let av = ''; for (const [x, y, k] of [[120, 760, 0.7], [380, 740, 0.8], [640, 750, 0.65], [1820, 750, 0.7]]) { av += `<rect x="${x - 10 * k}" y="${y - 140 * k}" width="${20 * k}" height="${140 * k}" fill="#8a6446"/><ellipse cx="${x}" cy="${y - 170 * k}" rx="${110 * k}" ry="${80 * k}" fill="#5f9a3a"/>`; for (let j = 0; j < 5; j++) av += `<circle cx="${R2(x - 60 * k + j * 30 * k)}" cy="${R2(y - 170 * k + ((j * 37) % 50 - 25) * k)}" r="${R2(9 * k)}" fill="#e0402e"/>`; }
+  s += `<g filter="url(#aquarela)">${av}</g>`;
+  s += `<g filter="url(#aquarela)"><path d="M-40 780 C 400 760, 900 775, 1960 765 L1960 1100 L-40 1100Z" fill="url(#pastoF)"/></g>`;
+  s += grass('cpPastoP', [0, 760, 1920, 340], { col: '#4f7a22', w: 2, n: 1000, op: 0.42, seed: 81 });
+  // macieira grande
+  s += `<g filter="url(#aquarela)"><path d="M1290 900 C 1300 760, 1300 620, 1270 520 L1390 520 C 1360 620, 1360 760, 1370 900Z" fill="#8a6446"/>
+    <path d="M1300 540 C 1260 500, 1220 480, 1180 470 M1360 540 C 1400 500, 1440 480, 1480 470" stroke="#8a6446" stroke-width="24" fill="none"/>
+    <ellipse cx="1330" cy="380" rx="400" ry="260" fill="#5f9a3a"/></g>`;
+  s += hatch('cpCopaP', [930, 120, 800, 520], { col: '#3f6a2c', w: 2, n: 600, ang: 40, len: 22, op: 0.45, seed: 82, jit: 1.2 });
+  s += hatch('cpCopaP', [930, 120, 800, 260], { col: '#cde48f', w: 2, n: 160, ang: -20, len: 18, op: 0.4, seed: 83 });
+  s += `<g filter="url(#lapis)" fill="none" stroke="#2f2418" stroke-width="2.6" opacity="0.8"><ellipse cx="1330" cy="380" rx="400" ry="260"/><path d="M1290 900 C 1300 760, 1300 620, 1282 640 M1370 900 C 1360 760, 1360 620, 1376 640"/></g>`;
+  // cesto
+  s += `<g filter="url(#aquarela)"><path d="M520 900 L640 900 L626 960 L534 960Z" fill="#c99a4a"/></g><g filter="url(#lapis)" fill="none" stroke="#3b2a1e" stroke-width="2.4"><path d="M520 900 L640 900 L626 960 L534 960Z M530 920 L630 920 M532 940 L628 940"/></g>`;
+  const r = rng(84); let fl = '';
+  for (let i = 0; i < 24; i++) { const x = r() * 1920, y = 860 + r() * 220, c = ['#ffffff', '#ff9ac0', '#ffe14a', '#b99cff'][i % 4], k = 0.6 + r() * 0.6; fl += `<g transform="translate(${R2(x)} ${R2(y)}) scale(${R2(k)})">` + [0, 72, 144, 216, 288].map(a => `<circle cx="${R2(8 * Math.cos(a * Math.PI / 180))}" cy="${R2(8 * Math.sin(a * Math.PI / 180))}" r="6.5" fill="${c}"/>`).join('') + `<circle r="4" fill="#d9a23a"/></g>`; }
+  s += `<g filter="url(#lapis)" stroke="#3b2a1e" stroke-width="1.6">${fl}</g>`;
+  return s;
+}
+function cenarioMorro() {
+  let s = baseDefs(`<linearGradient id="ceuPor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f8fd8"/><stop offset="0.35" stop-color="#ff9a8a"/><stop offset="0.65" stop-color="#ffc06a"/><stop offset="1" stop-color="#ffe6a8"/></linearGradient>
+    <radialGradient id="solPor" cx="0.5" cy="0.5" r="0.5"><stop offset="0.3" stop-color="#fff1b0"/><stop offset="0.55" stop-color="#ffd06a" stop-opacity="0.8"/><stop offset="1" stop-color="#ffb05a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="morroTopo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8c45a"/><stop offset="1" stop-color="#6e8a34"/></linearGradient>
+    <clipPath id="cpTopo"><path d="M-40 900 C 400 860, 1200 850, 1960 890 L1960 1100 L-40 1100Z"/></clipPath>`);
+  s += `<g filter="url(#aquarela)"><rect width="1920" height="900" fill="url(#ceuPor)"/></g><circle cx="420" cy="560" r="260" fill="url(#solPor)"/><circle cx="420" cy="560" r="80" fill="#fff0b8"/>`;
+  s += `<g filter="url(#aquarela)" opacity="0.8" fill="#ffd0b8"><path d="M900 230 C 960 190, 1080 190, 1140 215 C 1200 180, 1320 190, 1350 230 C 1300 250, 980 255, 900 230Z"/><path d="M1450 360 C 1500 330, 1600 330, 1640 360 C 1700 335, 1780 350, 1800 380 C 1710 400, 1500 400, 1450 360Z"/></g>`;
+  // vale lá embaixo com a fazendinha
+  s += `<g filter="url(#aquarela)"><path d="M-40 640 C 300 600, 700 620, 1000 650 C 1300 610, 1650 600, 1960 640 L1960 900 L-40 900Z" fill="#9aa86a"/></g>`;
+  let campos = ''; const cores = ['#c9b25a', '#8fae4a', '#b8c96a', '#d9c47a', '#7f9e42'];
+  for (let i = 0; i < 12; i++) { const x = -40 + i * 170, y = 690 + (i % 3) * 30; campos += `<path d="M${x} ${y} L${x + 180} ${y - 10} L${x + 200} ${y + 60} L${x + 10} ${y + 70}Z" fill="${cores[i % 5]}"/>`; }
+  s += `<g filter="url(#aquarela)" opacity="0.9">${campos}<path d="M-40 800 C 300 760, 600 820, 900 780 C 1200 740, 1500 800, 1960 770" stroke="#7fc8e6" stroke-width="18" fill="none"/></g>`;
+  s += `<g filter="url(#aquarela)"><path d="M1380 700 L1420 676 L1460 700 L1460 740 L1380 740Z" fill="#d2463a"/><path d="M1374 702 L1420 670 L1466 702" stroke="#f4ecdc" stroke-width="5" fill="none"/>${[1300, 1330, 1500, 1530].map(x => `<circle cx="${x}" cy="725" r="9" fill="#ffcf2e"/>`).join('')}</g>`;
+  // topo do morro (onde a turma fica)
+  s += `<g filter="url(#aquarela)"><path d="M-40 900 C 400 860, 1200 850, 1960 890 L1960 1100 L-40 1100Z" fill="url(#morroTopo)"/></g>`;
+  s += grass('cpTopo', [0, 850, 1920, 250], { col: '#4f6a22', w: 2, n: 800, op: 0.45, seed: 91 });
+  s += `<g filter="url(#aquarela)"><rect x="150" y="700" width="26" height="190" fill="#6a4a30"/><ellipse cx="163" cy="660" rx="120" ry="90" fill="#5f8a3a"/></g><g filter="url(#lapis)" fill="none" stroke="#2f2418" stroke-width="2.4"><ellipse cx="163" cy="660" rx="120" ry="90"/></g>`;
+  const r = rng(92); let fl = '';
+  for (let i = 0; i < 18; i++) { const x = r() * 1920, y = 920 + r() * 160, c = ['#ffffff', '#ff9ac0', '#ffe14a'][i % 3], k = 0.6 + r() * 0.5; fl += `<g transform="translate(${R2(x)} ${R2(y)}) scale(${R2(k)})">` + [0, 72, 144, 216, 288].map(a => `<circle cx="${R2(8 * Math.cos(a * Math.PI / 180))}" cy="${R2(8 * Math.sin(a * Math.PI / 180))}" r="6.5" fill="${c}"/>`).join('') + `<circle r="4" fill="#d9a23a"/></g>`; }
+  s += `<g filter="url(#lapis)" stroke="#3b2a1e" stroke-width="1.6">${fl}</g>`;
+  return s;
+}
