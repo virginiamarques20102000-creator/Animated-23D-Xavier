@@ -5,7 +5,7 @@ Uso: python cancao.py <ida|volta|fim> <pasta_saida>  →  <nome>.wav + <nome>.js
 import sys, os, json, subprocess, numpy as np, pyworld as pw
 from scipy.signal import lfilter, butter
 sys.path.insert(0, os.path.dirname(__file__))
-from quintal_vozes_fish import tts
+from quintal_vozes_fish import tts, VOZ
 
 SR = 48000; BPM = 120; SPB = 60 / BPM; BAR = 4 * SPB
 TRANSP = {"pingo": -5, "zuzu": -5, "tata": -17}      # melodias escritas "em Dó"; tocadas em Sol
@@ -122,6 +122,120 @@ def cantar(voz, texto, notas):
     nf = int(0.02 * SR); y[-nf:] *= np.linspace(1, 0, nf)
     return y / (np.sqrt((y[y != 0] ** 2).mean()) + 1e-9) * 0.12, ns
 
+
+# ---------------- canto natural: a frase inteira cantada pela voz do personagem ----------------
+import re
+SIL = re.compile(r"[aeiouáéíóúâêôãõàü]+")
+def silabas(w): return max(1, len(SIL.findall(w.lower())))
+def stt_words(path):
+    b = uuid.uuid4().hex; data = open(path, "rb").read()
+    flds = {"model_id": "scribe_v1", "language_code": "por", "timestamps_granularity": "word", "tag_audio_events": "false"}
+    body = b"".join(f"--{b}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode() for k, v in flds.items())
+    body += f"--{b}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.mp3\"\r\nContent-Type: audio/mpeg\r\n\r\n".encode() + data + f"\r\n--{b}--\r\n".encode()
+    for k in range(4):
+        try:
+            r = json.load(urllib.request.urlopen(urllib.request.Request("https://api.elevenlabs.io/v1/speech-to-text", data=body, headers={"Content-Type": f"multipart/form-data; boundary={b}", "xi-api-key": "proxy-injected"}), timeout=90))
+            return r.get("text", ""), [w for w in r.get("words", []) if w.get("type") == "word"]
+        except Exception as e:
+            print("  stt de novo", e)
+    return "", []
+def _n2(x):
+    x = _norm(x); return {"eu": "eo", "e": "e", "o": "o"}.get(x, x)
+def linha_cantada(voz, texto):
+    """grava a frase cantada (Fish, marcação [cantando]) até a transcrição bater; devolve caminho + palavras com tempo"""
+    os.makedirs(CACHE, exist_ok=True); p = f"{CACHE}/L_{voz}_{_norm(texto)[:60]}.mp3"
+    if os.path.exists(p + ".json"): return p, json.load(open(p + ".json"))
+    best = (-1, None, None)
+    for k in range(7):
+        q = p + f".{k}.mp3"; tts("[cantando] " + texto, voz, q); txt, ws = stt_words(q)
+        a = "".join(_n2(w) for w in texto.split()); c = "".join(_n2(w["text"]) for w in ws)
+        sc = difflib.SequenceMatcher(None, a, c).ratio()
+        if sc > best[0]: best = (sc, q, ws)
+        print(f"    {voz} tentativa {k}: {sc:.2f} '{txt}'", flush=True)
+        if sc >= 0.9: break
+    os.replace(best[1], p); json.dump(best[2], open(p + ".json", "w"))
+    for k in range(7):
+        if os.path.exists(p + f".{k}.mp3"): os.remove(p + f".{k}.mp3")
+    return p, best[2]
+
+def plano_linha(frases, voz):
+    """palavras da letra com o tempo (s, a partir do início da frase) e a nota de cada uma"""
+    out = []; t = 0.0
+    for texto, notas in frases:
+        ns = [(midi(a.split(":")[0]) + TRANSP[voz], float(a.split(":")[1]) * SPB) for a in notas.split()]
+        ws = texto.split(); sy = [silabas(w) for w in ws]; tot = sum(sy)
+        # distribui as notas entre as palavras pelas sílabas
+        k = 0; acc = 0
+        for w, n in zip(ws, sy):
+            nn = max(1, round(n * len(ns) / tot)) if w != ws[-1] else len(ns) - k
+            nn = max(1, min(nn, len(ns) - k - (len(ws) - 1 - ws.index(w)))) if w != ws[-1] else max(1, nn)
+            seg = ns[k:k + nn] or ns[-1:]; d = sum(x[1] for x in seg)
+            out.append({"w": w, "t": round(t + acc, 3), "slot": d, "nota": seg[0][0]}); acc += d; k += nn
+        t += sum(x[1] for x in ns)
+    return out, t
+
+def cantar_linha(voz, frases):
+    texto = " ".join(f for f, _ in frases)
+    plano, total = plano_linha(frases, voz)
+    path, ws = linha_cantada(voz, texto)
+    x = np.frombuffer(subprocess.check_output(["ffmpeg", "-v", "error", "-i", path, "-f", "s16le", "-ac", "1", "-ar", str(SR), "-"]), np.int16).astype(np.float64) / 32768
+    # casa as palavras da letra com as palavras ouvidas
+    A = [_n2(p["w"]) for p in plano]; B = [_n2(w["text"]) for w in ws]
+    tm = [None] * len(A)
+    for blk in difflib.SequenceMatcher(None, A, B).get_matching_blocks():
+        for j in range(blk.size): tm[blk.a + j] = (ws[blk.b + j]["start"], ws[blk.b + j]["end"])
+    if all(v is None for v in tm): tm[0] = (0.0, len(x) / SR * 0.2)
+    # palavras não reconhecidas: tempo interpolado entre as vizinhas
+    for i in range(len(tm)):
+        if tm[i] is None:
+            a = next((tm[j][1] for j in range(i - 1, -1, -1) if tm[j]), 0.0)
+            b = next((tm[j][0] for j in range(i + 1, len(tm)) if tm[j]), len(x) / SR)
+            run = [j for j in range(i, len(tm)) if tm[j] is None]; run = run[: next((q for q, j in enumerate(run) if j != i + q), len(run))]
+            step = (b - a) / len(run)
+            for q, j in enumerate(run): tm[j] = (a + q * step, a + (q + 1) * step)
+    FP = 5.0
+    f0, tt = pw.harvest(x, SR, f0_floor=100, f0_ceil=900, frame_period=FP)
+    sp = pw.cheaptrick(x, f0, tt, SR); ap = pw.d4c(x, f0, tt, SR); n = len(f0)
+    mid = np.where(f0 > 0, 69 + 12 * np.log2(np.maximum(f0, 1) / 440), np.nan)
+    # oitava da frase: a mais perto do jeito que ele cantou
+    dif = []
+    for p, (s0, e0) in zip(plano, tm):
+        seg = mid[int(s0 * 200): max(int(s0 * 200) + 1, int(e0 * 200))]
+        if np.isfinite(seg).any(): dif.append(p["nota"] - np.nanmedian(seg))
+    oit = -12 * round(np.median(dif) / 12) if dif else 0
+    # mapa de tempo palavra por palavra (cada palavra começa na sua batida)
+    src, dst, words = [], [], []
+    for i, (p, (s, e)) in enumerate(zip(plano, tm)):
+        s = max(0.0, s - 0.03); e = min(len(x) / SR, e + 0.03)
+        if i + 1 < len(tm): e = min(e, max(s + 0.05, tm[i + 1][0] - 0.02))
+        L = max(0.05, e - s); want = p["slot"] * 0.93; r = np.clip(want / L, 0.6, 1.8); Ld = min(L * r, p["slot"] * 0.97)
+        src += [s, e]; dst += [p["t"], p["t"] + Ld]; words.append((p, s, e, p["t"], p["t"] + Ld))
+    tout = np.arange(0, total + 0.3, FP / 1000)
+    inword = np.zeros(len(tout), bool); srcf = np.zeros(len(tout)); f2 = np.zeros(len(tout))
+    for (p, s, e, d0, d1) in words:
+        sel = (tout >= d0) & (tout < d1); inword |= sel
+        srcf[sel] = s + (tout[sel] - d0) / max(1e-3, d1 - d0) * (e - s)
+        seg = mid[int(s * 200): max(int(s * 200) + 1, int(e * 200))]; med = np.nanmedian(seg) if np.isfinite(seg).any() else p["nota"]
+        idx = np.clip(np.round(srcf[sel] * 200).astype(int), 0, n - 1); m = mid[idx]
+        tgt = p["nota"] + oit + 0.45 * (m - med)        # vai para a nota da melodia, mantendo um pouco do jeito natural
+        f2[sel] = np.where(np.isfinite(m), 440 * 2 ** ((tgt - 69) / 12), 0)
+    idx = np.clip(np.round(srcf * 200).astype(int), 0, n - 1)
+    sp2 = sp[idx].copy(); ap2 = ap[idx].copy(); f2[~inword] = 0; sp2[~inword] *= 1e-6
+    # tira estalos: buracos curtos sem voz no meio de vogal viram voz, pedacinhos isolados de voz somem
+    v = f2 > 0
+    for i in range(1, len(v) - 6):
+        if v[i - 1] and not v[i] and v[i:i + 6].any() and inword[i]:
+            j = i + np.argmax(v[i:i + 6]); f2[i:j] = np.linspace(f2[i - 1], f2[j], j - i + 2)[1:-1]
+    y = pw.synthesize(np.ascontiguousarray(f2), np.ascontiguousarray(sp2), np.ascontiguousarray(ap2), SR, FP)
+    # fade curto em cada palavra
+    env = np.zeros(len(y))
+    for (p, s, e, d0, d1) in words:
+        a, b = int(d0 * SR), min(len(y), int(d1 * SR)); m = b - a
+        if m > 0: w = np.ones(m); k = min(m // 3, int(0.012 * SR)); w[:k] = np.linspace(0, 1, k); k2 = min(m // 3, int(0.04 * SR)); w[-k2:] = np.linspace(1, 0, k2); env[a:b] = w
+    y = y * env
+    nz = y[np.abs(y) > 1e-4]
+    return y / (np.sqrt((nz ** 2).mean()) + 1e-9) * 0.12, [(p["w"], d0, d1, p["nota"] + oit) for (p, s, e, d0, d1) in words]
+
 # ---------------- instrumentos ----------------
 rng = np.random.default_rng(7)
 def hz(m): return 440 * 2 ** ((m - 69) / 12)
@@ -188,16 +302,15 @@ def fazer(nome, outdir):
     falas = []
     for bar, quem, frases in S["lines"]:
         t = bar * BAR; quemv = ["pingo", "zuzu", "tata"] if quem == "todos" else [quem]
-        for texto, notas in frases:
-            dur = sum(float(a.split(":")[1]) for a in notas.split()) * SPB
-            for k, v in enumerate(quemv):
-                y, ns = cantar(v, texto, notas)
-                put(vozes[v], y, t + 0.012 * k, 0.75 if quem == "todos" else 1.0)
-            # o xilofone toca a melodia junto (uma oitava acima, baixinho)
-            tt = t
-            for m, d in ns:
-                put(trilha["glock"], glock(m + (24 if quemv[-1] == "tata" else 12), 0.8), tt, 0.05); tt += d
-            falas.append({"t": round(t, 2), "quem": quem, "texto": texto}); t += dur
+        pal = None
+        for k, v in enumerate(quemv):
+            print(f"  {nome}: {v} canta '{' '.join(f for f, _ in frases)}'", flush=True)
+            y, ws = cantar_linha(v, frases)
+            put(vozes[v], y, t + 0.01 * k, 0.72 if quem == "todos" else 1.0)
+            if pal is None or v == "pingo": pal = ws
+        for w, d0, d1, m in pal:  # xilofone acompanha cada palavra, baixinho
+            put(trilha["glock"], glock(m + 12 if m > 60 else m + 24, 0.7), t + d0, 0.04)
+            falas.append({"t": round(t + d0, 2), "fim": round(t + d1, 2), "quem": quem, "palavra": w, "linha": bar})
     # introdução: o xilofone toca o gancho do refrão
     for k, nn in enumerate(["E5", "E5", "D5", "C5", "E5", "E5", "D5", "C5"]):
         put(trilha["glock"], glock(midi(nn) + 12 + TR, 0.8), k * SPB / 2, 0.09)
@@ -207,7 +320,7 @@ def fazer(nome, outdir):
     env = np.convolve(np.abs(voz), np.ones(2400) / 2400, "same"); duck = 1 - 0.25 * np.clip(env / (env.max() * 0.3 + 1e-9), 0, 1)
     mix = inst * 0.55 * duck + voz * 1.25
     mix /= np.abs(mix).max() / 0.9
-    dur = nb * BAR + 2.0; mix = mix[: int(dur * SR)]; mix[-int(1.5 * SR):] *= np.linspace(1, 0, int(1.5 * SR)) ** 1.5
+    dur = (nb - 1) * BAR + 1.3; mix = mix[: int(dur * SR)]; mix[-int(0.9 * SR):] *= np.linspace(1, 0, int(0.9 * SR)) ** 1.5
     os.makedirs(outdir, exist_ok=True); out = f"{outdir}/{nome}.wav"
     inst2 = inst[: int(dur * SR)] / (np.abs(inst).max() + 1e-9) * 0.8
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "s16le", "-ar", str(SR), "-ac", "1", "-i", "-", f"{outdir}/{nome}_inst.wav"], input=(inst2 * 32767).astype(np.int16).tobytes(), check=True)

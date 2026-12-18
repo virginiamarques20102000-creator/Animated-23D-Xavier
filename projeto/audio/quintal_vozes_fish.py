@@ -2,7 +2,7 @@
 Uso: python3 quintal_vozes_fish.py <roteiro.json> <pasta>. "todos" = as três vozes juntas."""
 import json, sys, subprocess, os, time, urllib.request
 import numpy as np
-VOZ = {"pingo": "65a6a199c49a457ca7f28105ab0c77af", "zuzu": "4ee1548265c643ee83c786e851987597", "tata": "060032e437814fee8e3406297bd129dd"}
+VOZ = {"pingo": "635ad7702b6e48b5aaa56e21d4c06cec", "zuzu": "4ee1548265c643ee83c786e851987597", "tata": "060032e437814fee8e3406297bd129dd"}
 SR = 48000
 def tts(texto, voz, out):
     if os.path.exists(out) and os.path.getsize(out) > 2000: return

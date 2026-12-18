@@ -195,6 +195,31 @@ function pose(name, t) {
   if (name === 'pingo' && inF(t, 36)) { p.heart = 1; p.armL = [-80, -190, -92, -250]; p.happy = uF(t, 36) > 0.5 ? 1 : 0; dy = -Math.abs(Math.sin((t - T.f36) * 4)) * 20; }
   if (inF(t, 37)) { const w = Math.sin(t * 16) * 26; if (name === 'zuzu') p.armL = 80 + w; else p.armL = [-80, -200, -100 + w, -270]; p.happy = 1; }
 
+  // ===== vida: respira, balança, gesticula ao falar e reage a quem fala =====
+  let dx = 0;
+  const seed = name.length * 1.7, parado = !A.moving && !flying && rollBall == null && !(name === 'zuzu' && A.s < 0.8);
+  if (parado && !S && t > 1.2) {
+    dy += -Math.abs(Math.sin(t * 2.2 + seed)) * 5;
+    lean += 2.2 * Math.sin(t * 1.1 + seed);
+    sq *= 1 + 0.025 * Math.sin(t * 2.6 + seed);
+    dx += 10 * Math.sin(t * 0.55 + seed);                       // troca o peso de um pé pro outro
+    p.tilt = (p.tilt || 0) + 4 * Math.sin(t * 1.4 + seed);
+    if (v > 0.03) {                                              // falando: corpo e braços acompanham a voz
+      const k = Math.min(1, v * 2.2), gi = Math.floor((t + seed) / 1.3) % 3, w = Math.sin(t * 7 + seed);
+      dy -= Math.abs(Math.sin(t * 8.5)) * 12 * k; lean += 4 * k * Math.sin(t * 3.3);
+      p.tilt += 6 * k * Math.sin(t * 5.2);
+      if (p.armL === undefined && p.armR === undefined) {
+        if (name === 'zuzu') { p.armL = gi === 1 ? 70 + 30 * w : 20 + 25 * w * k; p.armR = gi === 2 ? 80 - 30 * w : 25 - 20 * w * k; p.tuft = Math.max(p.tuft || 0, k); }
+        else if (gi === 0) { p.armR = [80, -150, 120 + 14 * w, -190 - 18 * w]; }
+        else if (gi === 1) { p.armL = [-70, -140, -40 + 12 * w, -140]; p.armR = [70, -140, 40 - 12 * w, -140]; }
+        else { p.armL = [-80, -150, -120 - 14 * w, -200 + 16 * w]; p.armR = [80, -150, 120 + 14 * w, -200 + 16 * w]; }
+      }
+    } else if (speaking && speaking.quem !== name && t > 11) {   // ouvindo: concorda com a cabeça
+      p.tilt += 5 * Math.sin(t * 6);
+      if (Math.floor(t * 0.7 + seed) % 4 === 0) p.happy = 1;
+    }
+  }
+
   // ===== música: todo mundo dança no ritmo =====
   if (S && !(A.moving && !flying)) {
     const b = beat(t), ph = b * Math.PI, bar = Math.floor(b / 4);
@@ -204,10 +229,17 @@ function pose(name, t) {
     if (name === 'pingo') { p.heart = 1; if (tchau) { const w = Math.sin(ph * 2) * 26; p.armR = [80, -200, 100 + w, -270]; p.armL = [-70, -130, -80, -170]; } else if (bar % 2 === 0) { const w = Math.sin(ph * 2) * 18; p.armL = [-80, -190, -92 + w, -250]; p.armR = [80, -190, 92 - w, -250]; } else { const c = Math.abs(Math.sin(ph)); p.armL = [-70, -120, -18 - 30 * c, -150]; p.armR = [70, -120, 18 + 30 * c, -150]; } }
     if (name === 'zuzu') { p.tuft = clamp(se * 1.3); const fl = 25 + 55 * Math.abs(Math.sin(ph)); p.armL = fl; p.armR = tchau ? 100 + 20 * Math.sin(ph * 2) : bar % 2 ? 90 - fl * 0.5 : fl; }
     if (name === 'tata') { const k = Math.sin(ph); p.armL = [-78, -150 - 20 * k, -84, -200 - 30 * k]; p.armR = tchau ? [80, -200, 100 + Math.sin(ph * 2) * 26, -270] : [78, -150 + 20 * k, 84, -200 + 30 * k]; }
+    // coreografia: passinho pro lado, pulos no refrão, giradinha, e quem canta sozinho vem pra frente
+    const fase = { pingo: 0, zuzu: Math.PI, tata: Math.PI / 2 }[name];
+    dx = 46 * Math.sin(ph / 2 + fase);
+    const ref = S.u >= S.m.refrao && S.u < S.m.dur - 1.5;
+    if (ref && Math.floor(b) % 4 === 3) { const u = b % 1; dy = -Math.sin(u * Math.PI) * 70; sq = 1 + 0.12 * Math.sin(u * Math.PI); }
+    if (bar % 4 === 3 && Math.floor(b) % 4 >= 2) { const u = ((b % 4) - 2) / 2; p.turn = Math.sin(u * Math.PI * 2) * 0.9; lean = 12 * Math.sin(u * Math.PI * 2); }
+    if (se > 0.06 && ['pingo', 'zuzu', 'tata'].every(o => o === name || songE(o, t) < 0.03)) { dy -= 10 * sm(se * 4); p.happy = 1; }
     if (S.k === 'ida' && win(t, TROCA1, TROCA1 + TR)) { p.look = [0, -0.6]; p.happy = 0; }
     if (S.k !== 'ida' && hold && hold.k === 'biscoito') { /* continua segurando */ }
   }
-  return { p, x: A.x, y: A.y, dy, lean, sq, rollBall, s: A.s, hold };
+  return { p, x: A.x + dx * A.s, y: A.y, dy, lean, sq, rollBall, s: A.s, hold };
 }
 
 // ---- objetos ----
@@ -432,5 +464,53 @@ function frame(t) {
   // título no fim
   document.getElementById('titulo').setAttribute('opacity', sm((t - (D.dur - 8.5)) / 0.8));
   document.getElementById('preto').setAttribute('opacity', sm((t - (D.dur - 1.0)) / 0.9));
+  legenda(t);
 }
 window.frame = frame;
+
+// ---- legendas animadas (só durante as músicas), estilo karaokê, com o tema do cenário ----
+const COR = { pingo: '#3d9bff', zuzu: '#ffd21f', tata: '#45d35a', todos: '#ff6fb5' };
+const LINHAS = [];
+for (const k of ['ida', 'volta', 'fim']) {
+  const m = M[k]; if (!m || !m.falas) continue; const g = {};
+  for (const w of m.falas) (g[w.linha] = g[w.linha] || []).push({ ...w, t: w.t + m.t0, fim: w.fim + m.t0 });
+  Object.values(g).forEach(ws => LINHAS.push({ k, ws, a: ws[0].t, b: ws[ws.length - 1].fim }));
+}
+LINHAS.sort((a, b) => a.a - b.a);
+LINHAS.forEach((l, i) => { const nx = LINHAS[i + 1]; l.ini = l.a - 0.45; l.fimV = Math.min(l.b + 0.9, nx && nx.k === l.k ? nx.a - 0.5 : l.b + 0.9); });
+function tema(k, t) {
+  if (k === 'ida') return t < TROCA1 + TR * 0.5 ? ['#7ed957', '#3fae3a', '#2d6b1f', 'flor'] : ['#5fd0ff', '#1f8fd6', '#0d4f86', 'onda'];
+  if (k === 'volta') return t < TROCA2 + TR * 0.5 ? ['#ffb35c', '#ff6f61', '#8a2f2a', 'sol'] : ['#7ed957', '#3fae3a', '#2d6b1f', 'flor'];
+  return ['#ffe066', '#ffa94d', '#8a4f12', 'estrela'];
+}
+function enfeite(tipo, x, y, t, i) {
+  const bob = Math.sin(t * 6 + i) * 6, r = (t * 60 + i * 40) % 360;
+  if (tipo === 'flor') { let s = `<g transform="translate(${f(x)} ${f(y + bob)}) rotate(${f(r * 0.3)})">`; for (let k = 0; k < 5; k++) s += `<ellipse rx="11" ry="17" cy="-15" transform="rotate(${k * 72})" fill="${['#ff8fc7', '#fff', '#ffd21f'][i % 3]}" stroke="#3a2414" stroke-width="3"/>`; return s + `<circle r="9" fill="#ffb52e" stroke="#3a2414" stroke-width="3"/></g>`; }
+  if (tipo === 'onda') return `<g transform="translate(${f(x)} ${f(y + bob)})"><path d="M-26 6 q13 -26 26 0 q13 -26 26 0" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="${f(8 * Math.sin(t * 4 + i))}" cy="-26" r="7" fill="#c8f0ff" stroke="#0d4f86" stroke-width="2.5"/></g>`;
+  if (tipo === 'sol') { let s = `<g transform="translate(${f(x)} ${f(y + bob)}) rotate(${f(r)})">`; for (let k = 0; k < 8; k++) s += `<path d="M0 -24 L5 -34 L-5 -34Z" transform="rotate(${k * 45})" fill="#ffe066" stroke="#8a2f2a" stroke-width="2"/>`; return s + `<circle r="18" fill="#ffd21f" stroke="#8a2f2a" stroke-width="3"/></g>`; }
+  return `<path transform="translate(${f(x)} ${f(y + bob)}) rotate(${f(r)})" d="${estrelaD(24)}" fill="${['#fff3a0', '#ff8fc7', '#8fe3ff'][i % 3]}" stroke="#3a2414" stroke-width="3" stroke-linejoin="round"/>`;
+}
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+let legAtual = null;
+function legenda(t) {
+  const G0 = document.getElementById('legenda');
+  const L = LINHAS.find(l => t >= l.ini && t < l.fimV);
+  if (!L) { G0.innerHTML = ''; legAtual = null; return; }
+  const ent = sm((t - L.ini) / 0.3), sai = 1 - sm((t - (L.fimV - 0.25)) / 0.25), vis = Math.min(ent, sai);
+  const [c1, c2, borda, tipo] = tema(L.k, t), FS = 74;
+  let tx = '', py = 0;
+  L.ws.forEach((w, i) => {
+    const u = t - w.t, canta = t >= w.t && t < w.fim + 0.05, foi = u >= 0;
+    const pop = u >= 0 && u < 0.3 ? Math.sin(u / 0.3 * Math.PI) : 0;
+    const fs = FS * (1 + 0.28 * pop + (canta ? 0.06 : 0)), yy = -22 * pop;
+    const cor = foi ? (w.quem === 'todos' ? ['#ff6fb5', '#3d9bff', '#ffd21f', '#45d35a'][i % 4] : COR[w.quem] || '#fff') : '#ffffff';
+    tx += `<tspan dy="${f(yy - py)}" font-size="${f(fs)}" fill="${cor}">${(i ? ' ' : '') + (i ? w.palavra : cap(w.palavra))}</tspan>`; py = yy;
+  });
+  const sc = lerp(0.6, 1, vis) * (1 + 0.025 * Math.sin(beat(t) * Math.PI)), yb = 968 + (1 - ent) * 60;
+  G0.innerHTML = `<g transform="translate(960 ${f(yb)}) scale(${f(sc)})" opacity="${f(vis)}"><rect id="legBox" rx="46" fill="url(#legG)" stroke="${borda}" stroke-width="7"/>` +
+    `<text id="legTx" style="white-space:pre" text-anchor="middle" dominant-baseline="middle" font-family="Fredoka, sans-serif" font-weight="700" stroke="#3a2414" stroke-width="10" stroke-linejoin="round" paint-order="stroke">${tx}</text><g id="legEnf"></g></g>`;
+  document.getElementById('legGa').setAttribute('stop-color', c1); document.getElementById('legGb').setAttribute('stop-color', c2);
+  const bb = document.getElementById('legTx').getBBox(), w = Math.max(bb.width + 110, 420), h = 112;
+  const R = document.getElementById('legBox'); R.setAttribute('x', f(-w / 2)); R.setAttribute('y', f(-h / 2 - 6)); R.setAttribute('width', f(w)); R.setAttribute('height', f(h));
+  document.getElementById('legEnf').innerHTML = enfeite(tipo, -w / 2, -h / 2, t, 0) + enfeite(tipo, w / 2, -h / 2, t, 1) + enfeite(tipo, -w / 2 + 14, h / 2 - 10, t, 2) + enfeite(tipo, w / 2 - 14, h / 2 - 10, t, 3);
+}
