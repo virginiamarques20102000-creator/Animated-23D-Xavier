@@ -1,0 +1,56 @@
+<g id="cenario">
+  <rect width="1920" height="1080" fill="url(#ceu)"/>
+  <g fill="#fff8e0">
+    <circle cx="140" cy="90" r="2.5"/><circle cx="330" cy="170" r="2"/><circle cx="520" cy="70" r="3"/><circle cx="700" cy="200" r="1.8"/>
+    <circle cx="860" cy="110" r="2.6"/><circle cx="1060" cy="60" r="2"/><circle cx="1210" cy="180" r="2.8"/><circle cx="1500" cy="90" r="2.2"/>
+    <circle cx="1700" cy="210" r="2"/><circle cx="1830" cy="60" r="2.8"/><circle cx="420" cy="290" r="1.6"/><circle cx="980" cy="280" r="1.6"/>
+  </g>
+  <circle cx="1530" cy="230" r="170" fill="url(#lua)"/>
+  <circle cx="1530" cy="230" r="88" fill="#fff6d8"/>
+  <circle cx="1505" cy="210" r="14" fill="#f1e4bd" opacity="0.7"/><circle cx="1556" cy="256" r="10" fill="#f1e4bd" opacity="0.7"/>
+  <!-- nuvens suaves -->
+  <g filter="url(#nevoa)" opacity="0.55" fill="#e6a7c2">
+    <ellipse cx="320" cy="420" rx="210" ry="38"/><ellipse cx="420" cy="398" rx="120" ry="40"/>
+    <ellipse cx="1200" cy="380" rx="230" ry="34"/><ellipse cx="1110" cy="362" rx="110" ry="36"/>
+  </g>
+  <!-- morros ao fundo -->
+  <g filter="url(#pincel)">
+    <path d="M-40 700 C 200 560, 420 560, 640 650 C 860 560, 1120 520, 1360 630 C 1560 560, 1760 570, 1960 640 L1960 1100 L-40 1100Z" fill="url(#morro1)"/>
+    <path d="M-40 780 C 260 680, 560 700, 820 760 C 1100 690, 1420 700, 1960 760 L1960 1100 L-40 1100Z" fill="url(#morro2)"/>
+  </g>
+  <!-- ipê ao fundo à esquerda e casa com janela acesa -->
+  <g filter="url(#pincel)">
+    <rect x="196" y="560" width="34" height="230" fill="#3d3550"/>
+    <ellipse cx="215" cy="520" rx="150" ry="110" fill="#7a5b9a"/><ellipse cx="140" cy="560" rx="90" ry="70" fill="#8d68ad"/><ellipse cx="290" cy="550" rx="95" ry="75" fill="#6e5290"/>
+    <path d="M1540 560 L1700 470 L1860 560 L1860 790 L1540 790Z" fill="#6a4f6f"/>
+    <path d="M1520 568 L1700 458 L1880 568" fill="none" stroke="#4a344f" stroke-width="22" stroke-linejoin="round"/>
+  </g>
+  <rect x="1610" y="610" width="70" height="80" rx="6" fill="#ffd77a"/><rect x="1730" y="610" width="70" height="80" rx="6" fill="#ffd77a"/>
+  <rect x="1580" y="580" width="250" height="140" fill="#ffd77a" opacity="0.18" filter="url(#nevoa)"/>
+  <!-- chão do quintal -->
+  <path d="M-40 840 C 300 800, 700 810, 1000 830 C 1300 812, 1650 805, 1960 830 L1960 1100 L-40 1100Z" fill="url(#grama)" filter="url(#pincel)"/>
+  <!-- cerca -->
+  <g fill="#8a6a7a" stroke="#5b4256" stroke-width="3" opacity="0.9">
+    <rect x="1180" y="700" width="660" height="14" rx="4"/><rect x="1180" y="750" width="660" height="14" rx="4"/>
+    <g id="tabua"><path d="M1200 800 L1200 690 L1213 676 L1226 690 L1226 800Z"/></g>
+    <use href="#tabua" x="70"/><use href="#tabua" x="140"/><use href="#tabua" x="210"/><use href="#tabua" x="280"/><use href="#tabua" x="350"/><use href="#tabua" x="420"/><use href="#tabua" x="490"/><use href="#tabua" x="560"/><use href="#tabua" x="630"/>
+  </g>
+  <!-- flores e capim no primeiro plano -->
+  <g id="flores">
+    <g fill="#3f7d4e"><path d="M60 1080 C 70 980, 90 940, 100 900 C 100 950, 95 1000, 100 1080Z"/><path d="M110 1080 C 120 990, 150 960, 170 930 C 160 980, 140 1020, 140 1080Z"/>
+      <path d="M1780 1080 C 1790 990, 1810 950, 1830 920 C 1825 980, 1815 1030, 1815 1080Z"/><path d="M1840 1080 C 1845 1000, 1870 970, 1890 950 C 1880 1000, 1870 1040, 1875 1080Z"/></g>
+    <g stroke="#2e2133" stroke-width="3">
+      <g transform="translate(180 930)"><circle r="16" fill="#f58fb0" cx="0" cy="-18"/><circle r="16" fill="#f58fb0" cx="17" cy="-4"/><circle r="16" fill="#f58fb0" cx="10" cy="16"/><circle r="16" fill="#f58fb0" cx="-10" cy="16"/><circle r="16" fill="#f58fb0" cx="-17" cy="-4"/><circle r="9" fill="#ffd45a"/></g>
+      <g transform="translate(420 960) scale(0.8)"><circle r="16" fill="#ffffff" cx="0" cy="-18"/><circle r="16" fill="#ffffff" cx="17" cy="-4"/><circle r="16" fill="#ffffff" cx="10" cy="16"/><circle r="16" fill="#ffffff" cx="-10" cy="16"/><circle r="16" fill="#ffffff" cx="-17" cy="-4"/><circle r="9" fill="#ffd45a"/></g>
+      <g transform="translate(1500 950) scale(0.9)"><circle r="16" fill="#a98ff0" cx="0" cy="-18"/><circle r="16" fill="#a98ff0" cx="17" cy="-4"/><circle r="16" fill="#a98ff0" cx="10" cy="16"/><circle r="16" fill="#a98ff0" cx="-10" cy="16"/><circle r="16" fill="#a98ff0" cx="-17" cy="-4"/><circle r="9" fill="#ffd45a"/></g>
+      <g transform="translate(1700 1000)"><circle r="16" fill="#f58fb0" cx="0" cy="-18"/><circle r="16" fill="#f58fb0" cx="17" cy="-4"/><circle r="16" fill="#f58fb0" cx="10" cy="16"/><circle r="16" fill="#f58fb0" cx="-10" cy="16"/><circle r="16" fill="#f58fb0" cx="-17" cy="-4"/><circle r="9" fill="#ffd45a"/></g>
+    </g>
+  </g>
+  <!-- vaga-lumes -->
+  <g>
+    <circle cx="380" cy="700" r="26" fill="url(#vaga)"/><circle cx="560" cy="610" r="20" fill="url(#vaga)"/><circle cx="1310" cy="640" r="24" fill="url(#vaga)"/>
+    <circle cx="1450" cy="560" r="18" fill="url(#vaga)"/><circle cx="1120" cy="520" r="16" fill="url(#vaga)"/><circle cx="300" cy="860" r="22" fill="url(#vaga)"/>
+  </g>
+  <rect width="1920" height="1080" filter="url(#papel)"/>
+</g>
+

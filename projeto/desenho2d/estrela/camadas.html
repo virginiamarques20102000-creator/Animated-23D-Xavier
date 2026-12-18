@@ -1,0 +1,10 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}svg{display:block}</style></head><body>
+<!-- gera as camadas fixas em alta resolução: ?c=fundo (cenário) ou ?c=papel (acabamento transparente por cima) -->
+<svg id="s" width="3840" height="2160" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="cenario.js"></script>
+<script>
+const c = new URLSearchParams(location.search).get('c');
+if (c === 'fundo') document.getElementById('s').innerHTML = cenario();
+else { document.getElementById('s').setAttribute('width', 1920); document.getElementById('s').setAttribute('height', 1080);
+  const d = cenario(); document.getElementById('s').innerHTML = d.slice(0, d.indexOf('</defs>') + 7) + acabamento(); }
+</script></body></html>

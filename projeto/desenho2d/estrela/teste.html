@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}svg{display:block}</style></head>
+<body>
+<!-- Teste de estilo: "Nina e a Estrelinha Perdida" — 2D clássico: cenário pintado suave, personagens com contorno limpo e sombra chapada -->
+<svg id="s" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#1c2a5e"/><stop offset="0.45" stop-color="#4a4a8e"/><stop offset="0.72" stop-color="#b56f9c"/><stop offset="0.9" stop-color="#f2a477"/>
+  </linearGradient>
+  <radialGradient id="lua" cx="0.5" cy="0.5" r="0.5"><stop offset="0.55" stop-color="#fff6d8"/><stop offset="0.62" stop-color="#fff2c4" stop-opacity="0.35"/><stop offset="1" stop-color="#fff2c4" stop-opacity="0"/></radialGradient>
+  <linearGradient id="morro1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6c5f9c"/><stop offset="1" stop-color="#4a4479"/></linearGradient>
+  <linearGradient id="morro2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f7a8a"/><stop offset="1" stop-color="#355866"/></linearGradient>
+  <linearGradient id="grama" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f8f5c"/><stop offset="1" stop-color="#2f6545"/></linearGradient>
+  <radialGradient id="brilho" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff7c2" stop-opacity="0.95"/><stop offset="0.25" stop-color="#ffe27a" stop-opacity="0.55"/><stop offset="1" stop-color="#ffd25a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="vaga" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#f8ffb0"/><stop offset="0.3" stop-color="#d8ff7a" stop-opacity="0.6"/><stop offset="1" stop-color="#c8f060" stop-opacity="0"/></radialGradient>
+  <radialGradient id="iris" cx="0.45" cy="0.35" r="0.7"><stop offset="0" stop-color="#9a5a2e"/><stop offset="0.6" stop-color="#5b2f17"/><stop offset="1" stop-color="#2b140a"/></radialGradient>
+  <radialGradient id="irisP" cx="0.45" cy="0.35" r="0.7"><stop offset="0" stop-color="#7fc6e8"/><stop offset="0.6" stop-color="#2f78a8"/><stop offset="1" stop-color="#173c5a"/></radialGradient>
+  <!-- pincelada: borda levemente irregular e textura de papel para o cenário -->
+  <filter id="pincel" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" seed="4" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="papel" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="2" result="t"/>
+    <feColorMatrix in="t" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.45  0 0 0 0 0.4  0 0 0 0.10 0"/>
+  </filter>
+  <filter id="nevoa"><feGaussianBlur stdDeviation="6"/></filter>
+  <filter id="leve"><feGaussianBlur stdDeviation="2.2"/></filter>
+  <filter id="blush"><feGaussianBlur stdDeviation="5"/></filter>
+  <filter id="sombraChao"><feGaussianBlur stdDeviation="10"/></filter>
+</defs>
+
+<!-- ============ CENÁRIO PINTADO ============ -->
+<g id="cenario">
+  <rect width="1920" height="1080" fill="url(#ceu)"/>
+  <g fill="#fff8e0">
+    <circle cx="140" cy="90" r="2.5"/><circle cx="330" cy="170" r="2"/><circle cx="520" cy="70" r="3"/><circle cx="700" cy="200" r="1.8"/>
+    <circle cx="860" cy="110" r="2.6"/><circle cx="1060" cy="60" r="2"/><circle cx="1210" cy="180" r="2.8"/><circle cx="1500" cy="90" r="2.2"/>
+    <circle cx="1700" cy="210" r="2"/><circle cx="1830" cy="60" r="2.8"/><circle cx="420" cy="290" r="1.6"/><circle cx="980" cy="280" r="1.6"/>
+  </g>
+  <circle cx="1530" cy="230" r="170" fill="url(#lua)"/>
+  <circle cx="1530" cy="230" r="88" fill="#fff6d8"/>
+  <circle cx="1505" cy="210" r="14" fill="#f1e4bd" opacity="0.7"/><circle cx="1556" cy="256" r="10" fill="#f1e4bd" opacity="0.7"/>
+  <!-- nuvens suaves -->
+  <g filter="url(#nevoa)" opacity="0.55" fill="#e6a7c2">
+    <ellipse cx="320" cy="420" rx="210" ry="38"/><ellipse cx="420" cy="398" rx="120" ry="40"/>
+    <ellipse cx="1200" cy="380" rx="230" ry="34"/><ellipse cx="1110" cy="362" rx="110" ry="36"/>
+  </g>
+  <!-- morros ao fundo -->
+  <g filter="url(#pincel)">
+    <path d="M-40 700 C 200 560, 420 560, 640 650 C 860 560, 1120 520, 1360 630 C 1560 560, 1760 570, 1960 640 L1960 1100 L-40 1100Z" fill="url(#morro1)"/>
+    <path d="M-40 780 C 260 680, 560 700, 820 760 C 1100 690, 1420 700, 1960 760 L1960 1100 L-40 1100Z" fill="url(#morro2)"/>
+  </g>
+  <!-- ipê ao fundo à esquerda e casa com janela acesa -->
+  <g filter="url(#pincel)">
+    <rect x="196" y="560" width="34" height="230" fill="#3d3550"/>
+    <ellipse cx="215" cy="520" rx="150" ry="110" fill="#7a5b9a"/><ellipse cx="140" cy="560" rx="90" ry="70" fill="#8d68ad"/><ellipse cx="290" cy="550" rx="95" ry="75" fill="#6e5290"/>
+    <path d="M1540 560 L1700 470 L1860 560 L1860 790 L1540 790Z" fill="#6a4f6f"/>
+    <path d="M1520 568 L1700 458 L1880 568" fill="none" stroke="#4a344f" stroke-width="22" stroke-linejoin="round"/>
+  </g>
+  <rect x="1610" y="610" width="70" height="80" rx="6" fill="#ffd77a"/><rect x="1730" y="610" width="70" height="80" rx="6" fill="#ffd77a"/>
+  <rect x="1580" y="580" width="250" height="140" fill="#ffd77a" opacity="0.18" filter="url(#nevoa)"/>
+  <!-- chão do quintal -->
+  <path d="M-40 840 C 300 800, 700 810, 1000 830 C 1300 812, 1650 805, 1960 830 L1960 1100 L-40 1100Z" fill="url(#grama)" filter="url(#pincel)"/>
+  <!-- cerca -->
+  <g fill="#8a6a7a" stroke="#5b4256" stroke-width="3" opacity="0.9">
+    <rect x="1180" y="700" width="660" height="14" rx="4"/><rect x="1180" y="750" width="660" height="14" rx="4"/>
+    <g id="tabua"><path d="M1200 800 L1200 690 L1213 676 L1226 690 L1226 800Z"/></g>
+    <use href="#tabua" x="70"/><use href="#tabua" x="140"/><use href="#tabua" x="210"/><use href="#tabua" x="280"/><use href="#tabua" x="350"/><use href="#tabua" x="420"/><use href="#tabua" x="490"/><use href="#tabua" x="560"/><use href="#tabua" x="630"/>
+  </g>
+  <!-- flores e capim no primeiro plano -->
+  <g id="flores">
+    <g fill="#3f7d4e"><path d="M60 1080 C 70 980, 90 940, 100 900 C 100 950, 95 1000, 100 1080Z"/><path d="M110 1080 C 120 990, 150 960, 170 930 C 160 980, 140 1020, 140 1080Z"/>
+      <path d="M1780 1080 C 1790 990, 1810 950, 1830 920 C 1825 980, 1815 1030, 1815 1080Z"/><path d="M1840 1080 C 1845 1000, 1870 970, 1890 950 C 1880 1000, 1870 1040, 1875 1080Z"/></g>
+    <g stroke="#2e2133" stroke-width="3">
+      <g transform="translate(180 930)"><circle r="16" fill="#f58fb0" cx="0" cy="-18"/><circle r="16" fill="#f58fb0" cx="17" cy="-4"/><circle r="16" fill="#f58fb0" cx="10" cy="16"/><circle r="16" fill="#f58fb0" cx="-10" cy="16"/><circle r="16" fill="#f58fb0" cx="-17" cy="-4"/><circle r="9" fill="#ffd45a"/></g>
+      <g transform="translate(420 960) scale(0.8)"><circle r="16" fill="#ffffff" cx="0" cy="-18"/><circle r="16" fill="#ffffff" cx="17" cy="-4"/><circle r="16" fill="#ffffff" cx="10" cy="16"/><circle r="16" fill="#ffffff" cx="-10" cy="16"/><circle r="16" fill="#ffffff" cx="-17" cy="-4"/><circle r="9" fill="#ffd45a"/></g>
+      <g transform="translate(1500 950) scale(0.9)"><circle r="16" fill="#a98ff0" cx="0" cy="-18"/><circle r="16" fill="#a98ff0" cx="17" cy="-4"/><circle r="16" fill="#a98ff0" cx="10" cy="16"/><circle r="16" fill="#a98ff0" cx="-10" cy="16"/><circle r="16" fill="#a98ff0" cx="-17" cy="-4"/><circle r="9" fill="#ffd45a"/></g>
+      <g transform="translate(1700 1000)"><circle r="16" fill="#f58fb0" cx="0" cy="-18"/><circle r="16" fill="#f58fb0" cx="17" cy="-4"/><circle r="16" fill="#f58fb0" cx="10" cy="16"/><circle r="16" fill="#f58fb0" cx="-10" cy="16"/><circle r="16" fill="#f58fb0" cx="-17" cy="-4"/><circle r="9" fill="#ffd45a"/></g>
+    </g>
+  </g>
+  <!-- vaga-lumes -->
+  <g>
+    <circle cx="380" cy="700" r="26" fill="url(#vaga)"/><circle cx="560" cy="610" r="20" fill="url(#vaga)"/><circle cx="1310" cy="640" r="24" fill="url(#vaga)"/>
+    <circle cx="1450" cy="560" r="18" fill="url(#vaga)"/><circle cx="1120" cy="520" r="16" fill="url(#vaga)"/><circle cx="300" cy="860" r="22" fill="url(#vaga)"/>
+  </g>
+  <rect width="1920" height="1080" filter="url(#papel)"/>
+</g>
+
+<!-- brilho da estrelinha iluminando a cena -->
+<circle cx="905" cy="650" r="330" fill="url(#brilho)" opacity="0.55"/>
+<!-- sombras no chão -->
+<ellipse cx="780" cy="905" rx="170" ry="26" fill="#1c3a2c" opacity="0.5" filter="url(#sombraChao)"/>
+<ellipse cx="1120" cy="905" rx="140" ry="22" fill="#1c3a2c" opacity="0.5" filter="url(#sombraChao)"/>
+
+<!-- ============ PIPO, o filhote de raposa (sentado, olhando a estrela) ============ -->
+<g id="pipo" stroke="#3a1f14" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  <!-- rabo -->
+  <path d="M1190 880 C 1290 880, 1330 800, 1300 730 C 1280 690, 1240 700, 1250 740 C 1262 790, 1230 830, 1170 840Z" fill="#e8823a"/>
+  <path d="M1300 730 C 1280 690, 1240 700, 1250 740 C 1262 760, 1290 752, 1300 730Z" fill="#fff4e6"/>
+  <!-- corpo -->
+  <path d="M1060 900 C 1040 820, 1060 760, 1120 745 C 1180 760, 1200 830, 1185 900Z" fill="#ef8f45"/>
+  <path d="M1095 900 C 1090 840, 1100 800, 1125 790 C 1150 805, 1160 850, 1150 900Z" fill="#fff4e6" stroke="none"/>
+  <path d="M1150 900 C 1180 880, 1190 840, 1180 800 C 1195 840, 1195 880, 1185 900Z" fill="#c9692c" stroke="none"/>
+  <!-- patinhas -->
+  <ellipse cx="1095" cy="900" rx="26" ry="14" fill="#5a3324"/><ellipse cx="1155" cy="900" rx="26" ry="14" fill="#5a3324"/>
+  <!-- cabeça -->
+  <g transform="rotate(-10 1115 700)">
+    <path d="M1050 650 L1030 540 L1100 625Z" fill="#ef8f45"/><path d="M1052 628 L1042 568 L1085 622Z" fill="#5a3324" stroke="none"/>
+    <path d="M1180 650 L1205 540 L1135 625Z" fill="#ef8f45"/><path d="M1178 628 L1192 568 L1150 622Z" fill="#5a3324" stroke="none"/>
+    <path d="M1040 690 C 1040 630, 1080 610, 1117 610 C 1155 610, 1195 630, 1195 690 C 1195 735, 1160 760, 1117 760 C 1075 760, 1040 735, 1040 690Z" fill="#ef8f45"/>
+    <!-- focinho branco -->
+    <path d="M1060 712 C 1080 690, 1100 700, 1117 715 C 1134 700, 1155 690, 1175 712 C 1170 745, 1145 758, 1117 758 C 1090 758, 1065 745, 1060 712Z" fill="#fff4e6" stroke="none"/>
+    <!-- olhos grandes -->
+    <ellipse cx="1088" cy="688" rx="17" ry="21" fill="#fff"/><ellipse cx="1146" cy="688" rx="17" ry="21" fill="#fff"/>
+    <ellipse cx="1083" cy="680" rx="11" ry="14" fill="url(#iris)" stroke="none"/><ellipse cx="1141" cy="680" rx="11" ry="14" fill="url(#iris)" stroke="none"/>
+    <circle cx="1083" cy="680" r="5.5" fill="#140805" stroke="none"/><circle cx="1141" cy="680" r="5.5" fill="#140805" stroke="none"/>
+    <circle cx="1079" cy="674" r="4" fill="#fff" stroke="none"/><circle cx="1137" cy="674" r="4" fill="#fff" stroke="none"/>
+    <circle cx="1087" cy="686" r="1.8" fill="#fff" stroke="none"/><circle cx="1145" cy="686" r="1.8" fill="#fff" stroke="none"/>
+    <path d="M1072 660 C 1082 655, 1095 657, 1102 664" fill="none" stroke-width="4"/><path d="M1132 664 C 1139 657, 1152 655, 1162 660" fill="none" stroke-width="4"/>
+    <!-- nariz e boquinha -->
+    <ellipse cx="1117" cy="722" rx="11" ry="8" fill="#2a1410"/><ellipse cx="1113" cy="719" rx="3" ry="2" fill="#fff" stroke="none" opacity="0.8"/>
+    <path d="M1117 730 L1117 738 M1104 740 C 1110 746, 1117 742, 1117 738 C 1117 742, 1124 746, 1130 740" fill="none" stroke-width="3.5"/>
+    <ellipse cx="1070" cy="720" rx="12" ry="7" fill="#f2786a" opacity="0.5" stroke="none" filter="url(#blush)"/><ellipse cx="1164" cy="720" rx="12" ry="7" fill="#f2786a" opacity="0.5" stroke="none" filter="url(#blush)"/>
+  </g>
+</g>
+
+<!-- ============ NINA (6 anos), segurando a estrelinha ============ -->
+<g id="nina" stroke="#3a1f14" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  <!-- pernas e tênis -->
+  <path d="M752 800 L748 870" stroke-width="30" stroke="#3a1f14"/><path d="M752 800 L748 870" stroke-width="20" stroke="#a96a46"/>
+  <path d="M812 800 L818 870" stroke-width="30" stroke="#3a1f14"/><path d="M812 800 L818 870" stroke-width="20" stroke="#a96a46"/>
+  <path d="M716 880 C 716 860, 740 856, 760 860 C 772 864, 774 880, 770 896 L 718 896 C 712 892, 714 886, 716 880Z" fill="#e2453c"/>
+  <path d="M800 862 C 820 856, 846 860, 850 880 C 852 888, 850 894, 846 896 L 802 896 C 796 884, 796 870, 800 862Z" fill="#e2453c"/>
+  <path d="M716 893 L770 893 M802 893 L848 893" stroke="#fff" stroke-width="5"/>
+  <!-- vestido amarelo com sombra chapada -->
+  <path d="M735 600 C 760 590, 805 590, 830 600 L 880 810 C 830 830, 735 830, 685 810Z" fill="#f7cb4d"/>
+  <path d="M800 598 C 815 600, 826 602, 830 600 L 880 810 C 860 818, 840 822, 820 824 C 840 760, 830 670, 800 598Z" fill="#e0a92e" stroke="none"/>
+  <path d="M690 790 C 740 808, 825 810, 876 792" fill="none" stroke="#fff3c8" stroke-width="6"/>
+  <path d="M745 602 C 770 622, 795 622, 820 602" fill="#fff3c8"/>
+  <!-- pescoço -->
+  <path d="M768 560 L768 600 L798 600 L798 560Z" fill="#a96a46"/>
+  <!-- braços indo até as mãos em concha -->
+  <path d="M740 612 C 705 650, 730 690, 840 690" fill="none" stroke="#3a1f14" stroke-width="34"/>
+  <path d="M740 612 C 705 650, 730 690, 840 690" fill="none" stroke="#c4835d" stroke-width="24"/>
+  <path d="M826 612 C 860 640, 880 670, 900 690" fill="none" stroke="#3a1f14" stroke-width="34"/>
+  <path d="M826 612 C 860 640, 880 670, 900 690" fill="none" stroke="#c4835d" stroke-width="24"/>
+  <circle cx="738" cy="615" r="24" fill="#f7cb4d"/><circle cx="828" cy="615" r="24" fill="#e8b73c"/>
+  <!-- cabelo de trás (volume cacheado) -->
+  <g>
+    <g fill="#3a1f14" stroke="none">
+      <circle cx="700" cy="430" r="62"/><circle cx="690" cy="500" r="52"/><circle cx="715" cy="555" r="42"/><circle cx="745" cy="355" r="66"/>
+      <circle cx="820" cy="345" r="68"/><circle cx="880" cy="400" r="60"/><circle cx="890" cy="470" r="52"/><circle cx="870" cy="535" r="44"/><circle cx="780" cy="330" r="60"/>
+    </g>
+    <g fill="#4a2a1a" stroke="none">
+      <circle cx="700" cy="430" r="57"/><circle cx="690" cy="500" r="47"/><circle cx="715" cy="555" r="37"/><circle cx="745" cy="355" r="61"/>
+      <circle cx="820" cy="345" r="63"/><circle cx="880" cy="400" r="55"/><circle cx="890" cy="470" r="47"/><circle cx="870" cy="535" r="39"/><circle cx="780" cy="330" r="55"/>
+    </g>
+    <g fill="#6a3e26" stroke="none" opacity="0.9">
+      <circle cx="735" cy="345" r="22"/><circle cx="800" cy="320" r="20"/><circle cx="690" cy="420" r="16"/><circle cx="868" cy="388" r="18"/>
+    </g>
+  </g>
+  <!-- rosto (olhando para a estrelinha, levemente para baixo e à direita) -->
+  <path d="M708 455 C 708 395, 745 372, 790 372 C 840 372, 868 400, 868 455 C 868 515, 832 552, 788 552 C 744 552, 708 515, 708 455Z" fill="#c4835d"/>
+  <path d="M842 400 C 862 420, 870 450, 866 480 C 862 520, 836 548, 800 552 C 840 520, 852 460, 842 400Z" fill="#ac6c49" stroke="none"/>
+  <!-- orelha -->
+  <path d="M712 462 C 690 455, 690 495, 714 494" fill="#c4835d"/>
+  <!-- franja cacheada por cima da testa -->
+  <g fill="#4a2a1a">
+    <path d="M712 430 C 700 380, 750 350, 790 360 C 840 350, 880 380, 868 432 C 850 410, 835 402, 815 410 C 800 392, 780 392, 765 408 C 745 398, 725 410, 712 430Z"/>
+  </g>
+  <!-- tiara amarela -->
+  <path d="M712 420 C 735 370, 840 360, 868 420" fill="none" stroke="#3a1f14" stroke-width="18"/>
+  <path d="M712 420 C 735 370, 840 360, 868 420" fill="none" stroke="#ffd34d" stroke-width="10"/>
+  <!-- olhos grandes estilo clássico -->
+  <g>
+    <path d="M740 470 C 740 446, 754 432, 770 432 C 786 432, 796 448, 795 470 C 794 494, 782 506, 767 506 C 752 506, 740 494, 740 470Z" fill="#fff"/>
+    <path d="M810 470 C 810 448, 820 434, 834 434 C 848 434, 858 448, 857 470 C 856 492, 846 504, 833 504 C 820 504, 810 492, 810 470Z" fill="#fff"/>
+    <ellipse cx="776" cy="478" rx="15" ry="19" fill="url(#iris)" stroke="none"/><ellipse cx="840" cy="478" rx="14" ry="18" fill="url(#iris)" stroke="none"/>
+    <circle cx="777" cy="481" r="7.5" fill="#140805" stroke="none"/><circle cx="841" cy="481" r="7" fill="#140805" stroke="none"/>
+    <circle cx="771" cy="471" r="5.5" fill="#fff" stroke="none"/><circle cx="835" cy="471" r="5" fill="#fff" stroke="none"/>
+    <circle cx="782" cy="488" r="2.2" fill="#fff" stroke="none"/><circle cx="846" cy="487" r="2" fill="#fff" stroke="none"/>
+    <!-- pálpebra superior grossa + cílios -->
+    <path d="M738 466 C 742 440, 760 430, 774 432 C 788 434, 797 446, 798 462" fill="none" stroke-width="7"/>
+    <path d="M738 466 L728 458 M742 452 L732 444" stroke-width="4.5"/>
+    <path d="M808 462 C 810 444, 822 432, 836 434 C 850 436, 858 448, 859 466" fill="none" stroke-width="7"/>
+    <path d="M859 466 L868 459" stroke-width="4.5"/>
+    <!-- sobrancelhas levantadas (encanto) -->
+    <path d="M745 420 C 756 412, 772 412, 784 418" fill="none" stroke-width="6"/><path d="M816 418 C 828 412, 842 412, 852 420" fill="none" stroke-width="6"/>
+  </g>
+  <!-- bochechas, nariz e boca aberta de encanto -->
+  <ellipse cx="748" cy="514" rx="17" ry="10" fill="#e8706a" opacity="0.55" stroke="none" filter="url(#blush)"/>
+  <ellipse cx="852" cy="512" rx="14" ry="9" fill="#e8706a" opacity="0.55" stroke="none" filter="url(#blush)"/>
+  <path d="M808 500 C 812 508, 818 510, 822 506" fill="none" stroke-width="4"/>
+  <path d="M790 524 C 800 520, 826 520, 834 524 C 832 540, 822 546, 812 546 C 800 546, 792 538, 790 524Z" fill="#7a2a26"/>
+  <path d="M800 538 C 806 532, 818 532, 824 538 C 818 545, 806 545, 800 538Z" fill="#e8706a" stroke="none"/>
+  <!-- mãos em concha segurando a estrela -->
+  <path d="M832 702 C 830 680, 850 670, 870 676 L 880 700 C 870 712, 846 714, 832 702Z" fill="#c4835d"/>
+  <path d="M948 702 C 950 680, 930 670, 910 676 L 900 700 C 910 712, 934 714, 948 702Z" fill="#c4835d"/>
+</g>
+
+<!-- ============ LUMI, a estrelinha ============ -->
+<g id="lumi">
+  <circle cx="890" cy="640" r="120" fill="url(#brilho)"/>
+  <g transform="translate(890 640) rotate(-8)" stroke="#b7791c" stroke-width="5" stroke-linejoin="round">
+    <path d="M0 -62 C 8 -40, 14 -26, 22 -20 C 34 -18, 50 -18, 60 -14 C 52 -4, 40 6, 32 14 C 34 28, 40 46, 40 56 C 28 52, 12 42, 0 34 C -12 42, -28 52, -40 56 C -40 46, -34 28, -32 14 C -40 6, -52 -4, -60 -14 C -50 -18, -34 -18, -22 -20 C -14 -26, -8 -40, 0 -62Z" fill="#ffe45c"/>
+    <path d="M0 34 C 12 42, 28 52, 40 56 C 40 46, 34 28, 32 14 C 40 6, 52 -4, 60 -14 C 40 0, 20 26, 0 34Z" fill="#f6c02e" stroke="none"/>
+    <path d="M-4 -44 C -2 -34, -10 -24, -22 -16" fill="none" stroke="#fff7c8" stroke-width="5" opacity="0.9"/>
+    <!-- carinha -->
+    <path d="M-20 -2 C -16 -8, -8 -8, -5 -2" fill="none" stroke="#5a3410" stroke-width="4"/>
+    <path d="M5 -2 C 8 -8, 16 -8, 20 -2" fill="none" stroke="#5a3410" stroke-width="4"/>
+    <path d="M-10 10 C -4 18, 6 18, 12 10" fill="#8a3a1e" stroke="#5a3410" stroke-width="3.5"/>
+    <ellipse cx="-24" cy="10" rx="8" ry="5" fill="#ff9a6a" stroke="none" opacity="0.7"/><ellipse cx="25" cy="10" rx="8" ry="5" fill="#ff9a6a" stroke="none" opacity="0.7"/>
+  </g>
+  <g fill="#fff7c8"><path d="M965 560 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4z"/><path d="M820 575 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z"/><path d="M975 700 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z"/></g>
+</g>
+</svg>
+</body></html>
