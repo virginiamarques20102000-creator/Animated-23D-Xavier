@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="UTF-8">
+<style>
+@font-face{font-family:Anton;src:url(./lib/anton.woff2) format("woff2")}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#f7c99c}
+#raiz{position:relative;width:1080px;height:1920px;overflow:hidden}
+canvas{display:block;position:absolute;inset:0}
+#leg{position:absolute;left:30px;right:30px;top:1250px;text-align:center;pointer-events:none;transform-origin:50% 50%}
+.p{display:inline-block;font-family:Anton,Impact,sans-serif;font-size:112px;line-height:1.05;color:#fff;
+  -webkit-text-stroke:15px #0d0a0c;paint-order:stroke fill;text-transform:uppercase;letter-spacing:1px;
+  text-shadow:0 7px 0 #0d0a0c;margin:0 12px}
+.p.y{color:#ffd21f}.p.c{color:#55e6e0}
+#titulo{position:absolute;left:40px;right:40px;top:150px;text-align:center;font-family:Anton,Impact,sans-serif;opacity:0;transform-origin:50% 0}
+#titulo .l1{font-size:104px;color:#fff;-webkit-text-stroke:14px #0d0a0c;paint-order:stroke fill;text-shadow:0 7px 0 #0d0a0c;line-height:1.05}
+#titulo .l2{display:inline-block;margin-top:6px;font-size:96px;color:#ffd21f;background:#0d0a0c;padding:0 22px 4px;border-radius:10px;line-height:1.1}
+#splat{position:absolute;inset:0;pointer-events:none;opacity:0}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+#fade{position:absolute;inset:0;background:#000;opacity:0}
+</style></head>
+<body><div id="raiz" data-duration="96">
+<svg id="splat" viewBox="0 0 1080 1920"></svg>
+<div id="flash"></div>
+<div id="titulo"><div class="l1">QUANDO O NARIZ</div><div class="l2">ESCORRE</div></div>
+<div id="leg"></div>
+<div id="fade"></div>
+</div>
+<script src="./dados.js"></script>
+<script type="module" src="./cena.js"></script>
+</body></html>
