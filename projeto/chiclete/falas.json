@@ -13,7 +13,7 @@
   "id": "f3",
   "tipo": "cantado",
   "texto": "Vai ficar grudado na barriga por sete anos!",
-  "efeito": "vibrato"
+  "efeito": "coral"
  },
  {
   "id": "f4",
@@ -34,7 +34,7 @@
   "id": "f7",
   "tipo": "cantado",
   "texto": "Ele... sai no banheiro!",
-  "efeito": "iodelei"
+  "efeito": "coral"
  },
  {
   "id": "f8",
@@ -46,5 +46,20 @@
   "tipo": "cantado",
   "texto": "Só não engole a caixa inteira!",
   "efeito": "coral"
+ },
+ {
+  "id": "n1",
+  "tipo": "normal",
+  "texto": "Esse é o Kevin. Ele é emo, não dorme há três dias... e jura que o sol tá olhando pra ele."
+ },
+ {
+  "id": "n2",
+  "tipo": "normal",
+  "texto": "Lá dentro, o chiclete até fez amizade com um feijão."
+ },
+ {
+  "id": "n3",
+  "tipo": "normal",
+  "texto": "Moral da história: nunca confie num sol que sorri."
  }
 ]

@@ -2,5 +2,5 @@
 import { createRequire } from "node:module";
 const deps = process.env.NODE_DEPS || "../node_modules";
 const esbuild = createRequire(deps + "/")("esbuild");
-await esbuild.build({ entryPoints: ["src/filme.js"], bundle: true, format: "esm", outfile: "cena/app.js", nodePaths: [deps], logLevel: "warning" });
+await esbuild.build({ entryPoints: [process.env.ENTRADA || "src/filme.js"], bundle: true, format: "esm", outfile: process.env.SAIDA || "cena/app.js", nodePaths: [deps], logLevel: "warning" });
 console.log("ok");

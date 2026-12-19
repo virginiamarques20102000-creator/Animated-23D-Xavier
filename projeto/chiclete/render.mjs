@@ -11,7 +11,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf("--" + n); return i >= 0 ? args[i + 1] : d; };
 const saida = args[0];
-const raiz = path.resolve(path.dirname(new URL(import.meta.url).pathname), "cena");
+const raiz = path.resolve(path.dirname(new URL(import.meta.url).pathname), process.env.CENA || "cena");
 const TIPOS = { ".html": "text/html", ".js": "text/javascript" };
 const srv = createServer(async (req, res) => {
   try { const p = path.join(raiz, req.url === "/" ? "index.html" : req.url.split("?")[0]); const b = await readFile(p); res.writeHead(200, { "Content-Type": TIPOS[path.extname(p)] || "application/octet-stream" }); res.end(b); }
