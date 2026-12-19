@@ -138,7 +138,29 @@ export function criaParque() {
   const cx = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.09, 0.06), [mat(null, 0xff5aa0), mat(null, 0xff5aa0), mat(null, 0xff8ac0), mat(null, 0xff5aa0), rotulo, rotulo]); cx.castShadow = true; caixa.add(cx);
   const pedacos = []; for (let i = 0; i < 9; i++) { const p = box(0.03, 0.012, 0.02, mat(null, 0xffc0dc), 0, -10, 0, cena); pedacos.push(p); }
 
-  return { cena, ze, mae, radio, antena, bola, caixa, pedacos, wc, portaPiv, luzWC, sol, banco };
+
+  // pedestre (passa na calçada e sente o cheiro)
+  const ped = criaBoneco({ camisa: 0xd8a030, calca: 0x2a2c3a, sapato: 0x1a1a1a, pele: [120, 80, 56], cabelo: [20, 16, 14], seed: 13, bigode: false, idade: 1, largura: 1.1, barriga: 1, bone: 0xc02020, mancha: false });
+  ped.position.set(-6, 0, 1.7); ped.rotation.y = Math.PI / 2; cena.add(ped);
+
+  // dentro do banheiro químico (cenário separado, longe do parque)
+  const dentro = new THREE.Group(); dentro.position.set(40, 0, 0); cena.add(dentro);
+  const parAzul = mat(tex(16, 32, (g) => { noise(g, 16, 32, [44, 104, 200], 12, 920, 1); g.fillStyle = "rgba(0,0,0,0.2)"; for (let x = 1; x < 16; x += 3) g.fillRect(x, 0, 1, 32); g.fillStyle = "rgba(20,20,20,0.6)"; g.fillRect(4, 12, 1, 3); g.fillRect(9, 20, 3, 1); }), 0xffffff);
+  const sala = new THREE.Mesh(new THREE.BoxGeometry(1.25, 2.3, 1.6), parAzul); sala.material = sala.material.clone(); sala.material.side = THREE.BackSide; sala.position.set(0, 1.15, 0.2); sala.receiveShadow = true; dentro.add(sala);
+  const branco = mat(null, 0xe8ecef), preto = mat(null, 0x202020);
+  cyl(0.17, 0.2, 0.42, 10, branco, 0, 0.21, -0.25, dentro); const assento = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.035, 5, 12), preto); assento.rotation.x = Math.PI / 2; assento.position.set(0, 0.43, -0.25); dentro.add(assento);
+  box(0.42, 0.5, 0.16, branco, 0, 0.7, -0.5, dentro);
+  const rolo = cyl(0.05, 0.05, 0.1, 8, mat(null, 0xfafafa), 0.45, 0.8, -0.2, dentro); rolo.rotation.z = Math.PI / 2;
+  const lamp = new THREE.PointLight(0xfff0d0, 3, 4, 1.2); lamp.position.set(0, 2.1, 0.2); dentro.add(lamp);
+  box(0.4, 0.06, 0.04, mat(null, 0x000000, { emissive: 0xfff4c0, ei: 2, solo: 1 }), 0, 2.27, 0.2, dentro, false);
+  // gotas de suor
+  const suor = []; for (let i = 0; i < 6; i++) { const g = esfera(0.012, 6, 4, mat(null, 0xa0d8ff, { emissive: 0x204060, transp: true, opacity: 0.85, solo: 1 }), 0, -10, 0, cena, [1, 1.5, 1]); suor.push(g); }
+
+  // nuvem de pum: bolotas verdes transparentes
+  const pum = []; for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 0), mat(null, 0x9ad040, { emissive: 0x2a4a08, transp: true, opacity: 0.6, solo: 1 })); m.visible = false; cena.add(m); pum.push(m); }
+  // máscara de chiclete no rosto (fim)
+  const mascara = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 9, 0, Math.PI * 2, 0, Math.PI * 0.62), mat(null, 0xff6fae, { emissive: 0x401020, solo: 1 })); mascara.visible = false; cena.add(mascara);
+  return { cena, ze, mae, radio, antena, bola, caixa, pedacos, wc, portaPiv, luzWC, sol, banco, ped, dentro, suor, pum, mascara };
 }
 
 export { pose, aplica, olhos, boca, fecharMao, segura };

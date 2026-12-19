@@ -32,6 +32,9 @@ export function criaEstomago() {
   for (let j = 0; j < p.count; j++) { const k = 1 + Math.sin(p.getX(j) * 13) * Math.cos(p.getY(j) * 11) * 0.18; p.setXYZ(j, p.getX(j) * k * 1.2, p.getY(j) * k * 0.8, p.getZ(j) * k); }
   cg.computeVertexNormals();
   const chiclete = new THREE.Mesh(cg, mat(null, 0xff70b0, { emissive: 0x501830 })); chiclete.castShadow = true; cena.add(chiclete);
+  // olhinhos esbugalhados no chiclete
+  const pupilas = [];
+  for (const s of [-1, 1]) { const o = esfera(0.075, 10, 8, mat(null, 0xffffff, { emissive: 0x303030 }), s * 0.1, 0.12, 0.22, chiclete); const p = esfera(0.035, 8, 6, mat(null, 0x101010), 0, 0, 0.055, o); pupilas.push(p); }
   // comida
   const feijao = mat(null, 0x4a2418), arroz = mat(null, 0xf0ece0), pao = mat(tex(8, 8, (g) => noise(g, 8, 8, [214, 168, 100], 30, 704, 1)), 0xffffff), alface = mat(null, 0x6ab040, { double: true });
   const comida = [];
@@ -46,7 +49,7 @@ export function criaEstomago() {
   cena.add(new THREE.HemisphereLight(0xff9090, 0x401010, 0.9));
   const lanterna = new THREE.PointLight(0xffd0c0, 9, 9, 1.4); cena.add(lanterna);
   const brilho = new THREE.PointLight(0xff5060, 3, 6, 1.5); brilho.position.set(0, 0.8, -6); cena.add(brilho);
-  return { cena, tubo, geo, base, COMP, dobras, suco, sb, bolhas, chiclete, comida, lanterna };
+  return { cena, tubo, geo, base, COMP, dobras, suco, sb, bolhas, chiclete, comida, lanterna, pupilas };
 }
 
 // onda de contração que anda para -z
@@ -65,7 +68,8 @@ export function quadroEstomago(E, u, cam) {
   E.bolhas.forEach((o) => { const f = (u * 0.7 + o.f) % 1; o.b.position.set(o.x, -0.95 + f * 0.08, o.z); o.b.scale.setScalar(f < 0.85 ? 1 : (1 - f) * 6); });
   const avanco = u * 0.9;
   E.chiclete.position.set(Math.sin(u * 1.3) * 0.08, -0.62 + Math.sin(u * 2.1) * 0.04, 2 - avanco);
-  E.chiclete.rotation.set(u * 0.4, u * 0.7, Math.sin(u) * 0.3);
+  E.chiclete.rotation.set(Math.sin(u * 0.9) * 0.25, Math.sin(u * 0.6) * 0.5, Math.sin(u) * 0.2);
+  E.pupilas.forEach((p, i) => p.position.set(Math.sin(u * 7 + i) * 0.025, Math.cos(u * 5.3 + i * 2) * 0.025, 0.055));
   E.comida.forEach((c) => {
     const z = ((c.z - avanco * c.v + 8) % 16 + 16) % 16 - 8 + E.chiclete.position.z;
     c.m.position.set(c.x, c.y + Math.sin(u * 2 + c.r) * 0.03, z); c.m.rotation.set(c.r + u * 0.5, c.r * 2 + u * 0.3, 0);

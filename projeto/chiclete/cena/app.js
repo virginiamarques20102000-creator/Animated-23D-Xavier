@@ -30437,7 +30437,56 @@ function criaParque() {
     const p = box(0.03, 0.012, 0.02, mat(null, 16761052), 0, -10, 0, cena);
     pedacos.push(p);
   }
-  return { cena, ze, mae, radio, antena, bola, caixa, pedacos, wc, portaPiv, luzWC, sol, banco };
+  const ped = criaBoneco({ camisa: 14196784, calca: 2763834, sapato: 1710618, pele: [120, 80, 56], cabelo: [20, 16, 14], seed: 13, bigode: false, idade: 1, largura: 1.1, barriga: 1, bone: 12591136, mancha: false });
+  ped.position.set(-6, 0, 1.7);
+  ped.rotation.y = Math.PI / 2;
+  cena.add(ped);
+  const dentro = new Group();
+  dentro.position.set(40, 0, 0);
+  cena.add(dentro);
+  const parAzul = mat(tex(16, 32, (g) => {
+    noise(g, 16, 32, [44, 104, 200], 12, 920, 1);
+    g.fillStyle = "rgba(0,0,0,0.2)";
+    for (let x = 1; x < 16; x += 3) g.fillRect(x, 0, 1, 32);
+    g.fillStyle = "rgba(20,20,20,0.6)";
+    g.fillRect(4, 12, 1, 3);
+    g.fillRect(9, 20, 3, 1);
+  }), 16777215);
+  const sala = new Mesh(new BoxGeometry(1.25, 2.3, 1.6), parAzul);
+  sala.material = sala.material.clone();
+  sala.material.side = BackSide;
+  sala.position.set(0, 1.15, 0.2);
+  sala.receiveShadow = true;
+  dentro.add(sala);
+  const branco = mat(null, 15265007), preto = mat(null, 2105376);
+  cyl(0.17, 0.2, 0.42, 10, branco, 0, 0.21, -0.25, dentro);
+  const assento = new Mesh(new TorusGeometry(0.17, 0.035, 5, 12), preto);
+  assento.rotation.x = Math.PI / 2;
+  assento.position.set(0, 0.43, -0.25);
+  dentro.add(assento);
+  box(0.42, 0.5, 0.16, branco, 0, 0.7, -0.5, dentro);
+  const rolo = cyl(0.05, 0.05, 0.1, 8, mat(null, 16448250), 0.45, 0.8, -0.2, dentro);
+  rolo.rotation.z = Math.PI / 2;
+  const lamp = new PointLight(16773328, 3, 4, 1.2);
+  lamp.position.set(0, 2.1, 0.2);
+  dentro.add(lamp);
+  box(0.4, 0.06, 0.04, mat(null, 0, { emissive: 16774336, ei: 2, solo: 1 }), 0, 2.27, 0.2, dentro, false);
+  const suor = [];
+  for (let i = 0; i < 6; i++) {
+    const g = esfera(0.012, 6, 4, mat(null, 10541311, { emissive: 2113632, transp: true, opacity: 0.85, solo: 1 }), 0, -10, 0, cena, [1, 1.5, 1]);
+    suor.push(g);
+  }
+  const pum = [];
+  for (let i = 0; i < 40; i++) {
+    const m = new Mesh(new IcosahedronGeometry(1, 0), mat(null, 10145856, { emissive: 2771464, transp: true, opacity: 0.6, solo: 1 }));
+    m.visible = false;
+    cena.add(m);
+    pum.push(m);
+  }
+  const mascara = new Mesh(new SphereGeometry(0.15, 12, 9, 0, Math.PI * 2, 0, Math.PI * 0.62), mat(null, 16740270, { emissive: 4198432, solo: 1 }));
+  mascara.visible = false;
+  cena.add(mascara);
+  return { cena, ze, mae, radio, antena, bola, caixa, pedacos, wc, portaPiv, luzWC, sol, banco, ped, dentro, suor, pum, mascara };
 }
 
 // src/estomago.js
@@ -30495,6 +30544,12 @@ function criaEstomago() {
   const chiclete = new Mesh(cg, mat(null, 16740528, { emissive: 5249072 }));
   chiclete.castShadow = true;
   cena.add(chiclete);
+  const pupilas = [];
+  for (const s of [-1, 1]) {
+    const o = esfera(0.075, 10, 8, mat(null, 16777215, { emissive: 3158064 }), s * 0.1, 0.12, 0.22, chiclete);
+    const p2 = esfera(0.035, 8, 6, mat(null, 1052688), 0, 0, 0.055, o);
+    pupilas.push(p2);
+  }
   const feijao = mat(null, 4858904), arroz = mat(null, 15789280), pao = mat(tex(8, 8, (g) => noise(g, 8, 8, [214, 168, 100], 30, 704, 1)), 16777215), alface = mat(null, 6991936, { double: true });
   const comida = [];
   for (let i = 0; i < 70; i++) {
@@ -30515,7 +30570,7 @@ function criaEstomago() {
   const brilho = new PointLight(16732256, 3, 6, 1.5);
   brilho.position.set(0, 0.8, -6);
   cena.add(brilho);
-  return { cena, tubo, geo, base, COMP, dobras, suco, sb, bolhas, chiclete, comida, lanterna };
+  return { cena, tubo, geo, base, COMP, dobras, suco, sb, bolhas, chiclete, comida, lanterna, pupilas };
 }
 function quadroEstomago(E2, u, cam2) {
   const a = E2.geo.attributes.position.array;
@@ -30541,7 +30596,8 @@ function quadroEstomago(E2, u, cam2) {
   });
   const avanco = u * 0.9;
   E2.chiclete.position.set(Math.sin(u * 1.3) * 0.08, -0.62 + Math.sin(u * 2.1) * 0.04, 2 - avanco);
-  E2.chiclete.rotation.set(u * 0.4, u * 0.7, Math.sin(u) * 0.3);
+  E2.chiclete.rotation.set(Math.sin(u * 0.9) * 0.25, Math.sin(u * 0.6) * 0.5, Math.sin(u) * 0.2);
+  E2.pupilas.forEach((p, i) => p.position.set(Math.sin(u * 7 + i) * 0.025, Math.cos(u * 5.3 + i * 2) * 0.025, 0.055));
   E2.comida.forEach((c) => {
     const z = ((c.z - avanco * c.v + 8) % 16 + 16) % 16 - 8 + E2.chiclete.position.z;
     c.m.position.set(c.x, c.y + Math.sin(u * 2 + c.r) * 0.03, z);
@@ -30551,10 +30607,11 @@ function quadroEstomago(E2, u, cam2) {
 }
 
 // cena/dados.js
-var ENV = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.43, 0.59, 0.52, 0.49, 0.42, 0.38, 0.34, 0.29, 0.24, 0.19, 0.15, 0.06, 0.07, 0.76, 0.95, 1, 0.38, 0.07, 0.07, 0.62, 0.5, 0.73, 0.62, 0.12, 0.07, 0.07, 0.59, 0.62, 0.58, 0.68, 0.77, 0.78, 0.12, 0.16, 0.7, 0.68, 0.74, 0.33, 0.08, 0.09, 0.42, 0.97, 0.64, 0.5, 0.28, 0.15, 0.07, 0.06, 0.06, 0.06, 0.06, 0.06, 0.06, 0.06, 0.06, 0.06, 0.16, 0.46, 0.68, 0.87, 1, 0.15, 0.07, 0.12, 0.39, 0.64, 0.61, 0.16, 0.07, 0.29, 0.76, 1, 0.92, 0.65, 0.26, 0.29, 0.91, 0.85, 0.72, 0.57, 0.52, 0.25, 0.08, 0.13, 0.15, 0.18, 0.09, 0.07, 0.06, 0.06, 0.05, 0.06, 0.06, 0.07, 0.06, 0.06, 0.06, 0.06, 0.06, 0.06, 0.42, 0.65, 0.67, 0.63, 0.57, 0.49, 0.5, 0.54, 0.85, 0.92, 0.94, 0.47, 0.47, 0.53, 0.48, 0.45, 0.62, 0.73, 0.46, 0.07, 0.12, 0.33, 0.81, 0.78, 0.17, 0.15, 0.12, 0.31, 0.96, 0.85, 1, 1, 0.46, 0.17, 0.36, 0.61, 0.58, 0.53, 0.37, 0.88, 0.98, 0.61, 0.68, 0.95, 0.89, 0.37, 0.61, 0.66, 0.37, 0.22, 0.2, 0.63, 0.22, 0.12, 0.12, 0.7, 1, 0.98, 1, 0.9, 0.27, 0.06, 0.17, 0.18, 0.42, 0.42, 0.28, 0, 0, 0, 0, 0, 0, 0.02, 0.35, 0.8, 0.89, 0.82, 0.63, 0.5, 0.49, 0.43, 0.49, 0.63, 0.69, 0.68, 0.55, 0.34, 0.37, 0.18, 0.09, 0.07, 0.08, 0.05, 0.03, 0.03, 0.14, 0.67, 0.96, 1, 1, 1, 1, 0.93, 0.86, 0.98, 0.87, 0.64, 0.9, 1, 0.83, 0.52, 1, 0.87, 0.98, 1, 1, 0.86, 0.78, 0.84, 0.96, 0.91, 0.54, 1, 0.87, 0.71, 0.76, 0.87, 1, 0.42, 0.15, 0.12, 0.66, 0.68, 0.64, 0.53, 0.49, 0.41, 0.38, 0.33, 0.17, 0.19, 0.18, 0.12, 0.13, 0.29, 0.98, 0.86, 0.67, 0.25, 0.14, 0.14, 0.38, 0.27, 0.08, 0.2, 0.62, 0.5, 0.56, 0.19, 0.13, 0.35, 0.31, 0.41, 0.42, 0.22, 0.15, 0.1, 0.5, 0.52, 0.67, 0.5, 0.22, 0.32, 0.58, 0.68, 0.73, 0.78, 0.81, 0.29, 0.32, 0.47, 0.34, 0.23, 0.12, 0.1, 0.25, 0.48, 0.45, 0.17, 0.13, 0.61, 0.34, 0.1, 0.07, 0.08, 0.32, 0.55, 0.6, 0.31, 0.13, 0.09, 0.09, 0.09, 0.09, 0.08, 0.07, 0.46, 0.82, 0.51, 0.28, 0.12, 0.14, 0.22, 0.23, 0.37, 1, 0.9, 0.71, 0.51, 0.44, 0.39, 0.34, 0.36, 0.34, 0.35, 0.37, 0.38, 0.4, 0.43, 0.43, 0.41, 0.41, 0.39, 0.41, 0.4, 0.39, 0.39, 0.38, 0.35, 0.34, 0.33, 0.31, 0.3, 0.28, 0.27, 0.27, 0.43, 0.46, 0.47, 0.47, 0.47, 0.46, 0.47, 0.47, 0.47, 0.61, 0.69, 0.36, 0.11, 0.1, 0.04, 0.06, 0.07, 0.1, 0.1, 0.14, 0.41, 0.98, 1, 1, 1, 0.82, 0.43, 0.33, 0.28, 0.25, 0.17, 0.07, 0.01, 0.01, 0, 0, 0, 0, 0.01, 0, 0, 0, 0, 0, 0, 0.08, 0.37, 0.38, 0.16, 0.16, 0.17, 0.56, 0.43, 0.5, 0.5, 0.57, 0.68, 0.36, 0.1, 0.19, 0.14, 0.86, 0.95, 0.63, 0.59, 0.23, 0.31, 0.16, 0.05, 0.01, 0, 0.17, 0.74, 1, 1, 0.6, 0.33, 0.09, 0.01, 0.01, 0.72, 1, 1, 0.41, 0.43, 0.84, 0.45, 0.25, 1, 0.69, 0.66, 0.75, 0.75, 0.79, 0.89, 0.84, 0.51, 0.38, 0.21, 0.11, 0.27, 0.63, 0.62, 0.62, 0.26, 0.08, 0.06, 0.07, 0.45, 0.83, 0.7, 0.32, 0.14, 0.57, 0.46, 0.15, 0.27, 0.71, 0.79, 0.37, 0.25, 0.59, 0.86, 0.51, 0.19, 0.49, 0.6, 0.37, 0.43, 0.56, 0.21, 0.28, 0.19, 0.49, 0.11, 0.03, 0.19, 0.33, 0.55, 0.5, 0.35, 0.19, 0.08, 0.03, 0.27, 0.17, 0.15, 0.06, 0.02, 0, 0, 0, 0, 0.01, 0.02, 0.02, 0.02, 0.01, 0.01, 0.26, 0.63, 0.65, 0.58, 0.5, 0.21, 0.15, 0.33, 1, 0.96, 0.47, 0.43, 0.39, 0.43, 0.4, 0.03, 0.06, 0.28, 0.51, 0.84, 0.35, 0.2, 0.22, 0.52, 0.75, 0.58, 0.47, 0.45, 0.2, 0.55, 0.5, 0.56, 0.63, 0.82, 0.7, 0.64, 0.44, 0.32, 0.31, 0.16, 0.09, 0.04, 0, 0, 0.13, 0.24, 0.23, 0.33, 0.74, 0.76, 0.57, 0.4, 0.11, 0.34, 0.24, 0.13, 0.15, 0.63, 0.84, 0.63, 0.33, 0.02, 0.14, 0.63, 0.52, 0.48, 0.71, 0.8, 0.81, 0.67, 0.2, 0.39, 0.33, 0.18, 0.08, 0.03, 0.01, 0.01, 0.04, 0.21, 0.39, 0.93, 0.97, 0.91, 0.67, 0.08, 0.02, 0.09, 0.96, 1, 1, 0.18, 0.12, 0.26, 0.67, 0.61, 0.37, 0.2, 0.12, 0.21, 0.42, 0.6, 0.7, 0.76, 0.64, 0.31, 0.09, 0.08, 0.18, 0.34, 0.48, 0.59, 0.74, 0.9, 0.95, 1, 0.94, 0.79, 0.97, 1, 1, 1, 0.94, 0.91, 0.88, 0.82, 0.79, 0.65, 0.48, 0.31, 0.08, 0.05, 0.06, 0.05, 0.05, 0.04, 0.02, 0.03, 0.08, 0.16, 0.25, 0.27, 0.32, 0.66, 0.55, 0.69, 0.8, 0.85, 1, 1, 0.85, 0.28, 1, 1, 1, 0.99, 0.68, 0.72, 0.66, 0.65, 0.57, 0.59, 0.62, 0.61, 0.62, 0.58, 0.56, 0.57, 0.57, 0.57, 0.57, 0.56, 0.56, 0.55, 0.55, 0.58, 0.58, 0.58, 0.58, 0.59, 0.61, 0.61, 0.62, 0.62, 0.77, 0.97, 0.98, 0.98, 0.99, 0.98, 1, 1, 1, 1, 0.95, 0.93, 0.91, 0.85, 0.44, 0.57, 0.23, 0.18, 0.13, 0.07, 0.07, 0.07, 0.07, 0.71, 1, 1, 1, 0.33, 0.22, 0.26, 0.23, 0.86, 1, 0.78, 0.44, 0.25, 0.24, 0.22, 0.1, 0.05, 0.01, 0, 0, 0, 0, 0, 0, 0.01, 0.01, 0, 0, 0.14, 0.56, 0.85, 0.88, 0.6, 0.28, 0.18, 0.54, 0.52, 0.57, 0.81, 0.76, 0.32, 0.24, 0.11, 0.13, 0.67, 0.83, 0.5, 0.15, 0.04, 0.49, 0.71, 0.93, 0.89, 0.25, 0.15, 0.54, 1, 0.9, 0.66, 0.3, 0.17, 0.09, 0.04, 0.16, 0.22, 0.41, 0.84, 0.62, 0.47, 0.62, 0.62, 0.62, 0.76, 0.84, 0.84, 0.47, 0.87, 1, 0.82, 0.62, 0.7, 0.94, 0.45, 0.09, 0.21, 0.48, 0.72, 0.65, 0.3, 0.31, 0.3, 0.39, 0.56, 0.59, 0.36, 0.08, 0.07, 0.48, 0.6, 0.61, 0.83, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.96, 0.95, 0.93, 0.9, 0.9, 0.93, 0.92, 1, 1, 0.61, 0.53, 0.28, 0.39, 0.21, 0.12, 0.09, 0.06, 0.05, 0.07, 0.06, 0.03, 0.04, 0.04, 0.03, 0.02, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+var ENV = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.44, 0.59, 0.52, 0.49, 0.42, 0.38, 0.34, 0.29, 0.24, 0.19, 0.15, 0.06, 0.07, 0.76, 0.95, 1, 0.38, 0.07, 0.07, 0.62, 0.5, 0.73, 0.62, 0.12, 0.07, 0.07, 0.6, 0.62, 0.58, 0.68, 0.77, 0.78, 0.12, 0.16, 0.7, 0.68, 0.74, 0.33, 0.08, 0.09, 0.42, 0.97, 0.65, 0.5, 0.28, 0.15, 0.07, 0.06, 0.06, 0.06, 0.06, 0.06, 0.06, 0.06, 0.06, 0.06, 0.16, 0.46, 0.68, 0.87, 1, 0.15, 0.07, 0.12, 0.39, 0.64, 0.61, 0.16, 0.07, 0.29, 0.76, 1, 0.92, 0.65, 0.26, 0.29, 0.91, 0.85, 0.72, 0.57, 0.53, 0.25, 0.08, 0.13, 0.15, 0.18, 0.09, 0.07, 0.06, 0.06, 0.05, 0.06, 0.06, 0.07, 0.06, 0.06, 0.06, 0.06, 0.06, 0.06, 0.42, 0.65, 0.67, 0.63, 0.57, 0.49, 0.5, 0.54, 0.86, 0.92, 0.94, 0.47, 0.47, 0.53, 0.48, 0.45, 0.62, 0.73, 0.46, 0.07, 0.12, 0.33, 0.81, 0.78, 0.17, 0.15, 0.12, 0.31, 0.96, 0.85, 1, 1, 0.47, 0.17, 0.36, 0.61, 0.58, 0.53, 0.37, 0.89, 0.98, 0.61, 0.68, 0.96, 0.89, 0.37, 0.61, 0.66, 0.37, 0.22, 0.2, 0.64, 0.22, 0.12, 0.12, 0.7, 1, 0.98, 1, 0.9, 0.27, 0.06, 0.17, 0.18, 0.42, 0.42, 0.28, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.01, 0.62, 1, 1, 0.86, 0.5, 0.04, 0.01, 0.31, 0.38, 1, 1, 1, 1, 1, 0.99, 0.55, 0.2, 0.03, 0.01, 0.01, 0.01, 0.01, 0, 0, 0, 0, 0.1, 0.47, 0.87, 0.9, 0.78, 0.57, 0.52, 0.43, 0.46, 0.51, 0.7, 0.64, 0.67, 0.44, 0.38, 0.33, 0.13, 0.1, 0.07, 0.07, 0.04, 0.03, 0.03, 0.23, 0.79, 1, 1, 1, 1, 1, 0.88, 0.85, 1, 0.68, 0.54, 1, 1, 0.67, 0.6, 1, 0.81, 1, 1, 0.96, 0.85, 0.89, 0.79, 1, 0.77, 0.66, 1, 0.83, 0.72, 0.81, 0.9, 0.95, 0.26, 0.14, 0.18, 0.76, 0.65, 0.59, 0.54, 0.45, 0.4, 0.36, 0.27, 0.21, 0.16, 0.18, 0.09, 0.16, 0.52, 1, 0.73, 0.67, 0.17, 0.13, 0.2, 0.43, 0.17, 0.14, 0.25, 0.7, 0.57, 0.49, 0.15, 0.18, 0.35, 0.4, 0.43, 0.39, 0.21, 0.11, 0.19, 0.57, 0.61, 0.69, 0.42, 0.22, 0.45, 0.61, 0.76, 0.68, 0.93, 0.59, 0.24, 0.4, 0.47, 0.34, 0.18, 0.1, 0.11, 0.36, 0.53, 0.38, 0.17, 0.26, 0.67, 0.24, 0.08, 0.07, 0.08, 0.44, 0.59, 0.56, 0.22, 0.09, 0.09, 0.09, 0.1, 0.08, 0.07, 0.08, 0.76, 0.71, 0.5, 0.26, 0.09, 0.13, 0.27, 0.18, 0.47, 1, 0.85, 0.7, 0.49, 0.42, 0.43, 0.47, 0.5, 0.39, 0.37, 0.46, 0.48, 0.58, 0.68, 0.53, 0.49, 0.52, 0.6, 0.71, 0.48, 0.42, 0.49, 0.49, 0.53, 0.4, 0.42, 0.42, 0.43, 0.45, 0.37, 0.44, 0.42, 0.42, 0.42, 0.53, 0.53, 0.42, 0.38, 0.4, 0.53, 0.73, 0.65, 0.3, 0.12, 0.09, 0.05, 0.07, 0.07, 0.11, 0.11, 0.08, 0.04, 0.03, 0.01, 0.02, 0.02, 0.01, 0.01, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.38, 0.89, 1, 1, 1, 0.89, 0.41, 0.35, 0.29, 0.25, 0.19, 0.08, 0.01, 0, 0, 0, 0, 0, 0.01, 0, 0, 0, 0, 0, 0, 0.03, 0.35, 0.39, 0.16, 0.17, 0.09, 0.56, 0.43, 0.49, 0.51, 0.57, 0.67, 0.42, 0.08, 0.19, 0.11, 0.81, 0.96, 0.65, 0.64, 0.22, 0.31, 0.17, 0.05, 0.01, 0, 0.14, 0.67, 1, 0.99, 0.35, 0.2, 0.03, 0.02, 0.68, 0.93, 0.83, 0.36, 0.44, 0.74, 0.24, 0.85, 0.81, 0.58, 0.61, 0.65, 0.7, 0.8, 0.7, 0.39, 0.29, 0.05, 0.19, 0.52, 0.55, 0.54, 0.23, 0.07, 0.06, 0.06, 0.39, 0.7, 0.48, 0.12, 0.47, 0.42, 0.12, 0.3, 0.67, 0.58, 0.25, 0.27, 0.73, 0.58, 0.2, 0.41, 0.51, 0.35, 0.44, 0.42, 0.19, 0.24, 0.24, 0.37, 0.12, 0.13, 0.29, 0.49, 0.43, 0.28, 0.13, 0.02, 0.1, 0.24, 0.13, 0.08, 0.02, 0, 0, 0, 0, 0.01, 0.02, 0.02, 0.01, 0.01, 0.19, 0.52, 0.56, 0.51, 0.34, 0.17, 0.11, 0.9, 0.97, 0.42, 0.38, 0.35, 0.4, 0.22, 0.01, 0.14, 0.4, 0.71, 0.4, 0.2, 0.18, 0.49, 0.62, 0.46, 0.4, 0.28, 0.37, 0.47, 0.48, 0.53, 0.69, 0.61, 0.52, 0.34, 0.28, 0.23, 0.1, 0.05, 0.01, 0, 0.14, 0.2, 0.21, 0.3, 0.71, 0.54, 0.44, 0.18, 0.23, 0.27, 0.12, 0.28, 0.66, 0.67, 0.47, 0.11, 0.12, 0.55, 0.45, 0.42, 0.62, 0.69, 0.71, 0.47, 0.21, 0.38, 0.2, 0.12, 0.03, 0.01, 0.01, 0, 0.11, 0.23, 0.54, 0.99, 0.95, 0.92, 0.47, 0.05, 0.02, 0.31, 1, 1, 0.85, 0.1, 0.14, 0.4, 0.71, 0.52, 0.32, 0.16, 0.13, 0.26, 0.48, 0.64, 0.71, 0.77, 0.54, 0.22, 0.08, 0.09, 0.07, 0.05, 0.01, 0, 0.01, 0, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.12, 0.33, 0.51, 0.7, 0.96, 1, 1, 0.66, 0.65, 0.71, 0.81, 0.8, 0.63, 0.52, 0.48, 0.24, 0, 0, 0, 0, 0.21, 0.59, 0.59, 0.19, 0.01, 0, 0.07, 0.43, 0.37, 0.05, 0.02, 0.02, 0.03, 0.52, 0.75, 0.91, 0.78, 0.34, 0.23, 0.19, 0.41, 1, 1, 1, 1, 1, 1, 0.69, 0.43, 0.26, 0.14, 0.04, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.17, 0.37, 0.48, 0.6, 0.75, 0.92, 0.97, 1, 0.91, 0.82, 0.95, 1, 1, 1, 0.93, 0.91, 0.88, 0.81, 0.79, 0.62, 0.47, 0.28, 0.08, 0.05, 0.06, 0.05, 0.05, 0.03, 0.02, 0.03, 0.09, 0.18, 0.25, 0.27, 0.33, 0.69, 0.54, 0.69, 0.8, 0.88, 1, 1, 0.73, 0.28, 1, 1, 1, 0.96, 0.67, 0.72, 0.61, 0.16, 0.09, 0.1, 0.1, 0.4, 0.68, 0.63, 0.65, 0.6, 0.4, 0.11, 0.1, 0.11, 0.09, 0.58, 0.64, 0.66, 0.65, 0.62, 0.19, 0.11, 0.11, 0.11, 0.23, 0.75, 0.83, 0.95, 0.97, 0.82, 0.14, 0.14, 0.15, 0.14, 0.8, 1, 0.94, 0.94, 0.91, 0.82, 0.47, 0.53, 0.19, 0.15, 0.09, 0.06, 0.06, 0.06, 0.07, 0.05, 0.04, 0.01, 0.01, 0.01, 0.02, 0.01, 0.01, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.14, 1, 1, 1, 0.66, 0.22, 0.23, 0.25, 0.66, 1, 0.89, 0.61, 0.26, 0.23, 0.25, 0.15, 0.07, 0.02, 0, 0, 0, 0, 0, 0, 0, 0.01, 0, 0, 0.13, 0.39, 0.76, 0.93, 0.66, 0.44, 0.2, 0.41, 0.51, 0.59, 0.74, 0.8, 0.52, 0.23, 0.19, 0.11, 0.37, 0.89, 0.66, 0.26, 0.01, 0.16, 0.59, 0.93, 0.97, 0.55, 0.13, 0.18, 0.9, 1, 0.77, 0.42, 0.21, 0.12, 0.05, 0.01, 0.02, 0.18, 0.26, 0.43, 0.77, 0.6, 0.41, 0.61, 0.51, 0.52, 0.72, 0.75, 0.83, 0.42, 0.85, 1, 0.81, 0.77, 0.82, 0.59, 0.41, 0.14, 0.17, 0.41, 0.65, 0.64, 0.29, 0.35, 0.31, 0.35, 0.55, 0.56, 0.29, 0.08, 0.08, 0.41, 0.49, 0.5, 0.7, 0.91, 0.89, 0.89, 0.89, 0.88, 0.93, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.86, 0.75, 0.75, 0.71, 0.69, 0.69, 0.72, 0.72, 1, 1, 0.69, 0.6, 0.32, 0.42, 0.21, 0.12, 0.09, 0.08, 0.08, 0.06, 0.06, 0.04, 0.04, 0.04, 0.03, 0.02, 0.02, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+var T = { "f1": [0.35, 5.88], "gulp": 5.93, "pop": 5.9, "glup": 5.95, "boom": 6.23, "m1": [6.43, 6.97], "f2": [7.32, 9.56], "f3": [9.66, 13.48], "dun": 13.48, "scratch": 14.63, "f4": [15.01, 16.61], "f5": [16.76, 21.62], "f6": [21.82, 22.7], "grilos": 22.75, "pum1": 23.35, "m2": [23.95, 25.59], "pum2": 25.64, "corre": 26.74, "apito": 26.74, "passo0": 26.89, "passo1": 27.09, "passo2": 27.29, "passo3": 27.49, "passo4": 27.69, "pum3": 27.24, "f7": [26.74, 29.79], "porta": 28.09, "porta_bate": 28.09, "treme": 29.89, "pumwc0": 29.89, "pumwc1": 30.22, "pumwc2": 30.55, "pumwc3": 30.88, "descarga": 31.24, "plim": 32.14, "f8": [32.49, 34.48], "f9": [34.63, 37.44], "pow": 37.84, "enche": 36.24, "trombone": 38.29, "fim": 40.89 };
 
 // src/filme.js
-var DUR = 30;
+var DUR = T.fim;
 var r = new WebGLRenderer({ canvas: document.getElementById("gl"), antialias: true, preserveDrawingBuffer: true });
 r.setPixelRatio(1);
 r.setSize(W, H, false);
@@ -30639,12 +30696,78 @@ var reset = () => {
   P.sol.position.set(6, 11, 7);
   P.sol.intensity = 2.8;
   P.radio.scale.setScalar(1);
-  pos.fin.uniforms.sat.value = 1.12;
-  pos.fin.uniforms.quente.value = 0.04;
-  pos.fin.uniforms.vin.value = 0.35;
+  P.banco.position.set(0, 0, 0);
+  P.pum.forEach((m) => m.visible = false);
+  P.suor.forEach((g) => g.position.y = -10);
+  P.mascara.visible = false;
+  P.ped.position.set(-6, 0, 1.7);
+  P.ped.rotation.set(0, Math.PI / 2, 0);
+  P.ped.visible = true;
+  const u = pos.fin.uniforms;
+  u.sat.value = 1.12;
+  u.quente.value = 0.04;
+  u.vin.value = 0.35;
+  u.sharp.value = 0.55;
+  u.ca.value = 3.5;
 };
+var pumUsadas = 0;
+function nuvemPum(o, idade, forca = 1, n = 12, dir = V3(0, 0.3, -1)) {
+  if (idade < 0 || idade > 3) return;
+  const R = rng(Math.floor(o.x * 100 + o.z * 37) + n);
+  for (let i = 0; i < n && pumUsadas < P.pum.length; i++) {
+    const m = P.pum[pumUsadas++];
+    const k = clamp2(idade / (0.6 + R() * 0.6));
+    const dx = V3((R() - 0.5) * 1.4, R() * 0.9 + 0.2, (R() - 0.5) * 1.4).add(dir.clone().multiplyScalar(0.8)).multiplyScalar(forca * ease(k) * 0.9);
+    m.visible = true;
+    m.position.copy(o).add(dx);
+    m.position.y += idade * 0.25;
+    m.scale.setScalar((0.08 + R() * 0.12) * forca * (0.4 + ease(k) * 1.4));
+    m.rotation.set(i, i * 2, idade);
+    m.material.opacity = 0.65 * (1 - clamp2((idade - 1.2) / 1.6));
+  }
+}
+var bunda = (bon) => {
+  bon.updateMatrixWorld(true);
+  const p = bon.userData.J.quadril.getWorldPosition(V3(0, 0, 0));
+  const { n } = eixos(bon);
+  return p.addScaledVector(n, -0.2);
+};
+function suando(t, bon) {
+  const h = cabeca(bon);
+  P.suor.forEach((g, i) => {
+    const f = (t * 1.3 + i / 6) % 1;
+    const lado = i % 2 ? 1 : -1;
+    g.position.set(h.x + lado * (0.09 + i % 3 * 0.015), h.y + 0.08 - f * 0.25, h.z + 0.04);
+  });
+}
+var NARIZ = (t) => pose({ ...parado(t), bdX: -2.05, bdZ: 0.35, cdX: -2.3, px: 0.15, cx: -0.12, beX: 0.2, beZ: 0.45 });
+function pedestre(t) {
+  const tA = T.grilos, tB = T.m2[0], tC = T.pum2 + 0.25;
+  const k = clamp2((t - tA) / (tB - tA - 0.15));
+  P.ped.position.set(lerp2(-6, -1.1, k), 0, 1.7);
+  if (t < tB - 0.1) {
+    aplica(P.ped, andar((t - tA) * 1.6, 1));
+    olhos(P.ped, "aberto");
+    boca(P.ped, "fechada");
+  } else if (t < tC) {
+    P.ped.rotation.y = Math.PI * 0.85;
+    aplica(P.ped, NARIZ(t));
+    olhos(P.ped, "arregalado");
+    boca3(P.ped, t, 1.2);
+  } else {
+    const q = seg(t, tC, tC + 0.5);
+    P.ped.rotation.set(-1.5 * q, Math.PI * 0.85, 0);
+    P.ped.position.y = 0.12 * q;
+    aplica(P.ped, pose({ beZ: 1.2 * q, bdZ: -1.2 * q }));
+    olhos(P.ped, q > 0.5 ? "fechado" : "arregalado");
+    boca(P.ped, "grito");
+  }
+}
+var SENTA_VASO = pose({ ...SENTADO, cx: 0.25, px: 0.1, beX: -0.6, ceX: -1.2, bdX: -0.6, cdX: -1.2, beZ: 0.2, bdZ: -0.2 });
+var F = T.f3;
+var Fm = (F[0] + F[1]) / 2;
 var PL = [
-  // --- rádio dando a notícia (voz de rádio)
+  // --- rádio dando a notícia
   [0, 2, P, (t, s) => {
     zeSentado(t);
     mascando(P.ze, t);
@@ -30658,7 +30781,7 @@ var PL = [
     radioVibra(t);
     voa(s, 1.6, [1.05, 0.78, 0.55], [0.92, 0.72, 0.42], [0.62, 0.58, -0.02], [0.62, 0.57, -0.02], 44, 0.6);
   }],
-  [3.6, 5.9, P, (t, s) => {
+  [3.6, T.gulp - 0.03, P, (t, s) => {
     zeSentado(t);
     olhos(P.ze, "meio");
     boca(P.ze, "fechada");
@@ -30666,74 +30789,131 @@ var PL = [
     bolaNaBoca(P.ze, lerp2(0.015, 0.15, ease(s / 2.3)));
     close(P.ze, lerp2(1, 0.75, ease(s / 2.3)), 0.28, -0.05, 40, s);
   }],
-  [5.9, 6.13, P, (t, s) => {
-    zeSentado(t);
+  [T.gulp - 0.03, T.boom, P, (t, s) => {
+    zeSentado(t, ENGOLE);
     olhos(P.ze, "arregalado");
     boca(P.ze, "aberta");
-    bolaNaBoca(P.ze, 0.15 * (1 - s / 0.12));
-    close(P.ze, 0.5, 0.05, -0.02, 40, s, 3);
+    bolaNaBoca(P.ze, 0.15 * clamp2(1 - s / 0.1));
+    close(P.ze, 0.6, 0.05, -0.02, 40, s, 3);
   }],
-  [6.13, 8.45, P, (t, s) => {
-    const p = s < 0.6 ? mistura(ENGOLE, LEMBRA, seg(s, 0.2, 0.6)) : LEMBRA;
-    zeSentado(t, p);
-    olhos(P.ze, s < 0.5 ? "arregalado" : "meio");
-    boca(P.ze, s < 0.3 ? "aberta" : "fechada");
-    close(P.ze, lerp2(0.75, 0.48, ease(s / 2.3)), -0.12, 0.02, 38, s);
-    pos.fin.uniforms.sat.value = lerp2(1.1, 0.5, seg(s, 0.8, 2.3));
-    pos.fin.uniforms.vin.value = lerp2(0.35, 0.9, seg(s, 0.8, 2.3));
-  }, 0.95],
-  // --- lembrança da mãe (sépia), ela canta "sete aaaanos"
-  [8.45, 10.4, P, (t, s) => {
-    zeSentado(t, LEMBRA);
+  // --- ZOOM DE MEME + "É o quê?!"
+  [T.boom, T.m1[1] + 0.3, P, (t, s) => {
+    zeSentado(t, ENGOLE);
     olhos(P.ze, "arregalado");
+    boca(P.ze, "grito");
+    close(P.ze, 0.6, 0, -0.02, lerp2(40, 21, ease(s / 0.12)), s, 6 * (1 - seg(s, 0.2, 0.9)));
+    const u = pos.fin.uniforms;
+    u.sat.value = 1.8;
+    u.quente.value = 0.1;
+    u.sharp.value = 2.2;
+    u.ca.value = 8;
+  }, 1.15],
+  [T.m1[1] + 0.3, T.f2[1] + 0.1, P, (t, s) => {
+    const d = T.f2[1] + 0.1 - (T.m1[1] + 0.3);
+    zeSentado(t, mistura(ENGOLE, LEMBRA, seg(s, 0.1, 0.5)));
+    olhos(P.ze, s < 0.4 ? "arregalado" : "meio");
+    boca(P.ze, "fechada");
+    close(P.ze, lerp2(0.75, 0.48, ease(s / d)), -0.12, 0.02, 38, s);
+    pos.fin.uniforms.sat.value = lerp2(1.1, 0.5, seg(s, 0.5, d));
+    pos.fin.uniforms.vin.value = lerp2(0.35, 0.9, seg(s, 0.5, d));
+  }, 0.95],
+  // --- lembrança da mãe (sépia), cantando com vibrato de ópera
+  [T.f2[1] + 0.1, Fm, P, (t, s) => {
+    zeSentado(t, LEMBRA);
     P.mae.visible = true;
     aplica(P.mae, APONTA(t));
     fecharMao(P.mae, 0.9, "d");
     boca3(P.mae, t);
     olhos(P.mae, "arregalado");
-    voa(s, 1.95, [-0.55, 1.5, -0.75], [-0.45, 1.45, -0.55], [0.2, 1.4, 1.55], [0.2, 1.45, 1.55], 46);
+    voa(s, Fm - T.f2[1], [-0.55, 1.5, -0.75], [-0.45, 1.45, -0.55], [0.2, 1.4, 1.55], [0.2, 1.45, 1.55], 46);
   }, 1],
-  [10.4, 12.3, P, (t, s) => {
+  [Fm, T.dun, P, (t, s) => {
     zeSentado(t, LEMBRA);
     P.mae.visible = true;
-    aplica(P.mae, APONTA(t));
-    fecharMao(P.mae, 0.9, "d");
+    aplica(P.mae, pose({ ...APONTA(t), beX: -2.6, bdX: -2.6, beZ: 0.3, bdZ: -0.3, cdX: -0.2, ceX: -0.2 }));
     boca3(P.mae, t, 1.3);
-    olhos(P.mae, "arregalado");
-    close(P.mae, lerp2(1, 0.7, ease(s / 1.9)), 0.15, 0.02, 42, s, 1, 0.14);
+    olhos(P.mae, env(t) > 0.5 ? "fechado" : "arregalado");
+    close(P.mae, lerp2(1, 0.7, ease((t - Fm) / (T.dun - Fm))), 0.15, 0.02, 42, s, 1, 0.14);
   }, 1],
-  // --- "Calma. Isso é mentira."
-  [12.3, 14.2, P, (t, s) => {
-    zeSentado(t, mistura(LEMBRA, SENTA, seg(s, 0.6, 1.2)));
-    olhos(P.ze, s < 1.1 ? "arregalado" : "aberto");
-    mascando(P.ze, t);
-    voa(s, 1.9, [0.35, 1.25, 2], [0.25, 1.2, 1.7], [-0.1, 1.2, 0], [-0.1, 1.25, 0], 46);
+  // --- "dun dun duuun": 3 zooms dramáticos na cara dele
+  [T.dun, T.scratch, P, (t, s) => {
+    zeSentado(t, LEMBRA);
+    olhos(P.ze, "arregalado");
+    boca(P.ze, "aberta");
+    const z = s < 0.28 ? 0 : s < 0.56 ? 1 : 2;
+    close(P.ze, [0.9, 0.62, 0.4][z], [0.3, -0.25, 0][z], 0.02, 40, s, z === 2 ? 2 : 0.6);
+    const u = pos.fin.uniforms;
+    u.sat.value = 0.9;
+    u.quente.value = 0.1 + z * 0.03;
+    u.vin.value = 0.6 + z * 0.15;
+  }, 0.9],
+  // --- arranhão do disco: "Calma. Isso é mentira."
+  [T.scratch, T.f4[1] + 0.1, P, (t, s) => {
+    zeSentado(t, mistura(LEMBRA, SENTA, seg(s, 0.6, 1.1)));
+    olhos(P.ze, s < 1 ? "arregalado" : "aberto");
+    if (s > 1) mascando(P.ze, t);
+    else boca(P.ze, "fechada");
+    voa(s, 2, [0.35, 1.25, 2], [0.25, 1.2, 1.7], [-0.1, 1.2, 0], [-0.1, 1.25, 0], 46);
+    if (s < 0.38) pos.fin.uniforms.sat.value = 0;
   }],
-  // --- dentro do estômago
-  [14.2, 16, E, (t, s, u) => {
+  // --- dentro do estômago (chiclete com olhinhos)
+  [T.f4[1] + 0.1, T.f5[0] + 1.6, E, (t, s, u) => {
     const g = E.chiclete.position;
-    voa(s, 1.8, [g.x, g.y + 0.5, g.z + 4.5], [g.x, g.y + 0.25, g.z + 1.5], [g.x, g.y, g.z - 1], [g.x, g.y, g.z], 62);
+    voa(s, 1.75, [g.x, g.y + 0.5, g.z + 4.5], [g.x, g.y + 0.25, g.z + 1.4], [g.x, g.y, g.z - 1], [g.x, g.y, g.z], 62);
   }],
-  [16, 17.9, E, (t, s, u) => {
+  [T.f5[0] + 1.6, T.f5[0] + 3.3, E, (t, s, u) => {
     const g = E.chiclete.position;
-    mira(g.clone().add(V3(lerp2(0.6, 0.45, s / 1.9), 0.25, lerp2(0.95, 0.75, s / 1.9))), g.clone().add(V3(0, 0.02, 0)), 48, s);
+    mira(g.clone().add(V3(0.12, 0.22, lerp2(0.95, 0.75, s / 1.7))), g.clone().add(V3(0, 0.06, 0)), 46, s);
   }],
-  [17.9, 19.8, E, (t, s, u) => {
+  [T.f5[0] + 3.3, T.f6[0], E, (t, s, u) => {
     const g = E.chiclete.position;
     mira(g.clone().add(V3(-0.95, 0.4, 0.4)), g.clone().add(V3(0, -0.05, -0.7)), 56, s, 0.8);
   }],
-  // --- "E em poucos dias..." (tempo passando)
-  [19.8, 20.85, P, (t, s) => {
+  // --- "E em poucos dias..." (tempo passando) + grilos, o pedestre chegando
+  [T.f6[0], T.pum1, P, (t, s) => {
     zeSentado(t);
     olhos(P.ze, "meio");
     mascando(P.ze, t);
-    const a = s * 7;
-    P.sol.position.set(Math.cos(a) * 10, 9 + Math.sin(a * 0.5) * 3, Math.sin(a) * 10);
-    P.sol.intensity = 2 + Math.sin(a * 2) * 0.8;
-    voa(s, 1.05, [3.2, 2.6, 7.2], [3, 2.5, 6.8], [1.4, 0.9, 0], [1.4, 0.9, 0], 54);
+    pedestre(t);
+    const a = Math.max(0, T.grilos - t) * 7;
+    P.sol.position.set(Math.cos(a) * 10, 9 + Math.sin(a * 0.5) * 3, Math.sin(a) * 10 + 4);
+    voa(s, T.pum1 - T.f6[0], [3.2, 2.6, 7.2], [3, 2.5, 6.8], [0.4, 0.9, 0], [0.2, 0.9, 0.5], 54);
   }],
-  // --- "ele sai no banheeeiro!" (correndo para o banheiro químico)
-  [20.85, 22.35, P, (t, s) => {
+  // --- prrrt! (pum pequeno): cara dele
+  [T.pum1, T.m2[0], P, (t, s) => {
+    zeSentado(t);
+    P.banco.position.y = Math.max(0, Math.sin(s * 40)) * 0.015 * (1 - seg(s, 0.1, 0.4));
+    P.ze.position.y = P.banco.position.y;
+    olhos(P.ze, s < 0.15 ? "aberto" : "arregalado");
+    boca(P.ze, "fechada");
+    pedestre(t);
+    nuvemPum(bunda(P.ze), s, 0.5, 6, V3(0, 0, -1));
+    close(P.ze, 0.7, 0.2, 0, 42, s, 1 + 3 * (1 - seg(s, 0.05, 0.35)));
+  }],
+  // --- "Eita, que fedô!" (pedestre tampando o nariz)
+  [T.m2[0], T.pum2, P, (t, s) => {
+    zeSentado(t);
+    olhos(P.ze, "meio");
+    boca(P.ze, "fechada");
+    pedestre(t);
+    nuvemPum(bunda(P.ze), t - T.pum1, 0.6, 6, V3(0, 0, -1));
+    close(P.ped, lerp2(1.1, 0.85, ease(s / 1.7)), 0.3, 0.05, 44, s);
+  }],
+  // --- PUMZÃO: nuvem verde gigante, o pedestre desmaia
+  [T.pum2, T.corre, P, (t, s) => {
+    zeSentado(t, pose({ ...SENTA, cx: -0.1, px: -0.3 }));
+    olhos(P.ze, "fechado");
+    boca(P.ze, "grito");
+    pedestre(t);
+    const pulo = Math.max(0, Math.sin(s * 30)) * 0.04 * (1 - seg(s, 0.2, 0.9));
+    P.banco.position.y = pulo;
+    P.ze.position.y = pulo;
+    nuvemPum(bunda(P.ze), s, 1.8, 26, V3(0, 0.1, 0.2));
+    voa(s, 1.1, [1.2, 1.6, 4.6], [1.4, 1.9, 5.3], [-0.5, 0.8, 0.8], [-0.5, 1, 0.8], 50, 1 + 5 * (1 - seg(s, 0, 0.7)));
+  }],
+  // --- correndo pro banheiro soltando pum (cantando "ele... sai no banheiro" com iodelei)
+  [T.corre, T.porta + 0.15, P, (t, s) => {
+    pedestre(t);
     const k = clamp2(s / 1.35);
     const p = DE.clone().lerp(PORTA, k);
     P.ze.position.copy(p);
@@ -30742,18 +30922,38 @@ var PL = [
     aplica(P.ze, pose({ ...andar(s * 2.8, 1.4), cx: 0.3, px: -0.1, beX: -0.4, bdX: 0.6, cdX: -1.2 }));
     olhos(P.ze, "arregalado");
     boca(P.ze, "grito");
-    P.portaPiv.rotation.y = -1.6 * seg(s, 0.95, 1.2) * (1 - seg(s, 1.38, 1.5));
-    voa(s, 1.5, [0.7, 1.4, 3.6], [3.2, 1.4, 4.4], [0.3, 0.9, 0.6], [3.7, 1, 1], 50);
+    P.portaPiv.rotation.y = -1.6 * seg(s, 0.95, 1.2) * (1 - seg(s, 1.36, 1.42));
+    for (const tp of [0.2, 0.5, 0.85]) {
+      const q = clamp2((s - tp) / 1.35);
+      nuvemPum(DE.clone().lerp(PORTA, q).add(V3(0, 0.8, 0)), s - tp, 0.5, 4, V3(0, 0, 0));
+    }
+    voa(s, T.porta + 0.15 - T.corre, [0.7, 1.4, 3.6], [3.2, 1.4, 4.4], [0.3, 0.9, 0.6], [3.7, 1, 1], 50);
   }],
-  [22.35, 23.92, P, (t, s) => {
+  // --- dentro do banheiro: força, suor, careta
+  [T.porta + 0.15, T.treme, P, (t, s) => {
+    P.ze.visible = true;
+    P.ze.position.set(40, 0, -0.22);
+    P.ze.rotation.set(0, 0, 0);
+    const forca = Math.sin(s * 22) * 0.012;
+    aplica(P.ze, pose({ ...SENTA_VASO, cx: SENTA_VASO.cx + forca }));
+    fecharMao(P.ze, 0.9);
+    olhos(P.ze, Math.floor(s * 2.5) % 2 ? "fechado" : "arregalado");
+    boca(P.ze, Math.floor(s * 2.5) % 2 ? "grito" : "fechada");
+    suando(t, P.ze);
+    const h = cabeca(P.ze);
+    mira(V3(40.12, 1.55, 0.9), V3(h.x, h.y - 0.12, h.z), 62, s, 1.5);
+  }, 1.1],
+  // --- banheiro tremendo por fora, fumaça verde saindo, descarga e "plim"
+  [T.treme, T.f8[0], P, (t, s) => {
     P.ze.visible = false;
-    const k = 0.035 * (1 - seg(s, 1.2, 1.55));
+    const k = 0.04 * (1 - seg(t, T.descarga, T.descarga + 0.4));
     P.wc.rotation.set(Math.sin(t * 47) * k * 0.5, -0.4, Math.sin(t * 61) * k);
     P.wc.position.y = Math.abs(Math.sin(t * 33)) * k * 0.6;
-    voa(s, 1.57, [2.7, 0.35, 3.3], [3, 0.42, 2.85], [4.1, 1.5, 0.5], [4.1, 1.45, 0.5], 50, 1 + 2 * (1 - seg(s, 1.2, 1.5)));
+    for (let i = 0; i < 4; i++) nuvemPum(V3(4.2, 2.35, 0.4), s - i * 0.33, 0.8, 5, V3(0, 1, 0));
+    voa(s, T.f8[0] - T.treme, [2.6, 0.4, 3.4], [3, 0.5, 2.9], [4.1, 1.6, 0.5], [4.1, 1.5, 0.5], 52, 1 + 2 * k / 0.04);
   }],
-  // --- "Ou seja: pode mascar tranquilo."
-  [23.92, 26.15, P, (t, s) => {
+  // --- "Ou seja: pode mascar tranquilo." (sai aliviado)
+  [T.f8[0], T.f9[0], P, (t, s) => {
     P.portaPiv.rotation.y = -1.5 * seg(s, 0.05, 0.4);
     const sai = seg(s, 0.3, 1.2);
     P.ze.visible = true;
@@ -30763,10 +30963,11 @@ var PL = [
     olhos(P.ze, s < 1.4 ? "fechado" : "meio");
     if (s > 1.4) mascando(P.ze, t);
     else boca(P.ze, "fechada");
-    voa(s, 2.2, [3, 1.35, 3.7], [3.15, 1.4, 3.35], [3.8, 1.2, 1], [3.5, 1.3, 1.6], 46);
+    nuvemPum(V3(4.15, 1.3, 0.75), s + 0.2, 0.7, 12, V3(0.3, 0.6, -0.2));
+    voa(s, T.f9[0] - T.f8[0], [3, 1.35, 3.7], [3.15, 1.4, 3.35], [3.8, 1.2, 1], [3.5, 1.3, 1.6], 46);
   }],
-  // --- "Só não engole a caixa inteeeeira!"
-  [26.15, 27.7, P, (t, s) => {
+  // --- "Só não engole a caixa inteeeira!" (coral)
+  [T.f9[0], T.enche, P, (t, s) => {
     P.portaPiv.rotation.y = -1.5;
     P.ze.visible = true;
     P.ze.position.set(3.45, 0, 1.75);
@@ -30785,21 +30986,37 @@ var PL = [
       p.position.copy(P.caixa.position.clone().lerp(bocaP, f));
       p.rotation.set(i + s * 9, i * 2, s * 5);
     });
-    voa(s, 1.55, [3.6, 1.55, 3], [3.55, 1.6, 2.8], [3.45, 1.5, 1.75], [3.45, 1.55, 1.75], 50);
+    voa(s, T.enche - T.f9[0], [3.6, 1.55, 3], [3.55, 1.6, 2.8], [3.45, 1.5, 1.75], [3.45, 1.55, 1.75], 50);
   }],
-  [27.7, 30, P, (t, s) => {
+  [T.enche, T.pow, P, (t, s) => {
     P.portaPiv.rotation.y = -1.5;
     P.ze.visible = true;
     P.ze.position.set(3.45, 0, 1.75);
     P.ze.rotation.set(0, -0.05, 0);
     aplica(P.ze, ALIVIO(t));
-    olhos(P.ze, s < 1.6 ? "arregalado" : "fechado");
+    olhos(P.ze, "arregalado");
     boca(P.ze, "fechada");
-    bolaNaBoca(P.ze, s < 1.62 ? lerp2(0.02, 0.42, Math.pow(clamp2(s / 1.62), 1.6)) : 0);
+    bolaNaBoca(P.ze, lerp2(0.02, 0.42, Math.pow(clamp2(s / (T.pow - T.enche)), 1.6)));
     close(P.ze, 1.15, 0.05, 0, 46, s, 1 + seg(s, 1, 1.6) * 2);
+  }],
+  // --- depois do POW: cara coberta de chiclete + trombone triste
+  [T.pow, T.fim + 1, P, (t, s) => {
+    P.portaPiv.rotation.y = -1.5;
+    P.ze.visible = true;
+    P.ze.position.set(3.45, 0, 1.75);
+    P.ze.rotation.set(0, -0.05, 0);
+    aplica(P.ze, pose({ ...parado(t), beZ: 1 + Math.sin(t * 3) * 0.1, bdZ: -1, ceX: -0.6, cdX: -0.6, px: 0.25 * seg(s, 0.6, 2.2) }));
+    olhos(P.ze, "arregalado");
+    const h = cabeca(P.ze);
+    const { n, up } = eixos(P.ze);
+    P.mascara.visible = true;
+    P.mascara.position.copy(h).addScaledVector(n, 0.02);
+    P.mascara.quaternion.setFromUnitVectors(V3(0, 1, 0), n);
+    P.mascara.scale.set(1.15, 1, 1.35);
+    close(P.ze, lerp2(0.9, 1.3, ease(s / 2.5)), 0.1, 0.05, 44, s, 1);
   }]
 ];
-var INICIO = { [P.cena.uuid]: 0, [E.cena.uuid]: 14.2 };
+var INICIO = { [P.cena.uuid]: 0, [E.cena.uuid]: T.f4[1] + 0.1 };
 var graos = [0, 1, 2, 3].map((sd) => {
   const c = document.createElement("canvas");
   c.width = W / 3;
@@ -30836,12 +31053,24 @@ function nuvem(g, cx, cy, w, h, k) {
   }
   g.restore();
 }
+function onoma(txt, x, y, px, esc, cor, t0, t, dur = 0.9, rot = 0) {
+  if (t < t0 || t > t0 + dur) return;
+  const k = clamp2((t - t0) / 0.08);
+  const sc = lerp2(1.8, 1, ease(k)) * (1 + Math.sin((t - t0) * 40) * 0.03);
+  ov.save();
+  ov.translate(x, y);
+  ov.rotate(rot);
+  ov.scale(sc, sc);
+  textoPixel(ov, txt, 0, 0, px, esc, cor);
+  ov.restore();
+}
 function overlay(t) {
   ov.clearRect(0, 0, W, H);
   ov.imageSmoothingEnabled = false;
   ov.drawImage(graos[Math.floor(t * 24) % 4], 0, 0, W, H);
-  if (t > 10.6 && t < 12.3) {
-    const k = Math.min(1, (t - 10.6) / 0.15);
+  onoma("\xC9 O QU\xCA?!", W / 2, 1450, 18, 8, "#ffe030", T.m1[0] - 0.05, t, T.m1[1] - T.m1[0] + 0.35, -0.05);
+  if (t > Fm && t < T.dun) {
+    const k = Math.min(1, (t - Fm) / 0.15);
     const b = 1 + Math.sin(t * 18) * 0.02;
     nuvem(ov, W / 2, 330, 640, 250, k * b);
     if (k >= 1) {
@@ -30849,8 +31078,9 @@ function overlay(t) {
       textoPixel(ov, "NA BARRIGA!", W / 2, 370, 14, 4, "#141414");
     }
   }
-  if (t > 13.42 && t < 14.2) {
-    const k = clamp2((t - 13.42) / 0.12);
+  const tm = T.f4[0] + 0.85;
+  if (t > tm && t < T.f4[1] + 0.1) {
+    const k = clamp2((t - tm) / 0.12);
     const sc = lerp2(2.4, 1, ease(k));
     ov.save();
     ov.translate(W / 2, 760);
@@ -30870,20 +31100,26 @@ function overlay(t) {
       ov.restore();
     }
   }
-  if (t > 19.9 && t < 20.85) textoPixel(ov, "2 DIAS DEPOIS...", W / 2, 260, 14, 6, "#fff4c0");
-  if (t >= 29.32) {
-    const k = clamp2((t - 29.32) / 0.1);
+  if (t > T.f6[0] && t < T.grilos + 0.4) textoPixel(ov, "2 DIAS DEPOIS...", W / 2, 260, 14, 6, "#fff4c0");
+  onoma("cri cri cri", W / 2, 1500, 12, 5, "#e8f0d0", T.grilos, t, 0.6);
+  onoma("PRRT!", 700, 1250, 16, 8, "#9ad040", T.pum1, t, 0.55, 0.12);
+  onoma("PRRRRRRRRT!!", W / 2, 520, 18, 7, "#8ad030", T.pum2, t, 1, -0.08);
+  onoma("BRRRUM", W / 2, 420, 16, 7, "#8ad030", T.treme + 0.05, t, 0.6, 0.1);
+  onoma("PRRT", 300, 700, 14, 6, "#8ad030", T.treme + 0.7, t, 0.5, -0.15);
+  onoma("PLIM!", W / 2, 360, 18, 8, "#fff8a0", T.plim, t, 0.6);
+  if (t >= T.pow && t < T.pow + 0.55) {
+    const k = clamp2((t - T.pow) / 0.1) * (1 - clamp2((t - T.pow - 0.35) / 0.2));
     ov.fillStyle = `rgba(255,110,176,${k})`;
     ov.fillRect(0, 0, W, H);
     const R = rng(55);
-    ov.fillStyle = "#ff3d96";
+    ov.fillStyle = `rgba(255,61,150,${k})`;
     for (let i = 0; i < 40; i++) {
       const x = R() * W, y = R() * H, s2 = 30 + R() * 120;
       ov.fillRect(x, y, s2, s2 * 0.6);
     }
-    if (t > 29.4) textoPixel(ov, "POW!", W / 2, 820, 24, 12, "#ffffff");
+    if (t > T.pow + 0.05 && k > 0.5) textoPixel(ov, "POW!", W / 2, 820, 24, 12, "#ffffff");
   }
-  const f = Math.max(clamp2(1 - t / 0.35), clamp2((t - 29.7) / 0.3));
+  const f = Math.max(clamp2(1 - t / 0.35), clamp2((t - (T.fim - 0.5)) / 0.5));
   if (f > 0) {
     ov.fillStyle = `rgba(0,0,0,${f})`;
     ov.fillRect(0, 0, W, H);
@@ -30894,13 +31130,14 @@ window.__seek = async (t) => {
   const S = pl[2];
   const u = t - INICIO[S.cena.uuid];
   reset();
+  pumUsadas = 0;
   if (S === E) {
     quadroEstomago(E, u, cam);
   }
   pl[3](t, t - pl[0], u);
   if (S === E) E.lanterna.position.copy(cam.position).add(V3(0.3, 0.4, 0));
   r.toneMappingExposure = pl[4] ?? (S === E ? 1.25 : 1);
-  if (t >= 8.45 && t < 12.3) {
+  if (t >= T.f2[1] + 0.1 && t < T.dun) {
     pos.fin.uniforms.sat.value = 0.3;
     pos.fin.uniforms.quente.value = 0.11;
     pos.fin.uniforms.vin.value = 0.8;

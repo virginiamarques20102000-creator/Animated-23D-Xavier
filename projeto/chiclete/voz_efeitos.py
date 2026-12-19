@@ -78,7 +78,7 @@ def abafado(x):
     return reverb(lp(x, 750) * 1.6, seg=1.0, mix=0.28)
 
 
-def cantado(x, fid, al):
+def cantado(x, fid, al, efeito="robo"):
     f0, t = pw.harvest(x, SR, frame_period=FP, f0_floor=70, f0_ceil=500)
     sp = pw.cheaptrick(x, f0, t, SR); ap = pw.d4c(x, f0, t, SR)
     N = len(f0); fr = lambda s: int(round(s * 1000 / FP))
@@ -109,7 +109,8 @@ def cantado(x, fid, al):
     idx = np.clip(np.array(idx), 0, N - 1)
     f02 = np.where(f0[idx] > 0, np.array(notas), 0.0)
     f02 = np.where(np.array(forca) == 1, np.array(notas), f02)  # vogal esticada sempre com voz
-    y = pw.synthesize(f02, np.ascontiguousarray(sp[idx]), np.ascontiguousarray(ap[idx]), SR, FP)
+    from efeitos_canto import aplica_efeito
+    y = aplica_efeito(efeito, f02, np.ascontiguousarray(sp[idx]), np.ascontiguousarray(ap[idx]), np.array(forca), SR, FP)
     return reverb(y, seg=1.4, mix=0.15)
 
 
@@ -118,6 +119,6 @@ if __name__ == "__main__":
         x = le(f"voz/{f['id']}.mp3")
         al = json.load(open(f"voz/{f['id']}.json"))
         y = {"radio": radio, "abafado": abafado, "normal": lambda v: v}.get(f["tipo"])
-        y = cantado(x, f["id"], al) if f["tipo"] == "cantado" else y(x)
+        y = cantado(x, f["id"], al, f.get("efeito", "robo")) if f["tipo"] == "cantado" else y(x)
         grava(y, f"voz/{f['id']}_fx.wav")
         print(f["id"], f["tipo"], round(len(y) / SR, 2))
