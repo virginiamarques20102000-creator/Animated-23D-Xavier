@@ -141,9 +141,9 @@ def batida(dur, bpm=92):
 
 
 # ---------------- linha do tempo do vídeo do COCÔ (sequencial) ----------------
-NARR = ["n1", "n2", "n3", "n4", "n5", "n6", "n7", "n8", "n9", "n10", "n11"]
+NARR = ["n1", "n2", "n3", "n4", "n4b", "n5", "n6", "n7", "n8", "n9", "n10", "n11"]
 VOZ = {}
-for k in NARR: VOZ[k] = apara(le_mp3(f"voz/{k}.mp3", 1.22))       # narrador um pouco mais rápido
+for k in NARR: VOZ[k] = apara(le_mp3(f"voz/{k}.mp3", 1.28))       # narrador mais rápido (vídeo dinâmico)
 for k in ("en", "k1"): VOZ[k] = apara(le_mp3(f"voz/{k}.mp3"))
 for k in ("s1", "s2", "s3", "s4", "s5"): VOZ[k] = apara(le(f"voz/{k}_fx.wav"))
 VOZ["m1"] = apara(le_mp3("../chiclete/voz/m1.mp3")); VOZ["m2"] = apara(le_mp3("../chiclete/voz/m2.mp3"))
@@ -156,6 +156,7 @@ def fala(k, gap=0.15, g=0.9):
 def fx(nome, x, t, g=1.0): T.setdefault(nome, round(t, 2)); eventos.append((t, x, g, "sfx"))
 def ploc(): return tom(420, 160, 0.12) * env_ad(int(0.12 * SR), 0.002, 0.04) + ruido(0.12, 300, 3000, 0.001, 0.02) * 0.4
 
+fx("tum0", tom(160, 50, 0.3) * env_ad(int(0.3 * SR), 0.002, 0.09) * 1.3 + ruido(0.3, 100, 2000, 0.002, 0.06) * 0.5, 0.95, 0.9)
 fala("s1", 0.2)                                   # "Você já cagou... quadradooo?" (coral)
 fx("dun0", boom(), cur - 0.1, 0.5)
 fala("n1", 0.1)                                   # "...o vombate."
@@ -171,9 +172,11 @@ fala("n4", 0.05)
 n = int(0.9 * SR); prato = hp(rng.standard_normal(n), 4000) * np.linspace(0, 1, n) ** 3 * 0.25
 fx("sobe", prato, cur - 0.9, 1.0)
 fala("s2", 0.25)                                  # "ÂNUUUS!" (coral)
-fala("n5", 0.1)                                   # Kevin + beterraba
-for i in range(5): fx(f"nhac{i}", ruido(0.07, 800, 6000, 0.002, 0.03) * 0.6, T["n5"][0] + 2.0 + i * 0.3, 0.5)
+fala("n4b", 0.15)                                 # intestino faz as quinas
+fala("n5", 0.1)                                   # Jurandir + beterraba
+for i in range(5): fx(f"nhac{i}", ruido(0.07, 800, 6000, 0.002, 0.03) * 0.6, T["n5"][1] - 1.6 + i * 0.3, 0.5)
 fala("n6", 0.3)                                   # "Hoje de manhã..."
+fx("porta", tom(120, 60, 0.25) * env_ad(int(0.25 * SR), 0.001, 0.07) * 1.2 + ruido(0.25, 200, 5000, 0.001, 0.05) * 0.7, cur - 0.25, 0.9)
 T["trono"] = round(cur - 0.25, 2)
 fx("pum0", pum(0.4, 110, 0.8), cur, 0.8); cur += 0.45
 fx("splash", tom(600, 150, 0.25) * env_ad(int(0.25 * SR), 0.002, 0.06) + ruido(0.25, 300, 4000, 0.002, 0.07) * 0.5, cur, 0.8); cur += 0.5
@@ -204,10 +207,44 @@ for nome in ("s1", "s2", "s3", "s4", "s5"):
     x = batida(b2 - a0 + pre)
     i = int((a0 - pre) * SR); i0 = max(0, i); x = x[i0 - i:]; m = min(len(x), N - i0); sfx[i0:i0 + m] += x[:m] * 0.42
 
-m = le("../chiclete/trilha_dream.wav"); m = np.pad(m, (0, max(0, N - len(m))))[:N]
+def trilha(N, bpm=112):
+    b = 60 / bpm; y = np.zeros(N + SR)
+    def poe(x, t, g=1.0):
+        i = int(t * SR); m = min(len(x), len(y) - i)
+        if m > 0: y[i:i + m] += x[:m] * g
+    def marimba(f, d=0.35):
+        n = int(d * SR); t = np.arange(n) / SR
+        return (np.sin(2 * np.pi * f * t) + 0.35 * np.sin(2 * np.pi * f * 3.93 * t) * np.exp(-t * 30)) * np.exp(-t * 9)
+    acordes = [(261.6, 329.6, 392.0), (220.0, 261.6, 329.6), (174.6, 220.0, 261.6), (196.0, 246.9, 293.7)]
+    raiz = [65.4, 55.0, 43.65, 49.0]
+    mel = [0, 2, 1, 2, 0, None, 2, 1]
+    k = 0; t0 = 0.0
+    while t0 < N / SR:
+        c = (k // 8) % 4; a = acordes[c]; p = k % 8
+        if p % 2 == 0: poe(kick() * 0.7, t0)
+        if p in (2, 6): poe(chimbal(True), t0, 0.5)
+        poe(chimbal(), t0 + b / 4, 0.25); poe(chimbal(), t0 + 3 * b / 4, 0.18)
+        if p in (0, 3, 4, 6): poe(baixo(raiz[c] * (2 if p == 3 else 1), b * 0.7), t0, 0.8)
+        nota = mel[(k + c) % 8]
+        if nota is not None: poe(marimba(a[nota] * 2), t0, 0.32)
+        if p in (1, 5): poe(marimba(a[(p // 2) % 3] * 2, 0.2), t0 + b / 2, 0.22)
+        k += 1; t0 += b / 2
+    return y[:N]
+m = trilha(N)
 tt = np.arange(N) / SR
 def janela(a, b, r=0.25): return np.clip(np.minimum((tt - a) / r, (b - tt) / r), 0, 1)
-musica = m * (1 - 0.8 * janela(T["dun"], T["s3"][0], 0.05))       # quase some no tun-tun-tuuun
+musica = m * (1 - 0.85 * janela(T["dun"], T["s3"][0], 0.05))      # quase some no tun-tun-tuuun
+for nome in ("s1", "s2", "s3", "s4", "s5"): musica *= 1 - 0.85 * janela(T[nome][0] - 0.35, T[nome][1] + 0.4, 0.08)   # no canto só a batidinha
+# whoosh nos cortes rápidos (o vídeo também borra a imagem nesses instantes)
+def whoosh():
+    d = 0.32; n = int(d * SR); x = rng.standard_normal(n); t = np.arange(n) / SR
+    y = np.zeros(n); fc = np.geomspace(500, 3500, n)
+    for j in range(0, n, 441): y[j:j + 441] = hp(lp(x[j:j + 441], fc[j]), fc[j] * 0.4)
+    return y * np.sin(np.pi * t / d) ** 2 * 0.6
+CORTES = [T[k][0] for k in ("n1", "n2", "n3", "en", "n4b", "n5", "n7", "n8", "n9", "n10", "n11")] + [T["trono"], T["cubos"]]
+T["cortes"] = sorted(round(c, 2) for c in CORTES)
+for c in T["cortes"]:
+    i = int(max(0, c - 0.16) * SR); w = whoosh(); sfx[i:i + len(w)] += w[:max(0, N - i)] * 0.5
 env = np.sqrt(np.convolve(voz ** 2, np.ones(2205) / 2205, "same"))
 duck = np.convolve(1 - 0.5 * np.clip(env / 0.05, 0, 1), np.ones(4410) / 4410, "same")
 musica *= duck * 0.4

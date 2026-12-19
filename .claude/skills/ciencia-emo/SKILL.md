@@ -10,7 +10,17 @@ Vídeo modelo APROVADO ("gostei muito, muito mesmo"): **`projeto/chiclete/`**, v
 está lá; para um vídeo novo, **copie a pasta** (`cp -r projeto/chiclete projeto/<tema>`) e troque roteiro, falas,
 melodias, planos e objetos. Não reescreva o motor do zero.
 
-## Fórmula do roteiro (~60 s)
+## REGRAS DE SÉRIE (pedido do usuário, vídeo do cocô v2)
+- **Só o DOUTOR emo de jaleco se repete.** Cada vídeo tem **cenário completamente diferente** e **protagonista
+  novo e esquisito** (outro nome; ex.: Jurandir em `projeto/coco/src/jurandir.js` — careca queimado, vesgo,
+  dentuço, narigão com meleca). Não reusar o mundo dreamcore roxo nem o Kevin.
+- Sala do doutor: consultório branco (`projeto/coco/src/salas.js` → `criaConsultorio`), igual à foto de perfil.
+- **Dinâmico:** plano novo a cada ~1–2 s, "soco" de zoom no começo de cada plano, borrão de movimento +
+  whoosh nos cortes (`T.cortes` vem do mix.py), cartões de nome deslizando, contadores, carimbos.
+- **Bicho/objeto principal sempre INTEIRO na tela:** usar `verTodo()` (calcula a distância pelo campo de
+  visão HORIZONTAL da tela em pé; com fov 40 a largura visível é pequena).
+- Sempre gerar folhas de quadros e conferir antes do render final.
+
 **GANCHO (regra do usuário):** o vídeo COMEÇA com uma pergunta esquisita e engraçada, já CANTADA em coral
 pelo apresentador, com a pergunta escrita grande na tela (ex.: "Você já cagou... quadrado?"). Vale piada de
 palavra: dizer em inglês, sério ("Anus."), e depois traduzir cantando em coral ("ÂNUUUS!").

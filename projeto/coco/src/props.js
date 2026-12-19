@@ -77,3 +77,25 @@ export function quadroTabela() {
     g.strokeStyle = "#8a6a4a"; g.lineWidth = 6; g.strokeRect(0, 0, 176, 120);
   });
 }
+
+// coala vizinho (fica abraçado no galho; fala os memes "É o quê?!" e "Eita, que fedô!" e desmaia)
+export function criaCoala() {
+  const g = new THREE.Group(); const corpo = new THREE.Group(); g.add(corpo);
+  const pelo = mat(tex(16, 16, (k) => noise(k, 16, 16, [150, 150, 158], 22, 1701, 2)), 0xffffff), claro = mat(null, 0xe8e4e0), escuro = mat(null, 0x1a1618);
+  esfera(0.2, 9, 7, pelo, 0, 0, 0, corpo, [1, 1.15, 0.95]);                         // corpo
+  esfera(0.13, 8, 6, claro, 0, -0.02, 0.12, corpo, [1, 1.2, 0.6]);                   // barriga
+  const cab = new THREE.Group(); cab.position.set(0, 0.27, 0.04); corpo.add(cab);
+  esfera(0.17, 10, 8, pelo, 0, 0, 0, cab, [1.15, 1, 1]);
+  for (const s of [-1, 1]) { esfera(0.1, 8, 6, pelo, s * 0.18, 0.08, -0.02, cab, [1, 1, 0.45]); esfera(0.065, 7, 5, claro, s * 0.18, 0.08, 0.02, cab, [1, 1, 0.3]); }
+  esfera(0.055, 7, 5, escuro, 0, -0.02, 0.165, cab, [0.85, 1.25, 0.8]);             // narigão preto
+  const olhosC = []; for (const s of [-1, 1]) { const o = esfera(0.03, 7, 5, mat(null, 0xffffff, { emissive: 0x303030 }), s * 0.075, 0.04, 0.14, cab); esfera(0.017, 5, 4, escuro, 0, 0, 0.022, o); olhosC.push(o); }
+  const boca = esfera(0.03, 6, 4, mat(null, 0x501018), 0, -0.1, 0.14, cab, [1.2, 0.2, 0.5]);
+  const bracos = []; for (const s of [-1, 1]) { const b = new THREE.Group(); b.position.set(s * 0.15, 0.12, 0.08); corpo.add(b); const c = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.16, 2, 6), pelo); c.position.y = -0.1; b.add(c); b.rotation.set(-1.2, 0, s * 0.5); bracos.push(b); }
+  for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.1, 2, 6), pelo); p.position.set(s * 0.12, -0.2, 0.08); p.rotation.x = -1.2; corpo.add(p); }
+  g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  g.userData = { corpo, cab, boca, olhosC, bracos,
+    respira: (t) => { corpo.scale.y = 1 + Math.sin(t * 2) * 0.02; },
+    fala: (v) => { boca.scale.set(1.2, 0.2 + v * 1.6, 0.5); },
+    olhos: (tipo) => olhosC.forEach((o) => o.scale.set(1, tipo === "fechado" ? 0.12 : tipo === "arregalado" ? 1.5 : 1, 1)) };
+  return g;
+}

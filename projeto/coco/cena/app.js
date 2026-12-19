@@ -8197,6 +8197,45 @@ var FogExp2 = class _FogExp2 {
     };
   }
 };
+var Fog = class _Fog {
+  /**
+   * Constructs a new fog.
+   *
+   * @param {number|Color} color - The fog's color.
+   * @param {number} [near=1] - The minimum distance to start applying fog.
+   * @param {number} [far=1000] - The maximum distance at which fog stops being calculated and applied.
+   */
+  constructor(color, near = 1, far = 1e3) {
+    this.isFog = true;
+    this.name = "";
+    this.color = new Color(color);
+    this.near = near;
+    this.far = far;
+  }
+  /**
+   * Returns a new fog with copied values from this instance.
+   *
+   * @return {Fog} A clone of this instance.
+   */
+  clone() {
+    return new _Fog(this.color, this.near, this.far);
+  }
+  /**
+   * Serializes the fog into JSON.
+   *
+   * @param {?(Object|string)} meta - An optional value holding meta information about the serialization.
+   * @return {Object} A JSON object representing the serialized fog
+   */
+  toJSON() {
+    return {
+      type: "Fog",
+      name: this.name,
+      color: this.color.getHex(),
+      near: this.near,
+      far: this.far
+    };
+  }
+};
 var Scene = class extends Object3D {
   /**
    * Constructs a new scene.
@@ -8918,30 +8957,30 @@ var Box3 = class {
    * @param {Plane} plane - The plane to test.
    * @return {boolean} Whether the given plane intersects with this bounding box.
    */
-  intersectsPlane(plane2) {
+  intersectsPlane(plane) {
     let min, max;
-    if (plane2.normal.x > 0) {
-      min = plane2.normal.x * this.min.x;
-      max = plane2.normal.x * this.max.x;
+    if (plane.normal.x > 0) {
+      min = plane.normal.x * this.min.x;
+      max = plane.normal.x * this.max.x;
     } else {
-      min = plane2.normal.x * this.max.x;
-      max = plane2.normal.x * this.min.x;
+      min = plane.normal.x * this.max.x;
+      max = plane.normal.x * this.min.x;
     }
-    if (plane2.normal.y > 0) {
-      min += plane2.normal.y * this.min.y;
-      max += plane2.normal.y * this.max.y;
+    if (plane.normal.y > 0) {
+      min += plane.normal.y * this.min.y;
+      max += plane.normal.y * this.max.y;
     } else {
-      min += plane2.normal.y * this.max.y;
-      max += plane2.normal.y * this.min.y;
+      min += plane.normal.y * this.max.y;
+      max += plane.normal.y * this.min.y;
     }
-    if (plane2.normal.z > 0) {
-      min += plane2.normal.z * this.min.z;
-      max += plane2.normal.z * this.max.z;
+    if (plane.normal.z > 0) {
+      min += plane.normal.z * this.min.z;
+      max += plane.normal.z * this.max.z;
     } else {
-      min += plane2.normal.z * this.max.z;
-      max += plane2.normal.z * this.min.z;
+      min += plane.normal.z * this.max.z;
+      max += plane.normal.z * this.min.z;
     }
-    return min <= -plane2.constant && max >= -plane2.constant;
+    return min <= -plane.constant && max >= -plane.constant;
   }
   /**
    * Returns `true` if the given triangle intersects with this bounding box.
@@ -9764,8 +9803,8 @@ var Sphere = class {
    * @param {Plane} plane - The plane to test.
    * @return {boolean} Whether this sphere intersects with the given plane or not.
    */
-  intersectsPlane(plane2) {
-    return Math.abs(plane2.distanceToPoint(this.center)) <= this.radius;
+  intersectsPlane(plane) {
+    return Math.abs(plane.distanceToPoint(this.center)) <= this.radius;
   }
   /**
    * Clamps a point within the sphere. If the point is outside the sphere, it
@@ -10753,9 +10792,9 @@ var Plane = class {
    * @param {Plane} plane - The plane to copy.
    * @return {Plane} A reference to this plane.
    */
-  copy(plane2) {
-    this.normal.copy(plane2.normal);
-    this.constant = plane2.constant;
+  copy(plane) {
+    this.normal.copy(plane.normal);
+    this.constant = plane.constant;
     return this;
   }
   /**
@@ -10907,8 +10946,8 @@ var Plane = class {
    * @param {Plane} plane - The plane to test for equality.
    * @return {boolean} Whether this plane is equal with the given one.
    */
-  equals(plane2) {
-    return plane2.normal.equals(this.normal) && plane2.constant === this.constant;
+  equals(plane) {
+    return plane.normal.equals(this.normal) && plane.constant === this.constant;
   }
   /**
    * Returns a new plane with copied values from this instance.
@@ -11251,7 +11290,7 @@ var Material = class extends EventDispatcher {
     if (this.size !== void 0) data.size = this.size;
     if (this.sizeAttenuation !== void 0) data.sizeAttenuation = this.sizeAttenuation;
     if (Array.isArray(this.clippingPlanes) && this.clippingPlanes.length > 0) {
-      data.clippingPlanes = this.clippingPlanes.map((plane2) => plane2.toJSON());
+      data.clippingPlanes = this.clippingPlanes.map((plane) => plane.toJSON());
     }
     if (this.rotation !== void 0) data.rotation = this.rotation;
     if (this.depthPacking !== void 0) data.depthPacking = this.depthPacking;
@@ -11339,7 +11378,7 @@ var Material = class extends EventDispatcher {
     if (json.depthTest !== void 0) this.depthTest = json.depthTest;
     if (json.depthWrite !== void 0) this.depthWrite = json.depthWrite;
     if (json.colorWrite !== void 0) this.colorWrite = json.colorWrite;
-    if (json.clippingPlanes !== void 0) this.clippingPlanes = json.clippingPlanes.map((plane2) => new Plane().fromJSON(plane2));
+    if (json.clippingPlanes !== void 0) this.clippingPlanes = json.clippingPlanes.map((plane) => new Plane().fromJSON(plane));
     if (json.clipIntersection !== void 0) this.clipIntersection = json.clipIntersection;
     if (json.clipShadows !== void 0) this.clipShadows = json.clipShadows;
     if (json.depthPacking !== void 0) this.depthPacking = json.depthPacking;
@@ -11743,15 +11782,15 @@ var Ray = class {
    * @param {Plane} plane - The plane to compute the distance to.
    * @return {?number} Whether this ray intersects with the given sphere or not.
    */
-  distanceToPlane(plane2) {
-    const denominator = plane2.normal.dot(this.direction);
+  distanceToPlane(plane) {
+    const denominator = plane.normal.dot(this.direction);
     if (denominator === 0) {
-      if (plane2.distanceToPoint(this.origin) === 0) {
+      if (plane.distanceToPoint(this.origin) === 0) {
         return 0;
       }
       return null;
     }
-    const t = -(this.origin.dot(plane2.normal) + plane2.constant) / denominator;
+    const t = -(this.origin.dot(plane.normal) + plane.constant) / denominator;
     return t >= 0 ? t : null;
   }
   /**
@@ -11762,8 +11801,8 @@ var Ray = class {
    * @param {Vector3} target - The target vector that is used to store the method's result.
    * @return {?Vector3} The intersection point.
    */
-  intersectPlane(plane2, target) {
-    const t = this.distanceToPlane(plane2);
+  intersectPlane(plane, target) {
+    const t = this.distanceToPlane(plane);
     if (t === null) {
       return null;
     }
@@ -11775,12 +11814,12 @@ var Ray = class {
    * @param {Plane} plane - The plane to intersect.
    * @return {boolean} Whether this ray intersects with the given plane or not.
    */
-  intersectsPlane(plane2) {
-    const distToPoint = plane2.distanceToPoint(this.origin);
+  intersectsPlane(plane) {
+    const distToPoint = plane.distanceToPoint(this.origin);
     if (distToPoint === 0) {
       return true;
     }
-    const denominator = plane2.normal.dot(this.direction);
+    const denominator = plane.normal.dot(this.direction);
     if (denominator * distToPoint < 0) {
       return true;
     }
@@ -12481,11 +12520,11 @@ var Frustum = class {
   intersectsBox(box2) {
     const planes = this.planes;
     for (let i = 0; i < 6; i++) {
-      const plane2 = planes[i];
-      _vector$6.x = plane2.normal.x > 0 ? box2.max.x : box2.min.x;
-      _vector$6.y = plane2.normal.y > 0 ? box2.max.y : box2.min.y;
-      _vector$6.z = plane2.normal.z > 0 ? box2.max.z : box2.min.z;
-      if (plane2.distanceToPoint(_vector$6) < 0) {
+      const plane = planes[i];
+      _vector$6.x = plane.normal.x > 0 ? box2.max.x : box2.min.x;
+      _vector$6.y = plane.normal.y > 0 ? box2.max.y : box2.min.y;
+      _vector$6.z = plane.normal.z > 0 ? box2.max.z : box2.min.z;
+      if (plane.distanceToPoint(_vector$6) < 0) {
         return false;
       }
     }
@@ -16236,6 +16275,112 @@ var PerspectiveCamera = class extends Camera {
     return data;
   }
 };
+var SpotLightShadow = class extends LightShadow {
+  /**
+   * Constructs a new spot light shadow.
+   */
+  constructor() {
+    super(new PerspectiveCamera(50, 1, 0.5, 500));
+    this.isSpotLightShadow = true;
+    this.focus = 1;
+    this.aspect = 1;
+  }
+  updateMatrices(light) {
+    const camera = this.camera;
+    const fov2 = RAD2DEG * 2 * light.angle * this.focus;
+    const aspect2 = this.mapSize.width / this.mapSize.height * this.aspect;
+    const far = light.distance || camera.far;
+    if (fov2 !== camera.fov || aspect2 !== camera.aspect || far !== camera.far) {
+      camera.fov = fov2;
+      camera.aspect = aspect2;
+      camera.far = far;
+      camera.updateProjectionMatrix();
+    }
+    super.updateMatrices(light);
+  }
+  copy(source) {
+    super.copy(source);
+    this.focus = source.focus;
+    this.aspect = source.aspect;
+    return this;
+  }
+  /**
+   * Serializes the light shadow into JSON.
+   *
+   * @return {Object} A JSON object representing the serialized light shadow.
+   * @see {@link ObjectLoader#parse}
+   */
+  toJSON() {
+    const object = super.toJSON();
+    object.focus = this.focus;
+    object.aspect = this.aspect;
+    return object;
+  }
+};
+var SpotLight = class extends Light {
+  /**
+   * Constructs a new spot light.
+   *
+   * @param {(number|Color|string)} [color=0xffffff] - The light's color.
+   * @param {number} [intensity=1] - The light's strength/intensity measured in candela (cd).
+   * @param {number} [distance=0] - Maximum range of the light. `0` means no limit.
+   * @param {number} [angle=Math.PI/3] - Maximum angle of light dispersion from its direction whose upper bound is `Math.PI/2`.
+   * @param {number} [penumbra=0] - Percent of the spotlight cone that is attenuated due to penumbra. Value range is `[0,1]`.
+   * @param {number} [decay=2] - The amount the light dims along the distance of the light.
+   */
+  constructor(color, intensity, distance = 0, angle = Math.PI / 3, penumbra = 0, decay = 2) {
+    super(color, intensity);
+    this.isSpotLight = true;
+    this.type = "SpotLight";
+    this.position.copy(Object3D.DEFAULT_UP);
+    this.updateMatrix();
+    this.target = new Object3D();
+    this.distance = distance;
+    this.angle = angle;
+    this.penumbra = penumbra;
+    this.decay = decay;
+    this.map = null;
+    this.shadow = new SpotLightShadow();
+  }
+  /**
+   * The light's power. Power is the luminous power of the light measured in lumens (lm).
+   *  Changing the power will also change the light's intensity.
+   *
+   * @type {number}
+   */
+  get power() {
+    return this.intensity * Math.PI;
+  }
+  set power(power) {
+    this.intensity = power / Math.PI;
+  }
+  dispose() {
+    super.dispose();
+    this.shadow.dispose();
+  }
+  copy(source, recursive) {
+    super.copy(source, recursive);
+    this.distance = source.distance;
+    this.angle = source.angle;
+    this.penumbra = source.penumbra;
+    this.decay = source.decay;
+    this.target = source.target.clone();
+    this.map = source.map;
+    this.shadow = source.shadow.clone();
+    return this;
+  }
+  toJSON(meta) {
+    const data = super.toJSON(meta);
+    data.object.distance = this.distance;
+    data.object.angle = this.angle;
+    data.object.decay = this.decay;
+    data.object.penumbra = this.penumbra;
+    data.object.target = this.target.uuid;
+    if (this.map && this.map.isTexture) data.object.map = this.map.toJSON(meta).uuid;
+    data.object.shadow = this.shadow.toJSON();
+    return data;
+  }
+};
 var PointLightShadow = class extends LightShadow {
   /**
    * Constructs a new point light shadow.
@@ -18874,7 +19019,7 @@ function WebGLCapabilities(gl, extensions, parameters, utils) {
 function WebGLClipping(properties) {
   const scope = this;
   let globalState = null, numGlobalPlanes = 0, localClippingEnabled = false, renderingShadows = false;
-  const plane2 = new Plane(), viewNormalMatrix = new Matrix3(), uniform = { value: null, needsUpdate: false };
+  const plane = new Plane(), viewNormalMatrix = new Matrix3(), uniform = { value: null, needsUpdate: false };
   this.uniform = uniform;
   this.numPlanes = 0;
   this.numIntersection = 0;
@@ -18938,9 +19083,9 @@ function WebGLClipping(properties) {
           dstArray = new Float32Array(flatSize);
         }
         for (let i = 0, i4 = dstOffset; i !== nPlanes; ++i, i4 += 4) {
-          plane2.copy(planes[i]).applyMatrix4(viewMatrix, viewNormalMatrix);
-          plane2.normal.toArray(dstArray, i4);
-          dstArray[i4 + 3] = plane2.constant;
+          plane.copy(planes[i]).applyMatrix4(viewMatrix, viewNormalMatrix);
+          plane.normal.toArray(dstArray, i4);
+          dstArray[i4 + 3] = plane.constant;
         }
       }
       uniform.value = dstArray;
@@ -28784,31 +28929,6 @@ function box(w, h, d, m, x = 0, y = 0, z = 0, parent, s = true) {
   if (parent) parent.add(mesh);
   return mesh;
 }
-function boxM(w, h, d, m, x = 0, y = 0, z = 0, parent, escala = 1, s = true) {
-  const g = new BoxGeometry(w, h, d);
-  const uv = g.attributes.uv, pos2 = g.attributes.position, nor = g.attributes.normal;
-  for (let i = 0; i < uv.count; i++) {
-    const nx = Math.abs(nor.getX(i)), ny = Math.abs(nor.getY(i));
-    const px = pos2.getX(i) + w / 2, py = pos2.getY(i) + h / 2, pz = pos2.getZ(i) + d / 2;
-    if (nx > 0.5) uv.setXY(i, pz / escala, py / escala);
-    else if (ny > 0.5) uv.setXY(i, px / escala, pz / escala);
-    else uv.setXY(i, px / escala, py / escala);
-  }
-  const mesh = sombra(new Mesh(g, m), s, true);
-  mesh.position.set(x, y, z);
-  if (parent) parent.add(mesh);
-  return mesh;
-}
-function plane(w, h, m, rep = null, seg2 = 1) {
-  const g = new PlaneGeometry(w, h, seg2, seg2);
-  if (rep) {
-    const uv = g.attributes.uv;
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * rep[0], uv.getY(i) * rep[1]);
-  }
-  const m2 = new Mesh(g, m);
-  m2.receiveShadow = true;
-  return m2;
-}
 function cyl(rt, rb, h, seg2, m, x = 0, y = 0, z = 0, parent) {
   const mesh = sombra(new Mesh(new CylinderGeometry(rt, rb, h, seg2), m));
   mesh.position.set(x, y, z);
@@ -29107,25 +29227,25 @@ function criaBoneco(o) {
   }), 16777215);
   const sapato = mat(null, o.sapato);
   const cabelo = mat(tex(16, 16, (g) => noise(g, 16, 16, o.cabelo, 22, o.seed + 4, 1)), 16777215);
-  const L2 = o.largura;
+  const L = o.largura;
   const raiz = new Group();
   const quadril = new Group();
   quadril.position.y = 0.95;
   raiz.add(quadril);
   const pelve = new Mesh(new SphereGeometry(0.17, 10, 7), calca);
-  pelve.scale.set(1.05 * L2, 0.65, 0.72);
+  pelve.scale.set(1.05 * L, 0.65, 0.72);
   quadril.add(sh(pelve));
   const coluna = new Group();
   coluna.position.y = 0.04;
   quadril.add(coluna);
-  const perfil = [[0, -0.02], [0.155, -0.02], [0.168, 0.1], [0.16, 0.24], [0.178, 0.38], [0.2, 0.47], [0.195, 0.53], [0.15, 0.575], [0.065, 0.6], [0, 0.6]].map(([r2, y]) => new Vector2(r2 * L2, y));
+  const perfil = [[0, -0.02], [0.155, -0.02], [0.168, 0.1], [0.16, 0.24], [0.178, 0.38], [0.2, 0.47], [0.195, 0.53], [0.15, 0.575], [0.065, 0.6], [0, 0.6]].map(([r2, y]) => new Vector2(r2 * L, y));
   const tg = new LatheGeometry(perfil, 12);
   tg.scale(1.1, 1, 0.66);
   coluna.add(sh(new Mesh(tg, camisa)));
   if (o.barriga) {
     const bb = new Mesh(new SphereGeometry(0.15, 9, 6), camisa);
     bb.position.set(0, 0.14, 0.05);
-    bb.scale.set(1.1 * L2, 1, 0.8 * o.barriga);
+    bb.scale.set(1.1 * L, 1, 0.8 * o.barriga);
     coluna.add(sh(bb));
   }
   const gola = new Mesh(new TorusGeometry(0.068, 0.016, 5, 12), camisa);
@@ -29145,8 +29265,8 @@ function criaBoneco(o) {
     rostos[ol + "_" + bo] = t;
   }
   const matRosto = mat(rostos.aberto_fechada, 16777215, { solo: Math.random() });
-  const traseira = o.careca ? pele : cabelo;
-  const cab = new Mesh(cabecaGeo(), [matRosto, traseira]);
+  const traseira2 = o.careca ? pele : cabelo;
+  const cab = new Mesh(cabecaGeo(), [matRosto, traseira2]);
   cab.scale.setScalar(0.118);
   cab.position.set(0, 0.215, 0.01);
   pescoco.add(sh(cab));
@@ -29197,10 +29317,10 @@ function criaBoneco(o) {
     pon.position.set(0.05, 0.13, 0.1);
     pescoco.add(pon);
   }
-  const J = { raiz, quadril, coluna, pescoco, cab, matRosto, rostos, olhar: "aberto", boca: "fechada" };
+  const J2 = { raiz, quadril, coluna, pescoco, cab, matRosto, rostos, olhar: "aberto", boca: "fechada" };
   for (const [lado, sx] of [["e", 1], ["d", -1]]) {
     const ombro = new Group();
-    ombro.position.set(0.195 * sx * L2, 0.49, 0);
+    ombro.position.set(0.195 * sx * L, 0.49, 0);
     coluna.add(ombro);
     const capO = new Mesh(new SphereGeometry(0.072, 9, 7), camisa);
     capO.scale.set(1, 0.9, 0.9);
@@ -29238,9 +29358,9 @@ function criaBoneco(o) {
     mao.add(pol);
     pol.add(capsula(0.01, 0.026, pele, -0.02, [1, 1, 1], 6));
     const coxa = new Group();
-    coxa.position.set(0.095 * sx * L2, -0.03, 0);
+    coxa.position.set(0.095 * sx * L, -0.03, 0);
     quadril.add(coxa);
-    coxa.add(capsula(0.078, 0.32, calca, -0.22, [L2, 1, 1]));
+    coxa.add(capsula(0.078, 0.32, calca, -0.22, [L, 1, 1]));
     const joelho = new Group();
     joelho.position.y = -0.45;
     coxa.add(joelho);
@@ -29249,23 +29369,23 @@ function criaBoneco(o) {
     pe.scale.set(1, 0.7, 2);
     pe.position.set(0, -0.445, 0.055);
     joelho.add(sh(pe));
-    J["ombro" + lado] = ombro;
-    J["cot" + lado] = cot;
-    J["coxa" + lado] = coxa;
-    J["joelho" + lado] = joelho;
-    J["mao" + lado] = mao;
-    J["pulso" + lado] = pulso;
-    J["pe" + lado] = pe;
-    J["dedos" + lado] = dedos;
-    J["palma" + lado] = palma;
+    J2["ombro" + lado] = ombro;
+    J2["cot" + lado] = cot;
+    J2["coxa" + lado] = coxa;
+    J2["joelho" + lado] = joelho;
+    J2["mao" + lado] = mao;
+    J2["pulso" + lado] = pulso;
+    J2["pe" + lado] = pe;
+    J2["dedos" + lado] = dedos;
+    J2["palma" + lado] = palma;
   }
-  raiz.userData.J = J;
+  raiz.userData.J = J2;
   fecharMao(raiz, 0.25);
   return raiz;
 }
 function troca(bon) {
-  const J = bon.userData.J;
-  J.matRosto.map = J.rostos[J.olhar + "_" + J.boca];
+  const J2 = bon.userData.J;
+  J2.matRosto.map = J2.rostos[J2.olhar + "_" + J2.boca];
 }
 function olhos(bon, tipo) {
   if (tipo === "vidrado") tipo = "arregalado";
@@ -29277,8 +29397,8 @@ function boca(bon, tipo) {
   troca(bon);
 }
 function fecharMao(bon, k, lado = null) {
-  const J = bon.userData.J;
-  for (const l of lado ? [lado] : ["e", "d"]) for (const [d, d2] of J["dedos" + l]) {
+  const J2 = bon.userData.J;
+  for (const l of lado ? [lado] : ["e", "d"]) for (const [d, d2] of J2["dedos" + l]) {
     d.rotation.x = -k * 1.3;
     d2.rotation.x = -k * 1.5;
   }
@@ -29287,9 +29407,9 @@ var _v = new Vector3();
 var _n = new Vector3();
 var _q = new Quaternion();
 function segura(bon, lado, obj, dist = 0.06, inclina = 0, alturaY = -0.05) {
-  const J = bon.userData.J;
+  const J2 = bon.userData.J;
   bon.updateMatrixWorld(true);
-  const palma = J["palma" + lado];
+  const palma = J2["palma" + lado];
   _v.set(0, 0, 0);
   palma.localToWorld(_v);
   palma.getWorldQuaternion(_q);
@@ -29334,22 +29454,44 @@ var POSE0 = {
   jdX: 0
 };
 var pose = (p) => ({ ...POSE0, ...p });
+function mistura(a, b, t) {
+  const r2 = {};
+  for (const k in POSE0) r2[k] = lerp2(a[k] ?? 0, b[k] ?? 0, t);
+  return r2;
+}
 function aplica(bon, p) {
-  const J = bon.userData.J;
-  J.quadril.position.y = 0.95 + p.y;
-  J.quadril.rotation.x = p.qx;
-  J.coluna.rotation.set(p.cx, p.cy, p.cz);
-  J.pescoco.rotation.set(p.px, p.py, p.pz);
-  J.ombroe.rotation.set(p.beX, p.beY, p.beZ);
-  J.cote.rotation.x = p.ceX;
-  J.pulsoe.rotation.set(0, p.meY ?? 0, p.meZ ?? 0);
-  J.ombrod.rotation.set(p.bdX, p.bdY, p.bdZ);
-  J.cotd.rotation.x = p.cdX;
-  J.pulsod.rotation.set(0, p.mdY ?? 0, p.mdZ ?? 0);
-  J.coxae.rotation.set(p.peX, 0, p.peZ);
-  J.joelhoe.rotation.x = p.jeX;
-  J.coxad.rotation.set(p.pdX, 0, p.pdZ);
-  J.joelhod.rotation.x = p.jdX;
+  const J2 = bon.userData.J;
+  J2.quadril.position.y = 0.95 + p.y;
+  J2.quadril.rotation.x = p.qx;
+  J2.coluna.rotation.set(p.cx, p.cy, p.cz);
+  J2.pescoco.rotation.set(p.px, p.py, p.pz);
+  J2.ombroe.rotation.set(p.beX, p.beY, p.beZ);
+  J2.cote.rotation.x = p.ceX;
+  J2.pulsoe.rotation.set(0, p.meY ?? 0, p.meZ ?? 0);
+  J2.ombrod.rotation.set(p.bdX, p.bdY, p.bdZ);
+  J2.cotd.rotation.x = p.cdX;
+  J2.pulsod.rotation.set(0, p.mdY ?? 0, p.mdZ ?? 0);
+  J2.coxae.rotation.set(p.peX, 0, p.peZ);
+  J2.joelhoe.rotation.x = p.jeX;
+  J2.coxad.rotation.set(p.pdX, 0, p.pdZ);
+  J2.joelhod.rotation.x = p.jdX;
+}
+function andar(fase, f = 1) {
+  const sn = Math.sin(fase * Math.PI * 2), c = Math.cos(fase * Math.PI * 2);
+  return pose({
+    y: -0.03 * Math.abs(c) * f,
+    cy: 0.07 * sn * f,
+    cx: 0.07,
+    px: 0.05,
+    peX: -0.45 * sn * f,
+    pdX: 0.45 * sn * f,
+    jeX: (Math.max(0, c) * 0.75 + 0.06) * f,
+    jdX: (Math.max(0, -c) * 0.75 + 0.06) * f,
+    beX: 0.35 * sn * f,
+    bdX: -0.35 * sn * f,
+    ceX: -0.3,
+    cdX: -0.3
+  });
 }
 function parado(t, cansado = 0, fase = 0) {
   const r2 = Math.sin(t * 1.6 + fase);
@@ -30444,12 +30586,12 @@ var OutputPass = class extends Pass {
   }
 };
 
-// src/pos_dream.js
+// ../coco/src/pos.js
 var Final = {
-  uniforms: { tDiffuse: { value: null }, res: { value: new Vector2(1080, 1920) }, ca: { value: 5 }, sharp: { value: 0.6 }, vin: { value: 0.45 }, sat: { value: 1.35 }, quente: { value: 0 }, barril: { value: 0.14 }, onda: { value: 0 }, tempo: { value: 0 } },
+  uniforms: { tDiffuse: { value: null }, res: { value: new Vector2(1080, 1920) }, ca: { value: 5 }, sharp: { value: 0.6 }, vin: { value: 0.45 }, sat: { value: 1.35 }, quente: { value: 0 }, barril: { value: 0.14 }, onda: { value: 0 }, tempo: { value: 0 }, whip: { value: 0 }, flash: { value: 0 } },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
   fragmentShader: `
-    uniform sampler2D tDiffuse; uniform vec2 res; uniform float ca, sharp, vin, sat, quente, barril, onda, tempo; varying vec2 vUv;
+    uniform sampler2D tDiffuse; uniform vec2 res; uniform float ca, sharp, vin, sat, quente, barril, onda, tempo, whip, flash; varying vec2 vUv;
     void main(){
       vec2 c0 = vUv - 0.5; float d0 = dot(c0, c0);
       vec2 uv = 0.5 + c0 * (1.0 - barril + barril * d0 * 2.0);
@@ -30464,9 +30606,11 @@ var Final = {
       vec2 px = 1.0 / res * 1.5;
       vec3 blur = (texture2D(tDiffuse, vUv + vec2(px.x,0.)).rgb + texture2D(tDiffuse, vUv - vec2(px.x,0.)).rgb + texture2D(tDiffuse, vUv + vec2(0.,px.y)).rgb + texture2D(tDiffuse, vUv - vec2(0.,px.y)).rgb) * 0.25;
       col += (col - blur) * sharp * 2.0;
+      if (whip > 0.0) { vec3 acc = vec3(0.); for (int i = -6; i <= 6; i++) acc += texture2D(tDiffuse, vUv + vec2(float(i) * whip * 0.012, 0.)).rgb; col = mix(col, acc / 13.0, min(1.0, whip * 1.5)); }
       float l = dot(col, vec3(0.299,0.587,0.114)); col = mix(vec3(l), col, sat);
       col += vec3(quente, quente*0.4, -quente*0.6);
       col *= 1.0 - vin * smoothstep(0.35, 0.85, d * 1.25);
+      col = mix(col, vec3(1.0), flash);
       gl_FragColor = vec4(clamp(col,0.,1.), 1.0);
     }`
 };
@@ -30488,915 +30632,6 @@ function criaPos(r2, W2, H2, o = {}) {
     rp.camera = cam2;
     comp.render();
   } };
-}
-
-// src/emo.js
-function camisaCaveira() {
-  return tex(64, 64, (g) => {
-    noise(g, 64, 64, [22, 20, 26], 10, 601, 2);
-    g.fillStyle = "#e8e4dc";
-    g.fillRect(24, 22, 16, 13);
-    g.fillRect(27, 35, 10, 5);
-    g.fillStyle = "#16141a";
-    g.fillRect(27, 26, 4, 4);
-    g.fillRect(33, 26, 4, 4);
-    g.fillRect(31, 31, 2, 2);
-    for (let x = 28; x < 37; x += 2) g.fillRect(x, 36, 1, 4);
-    g.fillStyle = "#c02040";
-    g.fillRect(22, 44, 20, 2);
-    g.fillStyle = "rgba(255,255,255,0.06)";
-    for (let i = 0; i < 30; i++) g.fillRect(i * 37 % 64, i * 23 % 64, 1, 6);
-  });
-}
-function maquiagem(texRosto, olhos2, boca2) {
-  const c = texRosto.image, g = c.getContext("2d");
-  const cs3 = (r2, gg, b, a) => `rgba(${r2},${gg},${b},${a})`;
-  for (const s of [-1, 1]) {
-    const ex = 64 + s * 23, ey = 72;
-    const gr = g.createRadialGradient(ex, ey, 4, ex, ey + 2, 20);
-    gr.addColorStop(0, cs3(40, 10, 50, 0));
-    gr.addColorStop(0.45, cs3(30, 8, 40, 0.55));
-    gr.addColorStop(1, cs3(30, 8, 40, 0));
-    g.fillStyle = gr;
-    g.fillRect(ex - 22, ey - 18, 44, 40);
-    g.fillStyle = cs3(70, 30, 80, 0.45);
-    g.beginPath();
-    g.ellipse(ex, ey + 9, 11, 4, 0, 0, Math.PI * 2);
-    g.fill();
-    if (olhos2 !== "fechado") {
-      const ab = olhos2 === "meio" ? 2.6 : olhos2 === "arregalado" ? 7 : 4.8;
-      g.save();
-      g.beginPath();
-      g.ellipse(ex, ey + 1, 10, ab, 0, 0, Math.PI * 2);
-      g.clip();
-      g.fillStyle = cs3(220, 60, 60, 0.35);
-      g.fillRect(ex - 11, ey - 8, 22, 16);
-      g.strokeStyle = cs3(200, 20, 30, 0.8);
-      g.lineWidth = 0.6;
-      const R = rng(ex + ab);
-      for (let i = 0; i < 6; i++) {
-        g.beginPath();
-        const x0 = ex + s * 10, y0 = ey + (R() - 0.5) * ab * 2;
-        g.moveTo(x0, y0);
-        g.lineTo(ex + s * (3 + R() * 3), y0 + (R() - 0.5) * 3);
-        g.stroke();
-      }
-      g.restore();
-    }
-    g.strokeStyle = cs3(8, 6, 10, 0.95);
-    g.lineWidth = 3;
-    g.beginPath();
-    g.ellipse(ex, ey + 1, 12, olhos2 === "arregalado" ? 8 : olhos2 === "fechado" ? 1.5 : 5.5, 0, 0, Math.PI * 2);
-    g.stroke();
-    g.beginPath();
-    g.moveTo(ex + s * 11, ey);
-    g.lineTo(ex + s * 17, ey - 4);
-    g.stroke();
-    g.fillStyle = cs3(10, 8, 14, 0.5);
-    g.fillRect(ex + s * 2, ey + 6, 2, 9);
-    g.fillRect(ex - s * 4, ey + 6, 1, 6);
-  }
-  g.fillStyle = cs3(60, 20, 60, boca2 === "fechada" ? 0.75 : 0.45);
-  g.beginPath();
-  g.ellipse(64, 126, 14, boca2 === "grito" ? 9 : boca2 === "aberta" ? 6 : 3, 0, 0, Math.PI * 2);
-  g.fill();
-  if (boca2 === "fechada") {
-    g.strokeStyle = cs3(20, 5, 20, 0.95);
-    g.lineWidth = 1.5;
-    g.beginPath();
-    g.moveTo(50, 126);
-    g.quadraticCurveTo(64, 129, 78, 126);
-    g.stroke();
-  }
-  g.strokeStyle = "#c8ccd4";
-  g.lineWidth = 1.6;
-  g.beginPath();
-  g.arc(73, 130, 2.6, 0, Math.PI * 2);
-  g.stroke();
-  g.fillStyle = "#d8dce4";
-  g.fillRect(92, 56, 2, 2);
-  g.fillRect(96, 53, 2, 2);
-  texRosto.needsUpdate = true;
-}
-function criaEmo(op = {}) {
-  const preto = [12, 10, 16];
-  const bon = criaBoneco({
-    pele: [214, 204, 210],
-    cabelo: preto,
-    camisaTex: camisaCaveira(),
-    calca: 1315352,
-    sapato: 789518,
-    seed: 21,
-    mangaLonga: !!op.jaleco,
-    barba: false,
-    bigode: false,
-    idade: 0,
-    largura: 0.82,
-    olheira: 0.95,
-    iris: [60, 40, 30],
-    mancha: false
-  });
-  const J = bon.userData.J;
-  for (const k in J.rostos) {
-    const [ol, bo] = k.split("_");
-    maquiagem(J.rostos[k], ol, bo);
-  }
-  J.pescoco.scale.setScalar(1.12);
-  J.pescoco.position.y += 0.03;
-  const cab = mat(tex(16, 16, (g) => noise(g, 16, 16, preto, 18, 602, 1)), 16777215);
-  const roxo = mat(null, 8003776, { emissive: 2754632 });
-  const mecha = (m, sx, sy, sz, x, y, z, rz, rx = 0) => {
-    const e = esfera(1, 8, 6, m, x, y, z, J.pescoco, [sx, sy, sz]);
-    e.rotation.set(rx, 0, rz);
-    return e;
-  };
-  mecha(cab, 0.05, 0.1, 0.022, -0.032, 0.245, 0.098, 0.55, -0.15);
-  mecha(cab, 0.075, 0.035, 0.03, 0, 0.3, 0.085, -0.35, -0.3);
-  mecha(cab, 0.03, 0.075, 0.018, -0.07, 0.235, 0.075, 0.3);
-  mecha(roxo, 0.016, 0.07, 0.012, 0.012, 0.29, 0.094, -0.6, -0.25);
-  for (let i = 0; i < 6; i++) {
-    const a = -1.2 + i * 0.48;
-    const c = new Mesh(new ConeGeometry(0.03, 0.12, 5), cab);
-    c.position.set(Math.sin(a) * 0.07, 0.29 - Math.abs(a) * 0.03, -0.06 + Math.cos(a) * 0);
-    c.rotation.set(-1 - Math.cos(a) * 0.3, 0, -Math.sin(a) * 0.8);
-    c.castShadow = true;
-    J.pescoco.add(c);
-  }
-  const lista = mat(tex(8, 8, (g) => {
-    for (let y = 0; y < 8; y += 2) {
-      g.fillStyle = "#c01830";
-      g.fillRect(0, y, 8, 1);
-      g.fillStyle = "#101010";
-      g.fillRect(0, y + 1, 8, 1);
-    }
-  }), 16777215);
-  if (!op.jaleco) for (const l of ["e", "d"]) {
-    const w = cyl(0.05, 0.05, 0.08, 8, lista, 0, 0.02, 0, J["pulso" + l]);
-  }
-  const cinto = new Mesh(new TorusGeometry(0.15, 0.022, 4, 16), mat(null, 1052688));
-  cinto.rotation.x = Math.PI / 2;
-  cinto.scale.set(1.05 * 0.82, 0.72, 1);
-  cinto.position.y = 0.02;
-  J.quadril.add(cinto);
-  for (let i = 0; i < 12; i++) {
-    const a = i / 12 * Math.PI * 2;
-    esfera(9e-3, 4, 3, mat(null, 13685980), Math.cos(a) * 0.15 * 0.86, 0.02, Math.sin(a) * 0.105, J.quadril);
-  }
-  if (op.jaleco) jaleco(bon);
-  return bon;
-}
-function jaleco(bon) {
-  const J = bon.userData.J, L2 = 0.82;
-  const branco = mat(tex(32, 32, (g2) => {
-    noise(g2, 32, 32, [236, 236, 240], 6, 611, 2);
-    g2.fillStyle = "rgba(120,120,150,0.18)";
-    for (let y = 0; y < 32; y += 8) g2.fillRect(0, y, 32, 1);
-  }), 16777215);
-  branco.side = DoubleSide;
-  const camisa = J.coluna.children[0].material;
-  for (const l of ["e", "d"]) J["ombro" + l].traverse((o) => {
-    if (o.isMesh && o.material === camisa) o.material = branco;
-  });
-  const perfil = [[0.2, -0.42], [0.19, -0.2], [0.176, 0], [0.172, 0.1], [0.168, 0.24], [0.188, 0.38], [0.212, 0.47], [0.206, 0.53], [0.16, 0.578], [0.085, 0.605]].map(([r2, y]) => new Vector2(r2 * L2, y));
-  const abre = 0.62, g = new LatheGeometry(perfil, 18, abre, Math.PI * 2 - abre * 2);
-  g.scale(1.1, 1, 0.7);
-  const corpo = new Mesh(g, branco);
-  corpo.castShadow = true;
-  J.coluna.add(corpo);
-  for (const sx of [-1, 1]) {
-    const lap = new Mesh(new BoxGeometry(0.045, 0.15, 0.012), branco);
-    lap.position.set(sx * 0.062, 0.5, 0.1);
-    lap.rotation.set(-0.35, sx * 0.4, sx * 0.5);
-    J.coluna.add(lap);
-  }
-  const gola = new Mesh(new CylinderGeometry(0.07, 0.085, 0.11, 12, 1, true, 0.7, Math.PI * 2 - 1.4), branco);
-  gola.position.y = 0.62;
-  J.coluna.add(gola);
-  const bolso = new Mesh(new BoxGeometry(0.07, 0.06, 6e-3), branco);
-  bolso.position.set(-0.105, 0.36, 0.118);
-  bolso.rotation.y = -0.45;
-  J.coluna.add(bolso);
-  const caneta = cyl(6e-3, 6e-3, 0.07, 5, mat(null, 8003776), -0.095, 0.4, 0.122, J.coluna);
-  const cracha = new Mesh(new PlaneGeometry(0.075, 0.035), mat(tex(48, 24, (k) => {
-    k.fillStyle = "#f4f4f8";
-    k.fillRect(0, 0, 48, 24);
-    k.fillStyle = "#7a20c0";
-    k.fillRect(0, 0, 48, 6);
-    k.fillStyle = "#141018";
-    k.font = "bold 8px monospace";
-    k.fillText("DR. EMO", 4, 16);
-    k.fillStyle = "#c01830";
-    k.fillRect(3, 19, 20, 2);
-  }), 16777215));
-  cracha.position.set(0.108, 0.37, 0.122);
-  cracha.rotation.y = 0.45;
-  J.coluna.add(cracha);
-  const metal = mat(null, 2763316), prata = mat(null, 13159636);
-  const tubo = new Mesh(new TorusGeometry(0.085, 8e-3, 5, 18, Math.PI * 1.15), metal);
-  tubo.position.set(0, 0.5, 0.06);
-  tubo.rotation.set(0.35, 0, Math.PI + Math.PI * -0.075);
-  J.coluna.add(tubo);
-  for (const sx of [-1, 1]) {
-    const p = cyl(7e-3, 7e-3, 0.16, 5, metal, sx * 0.075, 0.4, 0.105, J.coluna);
-    p.rotation.z = sx * 0.15;
-  }
-  const disco = cyl(0.022, 0.022, 0.01, 10, prata, 0.06, 0.31, 0.125, J.coluna);
-  disco.rotation.x = Math.PI / 2;
-}
-
-// src/kevin.js
-function rostoKevin(texRosto, olhos2, boca2) {
-  const g = texRosto.image.getContext("2d");
-  const R = rng(77);
-  g.fillStyle = "rgba(255,255,230,0.18)";
-  g.beginPath();
-  g.ellipse(64, 40, 26, 8, 0, 0, 7);
-  g.fill();
-  g.beginPath();
-  g.ellipse(64, 92, 4, 10, 0, 0, 7);
-  g.fill();
-  const lugares = [[40, 34], [52, 28], [80, 36], [92, 44], [30, 92], [36, 100], [96, 96], [100, 108], [88, 116], [44, 120], [64, 140], [58, 148], [74, 136], [26, 80], [106, 84], [70, 22], [48, 46], [86, 24]];
-  for (const [x, y] of lugares) {
-    const r2 = 2.2 + R() * 2.2;
-    const gr = g.createRadialGradient(x, y, 0, x, y, r2 * 2.2);
-    gr.addColorStop(0, "rgba(215,40,40,0.95)");
-    gr.addColorStop(0.5, "rgba(200,60,60,0.55)");
-    gr.addColorStop(1, "rgba(200,60,60,0)");
-    g.fillStyle = gr;
-    g.beginPath();
-    g.arc(x, y, r2 * 2.2, 0, 7);
-    g.fill();
-    if (R() < 0.6) {
-      g.fillStyle = "rgba(255,250,215,0.95)";
-      g.beginPath();
-      g.arc(x - 0.4, y - 0.4, r2 * 0.45, 0, 7);
-      g.fill();
-    }
-  }
-  for (const s of [-1, 1]) {
-    const ex = 64 + s * 23, ey = 72;
-    g.strokeStyle = "rgba(20,14,20,0.55)";
-    g.lineWidth = 2;
-    g.beginPath();
-    g.ellipse(ex, ey + 1, 12, olhos2 === "arregalado" ? 8 : olhos2 === "fechado" ? 1.5 : 5.5, 0, 0, 7);
-    g.stroke();
-    g.fillStyle = "rgba(20,14,20,0.35)";
-    g.fillRect(ex - s * 2, ey + 6, 2, 7);
-  }
-  g.fillStyle = "rgba(40,28,18,0.9)";
-  for (let x = 34; x < 94; x += 2) g.fillRect(x, 57 + Math.sin((x - 34) / 60 * Math.PI) * -3 + (x % 6 === 0 ? 1 : 0), 2, 5);
-  g.fillStyle = "rgba(150,200,40,0.95)";
-  g.beginPath();
-  g.ellipse(57, 109, 3, 5, 0, 0, 7);
-  g.fill();
-  g.fillStyle = "rgba(220,255,140,0.8)";
-  g.fillRect(56, 106, 1, 3);
-  if (boca2 !== "fechada") {
-    g.fillStyle = "#c8ccd4";
-    g.fillRect(52, 124, 24, 2);
-    for (let x = 54; x < 76; x += 5) g.fillRect(x, 123, 2, 4);
-  }
-  texRosto.needsUpdate = true;
-}
-function criaKevin() {
-  const cabelo = [58, 44, 30];
-  const bon = criaBoneco({
-    pele: [222, 204, 170],
-    cabelo,
-    camisaTex: camisaCaveira(),
-    calca: 1845828,
-    sapato: 789518,
-    seed: 33,
-    barba: false,
-    bigode: false,
-    idade: 0,
-    largura: 0.8,
-    olheira: 0.9,
-    iris: [70, 90, 40],
-    mancha: false,
-    topete: 1.15
-  });
-  const J = bon.userData.J;
-  for (const k in J.rostos) {
-    const [ol, bo] = k.split("_");
-    rostoKevin(J.rostos[k], ol, bo);
-  }
-  J.pescoco.scale.setScalar(1.08);
-  J.pescoco.children.forEach((o) => {
-    if (o.geometry && o.geometry.parameters && o.geometry.parameters.radius === 0.03) {
-      o.scale.set(0.5, 1.9, 1.6);
-      o.rotation.y = Math.sign(o.position.x) * 0.9;
-      o.position.x *= 1.08;
-    }
-  });
-  const seb = mat(tex(16, 16, (g) => noise(g, 16, 16, cabelo, 20, 801, 1)), 16777215);
-  const verde = mat(null, 7000096, { emissive: 1718784 });
-  const R = rng(5);
-  for (let i = 0; i < 13; i++) {
-    const a = i / 13 * Math.PI * 2, inc = 0.5 + R() * 0.4;
-    const c = new Mesh(new ConeGeometry(0.026, 0.11 + R() * 0.05, 5), seb);
-    c.position.set(Math.sin(a) * 0.075, 0.3 + Math.cos(a) * 0.01, Math.cos(a) * 0.06 - 0.01);
-    c.rotation.set(Math.cos(a) * inc, 0, -Math.sin(a) * inc);
-    c.castShadow = true;
-    J.pescoco.add(c);
-    const p = new Mesh(new ConeGeometry(0.011, 0.04, 4), verde);
-    p.position.y = 0.06;
-    c.add(p);
-  }
-  const mel = new Group();
-  mel.position.set(-0.02, 0.185, 0.128);
-  J.pescoco.add(mel);
-  const gosma = mat(null, 10145840, { emissive: 2112e3 });
-  gosma.transparent = true;
-  gosma.opacity = 0.9;
-  const fio = new Mesh(new CylinderGeometry(6e-3, 9e-3, 1, 6), gosma);
-  fio.position.y = -0.5;
-  const haste = new Group();
-  haste.add(fio);
-  mel.add(haste);
-  const pinga = new Mesh(new SphereGeometry(0.013, 7, 5), gosma);
-  pinga.scale.set(1, 1.3, 1);
-  mel.add(pinga);
-  bon.userData.meleca = (comp) => {
-    haste.scale.y = Math.max(comp, 1e-3);
-    pinga.position.y = -comp;
-  };
-  bon.userData.meleca(0.05);
-  const lista = mat(tex(8, 8, (g) => {
-    for (let y = 0; y < 8; y += 2) {
-      g.fillStyle = "#c01830";
-      g.fillRect(0, y, 8, 1);
-      g.fillStyle = "#101010";
-      g.fillRect(0, y + 1, 8, 1);
-    }
-  }), 16777215);
-  for (const l of ["e", "d"]) cyl(0.05, 0.05, 0.08, 8, lista, 0, 0.02, 0, J["pulso" + l]);
-  return bon;
-}
-
-// src/sonho.js
-var cs2 = (r2, g, b, a = 1) => `rgba(${r2 | 0},${g | 0},${b | 0},${a})`;
-function ceuTex(espiral = false) {
-  const c = document.createElement("canvas");
-  c.width = 1024;
-  c.height = 512;
-  const g = c.getContext("2d");
-  const gr = g.createLinearGradient(0, 0, 0, 512);
-  gr.addColorStop(0, "#0a0420");
-  gr.addColorStop(0.3, "#2a0e6a");
-  gr.addColorStop(0.48, "#6a2ad0");
-  gr.addColorStop(0.52, "#3a1a7a");
-  gr.addColorStop(1, "#100820");
-  g.fillStyle = gr;
-  g.fillRect(0, 0, 1024, 512);
-  const R = rng(espiral ? 77 : 33);
-  for (let i = 0; i < 260; i++) {
-    const x = R() * 1024, y = 60 + R() * 220, r2 = 20 + R() * 70;
-    const q = g.createRadialGradient(x, y, 0, x, y, r2);
-    const col = R() < 0.5 ? [150, 60, 255] : [255, 90, 220];
-    q.addColorStop(0, cs2(...col, 0.16));
-    q.addColorStop(1, cs2(...col, 0));
-    g.fillStyle = q;
-    g.fillRect(x - r2, y - r2, r2 * 2, r2 * 2);
-  }
-  for (let i = 0; i < 1400; i++) {
-    g.fillStyle = cs2(255, 240, 255, 0.4 + R() * 0.6);
-    const s = R() < 0.06 ? 2 : 1;
-    g.fillRect(R() * 1024 | 0, R() * 260 | 0, s, s);
-  }
-  if (espiral) {
-    for (let i = 0; i < 9e3; i++) {
-      const t2 = R() * 7.5, br = R() < 0.5 ? 0 : Math.PI;
-      const rr = 8 + t2 * 26 + R() * 14;
-      const a = t2 * 1.3 + br + R() * 0.5;
-      const x = 512 + Math.cos(a) * rr * 1.6, y = 150 + Math.sin(a) * rr * 0.75;
-      g.fillStyle = cs2(255, 180 + R() * 75, 255, 0.25 + R() * 0.5);
-      g.fillRect(x, y, 2, 2);
-    }
-    const q = g.createRadialGradient(512, 150, 0, 512, 150, 60);
-    q.addColorStop(0, "rgba(255,250,220,0.95)");
-    q.addColorStop(1, "rgba(255,200,255,0)");
-    g.fillStyle = q;
-    g.fillRect(440, 90, 150, 120);
-  } else {
-    g.strokeStyle = "rgba(230,200,255,0.85)";
-    g.lineWidth = 2;
-    for (let k = 0; k < 6; k++) {
-      let x = 80 + R() * 860, y = 40;
-      g.beginPath();
-      g.moveTo(x, y);
-      while (y < 230) {
-        x += (R() - 0.5) * 30;
-        y += 8 + R() * 14;
-        g.lineTo(x, y);
-      }
-      g.stroke();
-    }
-  }
-  const t = new CanvasTexture(c);
-  t.colorSpace = SRGBColorSpace;
-  t.magFilter = NearestFilter;
-  t.minFilter = LinearFilter;
-  return t;
-}
-function causticaTex() {
-  const c = document.createElement("canvas");
-  c.width = 128;
-  c.height = 128;
-  const g = c.getContext("2d");
-  g.fillStyle = "#10a8c8";
-  g.fillRect(0, 0, 128, 128);
-  const R = rng(91);
-  const pts = [];
-  for (let i = 0; i < 26; i++) pts.push([R() * 128, R() * 128]);
-  const img = g.getImageData(0, 0, 128, 128);
-  for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) {
-    let d1 = 1e9, d2 = 1e9;
-    for (const [px, py] of pts) for (const ox of [-128, 0, 128]) for (const oy of [-128, 0, 128]) {
-      const d = Math.hypot(x - px - ox, y - py - oy);
-      if (d < d1) {
-        d2 = d1;
-        d1 = d;
-      } else if (d < d2) d2 = d;
-    }
-    const e = Math.max(0, 1 - (d2 - d1) / 7);
-    const i = (y * 128 + x) * 4;
-    img.data[i] = 10 + e * 160;
-    img.data[i + 1] = 30 + e * 225;
-    img.data[i + 2] = 60 + e * 195;
-    img.data[i + 3] = 255;
-  }
-  g.putImageData(img, 0, 0);
-  const t = new CanvasTexture(c);
-  t.wrapS = t.wrapT = RepeatWrapping;
-  t.colorSpace = SRGBColorSpace;
-  t.magFilter = NearestFilter;
-  return t;
-}
-function rostoSol(estado) {
-  return tex(128, 128, (g) => {
-    noise(g, 128, 128, [220, 90, 30], 40, 120, 2);
-    stains(g, 128, 128, "rgb(140,40,10)", 60, 121, 0.4);
-    stains(g, 128, 128, "rgb(255,170,60)", 40, 122, 0.35);
-    for (const s of [-1, 1]) {
-      const ex = 64 + s * 24, ey = 56;
-      g.fillStyle = "rgba(90,20,10,0.6)";
-      g.beginPath();
-      g.ellipse(ex, ey, 18, 11, 0, 0, Math.PI * 2);
-      g.fill();
-      if (estado === "dorme") {
-        g.strokeStyle = "#3a0a04";
-        g.lineWidth = 3;
-        g.beginPath();
-        g.moveTo(ex - 14, ey);
-        g.quadraticCurveTo(ex, ey + 6, ex + 14, ey);
-        g.stroke();
-      } else {
-        g.fillStyle = "#f4ecd8";
-        g.beginPath();
-        g.ellipse(ex, ey + 1, 14, estado === "olha" ? 6 : 8, 0, 0, Math.PI * 2);
-        g.fill();
-        g.fillStyle = "#1a1008";
-        g.beginPath();
-        g.arc(ex + (estado === "olha" ? -s * 0 - 6 : 0), ey + 1, 4.5, 0, Math.PI * 2);
-        g.fill();
-        g.fillStyle = "#c86a30";
-        g.fillRect(ex - 15, ey - 7, 30, estado === "olha" ? 4 : 2);
-      }
-    }
-    g.fillStyle = "rgba(120,30,10,0.7)";
-    g.beginPath();
-    g.ellipse(64, 80, 7, 12, 0, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = "#8a1010";
-    if (estado === "sorri") {
-      g.beginPath();
-      g.moveTo(34, 96);
-      g.quadraticCurveTo(64, 126, 94, 96);
-      g.quadraticCurveTo(64, 108, 34, 96);
-      g.fill();
-      g.fillStyle = "#f4ecd8";
-      for (let x = 42; x < 88; x += 7) g.fillRect(x, 100 + Math.abs(x - 64) * -0.15, 5, 5);
-    } else {
-      g.beginPath();
-      g.ellipse(64, 100, 18, 6, 0, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = "#b02a1a";
-      g.fillRect(48, 98, 32, 3);
-    }
-  });
-}
-function rostoMonstro(olho) {
-  return tex(128, 128, (g) => {
-    noise(g, 128, 128, [40, 70, 200], 36, 130, 2);
-    stains(g, 128, 128, "rgb(20,30,120)", 50, 131, 0.5);
-    for (const s of [-1, 1]) {
-      g.fillStyle = "#101040";
-      g.beginPath();
-      g.ellipse(64 + s * 26, 48, 20, 13, s * 0.3, 0, Math.PI * 2);
-      g.fill();
-      if (olho === "fechado") {
-        g.fillStyle = "#2a3aa0";
-        g.fillRect(64 + s * 26 - 16, 46, 32, 4);
-        continue;
-      }
-      g.fillStyle = "#ffd820";
-      g.beginPath();
-      g.ellipse(64 + s * 26, 48, 15, olho === "arregalado" ? 11 : 8, s * 0.3, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = "#101010";
-      g.fillRect(64 + s * 26 - 2, 40, 4, 16);
-    }
-    g.fillStyle = "#200820";
-    g.beginPath();
-    g.ellipse(64, 98, 40, 16, 0, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = "#f8f0e0";
-    for (let x = 28; x < 100; x += 8) {
-      g.beginPath();
-      g.moveTo(x, 86);
-      g.lineTo(x + 4, 98);
-      g.lineTo(x + 8, 86);
-      g.fill();
-      g.beginPath();
-      g.moveTo(x, 112);
-      g.lineTo(x + 4, 102);
-      g.lineTo(x + 8, 112);
-      g.fill();
-    }
-  });
-}
-function cogumelo(R, x, z, h, rc, cor, parent) {
-  const g = new Group();
-  g.position.set(x, 0, z);
-  parent.add(g);
-  cyl(rc * 0.28, rc * 0.36, h, 7, mat(tex(8, 16, (k) => noise(k, 8, 16, [220, 210, 190], 20, 140, 1)), 16777215), 0, h / 2, 0, g);
-  const capT = tex(32, 16, (k) => {
-    noise(k, 32, 16, cor, 20, 141, 1);
-    const RR = rng(142);
-    for (let i = 0; i < 14; i++) {
-      k.fillStyle = "#e8e0ff";
-      const xx = RR() * 32, yy = RR() * 12;
-      k.fillRect(xx, yy, 2 + (RR() * 2 | 0), 2);
-    }
-  });
-  const cap = new Mesh(new SphereGeometry(rc, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.5), mat(capT, 16777215, { emissive: 1050648 }));
-  cap.position.y = h;
-  cap.scale.y = 0.6;
-  cap.castShadow = true;
-  g.add(cap);
-  const base = new Mesh(new CircleGeometry(rc, 10), mat(null, 14207152));
-  base.rotation.x = Math.PI / 2;
-  base.position.y = h;
-  g.add(base);
-  return g;
-}
-function casinha(x, z, ry, s, parent) {
-  const g = new Group();
-  g.position.set(x, 0, z);
-  g.rotation.y = ry;
-  g.scale.setScalar(s);
-  parent.add(g);
-  const madeira = mat(tex(16, 16, (k) => {
-    noise(k, 16, 16, [120, 80, 60], 26, 150, 1);
-    k.fillStyle = "rgba(30,15,10,0.5)";
-    for (let y = 0; y < 16; y += 4) k.fillRect(0, y, 16, 1);
-  }), 16777215);
-  const corpo = boxM(2, 2.4, 1.8, madeira, 0, 1.2, 0, g, 1);
-  corpo.rotation.z = 0.06;
-  const telhado = new Mesh(new ConeGeometry(1.7, 1.8, 4), mat(tex(16, 16, (k) => noise(k, 16, 16, [60, 40, 90], 30, 151, 2)), 16777215));
-  telhado.position.set(0.1, 3.2, 0);
-  telhado.rotation.set(0, Math.PI / 4, 0.12);
-  telhado.castShadow = true;
-  g.add(telhado);
-  const luz = mat(null, 0, { emissive: 16760896, ei: 2.2, solo: 1 });
-  for (const [wx, wy] of [[-0.5, 1.5], [0.5, 1.5], [0.4, 2.3]]) box(0.36, 0.42, 0.05, luz, wx, wy, 0.92, g, false);
-  box(0.5, 0.9, 0.05, mat(null, 3809296), -0.2, 0.45, 0.92, g);
-  return g;
-}
-function esferaRosto(r2, matFrente, matTras) {
-  let g = new SphereGeometry(r2, 22, 16).toNonIndexed();
-  const p = g.attributes.position, uv = g.attributes.uv;
-  g.clearGroups();
-  for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / (2 * r2) * 1.08 + 0.5, p.getY(i) / (2 * r2) * 1.08 + 0.5);
-  let atual = -1, ini = 0;
-  for (let tri = 0; tri < p.count / 3; tri++) {
-    const zc = (p.getZ(tri * 3) + p.getZ(tri * 3 + 1) + p.getZ(tri * 3 + 2)) / 3;
-    const m = zc > r2 * 0.15 ? 0 : 1;
-    if (m !== atual) {
-      if (atual >= 0) g.addGroup(ini, tri * 3 - ini, atual);
-      atual = m;
-      ini = tri * 3;
-    }
-  }
-  g.addGroup(ini, p.count - ini, atual);
-  g.computeVertexNormals();
-  return new Mesh(g, [matFrente, matTras]);
-}
-function criaSonho(op = {}) {
-  const cena = new Scene();
-  cena.background = new Color(788004);
-  cena.fog = new FogExp2(1444410, 0.013);
-  const R = rng(400);
-  const ceuN = ceuTex(false), ceuE = ceuTex(true);
-  const ceu = new Mesh(new SphereGeometry(220, 32, 16), new MeshBasicMaterial({ map: ceuN, side: BackSide, fog: false }));
-  cena.add(ceu);
-  const grama = mat(tex(64, 64, (g) => {
-    noise(g, 64, 64, [30, 70, 40], 30, 401, 2);
-    stains(g, 64, 64, "rgb(10,30,20)", 40, 402, 0.5);
-    stains(g, 64, 64, "rgb(60,120,60)", 30, 403, 0.3);
-  }, [40, 40]), 16777215);
-  const chao = plane(200, 200, grama);
-  chao.rotation.x = -Math.PI / 2;
-  cena.add(chao);
-  const ct = causticaTex();
-  ct.repeat.set(1.6, 30);
-  const caminho = plane(2.6, 70, mat(ct, 16777215, { basic: true, solo: 1 }));
-  caminho.rotation.x = -Math.PI / 2;
-  caminho.position.set(0, 0.012, -25);
-  cena.add(caminho);
-  const bordas = mat(tex(16, 16, (g) => noise(g, 16, 16, [70, 60, 90], 30, 404, 2)), 16777215);
-  for (const sx of [-1.4, 1.4]) boxM(0.25, 0.12, 70, bordas, sx, 0.06, -25, cena, 1);
-  const brasa = mat(null, 0, { emissive: 16742936, ei: 2.5, solo: 1 });
-  for (let z = 8; z > -58; z -= 1.3) for (const sx of [-1, 1]) {
-    const b = box(0.16, 0.05, 0.12, brasa, sx * (1.7 + R() * 0.8), 0.03, z + R(), cena, false);
-    b.rotation.y = R() * 3;
-  }
-  const flor = mat(null, 6324479, { emissive: 3166463, ei: 1.4, solo: 1 });
-  for (let i = 0; i < 260; i++) {
-    const x = (R() < 0.5 ? -1 : 1) * (1.9 + R() * 7), z = 8 - R() * 64;
-    const f = new Mesh(new IcosahedronGeometry(0.06 + R() * 0.05, 0), flor);
-    f.position.set(x, 0.12 + R() * 0.15, z);
-    cena.add(f);
-  }
-  const corCog = [[70, 40, 120], [40, 40, 60], [140, 30, 60], [30, 60, 130]];
-  for (let i = 0; i < 26; i++) {
-    const x = (R() < 0.5 ? -1 : 1) * (2.6 + R() * 9), z = 6 - R() * 56;
-    cogumelo(R, x, z, 0.6 + R() * 2.4, 0.5 + R() * 1.4, corCog[i % 4], cena);
-  }
-  for (const [x, z, ry, s] of [[-5, -3, 0.5, 1], [5.5, -8, -0.6, 1.1], [-6, -15, 0.3, 1.2], [6, -19, -0.4, 0.9], [-4.5, -28, 0.6, 1]]) casinha(x, z, ry, s, cena);
-  const tronco = mat(tex(16, 32, (g) => noise(g, 16, 32, [40, 30, 40], 20, 405, 2)), 16777215);
-  for (let i = 0; i < 14; i++) {
-    const x = (R() < 0.5 ? -1 : 1) * (8 + R() * 10), z = -R() * 50;
-    const t = new Group();
-    t.position.set(x, 0, z);
-    cena.add(t);
-    let y = 0, px = 0;
-    for (let k = 0; k < 5; k++) {
-      const c = cyl(0.25 - k * 0.04, 0.3 - k * 0.04, 1.6, 6, tronco, px, y + 0.8, 0, t);
-      c.rotation.z = (R() - 0.5) * 0.7;
-      px += Math.sin(c.rotation.z) * -0.8;
-      y += 1.45;
-    }
-  }
-  const pedra2 = mat(tex(16, 16, (g) => noise(g, 16, 16, [80, 70, 100], 40, 406, 2)), 16777215);
-  const pedras = [];
-  for (let i = 0; i < 12; i++) {
-    const p = new Mesh(new DodecahedronGeometry(0.5 + R() * 1.2, 0), pedra2);
-    p.position.set((R() - 0.5) * 30, 6 + R() * 10, -10 - R() * 40);
-    p.castShadow = true;
-    cena.add(p);
-    pedras.push({ p, f: R() * 6, y0: p.position.y });
-  }
-  const bala = mat(tex(8, 16, (g) => {
-    g.fillStyle = "#f0f0f0";
-    g.fillRect(0, 0, 8, 5);
-    g.fillStyle = "#ff8a10";
-    g.fillRect(0, 5, 8, 5);
-    g.fillStyle = "#e02020";
-    g.fillRect(0, 10, 8, 6);
-  }), 16777215, { emissive: 2099200 });
-  for (let i = 0; i < 16; i++) {
-    const c = new Mesh(new ConeGeometry(0.4, 1.6 + R(), 6), bala);
-    c.position.set((R() < 0.5 ? -1 : 1) * (3 + R() * 6), 0.8, -32 - R() * 16);
-    c.rotation.z = (R() - 0.5) * 0.4;
-    c.castShadow = true;
-    cena.add(c);
-  }
-  const sol = new Group();
-  sol.position.set(4, 26, -75);
-  cena.add(sol);
-  const rostos = { dorme: rostoSol("dorme"), olha: rostoSol("olha"), sorri: rostoSol("sorri") };
-  const solM = new MeshBasicMaterial({ map: rostos.dorme, fog: false });
-  const solTras = new MeshBasicMaterial({ color: 12599312, fog: false });
-  const solRosto2 = esferaRosto(9, solM, solTras);
-  sol.add(solRosto2);
-  const fogo = new MeshBasicMaterial({ map: tex(16, 32, (g) => {
-    noise(g, 16, 32, [255, 150, 30], 60, 407, 2);
-    g.fillStyle = "rgba(255,240,120,0.6)";
-    g.fillRect(5, 0, 6, 32);
-  }), fog: false });
-  for (let i = 0; i < 16; i++) {
-    const a = i / 16 * Math.PI * 2;
-    const c = new Mesh(new ConeGeometry(1.5, 6, 5), fogo);
-    c.position.set(Math.cos(a) * 11.5, Math.sin(a) * 11.5, -1);
-    c.rotation.z = a - Math.PI / 2;
-    sol.add(c);
-  }
-  const solLuz = new PointLight(16744512, 400, 120, 1.6);
-  solLuz.position.set(4, 20, -60);
-  cena.add(solLuz);
-  cena.add(new HemisphereLight(9466111, 1056808, 1.25));
-  const lua = new DirectionalLight(11575551, 1.4);
-  lua.position.set(-6, 12, 8);
-  lua.castShadow = true;
-  lua.shadow.mapSize.set(2048, 2048);
-  const sc = lua.shadow.camera;
-  sc.left = -10;
-  sc.right = 10;
-  sc.top = 10;
-  sc.bottom = -10;
-  sc.near = 1;
-  sc.far = 50;
-  lua.shadow.bias = -6e-4;
-  cena.add(lua, lua.target);
-  const caminhoLuz = new PointLight(4251903, 6, 8, 1.5);
-  caminhoLuz.position.set(0, 0.6, 1);
-  cena.add(caminhoLuz);
-  const assento = cogumelo(R, 1.9, 1.5, 0.15, 0.55, [120, 30, 70], cena);
-  const radioBase = cogumelo(R, 2.75, 1.3, 0.55, 0.3, [40, 40, 90], cena);
-  const radio = new Group();
-  radio.position.set(2.75, 0.72, 1.3);
-  radio.rotation.y = -0.5;
-  cena.add(radio);
-  const ferro = mat(null, 2764330);
-  const cxRadio = mat(tex(32, 16, (g) => {
-    g.fillStyle = "#3a8a7a";
-    g.fillRect(0, 0, 32, 16);
-    noise(g, 32, 16, [58, 138, 122], 18, 408, 1);
-    g.fillStyle = "#e0d8c0";
-    g.fillRect(2, 2, 15, 12);
-    g.fillStyle = "#3a3028";
-    for (let y = 3; y < 14; y += 2) for (let x = 3; x < 17; x += 2) g.fillRect(x, y, 1, 1);
-    g.fillStyle = "#ffe890";
-    g.fillRect(19, 3, 11, 4);
-    g.fillStyle = "#a01010";
-    g.fillRect(23, 3, 1, 4);
-    g.fillStyle = "#d8d0c0";
-    g.fillRect(20, 9, 4, 4);
-    g.fillRect(26, 9, 4, 4);
-  }), 16777215, { emissive: 530448 });
-  const corpo = new Mesh(new BoxGeometry(0.34, 0.2, 0.12), [mat(null, 2779738), mat(null, 2779738), mat(null, 2779738), mat(null, 2779738), cxRadio, mat(null, 2779738)]);
-  corpo.position.y = 0.1;
-  corpo.castShadow = true;
-  radio.add(corpo);
-  const alca = new Mesh(new TorusGeometry(0.1, 0.012, 4, 10, Math.PI), ferro);
-  alca.position.y = 0.2;
-  radio.add(alca);
-  const antena = cyl(4e-3, 6e-3, 0.5, 4, mat(null, 13684944), 0.13, 0.42, 0, radio);
-  antena.rotation.z = -0.5;
-  cogumelo(R, -2.2, -1.2, 0.5, 0.6, [60, 40, 80], cena);
-  const gnomo2 = criaBoneco({ camisa: 9052208, calca: 3811936, sapato: 2759184, pele: [230, 170, 150], cabelo: [235, 235, 235], seed: 31, barba: false, bigode: false, idade: 1, barriga: 1.3, largura: 1.2, mancha: false });
-  gnomo2.scale.setScalar(0.62);
-  gnomo2.position.set(-2.2, 0.32, -1.2);
-  gnomo2.rotation.y = 0.5;
-  cena.add(gnomo2);
-  {
-    const JJ = gnomo2.userData.J;
-    const branco2 = mat(null, 15790320);
-    const barba = new Mesh(new ConeGeometry(0.11, 0.3, 7), branco2);
-    barba.position.set(0, 0, 0.085);
-    barba.rotation.x = Math.PI + 0.2;
-    JJ.pescoco.add(barba);
-    const chapeu = new Mesh(new ConeGeometry(0.13, 0.5, 7), mat(null, 2109600));
-    chapeu.position.set(0, 0.48, -0.03);
-    chapeu.rotation.x = -0.25;
-    JJ.pescoco.add(chapeu);
-    esfera(0.045, 8, 6, mat(null, 16740496), 0, 0.2, 0.12, JJ.pescoco);
-  }
-  const trono = new Group();
-  trono.position.set(0, 0, -20);
-  cena.add(trono);
-  const pedraRoxa = mat(tex(16, 16, (g) => {
-    noise(g, 16, 16, [90, 70, 160], 30, 409, 2);
-    g.fillStyle = "rgba(20,10,40,0.6)";
-    g.fillRect(0, 15, 16, 1);
-    g.fillRect(8, 0, 1, 16);
-  }), 16777215);
-  for (let i = 0; i < 5; i++) boxM(3.6 - i * 0.4, 0.22, 0.6, pedraRoxa, 0, 0.11 + i * 0.22, 1.5 - i * 0.5, trono, 1);
-  boxM(2.2, 1.1, 1.6, pedraRoxa, 0, 0.55, -0.6, trono, 1);
-  const branco = mat(null, 15790840, { emissive: 1052696 }), ouro = mat(null, 14725168, { emissive: 4206600 });
-  cyl(0.2, 0.24, 0.42, 10, branco, 0, 1.31, -0.45, trono);
-  const tampo = new Mesh(new TorusGeometry(0.2, 0.045, 5, 12), branco);
-  tampo.rotation.x = Math.PI / 2;
-  tampo.position.set(0, 1.53, -0.45);
-  trono.add(tampo);
-  box(0.5, 0.6, 0.2, branco, 0, 1.6, -0.78, trono);
-  for (let i = 0; i < 5; i++) {
-    const c = new Mesh(new ConeGeometry(0.05, 0.3, 5), ouro);
-    c.position.set(-0.2 + i * 0.1, 2.05, -0.78);
-    trono.add(c);
-  }
-  const chama = mat(null, 0, { emissive: 16752672, ei: 1.6, solo: 1 }), cera = mat(null, 15788240);
-  const velas = [];
-  for (const [x, z, h] of [[-1.5, 1.2, 0.5], [1.5, 1.2, 0.6], [-1.2, -0.3, 0.8], [1.2, -0.3, 0.7], [-0.9, 0.3, 0.4], [0.95, 0.4, 0.45]]) {
-    cyl(0.06, 0.07, h, 6, cera, x, 1.1 + h / 2, z, trono);
-    const ch = new Mesh(new ConeGeometry(0.04, 0.12, 5), chama);
-    ch.position.set(x, 1.1 + h + 0.07, z);
-    trono.add(ch);
-    velas.push(ch);
-  }
-  const velaLuz = new PointLight(16752704, 2.5, 6, 1.5);
-  velaLuz.position.set(0, 2.2, 0.6);
-  trono.add(velaLuz);
-  const rostosM = { aberto: rostoMonstro("aberto"), arregalado: rostoMonstro("arregalado"), fechado: rostoMonstro("fechado") };
-  const monstro = esferaRosto(2.4, new MeshLambertMaterial({ map: rostosM.aberto, emissive: 2105440, flatShading: true }), mat(null, 2769072));
-  monstro.position.set(0, 3.6, -2.4);
-  monstro.scale.set(1, 0.9, 0.8);
-  trono.add(monstro);
-  for (let i = 0; i < 5; i++) {
-    const c = new Mesh(new ConeGeometry(0.25, 1.4, 5), ouro);
-    c.position.set(-1 + i * 0.5, 6 + i % 2 * 0.3, -2.4);
-    trono.add(c);
-  }
-  for (const s of [-1, 1]) {
-    const ch = new Mesh(new ConeGeometry(0.5, 1.8, 5), mat(null, 3166400));
-    ch.position.set(s * 2.3, 4.6, -2.4);
-    ch.rotation.z = -s * 0.8;
-    trono.add(ch);
-  }
-  const vestido = tex(64, 64, (g) => noise(g, 64, 64, [196, 90, 120], 10, 410, 2));
-  const mae = criaBoneco({ camisaTex: vestido, calca: 12868216, pele: [176, 124, 92], cabelo: [40, 26, 20], seed: 9, barba: false, bigode: false, idade: 1, mancha: false });
-  {
-    const cab = mat(tex(16, 16, (g) => noise(g, 16, 16, [40, 26, 20], 22, 411, 1)), 16777215);
-    const nuca = new Mesh(new CapsuleGeometry(0.1, 0.22, 3, 8), cab);
-    nuca.position.set(0, 0.12, -0.06);
-    nuca.scale.set(1.1, 1, 0.6);
-    mae.userData.J.pescoco.add(nuca);
-  }
-  mae.traverse((o) => {
-    if (o.isMesh) {
-      let p = o, dentro = false;
-      while (p) {
-        if (p === mae.userData.J.pescoco) dentro = true;
-        p = p.parent;
-      }
-      o.visible = dentro;
-    }
-  });
-  const basico = (m) => new MeshBasicMaterial({ map: m.map, color: 14207168, fog: false });
-  mae.traverse((o) => {
-    if (o.isMesh) {
-      o.material = Array.isArray(o.material) ? o.material.map(basico) : basico(o.material);
-      o.castShadow = false;
-    }
-  });
-  mae.userData.J.matRosto = mae.userData.J.cab.material[0];
-  mae.scale.setScalar(55);
-  cena.add(mae);
-  mae.updateMatrixWorld(true);
-  {
-    const h = mae.userData.J.cab.getWorldPosition(new Vector3());
-    mae.position.add(new Vector3(-1, 20, -50).sub(h));
-  }
-  mae.visible = false;
-  const maeLuz = new PointLight(16765088, 0, 80, 1);
-  maeLuz.position.set(-1, 22, -25);
-  cena.add(maeLuz);
-  const kevin = criaKevin();
-  kevin.position.set(1.9, 0, 1.5);
-  cena.add(kevin);
-  const rosa = mat(null, 16740270, { emissive: 5249072, transp: true, opacity: 0.93, solo: 1 });
-  const bola = new Mesh(new SphereGeometry(1, 16, 12), rosa);
-  bola.visible = false;
-  cena.add(bola);
-  const caixa = new Group();
-  cena.add(caixa);
-  caixa.visible = false;
-  const rotulo = mat(tex(32, 16, (g) => {
-    g.fillStyle = "#ff5aa0";
-    g.fillRect(0, 0, 32, 16);
-    g.fillStyle = "#ffffff";
-    g.font = "bold 7px monospace";
-    g.fillText("CHICLE", 3, 7);
-    g.fillStyle = "#ffe040";
-    g.fillText("TUTTI", 5, 14);
-  }), 16777215);
-  caixa.add(new Mesh(new BoxGeometry(0.16, 0.09, 0.06), [mat(null, 16734880), mat(null, 16734880), mat(null, 16747200), mat(null, 16734880), rotulo, rotulo]));
-  const pedacos = [];
-  for (let i = 0; i < 9; i++) pedacos.push(box(0.03, 0.012, 0.02, mat(null, 16761052, { emissive: 3149856 }), 0, -10, 0, cena));
-  const pum = [];
-  for (let i = 0; i < 44; i++) {
-    const m = new Mesh(new IcosahedronGeometry(1, 0), mat(null, 10145856, { emissive: 3828232, transp: true, opacity: 0.6, solo: 1 }));
-    m.visible = false;
-    cena.add(m);
-    pum.push(m);
-  }
-  const suor = [];
-  for (let i = 0; i < 6; i++) suor.push(esfera(0.012, 6, 4, mat(null, 10541311, { emissive: 2113632, transp: true, opacity: 0.85, solo: 1 }), 0, -10, 0, cena, [1, 1.5, 1]));
-  const mascara = new Mesh(new SphereGeometry(0.15, 12, 9, 0, Math.PI * 2, 0, Math.PI * 0.62), mat(null, 16740270, { emissive: 4198432, solo: 1 }));
-  mascara.visible = false;
-  cena.add(mascara);
-  return { cena, maeLuz, solM, ceu, ceuN, ceuE, ct, sol, solRosto: solRosto2, rostos, pedras, velas, monstro, rostosM, trono, mae, kevin, gnomo: gnomo2, radio, bola, caixa, pedacos, pum, suor, mascara, lua };
-}
-function quadroSonho(S2, t) {
-  S2.ct.offset.set(Math.sin(t * 0.3) * 0.1, -t * 0.08);
-  S2.pedras.forEach((o, i) => {
-    o.p.position.y = o.y0 + Math.sin(t * 0.8 + o.f) * 0.4;
-    o.p.rotation.set(t * 0.1 + i, t * 0.13, 0);
-  });
-  S2.sol.rotation.z = Math.sin(t * 0.4) * 0.05;
-  S2.velas.forEach((v, i) => v.scale.set(1, 1 + Math.sin(t * 13 + i * 2) * 0.2, 1));
 }
 
 // src/estomago.js
@@ -31524,208 +30759,6 @@ function quadroEstomago(E2, u, cam2) {
     c.m.rotation.set(c.r + u * 0.5, c.r * 2 + u * 0.3, 0);
   });
   E2.lanterna.position.copy(cam2.position).add(new Vector3(0.3, 0.4, 0));
-}
-
-// src/lab.js
-function criaLab(op = {}) {
-  const cena = new Scene();
-  cena.background = new Color(1181720);
-  cena.fog = new FogExp2(1181720, 0.05);
-  cena.add(new HemisphereLight(10125504, 2101288, 0.55));
-  const teto = new PointLight(15266047, 3, 8, 1.6);
-  teto.position.set(0, 2.9, 0.6);
-  teto.castShadow = true;
-  cena.add(teto);
-  const roxa = new PointLight(10502399, 2.2, 7, 1.5);
-  roxa.position.set(-1.8, 2, -1);
-  cena.add(roxa);
-  const verde = new PointLight(6356832, 0.6, 1.2, 1.5);
-  verde.position.set(0.85, 1.15, 0.5);
-  cena.add(verde);
-  const rostoL = new PointLight(15788287, 0.6, 4, 1.5);
-  cena.add(rostoL);
-  const azul = mat(tex(64, 64, (g) => {
-    noise(g, 64, 64, [214, 214, 224], 10, 901, 2);
-    g.fillStyle = "rgba(60,50,80,0.45)";
-    for (let i = 0; i < 64; i += 16) {
-      g.fillRect(i, 0, 1, 64);
-      g.fillRect(0, i, 64, 1);
-    }
-    const R = rng(4);
-    for (let i = 0; i < 14; i++) {
-      g.fillStyle = `rgba(70,60,40,${0.1 + R() * 0.15})`;
-      g.fillRect(R() * 64, R() * 64, 2 + R() * 6, 6 + R() * 18);
-    }
-  }), 16777215);
-  azul.map.wrapS = azul.map.wrapT = RepeatWrapping;
-  azul.map.repeat.set(5, 3);
-  const fundo = new Mesh(new PlaneGeometry(8, 4), azul);
-  fundo.position.set(0, 2, -1.6);
-  fundo.receiveShadow = true;
-  cena.add(fundo);
-  for (const sx of [-1, 1]) {
-    const p = new Mesh(new PlaneGeometry(5, 4), azul);
-    p.position.set(sx * 2.6, 2, 0.6);
-    p.rotation.y = -sx * Math.PI / 2;
-    cena.add(p);
-  }
-  const chao = new Mesh(new PlaneGeometry(8, 8), mat(tex(32, 32, (g) => {
-    for (let y = 0; y < 32; y += 8) for (let x = 0; x < 32; x += 8) {
-      g.fillStyle = (x + y) / 8 % 2 ? "#1a1420" : "#d8d4e0";
-      g.fillRect(x, y, 8, 8);
-    }
-  }), 16777215));
-  chao.material.map.wrapS = chao.material.map.wrapT = RepeatWrapping;
-  chao.material.map.repeat.set(6, 6);
-  chao.rotation.x = -Math.PI / 2;
-  chao.receiveShadow = true;
-  cena.add(chao);
-  const neon = new Mesh(new PlaneGeometry(1.6, 0.4), new MeshBasicMaterial({ transparent: true, map: tex(256, 64, (g) => {
-    g.clearRect(0, 0, 256, 64);
-    g.font = "bold 34px monospace";
-    g.textAlign = "center";
-    g.shadowColor = "#ff3d9a";
-    g.shadowBlur = 12;
-    g.fillStyle = "#ffd0e8";
-    g.fillText("CI\xCANCIA EMO", 128, 44);
-    g.fillText("CI\xCANCIA EMO", 128, 44);
-  }) }));
-  neon.position.set(0.1, 2.55, -1.58);
-  cena.add(neon);
-  const neonL = new PointLight(16727450, 1.2, 2.5, 1.5);
-  neonL.position.set(0.1, 2.5, -1.2);
-  cena.add(neonL);
-  const quadro = new Mesh(new PlaneGeometry(1.1, 0.75), mat(op.quadro || tex(176, 120, (g) => {
-    g.fillStyle = "#1c2420";
-    g.fillRect(0, 0, 176, 120);
-    g.strokeStyle = "#e8e8d8";
-    g.lineWidth = 2;
-    g.beginPath();
-    g.moveTo(40, 20);
-    g.bezierCurveTo(30, 60, 50, 100, 90, 95);
-    g.bezierCurveTo(130, 92, 120, 50, 90, 45);
-    g.bezierCurveTo(70, 42, 60, 30, 60, 18);
-    g.stroke();
-    g.fillStyle = "#ff7ab8";
-    g.beginPath();
-    g.arc(80, 75, 7, 0, 7);
-    g.fill();
-    g.beginPath();
-    g.moveTo(90, 95);
-    g.lineTo(100, 115);
-    g.stroke();
-    g.fillStyle = "#e8e8d8";
-    g.font = "bold 14px monospace";
-    g.fillText("7 ANOS?", 110, 30);
-    g.strokeStyle = "#ff4040";
-    g.lineWidth = 3;
-    g.beginPath();
-    g.moveTo(106, 34);
-    g.lineTo(172, 18);
-    g.stroke();
-    g.font = "11px monospace";
-    g.fillText("sai em", 120, 60);
-    g.fillText("poucos dias", 104, 74);
-    g.fillText(":(", 140, 92);
-    g.strokeStyle = "#8a6a4a";
-    g.lineWidth = 6;
-    g.strokeRect(0, 0, 176, 120);
-  }), 16777215));
-  quadro.material.map.magFilter = NearestFilter;
-  quadro.position.set(-1.25, 1.65, -1.57);
-  cena.add(quadro);
-  const poster = new Mesh(new PlaneGeometry(0.5, 0.7), mat(tex(64, 90, (g) => {
-    g.fillStyle = "#121016";
-    g.fillRect(0, 0, 64, 90);
-    g.fillStyle = "#ff3d8e";
-    g.beginPath();
-    g.moveTo(32, 62);
-    g.bezierCurveTo(4, 40, 10, 18, 32, 30);
-    g.bezierCurveTo(54, 18, 60, 40, 32, 62);
-    g.fill();
-    g.strokeStyle = "#121016";
-    g.lineWidth = 3;
-    g.beginPath();
-    g.moveTo(32, 30);
-    g.lineTo(27, 40);
-    g.lineTo(35, 48);
-    g.lineTo(30, 62);
-    g.stroke();
-  }), 16777215));
-  poster.position.set(1.35, 1.75, -1.57);
-  cena.add(poster);
-  const tampo = new Mesh(new BoxGeometry(2.4, 0.06, 0.7), mat(null, 1446938));
-  tampo.position.set(0, 0.95, 0.55);
-  tampo.castShadow = tampo.receiveShadow = true;
-  cena.add(tampo);
-  const base = new Mesh(new BoxGeometry(2.3, 0.92, 0.6), mat(null, 2761266));
-  base.position.set(0, 0.46, 0.55);
-  cena.add(base);
-  const bolhas = [];
-  const frasco = (x, z, cor, h, r2) => {
-    const vidro = new MeshStandardMaterial({ color: 15266047, transparent: true, opacity: 0.25, roughness: 0.1 });
-    const liq = new MeshStandardMaterial({ color: cor, emissive: cor, emissiveIntensity: 0.9 });
-    const v = new Mesh(new CylinderGeometry(r2 * 0.4, r2, h, 10), vidro);
-    v.position.set(x, 0.98 + h / 2, z);
-    cena.add(v);
-    const l = new Mesh(new CylinderGeometry(r2 * 0.75, r2 * 0.95, h * 0.5, 10), liq);
-    l.position.set(x, 0.98 + h * 0.25, z);
-    cena.add(l);
-    for (let i = 0; i < 5; i++) {
-      const b = new Mesh(new SphereGeometry(r2 * 0.15, 5, 4), liq);
-      b.userData = { x, z, y0: 0.98 + h * 0.1, h: h * 0.8, f: i / 5 };
-      cena.add(b);
-      bolhas.push(b);
-    }
-  };
-  frasco(0.75, 0.45, 5308240, 0.28, 0.08);
-  frasco(0.95, 0.6, 16730792, 0.22, 0.07);
-  frasco(-0.85, 0.5, 10113279, 0.3, 0.07);
-  const pote = new Mesh(new CylinderGeometry(0.11, 0.11, 0.26, 12), new MeshStandardMaterial({ color: 8454032, transparent: true, opacity: 0.35 }));
-  pote.position.set(-0.55, 1.11, 0.62);
-  cena.add(pote);
-  const cerebro = new Mesh(new SphereGeometry(0.07, 9, 7), mat(tex(16, 16, (g) => {
-    noise(g, 16, 16, [230, 150, 170], 30, 9, 1);
-  }), 16777215));
-  cerebro.scale.set(1.2, 0.85, 1);
-  cerebro.position.set(-0.55, 1.1, 0.62);
-  cena.add(cerebro);
-  const cav = new Mesh(new SphereGeometry(0.075, 8, 6), mat(null, 15789280));
-  cav.position.set(1.05, 1.06, 0.35);
-  cena.add(cav);
-  for (const sx of [-1, 1]) {
-    const o = new Mesh(new SphereGeometry(0.02, 5, 4), mat(null, 1052688));
-    o.position.set(1.05 + sx * 0.028, 1.07, 0.415);
-    cena.add(o);
-  }
-  const chamas = [];
-  for (const [x, z] of [[-1.05, 0.4], [-0.95, 0.75]]) {
-    const v = new Mesh(new CylinderGeometry(0.02, 0.02, 0.16, 6), mat(null, 1710618));
-    v.position.set(x, 1.06, z);
-    cena.add(v);
-    const c = new Mesh(new SphereGeometry(0.014, 5, 4), new MeshBasicMaterial({ color: 16760928 }));
-    c.scale.set(1, 1.8, 1);
-    c.position.set(x, 1.16, z);
-    cena.add(c);
-    chamas.push(c);
-  }
-  const dr = criaEmo({ jaleco: true });
-  dr.position.set(0, 0, 0);
-  cena.add(dr);
-  dr.traverse((o) => {
-    if (o.isMesh) o.castShadow = true;
-  });
-  return { cena, dr, teto, rostoL, bolhas, chamas, quadro };
-}
-function quadroLab(L2, t) {
-  const pisca = Math.sin(t * 37) > 0.93 || Math.floor(t * 3) % 11 === 0 ? 0.25 : 1;
-  L2.teto.intensity = 3 * pisca;
-  for (const b of L2.bolhas) {
-    const f = (t * 0.7 + b.userData.f) % 1;
-    b.position.set(b.userData.x + Math.sin(t * 5 + b.userData.f * 9) * 0.01, b.userData.y0 + f * b.userData.h, b.userData.z);
-    b.scale.setScalar(0.5 + f);
-  }
-  L2.chamas.forEach((c, i) => c.scale.y = 1.6 + Math.sin(t * 13 + i * 2) * 0.3);
 }
 
 // ../coco/src/props.js
@@ -31891,10 +30924,918 @@ function quadroTabela() {
     g.strokeRect(0, 0, 176, 120);
   });
 }
+function criaCoala() {
+  const g = new Group();
+  const corpo = new Group();
+  g.add(corpo);
+  const pelo = mat(tex(16, 16, (k) => noise(k, 16, 16, [150, 150, 158], 22, 1701, 2)), 16777215), claro = mat(null, 15262944), escuro = mat(null, 1709592);
+  esfera(0.2, 9, 7, pelo, 0, 0, 0, corpo, [1, 1.15, 0.95]);
+  esfera(0.13, 8, 6, claro, 0, -0.02, 0.12, corpo, [1, 1.2, 0.6]);
+  const cab = new Group();
+  cab.position.set(0, 0.27, 0.04);
+  corpo.add(cab);
+  esfera(0.17, 10, 8, pelo, 0, 0, 0, cab, [1.15, 1, 1]);
+  for (const s of [-1, 1]) {
+    esfera(0.1, 8, 6, pelo, s * 0.18, 0.08, -0.02, cab, [1, 1, 0.45]);
+    esfera(0.065, 7, 5, claro, s * 0.18, 0.08, 0.02, cab, [1, 1, 0.3]);
+  }
+  esfera(0.055, 7, 5, escuro, 0, -0.02, 0.165, cab, [0.85, 1.25, 0.8]);
+  const olhosC = [];
+  for (const s of [-1, 1]) {
+    const o = esfera(0.03, 7, 5, mat(null, 16777215, { emissive: 3158064 }), s * 0.075, 0.04, 0.14, cab);
+    esfera(0.017, 5, 4, escuro, 0, 0, 0.022, o);
+    olhosC.push(o);
+  }
+  const boca2 = esfera(0.03, 6, 4, mat(null, 5247e3), 0, -0.1, 0.14, cab, [1.2, 0.2, 0.5]);
+  const bracos = [];
+  for (const s of [-1, 1]) {
+    const b = new Group();
+    b.position.set(s * 0.15, 0.12, 0.08);
+    corpo.add(b);
+    const c = new Mesh(new CapsuleGeometry(0.05, 0.16, 2, 6), pelo);
+    c.position.y = -0.1;
+    b.add(c);
+    b.rotation.set(-1.2, 0, s * 0.5);
+    bracos.push(b);
+  }
+  for (const s of [-1, 1]) {
+    const p = new Mesh(new CapsuleGeometry(0.055, 0.1, 2, 6), pelo);
+    p.position.set(s * 0.12, -0.2, 0.08);
+    p.rotation.x = -1.2;
+    corpo.add(p);
+  }
+  g.traverse((o) => {
+    if (o.isMesh) o.castShadow = true;
+  });
+  g.userData = {
+    corpo,
+    cab,
+    boca: boca2,
+    olhosC,
+    bracos,
+    respira: (t) => {
+      corpo.scale.y = 1 + Math.sin(t * 2) * 0.02;
+    },
+    fala: (v) => {
+      boca2.scale.set(1.2, 0.2 + v * 1.6, 0.5);
+    },
+    olhos: (tipo) => olhosC.forEach((o) => o.scale.set(1, tipo === "fechado" ? 0.12 : tipo === "arregalado" ? 1.5 : 1, 1))
+  };
+  return g;
+}
+
+// ../coco/src/outback.js
+var areia = () => {
+  const t = tex(64, 64, (g) => {
+    noise(g, 64, 64, [214, 112, 58], 22, 1601, 2);
+    stains(g, 64, 64, "rgb(160,60,30)", 40, 1602, 0.35);
+    stains(g, 64, 64, "rgb(240,170,100)", 30, 1603, 0.3);
+  });
+  t.wrapS = t.wrapT = RepeatWrapping;
+  return t;
+};
+function criaOutback() {
+  const cena = new Scene();
+  const R = rng(1600);
+  cena.fog = new Fog(1578e4, 25, 140);
+  const ct = tex(64, 256, (g2) => {
+    const gr = g2.createLinearGradient(0, 0, 0, 256);
+    gr.addColorStop(0, "#1a5ad8");
+    gr.addColorStop(0.42, "#4a9af0");
+    gr.addColorStop(0.5, "#f8e0c0");
+    gr.addColorStop(1, "#f0c090");
+    g2.fillStyle = gr;
+    g2.fillRect(0, 0, 64, 256);
+  });
+  const ceuM = new MeshBasicMaterial({ map: ct, side: BackSide, fog: false });
+  const ceu = new Mesh(new SphereGeometry(300, 24, 16), ceuM);
+  cena.add(ceu);
+  const nuvens = [];
+  for (let i = 0; i < 12; i++) {
+    const n = new Group();
+    const a = R() * Math.PI * 2, d = 120 + R() * 80;
+    for (let k = 0; k < 4; k++) esfera(6 + R() * 6, 6, 4, mat(null, 16777215, { emissive: 11581648, basic: true, fog: false }), k * 7 - 10, R() * 3, R() * 4, n, [1.4, 0.6, 1]);
+    n.position.set(Math.cos(a) * d, 40 + R() * 40, Math.sin(a) * d - 40);
+    n.userData.x0 = n.position.x;
+    cena.add(n);
+    nuvens.push(n);
+  }
+  const sol = esfera(12, 12, 8, new MeshBasicMaterial({ color: 16774864, fog: false }), 60, 120, -200, cena);
+  cena.add(new HemisphereLight(9091327, 13658160, 1.15));
+  const luz = new DirectionalLight(16773336, 2.6);
+  luz.position.set(8, 14, 6);
+  luz.castShadow = true;
+  luz.shadow.mapSize.set(2048, 2048);
+  Object.assign(luz.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 50 });
+  luz.shadow.bias = -5e-4;
+  cena.add(luz);
+  cena.add(luz.target);
+  const g = new PlaneGeometry(260, 260, 90, 90);
+  g.rotateX(-Math.PI / 2);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i), d = Math.hypot(x, z);
+    const k = Math.max(0, Math.min(1, (d - 9) / 20));
+    p.setY(i, k * (Math.sin(x * 0.11) * 2.2 + Math.cos(z * 0.08 + x * 0.03) * 2.6 + (R() - 0.5) * 0.8));
+  }
+  g.computeVertexNormals();
+  const at = areia();
+  at.repeat.set(60, 60);
+  const chao = new Mesh(g, mat(at, 16777215));
+  chao.receiveShadow = true;
+  cena.add(chao);
+  const morroG = new CylinderGeometry(1, 1.15, 1, 14, 3);
+  const mp = morroG.attributes.position;
+  for (let i = 0; i < mp.count; i++) mp.setXYZ(i, mp.getX(i) * (1 + (R() - 0.5) * 0.08), mp.getY(i), mp.getZ(i) * (1 + (R() - 0.5) * 0.08));
+  morroG.computeVertexNormals();
+  const morro = new Mesh(morroG, mat(tex(32, 32, (gg) => {
+    noise(gg, 32, 32, [190, 70, 36], 20, 1604, 2);
+    gg.fillStyle = "rgba(90,20,10,0.4)";
+    for (let y = 4; y < 32; y += 6) gg.fillRect(0, y, 32, 1);
+  }), 16777215));
+  morro.scale.set(34, 14, 12);
+  morro.position.set(-25, 6, -95);
+  cena.add(morro);
+  const tronco = mat(tex(8, 32, (gg) => {
+    noise(gg, 8, 32, [228, 222, 210], 14, 1605, 1);
+    stains(gg, 8, 32, "rgb(150,140,120)", 8, 1606, 0.4);
+  }), 16777215);
+  const folha = mat(null, 8034896), folha2 = mat(null, 5929536);
+  function eucalipto(x, z, h = 4, s = 1) {
+    const a = new Group();
+    a.position.set(x, 0, z);
+    cena.add(a);
+    const t = cyl(0.09 * s, 0.16 * s, h, 7, tronco, 0, h / 2, 0, a);
+    t.rotation.z = (R() - 0.5) * 0.15;
+    for (let k = 0; k < 3; k++) {
+      const gl = cyl(0.04 * s, 0.07 * s, h * 0.4, 5, tronco, (k - 1) * 0.35 * s, h * (0.7 + k * 0.08), 0, a);
+      gl.rotation.z = (k - 1) * 0.6;
+    }
+    for (let k = 0; k < 7; k++) esfera((0.55 + R() * 0.4) * s, 6, 4, R() < 0.5 ? folha : folha2, (R() - 0.5) * 1.8 * s, h * (0.85 + R() * 0.3), (R() - 0.5) * 1.2 * s, a, [1.3, 0.7, 1.1]);
+    return a;
+  }
+  for (const [x, z, h] of [[-6, -5, 5], [7, -8, 6], [-11, 3, 4.5], [12, 2, 5], [-3, -14, 6.5], [4, -18, 5], [-16, -12, 5], [16, -14, 6]]) eucalipto(x, z, h, 1 + (h - 5) * 0.1);
+  const arvK = eucalipto(-2.6, -1.8, 3.6, 0.9);
+  const galho = cyl(0.05, 0.07, 1.3, 6, tronco, 0.45, 2, 0, arvK);
+  galho.rotation.z = -1.25;
+  const coala2 = criaCoala();
+  coala2.position.set(-2.6 + 0.75, 2.24, -1.8);
+  cena.add(coala2);
+  const capim = mat(null, 11055176), capim2 = mat(null, 8952378);
+  for (let i = 0; i < 160; i++) {
+    const x = (R() - 0.5) * 40, z = (R() - 0.5) * 40 - 4;
+    if (Math.abs(x) < 1.6 && z > -3 && z < 5) continue;
+    const m = new Group();
+    m.position.set(x, 0, z);
+    cena.add(m);
+    for (let k = 0; k < 5; k++) {
+      const c = new Mesh(new ConeGeometry(0.03, 0.35 + R() * 0.2, 3), R() < 0.5 ? capim : capim2);
+      c.position.set((R() - 0.5) * 0.25, 0.15, (R() - 0.5) * 0.25);
+      c.rotation.set((R() - 0.5) * 0.9, 0, (R() - 0.5) * 0.9);
+      c.castShadow = true;
+      m.add(c);
+    }
+  }
+  const pedraM = mat(tex(16, 16, (gg) => noise(gg, 16, 16, [170, 64, 40], 26, 1607, 1)), 16777215);
+  const pedra = (x, z, s, sy = 0.7) => {
+    const m = new Mesh(new DodecahedronGeometry(s, 0), pedraM);
+    m.scale.set(1.3, sy, 1);
+    m.position.set(x, s * sy * 0.6, z);
+    m.rotation.y = R() * 3;
+    m.castShadow = m.receiveShadow = true;
+    cena.add(m);
+    return m;
+  };
+  for (let i = 0; i < 30; i++) {
+    const x = (R() - 0.5) * 36, z = (R() - 0.5) * 36 - 4;
+    if (Math.abs(x) < 2 && z > -3 && z < 6) continue;
+    pedra(x, z, 0.15 + R() * 0.5);
+  }
+  const pedraT = pedra(-1.2, 1.2, 0.32, 0.75);
+  const rampa = new Mesh(new BoxGeometry(1.6, 0.25, 0.9), pedraM);
+  rampa.position.set(2.2, 0.3, 2.6);
+  rampa.rotation.z = 0.28;
+  rampa.castShadow = rampa.receiveShadow = true;
+  cena.add(rampa);
+  const toca = new Mesh(new SphereGeometry(0.75, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), mat(areia(), 14717024));
+  toca.scale.set(1.2, 0.5, 1);
+  toca.position.set(0.6, 0, -0.6);
+  toca.receiveShadow = true;
+  cena.add(toca);
+  const buraco = new Mesh(new CircleGeometry(0.28, 10), mat(null, 1705988));
+  buraco.position.set(0.6, 0.17, -0.02);
+  buraco.rotation.x = -0.25;
+  buraco.scale.set(1.2, 0.8, 1);
+  cena.add(buraco);
+  const placa = new Group();
+  placa.position.set(-1.9, 0, 2.6);
+  placa.rotation.y = 0.5;
+  cena.add(placa);
+  cyl(0.03, 0.03, 1.2, 5, mat(null, 6965802), 0, 0.6, 0, placa);
+  const pt = tex(128, 96, (gg) => {
+    gg.fillStyle = "#f0c020";
+    gg.beginPath();
+    gg.moveTo(64, 2);
+    gg.lineTo(126, 48);
+    gg.lineTo(64, 94);
+    gg.lineTo(2, 48);
+    gg.fill();
+    gg.strokeStyle = "#111";
+    gg.lineWidth = 4;
+    gg.stroke();
+    gg.fillStyle = "#111";
+    gg.beginPath();
+    gg.ellipse(60, 52, 22, 13, 0, 0, 7);
+    gg.fill();
+    gg.beginPath();
+    gg.ellipse(84, 48, 10, 9, 0, 0, 7);
+    gg.fill();
+    for (const x of [46, 70]) gg.fillRect(x, 60, 5, 10);
+    gg.font = "bold 11px monospace";
+    gg.textAlign = "center";
+    gg.fillText("VOMBATES", 64, 30);
+  });
+  const pl = new Mesh(new PlaneGeometry(0.75, 0.56), mat(pt, 16777215, { double: true }));
+  pl.position.y = 1.2;
+  placa.add(pl);
+  const trailer = new Group();
+  trailer.position.set(4.2, 0, -2.4);
+  trailer.rotation.y = -0.5;
+  cena.add(trailer);
+  const lata = mat(tex(64, 32, (gg) => {
+    noise(gg, 64, 32, [228, 220, 196], 10, 1608, 2);
+    gg.fillStyle = "#3a8ac0";
+    gg.fillRect(0, 16, 64, 4);
+    stains(gg, 64, 32, "rgb(150,90,40)", 20, 1609, 0.4);
+  }), 16777215);
+  const corpoT = box(3.2, 1.7, 1.8, lata, 0, 1.25, 0, trailer);
+  esfera(0.9, 10, 6, lata, 0, 2.05, 0, trailer, [1.75, 0.18, 0.98]);
+  const vidro = mat(null, 2109504, { emissive: 1054752 });
+  box(0.7, 0.45, 0.02, vidro, -0.9, 1.45, 0.91, trailer);
+  box(0.5, 0.45, 0.02, vidro, 1.1, 1.45, 0.91, trailer);
+  const porta = box(0.55, 1.2, 0.03, mat(null, 14209208), 0.25, 1, 0.92, trailer);
+  for (const x of [-0.8, 0.8]) {
+    const r2 = cyl(0.32, 0.32, 0.2, 10, mat(null, 1710618), x, 0.32, 0.9, trailer);
+    r2.rotation.x = Math.PI / 2;
+  }
+  box(0.6, 0.3, 0.5, mat(null, 6974058), 0.25, 0.15, 1.2, trailer);
+  const mesa = new Group();
+  mesa.position.set(2.3, 0, 0.4);
+  mesa.rotation.y = -0.3;
+  cena.add(mesa);
+  box(1, 0.04, 0.6, mat(null, 14737632), 0, 0.72, 0, mesa);
+  for (const [x, z] of [[-0.45, -0.25], [0.45, -0.25], [-0.45, 0.25], [0.45, 0.25]]) cyl(0.015, 0.015, 0.72, 4, mat(null, 8947848), x, 0.36, z, mesa);
+  const balde = new Group();
+  balde.position.set(0.2, 0.74, 0);
+  mesa.add(balde);
+  const bm = new Mesh(new CylinderGeometry(0.15, 0.12, 0.24, 10, 1, true), mat(null, 13643808, { double: true }));
+  bm.position.y = 0.12;
+  balde.add(bm);
+  const liq = new Mesh(new CircleGeometry(0.14, 10), mat(null, 7997488, { emissive: 3145744 }));
+  liq.rotation.x = -Math.PI / 2;
+  liq.position.y = 0.2;
+  balde.add(liq);
+  for (let k = 0; k < 6; k++) esfera(0.045, 6, 5, mat(null, 9048128, { emissive: 2098192 }), Math.cos(k) * 0.07, 0.22, Math.sin(k) * 0.07, balde);
+  const cadeira = new Group();
+  cadeira.position.set(2.3, 0, 1.15);
+  cadeira.rotation.y = Math.PI - 0.3;
+  cena.add(cadeira);
+  const plast = mat(null, 15790312);
+  box(0.48, 0.04, 0.45, plast, 0, 0.45, 0, cadeira);
+  box(0.48, 0.5, 0.04, plast, 0, 0.72, -0.22, cadeira);
+  for (const [x, z] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) cyl(0.02, 0.02, 0.45, 4, plast, x, 0.22, z, cadeira);
+  const casinha = new Group();
+  casinha.position.set(-4.4, 0, -3.2);
+  casinha.rotation.y = 0.55;
+  cena.add(casinha);
+  const madeira = mat(tex(32, 32, (gg) => {
+    noise(gg, 32, 32, [150, 100, 60], 18, 1610, 1);
+    gg.fillStyle = "rgba(50,30,15,0.7)";
+    for (let x = 0; x < 32; x += 6) gg.fillRect(x, 0, 1, 32);
+  }), 16777215);
+  const corpoC = new Group();
+  casinha.add(corpoC);
+  box(1.1, 2, 1.1, madeira, 0, 1, 0, corpoC);
+  const telhado = box(1.35, 0.06, 1.35, mat(null, 9080984), 0, 2.05, 0, corpoC);
+  telhado.rotation.x = 0.12;
+  const portaC = new Group();
+  portaC.position.set(-0.45, 0, 0.56);
+  corpoC.add(portaC);
+  box(0.9, 1.8, 0.04, madeira, 0.45, 0.95, 0, portaC);
+  const lua = new Mesh(new CircleGeometry(0.09, 10), mat(null, 1378820));
+  lua.position.set(0.45, 1.6, 0.025);
+  portaC.add(lua);
+  const luaC = new Mesh(new CircleGeometry(0.08, 10), mat(tex(4, 4, (gg) => {
+    gg.fillStyle = "#9a6438";
+    gg.fillRect(0, 0, 4, 4);
+  }), 16777215));
+  luaC.position.set(0.49, 1.62, 0.026);
+  portaC.add(luaC);
+  const vombate2 = criaVombate();
+  vombate2.visible = false;
+  cena.add(vombate2);
+  const moscas = [];
+  for (let i = 0; i < 8; i++) {
+    const m = esfera(0.015, 4, 3, mat(null, 1052688), 0, -10, 0, cena);
+    moscas.push(m);
+  }
+  return { cena, ceu, nuvens, sol, luz, chao, coala: coala2, arvK, pedraT, rampa, toca, trailer, porta, mesa, balde, cadeira, casinha, corpoC, portaC, vombate: vombate2, moscas, placa, morro };
+}
+function quadroOutback(O2, t) {
+  O2.nuvens.forEach((n, i) => n.position.x = n.userData.x0 + t * 0.4 * (i % 2 ? 1 : -1));
+  O2.coala.userData.respira?.(t);
+  O2.moscas.forEach((m, i) => {
+    const c = O2.corpoC.getWorldPosition(new Vector3());
+    m.position.set(c.x + Math.sin(t * (5 + i) + i) * 0.5, 1.4 + Math.sin(t * (7 + i * 0.7)) * 0.4, c.z + Math.cos(t * (6 + i) + i * 2) * 0.5 + 0.6);
+  });
+}
+
+// src/emo.js
+function camisaCaveira() {
+  return tex(64, 64, (g) => {
+    noise(g, 64, 64, [22, 20, 26], 10, 601, 2);
+    g.fillStyle = "#e8e4dc";
+    g.fillRect(24, 22, 16, 13);
+    g.fillRect(27, 35, 10, 5);
+    g.fillStyle = "#16141a";
+    g.fillRect(27, 26, 4, 4);
+    g.fillRect(33, 26, 4, 4);
+    g.fillRect(31, 31, 2, 2);
+    for (let x = 28; x < 37; x += 2) g.fillRect(x, 36, 1, 4);
+    g.fillStyle = "#c02040";
+    g.fillRect(22, 44, 20, 2);
+    g.fillStyle = "rgba(255,255,255,0.06)";
+    for (let i = 0; i < 30; i++) g.fillRect(i * 37 % 64, i * 23 % 64, 1, 6);
+  });
+}
+function maquiagem(texRosto, olhos2, boca2) {
+  const c = texRosto.image, g = c.getContext("2d");
+  const cs2 = (r2, gg, b, a) => `rgba(${r2},${gg},${b},${a})`;
+  for (const s of [-1, 1]) {
+    const ex = 64 + s * 23, ey = 72;
+    const gr = g.createRadialGradient(ex, ey, 4, ex, ey + 2, 20);
+    gr.addColorStop(0, cs2(40, 10, 50, 0));
+    gr.addColorStop(0.45, cs2(30, 8, 40, 0.55));
+    gr.addColorStop(1, cs2(30, 8, 40, 0));
+    g.fillStyle = gr;
+    g.fillRect(ex - 22, ey - 18, 44, 40);
+    g.fillStyle = cs2(70, 30, 80, 0.45);
+    g.beginPath();
+    g.ellipse(ex, ey + 9, 11, 4, 0, 0, Math.PI * 2);
+    g.fill();
+    if (olhos2 !== "fechado") {
+      const ab = olhos2 === "meio" ? 2.6 : olhos2 === "arregalado" ? 7 : 4.8;
+      g.save();
+      g.beginPath();
+      g.ellipse(ex, ey + 1, 10, ab, 0, 0, Math.PI * 2);
+      g.clip();
+      g.fillStyle = cs2(220, 60, 60, 0.35);
+      g.fillRect(ex - 11, ey - 8, 22, 16);
+      g.strokeStyle = cs2(200, 20, 30, 0.8);
+      g.lineWidth = 0.6;
+      const R = rng(ex + ab);
+      for (let i = 0; i < 6; i++) {
+        g.beginPath();
+        const x0 = ex + s * 10, y0 = ey + (R() - 0.5) * ab * 2;
+        g.moveTo(x0, y0);
+        g.lineTo(ex + s * (3 + R() * 3), y0 + (R() - 0.5) * 3);
+        g.stroke();
+      }
+      g.restore();
+    }
+    g.strokeStyle = cs2(8, 6, 10, 0.95);
+    g.lineWidth = 3;
+    g.beginPath();
+    g.ellipse(ex, ey + 1, 12, olhos2 === "arregalado" ? 8 : olhos2 === "fechado" ? 1.5 : 5.5, 0, 0, Math.PI * 2);
+    g.stroke();
+    g.beginPath();
+    g.moveTo(ex + s * 11, ey);
+    g.lineTo(ex + s * 17, ey - 4);
+    g.stroke();
+    g.fillStyle = cs2(10, 8, 14, 0.5);
+    g.fillRect(ex + s * 2, ey + 6, 2, 9);
+    g.fillRect(ex - s * 4, ey + 6, 1, 6);
+  }
+  g.fillStyle = cs2(60, 20, 60, boca2 === "fechada" ? 0.75 : 0.45);
+  g.beginPath();
+  g.ellipse(64, 126, 14, boca2 === "grito" ? 9 : boca2 === "aberta" ? 6 : 3, 0, 0, Math.PI * 2);
+  g.fill();
+  if (boca2 === "fechada") {
+    g.strokeStyle = cs2(20, 5, 20, 0.95);
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.moveTo(50, 126);
+    g.quadraticCurveTo(64, 129, 78, 126);
+    g.stroke();
+  }
+  g.strokeStyle = "#c8ccd4";
+  g.lineWidth = 1.6;
+  g.beginPath();
+  g.arc(73, 130, 2.6, 0, Math.PI * 2);
+  g.stroke();
+  g.fillStyle = "#d8dce4";
+  g.fillRect(92, 56, 2, 2);
+  g.fillRect(96, 53, 2, 2);
+  texRosto.needsUpdate = true;
+}
+function criaEmo(op = {}) {
+  const preto = [12, 10, 16];
+  const bon = criaBoneco({
+    pele: [214, 204, 210],
+    cabelo: preto,
+    camisaTex: camisaCaveira(),
+    calca: 1315352,
+    sapato: 789518,
+    seed: 21,
+    mangaLonga: !!op.jaleco,
+    barba: false,
+    bigode: false,
+    idade: 0,
+    largura: 0.82,
+    olheira: 0.95,
+    iris: [60, 40, 30],
+    mancha: false
+  });
+  const J2 = bon.userData.J;
+  for (const k in J2.rostos) {
+    const [ol, bo] = k.split("_");
+    maquiagem(J2.rostos[k], ol, bo);
+  }
+  J2.pescoco.scale.setScalar(1.12);
+  J2.pescoco.position.y += 0.03;
+  const cab = mat(tex(16, 16, (g) => noise(g, 16, 16, preto, 18, 602, 1)), 16777215);
+  const roxo = mat(null, 8003776, { emissive: 2754632 });
+  const mecha = (m, sx, sy, sz, x, y, z, rz, rx = 0) => {
+    const e = esfera(1, 8, 6, m, x, y, z, J2.pescoco, [sx, sy, sz]);
+    e.rotation.set(rx, 0, rz);
+    return e;
+  };
+  mecha(cab, 0.05, 0.1, 0.022, -0.032, 0.245, 0.098, 0.55, -0.15);
+  mecha(cab, 0.075, 0.035, 0.03, 0, 0.3, 0.085, -0.35, -0.3);
+  mecha(cab, 0.03, 0.075, 0.018, -0.07, 0.235, 0.075, 0.3);
+  mecha(roxo, 0.016, 0.07, 0.012, 0.012, 0.29, 0.094, -0.6, -0.25);
+  for (let i = 0; i < 6; i++) {
+    const a = -1.2 + i * 0.48;
+    const c = new Mesh(new ConeGeometry(0.03, 0.12, 5), cab);
+    c.position.set(Math.sin(a) * 0.07, 0.29 - Math.abs(a) * 0.03, -0.06 + Math.cos(a) * 0);
+    c.rotation.set(-1 - Math.cos(a) * 0.3, 0, -Math.sin(a) * 0.8);
+    c.castShadow = true;
+    J2.pescoco.add(c);
+  }
+  const lista = mat(tex(8, 8, (g) => {
+    for (let y = 0; y < 8; y += 2) {
+      g.fillStyle = "#c01830";
+      g.fillRect(0, y, 8, 1);
+      g.fillStyle = "#101010";
+      g.fillRect(0, y + 1, 8, 1);
+    }
+  }), 16777215);
+  if (!op.jaleco) for (const l of ["e", "d"]) {
+    const w = cyl(0.05, 0.05, 0.08, 8, lista, 0, 0.02, 0, J2["pulso" + l]);
+  }
+  const cinto = new Mesh(new TorusGeometry(0.15, 0.022, 4, 16), mat(null, 1052688));
+  cinto.rotation.x = Math.PI / 2;
+  cinto.scale.set(1.05 * 0.82, 0.72, 1);
+  cinto.position.y = 0.02;
+  J2.quadril.add(cinto);
+  for (let i = 0; i < 12; i++) {
+    const a = i / 12 * Math.PI * 2;
+    esfera(9e-3, 4, 3, mat(null, 13685980), Math.cos(a) * 0.15 * 0.86, 0.02, Math.sin(a) * 0.105, J2.quadril);
+  }
+  if (op.jaleco) jaleco(bon);
+  return bon;
+}
+function jaleco(bon) {
+  const J2 = bon.userData.J, L = 0.82;
+  const branco = mat(tex(32, 32, (g2) => {
+    noise(g2, 32, 32, [236, 236, 240], 6, 611, 2);
+    g2.fillStyle = "rgba(120,120,150,0.18)";
+    for (let y = 0; y < 32; y += 8) g2.fillRect(0, y, 32, 1);
+  }), 16777215);
+  branco.side = DoubleSide;
+  const camisa = J2.coluna.children[0].material;
+  for (const l of ["e", "d"]) J2["ombro" + l].traverse((o) => {
+    if (o.isMesh && o.material === camisa) o.material = branco;
+  });
+  const perfil = [[0.2, -0.42], [0.19, -0.2], [0.176, 0], [0.172, 0.1], [0.168, 0.24], [0.188, 0.38], [0.212, 0.47], [0.206, 0.53], [0.16, 0.578], [0.085, 0.605]].map(([r2, y]) => new Vector2(r2 * L, y));
+  const abre = 0.62, g = new LatheGeometry(perfil, 18, abre, Math.PI * 2 - abre * 2);
+  g.scale(1.1, 1, 0.7);
+  const corpo = new Mesh(g, branco);
+  corpo.castShadow = true;
+  J2.coluna.add(corpo);
+  for (const sx of [-1, 1]) {
+    const lap = new Mesh(new BoxGeometry(0.045, 0.15, 0.012), branco);
+    lap.position.set(sx * 0.062, 0.5, 0.1);
+    lap.rotation.set(-0.35, sx * 0.4, sx * 0.5);
+    J2.coluna.add(lap);
+  }
+  const gola = new Mesh(new CylinderGeometry(0.07, 0.085, 0.11, 12, 1, true, 0.7, Math.PI * 2 - 1.4), branco);
+  gola.position.y = 0.62;
+  J2.coluna.add(gola);
+  const bolso = new Mesh(new BoxGeometry(0.07, 0.06, 6e-3), branco);
+  bolso.position.set(-0.105, 0.36, 0.118);
+  bolso.rotation.y = -0.45;
+  J2.coluna.add(bolso);
+  const caneta = cyl(6e-3, 6e-3, 0.07, 5, mat(null, 8003776), -0.095, 0.4, 0.122, J2.coluna);
+  const cracha = new Mesh(new PlaneGeometry(0.075, 0.035), mat(tex(48, 24, (k) => {
+    k.fillStyle = "#f4f4f8";
+    k.fillRect(0, 0, 48, 24);
+    k.fillStyle = "#7a20c0";
+    k.fillRect(0, 0, 48, 6);
+    k.fillStyle = "#141018";
+    k.font = "bold 8px monospace";
+    k.fillText("DR. EMO", 4, 16);
+    k.fillStyle = "#c01830";
+    k.fillRect(3, 19, 20, 2);
+  }), 16777215));
+  cracha.position.set(0.108, 0.37, 0.122);
+  cracha.rotation.y = 0.45;
+  J2.coluna.add(cracha);
+  const metal = mat(null, 2763316), prata = mat(null, 13159636);
+  const tubo = new Mesh(new TorusGeometry(0.085, 8e-3, 5, 18, Math.PI * 1.15), metal);
+  tubo.position.set(0, 0.5, 0.06);
+  tubo.rotation.set(0.35, 0, Math.PI + Math.PI * -0.075);
+  J2.coluna.add(tubo);
+  for (const sx of [-1, 1]) {
+    const p = cyl(7e-3, 7e-3, 0.16, 5, metal, sx * 0.075, 0.4, 0.105, J2.coluna);
+    p.rotation.z = sx * 0.15;
+  }
+  const disco = cyl(0.022, 0.022, 0.01, 10, prata, 0.06, 0.31, 0.125, J2.coluna);
+  disco.rotation.x = Math.PI / 2;
+}
+
+// ../coco/src/salas.js
+function criaCasinha() {
+  const cena = new Scene();
+  cena.background = new Color(1050628);
+  const madeira = mat(tex(64, 64, (g) => {
+    noise(g, 64, 64, [140, 92, 54], 20, 1801, 1);
+    g.fillStyle = "rgba(40,22,10,0.8)";
+    for (let x = 0; x < 64; x += 10) g.fillRect(x, 0, 2, 64);
+    stains(g, 64, 64, "rgb(60,40,20)", 20, 1802, 0.4);
+  }), 16777215, { double: true });
+  madeira.map.wrapS = madeira.map.wrapT = RepeatWrapping;
+  const sala = new Group();
+  cena.add(sala);
+  box(1.4, 0.05, 1.4, madeira, 0, 0, 0, sala);
+  box(1.4, 0.05, 1.4, madeira, 0, 2.2, 0, sala);
+  box(0.05, 2.2, 1.4, madeira, -0.7, 1.1, 0, sala);
+  box(0.05, 2.2, 1.4, madeira, 0.7, 1.1, 0, sala);
+  box(1.4, 2.2, 0.05, madeira, 0, 1.1, -0.7, sala);
+  const porta = box(1.4, 2.2, 0.05, madeira, 0, 1.1, 0.7, sala);
+  const louca = mat(null, 15921386);
+  const priv = new Group();
+  priv.position.set(0, 0, -0.3);
+  sala.add(priv);
+  cyl(0.16, 0.12, 0.38, 12, louca, 0, 0.19, 0, priv);
+  const borda = new Mesh(new TorusGeometry(0.19, 0.04, 6, 14), mat(null, 3811866));
+  borda.rotation.x = Math.PI / 2;
+  borda.position.y = 0.4;
+  priv.add(borda);
+  box(0.4, 0.4, 0.15, louca, 0, 0.6, -0.27, priv);
+  const agua = new Mesh(new CircleGeometry(0.15, 12), mat(null, 6983840, { emissive: 1056816 }));
+  agua.rotation.x = -Math.PI / 2;
+  agua.position.y = 0.33;
+  priv.add(agua);
+  const vermelho = new PointLight(16715808, 0, 2.5, 1.4);
+  vermelho.position.set(0, 0.5, 0.05);
+  priv.add(vermelho);
+  const papel = cyl(0.06, 0.06, 0.1, 10, mat(null, 16448240), 0.55, 0.9, -0.2, sala);
+  papel.rotation.x = Math.PI / 2;
+  const teia = new Mesh(new PlaneGeometry(0.5, 0.5), new MeshBasicMaterial({ transparent: true, side: DoubleSide, map: tex(64, 64, (g) => {
+    g.strokeStyle = "rgba(240,240,240,0.7)";
+    g.lineWidth = 1;
+    for (let a = 0; a < 7; a++) {
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.lineTo(Math.cos(a / 4) * 90, Math.sin(a / 4) * 90);
+      g.stroke();
+    }
+    for (let r2 = 10; r2 < 64; r2 += 10) {
+      g.beginPath();
+      g.arc(0, 0, r2, 0, Math.PI / 2);
+      g.stroke();
+    }
+  }) }));
+  teia.position.set(-0.66, 2.12, -0.66);
+  teia.rotation.set(0, Math.PI / 4, Math.PI);
+  sala.add(teia);
+  const lamp = esfera(0.05, 6, 5, new MeshBasicMaterial({ color: 16769184 }), 0, 1.95, 0, sala);
+  cena.add(new HemisphereLight(16767136, 4202512, 0.55));
+  const luz = new PointLight(16763008, 1.6, 4, 1.5);
+  luz.position.set(0, 1.9, 0.1);
+  luz.castShadow = true;
+  cena.add(luz);
+  const raio = new SpotLight(16773312, 2.5, 4, 0.25, 0.6, 1);
+  raio.position.set(0, 1.6, 0.8);
+  raio.target.position.set(0, 0.6, -0.4);
+  cena.add(raio);
+  cena.add(raio.target);
+  const rostoL = new PointLight(16771280, 0.35, 3, 1.5);
+  cena.add(rostoL);
+  const moscas = [];
+  for (let i = 0; i < 5; i++) moscas.push(esfera(0.012, 4, 3, mat(null, 526344), 0, 1.5, 0, cena));
+  return { cena, priv, vermelho, agua, porta, luz, rostoL, moscas };
+}
+function criaConsultorio(op = {}) {
+  const cena = new Scene();
+  cena.background = new Color(15527666);
+  cena.add(new HemisphereLight(16777215, 12106952, 1.4));
+  const sol = new DirectionalLight(16777215, 1.5);
+  sol.position.set(2, 4, 3);
+  sol.castShadow = true;
+  sol.shadow.mapSize.set(2048, 2048);
+  cena.add(sol);
+  const rostoL = new PointLight(16052479, 0.5, 4, 1.5);
+  cena.add(rostoL);
+  const parede = mat(tex(32, 32, (g) => noise(g, 32, 32, [238, 240, 244], 4, 1901, 2)), 16777215);
+  const piso = mat(tex(64, 64, (g) => {
+    noise(g, 64, 64, [214, 218, 226], 6, 1902, 2);
+    g.fillStyle = "rgba(120,125,140,0.35)";
+    for (let i = 0; i < 64; i += 16) {
+      g.fillRect(i, 0, 1, 64);
+      g.fillRect(0, i, 64, 1);
+    }
+  }), 16777215);
+  piso.map.wrapS = piso.map.wrapT = RepeatWrapping;
+  piso.map.repeat.set(6, 6);
+  const chao = new Mesh(new PlaneGeometry(12, 12), piso);
+  chao.rotation.x = -Math.PI / 2;
+  chao.receiveShadow = true;
+  cena.add(chao);
+  const fundo = new Mesh(new PlaneGeometry(12, 5), parede);
+  fundo.position.set(0, 2.5, -2.2);
+  fundo.receiveShadow = true;
+  cena.add(fundo);
+  for (const sx of [-1, 1]) {
+    const l = new Mesh(new PlaneGeometry(8, 5), parede);
+    l.position.set(sx * 3, 2.5, 0);
+    l.rotation.y = -sx * Math.PI / 2;
+    cena.add(l);
+  }
+  const rod = new Mesh(new BoxGeometry(12, 0.1, 0.03), mat(null, 13159638));
+  rod.position.set(0, 0.05, -2.18);
+  cena.add(rod);
+  const quadroP = (w, h, desenho, x, y) => {
+    const m = new Mesh(new BoxGeometry(w + 0.06, h + 0.06, 0.03), mat(null, 1446938));
+    m.position.set(x, y, -2.18);
+    cena.add(m);
+    const p = new Mesh(new PlaneGeometry(w, h), mat(tex(128, Math.round(128 * h / w), desenho), 16777215));
+    p.position.set(x, y, -2.163);
+    cena.add(p);
+    return p;
+  };
+  quadroP(0.5, 0.38, (g) => {
+    g.fillStyle = "#f6f2e6";
+    g.fillRect(0, 0, 128, 98);
+    g.strokeStyle = "#7a20c0";
+    g.lineWidth = 3;
+    g.strokeRect(6, 6, 116, 86);
+    g.fillStyle = "#1a1420";
+    g.font = "bold 11px monospace";
+    g.textAlign = "center";
+    g.fillText("DIPLOMA", 64, 30);
+    g.font = "9px monospace";
+    g.fillText("Dr. Emo", 64, 50);
+    g.fillText("Ci\xEAncia Emo", 64, 64);
+    g.fillStyle = "#c01830";
+    g.beginPath();
+    g.arc(98, 80, 7, 0, 7);
+    g.fill();
+  }, 0.75, 2);
+  quadroP(0.45, 0.62, (g) => {
+    g.fillStyle = "#121016";
+    g.fillRect(0, 0, 128, 177);
+    g.fillStyle = "#ff3d8e";
+    g.beginPath();
+    g.moveTo(64, 120);
+    g.bezierCurveTo(10, 80, 20, 40, 64, 62);
+    g.bezierCurveTo(108, 40, 118, 80, 64, 120);
+    g.fill();
+    g.strokeStyle = "#121016";
+    g.lineWidth = 4;
+    g.beginPath();
+    g.moveTo(64, 60);
+    g.lineTo(56, 78);
+    g.lineTo(70, 92);
+    g.lineTo(60, 120);
+    g.stroke();
+    g.fillStyle = "#e8e4ee";
+    g.font = "bold 14px monospace";
+    g.textAlign = "center";
+    g.fillText("XOXO", 64, 160);
+  }, 1.5, 1.75);
+  const mold = new Mesh(new BoxGeometry(1.36, 0.94, 0.04), mat(null, 9071178));
+  mold.position.set(-1.05, 1.6, -2.18);
+  cena.add(mold);
+  const quadro = new Mesh(new PlaneGeometry(1.25, 0.85), mat(op.quadro, 16777215));
+  quadro.position.set(-1.05, 1.6, -2.155);
+  cena.add(quadro);
+  quadro.material = quadro.material.clone();
+  if (quadro.material.map) quadro.material.map.magFilter = NearestFilter;
+  const neg = new Mesh(new PlaneGeometry(0.5, 0.6), new MeshBasicMaterial({ map: tex(64, 78, (g) => {
+    g.fillStyle = "#1a2a3a";
+    g.fillRect(0, 0, 64, 78);
+    g.strokeStyle = "#cfe6ff";
+    g.lineWidth = 5;
+    g.beginPath();
+    g.moveTo(14, 60);
+    g.lineTo(14, 18);
+    g.lineTo(50, 18);
+    g.lineTo(50, 60);
+    g.stroke();
+    g.lineWidth = 2;
+    g.beginPath();
+    for (let k = 0; k < 6; k++) {
+      g.moveTo(22, 26 + k * 5);
+      g.bezierCurveTo(30, 22 + k * 5, 36, 32 + k * 5, 44, 26 + k * 5);
+    }
+    g.stroke();
+  }) }));
+  neg.position.set(2.95, 1.7, -0.6);
+  neg.rotation.y = -Math.PI / 2;
+  cena.add(neg);
+  const prat = new Mesh(new BoxGeometry(0.9, 0.03, 0.22), mat(null, 1710110));
+  prat.position.set(0.85, 1.32, -2.08);
+  cena.add(prat);
+  const cav = esfera(0.07, 8, 6, mat(null, 15789284), 0.55, 1.41, -2.05, cena);
+  for (const sx of [-1, 1]) esfera(0.018, 5, 4, mat(null, 1052688), 0.55 + sx * 0.025, 1.42, -1.99, cena);
+  [[8003776, 0.8], [1052692, 0.85], [12589104, 0.9]].forEach(([c, x]) => box(0.04, 0.2, 0.15, mat(null, c), x, 1.44, -2.08, cena));
+  const pote = new Mesh(new CylinderGeometry(0.07, 0.07, 0.16, 10), new MeshStandardMaterial({ color: 13693183, transparent: true, opacity: 0.35 }));
+  pote.position.set(1.12, 1.42, -2.06);
+  cena.add(pote);
+  box(0.06, 0.06, 0.06, mat(null, 5911576), 1.12, 1.37, -2.06, cena);
+  const mesa = box(1.5, 0.06, 0.7, mat(null, 2236458), 0.3, 0.78, -1.2, cena);
+  box(1.4, 0.75, 0.05, mat(null, 2762802), 0.3, 0.4, -1.52, cena);
+  box(0.42, 0.34, 0.36, mat(null, 14210248), 0.75, 1, -1.3, cena);
+  box(0.34, 0.26, 0.01, mat(null, 3186784, { emissive: 1064992 }), 0.75, 1.02, -1.115, cena);
+  cyl(0.025, 0.025, 0.14, 6, mat(null, 1118481), -0.2, 0.88, -1.25, cena);
+  const chama = esfera(0.014, 5, 4, new MeshBasicMaterial({ color: 16760928 }), -0.2, 0.97, -1.25, cena, [1, 1.8, 1]);
+  const dr = criaEmo({ jaleco: true });
+  cena.add(dr);
+  dr.traverse((o) => {
+    if (o.isMesh) o.castShadow = true;
+  });
+  return { cena, dr, quadro, rostoL, chama, tela: mesa };
+}
+
+// ../coco/src/jurandir.js
+function regata() {
+  return tex(64, 64, (g) => {
+    noise(g, 64, 64, [236, 232, 214], 10, 1501, 2);
+    const R = rng(1502);
+    for (let i = 0; i < 9; i++) {
+      g.fillStyle = `rgba(${150 + R() * 40},${100 + R() * 30},40,${0.35 + R() * 0.3})`;
+      g.beginPath();
+      g.ellipse(R() * 64, 20 + R() * 40, 3 + R() * 5, 2 + R() * 4, R() * 3, 0, 7);
+      g.fill();
+    }
+    g.fillStyle = "rgba(140,20,60,0.7)";
+    g.beginPath();
+    g.ellipse(36, 30, 5, 3, 0.4, 0, 7);
+    g.fill();
+    g.fillStyle = "rgba(120,110,90,0.5)";
+    g.fillRect(0, 0, 64, 2);
+  });
+}
+function rostoJura(texRosto, olhos2, boca2) {
+  const g = texRosto.image.getContext("2d");
+  for (const [x, y, rx, ry] of [[36, 96, 16, 11], [92, 96, 16, 11], [64, 36, 30, 10]]) {
+    const gr = g.createRadialGradient(x, y, 0, x, y, rx);
+    gr.addColorStop(0, "rgba(230,70,60,0.55)");
+    gr.addColorStop(1, "rgba(230,70,60,0)");
+    g.save();
+    g.translate(x, y);
+    g.scale(1, ry / rx);
+    g.translate(-x, -y);
+    g.fillStyle = gr;
+    g.beginPath();
+    g.arc(x, y, rx, 0, 7);
+    g.fill();
+    g.restore();
+  }
+  const R = rng(1503);
+  for (let i = 0; i < 14; i++) {
+    g.fillStyle = "rgba(255,240,225,0.8)";
+    g.fillRect(40 + R() * 48, 28 + R() * 14, 2, 1);
+  }
+  if (olhos2 !== "fechado") {
+    const ab = olhos2 === "meio" ? 2.6 : olhos2 === "arregalado" ? 7 : 4.8;
+    for (const s of [-1, 1]) {
+      const ex = 64 + s * 23, ey = 72;
+      g.save();
+      g.beginPath();
+      g.ellipse(ex, ey + 1, 11, ab, 0, 0, 7);
+      g.clip();
+      g.fillStyle = "#e8e0d4";
+      g.fillRect(ex - 12, ey - 8, 24, 16);
+      g.fillStyle = "rgba(220,90,90,0.5)";
+      g.fillRect(ex - 11, ey + 2, 22, 5);
+      const ix = ex - s * 6, iy = ey + 1 + (s > 0 ? 1 : -1);
+      g.fillStyle = "#5a8a3a";
+      g.beginPath();
+      g.arc(ix, iy, olhos2 === "arregalado" ? 3.6 : 4.4, 0, 7);
+      g.fill();
+      g.fillStyle = "#0a0605";
+      g.beginPath();
+      g.arc(ix, iy, 1.8, 0, 7);
+      g.fill();
+      g.fillStyle = "#fff";
+      g.fillRect(ix + 1, iy - 1, 1, 1);
+      g.restore();
+      g.strokeStyle = "#1e120e";
+      g.lineWidth = 2;
+      g.beginPath();
+      g.ellipse(ex, ey + 1, 11, ab, 0, Math.PI, Math.PI * 2);
+      g.stroke();
+    }
+  }
+  g.fillStyle = "rgba(50,34,24,0.95)";
+  for (let x = 30; x < 56; x += 2) g.fillRect(x, 54 - (x - 30) * 0.15, 2, 5);
+  for (let x = 72; x < 98; x += 2) g.fillRect(x, 60 - (x - 72) * 0.35, 2, 5);
+  texRosto.needsUpdate = true;
+}
+function criaJurandir() {
+  const cabelo = [54, 38, 26];
+  const bon = criaBoneco({
+    pele: [232, 186, 150],
+    cabelo,
+    camisaTex: regata(),
+    calca: 14196768,
+    sapato: 6963232,
+    seed: 41,
+    barba: false,
+    bigode: true,
+    idade: 1,
+    largura: 1.12,
+    barriga: 1.5,
+    careca: true,
+    olheira: 0.5,
+    mancha: false
+  });
+  const J2 = bon.userData.J;
+  for (const k in J2.rostos) {
+    const [ol, bo] = k.split("_");
+    rostoJura(J2.rostos[k], ol, bo);
+  }
+  const pele = mat(tex(8, 8, (g) => noise(g, 8, 8, [236, 150, 120], 10, 1504, 1)), 16777215);
+  const fios = [];
+  const fm = mat(null, 3811352);
+  for (let i = 0; i < 3; i++) {
+    const f = new Group();
+    f.position.set((i - 1) * 0.022, 0.335, 0.01);
+    J2.pescoco.add(f);
+    const c = new Mesh(new CylinderGeometry(25e-4, 25e-4, 0.12, 4), fm);
+    c.position.y = 0.06;
+    f.add(c);
+    fios.push(f);
+  }
+  bon.userData.fios = (t) => fios.forEach((f, i) => {
+    f.rotation.z = Math.sin(t * 3 + i) * 0.5 + (i - 1) * 0.5;
+    f.rotation.x = Math.sin(t * 2.3 + i * 2) * 0.3;
+  });
+  bon.userData.fios(0);
+  esfera(0.034, 8, 6, pele, 0, 0.19, 0.128, J2.pescoco, [1, 0.9, 1.1]);
+  const dente = mat(null, 16051408);
+  for (const s of [-1, 1]) box(0.017, 0.026, 8e-3, dente, s * 95e-4, 0.136, 0.119, J2.pescoco);
+  J2.pescoco.children.forEach((o) => {
+    if (o.geometry && o.geometry.parameters && o.geometry.parameters.radius === 0.03) {
+      o.scale.set(0.55, 1.5, 1.3);
+      o.rotation.y = Math.sign(o.position.x) * 0.7;
+    }
+  });
+  const mel = new Group();
+  mel.position.set(0.012, 0.165, 0.145);
+  J2.pescoco.add(mel);
+  const gosma = mat(null, 10145840, { emissive: 2112e3 });
+  gosma.transparent = true;
+  gosma.opacity = 0.9;
+  const fio = new Mesh(new CylinderGeometry(6e-3, 9e-3, 1, 6), gosma);
+  fio.position.y = -0.5;
+  const haste = new Group();
+  haste.add(fio);
+  mel.add(haste);
+  const pinga = new Mesh(new SphereGeometry(0.013, 7, 5), gosma);
+  pinga.scale.set(1, 1.3, 1);
+  mel.add(pinga);
+  bon.userData.meleca = (comp) => {
+    haste.scale.y = Math.max(comp, 1e-3);
+    pinga.position.y = -comp;
+  };
+  bon.userData.meleca(0.05);
+  for (const l of ["e", "d"]) {
+    const s = box(0.11, 0.012, 0.2, mat(null, 2779856), 0, -0.06, 0, J2["pe" + l]);
+    s.scale.set(1 / 1, 1 / 0.7, 1 / 2);
+  }
+  bon.traverse((o) => {
+    if (o.isMesh) o.castShadow = true;
+  });
+  return bon;
+}
 
 // ../coco/cena/dados.js
-var ENV = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.22, 0.56, 0.81, 0.89, 0.77, 0.55, 0.69, 0.59, 0.52, 0.68, 0.68, 0.59, 0.61, 0.71, 0.73, 0.86, 0.75, 0.31, 0.59, 0.81, 0.77, 0.59, 0.51, 0.68, 0.83, 0.65, 0.61, 0.7, 0.81, 0.6, 0.37, 0.36, 0.24, 0.13, 0.09, 0.09, 0.07, 0.06, 0.06, 0.05, 0.09, 0.65, 0.91, 0.77, 0.57, 0.3, 0.55, 0.58, 0.79, 0.87, 0.91, 0.92, 0.76, 0.56, 0.72, 0.88, 0.77, 0.79, 0.72, 0.71, 0.71, 0.68, 0.67, 0.7, 0.67, 0.66, 0.69, 0.66, 0.63, 0.66, 0.61, 0.57, 0.6, 0.55, 0.52, 0.54, 0.51, 0.45, 0.51, 0.46, 0.45, 0.47, 0.44, 0.44, 0.39, 0.39, 0.34, 0.35, 0.45, 0.4, 0.43, 0.43, 0.4, 0.37, 0.24, 0.09, 0.06, 0.05, 0.05, 0.04, 0.31, 1, 0.9, 0.88, 0.77, 0.59, 0.4, 0.73, 0.74, 0.91, 0.81, 0.96, 0.94, 0.96, 1, 1, 0.81, 0.72, 0.66, 0.84, 0.36, 0.85, 0.77, 0.33, 0.42, 0.87, 0.72, 0.75, 0.68, 0.89, 0.99, 0.77, 0.69, 0.54, 0.95, 0.8, 0.26, 0.01, 0.01, 0.46, 0.96, 0.98, 0.75, 0.8, 1, 0.79, 0.71, 0.79, 0.96, 0.99, 0.89, 0.89, 0.86, 0.65, 0.51, 0.33, 0.01, 0, 0, 0, 0, 0, 1, 1, 0.93, 0.77, 0.63, 0.96, 0.81, 0.77, 0.81, 0.95, 0.92, 0.71, 0.59, 0.52, 0.07, 0.5, 0.54, 0.44, 0.45, 0.19, 0.02, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.57, 1, 1, 1, 0.75, 0.08, 0.01, 0.24, 0.48, 1, 1, 1, 1, 1, 1, 0.76, 0.32, 0.06, 0.01, 0.01, 0.01, 0.01, 0, 0, 0, 0.18, 0.95, 0.89, 0.71, 0.67, 0.57, 0.35, 1, 0.77, 0.81, 1, 0.97, 0.88, 0.96, 1, 0.91, 0.86, 0.66, 0.58, 0.97, 1, 0.97, 0.88, 0.87, 0.73, 0.69, 0.25, 1, 0.85, 0.88, 0.57, 0.02, 0.96, 0.88, 0.86, 0.96, 0.47, 0.02, 0.74, 1, 0.96, 0.92, 0.77, 0.56, 0.8, 0.64, 0.58, 0.49, 0.17, 0.04, 0.01, 0, 0, 0, 0, 0, 0, 0, 0.01, 1, 0.68, 0.09, 0.01, 0.46, 1, 1, 0.82, 0.89, 1, 1, 0.99, 0.99, 0.91, 0.93, 1, 1, 0.93, 0.86, 0.98, 0.95, 0.78, 0.63, 0.59, 0.51, 0.87, 0.74, 0.67, 0.77, 0.58, 0.59, 0.97, 0.86, 0.56, 0.73, 0.69, 0.57, 0.47, 0.56, 0.53, 0.7, 0.57, 0.58, 0.36, 0.15, 0.01, 0, 0, 0, 0, 0, 0.59, 0.79, 0.75, 0.88, 0.99, 0.93, 0.83, 1, 1, 1, 1, 0.85, 0.76, 0.46, 0.59, 0.49, 0.53, 0.24, 0.01, 0, 0, 0, 0, 0.12, 0.9, 0.72, 0.51, 0.72, 0.47, 0.06, 0.33, 1, 0.73, 0.45, 0.33, 0.54, 0.81, 1, 0.62, 0.1, 0.27, 1, 0.91, 0.73, 0.7, 0.18, 0.95, 1, 0.92, 0.32, 0.06, 0.36, 0.56, 0.84, 0.78, 0.64, 0.6, 0.88, 0.77, 0.81, 1, 0.87, 0.74, 0.64, 0.22, 0.01, 0.01, 0.01, 0, 0, 0, 0, 0, 0.6, 0.92, 1, 0.94, 0.91, 0.85, 0.76, 0.81, 0.43, 0.55, 0.61, 0.69, 0.62, 0.38, 0.41, 0.36, 0.32, 0.25, 0.15, 0.06, 0.07, 0.04, 0.01, 0.01, 0, 0, 0, 0, 0, 0, 0, 0.07, 0.67, 0.81, 0.7, 0.75, 0.92, 0.95, 0.95, 0.78, 0.05, 0.93, 0.74, 0.42, 0.94, 0.76, 0.67, 0.97, 0.88, 0.81, 0.68, 0.57, 0.39, 0.59, 0.59, 0.32, 0.12, 0.43, 0.52, 0.94, 1, 0.9, 0.89, 0.82, 0.94, 0.97, 1, 1, 0.78, 0.73, 0.71, 0.66, 0.64, 0.67, 0.64, 0.61, 0.59, 0.55, 0.5, 0.5, 0.46, 0.48, 0.48, 0.46, 0.45, 0.44, 0.48, 0.43, 0.49, 0.46, 0.44, 0.49, 0.44, 0.51, 0.47, 0.49, 0.51, 0.54, 0.5, 0.51, 0.57, 0.49, 0.54, 0.46, 0.5, 0.51, 0.48, 0.45, 0.48, 0.71, 0.9, 0.81, 0.53, 0.71, 0.84, 0.69, 0.64, 0.63, 0.34, 0.15, 0.11, 0.1, 0.08, 0.06, 0.05, 0.05, 0.78, 1, 1, 0.75, 0.61, 0.62, 0.55, 0.8, 1, 0.59, 0.11, 0.69, 0.87, 0.89, 0.76, 0.1, 0.3, 0.75, 0.85, 0.77, 0.65, 0.53, 0.34, 0.59, 0.58, 0.44, 0.35, 0.54, 0.54, 0.12, 0.01, 0, 0, 0, 0, 0, 0.84, 0.92, 0.96, 0.94, 0.77, 0.27, 0.48, 1, 0.79, 0.54, 0.12, 0.58, 0.86, 1, 0.47, 0.64, 0.98, 0.8, 0.95, 0.94, 0.78, 0.88, 0.69, 0.13, 0.69, 0.81, 0.91, 0.74, 0.56, 0.05, 0.42, 0.99, 0.81, 0.86, 0.91, 0.65, 0.08, 0.01, 0.1, 0.97, 0.82, 0.9, 1, 0.77, 1, 0.97, 0.82, 0.7, 0.91, 0.79, 0.82, 0.88, 1, 0.91, 0.86, 0.78, 0.08, 0.15, 0.91, 0.89, 0.69, 0.71, 0.75, 0.77, 0.56, 0.51, 0.42, 0.6, 0.71, 0.62, 0.39, 0.17, 0.01, 0.01, 0.72, 0.84, 0.86, 0.89, 0.87, 0.7, 0.7, 0.98, 0.67, 0.91, 0.83, 1, 0.85, 0.86, 1, 0.94, 0.95, 1, 0.96, 1, 0.83, 0.46, 0.02, 0.02, 0.01, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.14, 0.25, 0.85, 1, 1, 0.55, 0.07, 0.02, 0.03, 0.89, 1, 1, 1, 1, 1, 0.88, 1, 1, 0.73, 0.2, 0.14, 0.04, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.01, 0.07, 0.01, 0.21, 1, 1, 1, 0.73, 0.71, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.76, 0.82, 1, 1, 1, 0.39, 0.12, 0.06, 0.02, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.18, 0.95, 0.73, 0.68, 0.72, 0.87, 1, 0.89, 0.64, 0.75, 0.88, 0.77, 0.79, 0.52, 0.23, 0.19, 0.12, 0.1, 0.09, 0.06, 0.05, 0.06, 0.05, 0.03, 0.03, 0.55, 0.86, 0.76, 0.45, 0.58, 0.72, 0.6, 0.65, 0.6, 0.6, 0.85, 0.95, 1, 1, 0.9, 0.82, 0.67, 0.6, 0.53, 0.38, 0.57, 0.62, 0.88, 0.77, 0.44, 0.13, 0.11, 0.62, 0.8, 0.68, 0.52, 0.49, 0.55, 0.69, 0.8, 0.82, 0.7, 0.69, 0.54, 0.37, 0.5, 0.52, 0.44, 0.48, 0.54, 0.45, 0.34, 0.38, 0.47, 0.42, 0.37, 0.34, 0.44, 0.5, 0.48, 0.39, 0.4, 0.49, 0.5, 0.44, 0.39, 0.37, 0.37, 0.44, 0.52, 0.7, 0.62, 0.53, 0.51, 0.58, 0.58, 0.52, 0.44, 0.28, 0.14, 0.09, 0.06, 0.07, 0.05, 0.04, 0.03, 0.67, 1, 0.65, 0.14, 0.94, 0.86, 0.29, 0.46, 1, 0.77, 0.71, 0.99, 0.81, 0.51, 0.83, 1, 0.9, 0.83, 0.86, 0.84, 0.85, 0.78, 0.81, 0.96, 0.74, 0.63, 0.63, 1, 1, 0.96, 0.79, 0.7, 0.33, 0.05, 0.01, 0.95, 0.77, 0.43, 0.55, 0.99, 0.88, 0.79, 0.63, 0.72, 0.7, 0.78, 0.72, 0.45, 0.84, 1, 0.79, 1, 0.61, 0.61, 0.8, 0.48, 0.29, 0.08, 0.01, 0, 0.01, 0.01, 0.2, 1, 0.76, 0.83, 1, 0.86, 0.87, 1, 0.54, 0.47, 0.45, 0.81, 1, 0.86, 0.91, 1, 0.84, 0.67, 1, 0.88, 0.46, 0.01, 0.74, 0.96, 0.77, 0.69, 0.99, 1, 1, 1, 0.85, 0.7, 1, 0.65, 0.78, 0.87, 0.25, 0.34, 0.85, 0.98, 1, 0.93, 0.72, 0.53, 0.89, 1, 1, 0.94, 0.99, 0.91, 0.72, 0.24, 0.9, 0.8, 0.61, 0.52, 0.16, 0.64, 0.98, 0.77, 0.69, 0.61, 0.67, 0.55, 0.35, 0.14, 0.07, 0.01, 0.01, 0.01, 0.27, 0.71, 0.54, 1, 0.99, 0.78, 0.68, 0.5, 0.34, 0.96, 0.99, 0.89, 0.75, 0.39, 0.17, 0.8, 0.89, 0.75, 0.71, 1, 0.87, 0.88, 0.75, 0.98, 0.73, 0.64, 0.52, 0.83, 0.82, 1, 1, 0.83, 0.78, 0.7, 0.61, 0.63, 0.87, 0.69, 0.66, 0.21, 0.03, 0, 0, 0, 0, 0.01, 0.01, 1, 1, 0.86, 0.88, 0.99, 0.92, 0.77, 0.66, 0.52, 0.24, 0.97, 0.91, 0.76, 0.14, 0.01, 0, 0.01, 0, 0, 0, 0, 0, 0.02, 0.59, 0.63, 1, 0.95, 0.67, 0.53, 0.43, 0.51, 0.39, 0.27, 0.03, 0, 0, 0, 0, 0.38, 0.51, 0.49, 0.68, 0.69, 0.56, 0.66, 0.6, 0.69, 0.54, 0.39, 0.45, 0.56, 0.84, 0.75, 0.73, 0.76, 0.73, 0.9, 0.79, 0.67, 0.46, 0.44, 0.39, 0.05, 0, 0, 0, 0, 0, 0.22, 1, 0.69, 0.75, 0.53, 0.8, 0.85, 0.86, 0.74, 0.81, 0.8, 0.9, 0.94, 0.87, 0.81, 0.75, 0.67, 0.58, 0.53, 0.52, 0.5, 0.36, 0.59, 0.72, 0.46, 0.76, 0.47, 0.33, 0.06, 0.78, 0.74, 0.58, 0.48, 0.36, 0.43, 0.65, 0.53, 0.49, 0.37, 0.5, 0.46, 0.32, 0.07, 0.01, 0, 0, 0, 0.04, 0.9, 0.91, 1, 0.96, 0.72, 0.58, 0.63, 0.59, 0.98, 0.91, 0.98, 0.74, 0.53, 0.65, 0.34, 0.14, 0.01, 0, 0, 0, 0, 0, 0, 0, 0.01, 0.61, 0.55, 0.76, 0.84, 0.75, 0.87, 0.91, 0.85, 0.84, 0.75, 0.95, 0.86, 0.71, 0.58, 0.49, 0.46, 0.09, 0.01, 0.58, 0.58, 0.63, 0.88, 0.81, 0.54, 0.07, 0.29, 0.97, 0.87, 0.92, 0.78, 0.99, 0.8, 0.68, 0.72, 0.91, 0.66, 0.64, 0.53, 0.5, 0.56, 0.39, 0.55, 0.54, 0.43, 0.3, 0.01, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.35, 0.52, 0.76, 1, 1, 1, 0.86, 0.76, 0.84, 0.94, 0.96, 0.83, 0.65, 0.6, 0.4, 0.03, 0, 0, 0, 0.12, 0.59, 0.75, 0.41, 0.02, 0.01, 0.08, 0.36, 0.56, 0.14, 0.02, 0.03, 0.03, 0.43, 0.84, 1, 1, 0.53, 0.32, 0.23, 0.31, 1, 1, 1, 1, 1, 1, 0.94, 0.59, 0.36, 0.22, 0.07, 0.02, 0.01, 0, 0, 0, 0.32, 0.89, 0.83, 0.66, 0.55, 0.77, 1, 1, 0.8, 0.9, 0.93, 0.57, 0.71, 0.79, 0.32, 0.92, 0.86, 0.7, 0.62, 0.43, 0.17, 0.91, 0.7, 0.13, 0.66, 0.99, 0.7, 0.31, 0.02, 0, 0.91, 0.83, 0.91, 0.91, 0.85, 1, 0.85, 0.89, 0.81, 0.3, 0.76, 0.79, 0.46, 0.7, 0.99, 0.94, 0.78, 0.85, 0.89, 0.92, 0.54, 0.44, 0.86, 0.86, 0.86, 0.68, 0.61, 0.5, 0.53, 0.48, 0.74, 0.82, 0.74, 0.23, 0.11, 0.69, 0.9, 0.49, 0.02, 0.5, 0.62, 0.92, 0.77, 0.11, 0.01, 0.74, 0.95, 0.81, 0.7, 0.59, 0.71, 0.92, 0.24, 0.04, 0.84, 1, 0.39, 0.04, 0.63, 0.87, 0.68, 0.61, 0.42, 0.32, 0.09, 0.01, 0, 0, 0.04, 0.83, 0.72, 0.82, 0.82, 0.6, 0.3, 0.11, 0.62, 0.73, 0.67, 0.71, 0.87, 0.84, 0.56, 0.15, 0.16, 0.78, 0.79, 0.31, 0.11, 0.12, 0.1, 0.71, 1, 0.97, 0.53, 0.39, 0.55, 0.77, 0.98, 1, 1, 0.73, 0.77, 0.73, 0.7, 0.85, 0.74, 0.55, 0.25, 0.14, 0.12, 0.1, 0.08, 0.07, 0.06, 0.04, 0.05, 0.04, 0.03, 0.02, 0.02, 0.02, 0.41, 1, 0.66, 0.97, 0.72, 0.43, 0.14, 0.14, 0.42, 0.69, 0.56, 0.8, 0.84, 0.87, 0.74, 0.15, 0.11, 0.17, 0.68, 0.88, 0.66, 0.66, 0.79, 0.67, 0.6, 0.54, 0.69, 1, 0.74, 0.5, 0.14, 0.13, 0.1, 0.21, 0.79, 0.85, 0.8, 0.86, 0.89, 1, 0.88, 0.91, 0.97, 0.93, 0.98, 0.92, 0.87, 0.86, 0.79, 0.71, 0.71, 0.71, 0.72, 0.75, 0.78, 0.71, 0.69, 0.67, 0.69, 0.69, 0.72, 0.7, 0.75, 0.74, 0.62, 0.75, 0.76, 0.72, 0.72, 0.71, 0.72, 0.77, 0.7, 0.68, 0.5, 0.37, 0.4, 0.48, 0.2, 0.09, 0.07, 0.07, 0.05, 0.04, 0.04, 0.59, 1, 1, 0.9, 0.92, 0.71, 0.93, 0.81, 0.87, 0.84, 0.48, 0.96, 0.82, 0.65, 0.67, 0.23, 0.9, 0.97, 0.72, 0.57, 0.58, 0.58, 0.58, 0.58, 0.32, 0.06, 0.01, 0, 0, 0, 0, 0, 0, 0, 0.17, 0.53, 0.57, 0.64, 1, 0.62, 1, 0.87, 0.68, 0.61, 0.58, 0.77, 0.98, 0.73, 0.09, 0.53, 0.98, 0.59, 0.57, 0.48, 0.51, 1, 0.82, 0.9, 0.8, 0.66, 0.2, 0.18, 1, 0.95, 0.74, 0.49, 0.71, 0.86, 1, 0.86, 0.89, 0.86, 0.73, 0.85, 1, 0.92, 0.84, 0.34, 0.01, 0, 0, 0, 0, 0.02, 1, 1, 1, 0.72, 0.75, 1, 0.77, 0.65, 0.54, 0.7, 1, 0.93, 0.8, 0.93, 0.83, 0.89, 0.96, 0.74, 0.94, 1, 0.86, 0.74, 0.59, 0.35, 0.19, 0.54, 0.56, 0.27, 0.01, 0, 0, 0, 0.16, 1, 1, 1, 0.23, 0.52, 0.91, 0.8, 0.55, 0.63, 0.49, 0.83, 1, 0.8, 0.72, 0.9, 0.72, 0.66, 1, 0.93, 0.79, 1, 1, 0.8, 0.71, 0.53, 0.38, 0.58, 0.52, 0.3, 0.66, 0.74, 0.59, 0.31, 0.1, 0.01, 0, 0, 0, 0, 0, 0.28, 0.58, 0.53, 0.61, 0.71, 1, 1, 0.95, 0.65, 0.73, 0.89, 0.85, 0.75, 1, 0.93, 0.81, 0.72, 0.64, 0.26, 0.57, 0.71, 0.74, 0.67, 0.65, 0.72, 0.69, 0.7, 0.74, 0.73, 0.7, 0.71, 0.63, 0.54, 0.54, 0.56, 0.61, 0.5, 0.51, 0.54, 0.54, 0.55, 0.51, 0.49, 0.53, 0.49, 0.54, 0.62, 0.56, 0.62, 0.64, 0.66, 0.7, 0.69, 0.7, 0.69, 0.69, 0.61, 0.62, 0.76, 0.56, 0.3, 0.16, 0.11, 0.06, 0.06, 0.05, 0.05, 0.04, 0.04, 0.04, 0.02, 0.02, 0.02, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-var T = { "s1": [0.35, 3.49], "dun0": 3.59, "n1": [3.69, 6.37], "cubos": 6.47, "ploc0": 6.47, "ploc1": 6.69, "ploc2": 6.91, "boom": 7.22, "m1": [7.37, 7.91], "n2": [8.21, 11.63], "n3": [11.88, 14], "en": [14.3, 14.89], "n4": [15.34, 16.14], "sobe": 15.29, "s2": [16.19, 18.25], "n5": [18.5, 22.07], "nhac0": 20.5, "nhac1": 20.8, "nhac2": 21.1, "nhac3": 21.4, "nhac4": 21.7, "n6": [22.17, 22.88], "trono": 22.93, "pum0": 23.18, "splash": 23.63, "olha": 24.13, "boom2": 24.53, "k1": [24.58, 26.71], "dun": 26.81, "s3": [27.96, 31.23], "n7": [31.48, 35.69], "n8": [35.89, 41.09], "n9": [41.29, 43.61], "pum1": 43.71, "m2": [44.56, 46.2], "n10": [46.45, 49.53], "s4": [49.73, 54.1], "n11": [54.35, 59.32], "s5": [59.57, 61.59], "plim": 61.69, "fim": 63.19 };
+var ENV = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.22, 0.57, 0.83, 0.91, 0.79, 0.56, 0.71, 0.61, 0.53, 0.69, 0.7, 0.6, 0.62, 0.73, 0.75, 0.88, 0.77, 0.31, 0.61, 0.83, 0.79, 0.6, 0.53, 0.7, 0.85, 0.67, 0.62, 0.72, 0.83, 0.61, 0.38, 0.37, 0.25, 0.13, 0.09, 0.09, 0.07, 0.06, 0.06, 0.05, 0.09, 0.67, 0.93, 0.79, 0.58, 0.3, 0.56, 0.6, 0.81, 0.89, 0.94, 0.94, 0.78, 0.57, 0.74, 0.9, 0.78, 0.8, 0.74, 0.73, 0.73, 0.7, 0.68, 0.72, 0.68, 0.67, 0.71, 0.68, 0.65, 0.68, 0.62, 0.59, 0.61, 0.57, 0.53, 0.55, 0.52, 0.47, 0.53, 0.47, 0.46, 0.48, 0.45, 0.46, 0.4, 0.4, 0.35, 0.36, 0.46, 0.41, 0.44, 0.44, 0.41, 0.38, 0.25, 0.09, 0.06, 0.05, 0.05, 0.05, 0.34, 1, 0.93, 0.91, 0.64, 0.57, 0.2, 0.94, 0.83, 0.91, 0.88, 0.99, 0.97, 1, 1, 0.89, 0.73, 0.62, 0.98, 0.49, 0.66, 0.72, 0.34, 0.53, 0.92, 0.72, 0.76, 0.65, 1, 0.89, 0.7, 0.57, 0.81, 0.97, 0.48, 0.02, 0.01, 0.34, 0.97, 1, 0.76, 0.97, 1, 0.79, 0.74, 0.85, 1, 0.95, 0.91, 0.87, 0.78, 0.62, 0.41, 0.02, 0, 0, 0, 0, 0, 1, 1, 0.95, 0.7, 0.69, 1, 0.76, 0.84, 0.8, 0.99, 0.89, 0.63, 0.6, 0.25, 0.36, 0.47, 0.63, 0.41, 0.09, 0.02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.15, 0.98, 1, 1, 0.92, 0.33, 0.02, 0.02, 0.45, 0.74, 1, 1, 1, 1, 1, 1, 0.55, 0.14, 0.02, 0.01, 0.01, 0.01, 0.01, 0, 0, 0.14, 0.81, 0.74, 0.74, 0.66, 0.54, 0.55, 0.5, 0.94, 0.9, 0.75, 0.2, 0.95, 0.7, 0.23, 0.97, 1, 0.92, 0.69, 0.68, 1, 0.65, 0.57, 0.47, 0.56, 0.94, 0.74, 0.92, 0.45, 0.45, 1, 0.74, 0.72, 0.99, 1, 0.84, 1, 0.91, 0.74, 0.65, 0.21, 0.76, 0.96, 0.66, 0.97, 1, 1, 0.91, 0.8, 0.27, 0.64, 0.58, 0.6, 0.55, 0.46, 0.13, 0.02, 0, 0, 0, 0, 0.48, 0.72, 0.86, 0.83, 0.7, 0.78, 0.49, 0.02, 0.8, 0.82, 0.78, 0.79, 0.75, 0.73, 0.51, 0.49, 0.39, 0.88, 0.71, 0.82, 0.58, 0.96, 0.47, 0.57, 0.25, 0.25, 1, 0.73, 0.78, 0.51, 0.55, 0.61, 0.75, 0.54, 0.46, 0.48, 0.44, 0.18, 0, 0, 0, 0, 0, 0, 0.46, 0.74, 0.81, 0.49, 0.73, 0.73, 0.31, 0.33, 0.41, 0.83, 0.79, 0.59, 0.39, 0.23, 0.59, 0.63, 0.5, 0.6, 0.44, 0.01, 0.58, 0.77, 0.69, 0.62, 0.35, 0.61, 0.61, 0.55, 0.64, 0.24, 0.08, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0.43, 0.92, 1, 1, 0.67, 0.76, 1, 1, 0.79, 0.89, 1, 0.85, 0.84, 0.6, 0.5, 0.43, 0.68, 0.87, 0.8, 0.83, 0.79, 0.69, 1, 1, 0.81, 0.94, 0.95, 1, 0.88, 0.8, 0.82, 0.7, 0.71, 0.6, 0.4, 0.18, 0, 0, 0, 0, 0, 0, 0.64, 0.81, 1, 1, 0.84, 1, 1, 0.87, 0.72, 0.82, 0.64, 0.78, 1, 1, 1, 1, 0.77, 0.61, 0.89, 0.84, 0.78, 0.3, 0.08, 0, 0, 0, 0, 0, 0, 0, 0.05, 1, 0.96, 0.15, 0.02, 0.73, 1, 1, 1, 0.77, 0.88, 1, 1, 1, 0.92, 0.98, 1, 1, 0.87, 0.86, 0.92, 0.95, 0.64, 0.45, 0.42, 0.58, 1, 0.87, 0.75, 0.26, 0.01, 1, 0.94, 0.88, 0.86, 1, 1, 1, 0.98, 0.93, 0.7, 0.3, 0.04, 0, 0, 0, 0, 0, 0, 0.11, 0.72, 0.89, 1, 0.95, 0.94, 0.88, 0.77, 0.83, 0.5, 0.52, 0.68, 0.68, 0.61, 0.38, 0.43, 0.36, 0.33, 0.25, 0.14, 0.07, 0.06, 0.04, 0.01, 0.01, 0, 0, 0, 0, 0, 0, 0, 0.87, 1, 0.99, 1, 1, 1, 0.85, 0.42, 0.01, 0, 0, 0, 0.5, 1, 0.83, 0.82, 0.37, 0.87, 0.94, 0.53, 0.91, 0.88, 0.89, 1, 1, 0.98, 0.96, 0.77, 0.7, 0.6, 0.51, 0.16, 0.25, 0.41, 0.66, 1, 1, 0.94, 0.88, 0.82, 1, 0.97, 1, 1, 0.75, 0.76, 0.72, 0.66, 0.67, 0.67, 0.67, 0.63, 0.58, 0.58, 0.49, 0.47, 0.49, 0.5, 0.46, 0.48, 0.47, 0.45, 0.49, 0.47, 0.49, 0.45, 0.48, 0.47, 0.5, 0.51, 0.46, 0.54, 0.51, 0.54, 0.52, 0.54, 0.56, 0.5, 0.56, 0.47, 0.54, 0.48, 0.48, 0.49, 0.48, 0.82, 0.96, 0.67, 0.59, 0.79, 0.82, 0.71, 0.64, 0.62, 0.29, 0.13, 0.11, 0.1, 0.07, 0.06, 0.05, 0.33, 1, 0.87, 0.94, 0.98, 0.97, 0.95, 0.99, 0.94, 0.93, 0.84, 0.24, 0.41, 0.89, 0.82, 0.62, 0.6, 0.33, 0.51, 0.78, 0.85, 0.97, 0.99, 0.82, 0.73, 1, 0.9, 0.97, 0.89, 0.75, 0.85, 0.73, 0.59, 0.07, 0.57, 0.91, 0.66, 0.48, 0.03, 0.99, 1, 0.55, 0.42, 0.87, 0.88, 0.28, 0.71, 0.95, 0.34, 0.34, 0.9, 1, 1, 0.96, 0.6, 0.24, 0.02, 0.01, 0, 0.01, 0.93, 0.86, 0.6, 0.48, 0.33, 0.51, 0.94, 0.76, 0.79, 0.75, 0.67, 0.85, 0.61, 0.67, 0.49, 0.1, 0.56, 0.91, 0.92, 0.88, 0.99, 0.74, 0.49, 0.34, 0.48, 0.45, 0.51, 0.28, 0.01, 0.01, 0.01, 0, 0.9, 0.91, 0.87, 0.92, 0.65, 0.57, 0.45, 0.71, 1, 0.8, 0.44, 0.37, 0.96, 0.98, 0.88, 0.94, 0.83, 0.72, 0.96, 0.72, 1, 0.79, 0.84, 0.81, 0.96, 0.9, 0.84, 0.79, 0.64, 0.39, 0.48, 0.12, 0.01, 0, 0, 0, 0, 0, 0.01, 0.91, 0.9, 0.93, 0.95, 0.98, 1, 1, 0.96, 0.77, 0.93, 0.84, 0.94, 0.76, 0.99, 0.97, 0.71, 0.61, 0.98, 0.8, 0.6, 0.24, 0.2, 0.45, 0.76, 0.36, 0.18, 0.01, 0.01, 0.01, 0.01, 0.01, 0.39, 0.88, 0.79, 0.94, 0.78, 0.58, 0.54, 0.61, 0.92, 0.72, 0.81, 0.94, 0.79, 0.57, 0.96, 0.81, 0.61, 0.64, 0.91, 0.64, 0.75, 0.9, 0.84, 0.7, 0.61, 0.43, 0.38, 0.52, 0.86, 0.64, 0.54, 0.42, 0.34, 0.02, 0.01, 0.01, 0.01, 0.01, 0.72, 0.75, 0.73, 0.69, 0.87, 0.9, 0.91, 0.8, 0.65, 0.29, 0.97, 0.78, 0.72, 0.17, 0.5, 0.94, 0.69, 0.97, 0.98, 0.93, 0.98, 1, 0.92, 1, 0.96, 0.93, 0.86, 0.88, 0.59, 0.96, 0.83, 0.82, 0.86, 0.86, 0.86, 0.61, 0.87, 0.9, 0.67, 0.76, 0.98, 0.69, 0.59, 0.85, 0.98, 1, 0.77, 0.17, 0.07, 0.95, 0.81, 0.69, 0.66, 0.68, 0.71, 0.6, 0.57, 0.4, 0.32, 0.68, 0.7, 0.46, 0.37, 0.48, 0.04, 0, 0.44, 0.87, 0.87, 0.91, 0.87, 0.82, 0.69, 0.96, 0.75, 0.93, 0.87, 0.98, 0.92, 0.92, 1, 1, 1, 0.98, 1, 0.92, 0.66, 0.06, 0.02, 0.01, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.05, 0.26, 0.45, 0.47, 0.61, 0.86, 0.93, 1, 0.94, 0.98, 0.78, 0.59, 0.1, 0.23, 0.66, 1, 1, 1, 1, 0.93, 0.91, 1, 0.95, 1, 1, 0.92, 0.97, 0.58, 0.1, 0.14, 0.09, 0.02, 0.01, 0.09, 0.97, 1, 0.85, 0.99, 0.8, 1, 0.84, 0.61, 0.78, 1, 0.89, 0.97, 0.94, 0.8, 0.83, 0.88, 1, 1, 0.9, 1, 1, 1, 0.95, 1, 0.87, 0.84, 0.96, 1, 0.99, 0.96, 0.66, 0.15, 0.05, 0.03, 0.02, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.8, 0.86, 0.68, 0.75, 0.81, 1, 0.97, 0.71, 0.67, 0.85, 0.85, 0.81, 0.68, 0.3, 0.21, 0.13, 0.1, 0.11, 0.06, 0.06, 0.05, 0.05, 0.04, 0.03, 0.27, 0.89, 0.82, 0.59, 0.48, 0.74, 0.64, 0.66, 0.65, 0.61, 0.74, 0.99, 1, 1, 1, 0.87, 0.67, 0.63, 0.63, 0.35, 0.52, 0.66, 0.82, 0.87, 0.54, 0.16, 0.11, 0.43, 0.87, 0.72, 0.56, 0.49, 0.53, 0.66, 0.8, 0.88, 0.73, 0.7, 0.59, 0.46, 0.48, 0.54, 0.45, 0.48, 0.55, 0.48, 0.38, 0.36, 0.46, 0.46, 0.39, 0.34, 0.42, 0.51, 0.51, 0.42, 0.39, 0.49, 0.52, 0.47, 0.42, 0.38, 0.37, 0.43, 0.48, 0.73, 0.66, 0.55, 0.5, 0.56, 0.62, 0.56, 0.5, 0.29, 0.2, 0.09, 0.07, 0.07, 0.06, 0.04, 0.04, 0.43, 0.9, 0.53, 0.17, 0.6, 0.99, 0.81, 0.93, 0.97, 0.78, 0.83, 0.94, 1, 0.85, 0.91, 0.88, 0.99, 0.81, 0.58, 0.41, 0.97, 0.77, 0.98, 0.98, 0.71, 0.51, 0.91, 1, 0.91, 0.94, 0.84, 0.68, 0.43, 0.07, 0.87, 0.59, 0.21, 0.82, 0.95, 0.94, 0.65, 0.81, 0.74, 1, 0.89, 0.58, 1, 1, 1, 0.83, 0.82, 0.8, 0.57, 0.32, 0.17, 0, 0, 0, 0, 0.01, 0.87, 1, 0.75, 0.55, 0.56, 0.56, 0.57, 0.91, 0.56, 0.06, 0.96, 0.82, 0.68, 0.69, 1, 1, 0.95, 0.76, 0.55, 0.85, 0.89, 0.48, 0.33, 0.67, 0.76, 0.61, 0.95, 0.99, 0.88, 1, 1, 0.99, 0.58, 0.49, 0.52, 1, 0.99, 0.49, 0.76, 0.75, 0.55, 0.74, 0.64, 0.47, 0.13, 0.01, 0, 0, 0, 0.09, 0.7, 0.53, 1, 1, 0.72, 0.72, 0.37, 0.38, 1, 0.96, 0.88, 0.65, 0.33, 0.36, 0.87, 0.87, 0.61, 0.97, 0.98, 0.9, 0.77, 0.97, 0.74, 0.65, 0.51, 0.85, 0.86, 1, 1, 0.89, 0.8, 0.64, 0.58, 0.79, 0.86, 0.56, 0.34, 0.16, 0.02, 0, 0, 0, 0.01, 0.01, 1, 1, 0.86, 0.92, 0.96, 0.95, 0.68, 0.64, 0.4, 0.44, 1, 0.87, 0.51, 0.01, 0.01, 0.01, 0.01, 0, 0, 0, 0, 0.27, 0.73, 0.82, 1, 0.96, 0.54, 0.55, 0.54, 0.42, 0.41, 0.1, 0, 0, 0, 0, 0.41, 0.52, 0.5, 0.71, 0.67, 0.57, 0.69, 0.64, 0.69, 0.51, 0.41, 0.38, 0.76, 0.8, 0.78, 0.76, 0.68, 0.88, 0.81, 0.77, 0.47, 0.47, 0.31, 0.05, 0, 0, 0, 0, 0, 0.69, 0.9, 0.78, 0.58, 0.6, 0.87, 0.9, 0.8, 0.76, 0.81, 0.87, 1, 0.83, 0.92, 0.78, 0.66, 0.57, 0.54, 0.49, 0.55, 0.35, 0.71, 0.61, 0.65, 0.69, 0.34, 0.31, 0.54, 0.83, 0.63, 0.49, 0.35, 0.52, 0.65, 0.53, 0.54, 0.37, 0.49, 0.45, 0.31, 0.03, 0.01, 0, 0, 0, 0.48, 0.95, 0.98, 0.95, 0.91, 0.63, 0.63, 0.57, 1, 0.9, 1, 0.79, 0.58, 0.59, 0.38, 0.16, 0.01, 0, 0, 0, 0, 0, 0, 0.01, 0.53, 0.64, 0.74, 0.88, 0.8, 0.81, 0.93, 0.88, 0.84, 0.81, 0.92, 0.92, 0.68, 0.57, 0.51, 0.35, 0.02, 0.31, 0.64, 0.57, 0.72, 0.84, 0.6, 0.06, 0.33, 1, 0.89, 0.94, 0.84, 1, 0.82, 0.7, 0.84, 0.92, 0.67, 0.64, 0.53, 0.54, 0.56, 0.39, 0.58, 0.47, 0.38, 0.06, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.25, 0.45, 0.69, 0.91, 1, 1, 1, 0.78, 0.82, 0.9, 1, 0.93, 0.71, 0.63, 0.54, 0.16, 0, 0, 0, 0.07, 0.43, 0.74, 0.64, 0.07, 0.01, 0.05, 0.16, 0.6, 0.31, 0.03, 0.03, 0.03, 0.14, 0.79, 0.98, 1, 0.75, 0.4, 0.25, 0.24, 0.78, 1, 1, 1, 1, 1, 1, 0.75, 0.43, 0.28, 0.12, 0.04, 0.01, 0, 0, 0, 0.05, 0.87, 0.89, 0.7, 0.59, 0.87, 1, 1, 0.83, 0.89, 0.87, 0.62, 0.78, 0.68, 0.6, 1, 0.8, 0.67, 0.5, 0.32, 0.88, 0.77, 0.27, 0.01, 0.81, 0.81, 0.47, 0.01, 0, 0.92, 0.85, 0.96, 0.9, 0.92, 1, 0.84, 0.93, 0.63, 0.2, 0.99, 0.63, 0.62, 1, 0.98, 0.8, 0.87, 0.98, 0.86, 0.53, 0.48, 0.89, 0.87, 0.86, 0.62, 0.61, 0.5, 0.5, 0.49, 0.88, 0.73, 0.57, 0.03, 0.52, 0.87, 0.63, 0.03, 0.17, 0.68, 0.73, 0.81, 0.09, 0.51, 1, 0.96, 0.75, 0.62, 0.59, 0.81, 0.59, 0.04, 0.74, 1, 0.59, 0.06, 0.6, 0.89, 0.85, 0.54, 0.45, 0.18, 0.09, 0.01, 0, 0, 0, 0.23, 0.94, 0.73, 0.82, 0.79, 0.57, 0.21, 0.17, 0.72, 0.73, 0.67, 0.74, 0.91, 0.91, 0.34, 0.13, 0.29, 0.83, 0.76, 0.26, 0.11, 0.13, 0.1, 0.83, 1, 0.88, 0.49, 0.4, 0.69, 0.77, 0.98, 1, 0.99, 0.77, 0.78, 0.73, 0.8, 0.84, 0.72, 0.5, 0.22, 0.14, 0.11, 0.09, 0.08, 0.07, 0.06, 0.05, 0.04, 0.04, 0.03, 0.02, 0.02, 0.02, 0.66, 0.95, 0.71, 0.98, 0.73, 0.31, 0.13, 0.14, 0.55, 0.67, 0.61, 0.83, 0.87, 0.96, 0.55, 0.13, 0.11, 0.35, 0.82, 0.8, 0.69, 0.67, 0.83, 0.63, 0.61, 0.56, 0.76, 1, 0.72, 0.43, 0.14, 0.13, 0.1, 0.43, 0.81, 0.88, 0.88, 0.78, 1, 0.97, 0.92, 0.97, 0.99, 0.98, 0.98, 0.91, 0.89, 0.86, 0.76, 0.74, 0.71, 0.72, 0.73, 0.79, 0.79, 0.72, 0.72, 0.69, 0.69, 0.75, 0.73, 0.71, 0.78, 0.72, 0.68, 0.76, 0.78, 0.7, 0.75, 0.74, 0.7, 0.81, 0.71, 0.66, 0.49, 0.39, 0.42, 0.47, 0.17, 0.09, 0.08, 0.06, 0.05, 0.04, 0.03, 0.93, 1, 0.95, 0.95, 0.82, 0.7, 0.9, 0.83, 0.95, 0.57, 0.92, 0.89, 0.65, 0.71, 0.42, 0.94, 0.95, 0.66, 0.63, 0.64, 0.53, 0.66, 0.48, 0.26, 0.01, 0, 0, 0, 0, 0, 0, 0, 0.07, 0.51, 0.59, 0.61, 1, 0.61, 1, 0.79, 0.71, 0.56, 0.59, 0.89, 0.91, 0.37, 0.02, 0.8, 0.75, 0.6, 0.44, 0.54, 1, 0.86, 0.9, 0.85, 0.69, 0.14, 0.37, 1, 0.91, 0.58, 0.52, 1, 0.93, 0.88, 0.92, 0.9, 0.8, 0.82, 1, 1, 0.9, 0.34, 0.02, 0, 0, 0, 0, 0.28, 1, 1, 1, 0.66, 0.91, 0.99, 0.65, 0.64, 0.54, 1, 0.96, 0.83, 0.97, 0.86, 0.95, 0.95, 0.73, 0.97, 1, 0.78, 0.74, 0.52, 0.34, 0.22, 0.51, 0.44, 0.06, 0, 0.01, 0, 0.02, 1, 1, 1, 0.27, 0.53, 0.93, 0.81, 0.55, 0.55, 0.49, 1, 1, 0.78, 0.77, 0.94, 0.64, 0.88, 1, 0.81, 1, 1, 0.82, 0.73, 0.62, 0.36, 0.61, 0.38, 0.37, 0.79, 0.64, 0.6, 0.3, 0.04, 0, 0, 0, 0, 0, 0, 0.31, 0.59, 0.6, 0.59, 0.76, 1, 1, 0.89, 0.65, 0.78, 0.89, 0.91, 0.82, 1, 0.93, 0.79, 0.74, 0.64, 0.26, 0.63, 0.72, 0.78, 0.68, 0.67, 0.74, 0.71, 0.7, 0.76, 0.75, 0.7, 0.73, 0.63, 0.56, 0.55, 0.58, 0.61, 0.5, 0.53, 0.55, 0.55, 0.56, 0.54, 0.48, 0.53, 0.56, 0.52, 0.66, 0.57, 0.61, 0.71, 0.63, 0.71, 0.75, 0.67, 0.71, 0.72, 0.6, 0.64, 0.76, 0.56, 0.3, 0.16, 0.11, 0.06, 0.06, 0.05, 0.05, 0.04, 0.04, 0.04, 0.02, 0.02, 0.02, 0.02, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+var T = { "tum0": 0.95, "s1": [0.35, 3.49], "dun0": 3.59, "n1": [3.69, 6.22], "cubos": 6.32, "ploc0": 6.32, "ploc1": 6.54, "ploc2": 6.76, "boom": 7.07, "m1": [7.22, 7.76], "n2": [8.06, 14.03], "n3": [14.28, 16.63], "en": [16.93, 17.52], "n4": [17.97, 19], "sobe": 18.15, "s2": [19.05, 21.11], "n4b": [21.36, 24.25], "n5": [24.4, 30.12], "nhac0": 28.52, "nhac1": 28.82, "nhac2": 29.12, "nhac3": 29.42, "nhac4": 29.72, "n6": [30.22, 30.89], "porta": 30.94, "trono": 30.94, "pum0": 31.19, "splash": 31.64, "olha": 32.14, "boom2": 32.54, "k1": [32.59, 34.72], "dun": 34.82, "s3": [35.97, 39.24], "n7": [39.49, 42.93], "n8": [43.13, 48.08], "n9": [48.28, 50.49], "pum1": 50.59, "m2": [51.44, 53.08], "n10": [53.33, 56.29], "s4": [56.49, 60.86], "n11": [61.11, 65.85], "s5": [66.1, 68.12], "plim": 68.22, "fim": 69.72, "cortes": [3.69, 6.32, 8.06, 14.28, 16.93, 21.36, 24.4, 30.94, 39.49, 43.13, 48.28, 53.33, 61.11] };
 
 // ../coco/src/filme_coco.js
 var DUR = T.fim;
@@ -31904,49 +31845,64 @@ r.setSize(W, H, false);
 r.shadowMap.enabled = true;
 r.shadowMap.type = PCFSoftShadowMap;
 r.toneMapping = ACESFilmicToneMapping;
-var pos = criaPos(r, W, H, { bloom: 0.6, raio: 0.6, limiar: 0.72 });
-var cam = new PerspectiveCamera(60, W / H, 0.02, 600);
+var pos = criaPos(r, W, H, { bloom: 0.25, raio: 0.5, limiar: 0.85 });
+var cam = new PerspectiveCamera(50, W / H, 0.02, 700);
 var ov = document.getElementById("ov").getContext("2d");
-var S = criaSonho();
-var E = criaEstomago({ dream: true });
+var O = criaOutback();
+var C = criaCasinha();
+var E = criaEstomago({});
 var QB = quadroBumbum();
 var QT = quadroTabela();
-var L = criaLab({ quadro: QB });
-var D = L.dr;
-var K = S.kevin;
-var luzRosto = new PointLight(14207231, 1.6, 4, 1.5);
-S.cena.add(luzRosto);
-var VB = criaVombate();
-S.cena.add(VB);
-var cubos = criaCubos(8);
-cubos.forEach((c) => S.cena.add(c));
+var D = criaConsultorio({ quadro: QB });
+var DR = D.dr;
+var J = criaJurandir();
+O.cena.add(J);
+var JC = criaJurandir();
+C.cena.add(JC);
+var VB = O.vombate;
+var KO = O.coala;
+var luzRosto = new PointLight(16771280, 0.8, 4, 1.5);
+O.cena.add(luzRosto);
+var cubos = criaCubos(40);
+cubos.forEach((c) => O.cena.add(c));
 var cuboAbre = criaCubos(1)[0];
-S.cena.add(cuboAbre);
-var bolaRola = new Mesh(new SphereGeometry(0.05, 8, 6), cubos[0].material);
-S.cena.add(bolaRola);
-var rampa = new Mesh(new BoxGeometry(0.9, 0.08, 0.6), new MeshLambertMaterial({ color: 6969994 }));
-rampa.position.set(0.7, 0.25, 3.9);
-rampa.visible = false;
-S.cena.add(rampa);
-var pedra = new Mesh(new DodecahedronGeometry(0.22, 0), new MeshLambertMaterial({ color: 5917306, flatShading: true }));
-pedra.position.set(-0.75, 0.15, 2.7);
-S.cena.add(pedra);
-var beterK = criaBeterraba();
-S.cena.add(beterK);
+O.cena.add(cuboAbre);
+var bolaRola = new Mesh(new SphereGeometry(0.06, 8, 6), cubos[0].material);
+bolaRola.castShadow = true;
+O.cena.add(bolaRola);
+var beterJ = criaBeterraba();
+O.cena.add(beterJ);
 var beterD = criaBeterraba();
 beterD.scale.setScalar(1.6);
-L.cena.add(beterD);
+D.cena.add(beterD);
 var bacs = criaBacterias(E.cena, 18);
-var vermelho = new PointLight(16715808, 0, 3, 1.5);
-S.trono.add(vermelho);
-vermelho.position.set(0, 1.45, -0.45);
-var poca = new Mesh(new CircleGeometry(0.16, 12), new MeshBasicMaterial({ color: 12587056 }));
-poca.rotation.x = -Math.PI / 2;
-poca.position.set(0, 1.48, -0.45);
-S.trono.add(poca);
 var corVerde = new Color(6340640);
 var corMarrom = new Color(4860432);
 E.chiclete.material = E.chiclete.material.clone();
+var cuboOlho = new Mesh(new BoxGeometry(0.42, 0.42, 0.42), new MeshLambertMaterial({ color: 5911574, flatShading: true }));
+for (const s of [-1, 1]) {
+  const o = new Mesh(new SphereGeometry(0.075, 10, 8), new MeshLambertMaterial({ color: 16777215, emissive: 3158064 }));
+  o.position.set(s * 0.1, 0.08, 0.21);
+  cuboOlho.add(o);
+  const p = new Mesh(new SphereGeometry(0.035, 8, 6), new MeshLambertMaterial({ color: 1052688 }));
+  p.position.z = 0.055;
+  o.add(p);
+}
+E.cena.add(cuboOlho);
+var nuvemMat = new MeshLambertMaterial({ color: 10145856, emissive: 3828232, transparent: true, opacity: 0.6, flatShading: true });
+var fazPum = (cena) => Array.from({ length: 40 }, () => {
+  const m = new Mesh(new IcosahedronGeometry(1, 0), nuvemMat);
+  m.visible = false;
+  cena.add(m);
+  return m;
+});
+var PUM = { [O.cena.uuid]: fazPum(O.cena), [E.cena.uuid]: fazPum(E.cena), [C.cena.uuid]: fazPum(C.cena) };
+var poeira = Array.from({ length: 14 }, () => {
+  const m = new Mesh(new IcosahedronGeometry(1, 0), new MeshLambertMaterial({ color: 14721136, transparent: true, opacity: 0.7, flatShading: true }));
+  m.visible = false;
+  O.cena.add(m);
+  return m;
+});
 var V3 = (x, y, z) => new Vector3(x, y, z);
 var _h = new Vector3();
 var _q2 = new Quaternion();
@@ -31960,8 +31916,10 @@ var eixos = (bon) => {
   return { n: V3(0, 0, 1).applyQuaternion(_q2).normalize(), up: V3(0, 1, 0).applyQuaternion(_q2).normalize() };
 };
 var treme = (t, a = 1) => V3(Math.sin(t * 0.9) * 0.01 + Math.sin(t * 2.3) * 3e-3, Math.sin(t * 1.1) * 8e-3 + Math.sin(t * 2.9) * 2e-3, 0).multiplyScalar(a);
+var SHOT = 0;
 function mira(p, alvo, fov2, t, a = 1, rolo = 0) {
-  cam.fov = fov2;
+  const soco = 1 - 0.16 * Math.exp(-SHOT * 9);
+  cam.fov = fov2 * soco;
   cam.updateProjectionMatrix();
   cam.position.copy(p).add(treme(t, a));
   cam.up.set(Math.sin(rolo), Math.cos(rolo), 0);
@@ -31977,63 +31935,89 @@ function voa(s, d, a0, a1, l0, l1, fov2, a = 1, rolo = 0) {
   const k = ease(clamp2(s / d));
   mira(V3(...a0).lerp(V3(...a1), k), V3(...l0).lerp(V3(...l1), k), fov2, s, a, rolo);
 }
+function verTodo(centro, largura, ang, alt, fov2, t, a = 0.6, folga = 1.35) {
+  const hf = 2 * Math.atan(Math.tan(fov2 * Math.PI / 360) * (W / H));
+  const d = largura * folga / 2 / Math.tan(hf / 2);
+  mira(V3(centro.x + Math.sin(ang) * d, centro.y + alt, centro.z + Math.cos(ang) * d), centro, fov2, t, a);
+}
 function boca3(bon, t, f = 1) {
   const v = env(t) * f;
   boca(bon, v > 0.55 ? "grito" : v > 0.18 ? "aberta" : "fechada");
 }
 function mascando(bon, t) {
-  boca(bon, Math.floor(t * 4) % 2 ? "aberta" : "fechada");
+  boca(bon, Math.floor(t * 5) % 2 ? "aberta" : "fechada");
 }
-var balanca = (t) => ({ cx: 0.28 + Math.sin(t * 0.9) * 0.05, cz: Math.sin(t * 0.7) * 0.06, px: 0.22 + Math.sin(t * 1.3) * 0.06, pz: Math.sin(t * 0.8 + 1) * 0.12, py: Math.sin(t * 0.5) * 0.15 });
-var SENTA = (t) => pose({ ...SENTADO, ...balanca(t), beX: -0.2, beZ: 0.1, ceX: -0.5, bdX: -0.2, bdZ: -0.1, cdX: -0.5 });
-var COME = (t) => pose({ ...SENTADO, ...balanca(t), cx: 0.1, px: 0.05, bdX: -1.25 + Math.max(0, Math.sin(t * 6)) * 0.25, bdZ: -0.35, cdX: -1.9, beX: -0.2, ceX: -0.5 });
-var SUSTO = pose({ ...SENTADO, cx: 0.05, px: -0.35, beX: -1.6, beZ: 0.5, ceX: -1.2, bdX: -1.6, bdZ: -0.5, cdX: -1.2 });
-var KPOS = V3(1.9, 0, 1.5);
-var KROT = -0.7;
-function kSentado(t, p = SENTA(t)) {
-  K.position.copy(KPOS);
-  K.rotation.set(0, KROT, 0);
-  K.visible = true;
-  aplica(K, p);
-  fecharMao(K, 0.35);
+var respira = (t) => ({ cx: Math.sin(t * 1.7) * 0.03, px: 0.06 + Math.sin(t * 1.3) * 0.05 });
+var JPORTA = V3(3.7, 0, -0.95);
+var JROT = -0.5 + 0.35;
+var CAD = V3(2.3, 0, 1.15);
+var CADROT = Math.PI - 0.3;
+function jura(bon, t, p, x, z, rot, y = 0) {
+  bon.visible = true;
+  bon.position.set(x, y, z);
+  bon.rotation.set(0, rot, 0);
+  aplica(bon, p);
+  bon.userData.fios(t);
+  bon.userData.meleca(0.03 + 0.11 * Math.pow(t * 0.45 % 1, 1.6));
 }
-var SENTA_VASO = (t, olha = 0) => pose({ ...SENTADO, cx: 0.35 + olha * 0.5 + Math.sin(t * 22) * 0.012, px: 0.15 + olha * 0.6, beX: -0.6, ceX: -1.2, bdX: -0.6, cdX: -1.2, beZ: 0.2, bdZ: -0.2 });
-function kevinNoTrono(t, p) {
-  K.position.set(0, 1.03, -20.42);
-  K.rotation.set(0, 0, 0);
-  K.visible = true;
-  aplica(K, p || SENTA_VASO(t));
-  fecharMao(K, 0.9);
+var COME = (t) => pose({ ...SENTADO, ...respira(t), cx: 0.15, px: 0.15, bdX: -1.3 + Math.max(0, Math.sin(t * 7)) * 0.35, bdZ: -0.3, cdX: -1.9, beX: -0.6, beZ: 0.2, ceX: -0.9 });
+var TCHAU = (t) => pose({ ...parado(t), ...respira(t), bdX: -2.6, bdZ: -0.2 + Math.sin(t * 12) * 0.35, cdX: -0.4, cy: -0.4, py: -0.3 });
+var SENTA_VASO = (t, olha = 0, susto = 0) => pose({ ...SENTADO, cx: 0.3 + olha * 0.5 - susto * 0.4 + Math.sin(t * 22) * 0.012, px: 0.1 + olha * 0.6 - susto * 0.5, beX: -0.6 - susto * 1, ceX: -1.2 + susto * 0.4, bdX: -0.6 - susto * 1, cdX: -1.2 + susto * 0.4, beZ: 0.2 + susto * 0.5, bdZ: -0.2 - susto * 0.5 });
+var ALIVIO = (t) => pose({ ...parado(t), cx: -0.15, px: -0.25, beX: -0.4, beZ: 0.5, bdX: -0.4, bdZ: -0.5 });
+var VPOS = V3(0.6, 0, 0.55);
+function vombate(x, z, rot, t, anda = 0) {
+  VB.visible = true;
+  VB.position.set(x, anda ? Math.abs(Math.sin(t * 10)) * 0.025 : 0, z);
+  VB.rotation.set(0, rot, anda ? Math.sin(t * 10) * 0.04 : 0);
 }
-var GNPOS = V3(-2.2, 0.32, -1.2);
-function gnomo(t) {
-  const G = S.gnomo;
-  G.position.copy(GNPOS);
-  G.rotation.set(0, 0.5, 0);
-  G.visible = true;
-  if (t < T.m2[0] - 0.05) {
-    aplica(G, pose({ ...SENTADO, cx: 0.05 }));
-    olhos(G, "aberto");
-    boca(G, "fechada");
-  } else if (t < T.m2[1] + 0.1) {
-    aplica(G, pose({ ...SENTADO, bdX: -2.05, bdZ: 0.35, cdX: -2.3, px: 0.15, cx: -0.15, beZ: 0.6 }));
-    olhos(G, "arregalado");
-    boca3(G, t, 1.2);
+var traseira = (rot) => V3(VB.position.x - Math.sin(rot) * 0.5, 0.25, VB.position.z - Math.cos(rot) * 0.5);
+function cuboSai(c, ini, t, base, dir, dist) {
+  const s = t - ini;
+  if (s < 0) {
+    c.position.y = -10;
+    return;
+  }
+  const k = clamp2(s / 0.22);
+  c.position.set(base.x + dir.x * dist * k, lerp2(base.y, 0.043, k * k), base.z + dir.z * dist * k);
+  c.rotation.set(0, 0, 0);
+}
+var KOPOS = KO.position.clone();
+function coala(t, fala = 0, olho = "aberto", cai = 0) {
+  KO.userData.fala(fala);
+  KO.userData.olhos(olho);
+  if (cai > 0) {
+    const k = clamp2(cai);
+    KO.position.set(KOPOS.x + k * 0.3, lerp2(KOPOS.y, 0.25, k * k), KOPOS.z + k * 0.2);
+    KO.rotation.set(-1.4 * k, 0, 0.8 * k);
   } else {
-    const q = seg(t, T.m2[1] + 0.1, T.m2[1] + 0.6);
-    G.rotation.set(-1.6 * q, 0.5, 0);
-    G.position.set(GNPOS.x, GNPOS.y - 0.25 * q, GNPOS.z - 0.25 * q);
-    aplica(G, pose({ ...SENTADO, beZ: 1.3 * q, bdZ: -1.3 * q }));
-    olhos(G, "fechado");
-    boca(G, "grito");
+    KO.position.copy(KOPOS);
+    KO.rotation.set(0, 0, 0);
   }
 }
-var pumUsadas = 0;
-function nuvemPum(o, idade, forca = 1, n = 12, dir = V3(0, 0.3, -1)) {
+function apresenta(t, s, gesto = "fala", d0 = 1.9, d1 = 1.6, lado = 0.15, fov2 = 38, rolo = 0) {
+  DR.position.set(0, 0, 0);
+  DR.rotation.set(0, 0, 0);
+  const g = gesto === "aponta" ? { bdX: -1.4, bdZ: -0.9, cdX: -0.3 } : gesto === "quadro" ? { beX: -1.2, beZ: 1, ceX: -0.4, py: 0.35 } : gesto === "canta" ? { bdX: -1, bdZ: -0.9, cdX: -0.5, beX: -1, beZ: 0.9, ceX: -0.5, cx: -0.12 } : gesto === "beterraba" ? { bdX: -1.5, bdZ: -0.2, cdX: -1.1, beX: -0.4, ceX: -1 } : gesto === "segredo" ? { cx: 0.3, px: 0.15, bdX: -1.2, bdZ: -0.3, cdX: -1.9 } : { bdX: -0.7 - Math.sin(t * 5) * 0.2, cdX: -1.4 - Math.sin(t * 5 + 1) * 0.3, bdZ: -0.15, beX: -0.5, ceX: -1.2, beZ: 0.1 };
+  aplica(DR, pose({ ...parado(t), cx: 0.08, px: Math.sin(t * 1.3) * 0.06 - 0.05, pz: 0.1 + Math.sin(t * 0.9) * 0.05, ...g }));
+  fecharMao(DR, gesto === "aponta" ? 0.8 : gesto === "beterraba" ? 0.7 : 0.3);
+  olhos(DR, gesto === "canta" ? env(t) > 0.5 ? "fechado" : "meio" : Math.floor(t * 1.6) % 6 === 0 ? "fechado" : "meio");
+  boca3(DR, t, 1.15);
+  beterD.visible = gesto === "beterraba";
+  if (beterD.visible) segura(DR, "d", beterD, 0.07, 0, 0.02);
+  DR.updateMatrixWorld(true);
+  const h = DR.userData.J.cab.getWorldPosition(V3(0, 0, 0));
+  const d = lerp2(d0, d1, ease(clamp2(s / 2.5)));
+  const qx = gesto === "quadro" ? -0.75 : 0;
+  mira(V3(h.x + lado, h.y - 0.05, h.z + d), V3(h.x + qx, h.y - 0.2, h.z), fov2, s, 1.2, rolo + Math.sin(t * 0.7) * 0.05);
+}
+function nuvemPum(cena, o, idade, forca = 1, n = 12, dir = V3(0, 0.3, -1), semente = 0) {
   if (idade < 0 || idade > 3) return;
-  const R = rng(Math.floor(o.x * 100 + o.z * 37) + n);
-  for (let i = 0; i < n && pumUsadas < S.pum.length; i++) {
-    const m = S.pum[pumUsadas++];
+  const lista = PUM[cena.uuid];
+  if (!lista) return;
+  const R = rng(Math.floor(o.x * 100 + o.z * 37) + n + semente);
+  let u = lista.used || 0;
+  for (let i = 0; i < n && u < lista.length; i++, u++) {
+    const m = lista[u];
     const k = clamp2(idade / (0.6 + R() * 0.6));
     const dx = V3((R() - 0.5) * 1.4, R() * 0.9 + 0.2, (R() - 0.5) * 1.4).add(dir.clone().multiplyScalar(0.8)).multiplyScalar(forca * ease(k) * 0.9);
     m.visible = true;
@@ -32041,313 +32025,410 @@ function nuvemPum(o, idade, forca = 1, n = 12, dir = V3(0, 0.3, -1)) {
     m.position.y += idade * 0.25;
     m.scale.setScalar((0.08 + R() * 0.12) * forca * (0.4 + ease(k) * 1.4));
     m.rotation.set(i, i * 2, idade);
-    m.material.opacity = 0.65 * (1 - clamp2((idade - 1.2) / 1.6));
   }
+  lista.used = u;
+  nuvemMat.opacity = 0.65 * (1 - clamp2((idade - 1.4) / 1.6));
 }
 var bunda = (bon) => {
   bon.updateMatrixWorld(true);
   const p = bon.userData.J.quadril.getWorldPosition(V3(0, 0, 0));
   const { n } = eixos(bon);
-  return p.addScaledVector(n, -0.2);
+  return p.addScaledVector(n, -0.25);
 };
-function solRosto(tipo) {
-  S.solM.map = S.rostos[tipo];
-}
-function apresenta(t, s, gesto = "fala", cam0 = 1.9, cam1 = 1.6, lado = 0.15, fov2 = 38) {
-  D.position.set(0, 0, 0);
-  D.rotation.set(0, 0, 0);
-  const g = gesto === "aponta" ? { bdX: -1.4, bdZ: -0.9, cdX: -0.3 } : gesto === "quadro" ? { beX: -1.2, beZ: 1, ceX: -0.4, py: 0.35 } : gesto === "canta" ? { bdX: -1, bdZ: -0.9, cdX: -0.5, beX: -1, beZ: 0.9, ceX: -0.5, cx: -0.12 } : gesto === "beterraba" ? { bdX: -1.5, bdZ: -0.2, cdX: -1.1, beX: -0.4, ceX: -1 } : { bdX: -0.7 - Math.sin(t * 5) * 0.2, cdX: -1.4 - Math.sin(t * 5 + 1) * 0.3, bdZ: -0.15, beX: -0.5, ceX: -1.2, beZ: 0.1 };
-  aplica(D, pose({ ...parado(t), cx: 0.08, px: Math.sin(t * 1.3) * 0.06 - 0.05, pz: 0.1 + Math.sin(t * 0.9) * 0.05, ...g }));
-  fecharMao(D, gesto === "aponta" ? 0.8 : gesto === "beterraba" ? 0.7 : 0.3);
-  olhos(D, gesto === "canta" ? env(t) > 0.5 ? "fechado" : "meio" : Math.floor(t * 1.6) % 6 === 0 ? "fechado" : "meio");
-  boca3(D, t, 1.15);
-  beterD.visible = gesto === "beterraba";
-  if (beterD.visible) segura(D, "d", beterD, 0.07, 0, 0.02);
-  D.updateMatrixWorld(true);
-  const h = D.userData.J.cab.getWorldPosition(V3(0, 0, 0));
-  const d = lerp2(cam0, cam1, ease(clamp2(s / 2.5)));
-  const qx = gesto === "quadro" ? -0.6 : 0;
-  mira(V3(h.x + lado, h.y - 0.05, h.z + d), V3(h.x + qx, h.y - 0.22, h.z), fov2, s, 1.2, Math.sin(t * 0.7) * 0.06);
-}
-var VPOS = V3(0.1, 0, 2.6);
-function vombate(t, anda = 0, rot = -Math.PI / 2) {
-  VB.visible = true;
-  VB.position.copy(VPOS);
-  VB.position.x += anda;
-  VB.rotation.set(0, rot, Math.sin(t * 9) * 0.03 * (anda ? 1 : 0));
-  VB.position.y = Math.abs(Math.sin(t * 9)) * 0.02 * (anda ? 1 : 0);
-}
-function cuboCai(c, ini, t, base, dx) {
-  const s = t - ini;
-  if (s < 0) {
-    c.position.y = -10;
-    return;
-  }
-  const k = clamp2(s / 0.25);
-  c.position.set(base.x + dx * k, lerp2(base.y, 0.043, k * k), base.z);
-  c.rotation.set(0, 0, 0);
-}
 var reset = () => {
-  S.mae.visible = false;
-  S.bola.visible = false;
-  S.caixa.visible = false;
-  S.mascara.visible = false;
-  S.pedacos.forEach((p) => p.position.y = -10);
-  S.pum.forEach((m) => m.visible = false);
-  S.suor.forEach((g) => g.position.y = -10);
-  S.trono.rotation.set(0, 0, 0);
-  S.trono.position.set(0, 0, -20);
-  solRosto("dorme");
-  S.ceu.material.map = S.ceuN;
-  S.sol.scale.setScalar(1);
-  S.maeLuz.intensity = 0;
-  pos.bloom.strength = 0.6;
-  S.gnomo.visible = true;
-  S.gnomo.position.copy(GNPOS);
-  S.gnomo.rotation.set(0, 0.5, 0);
-  aplica(S.gnomo, pose({ ...SENTADO }));
-  E.amigo.position.y = -10;
+  for (const k in PUM) {
+    PUM[k].forEach((m) => m.visible = false);
+    PUM[k].used = 0;
+  }
+  poeira.forEach((m) => m.visible = false);
   VB.visible = false;
+  J.visible = false;
   cubos.forEach((c) => c.position.y = -10);
   cuboAbre.position.y = -10;
   bolaRola.position.y = -10;
-  beterK.visible = false;
-  vermelho.intensity = 0;
-  poca.visible = false;
+  beterJ.visible = false;
+  beterD.visible = false;
   bacs.forEach((b) => b.position.y = -10);
-  L.quadro.material.map = QB;
+  cuboOlho.visible = false;
+  E.chiclete.visible = true;
+  E.chiclete.scale.setScalar(1);
+  C.vermelho.intensity = 0;
+  C.luz.intensity = 1.6;
+  D.quadro.material.map = QB;
+  coala(0);
+  O.portaC.rotation.y = 0;
+  O.corpoC.position.set(0, 0, 0);
+  O.corpoC.rotation.set(0, 0, 0);
+  O.porta.rotation.y = 0;
+  O.sol.position.set(60, 120, -200);
+  O.luz.color.setHex(16773336);
+  O.luz.intensity = 2.6;
+  pos.bloom.strength = 0.25;
   const u = pos.fin.uniforms;
-  u.sat.value = 1.35;
-  u.quente.value = 0;
-  u.vin.value = 0.45;
-  u.sharp.value = 0.6;
-  u.ca.value = 5;
-  u.barril.value = 0.14;
+  u.sat.value = 1.18;
+  u.quente.value = 0.02;
+  u.vin.value = 0.32;
+  u.sharp.value = 0.55;
+  u.ca.value = 3;
+  u.barril.value = 0.07;
   u.onda.value = 0;
+  u.whip.value = 0;
+  u.flash.value = 0;
 };
-var meme = (s, forte = 1) => {
+var meme = (forte = 1) => {
   const u = pos.fin.uniforms;
-  u.sat.value = 2;
-  u.quente.value = 0.1;
-  u.sharp.value = 2.2;
+  u.sat.value = 1.9;
+  u.sharp.value = 2;
   u.ca.value = 10 * forte;
+  u.barril.value = 0.16;
 };
-var A1 = 1.7;
-var N1V = T.n1[0] + (T.n1[1] - T.n1[0]) * 0.62;
-var N2R = T.n2[0] + (T.n2[1] - T.n2[0]) * 0.5;
-var N5K = T.n5[0] + 1.3;
-var N11V = T.n11[0] + (T.n11[1] - T.n11[0]) * 0.62;
-var N8B = T.n8[0] + (T.n8[1] - T.n8[0]) * 0.45;
+var em = (k, f) => T[k][0] + (T[k][1] - T[k][0]) * f;
+var N1V = em("n1", 0.66);
+var N2A = em("n2", 0.36);
+var N2B = em("n2", 0.58);
+var N2C = em("n2", 0.8);
+var N5A = em("n5", 0.24);
+var N5B = em("n5", 0.6);
+var N8B = em("n8", 0.42);
+var N9P = em("n9", 0.55);
+var N11A = em("n11", 0.42);
+var N11B = em("n11", 0.7);
+var S3B = em("s3", 0.5);
+var A1 = 1.25;
 var PL = [
-  // --- GANCHO: um cubinho marrom cai devagar no caminho brilhante...
-  [0, A1, S, (t, s) => {
-    kSentado(t);
-    cuboAbre.scale.setScalar(1.6);
-    const k = clamp2(s / 1.3);
-    cuboAbre.position.set(0.5, lerp2(1.6, 0.043, ease(k)) + (k >= 1 ? Math.abs(Math.sin((s - 1.3) * 14)) * 0.03 * Math.exp(-(s - 1.3) * 5) : 0), 3.4);
-    cuboAbre.rotation.set(s * 2 * (1 - k), s * 3 * (1 - k), 0);
-    mira(V3(0.75, 0.2, 4.1), V3(0.5, lerp2(0.5, 0.1, ease(k)), 3.4), 44, s, 0.6);
+  // ===== GANCHO: cubo cai do céu no deserto, TUM na pedra, poeira =====
+  [0, A1, O, (t, s) => {
+    const k = clamp2(s / 0.95);
+    const pT = O.pedraT.position;
+    cuboAbre.scale.setScalar(1.8);
+    cuboAbre.position.set(pT.x, lerp2(4, pT.y + 0.3, k * k) + (k >= 1 ? Math.abs(Math.sin((s - 0.95) * 16)) * 0.05 * Math.exp(-(s - 0.95) * 6) : 0), pT.z);
+    cuboAbre.rotation.set(s * 3 * (1 - k), s * 4 * (1 - k), 0);
+    if (s > 0.95) poeira.forEach((m, i) => {
+      const a = i / 14 * Math.PI * 2, q = s - 0.95;
+      m.visible = true;
+      m.position.set(pT.x + Math.cos(a) * (0.3 + q * 1.4), pT.y + 0.1 + q * 0.4, pT.z + Math.sin(a) * (0.3 + q * 1.4));
+      m.scale.setScalar(0.05 + q * 0.12);
+    });
+    mira(V3(pT.x + 0.7, 0.6, pT.z + 2.4), V3(pT.x, Math.max(0.4, cuboAbre.position.y + 0.15), pT.z), 50, s, k >= 1 ? 4 * Math.exp(-(s - 0.95) * 8) : 0.5);
   }],
-  // ...e o apresentador canta em coral: "Você já cagou... quadradooo?"
-  [A1, T.n1[0], L, (t, s) => apresenta(t, s, "canta", 1.7, 0.95, 0.1, 36)],
-  // --- "Pois tem um bicho que faz isso todo dia..."
-  [T.n1[0], N1V, L, (t, s) => apresenta(t, s, "fala", 1.6, 1.4, -0.15)],
-  // --- "...o vombate." (anda pelo caminho)
-  [N1V, T.cubos, S, (t, s) => {
-    kSentado(t);
-    vombate(t, 0.6 - s * 0.35, -Math.PI / 2 - 0.4);
-    mira(V3(VPOS.x + 0.5, 0.7, VPOS.z + 2.4), V3(VB.position.x, 0.25, VPOS.z), 36, s, 0.6);
+  // o doutor canta em coral: "Você já cagou... quadradooo?" (médio, depois soco no rosto no "quadrado")
+  [A1, em("s1", 0.55), D, (t, s) => apresenta(t, s, "canta", 1.9, 1.5, 0.2, 38)],
+  [em("s1", 0.55), T.n1[0], D, (t, s) => apresenta(t, s, "canta", 1.15, 0.95, -0.05, 36, -0.12)],
+  // ===== "Pois tem um bicho que faz isso todo dia:" — câmera rasante pelo deserto até a toca =====
+  [T.n1[0], N1V, O, (t, s) => {
+    coala(t);
+    voa(s, N1V - T.n1[0], [-3, 0.35, 7], [0.4, 0.5, 2.6], [0, 0.6, 0], [0.6, 0.25, -0.3], 50, 0.8);
   }],
-  // --- plop plop plop: três cubinhos
-  [T.cubos, T.boom, S, (t, s) => {
-    kSentado(t);
-    vombate(t, 0, -Math.PI / 2);
-    const base = V3(VPOS.x + 0.42, 0.26, VPOS.z);
-    cubos.slice(0, 3).forEach((c, i) => cuboCai(c, T.cubos + i * 0.22, t, base, 0.12 + i * 0.1));
-    mira(V3(VPOS.x + 0.9, 0.45, VPOS.z + 1.8), V3(VPOS.x + 0.35, 0.18, VPOS.z), 36, s, 0.5);
+  // "...o VOMBATE!" — sai da toca, inteiro na tela, cartão de nome
+  [N1V, T.cubos, O, (t, s) => {
+    const k = ease(clamp2(s / 0.5));
+    vombate(0.6, lerp2(-0.7, VPOS.z, k), 0, t, k < 1);
+    verTodo(V3(0.6, 0.3, 0.1), 1.6, 0.35, 0.35, 44, s);
   }],
-  // --- ZOOM DE MEME no Kevin: "É o quê?!"
-  [T.boom, T.m1[1] + 0.25, S, (t, s) => {
-    kSentado(t, SUSTO);
-    olhos(K, "arregalado");
-    boca(K, "grito");
-    close(K, 0.6, 0, -0.02, lerp2(40, 22, ease(clamp2(s / 0.12))), s, 6 * (1 - seg(s, 0.2, 0.9)));
-    meme(s);
-  }, 1.15],
-  // --- "Os cubinhos marcam território..." — cubo em cima da pedra
-  [T.m1[1] + 0.25, N2R, S, (t, s) => {
-    kSentado(t);
-    vombate(t, 0, -Math.PI / 2 - 0.9);
-    cubos.slice(0, 3).forEach((c, i) => c.position.set(VPOS.x + 0.54 + i * 0.1, 0.043, VPOS.z));
-    cubos[3].position.set(pedra.position.x, 0.38, pedra.position.z);
-    cubos[3].rotation.set(0, 0.4, 0);
-    voa(s, N2R - T.m1[1], [-0.1, 0.65, 3.8], [-0.35, 0.6, 3.5], [-0.7, 0.33, 2.7], [-0.75, 0.36, 2.7], 40);
+  // ploc ploc ploc: vista de lado, corpo inteiro
+  [T.cubos, T.boom, O, (t, s) => {
+    const rot = -Math.PI / 2;
+    vombate(VPOS.x, VPOS.z, rot, t);
+    const b = traseira(rot);
+    cubos.slice(0, 3).forEach((c, i) => cuboSai(c, T.cubos + i * 0.22, t, b, V3(1, 0, 0), 0.12 + i * 0.11));
+    VB.position.y = [0, 0.22, 0.44].some((d) => s > d && s < d + 0.08) ? 0.03 : 0;
+    verTodo(V3(VPOS.x + 0.2, 0.28, VPOS.z), 1.5, 0.12, 0.25, 42, s);
   }],
-  // --- "...e cubo não sai rolando." — rampa: a bolinha rola embora, o cubo fica
-  [N2R, T.n3[0], S, (t, s) => {
-    kSentado(t);
-    const top = V3(rampa.position.x, 0.043, rampa.position.z);
-    cubos[4].position.copy(top);
-    cubos[4].rotation.set(0, 0.3, 0);
-    const k = Math.max(0, s - 0.4);
-    bolaRola.position.set(top.x + 0.12 + k * k * 1.4, 0.05, rampa.position.z + 0.05);
-    bolaRola.rotation.z = -k * 8;
-    mira(V3(rampa.position.x + 0.15, 0.3, rampa.position.z + 0.95), V3(rampa.position.x + 0.15, 0.07, rampa.position.z), 46, s, 0.4);
-  }],
-  // --- "Em inglês, essa parte do corpo se chama..." (aponta o quadro)
-  [T.n3[0], T.en[0], L, (t, s) => apresenta(t, s, "quadro", 3.9, 3.6, -0.6, 46)],
-  // --- "Anus." (sério, em inglês)
-  [T.en[0], T.n4[0], L, (t, s) => {
-    apresenta(t, s, "fala", 1.3, 1.25, 0, 34);
-    const u = pos.fin.uniforms;
-    u.sat.value = 0.15;
-    u.vin.value = 0.9;
-  }],
-  // --- "E em português..." + "ÂNUUUS!" (coral)
-  [T.n4[0], T.s2[0], L, (t, s) => apresenta(t, s, "fala", 1.5, 1.3, 0.2)],
-  [T.s2[0], T.n5[0], L, (t, s) => {
-    apresenta(t, s, "canta", 1.6, 0.85, 0.05, 36);
-    pos.bloom.strength = 0.8;
-    const u = pos.fin.uniforms;
-    u.onda.value = 0.25;
-    u.tempo.value = t;
-  }],
-  // --- "Esse é o Kevin." (título) + "Ontem ele comeu um prato inteiro de beterraba."
-  [T.n5[0], N5K, S, (t, s) => {
-    kSentado(t);
-    mascando(K, t);
-    olhos(K, "meio");
-    close(K, lerp2(1.1, 0.8, ease(s / 1.3)), 0.15, 0, 40, s, 1.3);
-  }],
-  [N5K, T.n6[0], S, (t, s) => {
-    kSentado(t, COME(t));
-    mascando(K, t);
-    olhos(K, "meio");
-    beterK.visible = true;
-    segura(K, "d", beterK, 0.06, 0, 0.02);
-    voa(s, T.n6[0] - N5K, [2.8, 1.25, 2.9], [2.6, 1.15, 2.6], [1.9, 0.95, 1.5], [1.9, 0.9, 1.5], 46);
-  }],
-  // --- "Hoje de manhã..." (o sol abre o olho)
-  [T.n6[0], T.trono, S, (t, s) => {
-    kSentado(t);
-    solRosto("olha");
-    mira(V3(3.6, 21, -30), V3(4, 26, -75), lerp2(50, 38, ease(clamp2(s / 0.4))), s, 2);
-  }],
-  // --- no trono: pum, splash, ele olha pra baixo... luz vermelha
-  [T.trono, T.boom2, S, (t, s) => {
-    const olha = seg(t, T.olha, T.olha + 0.35);
-    kevinNoTrono(t, SENTA_VASO(t, olha));
-    olhos(K, olha > 0.5 ? "arregalado" : "meio");
-    boca(K, "fechada");
-    nuvemPum(bunda(K), t - T.pum0, 0.4, 5, V3(0, 0, -1));
-    poca.visible = t > T.splash;
-    vermelho.intensity = t > T.splash ? 3 : 0;
-    const h = cabeca(K);
-    mira(V3(0.6, 1.9, -18.4), V3(h.x, h.y - 0.25, h.z), 50, s, 1);
-  }],
-  // --- "Socorro! Tá vermelho!" (Kevin grita, luz vermelha no rosto)
-  [T.boom2, T.dun, S, (t, s) => {
-    kevinNoTrono(t, SUSTO);
-    olhos(K, "arregalado");
-    boca3(K, t, 1.3);
-    poca.visible = true;
-    vermelho.intensity = 4;
-    close(K, 0.65, 0, -0.05, lerp2(42, 28, ease(clamp2(s / 0.15))), s, 5 * (1 - seg(s, 0.3, 1.2)));
-    meme(s);
-    pos.fin.uniforms.quente.value = 0.25;
+  // ZOOM DE MEME no coala: "É o quê?!"
+  [T.boom, T.n2[0], O, (t, s) => {
+    coala(t, env(t) * 1.2, "arregalado");
+    const h = KO.position.clone().add(V3(0, 0.27, 0));
+    mira(h.clone().add(V3(0, 0.02, lerp2(1.8, 0.95, ease(clamp2(s / 0.12))))), h, 40, s, 6 * (1 - seg(s, 0.25, 0.9)));
+    meme();
   }, 1.1],
-  // --- "tun tun tuuun"
-  [T.dun, T.s3[0], S, (t, s) => {
-    kevinNoTrono(t, SUSTO);
-    olhos(K, "arregalado");
-    boca(K, "aberta");
-    poca.visible = true;
-    vermelho.intensity = 4;
+  // ===== "Ele solta quase cem cubinhos por noite..." — chuva de cubos, contador =====
+  [T.n2[0], N2A, O, (t, s) => {
+    const rot = -Math.PI / 2 - 0.4;
+    vombate(VPOS.x, VPOS.z, rot, t);
+    const b = traseira(rot);
+    const n = Math.min(40, Math.floor(s * 18));
+    const R = rng(9);
+    cubos.forEach((c, i) => {
+      if (i >= n) {
+        c.position.y = -10;
+        return;
+      }
+      const a = R() * 6.28, rr = 0.15 + R() * 0.35, cm = Math.floor(i / 12);
+      c.position.set(b.x + 0.25 + Math.cos(a) * rr * 0.6, 0.043 + cm * 0.085, b.z + Math.sin(a) * rr * 0.6);
+      c.rotation.set(0, R() * 3, 0);
+    });
+    verTodo(V3(VPOS.x + 0.3, 0.25, VPOS.z), 1.7, -0.5 - s * 0.25, 0.7, 46, s);
+  }],
+  // "...e empilha em cima das pedras," — cubo cai na pedra; vombate do lado, inteiro
+  [N2A, N2B, O, (t, s) => {
+    const pT = O.pedraT.position;
+    vombate(pT.x + 0.85, pT.z + 0.1, -Math.PI / 2, t);
+    const c = cubos[0];
+    const k = clamp2(s / 0.35);
+    c.position.set(pT.x, lerp2(0.9, pT.y + 0.27, k * k), pT.z);
+    c.rotation.set(0, 0.4, 0);
+    verTodo(V3(pT.x + 0.4, 0.3, pT.z), 1.9, -0.25, 0.45, 44, s);
+  }],
+  // "...pra marcar território." — carimbo
+  [N2B, N2C, O, (t, s) => {
+    const pT = O.pedraT.position;
+    vombate(pT.x + 0.7, pT.z + 0.35, -Math.PI / 2 - 0.6, t);
+    const c = cubos[0];
+    c.position.set(pT.x, pT.y + 0.27, pT.z);
+    c.rotation.set(0, 0.4, 0);
+    verTodo(V3(pT.x + 0.35, 0.3, pT.z + 0.15), 1.6, -0.15, 0.4, 44, s);
+  }],
+  // "Cubo não sai rolando!" — na rampa de pedra: a bolinha rola, o cubo fica
+  [N2C, T.n3[0], O, (t, s) => {
+    const R0 = O.rampa;
+    const topo = V3(R0.position.x + 0.55, R0.position.y + 0.125 + 0.55 * Math.sin(0.28) + 0.05, R0.position.z);
+    const c = cubos[0];
+    c.position.set(topo.x - 0.05, topo.y - 0.01, topo.z - 0.2);
+    c.rotation.set(0, 0, 0.28);
+    const k = Math.max(0, s - 0.15);
+    const dx = Math.min(1.7, k * k * 2.2);
+    bolaRola.position.set(topo.x - 0.05 - dx * Math.cos(0.28), Math.max(0.06, topo.y + 0.02 - dx * Math.sin(0.28) - Math.max(0, dx - 1.15) * 0.6), topo.z + 0.2);
+    bolaRola.rotation.z = k * 10;
+    mira(V3(R0.position.x + 0.3, 1.1, R0.position.z + 3.4), V3(R0.position.x + 0.2, 0.4, R0.position.z), 44, s, 0.5);
+  }],
+  // ===== "E o mais doido: o cubo não é feito no..." — o doutor chega pertinho (segredo) =====
+  [T.n3[0], T.en[0] - 0.15, D, (t, s) => apresenta(t, s, "segredo", 1.4, 0.8, 0.1, 36)],
+  // "Anus." — lousa do bumbum, preto e branco
+  [T.en[0] - 0.15, T.n4[0], D, (t, s) => {
+    apresenta(t, s, "quadro", 3.6, 3.4, -0.7, 46);
+    const q = D.quadro.position;
+    mira(V3(q.x + 0.15, q.y, q.z + 1.35), V3(q.x, q.y - 0.05, q.z), 40, s, 0.4);
+    const u = pos.fin.uniforms;
+    u.sat.value = 0.1;
+    u.vin.value = 0.85;
+  }],
+  // "...ou, em português..."
+  [T.n4[0], T.s2[0], D, (t, s) => apresenta(t, s, "fala", 1.7, 1.4, 0.35, 36, 0.08)],
+  // "ÂNUUUS!" (coral) — câmera girando em volta, flashes rosa
+  [T.s2[0], T.n4b[0], D, (t, s) => {
+    apresenta(t, s, "canta", 1.2, 1, 0, 38);
+    const h = cabeca(DR);
+    const a = s * 0.9 - 0.4;
+    mira(V3(h.x + Math.sin(a) * 1.15, h.y - 0.05, h.z + Math.cos(a) * 1.15), V3(h.x, h.y - 0.12, h.z), 38, s, 1, Math.sin(s * 3) * 0.1);
+    const u = pos.fin.uniforms;
+    u.quente.value = 0.05;
+    u.flash.value = Math.max(0, Math.sin(s * 9)) ** 8 * 0.25;
+    pos.bloom.strength = 0.45;
+  }],
+  // ===== "É o intestino dele que aperta o cocô e faz as quinas!" — a bola vira cubo =====
+  [T.n4b[0], T.n5[0], E, (t, s) => {
+    const k = seg(s, 1.2, 1.5);
+    const g = E.chiclete;
+    g.material.color.copy(corMarrom);
+    g.material.emissive.setHex(1050624);
+    const aperta = 1 - 0.25 * Math.max(0, Math.sin(s * 9));
+    g.scale.set(aperta * (1 - k) + 1e-3, (2 - aperta) * (1 - k) + 1e-3, 1 - k + 1e-3);
+    g.visible = k < 1;
+    cuboOlho.visible = k > 0;
+    cuboOlho.position.copy(g.position);
+    cuboOlho.scale.setScalar(k * (1 + Math.sin(s * 20) * 0.05 * (1 - seg(s, 1.5, 2))) + 1e-3);
+    cuboOlho.rotation.set(0, Math.sin(s * 2) * 0.4, 0);
+    mira(g.position.clone().add(V3(0.15, 0.3, 1.25)), g.position.clone().add(V3(0, 0.02, 0)), 52, s, 0.8);
+  }],
+  // ===== "Esse é o JURANDIR." — sai do trailer, cartão de nome =====
+  [T.n5[0], N5A, O, (t, s) => {
+    O.porta.rotation.y = -1.6 * seg(s, 0, 0.15);
+    const k = ease(clamp2(s / 0.4));
+    jura(J, t, mistura(andar(s * 1.8), TCHAU(t), k), lerp2(3.95, JPORTA.x, k), lerp2(-1.4, JPORTA.z, k), JROT);
+    olhos(J, "arregalado");
+    boca(J, "aberta");
+    close(J, lerp2(1.3, 1.05, ease(s / 1.5)), 0.25, -0.15, 42, s, 1.2, -0.2);
+  }],
+  // "Ele mora no deserto, vizinho dos vombates..." — plano aberto: trailer, deserto, o vombate passa e ele dá tchau
+  [N5A, N5B, O, (t, s) => {
+    jura(J, t, TCHAU(t), JPORTA.x, JPORTA.z, JROT - 0.7);
+    olhos(J, "aberto");
+    boca(J, Math.floor(t * 3) % 2 ? "aberta" : "fechada");
+    vombate(2.2 - s * 0.45, 0.4, -Math.PI / 2, t, 1);
+    coala(t);
+    voa(s, N5B - N5A, [1.4, 1.5, 5.4], [1.9, 1.3, 4.8], [2.5, 0.7, -0.6], [2.4, 0.7, -0.4], 50);
+  }],
+  // "...e ontem comeu um balde de beterraba." — na mesinha, NHAC NHAC
+  [N5B, T.n6[0], O, (t, s) => {
+    jura(J, t, COME(t), CAD.x, CAD.z, CADROT);
+    mascando(J, t);
+    olhos(J, "meio");
+    beterJ.visible = true;
+    segura(J, "d", beterJ, 0.06, 0, 0.02);
+    const h = cabeca(J);
+    mira(V3(h.x - 0.15, h.y + 0.15, h.z - 1.15), V3(h.x, h.y - 0.2, h.z), 44, s, 1.4);
+  }],
+  // ===== "Hoje de manhã..." — sol nascendo, ele corre pra casinha, a porta BATE =====
+  [T.n6[0], T.trono, O, (t, s) => {
+    O.sol.position.set(60, lerp2(10, 40, ease(s / 0.8)), -200);
+    O.luz.color.setHex(16756848);
+    const cP = O.casinha.position;
+    const k = clamp2(s / 0.65);
+    const dest = V3(cP.x + 0.6, 0, cP.z + 1);
+    jura(J, t, andar(s * 3.2, 1.4), lerp2(dest.x + 2.2, dest.x, k), lerp2(dest.z + 1.4, dest.z, k), -2.1);
+    olhos(J, "arregalado");
+    boca(J, "grito");
+    J.visible = k < 1;
+    mira(V3(cP.x + 4.2, 1.6, cP.z + 5.6), V3(cP.x + 0.8, 0.9, cP.z + 1), 46, s, 0.8);
+  }],
+  // ===== dentro da casinha: PRRT, SPLASH, ele olha pra baixo... vermelho =====
+  [T.trono, T.boom2, C, (t, s) => {
+    const olha = seg(t, T.olha, T.olha + 0.3);
+    jura(JC, t, SENTA_VASO(t, olha), 0, -0.22, 0);
+    olhos(JC, olha > 0.5 ? "arregalado" : "meio");
+    boca(JC, "fechada");
+    nuvemPum(C.cena, bunda(JC), t - T.pum0, 0.35, 5, V3(0, 0, -1));
+    C.vermelho.intensity = t > T.splash ? 1.2 + olha * 1.2 : 0;
+    const h = cabeca(JC);
+    mira(V3(0.35, 1.55, 0.6), V3(h.x, h.y - 0.3, h.z), 56, s, 0.8);
+  }],
+  // "SOCORRO! TÁ VERMELHO!" — rosto vermelho, grito...
+  [T.boom2, em("k1", 0.55), C, (t, s) => {
+    jura(JC, t, SENTA_VASO(t, 0, 1), 0, -0.22, 0);
+    olhos(JC, "arregalado");
+    boca3(JC, t, 1.4);
+    C.vermelho.intensity = 1;
+    C.luz.intensity = 0.8;
+    close(JC, 0.55, 0, -0.06, lerp2(44, 30, ease(clamp2(s / 0.15))), s, 5 * (1 - seg(s, 0.3, 1)));
+    meme(0.6);
+    pos.fin.uniforms.sat.value = 1.4;
+  }, 0.75],
+  // ...e a casinha inteira pula lá fora, o coala acorda assustado
+  [em("k1", 0.55), T.dun, O, (t, s) => {
+    const pula = Math.abs(Math.sin(s * 14)) * 0.12 * (1 - seg(s, 0.6, 1.1));
+    O.corpoC.position.y = pula;
+    O.corpoC.rotation.z = Math.sin(s * 23) * 0.05;
+    coala(t, 0, "arregalado");
+    const cP = O.casinha.position;
+    mira(V3(cP.x + 3.4, 1.4, cP.z + 4.6), V3(cP.x + 1, 1.2, cP.z + 0.5), 52, s, 2.5);
+  }],
+  // tun tun tuuun — 3 zooms
+  [T.dun, T.s3[0], C, (t, s) => {
+    jura(JC, t, SENTA_VASO(t, 0, 1), 0, -0.22, 0);
+    olhos(JC, "arregalado");
+    boca(JC, "aberta");
+    C.vermelho.intensity = 1;
+    C.luz.intensity = 0.8;
     const z = s < 0.28 ? 0 : s < 0.56 ? 1 : 2;
-    close(K, [0.9, 0.62, 0.4][z], [0.3, -0.25, 0][z], 0, 40, s, z === 2 ? 2 : 0.6, 0, [0.1, -0.1, 0][z]);
+    close(JC, [1, 0.68, 0.42][z], [0.3, -0.25, 0][z], 0, 44, s, z === 2 ? 2 : 0.6, 0, [0.1, -0.1, 0][z]);
     const u = pos.fin.uniforms;
     u.sat.value = 1.2;
     u.quente.value = 0.1 + z * 0.05;
     u.vin.value = 0.6 + z * 0.15;
   }, 0.95],
-  // --- "Calma, é só a beterraaaba!" (coral, segurando uma beterraba)
-  [T.s3[0], T.n7[0], L, (t, s) => apresenta(t, s, "beterraba", 1.7, 1.05, 0.1, 38)],
-  // --- intestino: o cocô (com olhinhos) muda de verde pra marrom com a bile
+  // ===== "Calma, é só a beterraaaba!" (coral) — o doutor com a beterraba / Jurandir aliviado =====
+  [T.s3[0], S3B, D, (t, s) => apresenta(t, s, "beterraba", 1.7, 1.1, 0.1, 38)],
+  [S3B, T.n7[0], O, (t, s) => {
+    const cP = O.casinha.position;
+    O.portaC.rotation.y = -1.4;
+    jura(J, t, ALIVIO(t), cP.x + 0.75, cP.z + 1.15, 0.55);
+    olhos(J, "fechado");
+    boca(J, "aberta");
+    close(J, lerp2(1.6, 1.25, ease(s / 1.6)), 0.1, -0.1, 44, s, 0.8, -0.15);
+  }],
+  // ===== "Cocô normal é marrom por causa da bile, um suco verde que vem do fígado." =====
   [T.n7[0], T.n8[0], E, (t, s) => {
-    const k = seg(t, T.n7[0] + 1.2, T.n7[1] - 0.3);
+    const k = seg(t, T.n7[0] + 1, T.n7[1] - 0.2);
     E.chiclete.material.color.copy(corVerde).lerp(corMarrom, k);
     E.chiclete.material.emissive.setHex(1052672);
-    E.suco.material.color.setHex(7393328);
     const g = E.chiclete.position;
-    mira(g.clone().add(V3(0.2, 0.3, lerp2(1.6, 1, ease(s / 4)))), g.clone().add(V3(0, 0.03, 0)), 50, s);
+    mira(g.clone().add(V3(0.25 - s * 0.1, 0.32, lerp2(1.7, 1.05, ease(s / 3)))), g.clone().add(V3(0, 0.03, 0)), 50, s);
   }],
-  // --- "Três quartos dele são água..." — e as bactérias dançando em volta
-  [T.n8[0], T.n9[0], E, (t, s) => {
+  // "Três quartos dele são água..." / "...e bilhões de bactérias" (dançando em volta)
+  [T.n8[0], N8B, E, (t, s) => {
     E.chiclete.material.color.copy(corMarrom);
-    E.chiclete.material.emissive.setHex(1050624);
     E.suco.material.color.setHex(3195135);
     const g = E.chiclete.position;
-    const q = seg(t, N8B, N8B + 0.6);
+    mira(g.clone().add(V3(-0.35, 0.3, 1.2)), g.clone().add(V3(0, 0, 0)), 54, s, 0.8);
+  }],
+  [N8B, T.n9[0], E, (t, s) => {
+    E.chiclete.material.color.copy(corMarrom);
+    const g = E.chiclete.position;
+    const q = seg(t, N8B, N8B + 0.5);
     bacs.forEach((b, i) => {
-      const u = b.userData, a = t * u.v + u.f;
-      b.position.set(g.x + Math.cos(a) * u.r * q, g.y + u.h + Math.sin(t * 6 + i) * 0.04, g.z + Math.sin(a) * u.r * q);
+      const ud = b.userData, a = t * ud.v + ud.f;
+      b.position.set(g.x + Math.cos(a) * ud.r * q, g.y + ud.h + Math.sin(t * 6 + i) * 0.04, g.z + Math.sin(a) * ud.r * q);
       b.rotation.y = -a;
-      b.visible = q > 0;
     });
-    mira(g.clone().add(V3(-0.3, 0.45, 1.25)), g.clone().add(V3(0, 0.02, 0)), 54, s, 0.8);
+    mira(g.clone().add(V3(0.3, 0.45, 1.2)), g.clone().add(V3(0, 0.02, 0)), 56, s, 0.8, Math.sin(s * 2) * 0.08);
   }],
-  // --- "E o cheiro? São elas soltando gás." + PRRRT
-  [T.n9[0], T.m2[0], S, (t, s) => {
-    kSentado(t, t > T.pum1 ? pose({ ...SENTA(t), cx: -0.1, px: -0.3 }) : SENTA(t));
-    olhos(K, t > T.pum1 ? "fechado" : "meio");
-    boca(K, t > T.pum1 ? "grito" : "fechada");
-    gnomo(t);
-    K.position.y = t > T.pum1 ? Math.max(0, Math.sin((t - T.pum1) * 30)) * 0.04 * (1 - seg(t, T.pum1 + 0.2, T.pum1 + 0.9)) : 0;
-    nuvemPum(bunda(K), t - T.pum1, 1.6, 22, V3(0, 0.1, 0.2));
-    voa(s, T.m2[0] - T.n9[0], [3.3, 1.3, 4], [3.6, 1.5, 4.6], [1.8, 0.7, 1.4], [1.7, 0.75, 1.3], 52, 1 + 4 * (t > T.pum1 ? 1 - seg(t, T.pum1, T.pum1 + 0.7) : 0));
+  // "E o cheiro? São elas soltando gás." — as bactérias soltando nuvenzinhas
+  [T.n9[0], N9P, E, (t, s) => {
+    E.chiclete.material.color.copy(corMarrom);
+    const g = E.chiclete.position;
+    bacs.forEach((b, i) => {
+      const ud = b.userData, a = t * ud.v + ud.f;
+      b.position.set(g.x + Math.cos(a) * ud.r, g.y + ud.h, g.z + Math.sin(a) * ud.r);
+      b.rotation.y = -a;
+      if (i % 3 === 0) nuvemPum(E.cena, b.position, (s - i * 0.04 + 1.2) % 1.2, 0.18, 2, V3(0, 0.5, 0), i);
+    });
+    mira(g.clone().add(V3(-0.2, 0.5, 1.1)), g.clone().add(V3(0, 0.05, 0)), 56, s, 0.8);
   }],
-  // --- gnomo: "Eita, que fedô!" e desmaia
-  [T.m2[0], T.n10[0], S, (t, s) => {
-    kSentado(t);
-    olhos(K, "meio");
-    boca(K, "fechada");
-    gnomo(t);
-    nuvemPum(bunda(K), t - T.pum1, 1.6, 22, V3(0, 0.1, 0.2));
-    close(S.gnomo, lerp2(0.8, 1.1, ease(s / 1.8)), 0.2, 0.05, 44, s);
+  // ...PRRRRT! lá fora: a porta da casinha abre e sai a nuvem verde
+  [N9P, T.m2[0], O, (t, s) => {
+    const cP = O.casinha.position;
+    O.portaC.rotation.y = -1.4 * seg(t, T.pum1 - 0.2, T.pum1);
+    jura(J, t, ALIVIO(t), cP.x + 0.75, cP.z + 1.1, 0.55);
+    olhos(J, "fechado");
+    boca(J, "fechada");
+    coala(t, 0, "aberto");
+    nuvemPum(O.cena, V3(cP.x + 0.6, 0.8, cP.z + 0.9), t - T.pum1, 2.2, 30, V3(1.2, 0.3, 0.6));
+    mira(V3(cP.x + 1.4, 1.2, cP.z + 4.6), V3(cP.x + 0.6, 1, cP.z + 0.6), 52, s, 1 + 4 * (t > T.pum1 ? 1 - seg(t, T.pum1, T.pum1 + 0.6) : 0));
   }],
-  // --- "Os médicos até têm uma tabela com sete tipos de cocô." (quadro com a tabela)
-  [T.n10[0], T.s4[0], L, (t, s) => {
-    L.quadro.material.map = QT;
-    apresenta(t, s, "quadro", 3.9, 3.3, -0.6, 46);
+  // coala: "Eita, que fedô!" ...e desmaia, cai do galho
+  [T.m2[0], T.n10[0], O, (t, s) => {
+    const cai = seg(t, T.m2[1] + 0.05, T.m2[1] + 0.45);
+    coala(t, t < T.m2[1] ? env(t) * 1.3 : 0, t < T.m2[1] ? "arregalado" : "fechado", cai);
+    nuvemPum(O.cena, KOPOS.clone().add(V3(1.2, -1.2, 0.2)), 1 + s * 0.3, 1.2, 14, V3(0.3, -0.5, 0));
+    const h = KOPOS.clone().add(V3(0, 0.2 - cai * 1.2, 0));
+    mira(V3(h.x + 0.3, h.y + 0.1, h.z + 1.6 + cai * 1.2), h, 42, s, 0.8 + cai * 3);
   }],
-  // --- "Do tipo pedrinha... ao tipo sopinhaaa!" (coral) — tabela grande na tela
-  [T.s4[0], T.n11[0], L, (t, s) => {
-    L.quadro.material.map = QT;
+  // ===== "Os médicos têm até uma tabela com sete tipos de cocô." =====
+  [T.n10[0], T.s4[0], D, (t, s) => {
+    D.quadro.material.map = QT;
+    apresenta(t, s, "quadro", 3.8, 3.3, -0.75, 46);
+  }],
+  // "Do tipo pedrinha... ao tipo sopinhaaa!" (coral) — tabela grande na tela
+  [T.s4[0], T.n11[0], D, (t, s) => {
+    D.quadro.material.map = QT;
     apresenta(t, s, "canta", 2.2, 1.7, 0.1, 40);
   }],
-  // --- "Moral da história: se você cagar quadrado... ou você é um vombate,"
-  [T.n11[0], N11V, L, (t, s) => apresenta(t, s, "fala", 1.6, 1.25, 0.15)],
-  // --- "...ou precisa de um médico." — o vombate olhando pra câmera
-  [N11V, T.s5[0], S, (t, s) => {
-    kSentado(t);
-    vombate(t, 0, 0.25);
-    cubos.slice(0, 3).forEach((c, i) => c.position.set(VPOS.x + 0.38 + i * 0.1, 0.043, VPOS.z - 0.15));
-    mira(V3(VPOS.x + 0.3, 0.6, VPOS.z + 2.1), V3(VPOS.x + 0.15, 0.28, VPOS.z), 38, s, 0.8);
+  // ===== "Moral da história: se você cagar quadrado..." =====
+  [T.n11[0], N11A, D, (t, s) => apresenta(t, s, "aponta", 1.5, 1.15, 0.15, 36)],
+  // "...ou você é um vombate," — o vombate de frente, INTEIRO, com seus cubinhos
+  [N11A, N11B, O, (t, s) => {
+    vombate(VPOS.x, VPOS.z, 0.2, t);
+    cubos.slice(0, 4).forEach((c, i) => {
+      c.position.set(VPOS.x + 0.45 + i % 2 * 0.1, 0.043 + Math.floor(i / 2) * 0.085, VPOS.z - 0.2);
+      c.rotation.set(0, 0, 0);
+    });
+    verTodo(V3(VPOS.x + 0.15, 0.3, VPOS.z), 1.3, 0.2, 0.3, 42, s);
   }],
-  // --- "Vombaaate!" (coral) — sobe até o sol sorrindo
-  [T.s5[0], T.fim + 1, S, (t, s) => {
-    kSentado(t);
-    vombate(t, 0, 0.25);
-    solRosto("sorri");
-    cubos.slice(0, 3).forEach((c, i) => c.position.set(VPOS.x + 0.38 + i * 0.1, 0.043, VPOS.z - 0.15));
-    const z = seg(s, 0.6, 2.2);
-    voa(s, T.fim - T.s5[0], [VPOS.x + 0.3, 0.6, VPOS.z + 2.1], [1.5, 10, -20], [VPOS.x + 0.15, 0.28, VPOS.z], [4, 26, -75], lerp2(36, 46, z));
-    const u = pos.fin.uniforms;
-    u.onda.value = 0.3 * z;
-    u.tempo.value = t;
+  // "...ou precisa de um médico." — Jurandir olhando pra câmera, preocupado
+  [N11B, T.s5[0], O, (t, s) => {
+    jura(J, t, pose({ ...parado(t), px: 0.15, beX: -0.5, ceX: -1.8, bdX: -0.5, cdX: -1.8 }), JPORTA.x, JPORTA.z, JROT - 0.3);
+    olhos(J, "arregalado");
+    boca(J, "fechada");
+    close(J, lerp2(0.9, 0.6, ease(s / 1.5)), 0, -0.05, 40, s, 1.5);
+  }],
+  // "VOMBAAATE!" (coral) — o vombate inteiro, cubo sai, câmera sobe pro céu azul
+  [T.s5[0], T.fim + 1, O, (t, s) => {
+    vombate(VPOS.x, VPOS.z, 0.2, t);
+    coala(t, 0, "aberto");
+    jura(J, t, TCHAU(t), VPOS.x + 1.3, VPOS.z - 0.4, -0.6);
+    olhos(J, "aberto");
+    boca(J, "aberta");
+    cubos.slice(0, 4).forEach((c, i) => {
+      c.position.set(VPOS.x + 0.45 + i % 2 * 0.1, 0.043 + Math.floor(i / 2) * 0.085, VPOS.z - 0.2);
+    });
+    cuboSai(cubos[4], T.s5[0] + 0.8, t, traseira(0.2), V3(-0.2, 0, -1), 0.2);
+    const c0 = V3(VPOS.x + 0.5, 0.4, VPOS.z);
+    const hf = 2 * Math.atan(Math.tan(21 * Math.PI / 180) * (W / H));
+    const d = 2.6 * 1.3 / 2 / Math.tan(hf / 2);
+    voa(s, T.fim - T.s5[0], [c0.x + 0.6, 0.8, c0.z + d], [c0.x + 0.6, 9, c0.z + d + 6], [c0.x, 0.4, c0.z], [c0.x + 20, 40, -150], 42);
   }]
 ];
-var INICIO = { [S.cena.uuid]: 0, [E.cena.uuid]: T.n7[0] - 2, [L.cena.uuid]: 0 };
+var INICIO = { [O.cena.uuid]: 0, [E.cena.uuid]: T.n4b[0] - 2, [C.cena.uuid]: 0, [D.cena.uuid]: 0 };
 var graos = [0, 1, 2, 3].map((sd) => {
   const c = document.createElement("canvas");
   c.width = W / 3;
@@ -32358,7 +32439,7 @@ var graos = [0, 1, 2, 3].map((sd) => {
   for (let i = 0; i < img.data.length; i += 4) {
     const v = R() * 255;
     img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
-    img.data[i + 3] = 16;
+    img.data[i + 3] = 12;
   }
   g.putImageData(img, 0, 0);
   return c;
@@ -32371,7 +32452,22 @@ function onoma(txt, x, y, px, esc, cor, t0, t, dur = 0.9, rot = 0) {
   ov.translate(x, y);
   ov.rotate(rot);
   ov.scale(sc, sc);
+  textoPixel(ov, txt, 6, 6, px, esc, "#000");
   textoPixel(ov, txt, 0, 0, px, esc, cor);
+  ov.restore();
+}
+function cartao(nome, sub, cor, t0, t, dur, y = 1460) {
+  if (t < t0 || t > t0 + dur) return;
+  const k = ease(clamp2((t - t0) / 0.18)) * (1 - ease(clamp2((t - t0 - dur + 0.15) / 0.15)));
+  ov.save();
+  ov.translate(lerp2(-W, 0, k), y);
+  ov.rotate(-0.06);
+  ov.fillStyle = "#111";
+  ov.fillRect(40, -20, 980, 230);
+  ov.fillStyle = cor;
+  ov.fillRect(60, -40, 980, 200);
+  textoPixel(ov, nome, 540, -10, 22, 7.5, "#111");
+  if (sub) textoPixel(ov, sub, 540, 110, 10, 3.2, "#111");
   ov.restore();
 }
 var NOMES = ["PEDRINHA", "BOLINHAS", "LINGUI\xC7A", "PERFEITO", "MOLINHO", "PASTA", "SOPINHA"];
@@ -32402,22 +32498,41 @@ function tabela(t) {
   }
   ov.restore();
 }
+function contador(t) {
+  if (t < T.n2[0] || t > N2A) return;
+  const n = Math.min(100, Math.floor((t - T.n2[0]) / (N2A - T.n2[0] - 0.2) * 100));
+  textoPixel(ov, "\xD7" + n, W / 2 + 6, 306, 26, 9, "#000");
+  textoPixel(ov, "\xD7" + n, W / 2, 300, 26, 9, "#ffd040");
+  textoPixel(ov, "POR NOITE", W / 2 + 4, 484, 12, 5, "#000");
+  textoPixel(ov, "POR NOITE", W / 2, 480, 12, 5, "#ffffff");
+}
 function overlay(t) {
   ov.clearRect(0, 0, W, H);
   ov.imageSmoothingEnabled = false;
   ov.drawImage(graos[Math.floor(t * 24) % 4], 0, 0, W, H);
-  if (t > 0.3 && t < T.s1[1] + 0.2) {
-    textoPixel(ov, "VOC\xCA J\xC1", W / 2, 260, 18, 7, "#ffffff");
-    textoPixel(ov, "CAGOU", W / 2, 400, 22, 9, "#ffd060");
-    textoPixel(ov, "QUADRADO?", W / 2, 570, 20, 8, "#ff70b0");
+  if (t > 0.2 && t < T.s1[1] + 0.2) {
+    const b = 1 + Math.max(0, Math.sin(t * 9.6)) ** 6 * 0.06;
+    ov.save();
+    ov.translate(W / 2, 0);
+    ov.scale(b, b);
+    textoPixel(ov, "VOC\xCA J\xC1", 6, 266, 18, 7, "#000");
+    textoPixel(ov, "VOC\xCA J\xC1", 0, 260, 18, 7, "#ffffff");
+    textoPixel(ov, "CAGOU", 8, 408, 22, 9, "#000");
+    textoPixel(ov, "CAGOU", 0, 400, 22, 9, "#ffd060");
+    textoPixel(ov, "QUADRADO?", 8, 578, 20, 8, "#000");
+    textoPixel(ov, "QUADRADO?", 0, 570, 20, 8, "#ff70b0");
+    ov.restore();
   }
-  onoma("VOMBATE", W / 2, 300, 20, 8, "#d8b0ff", N1V + 0.1, t, T.cubos - N1V);
+  onoma("TUM!", 760, 1250, 16, 7, "#ffffff", T.tum0, t, 0.35, 0.1);
+  cartao("VOMBATE", "mora na Austr\xE1lia \u2022 faz coc\xF4 em cubo", "#ffd040", N1V + 0.15, t, T.cubos - N1V);
   onoma("PLOC!", 330, 1150, 14, 6, "#c08a50", T.cubos, t, 0.3, -0.1);
   onoma("PLOC!", 700, 1050, 14, 6, "#c08a50", T.cubos + 0.22, t, 0.3, 0.1);
   onoma("PLOC!", 520, 1250, 14, 6, "#c08a50", T.cubos + 0.44, t, 0.35);
   onoma("\xC9 O QU\xCA?!", W / 2, 1450, 18, 8, "#ffe030", T.m1[0] - 0.05, t, T.m1[1] - T.m1[0] + 0.3, -0.05);
-  onoma("N\xC3O ROLA!", W / 2, 360, 16, 6, "#fff4c0", N2R + 1, t, T.n3[0] - N2R - 1);
-  if (t > T.en[0] && t < T.n4[0]) {
+  contador(t);
+  onoma("TERRIT\xD3RIO DO VOMBATE", W / 2, 360, 11, 4.4, "#ff4040", N2B + 0.05, t, N2C - N2B - 0.05, -0.08);
+  onoma("N\xC3O ROLA!", W / 2, 360, 16, 6, "#fff4c0", N2C + 0.7, t, T.n3[0] - N2C - 0.7);
+  if (t > T.en[0] - 0.1 && t < T.n4[0]) {
     textoPixel(ov, "EM INGL\xCAS:", W / 2, 1380, 12, 4, "#e8e8e8");
     textoPixel(ov, "ANUS", W / 2, 1460, 22, 9, "#ffffff");
   }
@@ -32426,27 +32541,37 @@ function overlay(t) {
     ov.save();
     ov.translate(W / 2, 1480);
     ov.scale(b, b);
+    textoPixel(ov, "\xC2NUUUS", 6, 6, 24, 8, "#000");
     textoPixel(ov, "\xC2NUUUS", 0, 0, 24, 8, "#ff70b0");
     ov.restore();
   }
-  onoma("KEVIN", W / 2, 300, 20, 9, "#d8b0ff", T.n5[0] + 0.1, t, 1.6);
-  onoma("(emo)", W / 2, 430, 12, 5, "#ff5a9a", T.n5[0] + 0.9, t, 1);
+  if (t > T.n4b[0] + 0.1 && t < T.n5[0]) {
+    textoPixel(ov, "INTESTINO", W / 2 + 5, 285, 18, 7, "#000");
+    textoPixel(ov, "INTESTINO", W / 2, 280, 18, 7, "#ffb0c8");
+  }
+  onoma("QUINAS!", W / 2, 1480, 18, 7, "#ffd040", T.n4b[0] + 1.25, t, T.n5[0] - T.n4b[0] - 1.3, -0.06);
+  cartao("JURANDIR", "vizinho dos vombates", "#7ad0ff", T.n5[0] + 0.15, t, N5A - T.n5[0] + 0.3);
+  onoma("1 BALDE", W / 2, 340, 18, 7, "#ff4a7a", N5B + 0.3, t, T.n6[0] - N5B - 0.3, 0.05);
   onoma("NHAC", 760, 900, 12, 5, "#ff6090", T.nhac0, t, 0.25);
   onoma("NHAC", 330, 1e3, 12, 5, "#ff6090", T.nhac2, t, 0.25);
   onoma("NHAC", 720, 1100, 12, 5, "#ff6090", T.nhac4, t, 0.25);
   if (t > T.n6[0] && t < T.trono) textoPixel(ov, "NO DIA SEGUINTE...", W / 2, 260, 13, 5, "#fff4c0");
+  onoma("BLAM!", W / 2, 1300, 16, 7, "#ffffff", T.porta, t, 0.3, -0.1);
   onoma("PRRT", 300, 1300, 12, 6, "#8ad030", T.pum0, t, 0.4, -0.1);
   onoma("SPLASH", 720, 1350, 12, 6, "#a0d8ff", T.splash, t, 0.4, 0.1);
-  onoma("T\xC1 VERMELHO!", W / 2, 1500, 16, 6, "#ff3030", T.k1[0] + 0.7, t, T.k1[1] - T.k1[0] - 0.4, -0.04);
-  if (t > T.n7[0] + 0.6 && t < T.n7[1]) textoPixel(ov, "BILE", W / 2, 300, 18, 7, "#90e040");
-  if (t > T.n8[0] + 0.2 && t < N8B + 0.2) textoPixel(ov, "75% \xC1GUA", W / 2, 300, 18, 7, "#80d8ff");
-  if (t > N8B + 0.2 && t < T.n8[1]) {
+  onoma("T\xC1 VERMELHO!", W / 2, 1500, 16, 6, "#ff3030", T.k1[0] + 0.5, t, em("k1", 0.55) - T.k1[0] - 0.5, -0.04);
+  if (t > T.n7[0] + 0.5 && t < T.n7[1]) textoPixel(ov, "BILE", W / 2, 300, 18, 7, "#90e040");
+  if (t > T.n8[0] + 0.1 && t < N8B) textoPixel(ov, "75% \xC1GUA", W / 2, 300, 18, 7, "#80d8ff");
+  if (t > N8B && t < T.n9[0]) {
     textoPixel(ov, "BILH\xD5ES DE", W / 2, 260, 14, 5, "#c0f040");
     textoPixel(ov, "BACT\xC9RIAS", W / 2, 360, 18, 7, "#c0f040");
   }
-  onoma("PRRRRRRRT!!", W / 2, 520, 18, 7, "#8ad030", T.pum1, t, 1, -0.08);
+  if (t > T.n9[0] && t < N9P) textoPixel(ov, "G\xC1S!", W / 2, 300, 20, 8, "#8ad030");
+  onoma("PRRRRRRRT!!", W / 2, 520, 18, 7, "#8ad030", T.pum1, t, 0.9, -0.08);
+  onoma("EITA!", W / 2, 1450, 18, 8, "#ffe030", T.m2[0], t, T.m2[1] - T.m2[0], 0.05);
+  onoma("PLOFT", 700, 1300, 14, 6, "#ffffff", T.m2[1] + 0.45, t, 0.4, 0.1);
   tabela(t);
-  const f = Math.max(clamp2(1 - t / 0.3), clamp2((t - (T.fim - 0.8)) / 0.8));
+  const f = Math.max(clamp2(1 - t / 0.2), clamp2((t - (T.fim - 0.8)) / 0.8));
   if (f > 0) {
     ov.fillStyle = `rgba(0,0,0,${f})`;
     ov.fillRect(0, 0, W, H);
@@ -32454,29 +32579,31 @@ function overlay(t) {
 }
 window.__seek = async (t) => {
   const pl = PL.find((p) => t >= p[0] && t < p[1]) || PL[PL.length - 1];
-  const C = pl[2];
-  const u = t - INICIO[C.cena.uuid];
+  const Cn = pl[2];
+  const u = t - INICIO[Cn.cena.uuid];
   reset();
-  pumUsadas = 0;
-  if (C === E) quadroEstomago(E, u, cam);
-  else if (C === L) quadroLab(L, t);
-  else quadroSonho(S, t);
-  K.userData.meleca(0.02 + 0.12 * Math.pow(t * 0.4 % 1, 1.5));
+  SHOT = t - pl[0];
+  if (Cn === E) quadroEstomago(E, u, cam);
+  else if (Cn === O) quadroOutback(O, t);
   pl[3](t, t - pl[0], u);
-  if (C === E) {
+  if (Cn === E) {
     E.lanterna.position.copy(cam.position).add(V3(0.3, 0.4, 0));
     E.lanterna.intensity = 2.2;
     pos.bloom.strength = 0.3;
   }
   luzRosto.position.copy(cam.position).add(V3(0.2, 0.3, 0));
-  luzRosto.visible = C === S;
-  L.rostoL.position.copy(cam.position).add(V3(0.3, 0.3, 0));
-  r.toneMappingExposure = pl[4] ?? (C === E ? 0.75 : 1);
-  if (C === L && pos.bloom.strength === 0.6) pos.bloom.strength = 0.45;
-  pos.render(C.cena, cam);
+  C.rostoL.position.copy(cam.position).add(V3(0.2, 0.3, 0));
+  D.rostoL.position.copy(cam.position).add(V3(0.3, 0.3, 0));
+  C.moscas.forEach((m, i) => m.position.set(Math.sin(t * (5 + i) + i) * 0.4, 1.3 + Math.sin(t * (7 + i)) * 0.3, Math.cos(t * (6 + i)) * 0.3));
+  D.chama.scale.y = 1.6 + Math.sin(t * 13) * 0.3;
+  for (const c of T.cortes) if (t >= c && t < c + 0.14) pos.fin.uniforms.whip.value = 1 - (t - c) / 0.14;
+  r.toneMappingExposure = pl[4] ?? (Cn === E ? 0.75 : Cn === O ? 0.95 : Cn === C ? 0.8 : 1);
+  if (Cn === C) r.toneMappingExposure = Math.min(r.toneMappingExposure, 0.8);
+  pos.render(Cn.cena, cam);
   overlay(t);
 };
 document.getElementById("raiz").dataset.duration = DUR;
+window.__dbg = () => ({ cam: cam.position.toArray().map((v) => +v.toFixed(2)), fov: cam.fov, cubo: cuboAbre.position.toArray(), pT: O.pedraT.position.toArray(), J: J.position.toArray(), vis: J.visible });
 window.__pronto = true;
 /*! Bundled license information:
 
