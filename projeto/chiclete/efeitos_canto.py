@@ -10,6 +10,14 @@ Entram as notas já afinadas (f0), o timbre (sp), o ar (ap) e quais frames são 
   bebado    desafinado, a nota bambeia
   iodelei   a vogal longa pula de oitava várias vezes (tirolês)
   vocoder   robô de vocoder: sem ar na voz, nota fixa e zumbido
+  gospel    coral de igreja: 6 vozes (acorde cheio + oitavas), bem abertas
+  quarteto  4 "cantores" diferentes (baixo, tenor, contralto, soprano), cada um com timbre próprio
+  abre      começa todo mundo na mesma nota e na vogal longa o acorde "abre" (escorrega pra terça/quinta)
+  melisma   arrocha/gospel: a vogal longa faz enfeite (vai e volta de nota: "aaai-ai-ai") + coral leve
+  falsete   canta uma oitava acima, voz de cabeça soprada, com coral por baixo
+  fantasma  coral sussurrado (só ar) + voz real fraquinha, ecos de assombração
+  dueto     esquilo e monstro cantando juntos em terça (fino em cima, grosso embaixo)
+  daft      coral de robô brilhante: sem ar, nota reta e timbre "de plástico"
   rock      voz de roqueiro: rasgada (ar e saturação), dobrada em 2 takes, vibrato largo na vogal longa
   rock_grito  roqueiro gritando: rosnado (voz tremendo rápido) + oitava de baixo, bem distorcido
   rock80    rock farofa anos 80: harmonia de quinta, chorus e eco grande
@@ -72,6 +80,61 @@ def aplica_efeito(nome, f0, sp, ap, forca, SR, FP):
         ff = np.repeat(np.where(voz, f0, 0), int(SR * FP / 1000)); ff = np.pad(ff, (0, max(0, len(y) - len(ff))))[:len(y)]
         zum = np.sign(np.sin(2 * np.pi * np.cumsum(ff) / SR)) * 0.04
         return np.tanh(y * 2) + zum * (np.abs(y) > 0.01)
+    def desloca(y, atraso, n):
+        return np.concatenate([np.zeros(int(atraso * SR)), y])[:n]
+    if nome == "gospel":
+        base = sint(f0, sp, ap, SR, FP); n = len(base); y = base.copy()
+        for semi, det, atr, g, fk in [(4, 1.005, 0.015, 0.5, 1.03), (7, 0.995, 0.024, 0.5, 1.05), (12, 1.003, 0.03, 0.35, 1.1),
+                                      (-5, 0.997, 0.02, 0.4, 0.95), (-12, 1.0, 0.0, 0.4, 0.9), (16, 0.996, 0.035, 0.22, 1.12)]:
+            y += desloca(sint(f0 * 2 ** (semi / 12) * det, formante(sp, fk), ap, SR, FP), atr, n) * g
+        return y
+    if nome == "quarteto":
+        n = None; y = None
+        for semi, fk, g, atr in [(-12, 0.84, 0.6, 0.0), (0, 1.0, 0.8, 0.01), (4, 1.12, 0.6, 0.018), (12, 1.25, 0.5, 0.026)]:
+            v = sint(f0 * 2 ** (semi / 12), formante(sp, fk), ap, SR, FP)
+            if y is None: y = v * g; n = len(v)
+            else: y += desloca(v, atr, n) * g
+        return y
+    if nome == "abre":
+        k = np.zeros(len(f0)); c = 0
+        for i in range(len(f0)): c = c + 1 if forca[i] else 0; k[i] = c * FP / 1000
+        abre = np.clip(k / 0.7, 0, 1)
+        base = sint(f0, sp, ap, SR, FP); n = len(base); y = base.copy()
+        for alvo, g in [(4, 0.55), (7, 0.55), (-12, 0.35), (12, 0.3)]:
+            y += desloca(sint(f0 * 2 ** (alvo * abre / 12) * (1 + 0.003 * np.sign(alvo)), sp, ap, SR, FP), 0.012, n) * g
+        return y
+    if nome == "melisma":
+        k = np.zeros(len(f0)); c = 0
+        for i in range(len(f0)): c = c + 1 if forca[i] else 0; k[i] = c * FP / 1000
+        # enfeite: 0, +2, 0, -1, 0, +2, +4 semitons (passos de 0,13 s, escorregando)
+        passos = np.array([0, 2, 0, -1, 0, 2, 4, 2]); idx = np.clip((k / 0.13).astype(int), 0, len(passos) - 1)
+        alvo = np.where(forca == 1, passos[idx], 0).astype(float)
+        alvo = np.convolve(alvo, np.ones(6) / 6, "same")
+        f = np.where(voz, f0 * 2 ** (alvo / 12), 0)
+        base = sint(f, sp, ap, SR, FP); n = len(base)
+        return base + desloca(sint(f * 2 ** (4 / 12), sp, ap, SR, FP), 0.015, n) * 0.35 + desloca(sint(f * 0.5, sp, ap, SR, FP), 0.0, n) * 0.3
+    if nome == "falsete":
+        a = np.ascontiguousarray(np.clip(ap + 0.25, 0, 1))
+        cima = sint(f0 * 2, formante(sp, 1.08), a, SR, FP); n = len(cima)
+        return cima + desloca(sint(f0, sp, ap, SR, FP), 0.01, n) * 0.35 + desloca(sint(f0 * 2 ** (7 / 12), sp, ap, SR, FP), 0.02, n) * 0.25
+    if nome == "fantasma":
+        ar = np.ascontiguousarray(np.ones_like(ap) * 0.999)
+        y = sint(f0, sp, ar, SR, FP); n = len(y)
+        for semi in (4, 7, -12): y += desloca(sint(f0 * 2 ** (semi / 12), sp, ar, SR, FP), 0.02, n) * 0.6
+        y += sint(f0, sp, ap, SR, FP) * 0.25
+        pre = 0; out = np.zeros(n + int(0.6 * SR)); out[:n] += y
+        for j, g in [(0.18, 0.4), (0.36, 0.25), (0.54, 0.15)]: i = int(j * SR); m = min(n, len(out) - i); out[i:i + m] += y[:m] * g
+        return out
+    if nome == "dueto":
+        fino = sint(f0 * 1.9 * 2 ** (4 / 12) / 1.0, formante(sp, 1.4), ap, SR, FP); n = len(fino)
+        grosso = sint(f0 * 0.5, formante(sp, 0.72), ap, SR, FP)
+        return fino * 0.6 + desloca(grosso, 0.01, n) * 0.8
+    if nome == "daft":
+        a = np.where(voz[:, None], 1e-3, ap); a = np.ascontiguousarray(a)
+        spb = formante(sp, 1.1)
+        y = sint(f0, spb, a, SR, FP); n = len(y)
+        for semi, g in [(4, 0.5), (7, 0.5), (-12, 0.4)]: y += sint(f0 * 2 ** (semi / 12), spb, a, SR, FP)[:n] * g
+        return np.tanh(y / (np.abs(y).max() + 1e-9) * 1.6)
     if nome in ("rock", "rock_grito", "rock80"):
         k = np.zeros(len(f0)); c = 0
         for i in range(len(f0)): c = c + 1 if forca[i] else 0; k[i] = c * FP / 1000
