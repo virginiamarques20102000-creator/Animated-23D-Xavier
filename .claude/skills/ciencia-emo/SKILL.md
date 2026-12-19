@@ -28,7 +28,15 @@ melodias, planos e objetos. Não reescreva o motor do zero.
    sorri") enquanto a câmera sobe até o sol sorrindo.
 Regras: fatos verdadeiros; nada repetitivo; humor de peido/cocô e reações de meme; frases curtas.
 
-## Personagem: Kevin, o emo (`src/emo.js`, `criaEmo()`)
+## Personagem: Dr. Kevin, o doutor emo (`src/emo.js`, `criaEmo({ jaleco: true })`)
+ATUALIZADO (aprovado pelo usuário): Kevin é **doutor** — jaleco branco aberto (mangas brancas, gola alta,
+lapelas, bolso com caneta roxa, crachá "DR.KEVIN", estetoscópio), **sem munhequeira vermelha**; rosto e
+cabelo continuam emo. **Ele é o narrador**: a boca segue a voz (`falaK(t)` / `narrando(t)` em
+`filme_dream.js`, lista `NARRA`) em todo plano em que aparece; tem plano dele explicando com a mão.
+Título na abertura: "DR. KEVIN" + "(emo)". Canal: **Ciência Emo** — foto de perfil e capa em
+`projeto/chiclete/canal/` (consultório branco com diploma, pôster de coração partido, caveira na
+prateleira), geradas por `src/fotos.js` + `cena_fotos/` (`#perfil` 1080×1080, `#capa` 1920×1080).
+Versão antiga (sem jaleco):
 Pele pálida [214,204,210], franja preta cobrindo um olho + mecha roxa + espetos atrás, delineado borrado com
 asinha, sombra roxa, olho vermelho, olheira 0.95, boca roxa escura, piercing na boca e na sobrancelha,
 camiseta de caveira, munhequeira listrada, cinto de tachinha, cabeça e pescoço um pouco maiores.
@@ -79,6 +87,20 @@ barril, onda de sonho, chiado/scanline. Planos e textos: `src/filme_dream.js` (~
 - Outros efeitos prontos em `efeitos_canto.py` (robo, vibrato, esquilo, monstro, sirene, bebado,
   iodelei, vocoder) — o usuário ESCOLHEU o coral; usar coral nas 3 partes cantadas salvo pedido.
 - `normal`: sem efeito (narrador).
+
+## Batidinha nas partes cantadas
+`mix_dream.py` põe uma batida lo-fi boom-bap (92 BPM: bumbo, caixa, chimbal, baixo C-A-F-G) por baixo
+de cada parte cantada (f3, f7, f9), entrando 0,35 s antes e saindo com fade.
+
+## Efeito ROCK (em teste)
+`efeitos_canto.py`: `rock` (voz rasgada, dobrada, vibrato largo), `rock_grito` (rosnado + oitava de
+baixo), `rock80` (quinta, chorus, eco). `rock_demo.py` junta com guitarra distorcida (power chords),
+bateria de rock, microfonia no final e gritos "Yeaaah!"/"Uhuuul! Rock'n'roll!" (Fish, voz alex jovem,
+`voz/yeah1.mp3`, `voz/yeah2.mp3`). Demos em `efeitos_canto/rock_*.mp3`.
+
+## Créditos
+O usuário pediu para NÃO gastar créditos do ElevenLabs: reaproveitar as vozes já geradas em `voz/`;
+falas novas curtas só pelo Fish Audio, e só se precisar.
 
 ## Música e sons
 - Trilha original dreamcore: `python3 musica_dream.py trilha_dream.wav 66` — 62 BPM, pad desafinado com

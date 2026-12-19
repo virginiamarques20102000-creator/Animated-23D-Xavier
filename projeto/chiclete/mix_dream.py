@@ -189,6 +189,37 @@ for t0 in np.arange(T["f5"][0], T["f5"][1], 0.27):  # gorgolejo no estômago
     d = 0.12 + rng.random() * 0.1; f = 90 + rng.random() * 160; s = tom(f, f * 1.9, d) * np.hanning(int(d * SR)); i = int((t0 + rng.random() * 0.1) * SR); sfx[i:i + len(s)] += s * 0.18
 s = ruido(0.6, 80, 600, 0.05, 0.2) + tom(500, 120, 0.6) * np.hanning(int(0.6 * SR)) * 0.2; i = int((T["f5"][0] - 0.15) * SR); sfx[i:i + len(s)] += s * 0.6
 
+
+# batidinha lo-fi (boom-bap) por baixo das 3 partes cantadas em coral
+def kick():
+    n = int(0.35 * SR); return tom(140, 42, 0.35) * env_ad(n, 0.002, 0.11) * 1.2
+def caixa():
+    n = int(0.25 * SR); return (hp(lp(rng.standard_normal(n), 6000), 900) * env_ad(n, 0.001, 0.06) * 0.6 + tom(220, 170, 0.25) * env_ad(n, 0.001, 0.05) * 0.5)
+def chimbal(aberto=False):
+    n = int((0.18 if aberto else 0.05) * SR); return hp(rng.standard_normal(n), 7000) * env_ad(n, 0.001, 0.06 if aberto else 0.015) * 0.35
+def baixo(f, d):
+    n = int(d * SR); x = np.sin(2 * np.pi * f * np.arange(n) / SR); x = np.tanh(x * 1.6); return lp(x, 400) * env_ad(n, 0.01, d * 0.6) * 0.5
+def batida(dur, bpm=92):
+    b = 60 / bpm; n = int((dur + 1) * SR); y = np.zeros(n)
+    def poe(x, t, g=1.0):
+        i = int(t * SR); m = min(len(x), n - i)
+        if m > 0: y[i:i + m] += x[:m] * g
+    raizes = [65.41, 55.0, 43.65, 49.0]  # C2 A1 F1 G1 (combina com a melodia em Dó)
+    k = 0; t0 = 0.0
+    while t0 < dur:
+        c = k % 4  # tempo dentro do compasso
+        if c in (0, 2): poe(kick(), t0, 1.0 if c == 0 else 0.8)
+        if c == 2 and (k // 4) % 2: poe(kick(), t0 + b * 0.75, 0.55)
+        if c in (1, 3): poe(caixa(), t0 + 0.012, 0.85)
+        poe(chimbal(), t0, 0.7); poe(chimbal(c == 3), t0 + b / 2 + 0.018, 0.45)
+        if c == 0: poe(baixo(raizes[(k // 4) % 4], b * 3.5), t0, 1.0)
+        k += 1; t0 += b
+    return y
+for nome in ("f3", "f7", "f9"):
+    a, b2 = T[nome]; d = b2 - a + 0.9
+    x = batida(d); fade = np.clip(np.minimum(np.arange(len(x)) / (0.05 * SR), (len(x) - np.arange(len(x))) / (0.5 * SR)), 0, 1)
+    i = int((a - 0.35) * SR); m = min(len(x), N - i); sfx[i:i + m] += x[:m] * fade[:m] * 0.42
+
 # trilha: abafada no rádio e no estômago, para de vez no arranhão do disco, volta em "Calma"
 m = le("trilha_dream.wav"); m = np.pad(m, (0, max(0, N - len(m))))[:N]
 tt = np.arange(N) / SR

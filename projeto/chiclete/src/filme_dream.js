@@ -34,6 +34,9 @@ function close(bon, dist, lado, cima, fov, t, a = 1, olhaY = 0, rolo = 0) {
 }
 function voa(s, d, a0, a1, l0, l1, fov, a = 1, rolo = 0) { const k = ease(s / d); mira(V3(...a0).lerp(V3(...a1), k), V3(...l0).lerp(V3(...l1), k), fov, s, a, rolo); }
 function boca3(bon, t, f = 1) { const v = env(t) * f; boca(bon, v > 0.55 ? "grito" : v > 0.18 ? "aberta" : "fechada"); }
+const NARRA = ["n1", "f4", "f5", "n2", "f6", "f7", "f8", "f9", "n3"];
+const narrando = (t) => NARRA.some((k) => t >= T[k][0] - 0.05 && t <= T[k][1] + 0.05);
+function falaK(t, f = 1.15, senao = "masca") { if (narrando(t)) boca3(K, t, f); else if (senao === "masca") mascando(K, t); else boca(K, senao); }
 function mascando(bon, t) { boca(bon, Math.floor(t * 4) % 2 ? "aberta" : "fechada"); }
 function bolaNaBoca(bon, raio) {
   const h = cabeca(bon); const { n, up } = eixos(bon);
@@ -93,9 +96,9 @@ const PL = [
   [0, T.n1[0], S, (t, s) => { kSentado(t); mascando(K, t); olhos(K, "meio");
     voa(s, T.n1[0], [0.5, 9, 12], [2.6, 1.6, 5.4], [3, 22, -70], [1.9, 0.9, 1.5], 62, 1); }],
   // --- "Esse é o Kevin. Ele é emo, não dorme há três dias..."
-  [T.n1[0], T.n1[0] + 2.9, S, (t, s) => { kSentado(t); mascando(K, t); olhos(K, Math.floor(t * 1.3) % 5 === 0 ? "fechado" : "meio");
+  [T.n1[0], T.n1[0] + 2.9, S, (t, s) => { kSentado(t, pose({ ...SENTA(t), bdX: -0.9 - Math.sin(t * 5) * 0.15, cdX: -1.6, bdZ: -0.2 })); falaK(t); olhos(K, Math.floor(t * 1.3) % 5 === 0 ? "fechado" : "meio");
     close(K, lerp(1.1, 0.75, ease(s / 2.9)), 0.15, 0.0, 40, s, 1.5, 0, Math.sin(t * 0.8) * 0.05); }],
-  [T.n1[0] + 2.9, T.sol_olha, S, (t, s) => { kSentado(t); olhos(K, "meio"); mascando(K, t);
+  [T.n1[0] + 2.9, T.sol_olha, S, (t, s) => { kSentado(t); olhos(K, "meio"); falaK(t);
     voa(s, T.sol_olha - T.n1[0] - 2.9, [2.5, 1.3, 2.6], [2.4, 1.35, 2.3], [3, 20, -70], [3.5, 24, -72], 55); }],
   [T.sol_olha, T.f1[0], S, (t, s) => { kSentado(t); solRosto("olha"); S.sol.scale.setScalar(1 + 0.04 * Math.sin(s * 30) * (1 - seg(s, 0, 0.5)));
     mira(V3(3.6, 21, -30), V3(4, 26, -75), lerp(50, 36, ease(s / 0.3)), s, 3); const u = pos.fin.uniforms; u.quente.value = 0.06; }],
@@ -126,18 +129,20 @@ const PL = [
     const z = s < 0.28 ? 0 : s < 0.56 ? 1 : 2; close(K, [0.9, 0.62, 0.4][z], [0.3, -0.25, 0][z], 0.02, 40, s, z === 2 ? 2 : 0.6, 0, [0.1, -0.1, 0][z]);
     const u = pos.fin.uniforms; u.sat.value = 1.2; u.quente.value = 0.1 + z * 0.04; u.vin.value = 0.6 + z * 0.15; }, 0.9],
   // --- arranhão: "Calma. Isso é mentira."
-  [T.scratch, T.f4[1] + 0.1, S, (t, s) => { kSentado(t, mistura(LEMBRA(t), SENTA(t), seg(s, 0.6, 1.1))); olhos(K, s < 1.0 ? "arregalado" : "meio"); if (s > 1) mascando(K, t); else boca(K, "fechada");
-    voa(s, 2, [2.9, 1.3, 3.1], [2.7, 1.25, 2.8], [1.9, 1.1, 1.5], [1.9, 1.15, 1.5], 46); if (s < 0.38) pos.fin.uniforms.sat.value = 0; }],
+  [T.scratch, T.f4[1] + 0.1, S, (t, s) => { kSentado(t, mistura(LEMBRA(t), SENTA(t), seg(s, 0.6, 1.1))); olhos(K, s < 1.0 ? "arregalado" : "meio"); falaK(t, 1.15, "fechada");
+    close(K, lerp(1.3, 0.95, ease(clamp(s / 2))), 0.15, 0.0, 42, s, 1.2, -0.05); if (s < 0.38) pos.fin.uniforms.sat.value = 0; }],
   // --- estômago (neon), chiclete com olhinhos, depois o amigo feijão
   [T.f4[1] + 0.1, T.f5[0] + 1.6, E, (t, s) => { const g = E.chiclete.position; voa(s, 1.75, [g.x, g.y + 0.5, g.z + 4.5], [g.x, g.y + 0.25, g.z + 1.4], [g.x, g.y, g.z - 1], [g.x, g.y, g.z], 66); }],
   [T.f5[0] + 1.6, T.f5[0] + 3.3, E, (t, s) => { const g = E.chiclete.position; mira(g.clone().add(V3(0.12, 0.22, lerp(0.95, 0.75, s / 1.7))), g.clone().add(V3(0, 0.06, 0)), 46, s); }],
-  [T.f5[0] + 3.3, T.n2[0], E, (t, s) => { const g = E.chiclete.position; mira(g.clone().add(V3(-0.95, 0.4, 0.4)), g.clone().add(V3(0, -0.05, -0.7)), 56, s, 0.8); }],
+  [T.f5[0] + 3.3, T.n2[0], S, (t, s) => { kSentado(t, pose({ ...SENTA(t), cx: 0.1, bdX: -1.3 + Math.sin(t * 6) * 0.25, bdZ: -0.35, cdX: -1.5 - Math.sin(t * 6 + 1) * 0.3, beX: -0.9, ceX: -1.4, beZ: 0.3 }));
+    fecharMao(K, 0.1, "d"); olhos(K, Math.floor(t * 1.7) % 4 === 0 ? "fechado" : "meio"); falaK(t, 1.2, "fechada");
+    close(K, lerp(1.55, 1.4, s / 1.8), -0.35, -0.1, 42, s, 1, -0.2); }],
   [T.n2[0], T.f6[0], E, (t, s) => { const g = E.chiclete.position; const pula = Math.abs(Math.sin(t * 6)) * 0.08;
     E.amigo.position.set(g.x + 0.42, g.y - 0.02 + Math.abs(Math.sin(t * 6 + 1.5)) * 0.08, g.z + 0.05); E.amigo.rotation.set(0, -0.4 + Math.sin(t * 6) * 0.3, Math.sin(t * 6) * 0.25);
     E.chiclete.position.y += pula; E.chiclete.rotation.z = -Math.sin(t * 6) * 0.25;
     mira(g.clone().add(V3(0.25, 0.2, 1.15)), g.clone().add(V3(0.2, 0.0, 0)), 50, s, 1, Math.sin(t * 3) * 0.06); }],
   // --- "E em poucos dias..." (céu vira galáxia em espiral, sol girando)
-  [T.f6[0], T.pum1, S, (t, s) => { kSentado(t); olhos(K, "meio"); mascando(K, t); gnomo(t); S.ceu.material.map = S.ceuE; S.sol.rotation.z = s * 5;
+  [T.f6[0], T.pum1, S, (t, s) => { kSentado(t); olhos(K, "meio"); falaK(t); gnomo(t); S.ceu.material.map = S.ceuE; S.sol.rotation.z = s * 5;
     voa(s, T.pum1 - T.f6[0], [0.5, 1.0, 6], [0.4, 1.2, 5.5], [1, 14, -40], [0.5, 4, -10], 66, 1, Math.sin(s) * 0.1); const u = pos.fin.uniforms; u.onda.value = 0.4; u.tempo.value = t; }],
   // --- PRRT
   [T.pum1, T.m2[0], S, (t, s) => { kSentado(t); K.position.y = Math.max(0, Math.sin(s * 40)) * 0.015 * (1 - seg(s, 0.1, 0.4)); gnomo(t);
@@ -154,11 +159,11 @@ const PL = [
   // --- correndo no caminho brilhante até o trono (coral: "Ele... sai no banheiro!")
   [T.corre, T.porta + 0.15, S, (t, s) => { gnomo(t); const d = T.porta + 0.15 - T.corre; const k = ease(clamp(s / (d - 0.05)));
     const p = V3(1.9, 0, 1.5).lerp(V3(0.3, 0, -1), clamp(k * 4)).lerp(PATH_FIM, clamp((k - 0.25) / 0.75)); K.position.copy(p); K.rotation.set(0, Math.PI + (k < 0.25 ? 0.5 : 0), 0);
-    aplica(K, pose({ ...andar(s * 3.2, 1.5), cx: 0.35, px: -0.1, beX: -0.4, bdX: 0.6, cdX: -1.2 })); olhos(K, "arregalado"); boca(K, "grito");
+    aplica(K, pose({ ...andar(s * 3.2, 1.5), cx: 0.35, px: -0.1, beX: -0.4, bdX: 0.6, cdX: -1.2 })); olhos(K, "arregalado"); falaK(t, 1.4, "grito");
     for (const tp of [0.15, 0.45, 0.8]) nuvemPum(p.clone().add(V3(0, 0.8, 1.2)), s - tp, 0.5, 4, V3(0, 0, 1));
     mira(p.clone().add(V3(0.35, 1.0, 2.4)), p.clone().add(V3(0, 0.9, -4)), 64, s, 2); }],
   // --- no trono-privada: força, suor, monstro olhando
-  [T.porta + 0.15, T.treme, S, (t, s) => { kevinNoTrono(t); olhos(K, Math.floor(s * 2.5) % 2 ? "fechado" : "arregalado"); boca(K, Math.floor(s * 2.5) % 2 ? "grito" : "fechada"); suando(t, K);
+  [T.porta + 0.15, T.treme, S, (t, s) => { kevinNoTrono(t); olhos(K, Math.floor(s * 2.5) % 2 ? "fechado" : "arregalado"); if (narrando(t)) boca3(K, t, 1.4); else boca(K, Math.floor(s * 2.5) % 2 ? "grito" : "fechada"); suando(t, K);
     monstroOlho(s > 0.8 ? "arregalado" : "aberto"); const h = cabeca(K); mira(V3(0.5, 1.7, -17.9), V3(h.x, h.y + 0.3, h.z), 62, s, 1.5); }, 1.0],
   // --- tremendo: nuvem verde, monstro fecha os olhos, descarga, PLIM
   [T.treme, T.f8[0], S, (t, s) => { kevinNoTrono(t); olhos(K, "fechado"); boca(K, "grito"); const k = 0.03 * (1 - seg(t, T.descarga, T.descarga + 0.4));
@@ -166,10 +171,10 @@ const PL = [
     for (let i = 0; i < 4; i++) nuvemPum(V3(0, 1.6, -20.4), s - i * 0.33, 1.0, 6, V3(0, 1, 0.5));
     voa(s, T.f8[0] - T.treme, [-1.2, 0.6, -14.2], [-0.9, 0.7, -14.8], [0, 2.6, -21], [0, 2.8, -21], 60, 1 + 2 * k / 0.03); }],
   // --- "Ou seja: pode mascar tranquilo."
-  [T.f8[0], T.f9[0], S, (t, s) => { K.position.set(0.2, 0, -17.6); K.rotation.set(0, 0.1, 0); aplica(K, ALIVIO(t)); olhos(K, s < 0.8 ? "fechado" : "meio"); if (s > 0.8) mascando(K, t); else boca(K, "fechada");
+  [T.f8[0], T.f9[0], S, (t, s) => { K.position.set(0.2, 0, -17.6); K.rotation.set(0, 0.1, 0); aplica(K, ALIVIO(t)); olhos(K, s < 0.8 ? "fechado" : "meio"); falaK(t, 1.15, "fechada");
     voa(s, T.f9[0] - T.f8[0], [0.6, 1.4, -15.6], [0.5, 1.45, -16.0], [0.2, 1.3, -17.6], [0.2, 1.4, -17.6], 46); }],
   // --- "Só não engole a caixa inteeeira!" (coral)
-  [T.f9[0], T.enche, S, (t, s) => { K.position.set(0.2, 0, -17.6); K.rotation.set(0, 0.1, 0); aplica(K, DESPEJA(t)); fecharMao(K, 0.6, "d"); olhos(K, "arregalado"); boca(K, "grito");
+  [T.f9[0], T.enche, S, (t, s) => { K.position.set(0.2, 0, -17.6); K.rotation.set(0, 0.1, 0); aplica(K, DESPEJA(t)); fecharMao(K, 0.6, "d"); olhos(K, "arregalado"); falaK(t, 1.4, "grito");
     S.caixa.visible = true; segura(K, "d", S.caixa, 0.05, 2.2, 0.02);
     const h = cabeca(K); const { n, up } = eixos(K); const bocaP = h.clone().addScaledVector(up, -0.07).addScaledVector(n, 0.1);
     S.pedacos.forEach((p, i) => { const f = ((s * 1.6 + i / 9) % 1); p.position.copy(S.caixa.position.clone().lerp(bocaP, f)); p.rotation.set(i + s * 9, i * 2, s * 5); });
@@ -182,7 +187,7 @@ const PL = [
     const h = cabeca(K); const { n } = eixos(K); S.mascara.visible = true; S.mascara.position.copy(h).addScaledVector(n, 0.02); S.mascara.quaternion.setFromUnitVectors(V3(0, 1, 0), n); S.mascara.scale.set(1.15, 1, 1.35);
     close(K, lerp(0.9, 1.4, ease(s / 2.4)), 0.1, 0.05, 44, s, 1); }],
   // --- "Moral da história: nunca confie num sol que sorri."
-  [T.n3[0], T.fim + 1, S, (t, s) => { K.position.set(0.2, 0, -17.6); K.rotation.set(0, 0.1, 0); aplica(K, ALIVIO(t)); S.mascara.visible = true; const h = cabeca(K); const { n } = eixos(K); S.mascara.position.copy(h).addScaledVector(n, 0.02); S.mascara.quaternion.setFromUnitVectors(V3(0, 1, 0), n); S.mascara.scale.set(1.15, 1, 1.35);
+  [T.n3[0], T.fim + 1, S, (t, s) => { K.position.set(0.2, 0, -17.6); K.rotation.set(0, 0.1, 0); aplica(K, ALIVIO(t)); olhos(K, "meio"); falaK(t, 1.2, "fechada");
     solRosto(t > T.sol_ri ? "sorri" : "olha"); const z = seg(t, T.sol_ri, T.sol_ri + 1.2);
     voa(s, T.fim - T.n3[0], [0.4, 1.2, -13], [1.5, 8, -30], [0.2, 4, -40], [4, 26, -75], lerp(60, 26, z)); const u = pos.fin.uniforms; u.onda.value = 0.3 + z * 0.6; u.tempo.value = t; u.quente.value = 0.05 * z; }],
 ];
@@ -212,15 +217,15 @@ function onoma(txt, x, y, px, esc, cor, t0, t, dur = 0.9, rot = 0) {
 function overlay(t) {
   ov.clearRect(0, 0, W, H); ov.imageSmoothingEnabled = false;
   ov.drawImage(graos[Math.floor(t * 24) % 4], 0, 0, W, H);
-  onoma("KEVIN", W / 2, 300, 20, 9, "#d8b0ff", T.n1[0] + 0.15, t, 1.6);
+  onoma("DR. KEVIN", W / 2, 300, 20, 8, "#d8b0ff", T.n1[0] + 0.15, t, 1.6);
   onoma("(emo)", W / 2, 430, 12, 5, "#ff5a9a", T.n1[0] + 1.0, t, 1.0);
   onoma("É O QUÊ?!", W / 2, 1450, 18, 8, "#ffe030", T.m1[0] - 0.05, t, T.m1[1] - T.m1[0] + 0.35, -0.05);
   if (t > Fm && t < T.dun) { const k = Math.min(1, (t - Fm) / 0.15); const b = 1 + Math.sin(t * 18) * 0.02; nuvem(ov, W / 2, 1480, 640, 250, k * b); if (k >= 1) { textoPixel(ov, "7 ANOS", W / 2, 1380, 20, 7, "#d02020"); textoPixel(ov, "NA BARRIGA!", W / 2, 1520, 14, 4, "#141414"); } }
   const tm = T.f4[0] + 0.85;
   if (t > tm && t < T.f4[1] + 0.1) {
     const k = clamp((t - tm) / 0.12); const sc = lerp(2.4, 1, ease(k));
-    ov.save(); ov.translate(W / 2, 760); ov.rotate(-0.18); ov.scale(sc, sc); ov.globalAlpha = 0.92; ov.strokeStyle = "#d01818"; ov.lineWidth = 22; ov.strokeRect(-300, -110, 600, 220); ov.restore(); ov.globalAlpha = 1;
-    if (k >= 1) { ov.save(); ov.translate(W / 2, 760); ov.rotate(-0.18); textoPixel(ov, "MITO!", 0, -95, 22, 11, "#e01c1c"); ov.restore(); }
+    ov.save(); ov.translate(W / 2, 1480); ov.rotate(-0.18); ov.scale(sc, sc); ov.globalAlpha = 0.92; ov.strokeStyle = "#d01818"; ov.lineWidth = 22; ov.strokeRect(-300, -110, 600, 220); ov.restore(); ov.globalAlpha = 1;
+    if (k >= 1) { ov.save(); ov.translate(W / 2, 1480); ov.rotate(-0.18); textoPixel(ov, "MITO!", 0, -95, 22, 11, "#e01c1c"); ov.restore(); }
   }
   onoma("<3", 700, 700, 20, 9, "#ff60b0", T.n2[0] + 1.6, t, 1.4);
   if (t > T.f6[0] && t < T.grilos + 0.4) textoPixel(ov, "2 DIAS DEPOIS...", W / 2, 260, 14, 6, "#fff4c0");

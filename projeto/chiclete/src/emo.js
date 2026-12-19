@@ -51,10 +51,10 @@ function maquiagem(texRosto, olhos, boca) {
   texRosto.needsUpdate = true;
 }
 
-export function criaEmo() {
+export function criaEmo(op = {}) {
   const preto = [12, 10, 16];
   const bon = criaBoneco({ pele: [214, 204, 210], cabelo: preto, camisaTex: camisaCaveira(), calca: 0x141218, sapato: 0x0c0c0e,
-    seed: 21, barba: false, bigode: false, idade: 0, largura: 0.82, olheira: 0.95, iris: [60, 40, 30], mancha: false });
+    seed: 21, mangaLonga: !!op.jaleco, barba: false, bigode: false, idade: 0, largura: 0.82, olheira: 0.95, iris: [60, 40, 30], mancha: false });
   const J = bon.userData.J;
   for (const k in J.rostos) { const [ol, bo] = k.split("_"); maquiagem(J.rostos[k], ol, bo); }
 
@@ -71,9 +71,43 @@ export function criaEmo() {
   for (let i = 0; i < 6; i++) { const a = -1.2 + i * 0.48; const c = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.12, 5), cab); c.position.set(Math.sin(a) * 0.07, 0.29 - Math.abs(a) * 0.03, -0.06 + Math.cos(a) * 0.0); c.rotation.set(-1.0 - Math.cos(a) * 0.3, 0, -Math.sin(a) * 0.8); c.castShadow = true; J.pescoco.add(c); }
   // munhequeiras listradas
   const lista = mat(tex(8, 8, (g) => { for (let y = 0; y < 8; y += 2) { g.fillStyle = "#c01830"; g.fillRect(0, y, 8, 1); g.fillStyle = "#101010"; g.fillRect(0, y + 1, 8, 1); } }), 0xffffff);
-  for (const l of ["e", "d"]) { const w = cyl(0.05, 0.05, 0.08, 8, lista, 0, 0.02, 0, J["pulso" + l]); }
+  if (!op.jaleco) for (const l of ["e", "d"]) { const w = cyl(0.05, 0.05, 0.08, 8, lista, 0, 0.02, 0, J["pulso" + l]); }
   // cinto de tachinhas
   const cinto = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.022, 4, 16), mat(null, 0x101010)); cinto.rotation.x = Math.PI / 2; cinto.scale.set(1.05 * 0.82, 0.72, 1); cinto.position.y = 0.02; J.quadril.add(cinto);
   for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; esfera(0.009, 4, 3, mat(null, 0xd0d4dc), Math.cos(a) * 0.15 * 0.86, 0.02, Math.sin(a) * 0.105, J.quadril); }
+    if (op.jaleco) jaleco(bon);
   return bon;
+}
+
+// jaleco branco de doutor (aberto na frente, mostrando a camiseta de caveira), estetoscópio, crachá e caneta
+function jaleco(bon) {
+  const J = bon.userData.J, L = 0.82;
+  const branco = mat(tex(32, 32, (g) => { noise(g, 32, 32, [236, 236, 240], 6, 611, 2); g.fillStyle = "rgba(120,120,150,0.18)"; for (let y = 0; y < 32; y += 8) g.fillRect(0, y, 32, 1); }), 0xffffff);
+  branco.side = THREE.DoubleSide;
+  const camisa = J.coluna.children[0].material;
+  // mangas brancas: troca o material da camiseta nos braços
+  for (const l of ["e", "d"]) J["ombro" + l].traverse((o) => { if (o.isMesh && o.material === camisa) o.material = branco; });
+  // corpo do jaleco: torno aberto na frente, descendo até o meio da coxa
+  const perfil = [[0.2, -0.42], [0.19, -0.2], [0.176, 0.0], [0.172, 0.1], [0.168, 0.24], [0.188, 0.38], [0.212, 0.47], [0.206, 0.53], [0.16, 0.578], [0.085, 0.605]].map(([r, y]) => new THREE.Vector2(r * L, y));
+  const abre = 0.62, g = new THREE.LatheGeometry(perfil, 18, abre, Math.PI * 2 - abre * 2); g.scale(1.1, 1, 0.7);
+  const corpo = new THREE.Mesh(g, branco); corpo.castShadow = true; J.coluna.add(corpo);
+  // lapelas
+  for (const sx of [-1, 1]) {
+    const lap = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.15, 0.012), branco);
+    lap.position.set(sx * 0.062, 0.5, 0.1); lap.rotation.set(-0.35, sx * 0.4, sx * 0.5); J.coluna.add(lap);
+  }
+  // gola alta do jaleco em volta do pescoço
+  const gola = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.085, 0.11, 12, 1, true, 0.7, Math.PI * 2 - 1.4), branco);
+  gola.position.y = 0.62; J.coluna.add(gola);
+  // bolso com caneta + crachá "DR. KEVIN"
+  const bolso = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.06, 0.006), branco); bolso.position.set(-0.105, 0.36, 0.118); bolso.rotation.y = -0.45; J.coluna.add(bolso);
+  const caneta = cyl(0.006, 0.006, 0.07, 5, mat(null, 0x7a20c0), -0.095, 0.4, 0.122, J.coluna);
+  const cracha = new THREE.Mesh(new THREE.PlaneGeometry(0.075, 0.035), mat(tex(48, 24, (k) => { k.fillStyle = "#f4f4f8"; k.fillRect(0, 0, 48, 24); k.fillStyle = "#7a20c0"; k.fillRect(0, 0, 48, 6); k.fillStyle = "#141018"; k.font = "bold 8px monospace"; k.fillText("DR.KEVIN", 3, 16); k.fillStyle = "#c01830"; k.fillRect(3, 19, 20, 2); }), 0xffffff));
+  cracha.position.set(0.108, 0.37, 0.122); cracha.rotation.y = 0.45; J.coluna.add(cracha);
+  // estetoscópio no pescoço
+  const metal = mat(null, 0x2a2a34), prata = mat(null, 0xc8ccd4);
+  const tubo = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.008, 5, 18, Math.PI * 1.15), metal);
+  tubo.position.set(0, 0.5, 0.06); tubo.rotation.set(0.35, 0, Math.PI + Math.PI * -0.075); J.coluna.add(tubo);
+  for (const sx of [-1, 1]) { const p = cyl(0.007, 0.007, 0.16, 5, metal, sx * 0.075, 0.4, 0.105, J.coluna); p.rotation.z = sx * 0.15; }
+  const disco = cyl(0.022, 0.022, 0.01, 10, prata, 0.06, 0.31, 0.125, J.coluna); disco.rotation.x = Math.PI / 2;
 }

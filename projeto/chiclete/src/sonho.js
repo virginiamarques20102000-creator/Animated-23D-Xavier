@@ -118,7 +118,7 @@ function esferaRosto(r, matFrente, matTras) {
   return new THREE.Mesh(g, [matFrente, matTras]);
 }
 
-export function criaSonho() {
+export function criaSonho(op = {}) {
   const cena = new THREE.Scene();
   cena.background = new THREE.Color(0x0c0624);
   cena.fog = new THREE.FogExp2(0x160a3a, 0.013);
@@ -224,7 +224,7 @@ export function criaSonho() {
   const maeLuz = new THREE.PointLight(0xffd0a0, 0, 80, 1.0); maeLuz.position.set(-1, 22, -25); cena.add(maeLuz);
 
   // Kevin
-  const kevin = criaEmo(); kevin.position.set(1.9, 0, 1.5); cena.add(kevin);
+  const kevin = criaEmo({ jaleco: op.jaleco ?? true }); kevin.position.set(1.9, 0, 1.5); cena.add(kevin);
 
   // objetos de cena: bola de chiclete, caixa, pedacinhos, pum, suor, máscara
   const rosa = mat(null, 0xff6fae, { emissive: 0x501830, transp: true, opacity: 0.93, solo: 1 });

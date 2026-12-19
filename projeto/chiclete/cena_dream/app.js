@@ -30515,7 +30515,7 @@ function maquiagem(texRosto, olhos2, boca2) {
   g.fillRect(96, 53, 2, 2);
   texRosto.needsUpdate = true;
 }
-function criaEmo() {
+function criaEmo(op = {}) {
   const preto = [12, 10, 16];
   const bon = criaBoneco({
     pele: [214, 204, 210],
@@ -30524,6 +30524,7 @@ function criaEmo() {
     calca: 1315352,
     sapato: 789518,
     seed: 21,
+    mangaLonga: !!op.jaleco,
     barba: false,
     bigode: false,
     idade: 0,
@@ -30566,7 +30567,7 @@ function criaEmo() {
       g.fillRect(0, y + 1, 8, 1);
     }
   }), 16777215);
-  for (const l of ["e", "d"]) {
+  if (!op.jaleco) for (const l of ["e", "d"]) {
     const w = cyl(0.05, 0.05, 0.08, 8, lista, 0, 0.02, 0, J["pulso" + l]);
   }
   const cinto = new Mesh(new TorusGeometry(0.15, 0.022, 4, 16), mat(null, 1052688));
@@ -30578,7 +30579,66 @@ function criaEmo() {
     const a = i / 12 * Math.PI * 2;
     esfera(9e-3, 4, 3, mat(null, 13685980), Math.cos(a) * 0.15 * 0.86, 0.02, Math.sin(a) * 0.105, J.quadril);
   }
+  if (op.jaleco) jaleco(bon);
   return bon;
+}
+function jaleco(bon) {
+  const J = bon.userData.J, L = 0.82;
+  const branco = mat(tex(32, 32, (g2) => {
+    noise(g2, 32, 32, [236, 236, 240], 6, 611, 2);
+    g2.fillStyle = "rgba(120,120,150,0.18)";
+    for (let y = 0; y < 32; y += 8) g2.fillRect(0, y, 32, 1);
+  }), 16777215);
+  branco.side = DoubleSide;
+  const camisa = J.coluna.children[0].material;
+  for (const l of ["e", "d"]) J["ombro" + l].traverse((o) => {
+    if (o.isMesh && o.material === camisa) o.material = branco;
+  });
+  const perfil = [[0.2, -0.42], [0.19, -0.2], [0.176, 0], [0.172, 0.1], [0.168, 0.24], [0.188, 0.38], [0.212, 0.47], [0.206, 0.53], [0.16, 0.578], [0.085, 0.605]].map(([r2, y]) => new Vector2(r2 * L, y));
+  const abre = 0.62, g = new LatheGeometry(perfil, 18, abre, Math.PI * 2 - abre * 2);
+  g.scale(1.1, 1, 0.7);
+  const corpo = new Mesh(g, branco);
+  corpo.castShadow = true;
+  J.coluna.add(corpo);
+  for (const sx of [-1, 1]) {
+    const lap = new Mesh(new BoxGeometry(0.045, 0.15, 0.012), branco);
+    lap.position.set(sx * 0.062, 0.5, 0.1);
+    lap.rotation.set(-0.35, sx * 0.4, sx * 0.5);
+    J.coluna.add(lap);
+  }
+  const gola = new Mesh(new CylinderGeometry(0.075, 0.085, 0.07, 12, 1, true, 0.7, Math.PI * 2 - 1.4), branco);
+  gola.position.y = 0.6;
+  J.coluna.add(gola);
+  const bolso = new Mesh(new BoxGeometry(0.07, 0.06, 6e-3), branco);
+  bolso.position.set(-0.105, 0.36, 0.118);
+  bolso.rotation.y = -0.45;
+  J.coluna.add(bolso);
+  const caneta = cyl(6e-3, 6e-3, 0.07, 5, mat(null, 8003776), -0.095, 0.4, 0.122, J.coluna);
+  const cracha = new Mesh(new PlaneGeometry(0.075, 0.035), mat(tex(48, 24, (k) => {
+    k.fillStyle = "#f4f4f8";
+    k.fillRect(0, 0, 48, 24);
+    k.fillStyle = "#7a20c0";
+    k.fillRect(0, 0, 48, 6);
+    k.fillStyle = "#141018";
+    k.font = "bold 8px monospace";
+    k.fillText("DR.KEVIN", 3, 16);
+    k.fillStyle = "#c01830";
+    k.fillRect(3, 19, 20, 2);
+  }), 16777215));
+  cracha.position.set(0.108, 0.37, 0.122);
+  cracha.rotation.y = 0.45;
+  J.coluna.add(cracha);
+  const metal = mat(null, 2763316), prata = mat(null, 13159636);
+  const tubo = new Mesh(new TorusGeometry(0.085, 8e-3, 5, 18, Math.PI * 1.15), metal);
+  tubo.position.set(0, 0.5, 0.06);
+  tubo.rotation.set(0.35, 0, Math.PI + Math.PI * -0.075);
+  J.coluna.add(tubo);
+  for (const sx of [-1, 1]) {
+    const p = cyl(7e-3, 7e-3, 0.16, 5, metal, sx * 0.075, 0.4, 0.105, J.coluna);
+    p.rotation.z = sx * 0.15;
+  }
+  const disco = cyl(0.022, 0.022, 0.01, 10, prata, 0.06, 0.31, 0.125, J.coluna);
+  disco.rotation.x = Math.PI / 2;
 }
 
 // src/sonho.js
@@ -30840,7 +30900,7 @@ function esferaRosto(r2, matFrente, matTras) {
   g.computeVertexNormals();
   return new Mesh(g, [matFrente, matTras]);
 }
-function criaSonho() {
+function criaSonho(op = {}) {
   const cena = new Scene();
   cena.background = new Color(788004);
   cena.fog = new FogExp2(1444410, 0.013);
@@ -31100,7 +31160,7 @@ function criaSonho() {
   const maeLuz = new PointLight(16765088, 0, 80, 1);
   maeLuz.position.set(-1, 22, -25);
   cena.add(maeLuz);
-  const kevin = criaEmo();
+  const kevin = criaEmo({ jaleco: op.jaleco ?? true });
   kevin.position.set(1.9, 0, 1.5);
   cena.add(kevin);
   const rosa = mat(null, 16740270, { emissive: 5249072, transp: true, opacity: 0.93, solo: 1 });
@@ -31327,6 +31387,13 @@ function boca3(bon, t, f = 1) {
   const v = env(t) * f;
   boca(bon, v > 0.55 ? "grito" : v > 0.18 ? "aberta" : "fechada");
 }
+var NARRA = ["n1", "f4", "f5", "n2", "f6", "f7", "f8", "f9", "n3"];
+var narrando = (t) => NARRA.some((k) => t >= T[k][0] - 0.05 && t <= T[k][1] + 0.05);
+function falaK(t, f = 1.15, senao = "masca") {
+  if (narrando(t)) boca3(K, t, f);
+  else if (senao === "masca") mascando(K, t);
+  else boca(K, senao);
+}
 function mascando(bon, t) {
   boca(bon, Math.floor(t * 4) % 2 ? "aberta" : "fechada");
 }
@@ -31461,15 +31528,15 @@ var PL = [
   }],
   // --- "Esse é o Kevin. Ele é emo, não dorme há três dias..."
   [T.n1[0], T.n1[0] + 2.9, S, (t, s) => {
-    kSentado(t);
-    mascando(K, t);
+    kSentado(t, pose({ ...SENTA(t), bdX: -0.9 - Math.sin(t * 5) * 0.15, cdX: -1.6, bdZ: -0.2 }));
+    falaK(t);
     olhos(K, Math.floor(t * 1.3) % 5 === 0 ? "fechado" : "meio");
     close(K, lerp2(1.1, 0.75, ease(s / 2.9)), 0.15, 0, 40, s, 1.5, 0, Math.sin(t * 0.8) * 0.05);
   }],
   [T.n1[0] + 2.9, T.sol_olha, S, (t, s) => {
     kSentado(t);
     olhos(K, "meio");
-    mascando(K, t);
+    falaK(t);
     voa(s, T.sol_olha - T.n1[0] - 2.9, [2.5, 1.3, 2.6], [2.4, 1.35, 2.3], [3, 20, -70], [3.5, 24, -72], 55);
   }],
   [T.sol_olha, T.f1[0], S, (t, s) => {
@@ -31568,9 +31635,8 @@ var PL = [
   [T.scratch, T.f4[1] + 0.1, S, (t, s) => {
     kSentado(t, mistura(LEMBRA(t), SENTA(t), seg(s, 0.6, 1.1)));
     olhos(K, s < 1 ? "arregalado" : "meio");
-    if (s > 1) mascando(K, t);
-    else boca(K, "fechada");
-    voa(s, 2, [2.9, 1.3, 3.1], [2.7, 1.25, 2.8], [1.9, 1.1, 1.5], [1.9, 1.15, 1.5], 46);
+    falaK(t, 1.15, "fechada");
+    close(K, lerp2(1.3, 0.95, ease(clamp2(s / 2))), 0.15, 0, 42, s, 1.2, -0.05);
     if (s < 0.38) pos.fin.uniforms.sat.value = 0;
   }],
   // --- estômago (neon), chiclete com olhinhos, depois o amigo feijão
@@ -31582,9 +31648,12 @@ var PL = [
     const g = E.chiclete.position;
     mira(g.clone().add(V3(0.12, 0.22, lerp2(0.95, 0.75, s / 1.7))), g.clone().add(V3(0, 0.06, 0)), 46, s);
   }],
-  [T.f5[0] + 3.3, T.n2[0], E, (t, s) => {
-    const g = E.chiclete.position;
-    mira(g.clone().add(V3(-0.95, 0.4, 0.4)), g.clone().add(V3(0, -0.05, -0.7)), 56, s, 0.8);
+  [T.f5[0] + 3.3, T.n2[0], S, (t, s) => {
+    kSentado(t, pose({ ...SENTA(t), cx: 0.1, bdX: -1.3 + Math.sin(t * 6) * 0.25, bdZ: -0.35, cdX: -1.5 - Math.sin(t * 6 + 1) * 0.3, beX: -0.9, ceX: -1.4, beZ: 0.3 }));
+    fecharMao(K, 0.1, "d");
+    olhos(K, Math.floor(t * 1.7) % 4 === 0 ? "fechado" : "meio");
+    falaK(t, 1.2, "fechada");
+    close(K, lerp2(1.55, 1.4, s / 1.8), -0.35, -0.1, 42, s, 1, -0.2);
   }],
   [T.n2[0], T.f6[0], E, (t, s) => {
     const g = E.chiclete.position;
@@ -31599,7 +31668,7 @@ var PL = [
   [T.f6[0], T.pum1, S, (t, s) => {
     kSentado(t);
     olhos(K, "meio");
-    mascando(K, t);
+    falaK(t);
     gnomo(t);
     S.ceu.material.map = S.ceuE;
     S.sol.rotation.z = s * 5;
@@ -31647,7 +31716,7 @@ var PL = [
     K.rotation.set(0, Math.PI + (k < 0.25 ? 0.5 : 0), 0);
     aplica(K, pose({ ...andar(s * 3.2, 1.5), cx: 0.35, px: -0.1, beX: -0.4, bdX: 0.6, cdX: -1.2 }));
     olhos(K, "arregalado");
-    boca(K, "grito");
+    falaK(t, 1.4, "grito");
     for (const tp of [0.15, 0.45, 0.8]) nuvemPum(p.clone().add(V3(0, 0.8, 1.2)), s - tp, 0.5, 4, V3(0, 0, 1));
     mira(p.clone().add(V3(0.35, 1, 2.4)), p.clone().add(V3(0, 0.9, -4)), 64, s, 2);
   }],
@@ -31655,7 +31724,8 @@ var PL = [
   [T.porta + 0.15, T.treme, S, (t, s) => {
     kevinNoTrono(t);
     olhos(K, Math.floor(s * 2.5) % 2 ? "fechado" : "arregalado");
-    boca(K, Math.floor(s * 2.5) % 2 ? "grito" : "fechada");
+    if (narrando(t)) boca3(K, t, 1.4);
+    else boca(K, Math.floor(s * 2.5) % 2 ? "grito" : "fechada");
     suando(t, K);
     monstroOlho(s > 0.8 ? "arregalado" : "aberto");
     const h = cabeca(K);
@@ -31678,8 +31748,7 @@ var PL = [
     K.rotation.set(0, 0.1, 0);
     aplica(K, ALIVIO(t));
     olhos(K, s < 0.8 ? "fechado" : "meio");
-    if (s > 0.8) mascando(K, t);
-    else boca(K, "fechada");
+    falaK(t, 1.15, "fechada");
     voa(s, T.f9[0] - T.f8[0], [0.6, 1.4, -15.6], [0.5, 1.45, -16], [0.2, 1.3, -17.6], [0.2, 1.4, -17.6], 46);
   }],
   // --- "Só não engole a caixa inteeeira!" (coral)
@@ -31689,7 +31758,7 @@ var PL = [
     aplica(K, DESPEJA(t));
     fecharMao(K, 0.6, "d");
     olhos(K, "arregalado");
-    boca(K, "grito");
+    falaK(t, 1.4, "grito");
     S.caixa.visible = true;
     segura(K, "d", S.caixa, 0.05, 2.2, 0.02);
     const h = cabeca(K);
@@ -31730,12 +31799,8 @@ var PL = [
     K.position.set(0.2, 0, -17.6);
     K.rotation.set(0, 0.1, 0);
     aplica(K, ALIVIO(t));
-    S.mascara.visible = true;
-    const h = cabeca(K);
-    const { n } = eixos(K);
-    S.mascara.position.copy(h).addScaledVector(n, 0.02);
-    S.mascara.quaternion.setFromUnitVectors(V3(0, 1, 0), n);
-    S.mascara.scale.set(1.15, 1, 1.35);
+    olhos(K, "meio");
+    falaK(t, 1.2, "fechada");
     solRosto(t > T.sol_ri ? "sorri" : "olha");
     const z = seg(t, T.sol_ri, T.sol_ri + 1.2);
     voa(s, T.fim - T.n3[0], [0.4, 1.2, -13], [1.5, 8, -30], [0.2, 4, -40], [4, 26, -75], lerp2(60, 26, z));
@@ -31797,7 +31862,7 @@ function overlay(t) {
   ov.clearRect(0, 0, W, H);
   ov.imageSmoothingEnabled = false;
   ov.drawImage(graos[Math.floor(t * 24) % 4], 0, 0, W, H);
-  onoma("KEVIN", W / 2, 300, 20, 9, "#d8b0ff", T.n1[0] + 0.15, t, 1.6);
+  onoma("DR. KEVIN", W / 2, 300, 20, 8, "#d8b0ff", T.n1[0] + 0.15, t, 1.6);
   onoma("(emo)", W / 2, 430, 12, 5, "#ff5a9a", T.n1[0] + 1, t, 1);
   onoma("\xC9 O QU\xCA?!", W / 2, 1450, 18, 8, "#ffe030", T.m1[0] - 0.05, t, T.m1[1] - T.m1[0] + 0.35, -0.05);
   if (t > Fm && t < T.dun) {
@@ -31814,7 +31879,7 @@ function overlay(t) {
     const k = clamp2((t - tm) / 0.12);
     const sc = lerp2(2.4, 1, ease(k));
     ov.save();
-    ov.translate(W / 2, 760);
+    ov.translate(W / 2, 1480);
     ov.rotate(-0.18);
     ov.scale(sc, sc);
     ov.globalAlpha = 0.92;
@@ -31825,7 +31890,7 @@ function overlay(t) {
     ov.globalAlpha = 1;
     if (k >= 1) {
       ov.save();
-      ov.translate(W / 2, 760);
+      ov.translate(W / 2, 1480);
       ov.rotate(-0.18);
       textoPixel(ov, "MITO!", 0, -95, 22, 11, "#e01c1c");
       ov.restore();
