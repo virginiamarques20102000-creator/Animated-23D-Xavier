@@ -14388,6 +14388,91 @@ var RawShaderMaterial = class extends ShaderMaterial {
     this.type = "RawShaderMaterial";
   }
 };
+var MeshStandardMaterial = class extends Material {
+  /**
+   * Constructs a new mesh standard material.
+   *
+   * @param {Object} [parameters] - An object with one or more properties
+   * defining the material's appearance. Any property of the material
+   * (including any property from inherited materials) can be passed
+   * in here. Color values can be passed any type of value accepted
+   * by {@link Color#set}.
+   */
+  constructor(parameters) {
+    super();
+    this.isMeshStandardMaterial = true;
+    this.type = "MeshStandardMaterial";
+    this.defines = { "STANDARD": "" };
+    this.color = new Color(16777215);
+    this.roughness = 1;
+    this.metalness = 0;
+    this.map = null;
+    this.lightMap = null;
+    this.lightMapIntensity = 1;
+    this.aoMap = null;
+    this.aoMapIntensity = 1;
+    this.emissive = new Color(0);
+    this.emissiveIntensity = 1;
+    this.emissiveMap = null;
+    this.bumpMap = null;
+    this.bumpScale = 1;
+    this.normalMap = null;
+    this.normalMapType = TangentSpaceNormalMap;
+    this.normalScale = new Vector2(1, 1);
+    this.displacementMap = null;
+    this.displacementScale = 1;
+    this.displacementBias = 0;
+    this.roughnessMap = null;
+    this.metalnessMap = null;
+    this.alphaMap = null;
+    this.envMap = null;
+    this.envMapRotation = new Euler();
+    this.envMapIntensity = 1;
+    this.wireframe = false;
+    this.wireframeLinewidth = 1;
+    this.wireframeLinecap = "round";
+    this.wireframeLinejoin = "round";
+    this.flatShading = false;
+    this.fog = true;
+    this.setValues(parameters);
+  }
+  copy(source) {
+    super.copy(source);
+    this.defines = { "STANDARD": "" };
+    this.color.copy(source.color);
+    this.roughness = source.roughness;
+    this.metalness = source.metalness;
+    this.map = source.map;
+    this.lightMap = source.lightMap;
+    this.lightMapIntensity = source.lightMapIntensity;
+    this.aoMap = source.aoMap;
+    this.aoMapIntensity = source.aoMapIntensity;
+    this.emissive.copy(source.emissive);
+    this.emissiveMap = source.emissiveMap;
+    this.emissiveIntensity = source.emissiveIntensity;
+    this.bumpMap = source.bumpMap;
+    this.bumpScale = source.bumpScale;
+    this.normalMap = source.normalMap;
+    this.normalMapType = source.normalMapType;
+    this.normalScale.copy(source.normalScale);
+    this.displacementMap = source.displacementMap;
+    this.displacementScale = source.displacementScale;
+    this.displacementBias = source.displacementBias;
+    this.roughnessMap = source.roughnessMap;
+    this.metalnessMap = source.metalnessMap;
+    this.alphaMap = source.alphaMap;
+    this.envMap = source.envMap;
+    this.envMapRotation.copy(source.envMapRotation);
+    this.envMapIntensity = source.envMapIntensity;
+    this.wireframe = source.wireframe;
+    this.wireframeLinewidth = source.wireframeLinewidth;
+    this.wireframeLinecap = source.wireframeLinecap;
+    this.wireframeLinejoin = source.wireframeLinejoin;
+    this.flatShading = source.flatShading;
+    this.fog = source.fog;
+    return this;
+  }
+};
 var MeshLambertMaterial = class extends Material {
   /**
    * Constructs a new mesh lambert material.
@@ -30155,25 +30240,25 @@ function criaBoneco(o) {
   }), 16777215);
   const sapato = mat(null, o.sapato);
   const cabelo = mat(tex(16, 16, (g) => noise(g, 16, 16, o.cabelo, 22, o.seed + 4, 1)), 16777215);
-  const L = o.largura;
+  const L2 = o.largura;
   const raiz = new Group();
   const quadril = new Group();
   quadril.position.y = 0.95;
   raiz.add(quadril);
   const pelve = new Mesh(new SphereGeometry(0.17, 10, 7), calca);
-  pelve.scale.set(1.05 * L, 0.65, 0.72);
+  pelve.scale.set(1.05 * L2, 0.65, 0.72);
   quadril.add(sh(pelve));
   const coluna = new Group();
   coluna.position.y = 0.04;
   quadril.add(coluna);
-  const perfil = [[0, -0.02], [0.155, -0.02], [0.168, 0.1], [0.16, 0.24], [0.178, 0.38], [0.2, 0.47], [0.195, 0.53], [0.15, 0.575], [0.065, 0.6], [0, 0.6]].map(([r2, y]) => new Vector2(r2 * L, y));
+  const perfil = [[0, -0.02], [0.155, -0.02], [0.168, 0.1], [0.16, 0.24], [0.178, 0.38], [0.2, 0.47], [0.195, 0.53], [0.15, 0.575], [0.065, 0.6], [0, 0.6]].map(([r2, y]) => new Vector2(r2 * L2, y));
   const tg = new LatheGeometry(perfil, 12);
   tg.scale(1.1, 1, 0.66);
   coluna.add(sh(new Mesh(tg, camisa)));
   if (o.barriga) {
     const bb = new Mesh(new SphereGeometry(0.15, 9, 6), camisa);
     bb.position.set(0, 0.14, 0.05);
-    bb.scale.set(1.1 * L, 1, 0.8 * o.barriga);
+    bb.scale.set(1.1 * L2, 1, 0.8 * o.barriga);
     coluna.add(sh(bb));
   }
   const gola = new Mesh(new TorusGeometry(0.068, 0.016, 5, 12), camisa);
@@ -30248,7 +30333,7 @@ function criaBoneco(o) {
   const J = { raiz, quadril, coluna, pescoco, cab, matRosto, rostos, olhar: "aberto", boca: "fechada" };
   for (const [lado, sx] of [["e", 1], ["d", -1]]) {
     const ombro = new Group();
-    ombro.position.set(0.195 * sx * L, 0.49, 0);
+    ombro.position.set(0.195 * sx * L2, 0.49, 0);
     coluna.add(ombro);
     const capO = new Mesh(new SphereGeometry(0.072, 9, 7), camisa);
     capO.scale.set(1, 0.9, 0.9);
@@ -30286,9 +30371,9 @@ function criaBoneco(o) {
     mao.add(pol);
     pol.add(capsula(0.01, 0.026, pele, -0.02, [1, 1, 1], 6));
     const coxa = new Group();
-    coxa.position.set(0.095 * sx * L, -0.03, 0);
+    coxa.position.set(0.095 * sx * L2, -0.03, 0);
     quadril.add(coxa);
-    coxa.add(capsula(0.078, 0.32, calca, -0.22, [L, 1, 1]));
+    coxa.add(capsula(0.078, 0.32, calca, -0.22, [L2, 1, 1]));
     const joelho = new Group();
     joelho.position.y = -0.45;
     coxa.add(joelho);
@@ -30583,7 +30668,7 @@ function criaEmo(op = {}) {
   return bon;
 }
 function jaleco(bon) {
-  const J = bon.userData.J, L = 0.82;
+  const J = bon.userData.J, L2 = 0.82;
   const branco = mat(tex(32, 32, (g2) => {
     noise(g2, 32, 32, [236, 236, 240], 6, 611, 2);
     g2.fillStyle = "rgba(120,120,150,0.18)";
@@ -30594,7 +30679,7 @@ function jaleco(bon) {
   for (const l of ["e", "d"]) J["ombro" + l].traverse((o) => {
     if (o.isMesh && o.material === camisa) o.material = branco;
   });
-  const perfil = [[0.2, -0.42], [0.19, -0.2], [0.176, 0], [0.172, 0.1], [0.168, 0.24], [0.188, 0.38], [0.212, 0.47], [0.206, 0.53], [0.16, 0.578], [0.085, 0.605]].map(([r2, y]) => new Vector2(r2 * L, y));
+  const perfil = [[0.2, -0.42], [0.19, -0.2], [0.176, 0], [0.172, 0.1], [0.168, 0.24], [0.188, 0.38], [0.212, 0.47], [0.206, 0.53], [0.16, 0.578], [0.085, 0.605]].map(([r2, y]) => new Vector2(r2 * L2, y));
   const abre = 0.62, g = new LatheGeometry(perfil, 18, abre, Math.PI * 2 - abre * 2);
   g.scale(1.1, 1, 0.7);
   const corpo = new Mesh(g, branco);
@@ -30606,8 +30691,8 @@ function jaleco(bon) {
     lap.rotation.set(-0.35, sx * 0.4, sx * 0.5);
     J.coluna.add(lap);
   }
-  const gola = new Mesh(new CylinderGeometry(0.075, 0.085, 0.07, 12, 1, true, 0.7, Math.PI * 2 - 1.4), branco);
-  gola.position.y = 0.6;
+  const gola = new Mesh(new CylinderGeometry(0.07, 0.085, 0.11, 12, 1, true, 0.7, Math.PI * 2 - 1.4), branco);
+  gola.position.y = 0.62;
   J.coluna.add(gola);
   const bolso = new Mesh(new BoxGeometry(0.07, 0.06, 6e-3), branco);
   bolso.position.set(-0.105, 0.36, 0.118);
@@ -30621,7 +30706,7 @@ function jaleco(bon) {
     k.fillRect(0, 0, 48, 6);
     k.fillStyle = "#141018";
     k.font = "bold 8px monospace";
-    k.fillText("DR.KEVIN", 3, 16);
+    k.fillText("DR. EMO", 4, 16);
     k.fillStyle = "#c01830";
     k.fillRect(3, 19, 20, 2);
   }), 16777215));
@@ -30639,6 +30724,136 @@ function jaleco(bon) {
   }
   const disco = cyl(0.022, 0.022, 0.01, 10, prata, 0.06, 0.31, 0.125, J.coluna);
   disco.rotation.x = Math.PI / 2;
+}
+
+// src/kevin.js
+function rostoKevin(texRosto, olhos2, boca2) {
+  const g = texRosto.image.getContext("2d");
+  const R = rng(77);
+  g.fillStyle = "rgba(255,255,230,0.18)";
+  g.beginPath();
+  g.ellipse(64, 40, 26, 8, 0, 0, 7);
+  g.fill();
+  g.beginPath();
+  g.ellipse(64, 92, 4, 10, 0, 0, 7);
+  g.fill();
+  const lugares = [[40, 34], [52, 28], [80, 36], [92, 44], [30, 92], [36, 100], [96, 96], [100, 108], [88, 116], [44, 120], [64, 140], [58, 148], [74, 136], [26, 80], [106, 84], [70, 22], [48, 46], [86, 24]];
+  for (const [x, y] of lugares) {
+    const r2 = 2.2 + R() * 2.2;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r2 * 2.2);
+    gr.addColorStop(0, "rgba(215,40,40,0.95)");
+    gr.addColorStop(0.5, "rgba(200,60,60,0.55)");
+    gr.addColorStop(1, "rgba(200,60,60,0)");
+    g.fillStyle = gr;
+    g.beginPath();
+    g.arc(x, y, r2 * 2.2, 0, 7);
+    g.fill();
+    if (R() < 0.6) {
+      g.fillStyle = "rgba(255,250,215,0.95)";
+      g.beginPath();
+      g.arc(x - 0.4, y - 0.4, r2 * 0.45, 0, 7);
+      g.fill();
+    }
+  }
+  for (const s of [-1, 1]) {
+    const ex = 64 + s * 23, ey = 72;
+    g.strokeStyle = "rgba(20,14,20,0.55)";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.ellipse(ex, ey + 1, 12, olhos2 === "arregalado" ? 8 : olhos2 === "fechado" ? 1.5 : 5.5, 0, 0, 7);
+    g.stroke();
+    g.fillStyle = "rgba(20,14,20,0.35)";
+    g.fillRect(ex - s * 2, ey + 6, 2, 7);
+  }
+  g.fillStyle = "rgba(40,28,18,0.9)";
+  for (let x = 34; x < 94; x += 2) g.fillRect(x, 57 + Math.sin((x - 34) / 60 * Math.PI) * -3 + (x % 6 === 0 ? 1 : 0), 2, 5);
+  g.fillStyle = "rgba(150,200,40,0.95)";
+  g.beginPath();
+  g.ellipse(57, 109, 3, 5, 0, 0, 7);
+  g.fill();
+  g.fillStyle = "rgba(220,255,140,0.8)";
+  g.fillRect(56, 106, 1, 3);
+  if (boca2 !== "fechada") {
+    g.fillStyle = "#c8ccd4";
+    g.fillRect(52, 124, 24, 2);
+    for (let x = 54; x < 76; x += 5) g.fillRect(x, 123, 2, 4);
+  }
+  texRosto.needsUpdate = true;
+}
+function criaKevin() {
+  const cabelo = [58, 44, 30];
+  const bon = criaBoneco({
+    pele: [222, 204, 170],
+    cabelo,
+    camisaTex: camisaCaveira(),
+    calca: 1845828,
+    sapato: 789518,
+    seed: 33,
+    barba: false,
+    bigode: false,
+    idade: 0,
+    largura: 0.8,
+    olheira: 0.9,
+    iris: [70, 90, 40],
+    mancha: false,
+    topete: 1.15
+  });
+  const J = bon.userData.J;
+  for (const k in J.rostos) {
+    const [ol, bo] = k.split("_");
+    rostoKevin(J.rostos[k], ol, bo);
+  }
+  J.pescoco.scale.setScalar(1.08);
+  J.pescoco.children.forEach((o) => {
+    if (o.geometry && o.geometry.parameters && o.geometry.parameters.radius === 0.03) {
+      o.scale.set(0.5, 1.9, 1.6);
+      o.rotation.y = Math.sign(o.position.x) * 0.9;
+      o.position.x *= 1.08;
+    }
+  });
+  const seb = mat(tex(16, 16, (g) => noise(g, 16, 16, cabelo, 20, 801, 1)), 16777215);
+  const verde = mat(null, 7000096, { emissive: 1718784 });
+  const R = rng(5);
+  for (let i = 0; i < 13; i++) {
+    const a = i / 13 * Math.PI * 2, inc = 0.5 + R() * 0.4;
+    const c = new Mesh(new ConeGeometry(0.026, 0.11 + R() * 0.05, 5), seb);
+    c.position.set(Math.sin(a) * 0.075, 0.3 + Math.cos(a) * 0.01, Math.cos(a) * 0.06 - 0.01);
+    c.rotation.set(Math.cos(a) * inc, 0, -Math.sin(a) * inc);
+    c.castShadow = true;
+    J.pescoco.add(c);
+    const p = new Mesh(new ConeGeometry(0.011, 0.04, 4), verde);
+    p.position.y = 0.06;
+    c.add(p);
+  }
+  const mel = new Group();
+  mel.position.set(-0.02, 0.185, 0.128);
+  J.pescoco.add(mel);
+  const gosma = mat(null, 10145840, { emissive: 2112e3 });
+  gosma.transparent = true;
+  gosma.opacity = 0.9;
+  const fio = new Mesh(new CylinderGeometry(6e-3, 9e-3, 1, 6), gosma);
+  fio.position.y = -0.5;
+  const haste = new Group();
+  haste.add(fio);
+  mel.add(haste);
+  const pinga = new Mesh(new SphereGeometry(0.013, 7, 5), gosma);
+  pinga.scale.set(1, 1.3, 1);
+  mel.add(pinga);
+  bon.userData.meleca = (comp) => {
+    haste.scale.y = Math.max(comp, 1e-3);
+    pinga.position.y = -comp;
+  };
+  bon.userData.meleca(0.05);
+  const lista = mat(tex(8, 8, (g) => {
+    for (let y = 0; y < 8; y += 2) {
+      g.fillStyle = "#c01830";
+      g.fillRect(0, y, 8, 1);
+      g.fillStyle = "#101010";
+      g.fillRect(0, y + 1, 8, 1);
+    }
+  }), 16777215);
+  for (const l of ["e", "d"]) cyl(0.05, 0.05, 0.08, 8, lista, 0, 0.02, 0, J["pulso" + l]);
+  return bon;
 }
 
 // src/sonho.js
@@ -31160,7 +31375,7 @@ function criaSonho(op = {}) {
   const maeLuz = new PointLight(16765088, 0, 80, 1);
   maeLuz.position.set(-1, 22, -25);
   cena.add(maeLuz);
-  const kevin = criaEmo({ jaleco: op.jaleco ?? true });
+  const kevin = criaKevin();
   kevin.position.set(1.9, 0, 1.5);
   cena.add(kevin);
   const rosa = mat(null, 16740270, { emissive: 5249072, transp: true, opacity: 0.93, solo: 1 });
@@ -31333,6 +31548,207 @@ function quadroEstomago(E2, u, cam2) {
   E2.lanterna.position.copy(cam2.position).add(new Vector3(0.3, 0.4, 0));
 }
 
+// src/lab.js
+function criaLab() {
+  const cena = new Scene();
+  cena.background = new Color(1181720);
+  cena.fog = new FogExp2(1181720, 0.05);
+  cena.add(new HemisphereLight(10125504, 2101288, 0.55));
+  const teto = new PointLight(15266047, 3, 8, 1.6);
+  teto.position.set(0, 2.9, 0.6);
+  teto.castShadow = true;
+  cena.add(teto);
+  const roxa = new PointLight(10502399, 2.2, 7, 1.5);
+  roxa.position.set(-1.8, 2, -1);
+  cena.add(roxa);
+  const verde = new PointLight(6356832, 0.6, 1.2, 1.5);
+  verde.position.set(0.85, 1.15, 0.5);
+  cena.add(verde);
+  const rostoL = new PointLight(15788287, 0.6, 4, 1.5);
+  cena.add(rostoL);
+  const azul = mat(tex(64, 64, (g) => {
+    noise(g, 64, 64, [214, 214, 224], 10, 901, 2);
+    g.fillStyle = "rgba(60,50,80,0.45)";
+    for (let i = 0; i < 64; i += 16) {
+      g.fillRect(i, 0, 1, 64);
+      g.fillRect(0, i, 64, 1);
+    }
+    const R = rng(4);
+    for (let i = 0; i < 14; i++) {
+      g.fillStyle = `rgba(70,60,40,${0.1 + R() * 0.15})`;
+      g.fillRect(R() * 64, R() * 64, 2 + R() * 6, 6 + R() * 18);
+    }
+  }), 16777215);
+  azul.map.wrapS = azul.map.wrapT = RepeatWrapping;
+  azul.map.repeat.set(5, 3);
+  const fundo = new Mesh(new PlaneGeometry(8, 4), azul);
+  fundo.position.set(0, 2, -1.6);
+  fundo.receiveShadow = true;
+  cena.add(fundo);
+  for (const sx of [-1, 1]) {
+    const p = new Mesh(new PlaneGeometry(5, 4), azul);
+    p.position.set(sx * 2.6, 2, 0.6);
+    p.rotation.y = -sx * Math.PI / 2;
+    cena.add(p);
+  }
+  const chao = new Mesh(new PlaneGeometry(8, 8), mat(tex(32, 32, (g) => {
+    for (let y = 0; y < 32; y += 8) for (let x = 0; x < 32; x += 8) {
+      g.fillStyle = (x + y) / 8 % 2 ? "#1a1420" : "#d8d4e0";
+      g.fillRect(x, y, 8, 8);
+    }
+  }), 16777215));
+  chao.material.map.wrapS = chao.material.map.wrapT = RepeatWrapping;
+  chao.material.map.repeat.set(6, 6);
+  chao.rotation.x = -Math.PI / 2;
+  chao.receiveShadow = true;
+  cena.add(chao);
+  const neon = new Mesh(new PlaneGeometry(1.6, 0.4), new MeshBasicMaterial({ transparent: true, map: tex(256, 64, (g) => {
+    g.clearRect(0, 0, 256, 64);
+    g.font = "bold 34px monospace";
+    g.textAlign = "center";
+    g.shadowColor = "#ff3d9a";
+    g.shadowBlur = 12;
+    g.fillStyle = "#ffd0e8";
+    g.fillText("CI\xCANCIA EMO", 128, 44);
+    g.fillText("CI\xCANCIA EMO", 128, 44);
+  }) }));
+  neon.position.set(0.1, 2.55, -1.58);
+  cena.add(neon);
+  const neonL = new PointLight(16727450, 1.2, 2.5, 1.5);
+  neonL.position.set(0.1, 2.5, -1.2);
+  cena.add(neonL);
+  const quadro = new Mesh(new PlaneGeometry(1.1, 0.75), mat(tex(176, 120, (g) => {
+    g.fillStyle = "#1c2420";
+    g.fillRect(0, 0, 176, 120);
+    g.strokeStyle = "#e8e8d8";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(40, 20);
+    g.bezierCurveTo(30, 60, 50, 100, 90, 95);
+    g.bezierCurveTo(130, 92, 120, 50, 90, 45);
+    g.bezierCurveTo(70, 42, 60, 30, 60, 18);
+    g.stroke();
+    g.fillStyle = "#ff7ab8";
+    g.beginPath();
+    g.arc(80, 75, 7, 0, 7);
+    g.fill();
+    g.beginPath();
+    g.moveTo(90, 95);
+    g.lineTo(100, 115);
+    g.stroke();
+    g.fillStyle = "#e8e8d8";
+    g.font = "bold 14px monospace";
+    g.fillText("7 ANOS?", 110, 30);
+    g.strokeStyle = "#ff4040";
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(106, 34);
+    g.lineTo(172, 18);
+    g.stroke();
+    g.font = "11px monospace";
+    g.fillText("sai em", 120, 60);
+    g.fillText("poucos dias", 104, 74);
+    g.fillText(":(", 140, 92);
+    g.strokeStyle = "#8a6a4a";
+    g.lineWidth = 6;
+    g.strokeRect(0, 0, 176, 120);
+  }), 16777215));
+  quadro.position.set(-1.25, 1.65, -1.57);
+  cena.add(quadro);
+  const poster = new Mesh(new PlaneGeometry(0.5, 0.7), mat(tex(64, 90, (g) => {
+    g.fillStyle = "#121016";
+    g.fillRect(0, 0, 64, 90);
+    g.fillStyle = "#ff3d8e";
+    g.beginPath();
+    g.moveTo(32, 62);
+    g.bezierCurveTo(4, 40, 10, 18, 32, 30);
+    g.bezierCurveTo(54, 18, 60, 40, 32, 62);
+    g.fill();
+    g.strokeStyle = "#121016";
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(32, 30);
+    g.lineTo(27, 40);
+    g.lineTo(35, 48);
+    g.lineTo(30, 62);
+    g.stroke();
+  }), 16777215));
+  poster.position.set(1.35, 1.75, -1.57);
+  cena.add(poster);
+  const tampo = new Mesh(new BoxGeometry(2.4, 0.06, 0.7), mat(null, 1446938));
+  tampo.position.set(0, 0.95, 0.55);
+  tampo.castShadow = tampo.receiveShadow = true;
+  cena.add(tampo);
+  const base = new Mesh(new BoxGeometry(2.3, 0.92, 0.6), mat(null, 2761266));
+  base.position.set(0, 0.46, 0.55);
+  cena.add(base);
+  const bolhas = [];
+  const frasco = (x, z, cor, h, r2) => {
+    const vidro = new MeshStandardMaterial({ color: 15266047, transparent: true, opacity: 0.25, roughness: 0.1 });
+    const liq = new MeshStandardMaterial({ color: cor, emissive: cor, emissiveIntensity: 0.9 });
+    const v = new Mesh(new CylinderGeometry(r2 * 0.4, r2, h, 10), vidro);
+    v.position.set(x, 0.98 + h / 2, z);
+    cena.add(v);
+    const l = new Mesh(new CylinderGeometry(r2 * 0.75, r2 * 0.95, h * 0.5, 10), liq);
+    l.position.set(x, 0.98 + h * 0.25, z);
+    cena.add(l);
+    for (let i = 0; i < 5; i++) {
+      const b = new Mesh(new SphereGeometry(r2 * 0.15, 5, 4), liq);
+      b.userData = { x, z, y0: 0.98 + h * 0.1, h: h * 0.8, f: i / 5 };
+      cena.add(b);
+      bolhas.push(b);
+    }
+  };
+  frasco(0.75, 0.45, 5308240, 0.28, 0.08);
+  frasco(0.95, 0.6, 16730792, 0.22, 0.07);
+  frasco(-0.85, 0.5, 10113279, 0.3, 0.07);
+  const pote = new Mesh(new CylinderGeometry(0.11, 0.11, 0.26, 12), new MeshStandardMaterial({ color: 8454032, transparent: true, opacity: 0.35 }));
+  pote.position.set(-0.55, 1.11, 0.62);
+  cena.add(pote);
+  const cerebro = new Mesh(new SphereGeometry(0.07, 9, 7), mat(tex(16, 16, (g) => {
+    noise(g, 16, 16, [230, 150, 170], 30, 9, 1);
+  }), 16777215));
+  cerebro.scale.set(1.2, 0.85, 1);
+  cerebro.position.set(-0.55, 1.1, 0.62);
+  cena.add(cerebro);
+  const cav = new Mesh(new SphereGeometry(0.075, 8, 6), mat(null, 15789280));
+  cav.position.set(1.05, 1.06, 0.35);
+  cena.add(cav);
+  for (const sx of [-1, 1]) {
+    const o = new Mesh(new SphereGeometry(0.02, 5, 4), mat(null, 1052688));
+    o.position.set(1.05 + sx * 0.028, 1.07, 0.415);
+    cena.add(o);
+  }
+  const chamas = [];
+  for (const [x, z] of [[-1.05, 0.4], [-0.95, 0.75]]) {
+    const v = new Mesh(new CylinderGeometry(0.02, 0.02, 0.16, 6), mat(null, 1710618));
+    v.position.set(x, 1.06, z);
+    cena.add(v);
+    const c = new Mesh(new SphereGeometry(0.014, 5, 4), new MeshBasicMaterial({ color: 16760928 }));
+    c.scale.set(1, 1.8, 1);
+    c.position.set(x, 1.16, z);
+    cena.add(c);
+    chamas.push(c);
+  }
+  const dr = criaEmo({ jaleco: true });
+  dr.position.set(0, 0, 0);
+  cena.add(dr);
+  dr.traverse((o) => {
+    if (o.isMesh) o.castShadow = true;
+  });
+  return { cena, dr, teto, rostoL, bolhas, chamas, quadro };
+}
+function quadroLab(L2, t) {
+  const pisca = Math.sin(t * 37) > 0.93 || Math.floor(t * 3) % 11 === 0 ? 0.25 : 1;
+  L2.teto.intensity = 3 * pisca;
+  for (const b of L2.bolhas) {
+    const f = (t * 0.7 + b.userData.f) % 1;
+    b.position.set(b.userData.x + Math.sin(t * 5 + b.userData.f * 9) * 0.01, b.userData.y0 + f * b.userData.h, b.userData.z);
+    b.scale.setScalar(0.5 + f);
+  }
+  L2.chamas.forEach((c, i) => c.scale.y = 1.6 + Math.sin(t * 13 + i * 2) * 0.3);
+}
+
 // cena_dream/dados.js
 var ENV = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0.92, 0.66, 0.46, 0.2, 0.15, 0.17, 0.11, 0.07, 0.04, 0.01, 0.01, 0.01, 0.1, 0.94, 1, 1, 0.48, 0.02, 0.03, 0.26, 0.77, 0.87, 0.73, 0.56, 0.42, 0.17, 0.16, 0.33, 0.28, 0.17, 0.09, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.64, 0.73, 0.53, 0.62, 0.61, 0.55, 0.46, 0.42, 0.46, 0.55, 0.74, 0.74, 0.73, 0.65, 0.55, 0.5, 0.48, 0.28, 0.12, 0.01, 0.01, 0, 0, 0, 0, 0.02, 0.58, 0.92, 0.87, 0.79, 0.72, 0.88, 0.51, 0.33, 1, 1, 1, 1, 0.6, 0.62, 0.61, 0.55, 0.41, 0.05, 0.01, 0.01, 0.28, 0.7, 0.68, 0.86, 0.47, 0.49, 0.41, 0.26, 0.21, 0.15, 0.35, 0.62, 0.99, 1, 0.87, 0.46, 0.38, 0.23, 0.11, 0.12, 0.12, 0.08, 0.06, 0.03, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.24, 0.45, 0.53, 0.63, 0.58, 0.41, 0.38, 0.34, 0.29, 0.29, 0.27, 0.52, 0.72, 0.76, 0.93, 0.78, 0.38, 0.7, 0.48, 0.09, 0.06, 0.07, 0.61, 0.7, 0.42, 0.17, 0.17, 0.17, 0.16, 0.17, 0.12, 0.75, 1, 0.93, 0.84, 0.41, 0.03, 0.06, 0.69, 0.9, 0.91, 0.89, 0.54, 0.4, 0.4, 0.36, 0.37, 0.39, 0.36, 0.16, 0.08, 0.36, 0.74, 0.72, 0.62, 0.48, 0.31, 0.2, 0.12, 0.05, 0.07, 0.08, 0.08, 0.03, 0.01, 0.01, 0, 0.01, 0, 0, 0, 0, 0, 0, 0, 0.42, 0.63, 0.56, 0.53, 0.46, 0.41, 0.37, 0.31, 0.27, 0.21, 0.17, 0.07, 0.07, 0.75, 1, 1, 0.5, 0.07, 0.07, 0.64, 0.53, 0.74, 0.72, 0.14, 0.08, 0.08, 0.6, 0.66, 0.63, 0.68, 0.83, 0.87, 0.15, 0.11, 0.73, 0.71, 0.8, 0.42, 0.09, 0.1, 0.36, 1, 0.72, 0.56, 0.32, 0.15, 0.1, 0.06, 0.06, 0.06, 0.06, 0.06, 0.06, 0.06, 0.07, 0.06, 0.07, 0.48, 0.69, 0.9, 1, 0.19, 0.07, 0.12, 0.35, 0.68, 0.68, 0.21, 0.07, 0.27, 0.74, 1, 1, 0.73, 0.31, 0.28, 0.92, 0.93, 0.79, 0.58, 0.6, 0.3, 0.08, 0.14, 0.14, 0.2, 0.1, 0.08, 0.06, 0.06, 0.06, 0.06, 0.06, 0.07, 0.06, 0.06, 0.06, 0.06, 0.06, 0.07, 0.41, 0.67, 0.71, 0.71, 0.58, 0.56, 0.51, 0.58, 0.88, 1, 1, 0.55, 0.49, 0.58, 0.51, 0.46, 0.64, 0.78, 0.55, 0.08, 0.12, 0.26, 0.87, 0.85, 0.2, 0.16, 0.14, 0.27, 0.98, 0.91, 1, 1, 0.56, 0.2, 0.34, 0.65, 0.62, 0.59, 0.32, 0.93, 1, 0.71, 0.66, 1, 0.94, 0.44, 0.65, 0.69, 0.45, 0.24, 0.17, 0.66, 0.31, 0.12, 0.13, 0.7, 1, 1, 1, 1, 0.36, 0.06, 0.17, 0.2, 0.41, 0.48, 0.31, 0.04, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.57, 1, 1, 0.97, 0.6, 0.06, 0.01, 0.28, 0.41, 1, 1, 1, 1, 1, 1, 0.63, 0.24, 0.04, 0.01, 0.01, 0.01, 0.01, 0, 0, 0, 0, 0.09, 0.48, 0.91, 0.92, 0.84, 0.68, 0.49, 0.51, 0.48, 0.53, 0.75, 0.7, 0.71, 0.49, 0.39, 0.37, 0.15, 0.11, 0.08, 0.08, 0.04, 0.03, 0.03, 0.23, 0.76, 1, 1, 1, 1, 1, 0.99, 0.93, 1, 0.74, 0.68, 1, 1, 0.75, 0.55, 1, 0.9, 1, 1, 1, 0.92, 0.94, 0.85, 1, 0.85, 0.69, 1, 0.88, 0.78, 0.84, 0.99, 1, 0.35, 0.15, 0.16, 0.79, 0.71, 0.62, 0.57, 0.53, 0.43, 0.37, 0.31, 0.22, 0.18, 0.17, 0.11, 0.15, 0.44, 0.97, 0.9, 0.72, 0.23, 0.14, 0.15, 0.36, 0.24, 0.1, 0.17, 0.62, 0.59, 0.5, 0.19, 0.15, 0.34, 0.33, 0.52, 0.44, 0.22, 0.1, 0.15, 0.36, 0.48, 0.59, 0.42, 0.2, 0.34, 0.49, 0.6, 0.67, 0.69, 0.69, 0.22, 0.32, 0.37, 0.3, 0.21, 0.11, 0.1, 0.23, 0.42, 0.43, 0.21, 0.18, 0.62, 0.26, 0.09, 0.08, 0.08, 0.34, 0.6, 0.57, 0.25, 0.1, 0.11, 0.1, 0.09, 0.08, 0.07, 0.08, 0.64, 0.71, 0.51, 0.28, 0.11, 0.15, 0.24, 0.22, 0.42, 1, 0.72, 0.7, 0.51, 0.49, 0.41, 0.39, 0.45, 0.39, 0.47, 0.5, 0.54, 0.62, 0.67, 0.65, 0.72, 0.68, 0.64, 0.63, 0.65, 0.53, 0.57, 0.59, 0.56, 0.6, 0.61, 0.6, 0.62, 0.53, 0.57, 0.53, 0.63, 0.48, 0.53, 0.54, 0.55, 0.57, 0.6, 0.64, 0.56, 0.64, 0.64, 0.31, 0.13, 0.12, 0.07, 0.08, 0.09, 0.09, 0.11, 0.1, 0.06, 0.04, 0.02, 0.02, 0.02, 0.02, 0.02, 0.01, 0.01, 0.01, 0, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.35, 0.96, 1, 1, 1, 1, 0.47, 0.34, 0.31, 0.3, 0.19, 0.11, 0.02, 0.01, 0, 0, 0, 0, 0.01, 0, 0.01, 0, 0, 0, 0, 0.02, 0.35, 0.44, 0.19, 0.18, 0.09, 0.57, 0.48, 0.51, 0.54, 0.6, 0.71, 0.51, 0.08, 0.2, 0.12, 0.78, 1, 0.7, 0.71, 0.17, 0.37, 0.18, 0.08, 0.01, 0, 0.04, 0.64, 1, 1, 0.41, 0.23, 0.05, 0.01, 0.67, 0.98, 0.95, 0.38, 0.42, 0.82, 0.28, 0.78, 0.96, 0.61, 0.68, 0.7, 0.73, 0.82, 0.78, 0.45, 0.32, 0.06, 0.15, 0.53, 0.58, 0.58, 0.33, 0.08, 0.06, 0.07, 0.38, 0.76, 0.53, 0.15, 0.47, 0.49, 0.13, 0.27, 0.7, 0.65, 0.28, 0.25, 0.75, 0.66, 0.22, 0.4, 0.55, 0.41, 0.43, 0.49, 0.18, 0.27, 0.21, 0.43, 0.02, 0.18, 0.3, 0.49, 0.48, 0.32, 0.15, 0.03, 0.07, 0.27, 0.14, 0.1, 0.03, 0, 0, 0, 0, 0.01, 0.02, 0.02, 0.01, 0.01, 0.17, 0.53, 0.59, 0.57, 0.37, 0.19, 0.12, 0.89, 1, 0.51, 0.39, 0.38, 0.42, 0.26, 0.01, 0.13, 0.4, 0.73, 0.49, 0.23, 0.18, 0.45, 0.69, 0.51, 0.43, 0.33, 0.35, 0.52, 0.5, 0.55, 0.74, 0.66, 0.58, 0.36, 0.28, 0.28, 0.11, 0.06, 0.02, 0, 0.13, 0.22, 0.22, 0.31, 0.74, 0.59, 0.48, 0.2, 0.21, 0.33, 0.12, 0.23, 0.68, 0.75, 0.53, 0.14, 0.13, 0.53, 0.52, 0.45, 0.62, 0.75, 0.76, 0.55, 0.19, 0.41, 0.24, 0.13, 0.04, 0.01, 0.01, 0, 0, 0, 0.24, 0.45, 0.74, 0.87, 0.69, 0.27, 0.24, 0.19, 0.38, 0.76, 0.91, 0.83, 0.71, 0.33, 0.02, 0.1, 0.23, 0.23, 0.07, 0.01, 0.01, 0.03, 0.03, 0.03, 0.01, 0.05, 0.7, 0.73, 0.43, 0.42, 0.37, 0.75, 0.08, 0.11, 0.24, 0.58, 0.69, 0.64, 0.45, 0.03, 0.2, 0.62, 0.84, 0.25, 0.04, 0.01, 0.5, 0.71, 0.59, 0.38, 0.07, 0.07, 0.32, 0.74, 0.62, 0.19, 0.31, 0.69, 0.54, 0.54, 0.74, 0.79, 0.67, 0.34, 0.18, 0.42, 1, 1, 0.9, 0.44, 0.17, 0.43, 0.55, 0.02, 0.15, 0.64, 0.7, 0.59, 0.64, 0.32, 0.1, 0.11, 0.64, 0.76, 0.52, 0.46, 0.31, 0.32, 0.85, 0.93, 0.69, 0.63, 0.51, 0.28, 0.06, 0, 0, 0, 0, 0, 0, 0, 0.15, 0.26, 0.69, 1, 0.96, 0.98, 0.4, 0.05, 0.02, 0.38, 1, 1, 0.77, 0.09, 0.16, 0.47, 0.77, 0.52, 0.33, 0.17, 0.14, 0.33, 0.51, 0.68, 0.76, 0.82, 0.57, 0.2, 0.09, 0.09, 0.08, 0.04, 0.01, 0.01, 0, 0, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.13, 0.38, 0.54, 0.76, 1, 1, 1, 0.71, 0.69, 0.78, 0.86, 0.85, 0.65, 0.55, 0.5, 0.22, 0, 0, 0, 0, 0.24, 0.66, 0.61, 0.12, 0.01, 0, 0.08, 0.48, 0.37, 0.04, 0.02, 0.03, 0.03, 0.6, 0.82, 0.98, 0.77, 0.36, 0.23, 0.21, 0.5, 1, 1, 1, 1, 1, 1, 0.72, 0.42, 0.27, 0.13, 0.04, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.14, 0.3, 0.46, 0.5, 0.69, 0.73, 0.83, 0.87, 0.7, 0.65, 0.84, 0.95, 0.88, 0.83, 0.8, 0.8, 0.69, 0.65, 0.64, 0.51, 0.36, 0.19, 0.12, 0.08, 0.07, 0.05, 0.06, 0.05, 0.05, 0.04, 0.09, 0.18, 0.24, 0.26, 0.28, 0.58, 0.54, 0.46, 0.61, 0.68, 0.93, 1, 0.73, 0.27, 0.96, 1, 0.87, 0.67, 0.46, 0.49, 0.47, 0.46, 0.42, 0.43, 0.43, 0.45, 0.45, 0.41, 0.39, 0.4, 0.4, 0.4, 0.39, 0.39, 0.39, 0.39, 0.39, 0.4, 0.4, 0.39, 0.4, 0.4, 0.42, 0.41, 0.43, 0.42, 0.59, 0.68, 0.66, 0.71, 0.69, 0.69, 0.76, 0.72, 0.78, 0.82, 0.75, 0.73, 0.73, 0.61, 0.37, 0.44, 0.21, 0.16, 0.1, 0.08, 0.08, 0.08, 0.07, 0.05, 0.04, 0.03, 0.03, 0.02, 0.02, 0.02, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.07, 1, 1, 1, 0.89, 0.23, 0.24, 0.27, 0.53, 1, 0.98, 0.72, 0.34, 0.27, 0.26, 0.19, 0.09, 0.03, 0, 0, 0, 0, 0, 0, 0, 0.01, 0, 0, 0.11, 0.22, 0.74, 1, 0.79, 0.53, 0.26, 0.37, 0.57, 0.59, 0.68, 0.92, 0.64, 0.26, 0.23, 0.03, 0.36, 0.86, 0.78, 0.39, 0.03, 0.09, 0.58, 0.94, 1, 0.73, 0.14, 0.12, 0.83, 1, 0.85, 0.5, 0.26, 0.16, 0.07, 0.02, 0, 0.16, 0.25, 0.35, 0.8, 0.68, 0.49, 0.56, 0.62, 0.55, 0.71, 0.82, 0.87, 0.51, 0.79, 1, 1, 0.65, 0.94, 0.71, 0.5, 0.2, 0.15, 0.35, 0.71, 0.68, 0.38, 0.38, 0.34, 0.33, 0.57, 0.56, 0.44, 0.09, 0.08, 0.37, 0.52, 0.53, 0.61, 0.99, 0.95, 0.97, 0.95, 0.96, 0.94, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.8, 0.79, 0.76, 0.75, 0.73, 0.79, 0.75, 1, 1, 0.81, 0.67, 0.38, 0.44, 0.31, 0.13, 0.1, 0.08, 0.09, 0.07, 0.07, 0.04, 0.04, 0.04, 0.04, 0.03, 0.02, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.28, 0.81, 0.91, 1, 1, 0.81, 1, 0.96, 0.89, 0.92, 0.32, 0.43, 0.84, 0.66, 0.34, 0.2, 0, 0.43, 1, 1, 1, 0.66, 0.17, 0.18, 0.11, 0.08, 0.02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.2, 0.48, 0.71, 0.8, 0.99, 1, 1, 1, 0.78, 0.75, 0.72, 0.41, 0.02, 0.11, 0.45, 0.67, 0.26, 0.01, 0.1, 0.51, 0.71, 0.64, 0.54, 0.15, 0.07, 0.06, 0.06, 0.29, 0.68, 0.69, 0.79, 0.96, 0.88, 0.66, 0.6, 0.63, 0.57, 0.51, 0.47, 0.27, 0.13, 0.14, 0.15, 0.11, 0.65, 0.8, 0.75, 0.63, 0.48, 0.15, 0.04, 0.08, 0.5, 0.41, 0.19, 0.16, 0.38, 0.68, 0.66, 0.34, 0.3, 0.48, 0.44, 0.22, 0.11, 0.06, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 var T = { "abre": 0.2, "n1": [4.2, 10.32], "sol_olha": 9.52, "f1": [10.92, 16.45], "gulp": 16.5, "pop": 16.47, "glup": 16.52, "boom": 16.8, "m1": [17, 17.54], "f2": [17.89, 20.13], "f3": [20.23, 24.05], "dun": 24.05, "scratch": 25.2, "f4": [25.58, 27.18], "f5": [27.33, 32.19], "n2": [32.44, 35.55], "f6": [35.85, 36.73], "grilos": 36.78, "pum1": 37.38, "m2": [37.98, 39.62], "pum2": 39.67, "corre": 40.77, "apito": 40.77, "passo0": 40.92, "passo1": 41.12, "passo2": 41.32, "passo3": 41.52, "passo4": 41.72, "pum3": 41.27, "f7": [40.77, 43.83], "porta": 42.12, "porta_bate": 42.12, "treme": 43.93, "pumwc0": 43.93, "pumwc1": 44.26, "pumwc2": 44.59, "pumwc3": 44.92, "descarga": 45.28, "plim": 46.18, "f8": [46.53, 48.52], "f9": [48.67, 51.48], "pow": 51.88, "enche": 50.28, "trombone": 52.33, "n3": [54.28, 57.83], "sol_ri": 56.28, "risada": 57.83, "fim": 60.03 };
@@ -31351,6 +31767,8 @@ var ov = document.getElementById("ov").getContext("2d");
 var S = criaSonho();
 var E = criaEstomago({ dream: true });
 var K = S.kevin;
+var L = criaLab();
+var D = L.dr;
 var luzRosto = new PointLight(14207231, 1.6, 4, 1.5);
 S.cena.add(luzRosto);
 var V3 = (x, y, z) => new Vector3(x, y, z);
@@ -31387,12 +31805,20 @@ function boca3(bon, t, f = 1) {
   const v = env(t) * f;
   boca(bon, v > 0.55 ? "grito" : v > 0.18 ? "aberta" : "fechada");
 }
-var NARRA = ["n1", "f4", "f5", "n2", "f6", "f7", "f8", "f9", "n3"];
-var narrando = (t) => NARRA.some((k) => t >= T[k][0] - 0.05 && t <= T[k][1] + 0.05);
-function falaK(t, f = 1.15, senao = "masca") {
-  if (narrando(t)) boca3(K, t, f);
-  else if (senao === "masca") mascando(K, t);
-  else boca(K, senao);
+var ELE = T.n1[0] + 1.55;
+var SOLRI = T.n3[0] + 2.4;
+function apresenta(t, s, gesto = "fala", cam0 = 1.9, cam1 = 1.6, lado = 0.15) {
+  D.position.set(0, 0, 0);
+  D.rotation.set(0, 0, 0);
+  const g = gesto === "aponta" ? { bdX: -1.4, bdZ: -0.9, cdX: -0.3 } : gesto === "quadro" ? { beX: -1.2, beZ: 1, ceX: -0.4, py: 0.35 } : gesto === "masca" ? { bdX: -0.5, cdX: -1.6, beX: -0.5, ceX: -1.6 } : { bdX: -0.7 - Math.sin(t * 5) * 0.2, cdX: -1.4 - Math.sin(t * 5 + 1) * 0.3, bdZ: -0.15, beX: -0.5, ceX: -1.2, beZ: 0.1 };
+  aplica(D, pose({ ...parado(t), cx: 0.08, px: Math.sin(t * 1.3) * 0.06 - 0.05, pz: 0.1 + Math.sin(t * 0.9) * 0.05, ...g }));
+  fecharMao(D, gesto === "aponta" ? 0.8 : 0.3);
+  olhos(D, Math.floor(t * 1.6) % 6 === 0 ? "fechado" : "meio");
+  boca3(D, t, 1.15);
+  D.updateMatrixWorld(true);
+  const h = D.userData.J.cab.getWorldPosition(V3(0, 0, 0));
+  const d = lerp2(cam0, cam1, ease(clamp2(s / 2.5)));
+  mira(V3(h.x + lado, h.y - 0.05, h.z + d), V3(h.x + (gesto === "quadro" ? -0.6 : 0), h.y - 0.22, h.z), gesto === "quadro" ? 46 : 38, s, 1.2, Math.sin(t * 0.7) * 0.06);
 }
 function mascando(bon, t) {
   boca(bon, Math.floor(t * 4) % 2 ? "aberta" : "fechada");
@@ -31527,16 +31953,17 @@ var PL = [
     voa(s, T.n1[0], [0.5, 9, 12], [2.6, 1.6, 5.4], [3, 22, -70], [1.9, 0.9, 1.5], 62, 1);
   }],
   // --- "Esse é o Kevin. Ele é emo, não dorme há três dias..."
-  [T.n1[0], T.n1[0] + 2.9, S, (t, s) => {
-    kSentado(t, pose({ ...SENTA(t), bdX: -0.9 - Math.sin(t * 5) * 0.15, cdX: -1.6, bdZ: -0.2 }));
-    falaK(t);
+  [T.n1[0], ELE, L, (t, s) => apresenta(t, s, s < 0.7 ? "fala" : "aponta", 1.7, 1.55)],
+  [ELE, T.n1[0] + 2.9, S, (t, s) => {
+    kSentado(t);
+    mascando(K, t);
     olhos(K, Math.floor(t * 1.3) % 5 === 0 ? "fechado" : "meio");
     close(K, lerp2(1.1, 0.75, ease(s / 2.9)), 0.15, 0, 40, s, 1.5, 0, Math.sin(t * 0.8) * 0.05);
   }],
   [T.n1[0] + 2.9, T.sol_olha, S, (t, s) => {
     kSentado(t);
     olhos(K, "meio");
-    falaK(t);
+    mascando(K, t);
     voa(s, T.sol_olha - T.n1[0] - 2.9, [2.5, 1.3, 2.6], [2.4, 1.35, 2.3], [3, 20, -70], [3.5, 24, -72], 55);
   }],
   [T.sol_olha, T.f1[0], S, (t, s) => {
@@ -31632,11 +32059,8 @@ var PL = [
     u.vin.value = 0.6 + z * 0.15;
   }, 0.9],
   // --- arranhão: "Calma. Isso é mentira."
-  [T.scratch, T.f4[1] + 0.1, S, (t, s) => {
-    kSentado(t, mistura(LEMBRA(t), SENTA(t), seg(s, 0.6, 1.1)));
-    olhos(K, s < 1 ? "arregalado" : "meio");
-    falaK(t, 1.15, "fechada");
-    close(K, lerp2(1.3, 0.95, ease(clamp2(s / 2))), 0.15, 0, 42, s, 1.2, -0.05);
+  [T.scratch, T.f4[1] + 0.1, L, (t, s) => {
+    apresenta(t, s, "fala", 1.3, 1.1, -0.1);
     if (s < 0.38) pos.fin.uniforms.sat.value = 0;
   }],
   // --- estômago (neon), chiclete com olhinhos, depois o amigo feijão
@@ -31648,13 +32072,7 @@ var PL = [
     const g = E.chiclete.position;
     mira(g.clone().add(V3(0.12, 0.22, lerp2(0.95, 0.75, s / 1.7))), g.clone().add(V3(0, 0.06, 0)), 46, s);
   }],
-  [T.f5[0] + 3.3, T.n2[0], S, (t, s) => {
-    kSentado(t, pose({ ...SENTA(t), cx: 0.1, bdX: -1.3 + Math.sin(t * 6) * 0.25, bdZ: -0.35, cdX: -1.5 - Math.sin(t * 6 + 1) * 0.3, beX: -0.9, ceX: -1.4, beZ: 0.3 }));
-    fecharMao(K, 0.1, "d");
-    olhos(K, Math.floor(t * 1.7) % 4 === 0 ? "fechado" : "meio");
-    falaK(t, 1.2, "fechada");
-    close(K, lerp2(1.55, 1.4, s / 1.8), -0.35, -0.1, 42, s, 1, -0.2);
-  }],
+  [T.f5[0] + 3.3, T.n2[0], L, (t, s) => apresenta(t, s, "quadro", 3.9, 3.6, -0.6)],
   [T.n2[0], T.f6[0], E, (t, s) => {
     const g = E.chiclete.position;
     const pula = Math.abs(Math.sin(t * 6)) * 0.08;
@@ -31668,7 +32086,7 @@ var PL = [
   [T.f6[0], T.pum1, S, (t, s) => {
     kSentado(t);
     olhos(K, "meio");
-    falaK(t);
+    mascando(K, t);
     gnomo(t);
     S.ceu.material.map = S.ceuE;
     S.sol.rotation.z = s * 5;
@@ -31716,7 +32134,7 @@ var PL = [
     K.rotation.set(0, Math.PI + (k < 0.25 ? 0.5 : 0), 0);
     aplica(K, pose({ ...andar(s * 3.2, 1.5), cx: 0.35, px: -0.1, beX: -0.4, bdX: 0.6, cdX: -1.2 }));
     olhos(K, "arregalado");
-    falaK(t, 1.4, "grito");
+    boca(K, "grito");
     for (const tp of [0.15, 0.45, 0.8]) nuvemPum(p.clone().add(V3(0, 0.8, 1.2)), s - tp, 0.5, 4, V3(0, 0, 1));
     mira(p.clone().add(V3(0.35, 1, 2.4)), p.clone().add(V3(0, 0.9, -4)), 64, s, 2);
   }],
@@ -31724,8 +32142,7 @@ var PL = [
   [T.porta + 0.15, T.treme, S, (t, s) => {
     kevinNoTrono(t);
     olhos(K, Math.floor(s * 2.5) % 2 ? "fechado" : "arregalado");
-    if (narrando(t)) boca3(K, t, 1.4);
-    else boca(K, Math.floor(s * 2.5) % 2 ? "grito" : "fechada");
+    boca(K, Math.floor(s * 2.5) % 2 ? "grito" : "fechada");
     suando(t, K);
     monstroOlho(s > 0.8 ? "arregalado" : "aberto");
     const h = cabeca(K);
@@ -31743,14 +32160,7 @@ var PL = [
     voa(s, T.f8[0] - T.treme, [-1.2, 0.6, -14.2], [-0.9, 0.7, -14.8], [0, 2.6, -21], [0, 2.8, -21], 60, 1 + 2 * k / 0.03);
   }],
   // --- "Ou seja: pode mascar tranquilo."
-  [T.f8[0], T.f9[0], S, (t, s) => {
-    K.position.set(0.2, 0, -17.6);
-    K.rotation.set(0, 0.1, 0);
-    aplica(K, ALIVIO(t));
-    olhos(K, s < 0.8 ? "fechado" : "meio");
-    falaK(t, 1.15, "fechada");
-    voa(s, T.f9[0] - T.f8[0], [0.6, 1.4, -15.6], [0.5, 1.45, -16], [0.2, 1.3, -17.6], [0.2, 1.4, -17.6], 46);
-  }],
+  [T.f8[0], T.f9[0], L, (t, s) => apresenta(t, s, s > 1.4 ? "masca" : "fala", 1.5, 1.25, 0.2)],
   // --- "Só não engole a caixa inteeeira!" (coral)
   [T.f9[0], T.enche, S, (t, s) => {
     K.position.set(0.2, 0, -17.6);
@@ -31758,7 +32168,7 @@ var PL = [
     aplica(K, DESPEJA(t));
     fecharMao(K, 0.6, "d");
     olhos(K, "arregalado");
-    falaK(t, 1.4, "grito");
+    boca(K, "grito");
     S.caixa.visible = true;
     segura(K, "d", S.caixa, 0.05, 2.2, 0.02);
     const h = cabeca(K);
@@ -31795,22 +32205,18 @@ var PL = [
     close(K, lerp2(0.9, 1.4, ease(s / 2.4)), 0.1, 0.05, 44, s, 1);
   }],
   // --- "Moral da história: nunca confie num sol que sorri."
-  [T.n3[0], T.fim + 1, S, (t, s) => {
-    K.position.set(0.2, 0, -17.6);
-    K.rotation.set(0, 0.1, 0);
-    aplica(K, ALIVIO(t));
-    olhos(K, "meio");
-    falaK(t, 1.2, "fechada");
-    solRosto(t > T.sol_ri ? "sorri" : "olha");
-    const z = seg(t, T.sol_ri, T.sol_ri + 1.2);
-    voa(s, T.fim - T.n3[0], [0.4, 1.2, -13], [1.5, 8, -30], [0.2, 4, -40], [4, 26, -75], lerp2(60, 26, z));
+  [T.n3[0], SOLRI - 0.15, L, (t, s) => apresenta(t, s, s < 1.2 ? "fala" : "aponta", 1.6, 1.15)],
+  [SOLRI - 0.15, T.fim + 1, S, (t, s) => {
+    solRosto("sorri");
+    const z = seg(s, 0, 1);
+    voa(s, T.fim - SOLRI, [1.5, 12, -38], [2.8, 20, -52], [3.2, 24, -75], [4, 26, -75], lerp2(58, 44, z));
     const u = pos.fin.uniforms;
     u.onda.value = 0.3 + z * 0.6;
     u.tempo.value = t;
     u.quente.value = 0.05 * z;
   }]
 ];
-var INICIO = { [S.cena.uuid]: 0, [E.cena.uuid]: T.f4[1] + 0.1 };
+var INICIO = { [S.cena.uuid]: 0, [E.cena.uuid]: T.f4[1] + 0.1, [L.cena.uuid]: 0 };
 var graos = [0, 1, 2, 3].map((sd) => {
   const c = document.createElement("canvas");
   c.width = W / 3;
@@ -31862,8 +32268,8 @@ function overlay(t) {
   ov.clearRect(0, 0, W, H);
   ov.imageSmoothingEnabled = false;
   ov.drawImage(graos[Math.floor(t * 24) % 4], 0, 0, W, H);
-  onoma("DR. KEVIN", W / 2, 300, 20, 8, "#d8b0ff", T.n1[0] + 0.15, t, 1.6);
-  onoma("(emo)", W / 2, 430, 12, 5, "#ff5a9a", T.n1[0] + 1, t, 1);
+  onoma("KEVIN", W / 2, 300, 20, 9, "#d8b0ff", ELE + 0.1, t, 1.6);
+  onoma("(emo)", W / 2, 430, 12, 5, "#ff5a9a", ELE + 0.9, t, 1);
   onoma("\xC9 O QU\xCA?!", W / 2, 1450, 18, 8, "#ffe030", T.m1[0] - 0.05, t, T.m1[1] - T.m1[0] + 0.35, -0.05);
   if (t > Fm && t < T.dun) {
     const k = Math.min(1, (t - Fm) / 0.15);
@@ -31929,7 +32335,9 @@ window.__seek = async (t) => {
   reset();
   pumUsadas = 0;
   if (C === E) quadroEstomago(E, u, cam);
+  else if (C === L) quadroLab(L, t);
   else quadroSonho(S, t);
+  K.userData.meleca(0.02 + 0.12 * Math.pow(t * 0.4 % 1, 1.5));
   pl[3](t, t - pl[0], u);
   if (C === E) {
     E.lanterna.position.copy(cam.position).add(V3(0.3, 0.4, 0));
@@ -31937,8 +32345,10 @@ window.__seek = async (t) => {
   }
   luzRosto.position.copy(cam.position).add(V3(0.2, 0.3, 0));
   luzRosto.visible = C === S;
+  L.rostoL.position.copy(cam.position).add(V3(0.3, 0.3, 0));
   r.toneMappingExposure = pl[4] ?? (C === E ? 0.75 : 1);
   if (C === E) pos.bloom.strength = 0.3;
+  if (C === L) pos.bloom.strength = 0.45;
   if (t >= T.f2[1] + 0.1 && t < T.dun) {
     const uu = pos.fin.uniforms;
     uu.sat.value = 0.45;

@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { mat, tex, noise, rng, esfera, cyl } from "../../ps1b/src/motor.js";
 import { criaBoneco } from "../../ps1b/src/boneco.js";
 
-function camisaCaveira() {
+export function camisaCaveira() {
   return tex(64, 64, (g) => {
     noise(g, 64, 64, [22, 20, 26], 10, 601, 2);
     // caveira branca no peito
@@ -102,7 +102,7 @@ function jaleco(bon) {
   // bolso com caneta + crachá "DR. KEVIN"
   const bolso = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.06, 0.006), branco); bolso.position.set(-0.105, 0.36, 0.118); bolso.rotation.y = -0.45; J.coluna.add(bolso);
   const caneta = cyl(0.006, 0.006, 0.07, 5, mat(null, 0x7a20c0), -0.095, 0.4, 0.122, J.coluna);
-  const cracha = new THREE.Mesh(new THREE.PlaneGeometry(0.075, 0.035), mat(tex(48, 24, (k) => { k.fillStyle = "#f4f4f8"; k.fillRect(0, 0, 48, 24); k.fillStyle = "#7a20c0"; k.fillRect(0, 0, 48, 6); k.fillStyle = "#141018"; k.font = "bold 8px monospace"; k.fillText("DR.KEVIN", 3, 16); k.fillStyle = "#c01830"; k.fillRect(3, 19, 20, 2); }), 0xffffff));
+  const cracha = new THREE.Mesh(new THREE.PlaneGeometry(0.075, 0.035), mat(tex(48, 24, (k) => { k.fillStyle = "#f4f4f8"; k.fillRect(0, 0, 48, 24); k.fillStyle = "#7a20c0"; k.fillRect(0, 0, 48, 6); k.fillStyle = "#141018"; k.font = "bold 8px monospace"; k.fillText("DR. EMO", 4, 16); k.fillStyle = "#c01830"; k.fillRect(3, 19, 20, 2); }), 0xffffff));
   cracha.position.set(0.108, 0.37, 0.122); cracha.rotation.y = 0.45; J.coluna.add(cracha);
   // estetoscópio no pescoço
   const metal = mat(null, 0x2a2a34), prata = mat(null, 0xc8ccd4);

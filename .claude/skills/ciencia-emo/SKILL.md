@@ -28,21 +28,25 @@ melodias, planos e objetos. Não reescreva o motor do zero.
    sorri") enquanto a câmera sobe até o sol sorrindo.
 Regras: fatos verdadeiros; nada repetitivo; humor de peido/cocô e reações de meme; frases curtas.
 
-## Personagem: Dr. Kevin, o doutor emo (`src/emo.js`, `criaEmo({ jaleco: true })`)
-ATUALIZADO (aprovado pelo usuário): Kevin é **doutor** — jaleco branco aberto (mangas brancas, gola alta,
-lapelas, bolso com caneta roxa, crachá "DR.KEVIN", estetoscópio), **sem munhequeira vermelha**; rosto e
-cabelo continuam emo. **Ele é o narrador**: a boca segue a voz (`falaK(t)` / `narrando(t)` em
-`filme_dream.js`, lista `NARRA`) em todo plano em que aparece; tem plano dele explicando com a mão.
-Título na abertura: "DR. KEVIN" + "(emo)". Canal: **Ciência Emo** — foto de perfil e capa em
-`projeto/chiclete/canal/` (consultório branco com diploma, pôster de coração partido, caveira na
-prateleira), geradas por `src/fotos.js` + `cena_fotos/` (`#perfil` 1080×1080, `#capa` 1920×1080).
-Versão antiga (sem jaleco):
-Pele pálida [214,204,210], franja preta cobrindo um olho + mecha roxa + espetos atrás, delineado borrado com
-asinha, sombra roxa, olho vermelho, olheira 0.95, boca roxa escura, piercing na boca e na sobrancelha,
-camiseta de caveira, munhequeira listrada, cinto de tachinha, cabeça e pescoço um pouco maiores.
-O "jeito chapado" é **sono/insônia e paranoia com o sol** — não mostrar drogas de verdade.
-Base de corpo, poses e boca: `projeto/ps1b/src/boneco.js` (criaBoneco, pose, aplica, olhos, boca, andar,
-parado, SENTADO). Motor low poly: `projeto/ps1b/src/motor.js` (mat/tex/noise/box/cyl/esfera/textoPixel).
+## Personagens (REGRA DO USUÁRIO — não misturar!)
+1. **APRESENTADOR = o cientista/doutor emo de jaleco branco** (`criaEmo({ jaleco: true })` em `src/emo.js`):
+   rosto e cabelo emo (franja no olho, mecha roxa, delineado borrado, olheira, piercings), jaleco branco
+   aberto com camiseta de caveira, estetoscópio, crachá, SEM munhequeira vermelha. É ELE QUE CONTA A
+   HISTÓRIA (narrador). Aparece **só em alguns trechos**, de **outro lugar**: o **laboratório emo**
+   (`src/lab.js`, `criaLab()/quadroLab()`: azulejo iluminado de roxo, letreiro neon "CIÊNCIA EMO",
+   frascos borbulhando, cérebro no pote, caveira, velas, pôster de coração partido, quadro-negro com o
+   desenho do assunto, lâmpada piscando). Nunca aparece do lado do protagonista. Boca segue a voz
+   (`apresenta(t, s, gesto)` em `filme_dream.js`: gestos "fala", "aponta", "quadro", "masca").
+   Trechos dele no vídeo modelo: "Esse é o Kevin." (aponta), "Calma. Isso é mentira." (+ carimbo MITO),
+   fim da explicação (aponta pro quadro), "Ou seja: pode mascar tranquilo.", a moral final.
+2. **PROTAGONISTA = outro personagem, FEIO, ENGRAÇADO e ESQUISITO** que vive a história (no modelo: Kevin,
+   `src/kevin.js`, `criaKevin()`): pele amarelada oleosa, cheio de espinhas, meleca verde 3D pendurada
+   no nariz (`userData.meleca(comp)`, escorre e ele funga), monocelha, orelhas de abano, aparelho nos
+   dentes, cabelo seboso espetado de pontas verdes, camiseta de caveira, munhequeiras. Ele NÃO narra.
+   Para histórias novas pode inventar outro protagonista feio/engraçado, sempre esquisito.
+Canal: **Ciência Emo** — foto de perfil (apresentador no consultório branco) e capa em
+`projeto/chiclete/canal/`, feitas por `src/fotos.js` + `cena_fotos/` (`#perfil` 1080×1080, `#capa` 1920×1080).
+Base de corpo, poses e boca: `projeto/ps1b/src/boneco.js`. Motor low poly: `projeto/ps1b/src/motor.js`.
 
 ## Mundo dreamcore (`src/sonho.js`, `criaSonho()` / `quadroSonho()`)
 Céu nebulosa roxa com raios (ou galáxia espiral), névoa FogExp2(0x160a3a, 0.013), caminho de cáusticas
@@ -90,13 +94,12 @@ barril, onda de sonho, chiado/scanline. Planos e textos: `src/filme_dream.js` (~
 
 ## Batidinha nas partes cantadas
 `mix_dream.py` põe uma batida lo-fi boom-bap (92 BPM: bumbo, caixa, chimbal, baixo C-A-F-G) por baixo
-de cada parte cantada (f3, f7, f9), entrando 0,35 s antes e saindo com fade.
+de cada parte cantada (f3, f7, f9), entrando 0,35 s antes e **parando exatamente quando a frase acaba**
+(com uma batida final), nada tocando depois.
 
-## Efeito ROCK (em teste)
-`efeitos_canto.py`: `rock` (voz rasgada, dobrada, vibrato largo), `rock_grito` (rosnado + oitava de
-baixo), `rock80` (quinta, chorus, eco). `rock_demo.py` junta com guitarra distorcida (power chords),
-bateria de rock, microfonia no final e gritos "Yeaaah!"/"Uhuuul! Rock'n'roll!" (Fish, voz alex jovem,
-`voz/yeah1.mp3`, `voz/yeah2.mp3`). Demos em `efeitos_canto/rock_*.mp3`.
+## Efeito ROCK (testado, NÃO usar no vídeo)
+Existe em `efeitos_canto.py` (`rock`, `rock_grito`, `rock80`) e `rock_demo.py`, mas o usuário disse que o
+som do vídeo "já tá ótimo": **coral + batidinha**, sem guitarra. O efeito principal é sempre o CORAL.
 
 ## Créditos
 O usuário pediu para NÃO gastar créditos do ElevenLabs: reaproveitar as vozes já geradas em `voz/`;

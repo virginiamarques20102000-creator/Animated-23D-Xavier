@@ -29925,7 +29925,7 @@ function jaleco(bon) {
     k.fillRect(0, 0, 48, 6);
     k.fillStyle = "#141018";
     k.font = "bold 8px monospace";
-    k.fillText("DR.KEVIN", 3, 16);
+    k.fillText("DR. EMO", 4, 16);
     k.fillStyle = "#c01830";
     k.fillRect(3, 19, 20, 2);
   }), 16777215));

@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import { mat, tex, noise, stains, box, boxM, plane, cyl, esfera, rng, lerp, clamp } from "../../ps1b/src/motor.js";
 import { criaBoneco } from "../../ps1b/src/boneco.js";
-import { criaEmo } from "./emo.js";
+import { criaKevin } from "./kevin.js";
 
 const cs = (r, g, b, a = 1) => `rgba(${r | 0},${g | 0},${b | 0},${a})`;
 
@@ -224,7 +224,7 @@ export function criaSonho(op = {}) {
   const maeLuz = new THREE.PointLight(0xffd0a0, 0, 80, 1.0); maeLuz.position.set(-1, 22, -25); cena.add(maeLuz);
 
   // Kevin
-  const kevin = criaEmo({ jaleco: op.jaleco ?? true }); kevin.position.set(1.9, 0, 1.5); cena.add(kevin);
+  const kevin = criaKevin(); kevin.position.set(1.9, 0, 1.5); cena.add(kevin);
 
   // objetos de cena: bola de chiclete, caixa, pedacinhos, pum, suor, máscara
   const rosa = mat(null, 0xff6fae, { emissive: 0x501830, transp: true, opacity: 0.93, solo: 1 });

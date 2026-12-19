@@ -6,6 +6,7 @@ import { criaPos } from "./pos_dream.js";
 import { pose, mistura, aplica, olhos, boca, fecharMao, segura, andar, parado, SENTADO } from "../../ps1b/src/boneco.js";
 import { criaSonho, quadroSonho } from "./sonho.js";
 import { criaEstomago, quadroEstomago } from "./estomago.js";
+import { criaLab, quadroLab } from "./lab.js";
 import { ENV, T } from "../cena_dream/dados.js";
 
 const DUR = T.fim;
@@ -17,6 +18,7 @@ const cam = new THREE.PerspectiveCamera(60, W / H, 0.02, 600);
 const ov = document.getElementById("ov").getContext("2d");
 const S = criaSonho(), E = criaEstomago({ dream: true });
 const K = S.kevin;
+const L = criaLab(), D = L.dr;
 const luzRosto = new THREE.PointLight(0xd8c8ff, 1.6, 4, 1.5); S.cena.add(luzRosto);
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -37,6 +39,17 @@ function boca3(bon, t, f = 1) { const v = env(t) * f; boca(bon, v > 0.55 ? "grit
 const NARRA = ["n1", "f4", "f5", "n2", "f6", "f7", "f8", "f9", "n3"];
 const narrando = (t) => NARRA.some((k) => t >= T[k][0] - 0.05 && t <= T[k][1] + 0.05);
 function falaK(t, f = 1.15, senao = "masca") { if (narrando(t)) boca3(K, t, f); else if (senao === "masca") mascando(K, t); else boca(K, senao); }
+// apresentador (doutor emo) no laboratório: atrás da bancada, gesticulando, boca na voz
+const ELE = T.n1[0] + 1.55, SOLRI = T.n3[0] + 2.4;
+function apresenta(t, s, gesto = "fala", cam0 = 1.9, cam1 = 1.6, lado = 0.15) {
+  D.position.set(0, 0, 0); D.rotation.set(0, 0, 0);
+  const g = gesto === "aponta" ? { bdX: -1.4, bdZ: -0.9, cdX: -0.3 } : gesto === "quadro" ? { beX: -1.2, beZ: 1.0, ceX: -0.4, py: 0.35 } : gesto === "masca" ? { bdX: -0.5, cdX: -1.6, beX: -0.5, ceX: -1.6 } : { bdX: -0.7 - Math.sin(t * 5) * 0.2, cdX: -1.4 - Math.sin(t * 5 + 1) * 0.3, bdZ: -0.15, beX: -0.5, ceX: -1.2, beZ: 0.1 };
+  aplica(D, pose({ ...parado(t), cx: 0.08, px: Math.sin(t * 1.3) * 0.06 - 0.05, pz: 0.1 + Math.sin(t * 0.9) * 0.05, ...g }));
+  fecharMao(D, gesto === "aponta" ? 0.8 : 0.3); olhos(D, Math.floor(t * 1.6) % 6 === 0 ? "fechado" : "meio"); boca3(D, t, 1.15);
+  D.updateMatrixWorld(true); const h = D.userData.J.cab.getWorldPosition(V3(0, 0, 0));
+  const d = lerp(cam0, cam1, ease(clamp(s / 2.5)));
+  mira(V3(h.x + lado, h.y - 0.05, h.z + d), V3(h.x + (gesto === "quadro" ? -0.6 : 0), h.y - 0.22, h.z), gesto === "quadro" ? 46 : 38, s, 1.2, Math.sin(t * 0.7) * 0.06);
+}
 function mascando(bon, t) { boca(bon, Math.floor(t * 4) % 2 ? "aberta" : "fechada"); }
 function bolaNaBoca(bon, raio) {
   const h = cabeca(bon); const { n, up } = eixos(bon);
@@ -96,9 +109,10 @@ const PL = [
   [0, T.n1[0], S, (t, s) => { kSentado(t); mascando(K, t); olhos(K, "meio");
     voa(s, T.n1[0], [0.5, 9, 12], [2.6, 1.6, 5.4], [3, 22, -70], [1.9, 0.9, 1.5], 62, 1); }],
   // --- "Esse é o Kevin. Ele é emo, não dorme há três dias..."
-  [T.n1[0], T.n1[0] + 2.9, S, (t, s) => { kSentado(t, pose({ ...SENTA(t), bdX: -0.9 - Math.sin(t * 5) * 0.15, cdX: -1.6, bdZ: -0.2 })); falaK(t); olhos(K, Math.floor(t * 1.3) % 5 === 0 ? "fechado" : "meio");
+  [T.n1[0], ELE, L, (t, s) => apresenta(t, s, s < 0.7 ? "fala" : "aponta", 1.7, 1.55)],
+  [ELE, T.n1[0] + 2.9, S, (t, s) => { kSentado(t); mascando(K, t); olhos(K, Math.floor(t * 1.3) % 5 === 0 ? "fechado" : "meio");
     close(K, lerp(1.1, 0.75, ease(s / 2.9)), 0.15, 0.0, 40, s, 1.5, 0, Math.sin(t * 0.8) * 0.05); }],
-  [T.n1[0] + 2.9, T.sol_olha, S, (t, s) => { kSentado(t); olhos(K, "meio"); falaK(t);
+  [T.n1[0] + 2.9, T.sol_olha, S, (t, s) => { kSentado(t); olhos(K, "meio"); mascando(K, t);
     voa(s, T.sol_olha - T.n1[0] - 2.9, [2.5, 1.3, 2.6], [2.4, 1.35, 2.3], [3, 20, -70], [3.5, 24, -72], 55); }],
   [T.sol_olha, T.f1[0], S, (t, s) => { kSentado(t); solRosto("olha"); S.sol.scale.setScalar(1 + 0.04 * Math.sin(s * 30) * (1 - seg(s, 0, 0.5)));
     mira(V3(3.6, 21, -30), V3(4, 26, -75), lerp(50, 36, ease(s / 0.3)), s, 3); const u = pos.fin.uniforms; u.quente.value = 0.06; }],
@@ -129,20 +143,17 @@ const PL = [
     const z = s < 0.28 ? 0 : s < 0.56 ? 1 : 2; close(K, [0.9, 0.62, 0.4][z], [0.3, -0.25, 0][z], 0.02, 40, s, z === 2 ? 2 : 0.6, 0, [0.1, -0.1, 0][z]);
     const u = pos.fin.uniforms; u.sat.value = 1.2; u.quente.value = 0.1 + z * 0.04; u.vin.value = 0.6 + z * 0.15; }, 0.9],
   // --- arranhão: "Calma. Isso é mentira."
-  [T.scratch, T.f4[1] + 0.1, S, (t, s) => { kSentado(t, mistura(LEMBRA(t), SENTA(t), seg(s, 0.6, 1.1))); olhos(K, s < 1.0 ? "arregalado" : "meio"); falaK(t, 1.15, "fechada");
-    close(K, lerp(1.3, 0.95, ease(clamp(s / 2))), 0.15, 0.0, 42, s, 1.2, -0.05); if (s < 0.38) pos.fin.uniforms.sat.value = 0; }],
+  [T.scratch, T.f4[1] + 0.1, L, (t, s) => { apresenta(t, s, "fala", 1.3, 1.1, -0.1); if (s < 0.38) pos.fin.uniforms.sat.value = 0; }],
   // --- estômago (neon), chiclete com olhinhos, depois o amigo feijão
   [T.f4[1] + 0.1, T.f5[0] + 1.6, E, (t, s) => { const g = E.chiclete.position; voa(s, 1.75, [g.x, g.y + 0.5, g.z + 4.5], [g.x, g.y + 0.25, g.z + 1.4], [g.x, g.y, g.z - 1], [g.x, g.y, g.z], 66); }],
   [T.f5[0] + 1.6, T.f5[0] + 3.3, E, (t, s) => { const g = E.chiclete.position; mira(g.clone().add(V3(0.12, 0.22, lerp(0.95, 0.75, s / 1.7))), g.clone().add(V3(0, 0.06, 0)), 46, s); }],
-  [T.f5[0] + 3.3, T.n2[0], S, (t, s) => { kSentado(t, pose({ ...SENTA(t), cx: 0.1, bdX: -1.3 + Math.sin(t * 6) * 0.25, bdZ: -0.35, cdX: -1.5 - Math.sin(t * 6 + 1) * 0.3, beX: -0.9, ceX: -1.4, beZ: 0.3 }));
-    fecharMao(K, 0.1, "d"); olhos(K, Math.floor(t * 1.7) % 4 === 0 ? "fechado" : "meio"); falaK(t, 1.2, "fechada");
-    close(K, lerp(1.55, 1.4, s / 1.8), -0.35, -0.1, 42, s, 1, -0.2); }],
+  [T.f5[0] + 3.3, T.n2[0], L, (t, s) => apresenta(t, s, "quadro", 3.9, 3.6, -0.6)],
   [T.n2[0], T.f6[0], E, (t, s) => { const g = E.chiclete.position; const pula = Math.abs(Math.sin(t * 6)) * 0.08;
     E.amigo.position.set(g.x + 0.42, g.y - 0.02 + Math.abs(Math.sin(t * 6 + 1.5)) * 0.08, g.z + 0.05); E.amigo.rotation.set(0, -0.4 + Math.sin(t * 6) * 0.3, Math.sin(t * 6) * 0.25);
     E.chiclete.position.y += pula; E.chiclete.rotation.z = -Math.sin(t * 6) * 0.25;
     mira(g.clone().add(V3(0.25, 0.2, 1.15)), g.clone().add(V3(0.2, 0.0, 0)), 50, s, 1, Math.sin(t * 3) * 0.06); }],
   // --- "E em poucos dias..." (céu vira galáxia em espiral, sol girando)
-  [T.f6[0], T.pum1, S, (t, s) => { kSentado(t); olhos(K, "meio"); falaK(t); gnomo(t); S.ceu.material.map = S.ceuE; S.sol.rotation.z = s * 5;
+  [T.f6[0], T.pum1, S, (t, s) => { kSentado(t); olhos(K, "meio"); mascando(K, t); gnomo(t); S.ceu.material.map = S.ceuE; S.sol.rotation.z = s * 5;
     voa(s, T.pum1 - T.f6[0], [0.5, 1.0, 6], [0.4, 1.2, 5.5], [1, 14, -40], [0.5, 4, -10], 66, 1, Math.sin(s) * 0.1); const u = pos.fin.uniforms; u.onda.value = 0.4; u.tempo.value = t; }],
   // --- PRRT
   [T.pum1, T.m2[0], S, (t, s) => { kSentado(t); K.position.y = Math.max(0, Math.sin(s * 40)) * 0.015 * (1 - seg(s, 0.1, 0.4)); gnomo(t);
@@ -159,11 +170,11 @@ const PL = [
   // --- correndo no caminho brilhante até o trono (coral: "Ele... sai no banheiro!")
   [T.corre, T.porta + 0.15, S, (t, s) => { gnomo(t); const d = T.porta + 0.15 - T.corre; const k = ease(clamp(s / (d - 0.05)));
     const p = V3(1.9, 0, 1.5).lerp(V3(0.3, 0, -1), clamp(k * 4)).lerp(PATH_FIM, clamp((k - 0.25) / 0.75)); K.position.copy(p); K.rotation.set(0, Math.PI + (k < 0.25 ? 0.5 : 0), 0);
-    aplica(K, pose({ ...andar(s * 3.2, 1.5), cx: 0.35, px: -0.1, beX: -0.4, bdX: 0.6, cdX: -1.2 })); olhos(K, "arregalado"); falaK(t, 1.4, "grito");
+    aplica(K, pose({ ...andar(s * 3.2, 1.5), cx: 0.35, px: -0.1, beX: -0.4, bdX: 0.6, cdX: -1.2 })); olhos(K, "arregalado"); boca(K, "grito");
     for (const tp of [0.15, 0.45, 0.8]) nuvemPum(p.clone().add(V3(0, 0.8, 1.2)), s - tp, 0.5, 4, V3(0, 0, 1));
     mira(p.clone().add(V3(0.35, 1.0, 2.4)), p.clone().add(V3(0, 0.9, -4)), 64, s, 2); }],
   // --- no trono-privada: força, suor, monstro olhando
-  [T.porta + 0.15, T.treme, S, (t, s) => { kevinNoTrono(t); olhos(K, Math.floor(s * 2.5) % 2 ? "fechado" : "arregalado"); if (narrando(t)) boca3(K, t, 1.4); else boca(K, Math.floor(s * 2.5) % 2 ? "grito" : "fechada"); suando(t, K);
+  [T.porta + 0.15, T.treme, S, (t, s) => { kevinNoTrono(t); olhos(K, Math.floor(s * 2.5) % 2 ? "fechado" : "arregalado"); boca(K, Math.floor(s * 2.5) % 2 ? "grito" : "fechada"); suando(t, K);
     monstroOlho(s > 0.8 ? "arregalado" : "aberto"); const h = cabeca(K); mira(V3(0.5, 1.7, -17.9), V3(h.x, h.y + 0.3, h.z), 62, s, 1.5); }, 1.0],
   // --- tremendo: nuvem verde, monstro fecha os olhos, descarga, PLIM
   [T.treme, T.f8[0], S, (t, s) => { kevinNoTrono(t); olhos(K, "fechado"); boca(K, "grito"); const k = 0.03 * (1 - seg(t, T.descarga, T.descarga + 0.4));
@@ -171,10 +182,9 @@ const PL = [
     for (let i = 0; i < 4; i++) nuvemPum(V3(0, 1.6, -20.4), s - i * 0.33, 1.0, 6, V3(0, 1, 0.5));
     voa(s, T.f8[0] - T.treme, [-1.2, 0.6, -14.2], [-0.9, 0.7, -14.8], [0, 2.6, -21], [0, 2.8, -21], 60, 1 + 2 * k / 0.03); }],
   // --- "Ou seja: pode mascar tranquilo."
-  [T.f8[0], T.f9[0], S, (t, s) => { K.position.set(0.2, 0, -17.6); K.rotation.set(0, 0.1, 0); aplica(K, ALIVIO(t)); olhos(K, s < 0.8 ? "fechado" : "meio"); falaK(t, 1.15, "fechada");
-    voa(s, T.f9[0] - T.f8[0], [0.6, 1.4, -15.6], [0.5, 1.45, -16.0], [0.2, 1.3, -17.6], [0.2, 1.4, -17.6], 46); }],
+  [T.f8[0], T.f9[0], L, (t, s) => apresenta(t, s, s > 1.4 ? "masca" : "fala", 1.5, 1.25, 0.2)],
   // --- "Só não engole a caixa inteeeira!" (coral)
-  [T.f9[0], T.enche, S, (t, s) => { K.position.set(0.2, 0, -17.6); K.rotation.set(0, 0.1, 0); aplica(K, DESPEJA(t)); fecharMao(K, 0.6, "d"); olhos(K, "arregalado"); falaK(t, 1.4, "grito");
+  [T.f9[0], T.enche, S, (t, s) => { K.position.set(0.2, 0, -17.6); K.rotation.set(0, 0.1, 0); aplica(K, DESPEJA(t)); fecharMao(K, 0.6, "d"); olhos(K, "arregalado"); boca(K, "grito");
     S.caixa.visible = true; segura(K, "d", S.caixa, 0.05, 2.2, 0.02);
     const h = cabeca(K); const { n, up } = eixos(K); const bocaP = h.clone().addScaledVector(up, -0.07).addScaledVector(n, 0.1);
     S.pedacos.forEach((p, i) => { const f = ((s * 1.6 + i / 9) % 1); p.position.copy(S.caixa.position.clone().lerp(bocaP, f)); p.rotation.set(i + s * 9, i * 2, s * 5); });
@@ -187,11 +197,11 @@ const PL = [
     const h = cabeca(K); const { n } = eixos(K); S.mascara.visible = true; S.mascara.position.copy(h).addScaledVector(n, 0.02); S.mascara.quaternion.setFromUnitVectors(V3(0, 1, 0), n); S.mascara.scale.set(1.15, 1, 1.35);
     close(K, lerp(0.9, 1.4, ease(s / 2.4)), 0.1, 0.05, 44, s, 1); }],
   // --- "Moral da história: nunca confie num sol que sorri."
-  [T.n3[0], T.fim + 1, S, (t, s) => { K.position.set(0.2, 0, -17.6); K.rotation.set(0, 0.1, 0); aplica(K, ALIVIO(t)); olhos(K, "meio"); falaK(t, 1.2, "fechada");
-    solRosto(t > T.sol_ri ? "sorri" : "olha"); const z = seg(t, T.sol_ri, T.sol_ri + 1.2);
-    voa(s, T.fim - T.n3[0], [0.4, 1.2, -13], [1.5, 8, -30], [0.2, 4, -40], [4, 26, -75], lerp(60, 26, z)); const u = pos.fin.uniforms; u.onda.value = 0.3 + z * 0.6; u.tempo.value = t; u.quente.value = 0.05 * z; }],
+  [T.n3[0], SOLRI - 0.15, L, (t, s) => apresenta(t, s, s < 1.2 ? "fala" : "aponta", 1.6, 1.15)],
+  [SOLRI - 0.15, T.fim + 1, S, (t, s) => { solRosto("sorri"); const z = seg(s, 0, 1.0);
+    voa(s, T.fim - SOLRI, [1.5, 12, -38], [2.8, 20, -52], [3.2, 24, -75], [4, 26, -75], lerp(58, 44, z)); const u = pos.fin.uniforms; u.onda.value = 0.3 + z * 0.6; u.tempo.value = t; u.quente.value = 0.05 * z; }],
 ];
-const INICIO = { [S.cena.uuid]: 0, [E.cena.uuid]: T.f4[1] + 0.1 };
+const INICIO = { [S.cena.uuid]: 0, [E.cena.uuid]: T.f4[1] + 0.1, [L.cena.uuid]: 0 };
 
 // ---------- sobreposições 2D ----------
 const graos = [0, 1, 2, 3].map((sd) => { const c = document.createElement("canvas"); c.width = W / 3; c.height = H / 3; const g = c.getContext("2d"); const img = g.createImageData(c.width, c.height); const R = rng(sd + 1); for (let i = 0; i < img.data.length; i += 4) { const v = R() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 16; } g.putImageData(img, 0, 0); return c; });
@@ -217,8 +227,8 @@ function onoma(txt, x, y, px, esc, cor, t0, t, dur = 0.9, rot = 0) {
 function overlay(t) {
   ov.clearRect(0, 0, W, H); ov.imageSmoothingEnabled = false;
   ov.drawImage(graos[Math.floor(t * 24) % 4], 0, 0, W, H);
-  onoma("DR. KEVIN", W / 2, 300, 20, 8, "#d8b0ff", T.n1[0] + 0.15, t, 1.6);
-  onoma("(emo)", W / 2, 430, 12, 5, "#ff5a9a", T.n1[0] + 1.0, t, 1.0);
+  onoma("KEVIN", W / 2, 300, 20, 9, "#d8b0ff", ELE + 0.1, t, 1.6);
+  onoma("(emo)", W / 2, 430, 12, 5, "#ff5a9a", ELE + 0.9, t, 1.0);
   onoma("É O QUÊ?!", W / 2, 1450, 18, 8, "#ffe030", T.m1[0] - 0.05, t, T.m1[1] - T.m1[0] + 0.35, -0.05);
   if (t > Fm && t < T.dun) { const k = Math.min(1, (t - Fm) / 0.15); const b = 1 + Math.sin(t * 18) * 0.02; nuvem(ov, W / 2, 1480, 640, 250, k * b); if (k >= 1) { textoPixel(ov, "7 ANOS", W / 2, 1380, 20, 7, "#d02020"); textoPixel(ov, "NA BARRIGA!", W / 2, 1520, 14, 4, "#141414"); } }
   const tm = T.f4[0] + 0.85;
@@ -248,11 +258,13 @@ window.__seek = async (t) => {
   const pl = PL.find((p) => t >= p[0] && t < p[1]) || PL[PL.length - 1];
   const C = pl[2]; const u = t - INICIO[C.cena.uuid];
   reset(); pumUsadas = 0;
-  if (C === E) quadroEstomago(E, u, cam); else quadroSonho(S, t);
+  if (C === E) quadroEstomago(E, u, cam); else if (C === L) quadroLab(L, t); else quadroSonho(S, t);
+  K.userData.meleca(0.02 + 0.12 * Math.pow((t * 0.4) % 1, 1.5));   // meleca escorre devagar e ele funga
   pl[3](t, t - pl[0], u);
   if (C === E) { E.lanterna.position.copy(cam.position).add(V3(0.3, 0.4, 0)); E.lanterna.intensity = 2.2; }
   luzRosto.position.copy(cam.position).add(V3(0.2, 0.3, 0)); luzRosto.visible = C === S;
-  r.toneMappingExposure = pl[4] ?? (C === E ? 0.75 : 1.0); if (C === E) pos.bloom.strength = 0.3;
+  L.rostoL.position.copy(cam.position).add(V3(0.3, 0.3, 0));
+  r.toneMappingExposure = pl[4] ?? (C === E ? 0.75 : 1.0); if (C === E) pos.bloom.strength = 0.3; if (C === L) pos.bloom.strength = 0.45;
   if (t >= T.f2[1] + 0.1 && t < T.dun) { const uu = pos.fin.uniforms; uu.sat.value = 0.45; uu.quente.value = 0.12; uu.vin.value = 0.8; }
   pos.render(C.cena, cam);
   overlay(t);
