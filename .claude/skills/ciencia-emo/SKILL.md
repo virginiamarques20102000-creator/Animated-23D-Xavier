@@ -1,0 +1,110 @@
+---
+name: ciencia-emo
+description: Faz shorts verticais 9:16 de ~1 min de "ciência engraçada" (mitos e curiosidades) no estilo APROVADO pelo usuário — low poly estilo PS2 com clima nostálgico DREAMCORE (noite roxa, sol gigante com rosto, caminho azul brilhando, cogumelos, gnomo, monstro no trono), protagonista EMO esquisito (Kevin), narração ElevenLabs com efeitos (rádio, abafado) e partes CANTADAS com autotune WORLD + efeito CORAL, memes e humor de peido/cocô. Use quando o usuário disser "ciência emo", "usa a ciência emo", "faz um vídeo igual ao do chiclete dreamcore", ou continuar a série.
+---
+
+# Ciência Emo — curiosidades científicas num sonho dreamcore com o Kevin emo
+
+Vídeo modelo APROVADO ("gostei muito, muito mesmo"): **`projeto/chiclete/`**, versão dreamcore
+(`engoli_chiclete_dream.mp4`, 60 s): "Engoli um chiclete — fica 7 anos na barriga?". Tudo que fez esse vídeo
+está lá; para um vídeo novo, **copie a pasta** (`cp -r projeto/chiclete projeto/<tema>`) e troque roteiro, falas,
+melodias, planos e objetos. Não reescreva o motor do zero.
+
+## Fórmula do roteiro (~60 s)
+1. **Abertura (0–10 s):** câmera desce do céu roxo até o Kevin sentado num cogumelo; narrador apresenta
+   ("Esse é o Kevin. Ele é emo, não dorme há três dias... e jura que o sol tá olhando pra ele."); título pixel
+   KEVIN + "(emo)"; o sol gigante abre os olhos.
+2. **Notícia no rádio** (efeito rádio AM): apresenta o mito. Meme "É O QUÊ?!" com zoom e pancada grave.
+3. **Lembrança abafada** (passa-baixa + eco, onda de sonho na imagem) → **PARTE CANTADA 1 em coral** (quem
+   espalha o mito: ex. a mãe gigante no céu, em sépia, com balão de pensamento) → "tun tun tuuun" + zooms.
+4. **Desmentindo:** arranhão de disco, imagem fica cinza, carimbo MITO; explicação científica curta e certa,
+   mostrada dentro do corpo / no mundo do sonho (estômago roxo com ácido ciano, objeto com olhos esbugalhados,
+   amiguinho: o feijão). Fala fofa do narrador ("até fez amizade com um feijão").
+5. **Comédia física:** "2 DIAS DEPOIS" com céu de galáxia; grilos; PRRT (pum); o gnomo diz uma fala de meme
+   e desmaia; Kevin corre pelo caminho brilhante; **PARTE CANTADA 2 em coral** no clímax (trono-privada,
+   suor, tremor, nuvens verdes, descarga, PLIM).
+6. **Moral + piada final:** alívio; **PARTE CANTADA 3 em coral** com a piada ("Só não engole a caixa
+   inteira!"); bola gigante, POW, trombone triste; frase final absurda do narrador ("nunca confie num sol que
+   sorri") enquanto a câmera sobe até o sol sorrindo.
+Regras: fatos verdadeiros; nada repetitivo; humor de peido/cocô e reações de meme; frases curtas.
+
+## Personagem: Kevin, o emo (`src/emo.js`, `criaEmo()`)
+Pele pálida [214,204,210], franja preta cobrindo um olho + mecha roxa + espetos atrás, delineado borrado com
+asinha, sombra roxa, olho vermelho, olheira 0.95, boca roxa escura, piercing na boca e na sobrancelha,
+camiseta de caveira, munhequeira listrada, cinto de tachinha, cabeça e pescoço um pouco maiores.
+O "jeito chapado" é **sono/insônia e paranoia com o sol** — não mostrar drogas de verdade.
+Base de corpo, poses e boca: `projeto/ps1b/src/boneco.js` (criaBoneco, pose, aplica, olhos, boca, andar,
+parado, SENTADO). Motor low poly: `projeto/ps1b/src/motor.js` (mat/tex/noise/box/cyl/esfera/textoPixel).
+
+## Mundo dreamcore (`src/sonho.js`, `criaSonho()` / `quadroSonho()`)
+Céu nebulosa roxa com raios (ou galáxia espiral), névoa FogExp2(0x160a3a, 0.013), caminho de cáusticas
+Voronoi ciano animado, pedras laranja e flores azuis brilhando, cogumelos pintados, casas tortas com
+janelas acesas, árvores escuras, pedras flutuando (y0 + sin, nunca acumular), espinhos de bala de milho,
+**sol gigante com rosto** (`esferaRosto`, UV plano, MeshBasic, fog:false; rostos dorme/olha/sorri), gnomo,
+trono-privada com monstro azul e velas, cabeça gigante da "mãe" no céu (MeshBasic, sem luz forte).
+Estômago: `src/estomago.js` com `criaEstomago({dream:true})`.
+Pós-processamento `src/pos_dream.js`: bloom 0.6 / limiar 0.72, aberração cromática 5, saturação 1.35,
+barril, onda de sonho, chiado/scanline. Planos e textos: `src/filme_dream.js` (~29 planos ligados aos tempos T).
+
+### Lições de luz (erros já corrigidos — não repetir)
+- Rosto em esfera com UV esférico estica → usar `esferaRosto` (UV plano).
+- PointLight forte (900) em rosto gigante estoura tudo de branco → cabeça gigante em MeshBasic, sem luz.
+- Estômago estourado rosa/branco → lanterna ~2.2, exposição 0.75, bloom 0.3.
+- Objeto pequeno (rádio) dentro do chapéu do cogumelo → conferir altura/câmera nos quadros de teste.
+- Personagem pequeno no quadro → câmera mais perto; sempre fazer folha de quadros antes do render.
+
+## Vozes
+- **Narrador:** ElevenLabs `eleven_v3`, voz Charlie `IKne3meq5aSn9XLyUdCD`, `language_code: pt`,
+  `mp3_44100_128`, endpoint **`/with-timestamps`** (precisa do tempo de cada letra para o canto).
+  `tts.py <ids>` gera `voz/<id>.mp3` + `voz/<id>.json`. Chave: o proxy injeta; usar `xi-api-key: x`.
+  Tags v3 no texto ajudam ("[excited]"). Conferir cada fala com o Scribe STT; se ouvir errado
+  (ex.: "ele sai" → "Elisa"), mudar o texto ("Ele... sai no banheiro!") e regerar.
+- **Falas de meme (outras vozes):** Fish Audio (`tts_meme.py`), header `model: s2.1-pro-free`,
+  `Authorization: Bearer x`; vozes "alex jovem" `4b02d057165c4798b0ceba194b765e90` ("É o quê?!") e
+  "De cria de 15 anos" `c74381a8036d42ef99d61279c3bf220c` ("Eita, que fedô!").
+- Nunca clonar voz de canal de referência nem imitar pessoa real; não copiar áudio de meme real
+  (todos os efeitos são sintetizados por código).
+- Créditos ElevenLabs são limitados (~10 mil caracteres/mês): gerar só as falas novas.
+
+## Efeitos na voz (`voz_efeitos.py`, campo `tipo` em `falas.json`)
+- `radio`: faixa 450–3000 Hz, saturação, chiado, estalos, 60 Hz, estática de sintonizar no começo.
+- `abafado`: passa-baixa 750 Hz + eco.
+- `cantado` + `"efeito": "coral"`: **autotune WORLD aprovado** (pyworld harvest/cheaptrick/d4c): cada
+  pedaço do texto vira uma nota fixa (dict `MELODIA`, pedaços que juntos formam o texto exato) e a vogal
+  marcada com `(nota, segundos, nota_final)` é esticada repetindo os frames do meio. Depois
+  `efeitos_canto.aplica_efeito("coral", ...)`: voz + terça (+4 st, ×1.004, 12 ms, 0.55) + quinta
+  (+7 st, ×0.996, 20 ms, 0.55) + oitava abaixo (−12 st, 0.35), reverb.
+  Notas em Dó maior (G3 A3 B3 C4 D4 E4), combinando com a trilha. Se a palavra cantada ficar
+  irreconhecível ("Só não" → "Senão"), trocar as notas e conferir com STT.
+- Outros efeitos prontos em `efeitos_canto.py` (robo, vibrato, esquilo, monstro, sirene, bebado,
+  iodelei, vocoder) — o usuário ESCOLHEU o coral; usar coral nas 3 partes cantadas salvo pedido.
+- `normal`: sem efeito (narrador).
+
+## Música e sons
+- Trilha original dreamcore: `python3 musica_dream.py trilha_dream.wav 66` — 62 BPM, pad desafinado com
+  fita gasta, acordes Fmaj7–Em7–Am7–Cmaj7, "coral" de vogal com vibrato e glides, caixinha de música,
+  reverb longo, **sem bateria**.
+- `mix_dream.py`: monta a linha do tempo em sequência (`fala(id, gap)` e `fx(nome, sinal, t)`), efeitos
+  feitos por código (boom de meme, arranhão de disco, dun-dun-duuun, grilos, puns, apito, porta, descarga,
+  plim, trombone triste, "enche"/POW), abaixa a música sob a voz, gera `audio_dream.wav` e
+  `cena_dream/dados.js` (ENV da boca + tempos T usados pelos planos). Ajustar o filme pelos T, não o contrário.
+
+## Passo a passo
+```bash
+cd projeto/<tema>
+# deps (uma vez, no scratchpad): npm i three@0.187 esbuild ; pip install pyworld numpy
+python3 tts.py n1 f1 f2 ...            # falas (narrador)   | python3 tts_meme.py  (memes Fish)
+python3 voz_efeitos.py                 # voz/<id>_fx.wav (rádio/abafado/coral)
+python3 musica_dream.py trilha_dream.wav 66
+python3 mix_dream.py                   # audio_dream.wav + cena_dream/dados.js (duração ~60 s)
+NODE_DEPS=<scratch>/node_modules ENTRADA=src/filme_dream.js SAIDA=cena_dream/app.js node build.mjs
+CENA=cena_dream node render.mjs <scratch>/fotos --fotos 2,6,10,12,21,29,38,43,50,58   # CONFERIR quadros
+# render final em 3 partes paralelas (~9 min para 60 s), depois junta com o áudio:
+CENA=cena_dream node render.mjs d1.mp4 --de 0 --ate 20 & ... --de 20 --ate 40 & ... --de 40 --ate 61 & wait
+ffmpeg -f concat -safe 0 -i lista.txt -i audio_dream.wav -map 0:v -map 1:a -c:v libx264 -crf 20 \
+  -pix_fmt yuv420p -c:a aac -b:a 192k -af loudnorm=I=-14:TP=-1 -t <dur> -movflags +faststart saida.mp4
+```
+Render: Playwright Chromium + swiftshader, 1080×1920, 30 fps, `window.__seek(t)`. Sempre montar uma folha
+de quadros (hstack) e olhar antes do render final; depois do final, olhar de novo alguns quadros.
+Entregar com SendUserFile e explicar em português: personagem, elementos dreamcore, partes em coral, memes.
+MP4/WAV não vão pro git (são pesados); o código, falas e vozes mp3 sim.
