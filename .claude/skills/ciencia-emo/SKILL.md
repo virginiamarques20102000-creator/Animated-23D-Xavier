@@ -20,6 +20,13 @@ melodias, planos e objetos. Não reescreva o motor do zero.
 - **Bicho/objeto principal sempre INTEIRO na tela:** usar `verTodo()` (calcula a distância pelo campo de
   visão HORIZONTAL da tela em pé; com fov 40 a largura visível é pequena).
 - Sempre gerar folhas de quadros e conferir antes do render final.
+- **Bonecos REDONDOS** (pedido do usuário, ref. estilo PS2): `padraoLiso(true)` (ps1b/motor.js) no topo do filme,
+  antes de criar qualquer coisa → sombreado liso + mais segmentos nos bonecos.
+- **Muita vida:** boca com 5 posições (`fechada/meia/aberta/grito/o`, `boca3`), piscadas, `gestoFala()` troca
+  de gesto a cada ~0,9 s com cabeça acompanhando as sílabas, bichos com `userData.anima` (andar, farejar),
+  figurantes no fundo (cangurus, pássaros, rolo de capim), capim balançando, som ambiente (vento, passarinhos, moscas).
+- Quem está falando fica **no centro do quadro** com a boca visível (nada de plano que mostre só a lousa).
+- "É o quê?!": voz FININHA (asetrate ×1.45) + apitinho + trovão BAIXO (ganho ~0.38).
 
 **GANCHO (regra do usuário):** o vídeo COMEÇA com uma pergunta esquisita e engraçada, já CANTADA em coral
 pelo apresentador, com a pergunta escrita grande na tela (ex.: "Você já cagou... quadrado?"). Vale piada de

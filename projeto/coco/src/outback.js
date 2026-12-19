@@ -5,7 +5,7 @@
 // céu azul forte com nuvens low poly e sol estourado.
 import * as THREE from "three";
 import { mat, tex, noise, stains, rng, box, cyl, esfera } from "../../ps1b/src/motor.js";
-import { criaVombate, criaCoala } from "./props.js";
+import { criaVombate, criaCoala, criaCanguru, criaPassaro, criaRolo } from "./props.js";
 
 const areia = () => { const t = tex(64, 64, (g) => { noise(g, 64, 64, [214, 112, 58], 22, 1601, 2); stains(g, 64, 64, "rgb(160,60,30)", 40, 1602, 0.35); stains(g, 64, 64, "rgb(240,170,100)", 30, 1603, 0.3); }); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 
@@ -57,10 +57,11 @@ export function criaOutback() {
   const galho = cyl(0.05, 0.07, 1.3, 6, tronco, 0.45, 2.0, 0, arvK); galho.rotation.z = -1.25;
   const coala = criaCoala(); coala.position.set(-2.6 + 0.75, 2.24, -1.8); cena.add(coala);
   // capim espinhento
+  const capins = [];
   const capim = mat(null, 0xa8b048), capim2 = mat(null, 0x889a3a);
   for (let i = 0; i < 160; i++) {
     const x = (R() - 0.5) * 40, z = (R() - 0.5) * 40 - 4; if (Math.abs(x) < 1.6 && z > -3 && z < 5) continue;
-    const m = new THREE.Group(); m.position.set(x, 0, z); cena.add(m);
+    const m = new THREE.Group(); m.position.set(x, 0, z); cena.add(m); capins.push(m);
     for (let k = 0; k < 5; k++) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.35 + R() * 0.2, 3), R() < 0.5 ? capim : capim2); c.position.set((R() - 0.5) * 0.25, 0.15, (R() - 0.5) * 0.25); c.rotation.set((R() - 0.5) * 0.9, 0, (R() - 0.5) * 0.9); c.castShadow = true; m.add(c); }
   }
   // pedras vermelhas
@@ -113,10 +114,20 @@ export function criaOutback() {
   const vombate = criaVombate(); vombate.visible = false; cena.add(vombate);
   // moscas
   const moscas = []; for (let i = 0; i < 8; i++) { const m = esfera(0.015, 4, 3, mat(null, 0x101010), 0, -10, 0, cena); moscas.push(m); }
-  return { cena, ceu, nuvens, sol, luz, chao, coala, arvK, pedraT, rampa, toca, trailer, porta, mesa, balde, cadeira, casinha, corpoC, portaC, vombate, moscas, placa, morro };
+  // figurantes: cangurus pulando no fundo, pássaros voando, rolo de capim rolando
+  const cangurus = [criaCanguru(), criaCanguru()]; cangurus.forEach((k) => cena.add(k));
+  const passaros = Array.from({ length: 6 }, (_, i) => { const p = criaPassaro(i % 3 ? 0xf4f4f4 : 0xe8a0b0); cena.add(p); return p; });
+  const rolo = criaRolo(); cena.add(rolo);
+  return { cena, capins, cangurus, passaros, rolo, ceu, nuvens, sol, luz, chao, coala, arvK, pedraT, rampa, toca, trailer, porta, mesa, balde, cadeira, casinha, corpoC, portaC, vombate, moscas, placa, morro };
 }
 
 export function quadroOutback(O, t) {
+  O.capins.forEach((m, i) => (m.rotation.z = Math.sin(t * 2.2 + m.position.x * 0.7) * 0.12));
+  O.cangurus.forEach((k, i) => { const v = 1.6, faixa = 30; const x = ((t * v + i * 17) % faixa) - faixa / 2; const fase = t * 1.7 + i * 0.5;
+    k.position.set(i ? -x : x, k.userData.pula(fase), i ? -9 : -6.5); k.rotation.y = i ? -Math.PI / 2 : Math.PI / 2; });
+  O.passaros.forEach((p, i) => { const a = t * 0.35 + i * 1.05; p.position.set(Math.cos(a) * (7 + i), 5 + Math.sin(t * 0.8 + i) * 0.6 + i * 0.3, -4 + Math.sin(a) * (5 + i * 0.5)); p.rotation.y = -a; p.userData.bate(t + i); });
+  { const x = ((t * 1.3) % 24) - 12; O.rolo.position.set(x, 0.25 + Math.abs(Math.sin(t * 4)) * 0.12, 4.5); O.rolo.rotation.z = -t * 5; }
+  O.vombate.userData.anima(t, O.vombate.userData.anda || 0);
   O.nuvens.forEach((n, i) => (n.position.x = n.userData.x0 + t * 0.4 * (i % 2 ? 1 : -1)));
   O.coala.userData.respira?.(t);
   O.moscas.forEach((m, i) => { const c = O.corpoC.getWorldPosition(new THREE.Vector3()); m.position.set(c.x + Math.sin(t * (5 + i) + i) * 0.5, 1.4 + Math.sin(t * (7 + i * 0.7)) * 0.4, c.z + Math.cos(t * (6 + i) + i * 2) * 0.5 + 0.6); });

@@ -3,7 +3,7 @@
 // Austrália, de dia. Protagonista novo: JURANDIR (careca queimado, vesgo, dentuço, narigão com meleca).
 // Vizinhos: o vombate (sempre inteiro na tela) e um coala que dá os memes. Cortes rápidos com borrão + whoosh.
 import * as THREE from "three";
-import { W, H, seg, lerp, ease, clamp, rng, textoPixel } from "../../ps1b/src/motor.js";
+import { W, H, seg, lerp, ease, clamp, rng, textoPixel, padraoLiso } from "../../ps1b/src/motor.js";
 import { pose, mistura, aplica, olhos, boca, fecharMao, segura, andar, parado, SENTADO } from "../../ps1b/src/boneco.js";
 import { criaPos } from "./pos.js";
 import { criaEstomago, quadroEstomago } from "../../chiclete/src/estomago.js";
@@ -13,6 +13,7 @@ import { criaJurandir } from "./jurandir.js";
 import { criaCubos, criaBeterraba, criaBacterias, quadroBumbum, quadroTabela, desenhaTipo } from "./props.js";
 import { ENV, T } from "../cena/dados.js";
 
+padraoLiso(true);                                 // bonecos e bichos REDONDOS, sombreado liso estilo PS2
 const DUR = T.fim;
 const r = new THREE.WebGLRenderer({ canvas: document.getElementById("gl"), antialias: true, preserveDrawingBuffer: true });
 r.setPixelRatio(1); r.setSize(W, H, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -70,14 +71,43 @@ function verTodo(centro, largura, ang, alt, fov, t, a = 0.6, folga = 1.35) {
   const d = (largura * folga) / 2 / Math.tan(hf / 2);
   mira(V3(centro.x + Math.sin(ang) * d, centro.y + alt, centro.z + Math.cos(ang) * d), centro, fov, t, a);
 }
-function boca3(bon, t, f = 1) { const v = env(t) * f; boca(bon, v > 0.55 ? "grito" : v > 0.18 ? "aberta" : "fechada"); }
+function boca3(bon, t, f = 1) {
+  const v = ((env(t) + env(t - 1 / 30)) / 2) * f, sob = env(t) - env(t - 2 / 30);
+  boca(bon, v > 0.62 ? "grito" : v > 0.4 ? (sob > 0.08 ? "o" : "aberta") : v > 0.14 ? "meia" : "fechada");
+}
+// piscada natural (a cada ~2,5–3,5 s) e olhos arregalando nos picos da fala
+const pisca = (t, fase = 0) => ((t + fase) % 2.9) < 0.11;
+// GESTOS de quem explica: troca de gesto a cada ~0,9 s, misturando suave; energia vem da voz
+const GESTOS = [
+  { beX: -0.9, beZ: 0.5, ceX: -1.3, bdX: -0.9, bdZ: -0.5, cdX: -1.3 },            // palmas abertas
+  { bdX: -2.1, bdZ: -0.25, cdX: -0.7, beX: -0.4, ceX: -0.9, cz: -0.05 },          // dedo pra cima
+  { beX: -0.75, beZ: -0.15, ceX: -1.7, bdX: -0.75, bdZ: 0.15, cdX: -1.7 },        // mãos juntas
+  { beX: -1.25, beZ: 0.7, ceX: -0.9, bdX: -0.3, cdX: -1.2, cy: 0.12 },            // explicando com a esquerda
+  { beX: -0.35, beZ: 0.9, ceX: -1.4, bdX: -0.35, bdZ: -0.9, cdX: -1.4, cz: 0.06 },// ombros pra cima (dã)
+  { bdX: -1.3, bdZ: -0.6, cdX: -1.0, beX: -0.5, ceX: -1.2, cy: -0.12 },           // explicando com a direita
+];
+function gestoFala(t, sem = 0) {
+  const p = 0.9, i = Math.floor(t / p), k = ease(clamp((t / p - i) / 0.35));
+  const h = (n) => Math.floor(Math.abs(Math.sin((n + sem) * 12.9898) * 43758.5453)) % GESTOS.length;
+  const a = GESTOS[h(i - 1)], b = GESTOS[h(i)], r = {};
+  for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) r[key] = lerp(a[key] ?? 0, b[key] ?? 0, k);
+  const e = env(t), bate = (env(t) - env(t - 2 / 30)) * 1.4;
+  r.bdX = (r.bdX ?? 0) - bate * 0.3; r.beX = (r.beX ?? 0) - bate * 0.25;
+  r.px = 0.02 + bate * 0.5 + Math.sin(t * 2.3) * 0.04; r.pz = Math.sin(i * 1.7) * 0.12; r.py = Math.sin(i * 2.3) * 0.18;
+  r.cx = (r.cx ?? 0) + 0.05 + e * 0.05;
+  return r;
+}
 function mascando(bon, t) { boca(bon, Math.floor(t * 5) % 2 ? "aberta" : "fechada"); }
 
 // ---------- Jurandir ----------
 const respira = (t) => ({ cx: Math.sin(t * 1.7) * 0.03, px: 0.06 + Math.sin(t * 1.3) * 0.05 });
 const JPORTA = V3(3.7, 0, -0.95), JROT = -0.5 + 0.35;
 const CAD = V3(2.3, 0, 1.15), CADROT = Math.PI - 0.3;
-function jura(bon, t, p, x, z, rot, y = 0) { bon.visible = true; bon.position.set(x, y, z); bon.rotation.set(0, rot, 0); aplica(bon, p); bon.userData.fios(t); bon.userData.meleca(0.03 + 0.11 * Math.pow((t * 0.45) % 1, 1.6)); }
+function jura(bon, t, p, x, z, rot, y = 0) { bon.visible = true; bon.position.set(x, y, z); bon.rotation.set(0, rot, 0);
+  const q = { ...p }; q.cy = (q.cy ?? 0) + Math.sin(t * 0.9) * 0.06; q.pz = (q.pz ?? 0) + Math.sin(t * 1.4) * 0.08; q.py = (q.py ?? 0) + Math.sin(t * 0.6) * 0.15;
+  aplica(bon, q); bon.userData.fios(t); bon.userData.meleca(0.03 + 0.11 * Math.pow((t * 0.45) % 1, 1.6)); fecharMao(bon, 0.4 + Math.sin(t * 2) * 0.2); }
+const jOlhos = (bon, t, tipo) => olhos(bon, pisca(t, 1.3) && tipo !== "fechado" ? "fechado" : tipo);
+const COCA = (t) => pose({ ...parado(t), bdX: -0.4, bdZ: 0.35, cdX: -1.9 + Math.sin(t * 16) * 0.3, beX: -0.1, cx: -0.08, px: 0.2, py: 0.4 }); // coçando a barriga, olhando de lado
 const COME = (t) => pose({ ...SENTADO, ...respira(t), cx: 0.15, px: 0.15, bdX: -1.3 + Math.max(0, Math.sin(t * 7)) * 0.35, bdZ: -0.3, cdX: -1.9, beX: -0.6, beZ: 0.2, ceX: -0.9 });
 const TCHAU = (t) => pose({ ...parado(t), ...respira(t), bdX: -2.6, bdZ: -0.2 + Math.sin(t * 12) * 0.35, cdX: -0.4, cy: -0.4, py: -0.3 });
 const SENTA_VASO = (t, olha = 0, susto = 0) => pose({ ...SENTADO, cx: 0.3 + olha * 0.5 - susto * 0.4 + Math.sin(t * 22) * 0.012, px: 0.1 + olha * 0.6 - susto * 0.5, beX: -0.6 - susto * 1.0, ceX: -1.2 + susto * 0.4, bdX: -0.6 - susto * 1.0, cdX: -1.2 + susto * 0.4, beZ: 0.2 + susto * 0.5, bdZ: -0.2 - susto * 0.5 });
@@ -85,7 +115,7 @@ const ALIVIO = (t) => pose({ ...parado(t), cx: -0.15, px: -0.25, beX: -0.4, beZ:
 
 // ---------- vombate ----------
 const VPOS = V3(0.6, 0, 0.55);
-function vombate(x, z, rot, t, anda = 0) { VB.visible = true; VB.position.set(x, anda ? Math.abs(Math.sin(t * 10)) * 0.025 : 0, z); VB.rotation.set(0, rot, anda ? Math.sin(t * 10) * 0.04 : 0); }
+function vombate(x, z, rot, t, anda = 0) { VB.visible = true; VB.position.set(x, anda ? Math.abs(Math.sin(t * 10)) * 0.025 : 0, z); VB.rotation.set(0, rot, anda ? Math.sin(t * 10) * 0.04 : 0); VB.userData.anima(t, anda); }
 const traseira = (rot) => V3(VB.position.x - Math.sin(rot) * 0.5, 0.25, VB.position.z - Math.cos(rot) * 0.5);   // de onde sai o cubo
 function cuboSai(c, ini, t, base, dir, dist) {
   const s = t - ini; if (s < 0) { c.position.y = -10; return; }
@@ -95,7 +125,7 @@ function cuboSai(c, ini, t, base, dir, dist) {
 // ---------- coala ----------
 const KOPOS = KO.position.clone();
 function coala(t, fala = 0, olho = "aberto", cai = 0) {
-  KO.userData.fala(fala); KO.userData.olhos(olho);
+  KO.userData.fala(fala); KO.userData.olhos(olho === "aberto" && pisca(t, 0.7) ? "fechado" : olho);
   if (cai > 0) { const k = clamp(cai); KO.position.set(KOPOS.x + k * 0.3, lerp(KOPOS.y, 0.25, k * k), KOPOS.z + k * 0.2); KO.rotation.set(-1.4 * k, 0, 0.8 * k); }
   else { KO.position.copy(KOPOS); KO.rotation.set(0, 0, 0); }
 }
@@ -106,14 +136,18 @@ function apresenta(t, s, gesto = "fala", d0 = 1.9, d1 = 1.6, lado = 0.15, fov = 
   const g = gesto === "aponta" ? { bdX: -1.4, bdZ: -0.9, cdX: -0.3 } : gesto === "quadro" ? { beX: -1.2, beZ: 1.0, ceX: -0.4, py: 0.35 }
     : gesto === "canta" ? { bdX: -1.0, bdZ: -0.9, cdX: -0.5, beX: -1.0, beZ: 0.9, ceX: -0.5, cx: -0.12 } : gesto === "beterraba" ? { bdX: -1.5, bdZ: -0.2, cdX: -1.1, beX: -0.4, ceX: -1.0 }
     : gesto === "segredo" ? { cx: 0.3, px: 0.15, bdX: -1.2, bdZ: -0.3, cdX: -1.9 }
-    : { bdX: -0.7 - Math.sin(t * 5) * 0.2, cdX: -1.4 - Math.sin(t * 5 + 1) * 0.3, bdZ: -0.15, beX: -0.5, ceX: -1.2, beZ: 0.1 };
-  aplica(DR, pose({ ...parado(t), cx: 0.08, px: Math.sin(t * 1.3) * 0.06 - 0.05, pz: 0.1 + Math.sin(t * 0.9) * 0.05, ...g }));
+    : gestoFala(t);
+  const extra = gesto === "fala" ? {} : { px: Math.sin(t * 1.3) * 0.06 - 0.05 + (env(t) - env(t - 2 / 30)) * 0.6, pz: 0.1 + Math.sin(t * 0.9) * 0.05, cy: Math.sin(t * 0.8) * 0.08 };
+  if (gesto === "canta") Object.assign(g, { bdX: -1.0 - env(t) * 0.6, beX: -1.0 - env(t) * 0.6, pz: Math.sin(t * 3) * 0.15, cz: Math.sin(t * 3) * 0.05 });
+  if (gesto === "quadro") Object.assign(g, { cy: 0.12, beX: -1.5 - Math.sin(t * 4) * 0.1, beZ: 0.9, ceX: -0.2, bdX: -0.6 - env(t) * 0.4, cdX: -1.3, bdZ: -0.3, py: Math.max(0, Math.sin(t * 1.2)) * 0.45 });
+  aplica(DR, pose({ ...parado(t), cx: 0.08, ...extra, ...g }));
+  DR.position.y = Math.abs(Math.sin(t * 2.6)) * 0.006;
   fecharMao(DR, gesto === "aponta" ? 0.8 : gesto === "beterraba" ? 0.7 : 0.3);
-  olhos(DR, gesto === "canta" ? (env(t) > 0.5 ? "fechado" : "meio") : Math.floor(t * 1.6) % 6 === 0 ? "fechado" : "meio"); boca3(DR, t, 1.15);
+  olhos(DR, gesto === "canta" ? (env(t) > 0.5 ? "fechado" : "meio") : pisca(t) ? "fechado" : env(t) > 0.85 ? "arregalado" : (t % 5) < 2.5 ? "meio" : "aberto"); boca3(DR, t, 1.25);
   beterD.visible = gesto === "beterraba"; if (beterD.visible) segura(DR, "d", beterD, 0.07, 0, 0.02);
   DR.updateMatrixWorld(true); const h = DR.userData.J.cab.getWorldPosition(V3(0, 0, 0));
   const d = lerp(d0, d1, ease(clamp(s / 2.5)));
-  const qx = gesto === "quadro" ? -0.75 : 0;
+  const qx = gesto === "quadro" ? -0.05 : 0;
   mira(V3(h.x + lado, h.y - 0.05, h.z + d), V3(h.x + qx, h.y - 0.2, h.z), fov, s, 1.2, rolo + Math.sin(t * 0.7) * 0.05);
 }
 
@@ -210,38 +244,38 @@ const PL = [
     mira(g.position.clone().add(V3(0.15, 0.3, 1.25)), g.position.clone().add(V3(0, 0.02, 0)), 52, s, 0.8); }],
   // ===== "Esse é o JURANDIR." — sai do trailer, cartão de nome =====
   [T.n5[0], N5A, O, (t, s) => { O.porta.rotation.y = -1.6 * seg(s, 0, 0.15); const k = ease(clamp(s / 0.4));
-    jura(J, t, mistura(andar(s * 1.8), TCHAU(t), k), lerp(3.95, JPORTA.x, k), lerp(-1.4, JPORTA.z, k), JROT); olhos(J, "arregalado"); boca(J, "aberta");
+    jura(J, t, mistura(andar(s * 1.8), TCHAU(t), k), lerp(3.95, JPORTA.x, k), lerp(-1.4, JPORTA.z, k), JROT); jOlhos(J, t, "arregalado"); boca(J, "aberta");
     close(J, lerp(1.3, 1.05, ease(s / 1.5)), 0.25, -0.15, 42, s, 1.2, -0.2); }],
   // "Ele mora no deserto, vizinho dos vombates..." — plano aberto: trailer, deserto, o vombate passa e ele dá tchau
-  [N5A, N5B, O, (t, s) => { jura(J, t, TCHAU(t), JPORTA.x, JPORTA.z, JROT - 0.7); olhos(J, "aberto"); boca(J, Math.floor(t * 3) % 2 ? "aberta" : "fechada");
+  [N5A, N5B, O, (t, s) => { jura(J, t, TCHAU(t), JPORTA.x, JPORTA.z, JROT - 0.7); jOlhos(J, t, "aberto"); boca(J, "meia"); J.position.y = Math.abs(Math.sin(t * 7)) * 0.05;
     vombate(2.2 - s * 0.45, 0.4, -Math.PI / 2, t, 1); coala(t);
     voa(s, N5B - N5A, [1.4, 1.5, 5.4], [1.9, 1.3, 4.8], [2.5, 0.7, -0.6], [2.4, 0.7, -0.4], 50); }],
   // "...e ontem comeu um balde de beterraba." — na mesinha, NHAC NHAC
-  [N5B, T.n6[0], O, (t, s) => { jura(J, t, COME(t), CAD.x, CAD.z, CADROT); mascando(J, t); olhos(J, "meio"); beterJ.visible = true; segura(J, "d", beterJ, 0.06, 0, 0.02);
+  [N5B, T.n6[0], O, (t, s) => { jura(J, t, COME(t), CAD.x, CAD.z, CADROT); mascando(J, t); jOlhos(J, t, "meio"); beterJ.visible = true; segura(J, "d", beterJ, 0.06, 0, 0.02);
     const h = cabeca(J); mira(V3(h.x - 0.15, h.y + 0.15, h.z - 1.15), V3(h.x, h.y - 0.2, h.z), 44, s, 1.4); }],
   // ===== "Hoje de manhã..." — sol nascendo, ele corre pra casinha, a porta BATE =====
   [T.n6[0], T.trono, O, (t, s) => { O.sol.position.set(60, lerp(10, 40, ease(s / 0.8)), -200); O.luz.color.setHex(0xffb070);
     const cP = O.casinha.position; const k = clamp(s / 0.65); const dest = V3(cP.x + 0.6, 0, cP.z + 1.0);
-    jura(J, t, andar(s * 3.2, 1.4), lerp(dest.x + 2.2, dest.x, k), lerp(dest.z + 1.4, dest.z, k), -2.1); olhos(J, "arregalado"); boca(J, "grito"); J.visible = k < 1;
+    jura(J, t, andar(s * 3.2, 1.4), lerp(dest.x + 2.2, dest.x, k), lerp(dest.z + 1.4, dest.z, k), -2.1); jOlhos(J, t, "arregalado"); boca(J, "grito"); J.visible = k < 1;
     mira(V3(cP.x + 4.2, 1.6, cP.z + 5.6), V3(cP.x + 0.8, 0.9, cP.z + 1.0), 46, s, 0.8); }],
   // ===== dentro da casinha: PRRT, SPLASH, ele olha pra baixo... vermelho =====
   [T.trono, T.boom2, C, (t, s) => { const olha = seg(t, T.olha, T.olha + 0.3);
-    jura(JC, t, SENTA_VASO(t, olha), 0, -0.22, 0); olhos(JC, olha > 0.5 ? "arregalado" : "meio"); boca(JC, "fechada");
+    jura(JC, t, SENTA_VASO(t, olha), 0, -0.22, 0); jOlhos(JC, t, olha > 0.5 ? "arregalado" : "meio"); boca(JC, "fechada");
     nuvemPum(C.cena, bunda(JC), t - T.pum0, 0.35, 5, V3(0, 0, -1)); C.vermelho.intensity = t > T.splash ? 1.2 + olha * 1.2 : 0;
     const h = cabeca(JC); mira(V3(0.35, 1.55, 0.6), V3(h.x, h.y - 0.3, h.z), 56, s, 0.8); }],
   // "SOCORRO! TÁ VERMELHO!" — rosto vermelho, grito...
-  [T.boom2, em("k1", 0.55), C, (t, s) => { jura(JC, t, SENTA_VASO(t, 0, 1), 0, -0.22, 0); olhos(JC, "arregalado"); boca3(JC, t, 1.4); C.vermelho.intensity = 1.0; C.luz.intensity = 0.8;
+  [T.boom2, em("k1", 0.55), C, (t, s) => { jura(JC, t, SENTA_VASO(t, 0, 1), 0, -0.22, 0); jOlhos(JC, t, "arregalado"); boca3(JC, t, 1.4); C.vermelho.intensity = 1.0; C.luz.intensity = 0.8;
     close(JC, 0.55, 0, -0.06, lerp(44, 30, ease(clamp(s / 0.15))), s, 5 * (1 - seg(s, 0.3, 1.0))); meme(0.6); pos.fin.uniforms.sat.value = 1.4; }, 0.75],
   // ...e a casinha inteira pula lá fora, o coala acorda assustado
   [em("k1", 0.55), T.dun, O, (t, s) => { const pula = Math.abs(Math.sin(s * 14)) * 0.12 * (1 - seg(s, 0.6, 1.1)); O.corpoC.position.y = pula; O.corpoC.rotation.z = Math.sin(s * 23) * 0.05;
     coala(t, 0, "arregalado"); const cP = O.casinha.position; mira(V3(cP.x + 3.4, 1.4, cP.z + 4.6), V3(cP.x + 1.0, 1.2, cP.z + 0.5), 52, s, 2.5); }],
   // tun tun tuuun — 3 zooms
-  [T.dun, T.s3[0], C, (t, s) => { jura(JC, t, SENTA_VASO(t, 0, 1), 0, -0.22, 0); olhos(JC, "arregalado"); boca(JC, "aberta"); C.vermelho.intensity = 1.0; C.luz.intensity = 0.8;
+  [T.dun, T.s3[0], C, (t, s) => { jura(JC, t, SENTA_VASO(t, 0, 1), 0, -0.22, 0); jOlhos(JC, t, "arregalado"); boca(JC, "aberta"); C.vermelho.intensity = 1.0; C.luz.intensity = 0.8;
     const z = s < 0.28 ? 0 : s < 0.56 ? 1 : 2; close(JC, [1.0, 0.68, 0.42][z], [0.3, -0.25, 0][z], 0.0, 44, s, z === 2 ? 2 : 0.6, 0, [0.1, -0.1, 0][z]);
     const u = pos.fin.uniforms; u.sat.value = 1.2; u.quente.value = 0.1 + z * 0.05; u.vin.value = 0.6 + z * 0.15; }, 0.95],
   // ===== "Calma, é só a beterraaaba!" (coral) — o doutor com a beterraba / Jurandir aliviado =====
   [T.s3[0], S3B, D, (t, s) => apresenta(t, s, "beterraba", 1.7, 1.1, 0.1, 38)],
-  [S3B, T.n7[0], O, (t, s) => { const cP = O.casinha.position; O.portaC.rotation.y = -1.4; jura(J, t, ALIVIO(t), cP.x + 0.75, cP.z + 1.15, 0.55); olhos(J, "fechado"); boca(J, "aberta");
+  [S3B, T.n7[0], O, (t, s) => { const cP = O.casinha.position; O.portaC.rotation.y = -1.4; jura(J, t, ALIVIO(t), cP.x + 0.75, cP.z + 1.15, 0.55); jOlhos(J, t, "fechado"); boca(J, "aberta");
     close(J, lerp(1.6, 1.25, ease(s / 1.6)), 0.1, -0.1, 44, s, 0.8, -0.15); }],
   // ===== "Cocô normal é marrom por causa da bile, um suco verde que vem do fígado." =====
   [T.n7[0], T.n8[0], E, (t, s) => { const k = seg(t, T.n7[0] + 1.0, T.n7[1] - 0.2); E.chiclete.material.color.copy(corVerde).lerp(corMarrom, k); E.chiclete.material.emissive.setHex(0x101000);
@@ -258,7 +292,7 @@ const PL = [
     mira(g.clone().add(V3(-0.2, 0.5, 1.1)), g.clone().add(V3(0, 0.05, 0)), 56, s, 0.8); }],
   // ...PRRRRT! lá fora: a porta da casinha abre e sai a nuvem verde
   [N9P, T.m2[0], O, (t, s) => { const cP = O.casinha.position; O.portaC.rotation.y = -1.4 * seg(t, T.pum1 - 0.2, T.pum1);
-    jura(J, t, ALIVIO(t), cP.x + 0.75, cP.z + 1.1, 0.55); olhos(J, "fechado"); boca(J, "fechada"); coala(t, 0, "aberto");
+    jura(J, t, ALIVIO(t), cP.x + 0.75, cP.z + 1.1, 0.55); jOlhos(J, t, "fechado"); boca(J, "fechada"); coala(t, 0, "aberto");
     nuvemPum(O.cena, V3(cP.x + 0.6, 0.8, cP.z + 0.9), t - T.pum1, 2.2, 30, V3(1.2, 0.3, 0.6));
     mira(V3(cP.x + 1.4, 1.2, cP.z + 4.6), V3(cP.x + 0.6, 1.0, cP.z + 0.6), 52, s, 1 + 4 * (t > T.pum1 ? 1 - seg(t, T.pum1, T.pum1 + 0.6) : 0)); }],
   // coala: "Eita, que fedô!" ...e desmaia, cai do galho
@@ -266,7 +300,7 @@ const PL = [
     nuvemPum(O.cena, KOPOS.clone().add(V3(1.2, -1.2, 0.2)), 1.0 + s * 0.3, 1.2, 14, V3(0.3, -0.5, 0));
     const h = KOPOS.clone().add(V3(0, 0.2 - cai * 1.2, 0)); mira(V3(h.x + 0.3, h.y + 0.1, h.z + 1.6 + cai * 1.2), h, 42, s, 0.8 + cai * 3); }],
   // ===== "Os médicos têm até uma tabela com sete tipos de cocô." =====
-  [T.n10[0], T.s4[0], D, (t, s) => { D.quadro.material.map = QT; apresenta(t, s, "quadro", 3.8, 3.3, -0.75, 46); }],
+  [T.n10[0], T.s4[0], D, (t, s) => { D.quadro.material.map = QT; apresenta(t, s, "quadro", 1.9, 1.6, -0.3, 44); }],
   // "Do tipo pedrinha... ao tipo sopinhaaa!" (coral) — tabela grande na tela
   [T.s4[0], T.n11[0], D, (t, s) => { D.quadro.material.map = QT; apresenta(t, s, "canta", 2.2, 1.7, 0.1, 40); }],
   // ===== "Moral da história: se você cagar quadrado..." =====
@@ -275,10 +309,10 @@ const PL = [
   [N11A, N11B, O, (t, s) => { vombate(VPOS.x, VPOS.z, 0.2, t); cubos.slice(0, 4).forEach((c, i) => { c.position.set(VPOS.x + 0.45 + (i % 2) * 0.1, 0.043 + Math.floor(i / 2) * 0.085, VPOS.z - 0.2); c.rotation.set(0, 0, 0); });
     verTodo(V3(VPOS.x + 0.15, 0.3, VPOS.z), 1.3, 0.2, 0.3, 42, s); }],
   // "...ou precisa de um médico." — Jurandir olhando pra câmera, preocupado
-  [N11B, T.s5[0], O, (t, s) => { jura(J, t, pose({ ...parado(t), px: 0.15, beX: -0.5, ceX: -1.8, bdX: -0.5, cdX: -1.8 }), JPORTA.x, JPORTA.z, JROT - 0.3); olhos(J, "arregalado"); boca(J, "fechada");
+  [N11B, T.s5[0], O, (t, s) => { jura(J, t, COCA(t), JPORTA.x, JPORTA.z, JROT - 0.3); jOlhos(J, t, "arregalado"); boca(J, "fechada");
     close(J, lerp(0.9, 0.6, ease(s / 1.5)), 0, -0.05, 40, s, 1.5); }],
   // "VOMBAAATE!" (coral) — o vombate inteiro, cubo sai, câmera sobe pro céu azul
-  [T.s5[0], T.fim + 1, O, (t, s) => { vombate(VPOS.x, VPOS.z, 0.2, t); coala(t, 0, "aberto"); jura(J, t, TCHAU(t), VPOS.x + 1.3, VPOS.z - 0.4, -0.6); olhos(J, "aberto"); boca(J, "aberta");
+  [T.s5[0], T.fim + 1, O, (t, s) => { vombate(VPOS.x, VPOS.z, 0.2, t); coala(t, 0, "aberto"); jura(J, t, TCHAU(t), VPOS.x + 1.3, VPOS.z - 0.4, -0.6); jOlhos(J, t, "aberto"); boca(J, "aberta");
     cubos.slice(0, 4).forEach((c, i) => { c.position.set(VPOS.x + 0.45 + (i % 2) * 0.1, 0.043 + Math.floor(i / 2) * 0.085, VPOS.z - 0.2); });
     cuboSai(cubos[4], T.s5[0] + 0.8, t, traseira(0.2), V3(-0.2, 0, -1), 0.2);
     const c0 = V3(VPOS.x + 0.5, 0.4, VPOS.z); const hf = 2 * Math.atan(Math.tan(21 * Math.PI / 180) * (W / H)); const d = 2.6 * 1.3 / 2 / Math.tan(hf / 2);

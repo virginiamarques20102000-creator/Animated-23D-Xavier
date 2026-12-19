@@ -146,7 +146,10 @@ VOZ = {}
 for k in NARR: VOZ[k] = apara(le_mp3(f"voz/{k}.mp3", 1.28))       # narrador mais rápido (vídeo dinâmico)
 for k in ("en", "k1"): VOZ[k] = apara(le_mp3(f"voz/{k}.mp3"))
 for k in ("s1", "s2", "s3", "s4", "s5"): VOZ[k] = apara(le(f"voz/{k}_fx.wav"))
-VOZ["m1"] = apara(le_mp3("../chiclete/voz/m1.mp3")); VOZ["m2"] = apara(le_mp3("../chiclete/voz/m2.mp3"))
+import subprocess as _sp
+_sp.run(["ffmpeg", "-v", "error", "-y", "-i", "../chiclete/voz/m1.mp3", "-af", "asetrate=44100*1.45,aresample=44100,atempo=0.78", "-ac", "1", "-ar", str(SR), "/tmp/_m1.wav"], check=True)
+VOZ["m1"] = apara(le("/tmp/_m1.wav"))  # "É o quê?!" FININHO e engraçado
+VOZ["m2"] = apara(le_mp3("../chiclete/voz/m2.mp3"))
 
 T = {}; eventos = []
 cur = 0.35
@@ -163,7 +166,14 @@ fala("n1", 0.1)                                   # "...o vombate."
 T["cubos"] = round(cur, 2)
 for i in range(3): fx(f"ploc{i}", ploc(), cur + i * 0.22, 0.8)
 cur += 0.75
-fx("boom", boom(), cur, 0.9); cur += 0.15
+def trovao(d=2.2):
+    n = int(d * SR); t = np.arange(n) / SR; x = rng.standard_normal(n)
+    estalo = hp(x, 1500) * np.exp(-t / 0.05) * 0.5
+    ronco = lp(x, 160) * (np.exp(-t / 0.7) * (1 + 0.6 * np.sin(2 * np.pi * 3 * t) * np.exp(-t / 0.5))) * 3
+    return reverb(np.tanh((estalo + ronco) * 1.5) * 0.8, 1.5, 0.35)
+def fiu():   # apitinho engraçado subindo
+    d = 0.35; return tom(900, 2600, d) * np.hanning(int(d * SR)) * 0.35
+fx("boom", trovao(), cur, 0.38); fx("fiu", fiu(), cur + 0.05, 0.5); cur += 0.15
 fala("m1", 0.3, 1.0)                              # "É o quê?!"
 fala("n2", 0.25)
 fala("n3", 0.3)
@@ -248,7 +258,17 @@ for c in T["cortes"]:
 env = np.sqrt(np.convolve(voz ** 2, np.ones(2205) / 2205, "same"))
 duck = np.convolve(1 - 0.5 * np.clip(env / 0.05, 0, 1), np.ones(4410) / 4410, "same")
 musica *= duck * 0.4
-mix = voz + musica + sfx
+amb = lp(rng.standard_normal(N), 400) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.13 * tt)) * 0.05
+for k in range(int(DUR / 1.7)):
+    t0 = 1.0 + k * 1.7 + rng.random() * 0.8; i = int(t0 * SR)
+    for j in range(rng.integers(2, 5)):
+        d = 0.07; f0 = 2600 + rng.random() * 1500; ch = tom(f0, f0 * 1.4, d) * np.hanning(int(d * SR)) * 0.05
+        a = i + int(j * 0.11 * SR); m = min(len(ch), N - a)
+        if m > 0: amb[a:a + m] += ch[:m]
+mosca = np.sin(2 * np.pi * (180 + 25 * np.sin(2 * np.pi * 3.3 * tt)) * tt) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.7 * tt)) * 0.02
+amb += mosca * janela(T["trono"], T["s3"][0], 0.2)
+amb *= 1 - janela(T["n4b"][0], T["n5"][0], 0.2) - janela(T["n7"][0], T["n9"][1], 0.2)   # dentro do intestino não tem passarinho
+mix = voz + musica + sfx + amb
 fo = int(0.5 * SR); mix[-fo:] *= np.linspace(1, 0, fo)
 mix = np.tanh(mix * 1.1) / np.tanh(1.1); mix = mix / np.abs(mix).max() * 0.95
 with wave.open("audio.wav", "wb") as w:

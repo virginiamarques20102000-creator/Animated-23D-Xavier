@@ -2,7 +2,7 @@
 // rosto projetado de frente (laterais esticadas como nos jogos antigos), cabelo em calota, tronco em
 // torno (lathe), braços e pernas em cápsulas, mão arredondada com dedos em cápsulas. Expressões por troca de textura.
 import * as THREE from "three";
-import { mat, tex, noise, rng, lerp } from "./motor.js";
+import { mat, tex, noise, rng, lerp, ehLiso } from "./motor.js";
 
 export const rgb = (h) => [(h >> 16) & 255, (h >> 8) & 255, h & 255];
 const sh = (m) => { m.castShadow = true; m.receiveShadow = true; return m; };
@@ -59,8 +59,11 @@ function pintaRosto(o, olhos = "aberto", boca = "fechada") {
       if (olhos !== "arregalado") blob(ex, ey - 5, 12, 3.5, k(0.66, 0.75)); // pálpebra pesada
     }
     // boca
-    if (boca === "aberta" || boca === "grito") {
-      const h = boca === "grito" ? 12 : 6;
+    if (boca === "o") {
+      g.fillStyle = cs(45, 12, 12); g.beginPath(); g.ellipse(64, 125, 7, 8, 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = cs(r * 0.75, gg * 0.45, b * 0.42); g.lineWidth = 3; g.beginPath(); g.ellipse(64, 125, 8.5, 9.5, 0, 0, Math.PI * 2); g.stroke();
+    } else if (boca === "meia" || boca === "aberta" || boca === "grito") {
+      const h = boca === "grito" ? 12 : boca === "aberta" ? 7 : 3.2;
       g.fillStyle = cs(45, 12, 12); g.beginPath(); g.ellipse(64, 125, 13, h, 0, 0, Math.PI * 2); g.fill();
       g.fillStyle = cs(225, 215, 190); g.fillRect(54, 125 - h + 1, 20, 3);
       g.fillStyle = cs(150, 60, 60); g.beginPath(); g.ellipse(64, 125 + h - 3, 7, 3, 0, 0, Math.PI * 2); g.fill();
@@ -83,7 +86,7 @@ function pintaRosto(o, olhos = "aberto", boca = "fechada") {
 
 // ---------- cabeça orgânica: esfera esculpida (queixo, maçãs, nariz, órbitas), rosto projetado de frente ----------
 function cabecaGeo() {
-  let g = new THREE.SphereGeometry(1, 22, 16);
+  let g = new THREE.SphereGeometry(1, ehLiso() ? 30 : 22, ehLiso() ? 22 : 16);
   const p = g.attributes.position, v = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i); let { x, y, z } = v;
@@ -97,7 +100,7 @@ function cabecaGeo() {
     z -= 0.03 * f * Math.exp(-((x / 0.3) ** 2 + ((y + 0.55) / 0.07) ** 2)); // boca
     p.setXYZ(i, x * 0.84, y * 1.12, z * 0.96);
   }
-  g = g.toNonIndexed(); g.computeVertexNormals();
+  if (ehLiso()) { g.computeVertexNormals(); g = g.toNonIndexed(); } else { g = g.toNonIndexed(); g.computeVertexNormals(); }
   const pp = g.attributes.position, uv = g.attributes.uv; g.clearGroups();
   for (let i = 0; i < pp.count; i++) uv.setXY(i, pp.getX(i) / 1.72 + 0.5, pp.getY(i) / 2.24 + 0.5);
   // frente (rosto) e trás (cabelo/pele) em materiais separados
@@ -112,7 +115,7 @@ function cabecaGeo() {
 }
 
 function capsula(r, l, m, desloc, esc = [1, 1, 1], radial = 8) {
-  const g = new THREE.CapsuleGeometry(r, l, 2, radial); g.translate(0, desloc, 0); g.scale(...esc);
+  const g = new THREE.CapsuleGeometry(r, l, ehLiso() ? 4 : 2, ehLiso() ? Math.max(12, radial * 2) : radial); g.translate(0, desloc, 0); g.scale(...esc);
   return sh(new THREE.Mesh(g, m));
 }
 
@@ -142,14 +145,14 @@ export function criaBoneco(o) {
   const pelve = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 7), calca); pelve.scale.set(1.05 * L, 0.65, 0.72); quadril.add(sh(pelve));
   const coluna = new THREE.Group(); coluna.position.y = 0.04; quadril.add(coluna);
   const perfil = [[0, -0.02], [0.155, -0.02], [0.168, 0.1], [0.16, 0.24], [0.178, 0.38], [0.2, 0.47], [0.195, 0.53], [0.15, 0.575], [0.065, 0.6], [0, 0.6]].map(([r, y]) => new THREE.Vector2(r * L, y));
-  const tg = new THREE.LatheGeometry(perfil, 12); tg.scale(1.1, 1, 0.66);
+  const tg = new THREE.LatheGeometry(perfil, ehLiso() ? 24 : 12); tg.scale(1.1, 1, 0.66);
   coluna.add(sh(new THREE.Mesh(tg, camisa)));
   if (o.barriga) { const bb = new THREE.Mesh(new THREE.SphereGeometry(0.15, 9, 6), camisa); bb.position.set(0, 0.14, 0.05); bb.scale.set(1.1 * L, 1, 0.8 * o.barriga); coluna.add(sh(bb)); }
   const gola = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.016, 5, 12), camisa); gola.rotation.x = Math.PI / 2; gola.position.y = 0.59; coluna.add(gola);
   const pescoco = new THREE.Group(); pescoco.position.y = 0.57; coluna.add(pescoco);
   const pesc = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.14, 9), pele); pesc.position.y = 0.06; pescoco.add(sh(pesc));
   const rostos = {};
-  for (const ol of ["aberto", "meio", "fechado", "arregalado"]) for (const bo of ["fechada", "aberta", "grito"]) { const t = pintaRosto(o, ol, bo); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; rostos[ol + "_" + bo] = t; }
+  for (const ol of ["aberto", "meio", "fechado", "arregalado"]) for (const bo of ["fechada", "meia", "aberta", "grito", "o"]) { const t = pintaRosto(o, ol, bo); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; rostos[ol + "_" + bo] = t; }
   const matRosto = mat(rostos.aberto_fechada, 0xffffff, { solo: Math.random() });
   const traseira = o.careca ? pele : cabelo;
   const cab = new THREE.Mesh(cabecaGeo(), [matRosto, traseira]); cab.scale.setScalar(0.118); cab.position.set(0, 0.215, 0.01); pescoco.add(sh(cab));

@@ -43,8 +43,10 @@ function maquiagem(texRosto, olhos, boca) {
     g.fillStyle = cs(10, 8, 14, 0.5); g.fillRect(ex + s * 2, ey + 6, 2, 9); g.fillRect(ex - s * 4, ey + 6, 1, 6);
   }
   // boca roxa escura + piercing na boca e na sobrancelha
-  g.fillStyle = cs(60, 20, 60, boca === "fechada" ? 0.75 : 0.45);
-  g.beginPath(); g.ellipse(64, 126, 14, boca === "grito" ? 9 : boca === "aberta" ? 6 : 3, 0, 0, Math.PI * 2); g.fill();
+  if (boca === "fechada") { g.fillStyle = cs(60, 20, 60, 0.75); g.beginPath(); g.ellipse(64, 126, 14, 3, 0, 0, Math.PI * 2); g.fill(); }
+  else { // boca aberta bem visível: só o contorno roxo do batom, por dentro fica a boca escura com os dentes
+    const h = boca === "grito" ? 12 : boca === "aberta" ? 7 : boca === "o" ? 9.5 : 3.2, w = boca === "o" ? 8.5 : 13.5;
+    g.strokeStyle = cs(70, 20, 80, 0.9); g.lineWidth = 3; g.beginPath(); g.ellipse(64, 125, w, h, 0, 0, Math.PI * 2); g.stroke(); }
   if (boca === "fechada") { g.strokeStyle = cs(20, 5, 20, 0.95); g.lineWidth = 1.5; g.beginPath(); g.moveTo(50, 126); g.quadraticCurveTo(64, 129, 78, 126); g.stroke(); }
   g.strokeStyle = "#c8ccd4"; g.lineWidth = 1.6; g.beginPath(); g.arc(73, 130, 2.6, 0, Math.PI * 2); g.stroke();
   g.fillStyle = "#d8dce4"; g.fillRect(92, 56, 2, 2); g.fillRect(96, 53, 2, 2);

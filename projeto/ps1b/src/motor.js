@@ -35,12 +35,16 @@ export function stains(g, w, h, col, n, seed = 2, alpha = 0.25) {
 }
 
 const cache = new Map();
+let FLAT = true;
+// estilo PS2 liso (sombreado suave, formas redondas): chamar padraoLiso(true) ANTES de criar os objetos
+export function padraoLiso(v = true) { FLAT = !v; }
+export const ehLiso = () => !FLAT;
 export function mat(t = null, color = 0xffffff, o = {}) {
-  const key = (t ? t.uuid : "-") + color + JSON.stringify(o);
+  const key = (t ? t.uuid : "-") + color + JSON.stringify(o) + FLAT;
   if (cache.has(key) && !o.solo) return cache.get(key);
   const m = o.basic
     ? new THREE.MeshBasicMaterial({ map: t, color, fog: o.fog ?? true, side: o.double ? THREE.DoubleSide : THREE.FrontSide, transparent: !!o.transp, opacity: o.opacity ?? 1, depthWrite: !o.transp })
-    : new THREE.MeshLambertMaterial({ map: t, color, flatShading: o.flat ?? true, emissive: o.emissive ?? 0x000000, emissiveIntensity: o.ei ?? 1, side: o.double ? THREE.DoubleSide : THREE.FrontSide, transparent: !!o.transp, opacity: o.opacity ?? 1 });
+    : new THREE.MeshLambertMaterial({ map: t, color, flatShading: o.flat ?? FLAT, emissive: o.emissive ?? 0x000000, emissiveIntensity: o.ei ?? 1, side: o.double ? THREE.DoubleSide : THREE.FrontSide, transparent: !!o.transp, opacity: o.opacity ?? 1 });
   if (o.emissiveMap) m.emissiveMap = t;
   cache.set(key, m); return m;
 }
