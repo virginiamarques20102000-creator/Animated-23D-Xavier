@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { mat, tex, noise, rng } from "../../ps1b/src/motor.js";
 import { criaEmo } from "./emo.js";
 
-export function criaLab() {
+export function criaLab(op = {}) {
   const cena = new THREE.Scene(); cena.background = new THREE.Color(0x120818); cena.fog = new THREE.FogExp2(0x120818, 0.05);
   cena.add(new THREE.HemisphereLight(0x9a80c0, 0x201028, 0.55));
   const teto = new THREE.PointLight(0xe8f0ff, 3, 8, 1.6); teto.position.set(0, 2.9, 0.6); teto.castShadow = true; cena.add(teto);
@@ -26,7 +26,7 @@ export function criaLab() {
   neon.position.set(0.1, 2.55, -1.58); cena.add(neon);
   const neonL = new THREE.PointLight(0xff3d9a, 1.2, 2.5, 1.5); neonL.position.set(0.1, 2.5, -1.2); cena.add(neonL);
   // quadro-negro com estômago + "7 ANOS?" riscado
-  const quadro = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.75), mat(tex(176, 120, (g) => {
+  const quadro = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.75), mat(op.quadro || tex(176, 120, (g) => {
     g.fillStyle = "#1c2420"; g.fillRect(0, 0, 176, 120); g.strokeStyle = "#e8e8d8"; g.lineWidth = 2;
     g.beginPath(); g.moveTo(40, 20); g.bezierCurveTo(30, 60, 50, 100, 90, 95); g.bezierCurveTo(130, 92, 120, 50, 90, 45); g.bezierCurveTo(70, 42, 60, 30, 60, 18); g.stroke();
     g.fillStyle = "#ff7ab8"; g.beginPath(); g.arc(80, 75, 7, 0, 7); g.fill();
@@ -34,6 +34,7 @@ export function criaLab() {
     g.fillStyle = "#e8e8d8"; g.font = "bold 14px monospace"; g.fillText("7 ANOS?", 110, 30); g.strokeStyle = "#ff4040"; g.lineWidth = 3; g.beginPath(); g.moveTo(106, 34); g.lineTo(172, 18); g.stroke();
     g.font = "11px monospace"; g.fillText("sai em", 120, 60); g.fillText("poucos dias", 104, 74); g.fillText(":(", 140, 92);
     g.strokeStyle = "#8a6a4a"; g.lineWidth = 6; g.strokeRect(0, 0, 176, 120); }), 0xffffff));
+  quadro.material.map.magFilter = THREE.NearestFilter;
   quadro.position.set(-1.25, 1.65, -1.57); cena.add(quadro);
   // pôster de coração partido
   const poster = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.7), mat(tex(64, 90, (g) => { g.fillStyle = "#121016"; g.fillRect(0, 0, 64, 90); g.fillStyle = "#ff3d8e"; g.beginPath(); g.moveTo(32, 62); g.bezierCurveTo(4, 40, 10, 18, 32, 30); g.bezierCurveTo(54, 18, 60, 40, 32, 62); g.fill(); g.strokeStyle = "#121016"; g.lineWidth = 3; g.beginPath(); g.moveTo(32, 30); g.lineTo(27, 40); g.lineTo(35, 48); g.lineTo(30, 62); g.stroke(); }), 0xffffff));

@@ -1,0 +1,20 @@
+[
+ {"id": "s1", "tipo": "cantado", "voz": "PT", "texto": "Você já cagou... quadrado?"},
+ {"id": "n1", "tipo": "normal", "voz": "PT", "texto": "Pois tem um bicho que faz isso todo dia: o vombate."},
+ {"id": "n2", "tipo": "normal", "voz": "PT", "texto": "Os cubinhos marcam território... e cubo não sai rolando."},
+ {"id": "n3", "tipo": "normal", "voz": "PT", "texto": "Em inglês, essa parte do corpo se chama..."},
+ {"id": "en", "tipo": "normal", "voz": "EN", "texto": "Anus."},
+ {"id": "n4", "tipo": "normal", "voz": "PT", "texto": "E em português..."},
+ {"id": "s2", "tipo": "cantado", "voz": "PT", "texto": "Ânus!"},
+ {"id": "n5", "tipo": "normal", "voz": "PT", "texto": "Esse é o Kevin. Ontem ele comeu um prato inteiro de beterraba."},
+ {"id": "n6", "tipo": "normal", "voz": "PT", "texto": "Hoje de manhã..."},
+ {"id": "k1", "tipo": "normal", "voz": "KEVIN", "texto": "[gritando, desesperado] Socorro! Tá vermelho!"},
+ {"id": "s3", "tipo": "cantado", "voz": "PT", "texto": "Calma, é só a beterraba!"},
+ {"id": "n7", "tipo": "normal", "voz": "PT", "texto": "O cocô normal é marrom por causa da bile, que vem do fígado e muda de cor no intestino."},
+ {"id": "n8", "tipo": "normal", "voz": "PT", "texto": "Três quartos dele são água. O resto? Fibra, células velhas... e bilhões de bactérias."},
+ {"id": "n9", "tipo": "normal", "voz": "PT", "texto": "E o cheiro? São elas soltando gás."},
+ {"id": "n10", "tipo": "normal", "voz": "PT", "texto": "Os médicos até têm uma tabela com sete tipos de cocô."},
+ {"id": "s4", "tipo": "cantado", "voz": "PT", "texto": "Do tipo pedrinha... ao tipo sopinha!"},
+ {"id": "n11", "tipo": "normal", "voz": "PT", "texto": "Moral da história: se você cagar quadrado... ou você é um vombate, ou precisa de um médico."},
+ {"id": "s5", "tipo": "cantado", "voz": "PT", "texto": "Vombate!"}
+]

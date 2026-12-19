@@ -1,6 +1,6 @@
 ---
 name: ciencia-emo
-description: Faz shorts verticais 9:16 de ~1 min de "ciência engraçada" (mitos e curiosidades) no estilo APROVADO pelo usuário — low poly estilo PS2 com clima nostálgico DREAMCORE (noite roxa, sol gigante com rosto, caminho azul brilhando, cogumelos, gnomo, monstro no trono), protagonista EMO esquisito (Kevin), narração ElevenLabs com efeitos (rádio, abafado) e partes CANTADAS com autotune WORLD + efeito CORAL, memes e humor de peido/cocô. Use quando o usuário disser "ciência emo", "usa a ciência emo", "faz um vídeo igual ao do chiclete dreamcore", ou continuar a série.
+description: Faz shorts verticais 9:16 de ~1 min de "ciência engraçada" (mitos e curiosidades) no estilo APROVADO pelo usuário — low poly estilo PS2 com clima nostálgico DREAMCORE (noite roxa, sol gigante com rosto, caminho azul brilhando, cogumelos, gnomo, monstro no trono), protagonista EMO esquisito (Kevin), narração Fish Audio (NUNCA mais ElevenLabs) com efeitos (rádio, abafado) e partes CANTADAS com autotune WORLD + efeito CORAL, memes e humor de peido/cocô. Use quando o usuário disser "ciência emo", "usa a ciência emo", "faz um vídeo igual ao do chiclete dreamcore", ou continuar a série.
 ---
 
 # Ciência Emo — curiosidades científicas num sonho dreamcore com o Kevin emo
@@ -11,6 +11,12 @@ está lá; para um vídeo novo, **copie a pasta** (`cp -r projeto/chiclete proje
 melodias, planos e objetos. Não reescreva o motor do zero.
 
 ## Fórmula do roteiro (~60 s)
+**GANCHO (regra do usuário):** o vídeo COMEÇA com uma pergunta esquisita e engraçada, já CANTADA em coral
+pelo apresentador, com a pergunta escrita grande na tela (ex.: "Você já cagou... quadrado?"). Vale piada de
+palavra: dizer em inglês, sério ("Anus."), e depois traduzir cantando em coral ("ÂNUUUS!").
+Exemplo pronto com o formato novo: `projeto/coco/` (falas.json, tts.py, canto.py, mix.py, src/filme_coco.js,
+src/props.js). Para um vídeo novo, prefira copiar `projeto/coco`.
+A fórmula antiga abaixo (vídeo do chiclete) continua valendo para o miolo:
 1. **Abertura (0–10 s):** câmera desce do céu roxo até o Kevin sentado num cogumelo; narrador apresenta
    ("Esse é o Kevin. Ele é emo, não dorme há três dias... e jura que o sol tá olhando pra ele."); título pixel
    KEVIN + "(emo)"; o sol gigante abre os olhos.
@@ -65,7 +71,17 @@ barril, onda de sonho, chiado/scanline. Planos e textos: `src/filme_dream.js` (~
 - Objeto pequeno (rádio) dentro do chapéu do cogumelo → conferir altura/câmera nos quadros de teste.
 - Personagem pequeno no quadro → câmera mais perto; sempre fazer folha de quadros antes do render.
 
-## Vozes
+## Vozes (ATUAL — projeto/coco/tts.py, só Fish Audio)
+- **REGRA ABSOLUTA: não gastar NENHUM crédito do ElevenLabs** (nem TTS nem STT).
+- Fish: POST `https://api.fish.audio/v1/tts`, headers `Authorization: Bearer x`, `model: s2.1-pro-free`.
+  Narrador/apresentador PT `df1fa6d2ae194b3ebcbae60df48fde35`; inglês sério `ab0a257bb27f46a0aa3ed176d8fc0230`;
+  Kevin (adolescente) `e17ceb745a0c463a953ad4cf37a3c9d4`. Narração acelerada com atempo 1.22 no mix.
+- Fish não dá tempo de cada letra: `canto.py` acha as sílabas por vales de energia (picos ≥110 ms), distribui
+  as notas proporcionalmente, descarta pedaços finais fracos/curtos (respiração) para esticar a sílaba certa e
+  limita a aperiodicidade dos frames esticados. Notas C3–A3 (voz ~110 Hz). Usuário aprovou (teste D).
+- Sem STT disponível (whisper bloqueado): avisar o usuário que as falas não foram conferidas por máquina.
+
+## Vozes (ANTIGO — vídeo do chiclete)
 - **Narrador:** ElevenLabs `eleven_v3`, voz Charlie `IKne3meq5aSn9XLyUdCD`, `language_code: pt`,
   `mp3_44100_128`, endpoint **`/with-timestamps`** (precisa do tempo de cada letra para o canto).
   `tts.py <ids>` gera `voz/<id>.mp3` + `voz/<id>.json`. Chave: o proxy injeta; usar `xi-api-key: x`.
