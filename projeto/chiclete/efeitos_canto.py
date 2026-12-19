@@ -18,6 +18,13 @@ Entram as notas já afinadas (f0), o timbre (sp), o ar (ap) e quais frames são 
   fantasma  coral sussurrado (só ar) + voz real fraquinha, ecos de assombração
   dueto     esquilo e monstro cantando juntos em terça (fino em cima, grosso embaixo)
   daft      coral de robô brilhante: sem ar, nota reta e timbre "de plástico"
+  --- CALMOS (mais devagar, voz escorregando entre as notas, mais ar, vibrato leve) ---
+  ninar     canção de ninar: devagar, tom mais baixo, voz soprada e macia, vibrato lento
+  sussurro  cantando sussurrado, bem de pertinho, quase só ar
+  bossa     bossa nova: relaxado, notas caindo de leve no fim, timbre quente
+  romantico seresta: escorrega bastante entre as notas, vibrato bonito no fim de cada nota, terça bem suave
+  sonho     sonhador: bem devagar, uma voz fininha bem baixinha por cima, ecos longos
+  lofi      lo-fi sonolento: mais grave, fita gasta (nota oscilando devagar), som abafado
   rock      voz de roqueiro: rasgada (ar e saturação), dobrada em 2 takes, vibrato largo na vogal longa
   rock_grito  roqueiro gritando: rosnado (voz tremendo rápido) + oitava de baixo, bem distorcido
   rock80    rock farofa anos 80: harmonia de quinta, chorus e eco grande
@@ -33,6 +40,45 @@ def formante(sp, k):
 
 def sint(f0, sp, ap, SR, FP):
     return pw.synthesize(np.ascontiguousarray(f0), sp, ap, SR, FP)
+
+
+def _estica(f0, sp, ap, forca, k):
+    """canta mais devagar (k>1) sem mudar a nota: repete frames"""
+    n = len(f0); idx = np.clip(np.round(np.linspace(0, n - 1, int(n * k))).astype(int), 0, n - 1)
+    return f0[idx], np.ascontiguousarray(sp[idx]), np.ascontiguousarray(ap[idx]), forca[idx]
+
+
+def _legato(f0, ms, FP):
+    """a voz escorrega de uma nota pra outra (suaviza a nota em escala log, só onde tem voz)"""
+    w = max(1, int(ms / FP)); voz = f0 > 0
+    lf = np.log(np.where(voz, f0, 1.0))
+    # preenche os buracos sem voz com a nota vizinha para não puxar pra zero
+    ult = lf[np.argmax(voz)] if voz.any() else 0.0
+    for i in range(len(lf)):
+        if voz[i]: ult = lf[i]
+        else: lf[i] = ult
+    lf = np.convolve(np.pad(lf, (w, w), mode="edge"), np.ones(2 * w + 1) / (2 * w + 1), "same")[w:-w]
+    return np.where(voz, np.exp(lf), 0.0)
+
+
+def _vib_atrasado(f0, FP, hz, semis, atraso):
+    """vibrato que só aparece depois de 'atraso' segundos dentro de cada nota"""
+    out = f0.copy(); ini = 0; t = np.arange(len(f0)) * FP / 1000
+    for i in range(len(f0)):
+        if f0[i] > 0 and (i == 0 or f0[i - 1] == 0 or abs(np.log(f0[i] / max(f0[i - 1], 1))) > 0.03): ini = i
+        d = (i - ini) * FP / 1000
+        if f0[i] > 0: out[i] = f0[i] * 2 ** (semis * np.clip((d - atraso) / 0.25, 0, 1) * np.sin(2 * np.pi * hz * t[i]) / 12)
+    return out
+
+
+def _abafa(y, SR, fc):
+    Y = np.fft.rfft(y); f = np.fft.rfftfreq(len(y), 1 / SR); Y *= 1 / (1 + (f / fc) ** 4); return np.fft.irfft(Y, len(y))
+
+
+def _ecos(y, SR, lista):
+    n = len(y); out = np.zeros(n + int(max(j for j, _ in lista) * SR) + 1); out[:n] += y
+    for j, g in lista: i = int(j * SR); out[i:i + n] += y * g
+    return out
 
 
 def aplica_efeito(nome, f0, sp, ap, forca, SR, FP):
@@ -135,6 +181,27 @@ def aplica_efeito(nome, f0, sp, ap, forca, SR, FP):
         y = sint(f0, spb, a, SR, FP); n = len(y)
         for semi, g in [(4, 0.5), (7, 0.5), (-12, 0.4)]: y += sint(f0 * 2 ** (semi / 12), spb, a, SR, FP)[:n] * g
         return np.tanh(y / (np.abs(y).max() + 1e-9) * 1.6)
+    if nome in ("ninar", "sussurro", "bossa", "romantico", "sonho", "lofi"):
+        P = {"ninar": (1.3, 90, -2, 0.18, 4.5, 0.25, 0.25, 3200), "sussurro": (1.15, 60, 0, 0.5, 0, 0, 0, 6000),
+             "bossa": (1.12, 45, -1, 0.1, 5.0, 0.18, 0.3, 4200), "romantico": (1.2, 130, 0, 0.06, 5.3, 0.45, 0.22, 6500),
+             "sonho": (1.38, 100, 0, 0.15, 4.2, 0.2, 0.3, 5000), "lofi": (1.25, 70, -3, 0.2, 0, 0, 0, 2600)}[nome]
+        k, leg, semi, ar, vhz, vst, vatr, fc = P
+        f, s2, a, fo = _estica(f0, sp, ap, np.asarray(forca), k)
+        f = _legato(f * 2 ** (semi / 12), leg, FP)
+        if nome == "bossa":   # final de cada trecho com voz cai um pouquinho
+            v = f > 0; fim = np.zeros(len(f))
+            for i in range(len(f) - 1, -1, -1): fim[i] = 0 if not v[i] else (fim[i + 1] + 1 if i + 1 < len(f) else 1)
+            f = np.where(v, f * 2 ** (-0.8 * np.clip(1 - fim / 12, 0, 1) / 12), 0)
+        if vst: f = _vib_atrasado(f, FP, vhz, vst, vatr)
+        if nome == "lofi": tt = np.arange(len(f)) * FP / 1000; f = np.where(f > 0, f * 2 ** (0.18 * np.sin(2 * np.pi * 0.6 * tt) / 12), 0)
+        a = np.ascontiguousarray(np.clip(a + ar, 0, 0.999)); sp3 = formante(s2, 1.03) if nome in ("ninar", "sussurro") else s2
+        y = sint(f, sp3, a, SR, FP)
+        if nome == "romantico": y = y + sint(f * 2 ** (4 / 12), s2, a, SR, FP)[:len(y)] * 0.18
+        if nome == "sonho":
+            alto = sint(f * 2, formante(s2, 1.1), np.ascontiguousarray(np.clip(a + 0.3, 0, 0.999)), SR, FP)[:len(y)]
+            y = _ecos(y + alto * 0.2, SR, [(0.35, 0.35), (0.7, 0.2), (1.05, 0.1)])
+        if nome == "bossa": y = _ecos(y, SR, [(0.22, 0.15)])
+        return _abafa(y, SR, fc) * 0.8
     if nome in ("rock", "rock_grito", "rock80"):
         k = np.zeros(len(f0)); c = 0
         for i in range(len(f0)): c = c + 1 if forca[i] else 0; k[i] = c * FP / 1000
