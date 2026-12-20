@@ -1,0 +1,104 @@
+[
+ {
+  "id": "s1",
+  "tipo": "cantado",
+  "voz": "PT",
+  "texto": "Você já tremeu... fazendo xixi?"
+ },
+ {
+  "id": "n1",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Não mente. Aquele arrepio do nada, bem no meio do xixi."
+ },
+ {
+  "id": "r1",
+  "tipo": "radio",
+  "voz": "PT",
+  "texto": "Plantão do posto: Seu Valdomiro tremeu no banheiro. De novo."
+ },
+ {
+  "id": "n2",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Esse é o Seu Valdomiro. Dez horas de estrada, três garrafas de café... e a bexiga estourando."
+ },
+ {
+  "id": "n3",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Ele correu pro banheiro do posto. E aí... o alívio."
+ },
+ {
+  "id": "k1",
+  "tipo": "normal",
+  "voz": "VALDO",
+  "texto": "Aaai, que alívio... brrrr!"
+ },
+ {
+  "id": "n4",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Tem até nome científico: síndrome do arrepio pós-miccional. Ou, como a gente chama..."
+ },
+ {
+  "id": "s2",
+  "tipo": "cantado",
+  "voz": "PT",
+  "texto": "Arrepio do xixi!"
+ },
+ {
+  "id": "n5",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "A ciência ainda não tem certeza do porquê. Mas a teoria favorita é essa."
+ },
+ {
+  "id": "n6",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "No xixi, o corpo fica no modo relaxado. A bexiga esvazia... e o cérebro liga o modo alerta de uma vez."
+ },
+ {
+  "id": "n7",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Os dois sinais se trombam nos nervos, e dá um..."
+ },
+ {
+  "id": "s3",
+  "tipo": "cantado",
+  "voz": "PT",
+  "texto": "Curto-circuito!"
+ },
+ {
+  "id": "n8",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "E mais: o xixi sai a trinta e sete graus. Você perde calor, e o corpo treme pra esquentar."
+ },
+ {
+  "id": "r2",
+  "tipo": "radio",
+  "voz": "PT",
+  "texto": "Banheiro do posto: doze graus. Sensação térmica: bunda congelada."
+ },
+ {
+  "id": "n9",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Moral: é normal, não é doença. Só não treme pro lado errado, Seu Valdomiro."
+ },
+ {
+  "id": "m2",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "Ô, lava a mão, porco!"
+ },
+ {
+  "id": "s4",
+  "tipo": "cantado",
+  "voz": "PT",
+  "texto": "Treme, treme, Valdomiro!"
+ }
+]
