@@ -54,6 +54,8 @@ var ACESFilmicToneMapping = 4;
 var CustomToneMapping = 5;
 var AgXToneMapping = 6;
 var NeutralToneMapping = 7;
+var AttachedBindMode = "attached";
+var DetachedBindMode = "detached";
 var UVMapping = 300;
 var CubeReflectionMapping = 301;
 var CubeRefractionMapping = 302;
@@ -127,6 +129,9 @@ var RED_RGTC1_Format = 36283;
 var SIGNED_RED_RGTC1_Format = 36284;
 var RED_GREEN_RGTC2_Format = 36285;
 var SIGNED_RED_GREEN_RGTC2_Format = 36286;
+var LoopOnce = 2200;
+var LoopRepeat = 2201;
+var LoopPingPong = 2202;
 var InterpolateDiscrete = 2300;
 var InterpolateLinear = 2301;
 var InterpolateSmooth = 2302;
@@ -134,6 +139,11 @@ var InterpolateBezier = 2303;
 var ZeroCurvatureEnding = 2400;
 var ZeroSlopeEnding = 2401;
 var WrapAroundEnding = 2402;
+var NormalAnimationBlendMode = 2500;
+var AdditiveAnimationBlendMode = 2501;
+var TrianglesDrawMode = 0;
+var TriangleStripDrawMode = 1;
+var TriangleFanDrawMode = 2;
 var BasicDepthPacking = 3200;
 var TangentSpaceNormalMap = 0;
 var ObjectSpaceNormalMap = 1;
@@ -322,6 +332,7 @@ var EventDispatcher = class {
   }
 };
 var _lut = ["00", "01", "02", "03", "04", "05", "06", "07", "08", "09", "0a", "0b", "0c", "0d", "0e", "0f", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "1a", "1b", "1c", "1d", "1e", "1f", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "2a", "2b", "2c", "2d", "2e", "2f", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "3a", "3b", "3c", "3d", "3e", "3f", "40", "41", "42", "43", "44", "45", "46", "47", "48", "49", "4a", "4b", "4c", "4d", "4e", "4f", "50", "51", "52", "53", "54", "55", "56", "57", "58", "59", "5a", "5b", "5c", "5d", "5e", "5f", "60", "61", "62", "63", "64", "65", "66", "67", "68", "69", "6a", "6b", "6c", "6d", "6e", "6f", "70", "71", "72", "73", "74", "75", "76", "77", "78", "79", "7a", "7b", "7c", "7d", "7e", "7f", "80", "81", "82", "83", "84", "85", "86", "87", "88", "89", "8a", "8b", "8c", "8d", "8e", "8f", "90", "91", "92", "93", "94", "95", "96", "97", "98", "99", "9a", "9b", "9c", "9d", "9e", "9f", "a0", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "a9", "aa", "ab", "ac", "ad", "ae", "af", "b0", "b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "b9", "ba", "bb", "bc", "bd", "be", "bf", "c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "ca", "cb", "cc", "cd", "ce", "cf", "d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7", "d8", "d9", "da", "db", "dc", "dd", "de", "df", "e0", "e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "ea", "eb", "ec", "ed", "ee", "ef", "f0", "f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8", "f9", "fa", "fb", "fc", "fd", "fe", "ff"];
+var _seed = 1234567;
 var DEG2RAD = Math.PI / 180;
 var RAD2DEG = 180 / Math.PI;
 function generateUUID() {
@@ -338,11 +349,101 @@ function clamp(value, min, max) {
 function euclideanModulo(n, m) {
   return (n % m + m) % m;
 }
+function mapLinear(x, a1, a2, b1, b2) {
+  return b1 + (x - a1) * (b2 - b1) / (a2 - a1);
+}
+function inverseLerp(x, y, value) {
+  if (x !== y) {
+    return (value - x) / (y - x);
+  } else {
+    return 0;
+  }
+}
 function lerp(x, y, t) {
   return (1 - t) * x + t * y;
 }
+function damp(x, y, lambda, dt) {
+  return lerp(x, y, 1 - Math.exp(-lambda * dt));
+}
+function pingpong(x, length = 1) {
+  return length - Math.abs(euclideanModulo(x, length * 2) - length);
+}
+function smoothstep(x, min, max) {
+  if (x <= min) return 0;
+  if (x >= max) return 1;
+  x = (x - min) / (max - min);
+  return x * x * (3 - 2 * x);
+}
+function smootherstep(x, min, max) {
+  if (x <= min) return 0;
+  if (x >= max) return 1;
+  x = (x - min) / (max - min);
+  return x * x * x * (x * (x * 6 - 15) + 10);
+}
+function randInt(low, high) {
+  return low + Math.floor(Math.random() * (high - low + 1));
+}
+function randFloat(low, high) {
+  return low + Math.random() * (high - low);
+}
+function randFloatSpread(range) {
+  return range * (0.5 - Math.random());
+}
+function seededRandom(s) {
+  if (s !== void 0) _seed = s;
+  let t = _seed += 1831565813;
+  t = Math.imul(t ^ t >>> 15, t | 1);
+  t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+  return ((t ^ t >>> 14) >>> 0) / 4294967296;
+}
+function degToRad(degrees) {
+  return degrees * DEG2RAD;
+}
+function radToDeg(radians) {
+  return radians * RAD2DEG;
+}
+function isPowerOfTwo(value) {
+  return value > 0 && Number.isInteger(value) && 2 ** Math.round(Math.log2(value)) === value;
+}
+function ceilPowerOfTwo(value) {
+  return Math.pow(2, Math.ceil(Math.log(value) / Math.LN2));
+}
 function floorPowerOfTwo(value) {
   return Math.pow(2, Math.floor(Math.log(value) / Math.LN2));
+}
+function setQuaternionFromProperEuler(q, a, b, c, order) {
+  const cos = Math.cos;
+  const sin = Math.sin;
+  const c2 = cos(b / 2);
+  const s2 = sin(b / 2);
+  const c13 = cos((a + c) / 2);
+  const s13 = sin((a + c) / 2);
+  const c1_3 = cos((a - c) / 2);
+  const s1_3 = sin((a - c) / 2);
+  const c3_1 = cos((c - a) / 2);
+  const s3_1 = sin((c - a) / 2);
+  switch (order) {
+    case "XYX":
+      q.set(c2 * s13, s2 * c1_3, s2 * s1_3, c2 * c13);
+      break;
+    case "YZY":
+      q.set(s2 * s1_3, c2 * s13, s2 * c1_3, c2 * c13);
+      break;
+    case "ZXZ":
+      q.set(s2 * c1_3, s2 * s1_3, c2 * s13, c2 * c13);
+      break;
+    case "XZX":
+      q.set(c2 * s13, s2 * s3_1, s2 * c3_1, c2 * c13);
+      break;
+    case "YXY":
+      q.set(s2 * c3_1, c2 * s13, s2 * s3_1, c2 * c13);
+      break;
+    case "ZYZ":
+      q.set(s2 * s3_1, s2 * c3_1, c2 * s13, c2 * c13);
+      break;
+    default:
+      warn("MathUtils: .setQuaternionFromProperEuler() encountered an unknown order: " + order);
+  }
 }
 function getNormalizationScale(array) {
   switch (array.constructor) {
@@ -375,6 +476,250 @@ function normalize(value, array) {
   if (scale === void 0) throw new Error("THREE.MathUtils: Invalid component type.");
   return Math.round(value * scale);
 }
+var MathUtils = {
+  DEG2RAD,
+  RAD2DEG,
+  /**
+   * Generate a [UUID](https://en.wikipedia.org/wiki/Universally_unique_identifier)
+   * (universally unique identifier).
+   *
+   * @static
+   * @method
+   * @return {string} The UUID.
+   */
+  generateUUID,
+  /**
+   * Clamps the given value between min and max.
+   *
+   * @static
+   * @method
+   * @param {number} value - The value to clamp.
+   * @param {number} min - The min value.
+   * @param {number} max - The max value.
+   * @return {number} The clamped value.
+   */
+  clamp,
+  /**
+   * Computes the Euclidean modulo of the given parameters that
+   * is `( ( n % m ) + m ) % m`.
+   *
+   * @static
+   * @method
+   * @param {number} n - The first parameter.
+   * @param {number} m - The second parameter.
+   * @return {number} The Euclidean modulo.
+   */
+  euclideanModulo,
+  /**
+   * Performs a linear mapping from range `<a1, a2>` to range `<b1, b2>`
+   * for the given value.
+   *
+   * @static
+   * @method
+   * @param {number} x - The value to be mapped.
+   * @param {number} a1 - Minimum value for range A.
+   * @param {number} a2 - Maximum value for range A.
+   * @param {number} b1 - Minimum value for range B.
+   * @param {number} b2 - Maximum value for range B.
+   * @return {number} The mapped value.
+   */
+  mapLinear,
+  /**
+   * Returns the percentage in the closed interval `[0, 1]` of the given value
+   * between the start and end point.
+   *
+   * @static
+   * @method
+   * @param {number} x - The start point
+   * @param {number} y - The end point.
+   * @param {number} value - A value between start and end.
+   * @return {number} The interpolation factor.
+   */
+  inverseLerp,
+  /**
+   * Returns a value linearly interpolated from two known points based on the given interval -
+   * `t = 0` will return `x` and `t = 1` will return `y`.
+   *
+   * @static
+   * @method
+   * @param {number} x - The start point
+   * @param {number} y - The end point.
+   * @param {number} t - The interpolation factor in the closed interval `[0, 1]`.
+   * @return {number} The interpolated value.
+   */
+  lerp,
+  /**
+   * Smoothly interpolate a number from `x` to `y` in  a spring-like manner using a delta
+   * time to maintain frame rate independent movement. For details, see
+   * [Frame rate independent damping using lerp](http://www.rorydriscoll.com/2016/03/07/frame-rate-independent-damping-using-lerp/).
+   *
+   * @static
+   * @method
+   * @param {number} x - The current point.
+   * @param {number} y - The target point.
+   * @param {number} lambda - A higher lambda value will make the movement more sudden,
+   * and a lower value will make the movement more gradual.
+   * @param {number} dt - Delta time in seconds.
+   * @return {number} The interpolated value.
+   */
+  damp,
+  /**
+   * Returns a value that alternates between `0` and the given `length` parameter.
+   *
+   * @static
+   * @method
+   * @param {number} x - The value to pingpong.
+   * @param {number} [length=1] - The positive value the function will pingpong to.
+   * @return {number} The alternated value.
+   */
+  pingpong,
+  /**
+   * Returns a value in the range `[0,1]` that represents the percentage that `x` has
+   * moved between `min` and `max`, but smoothed or slowed down the closer `x` is to
+   * the `min` and `max`.
+   *
+   * See [Smoothstep](http://en.wikipedia.org/wiki/Smoothstep) for more details.
+   *
+   * @static
+   * @method
+   * @param {number} x - The value to evaluate based on its position between min and max.
+   * @param {number} min - The min value. Any x value below min will be `0`.
+   * @param {number} max - The max value. Any x value above max will be `1`.
+   * @return {number} The alternated value.
+   */
+  smoothstep,
+  /**
+   * A [variation on smoothstep](https://en.wikipedia.org/wiki/Smoothstep#Variations)
+   * that has zero 1st and 2nd order derivatives at x=0 and x=1.
+   *
+   * @static
+   * @method
+   * @param {number} x - The value to evaluate based on its position between min and max.
+   * @param {number} min - The min value. Any x value below min will be `0`.
+   * @param {number} max - The max value. Any x value above max will be `1`.
+   * @return {number} The alternated value.
+   */
+  smootherstep,
+  /**
+   * Returns a random integer from `<low, high>` interval.
+   *
+   * @static
+   * @method
+   * @param {number} low - The lower value boundary.
+   * @param {number} high - The upper value boundary
+   * @return {number} A random integer.
+   */
+  randInt,
+  /**
+   * Returns a random float from `<low, high>` interval.
+   *
+   * @static
+   * @method
+   * @param {number} low - The lower value boundary.
+   * @param {number} high - The upper value boundary
+   * @return {number} A random float.
+   */
+  randFloat,
+  /**
+   * Returns a random integer from `<-range/2, range/2>` interval.
+   *
+   * @static
+   * @method
+   * @param {number} range - Defines the value range.
+   * @return {number} A random float.
+   */
+  randFloatSpread,
+  /**
+   * Returns a deterministic pseudo-random float in the interval `[0, 1]`.
+   *
+   * @static
+   * @method
+   * @param {number} [s] - The integer seed.
+   * @return {number} A random float.
+   */
+  seededRandom,
+  /**
+   * Converts degrees to radians.
+   *
+   * @static
+   * @method
+   * @param {number} degrees - A value in degrees.
+   * @return {number} The converted value in radians.
+   */
+  degToRad,
+  /**
+   * Converts radians to degrees.
+   *
+   * @static
+   * @method
+   * @param {number} radians - A value in radians.
+   * @return {number} The converted value in degrees.
+   */
+  radToDeg,
+  /**
+   * Returns `true` if the given number is a power of two.
+   *
+   * @static
+   * @method
+   * @param {number} value - The value to check.
+   * @return {boolean} Whether the given number is a power of two or not.
+   */
+  isPowerOfTwo,
+  /**
+   * Returns the smallest power of two that is greater than or equal to the given number.
+   *
+   * @static
+   * @method
+   * @param {number} value - The value to find a POT for.
+   * @return {number} The smallest power of two that is greater than or equal to the given number.
+   */
+  ceilPowerOfTwo,
+  /**
+   * Returns the largest power of two that is less than or equal to the given number.
+   *
+   * @static
+   * @method
+   * @param {number} value - The value to find a POT for.
+   * @return {number} The largest power of two that is less than or equal to the given number.
+   */
+  floorPowerOfTwo,
+  /**
+   * Sets the given quaternion from the [Intrinsic Proper Euler Angles](https://en.wikipedia.org/wiki/Euler_angles)
+   * defined by the given angles and order.
+   *
+   * Rotations are applied to the axes in the order specified by order:
+   * rotation by angle `a` is applied first, then by angle `b`, then by angle `c`.
+   *
+   * @static
+   * @method
+   * @param {Quaternion} q - The quaternion to set.
+   * @param {number} a - The rotation applied to the first axis, in radians.
+   * @param {number} b - The rotation applied to the second axis, in radians.
+   * @param {number} c - The rotation applied to the third axis, in radians.
+   * @param {('XYX'|'XZX'|'YXY'|'YZY'|'ZXZ'|'ZYZ')} order - A string specifying the axes order.
+   */
+  setQuaternionFromProperEuler,
+  /**
+   * Normalizes the given value according to the given typed array.
+   *
+   * @static
+   * @method
+   * @param {number} value - The float value in the range `[0,1]` to normalize.
+   * @param {TypedArray} array - The typed array that defines the data type of the value.
+   * @return {number} The normalize value.
+   */
+  normalize,
+  /**
+   * Denormalizes the given value according to the given typed array.
+   *
+   * @static
+   * @method
+   * @param {number} value - The value to denormalize.
+   * @param {TypedArray} array - The typed array that defines the data type of the value.
+   * @return {number} The denormalize (float) value in the range `[0,1]`.
+   */
+  denormalize
+};
 var Vector2 = class {
   static {
     this.prototype.isVector2 = true;
@@ -10716,6 +11061,529 @@ var BufferGeometry = class _BufferGeometry extends EventDispatcher {
     this.dispatchEvent({ type: "dispose" });
   }
 };
+var InterleavedBuffer = class {
+  /**
+   * Constructs a new interleaved buffer.
+   *
+   * @param {TypedArray} array - A typed array with a shared buffer storing attribute data.
+   * @param {number} stride - The number of typed-array elements per vertex.
+   */
+  constructor(array, stride) {
+    this.isInterleavedBuffer = true;
+    this.array = array;
+    this.stride = stride;
+    this.count = array !== void 0 ? array.length / stride : 0;
+    this.usage = StaticDrawUsage;
+    this.updateRanges = [];
+    this.version = 0;
+    this.uuid = generateUUID();
+  }
+  /**
+   * A callback function that is executed after the renderer has transferred the attribute array
+   * data to the GPU.
+   */
+  onUploadCallback() {
+  }
+  /**
+   * Flag to indicate that this attribute has changed and should be re-sent to
+   * the GPU. Set this to `true` when you modify the value of the array.
+   *
+   * @type {number}
+   * @default false
+   * @param {boolean} value
+   */
+  set needsUpdate(value) {
+    if (value === true) this.version++;
+  }
+  /**
+   * Sets the usage of this interleaved buffer.
+   *
+   * @param {(StaticDrawUsage|DynamicDrawUsage|StreamDrawUsage|StaticReadUsage|DynamicReadUsage|StreamReadUsage|StaticCopyUsage|DynamicCopyUsage|StreamCopyUsage)} value - The usage to set.
+   * @return {InterleavedBuffer} A reference to this interleaved buffer.
+   */
+  setUsage(value) {
+    this.usage = value;
+    return this;
+  }
+  /**
+   * Adds a range of data in the data array to be updated on the GPU.
+   *
+   * @param {number} start - Position at which to start update.
+   * @param {number} count - The number of components to update.
+   */
+  addUpdateRange(start, count) {
+    this.updateRanges.push({ start, count });
+  }
+  /**
+   * Clears the update ranges.
+   */
+  clearUpdateRanges() {
+    this.updateRanges.length = 0;
+  }
+  /**
+   * Copies the values of the given interleaved buffer to this instance.
+   *
+   * @param {InterleavedBuffer} source - The interleaved buffer to copy.
+   * @return {InterleavedBuffer} A reference to this instance.
+   */
+  copy(source) {
+    this.array = new source.array.constructor(source.array);
+    this.count = source.count;
+    this.stride = source.stride;
+    this.usage = source.usage;
+    return this;
+  }
+  /**
+   * Copies a vector from the given interleaved buffer to this one. The start
+   * and destination position in the attribute buffers are represented by the
+   * given indices.
+   *
+   * @param {number} index1 - The destination index into this interleaved buffer.
+   * @param {InterleavedBuffer} interleavedBuffer - The interleaved buffer to copy from.
+   * @param {number} index2 - The source index into the given interleaved buffer.
+   * @return {InterleavedBuffer} A reference to this instance.
+   */
+  copyAt(index1, interleavedBuffer, index2) {
+    index1 *= this.stride;
+    index2 *= interleavedBuffer.stride;
+    for (let i = 0, l = this.stride; i < l; i++) {
+      this.array[index1 + i] = interleavedBuffer.array[index2 + i];
+    }
+    return this;
+  }
+  /**
+   * Sets the given array data in the interleaved buffer.
+   *
+   * @param {(TypedArray|Array)} value - The array data to set.
+   * @param {number} [offset=0] - The offset in this interleaved buffer's array.
+   * @return {InterleavedBuffer} A reference to this instance.
+   */
+  set(value, offset = 0) {
+    this.array.set(value, offset);
+    return this;
+  }
+  /**
+   * Returns a new interleaved buffer with copied values from this instance.
+   *
+   * @param {Object} [data] - An object with shared array buffers that allows to retain shared structures.
+   * @return {InterleavedBuffer} A clone of this instance.
+   */
+  clone(data) {
+    if (data.arrayBuffers === void 0) {
+      data.arrayBuffers = {};
+    }
+    const key = getArrayKey(this.array);
+    if (data.arrayBuffers[key] === void 0) {
+      data.arrayBuffers[key] = this.array.slice(0).buffer;
+    }
+    const array = new this.array.constructor(data.arrayBuffers[key]);
+    const ib = new this.constructor(array, this.stride);
+    ib.setUsage(this.usage);
+    return ib;
+  }
+  /**
+   * Sets the given callback function that is executed after the Renderer has transferred
+   * the array data to the GPU. Can be used to perform clean-up operations after
+   * the upload when data are not needed anymore on the CPU side.
+   *
+   * @param {Function} callback - The `onUpload()` callback.
+   * @return {InterleavedBuffer} A reference to this instance.
+   */
+  onUpload(callback) {
+    this.onUploadCallback = callback;
+    return this;
+  }
+  /**
+   * Serializes the interleaved buffer into JSON.
+   *
+   * @param {Object} [data] - An optional value holding meta information about the serialization.
+   * @return {Object} A JSON object representing the serialized interleaved buffer.
+   */
+  toJSON(data) {
+    if (data.arrayBuffers === void 0) {
+      data.arrayBuffers = {};
+    }
+    const key = getArrayKey(this.array);
+    if (data.arrayBuffers[key] === void 0) {
+      data.arrayBuffers[key] = Array.from(new Uint32Array(this.array.slice(0).buffer));
+    }
+    const json = {
+      uuid: this.uuid,
+      buffer: key,
+      type: this.array.constructor.name,
+      stride: this.stride
+    };
+    json.usage = this.usage;
+    return json;
+  }
+};
+function getArrayKey(array) {
+  if (array.buffer._uuid === void 0) {
+    array.buffer._uuid = generateUUID();
+  }
+  if (array.byteOffset === 0 && array.byteLength === array.buffer.byteLength) return array.buffer._uuid;
+  return array.buffer._uuid + ":" + array.byteOffset + ":" + array.byteLength;
+}
+var _vector$8 = /* @__PURE__ */ new Vector3();
+var InterleavedBufferAttribute = class _InterleavedBufferAttribute {
+  /**
+   * Constructs a new interleaved buffer attribute.
+   *
+   * @param {InterleavedBuffer} interleavedBuffer - The buffer holding the interleaved data.
+   * @param {number} itemSize - The item size.
+   * @param {number} offset - The attribute offset into the buffer.
+   * @param {boolean} [normalized=false] - Whether the data are normalized or not.
+   */
+  constructor(interleavedBuffer, itemSize, offset, normalized = false) {
+    this.isInterleavedBufferAttribute = true;
+    this.name = "";
+    this.data = interleavedBuffer;
+    this.itemSize = itemSize;
+    this.offset = offset;
+    this.normalized = normalized;
+    this._normalizationScale = interleavedBuffer !== void 0 ? getNormalizationScale(interleavedBuffer.array) : void 0;
+  }
+  /**
+   * The item count of this buffer attribute.
+   *
+   * @type {number}
+   * @readonly
+   */
+  get count() {
+    return this.data.count;
+  }
+  /**
+   * The array holding the interleaved buffer attribute data.
+   *
+   * @type {TypedArray}
+   */
+  get array() {
+    return this.data.array;
+  }
+  /**
+   * Flag to indicate that this attribute has changed and should be re-sent to
+   * the GPU. Set this to `true` when you modify the value of the array.
+   *
+   * @type {number}
+   * @default false
+   * @param {boolean} value
+   */
+  set needsUpdate(value) {
+    this.data.needsUpdate = value;
+  }
+  /**
+   * Applies the given 4x4 matrix to the given attribute. Only works with
+   * item size `3`.
+   *
+   * @param {Matrix4} m - The matrix to apply.
+   * @return {InterleavedBufferAttribute} A reference to this instance.
+   */
+  applyMatrix4(m) {
+    for (let i = 0, l = this.data.count; i < l; i++) {
+      _vector$8.fromBufferAttribute(this, i);
+      _vector$8.applyMatrix4(m);
+      this.setXYZ(i, _vector$8.x, _vector$8.y, _vector$8.z);
+    }
+    return this;
+  }
+  /**
+   * Applies the given 3x3 normal matrix to the given attribute. Only works with
+   * item size `3`.
+   *
+   * @param {Matrix3} m - The normal matrix to apply.
+   * @return {InterleavedBufferAttribute} A reference to this instance.
+   */
+  applyNormalMatrix(m) {
+    for (let i = 0, l = this.count; i < l; i++) {
+      _vector$8.fromBufferAttribute(this, i);
+      _vector$8.applyNormalMatrix(m);
+      this.setXYZ(i, _vector$8.x, _vector$8.y, _vector$8.z);
+    }
+    return this;
+  }
+  /**
+   * Applies the given 4x4 matrix to the given attribute. Only works with
+   * item size `3` and with direction vectors.
+   *
+   * @param {Matrix4} m - The matrix to apply.
+   * @return {InterleavedBufferAttribute} A reference to this instance.
+   */
+  transformDirection(m) {
+    for (let i = 0, l = this.count; i < l; i++) {
+      _vector$8.fromBufferAttribute(this, i);
+      _vector$8.transformDirection(m);
+      this.setXYZ(i, _vector$8.x, _vector$8.y, _vector$8.z);
+    }
+    return this;
+  }
+  /**
+   * Returns the given component of the vector at the given index.
+   *
+   * @param {number} index - The index into the buffer attribute.
+   * @param {number} component - The component index.
+   * @return {number} The returned value.
+   */
+  getComponent(index, component) {
+    let value = this.array[index * this.data.stride + this.offset + component];
+    if (this.normalized) value = this._denormalize(value);
+    return value;
+  }
+  /**
+   * Sets the given value to the given component of the vector at the given index.
+   *
+   * @param {number} index - The index into the buffer attribute.
+   * @param {number} component - The component index.
+   * @param {number} value - The value to set.
+   * @return {InterleavedBufferAttribute} A reference to this instance.
+   */
+  setComponent(index, component, value) {
+    if (this.normalized) value = this._normalize(value);
+    this.data.array[index * this.data.stride + this.offset + component] = value;
+    return this;
+  }
+  /**
+   * Sets the x component of the vector at the given index.
+   *
+   * @param {number} index - The index into the buffer attribute.
+   * @param {number} x - The value to set.
+   * @return {InterleavedBufferAttribute} A reference to this instance.
+   */
+  setX(index, x) {
+    if (this.normalized) x = this._normalize(x);
+    this.data.array[index * this.data.stride + this.offset] = x;
+    return this;
+  }
+  /**
+   * Sets the y component of the vector at the given index.
+   *
+   * @param {number} index - The index into the buffer attribute.
+   * @param {number} y - The value to set.
+   * @return {InterleavedBufferAttribute} A reference to this instance.
+   */
+  setY(index, y) {
+    if (this.normalized) y = this._normalize(y);
+    this.data.array[index * this.data.stride + this.offset + 1] = y;
+    return this;
+  }
+  /**
+   * Sets the z component of the vector at the given index.
+   *
+   * @param {number} index - The index into the buffer attribute.
+   * @param {number} z - The value to set.
+   * @return {InterleavedBufferAttribute} A reference to this instance.
+   */
+  setZ(index, z) {
+    if (this.normalized) z = this._normalize(z);
+    this.data.array[index * this.data.stride + this.offset + 2] = z;
+    return this;
+  }
+  /**
+   * Sets the w component of the vector at the given index.
+   *
+   * @param {number} index - The index into the buffer attribute.
+   * @param {number} w - The value to set.
+   * @return {InterleavedBufferAttribute} A reference to this instance.
+   */
+  setW(index, w) {
+    if (this.normalized) w = this._normalize(w);
+    this.data.array[index * this.data.stride + this.offset + 3] = w;
+    return this;
+  }
+  /**
+   * Returns the x component of the vector at the given index.
+   *
+   * @param {number} index - The index into the buffer attribute.
+   * @return {number} The x component.
+   */
+  getX(index) {
+    let x = this.data.array[index * this.data.stride + this.offset];
+    if (this.normalized) x = this._denormalize(x);
+    return x;
+  }
+  /**
+   * Returns the y component of the vector at the given index.
+   *
+   * @param {number} index - The index into the buffer attribute.
+   * @return {number} The y component.
+   */
+  getY(index) {
+    let y = this.data.array[index * this.data.stride + this.offset + 1];
+    if (this.normalized) y = this._denormalize(y);
+    return y;
+  }
+  /**
+   * Returns the z component of the vector at the given index.
+   *
+   * @param {number} index - The index into the buffer attribute.
+   * @return {number} The z component.
+   */
+  getZ(index) {
+    let z = this.data.array[index * this.data.stride + this.offset + 2];
+    if (this.normalized) z = this._denormalize(z);
+    return z;
+  }
+  /**
+   * Returns the w component of the vector at the given index.
+   *
+   * @param {number} index - The index into the buffer attribute.
+   * @return {number} The w component.
+   */
+  getW(index) {
+    let w = this.data.array[index * this.data.stride + this.offset + 3];
+    if (this.normalized) w = this._denormalize(w);
+    return w;
+  }
+  /**
+   * Sets the x and y component of the vector at the given index.
+   *
+   * @param {number} index - The index into the buffer attribute.
+   * @param {number} x - The value for the x component to set.
+   * @param {number} y - The value for the y component to set.
+   * @return {InterleavedBufferAttribute} A reference to this instance.
+   */
+  setXY(index, x, y) {
+    index = index * this.data.stride + this.offset;
+    if (this.normalized) {
+      x = this._normalize(x);
+      y = this._normalize(y);
+    }
+    this.data.array[index + 0] = x;
+    this.data.array[index + 1] = y;
+    return this;
+  }
+  /**
+   * Sets the x, y and z component of the vector at the given index.
+   *
+   * @param {number} index - The index into the buffer attribute.
+   * @param {number} x - The value for the x component to set.
+   * @param {number} y - The value for the y component to set.
+   * @param {number} z - The value for the z component to set.
+   * @return {InterleavedBufferAttribute} A reference to this instance.
+   */
+  setXYZ(index, x, y, z) {
+    index = index * this.data.stride + this.offset;
+    if (this.normalized) {
+      x = this._normalize(x);
+      y = this._normalize(y);
+      z = this._normalize(z);
+    }
+    this.data.array[index + 0] = x;
+    this.data.array[index + 1] = y;
+    this.data.array[index + 2] = z;
+    return this;
+  }
+  /**
+   * Sets the x, y, z and w component of the vector at the given index.
+   *
+   * @param {number} index - The index into the buffer attribute.
+   * @param {number} x - The value for the x component to set.
+   * @param {number} y - The value for the y component to set.
+   * @param {number} z - The value for the z component to set.
+   * @param {number} w - The value for the w component to set.
+   * @return {InterleavedBufferAttribute} A reference to this instance.
+   */
+  setXYZW(index, x, y, z, w) {
+    index = index * this.data.stride + this.offset;
+    if (this.normalized) {
+      x = this._normalize(x);
+      y = this._normalize(y);
+      z = this._normalize(z);
+      w = this._normalize(w);
+    }
+    this.data.array[index + 0] = x;
+    this.data.array[index + 1] = y;
+    this.data.array[index + 2] = z;
+    this.data.array[index + 3] = w;
+    return this;
+  }
+  /**
+   * Returns a new buffer attribute with copied values from this instance.
+   *
+   * If no parameter is provided, cloning an interleaved buffer attribute will de-interleave buffer data.
+   *
+   * @param {Object} [data] - An object with interleaved buffers that allows to retain the interleaved property.
+   * @return {BufferAttribute|InterleavedBufferAttribute} A clone of this instance.
+   */
+  clone(data) {
+    if (data === void 0) {
+      log("InterleavedBufferAttribute.clone(): Cloning an interleaved buffer attribute will de-interleave buffer data.");
+      const array = [];
+      for (let i = 0; i < this.count; i++) {
+        const index = i * this.data.stride + this.offset;
+        for (let j = 0; j < this.itemSize; j++) {
+          array.push(this.data.array[index + j]);
+        }
+      }
+      return new BufferAttribute(new this.array.constructor(array), this.itemSize, this.normalized);
+    } else {
+      if (data.interleavedBuffers === void 0) {
+        data.interleavedBuffers = {};
+      }
+      if (data.interleavedBuffers[this.data.uuid] === void 0) {
+        data.interleavedBuffers[this.data.uuid] = this.data.clone(data);
+      }
+      return new _InterleavedBufferAttribute(data.interleavedBuffers[this.data.uuid], this.itemSize, this.offset, this.normalized);
+    }
+  }
+  /**
+   * Serializes the buffer attribute into JSON.
+   *
+   * If no parameter is provided, cloning an interleaved buffer attribute will de-interleave buffer data.
+   *
+   * @param {Object} [data] - An optional value holding meta information about the serialization.
+   * @return {Object} A JSON object representing the serialized buffer attribute.
+   */
+  toJSON(data) {
+    if (data === void 0) {
+      log("InterleavedBufferAttribute.toJSON(): Serializing an interleaved buffer attribute will de-interleave buffer data.");
+      const array = [];
+      for (let i = 0; i < this.count; i++) {
+        const index = i * this.data.stride + this.offset;
+        for (let j = 0; j < this.itemSize; j++) {
+          array.push(this.data.array[index + j]);
+        }
+      }
+      return {
+        itemSize: this.itemSize,
+        type: this.array.constructor.name,
+        array,
+        normalized: this.normalized
+      };
+    } else {
+      if (data.interleavedBuffers === void 0) {
+        data.interleavedBuffers = {};
+      }
+      if (data.interleavedBuffers[this.data.uuid] === void 0) {
+        data.interleavedBuffers[this.data.uuid] = this.data.toJSON(data);
+      }
+      return {
+        isInterleavedBufferAttribute: true,
+        itemSize: this.itemSize,
+        data: this.data.uuid,
+        offset: this.offset,
+        normalized: this.normalized
+      };
+    }
+  }
+  /**
+   * Denormalizes the value using cached normalization factor.
+   *
+   * @private
+   */
+  _denormalize(value) {
+    const scale = this._normalizationScale;
+    return scale !== void 0 ? Math.max(value / scale, -1) : denormalize(value, this.data.array);
+  }
+  /**
+   * Normalizes the value using cached normalization factor.
+   *
+   * @private
+   */
+  _normalize(value) {
+    const scale = this._normalizationScale;
+    return scale !== void 0 ? Math.round(value * scale) : normalize(value, this.data.array);
+  }
+};
 var _vector1 = /* @__PURE__ */ new Vector3();
 var _vector2 = /* @__PURE__ */ new Vector3();
 var _normalMatrix = /* @__PURE__ */ new Matrix3();
@@ -12341,6 +13209,195 @@ function checkGeometryIntersection(object, material, raycaster, ray, uv, uv1, no
   }
   return intersection;
 }
+var _baseVector = /* @__PURE__ */ new Vector4();
+var _skinIndex = /* @__PURE__ */ new Vector4();
+var _skinWeight = /* @__PURE__ */ new Vector4();
+var _vector4 = /* @__PURE__ */ new Vector4();
+var _matrix4 = /* @__PURE__ */ new Matrix4();
+var _vertex = /* @__PURE__ */ new Vector3();
+var _sphere$5 = /* @__PURE__ */ new Sphere();
+var _inverseMatrix$2 = /* @__PURE__ */ new Matrix4();
+var _ray$2 = /* @__PURE__ */ new Ray();
+var SkinnedMesh = class extends Mesh {
+  /**
+   * Constructs a new skinned mesh.
+   *
+   * @param {BufferGeometry} [geometry] - The mesh geometry.
+   * @param {Material|Array<Material>} [material] - The mesh material.
+   */
+  constructor(geometry, material) {
+    super(geometry, material);
+    this.isSkinnedMesh = true;
+    this.type = "SkinnedMesh";
+    this.bindMode = AttachedBindMode;
+    this.bindMatrix = new Matrix4();
+    this.bindMatrixInverse = new Matrix4();
+    this.boundingBox = null;
+    this.boundingSphere = null;
+  }
+  /**
+   * Computes the bounding box of the skinned mesh, and updates {@link SkinnedMesh#boundingBox}.
+   * The bounding box is not automatically computed by the engine; this method must be called by your app.
+   * If the skinned mesh is animated, the bounding box should be recomputed per frame in order to reflect
+   * the current animation state.
+   */
+  computeBoundingBox() {
+    const geometry = this.geometry;
+    if (this.boundingBox === null) {
+      this.boundingBox = new Box3();
+    }
+    this.boundingBox.makeEmpty();
+    const positionAttribute = geometry.getAttribute("position");
+    for (let i = 0; i < positionAttribute.count; i++) {
+      this.getVertexPosition(i, _vertex);
+      this.boundingBox.expandByPoint(_vertex);
+    }
+  }
+  /**
+   * Computes the bounding sphere of the skinned mesh, and updates {@link SkinnedMesh#boundingSphere}.
+   * The bounding sphere is automatically computed by the engine once when it is needed, e.g., for ray casting
+   * and view frustum culling. If the skinned mesh is animated, the bounding sphere should be recomputed
+   * per frame in order to reflect the current animation state.
+   */
+  computeBoundingSphere() {
+    const geometry = this.geometry;
+    if (this.boundingSphere === null) {
+      this.boundingSphere = new Sphere();
+    }
+    this.boundingSphere.makeEmpty();
+    const positionAttribute = geometry.getAttribute("position");
+    for (let i = 0; i < positionAttribute.count; i++) {
+      this.getVertexPosition(i, _vertex);
+      this.boundingSphere.expandByPoint(_vertex);
+    }
+  }
+  copy(source, recursive) {
+    super.copy(source, recursive);
+    this.bindMode = source.bindMode;
+    this.bindMatrix.copy(source.bindMatrix);
+    this.bindMatrixInverse.copy(source.bindMatrixInverse);
+    this.skeleton = source.skeleton;
+    this.boundingBox = source.boundingBox !== null ? source.boundingBox.clone() : null;
+    this.boundingSphere = source.boundingSphere !== null ? source.boundingSphere.clone() : null;
+    return this;
+  }
+  raycast(raycaster, intersects) {
+    const material = this.material;
+    const matrixWorld = this.matrixWorld;
+    if (material === void 0) return;
+    if (this.boundingSphere === null) this.computeBoundingSphere();
+    _sphere$5.copy(this.boundingSphere);
+    _sphere$5.applyMatrix4(matrixWorld);
+    if (raycaster.ray.intersectsSphere(_sphere$5) === false) return;
+    _inverseMatrix$2.copy(matrixWorld).invert();
+    _ray$2.copy(raycaster.ray).applyMatrix4(_inverseMatrix$2);
+    if (this.boundingBox !== null) {
+      if (_ray$2.intersectsBox(this.boundingBox) === false) return;
+    }
+    this._computeIntersections(raycaster, intersects, _ray$2);
+  }
+  getVertexPosition(index, target) {
+    super.getVertexPosition(index, target);
+    this.applyBoneTransform(index, target);
+    return target;
+  }
+  /**
+   * Binds the given skeleton to the skinned mesh.
+   *
+   * @param {Skeleton} skeleton - The skeleton to bind.
+   * @param {Matrix4} [bindMatrix] - The bind matrix. If no bind matrix is provided,
+   * the skinned mesh's world matrix will be used instead.
+   */
+  bind(skeleton, bindMatrix) {
+    this.skeleton = skeleton;
+    if (bindMatrix === void 0) {
+      this.updateMatrixWorld(true);
+      this.skeleton.calculateInverses();
+      bindMatrix = this.matrixWorld;
+    }
+    this.bindMatrix.copy(bindMatrix);
+    this.bindMatrixInverse.copy(bindMatrix).invert();
+  }
+  /**
+   * This method sets the skinned mesh in the rest pose).
+   */
+  pose() {
+    this.skeleton.pose();
+  }
+  /**
+   * Normalizes the skin weights which are defined as a buffer attribute
+   * in the skinned mesh's geometry.
+   */
+  normalizeSkinWeights() {
+    const vector = new Vector4();
+    const skinWeight = this.geometry.attributes.skinWeight;
+    for (let i = 0, l = skinWeight.count; i < l; i++) {
+      vector.fromBufferAttribute(skinWeight, i);
+      const scale = 1 / vector.manhattanLength();
+      if (scale !== Infinity) {
+        vector.multiplyScalar(scale);
+      } else {
+        vector.set(1, 0, 0, 0);
+      }
+      skinWeight.setXYZW(i, vector.x, vector.y, vector.z, vector.w);
+    }
+  }
+  updateMatrixWorld(force) {
+    super.updateMatrixWorld(force);
+    if (this.bindMode === AttachedBindMode) {
+      this.bindMatrixInverse.copy(this.matrixWorld).invert();
+    } else if (this.bindMode === DetachedBindMode) {
+      this.bindMatrixInverse.copy(this.bindMatrix).invert();
+    } else {
+      warn("SkinnedMesh: Unrecognized bindMode: " + this.bindMode);
+    }
+  }
+  /**
+   * Applies the bone transform associated with the given index to the given
+   * vector. Can be used to transform positions or direction vectors by providing
+   * a Vector4 with 1 or 0 in the w component respectively. Returns the updated vector.
+   *
+   * @param {number} index - The vertex index.
+   * @param {Vector3|Vector4} target - The target object that is used to store the method's result.
+   * @return {Vector3|Vector4} The updated vertex attribute data.
+   */
+  applyBoneTransform(index, target) {
+    const skeleton = this.skeleton;
+    const geometry = this.geometry;
+    _skinIndex.fromBufferAttribute(geometry.attributes.skinIndex, index);
+    _skinWeight.fromBufferAttribute(geometry.attributes.skinWeight, index);
+    if (target.isVector4) {
+      _baseVector.copy(target);
+      target.set(0, 0, 0, 0);
+    } else {
+      _baseVector.set(target.x, target.y, target.z, 1);
+      target.set(0, 0, 0);
+    }
+    _baseVector.applyMatrix4(this.bindMatrix);
+    for (let i = 0; i < 4; i++) {
+      const weight = _skinWeight.getComponent(i);
+      if (weight !== 0) {
+        const boneIndex = _skinIndex.getComponent(i);
+        _matrix4.multiplyMatrices(skeleton.bones[boneIndex].matrixWorld, skeleton.boneInverses[boneIndex]);
+        target.addScaledVector(_vector4.copy(_baseVector).applyMatrix4(_matrix4), weight);
+      }
+    }
+    if (target.isVector4) {
+      target.w = _baseVector.w;
+    }
+    return target.applyMatrix4(this.bindMatrixInverse);
+  }
+};
+var Bone = class extends Object3D {
+  /**
+   * Constructs a new bone.
+   */
+  constructor() {
+    super();
+    this.isBone = true;
+    this.type = "Bone";
+  }
+};
 var DataTexture = class extends Texture {
   /**
    * Constructs a new data texture.
@@ -12365,6 +13422,446 @@ var DataTexture = class extends Texture {
     this.generateMipmaps = false;
     this.flipY = false;
     this.unpackAlignment = 1;
+  }
+};
+var _offsetMatrix = /* @__PURE__ */ new Matrix4();
+var _identityMatrix = /* @__PURE__ */ new Matrix4();
+var Skeleton = class _Skeleton {
+  /**
+   * Constructs a new skeleton.
+   *
+   * @param {Array<Bone>} [bones] - An array of bones.
+   * @param {Array<Matrix4>} [boneInverses] - An array of bone inverse matrices.
+   * If not provided, these matrices will be computed automatically via {@link Skeleton#calculateInverses}.
+   */
+  constructor(bones = [], boneInverses = []) {
+    this.uuid = generateUUID();
+    this.bones = bones.slice(0);
+    this.boneInverses = boneInverses;
+    this.boneMatrices = null;
+    this.previousBoneMatrices = null;
+    this.boneTexture = null;
+    this.previousBoneTexture = null;
+    this.init();
+  }
+  /**
+   * Initializes the skeleton. This method gets automatically called by the constructor
+   * but depending on how the skeleton is created it might be necessary to call this method
+   * manually.
+   */
+  init() {
+    const bones = this.bones;
+    const boneInverses = this.boneInverses;
+    this.boneMatrices = new Float32Array(bones.length * 16);
+    if (boneInverses.length === 0) {
+      this.calculateInverses();
+    } else {
+      if (bones.length !== boneInverses.length) {
+        warn("Skeleton: Number of inverse bone matrices does not match amount of bones.");
+        this.boneInverses = [];
+        for (let i = 0, il = this.bones.length; i < il; i++) {
+          this.boneInverses.push(new Matrix4());
+        }
+      }
+    }
+  }
+  /**
+   * Computes the bone inverse matrices. This method resets {@link Skeleton#boneInverses}
+   * and fills it with new matrices.
+   */
+  calculateInverses() {
+    this.boneInverses.length = 0;
+    for (let i = 0, il = this.bones.length; i < il; i++) {
+      const inverse = new Matrix4();
+      if (this.bones[i]) {
+        inverse.copy(this.bones[i].matrixWorld).invert();
+      }
+      this.boneInverses.push(inverse);
+    }
+  }
+  /**
+   * Resets the skeleton to the base pose.
+   */
+  pose() {
+    for (let i = 0, il = this.bones.length; i < il; i++) {
+      const bone = this.bones[i];
+      if (bone) {
+        bone.matrixWorld.copy(this.boneInverses[i]).invert();
+      }
+    }
+    for (let i = 0, il = this.bones.length; i < il; i++) {
+      const bone = this.bones[i];
+      if (bone) {
+        if (bone.parent && bone.parent.isBone) {
+          bone.matrix.copy(bone.parent.matrixWorld).invert();
+          bone.matrix.multiply(bone.matrixWorld);
+        } else {
+          bone.matrix.copy(bone.matrixWorld);
+        }
+        bone.matrix.decompose(bone.position, bone.quaternion, bone.scale);
+      }
+    }
+  }
+  /**
+   * Resets the skeleton to the base pose.
+   */
+  update() {
+    const bones = this.bones;
+    const boneInverses = this.boneInverses;
+    const boneMatrices = this.boneMatrices;
+    const boneTexture = this.boneTexture;
+    for (let i = 0, il = bones.length; i < il; i++) {
+      const matrix = bones[i] ? bones[i].matrixWorld : _identityMatrix;
+      _offsetMatrix.multiplyMatrices(matrix, boneInverses[i]);
+      _offsetMatrix.toArray(boneMatrices, i * 16);
+    }
+    if (boneTexture !== null) {
+      boneTexture.needsUpdate = true;
+    }
+  }
+  /**
+   * Returns a new skeleton with copied values from this instance.
+   *
+   * @return {Skeleton} A clone of this instance.
+   */
+  clone() {
+    return new _Skeleton(this.bones, this.boneInverses);
+  }
+  /**
+   * Computes a data texture for passing bone data to the vertex shader.
+   *
+   * @return {Skeleton} A reference of this instance.
+   */
+  computeBoneTexture() {
+    let size = Math.sqrt(this.bones.length * 4);
+    size = Math.ceil(size / 4) * 4;
+    size = Math.max(size, 4);
+    const boneMatrices = new Float32Array(size * size * 4);
+    boneMatrices.set(this.boneMatrices);
+    const boneTexture = new DataTexture(boneMatrices, size, size, RGBAFormat, FloatType);
+    boneTexture.needsUpdate = true;
+    this.boneMatrices = boneMatrices;
+    this.boneTexture = boneTexture;
+    return this;
+  }
+  /**
+   * Searches through the skeleton's bone array and returns the first with a
+   * matching name.
+   *
+   * @param {string} name - The name of the bone.
+   * @return {Bone|undefined} The found bone. `undefined` if no bone has been found.
+   */
+  getBoneByName(name) {
+    for (let i = 0, il = this.bones.length; i < il; i++) {
+      const bone = this.bones[i];
+      if (bone.name === name) {
+        return bone;
+      }
+    }
+    return void 0;
+  }
+  /**
+   * Frees the GPU-related resources allocated by this instance. Call this
+   * method whenever this instance is no longer used in your app.
+   */
+  dispose() {
+    if (this.boneTexture !== null) {
+      this.boneTexture.dispose();
+      this.boneTexture = null;
+    }
+    if (this.previousBoneTexture !== null) {
+      this.previousBoneTexture.dispose();
+      this.previousBoneTexture = null;
+    }
+  }
+  /**
+   * Setups the skeleton by the given JSON and bones.
+   *
+   * @param {Object} json - The skeleton as serialized JSON.
+   * @param {Object<string, Bone>} bones - An array of bones.
+   * @return {Skeleton} A reference of this instance.
+   */
+  fromJSON(json, bones) {
+    this.uuid = json.uuid;
+    for (let i = 0, l = json.bones.length; i < l; i++) {
+      const uuid = json.bones[i];
+      let bone = bones[uuid];
+      if (bone === void 0) {
+        warn("Skeleton: No bone found with UUID:", uuid);
+        bone = new Bone();
+      }
+      this.bones.push(bone);
+      this.boneInverses.push(new Matrix4().fromArray(json.boneInverses[i]));
+    }
+    this.init();
+    return this;
+  }
+  /**
+   * Serializes the skeleton into JSON.
+   *
+   * @return {Object} A JSON object representing the serialized skeleton.
+   * @see {@link ObjectLoader#parse}
+   */
+  toJSON() {
+    const data = {
+      metadata: {
+        version: 4.7,
+        type: "Skeleton",
+        generator: "Skeleton.toJSON"
+      },
+      bones: [],
+      boneInverses: []
+    };
+    data.uuid = this.uuid;
+    const bones = this.bones;
+    const boneInverses = this.boneInverses;
+    for (let i = 0, l = bones.length; i < l; i++) {
+      const bone = bones[i];
+      data.bones.push(bone.uuid);
+      const boneInverse = boneInverses[i];
+      data.boneInverses.push(boneInverse.toArray());
+    }
+    return data;
+  }
+};
+var InstancedBufferAttribute = class extends BufferAttribute {
+  /**
+   * Constructs a new instanced buffer attribute.
+   *
+   * @param {TypedArray} array - The array holding the attribute data.
+   * @param {number} itemSize - The item size.
+   * @param {boolean} [normalized=false] - Whether the data are normalized or not.
+   * @param {number} [meshPerAttribute=1] - How often a value of this buffer attribute should be repeated.
+   */
+  constructor(array, itemSize, normalized, meshPerAttribute = 1) {
+    super(array, itemSize, normalized);
+    this.isInstancedBufferAttribute = true;
+    this.meshPerAttribute = meshPerAttribute;
+  }
+  copy(source) {
+    super.copy(source);
+    this.meshPerAttribute = source.meshPerAttribute;
+    return this;
+  }
+  toJSON() {
+    const data = super.toJSON();
+    data.meshPerAttribute = this.meshPerAttribute;
+    data.isInstancedBufferAttribute = true;
+    return data;
+  }
+};
+var _instanceLocalMatrix = /* @__PURE__ */ new Matrix4();
+var _instanceWorldMatrix = /* @__PURE__ */ new Matrix4();
+var _instanceIntersects = [];
+var _box3 = /* @__PURE__ */ new Box3();
+var _identity = /* @__PURE__ */ new Matrix4();
+var _mesh$1 = /* @__PURE__ */ new Mesh();
+var _sphere$4 = /* @__PURE__ */ new Sphere();
+var InstancedMesh = class extends Mesh {
+  /**
+   * Constructs a new instanced mesh.
+   *
+   * @param {BufferGeometry} [geometry] - The mesh geometry.
+   * @param {Material|Array<Material>} [material] - The mesh material.
+   * @param {number} count - The number of instances.
+   */
+  constructor(geometry, material, count) {
+    super(geometry, material);
+    this.isInstancedMesh = true;
+    this.instanceMatrix = new InstancedBufferAttribute(new Float32Array(count * 16), 16);
+    this.instanceColor = null;
+    this.morphTexture = null;
+    this.count = count;
+    this.boundingBox = null;
+    this.boundingSphere = null;
+    for (let i = 0; i < count; i++) {
+      this.setMatrixAt(i, _identity);
+    }
+  }
+  /**
+   * Computes the bounding box of the instanced mesh, and updates {@link InstancedMesh#boundingBox}.
+   * The bounding box is not automatically computed by the engine; this method must be called by your app.
+   * You may need to recompute the bounding box if an instance is transformed via {@link InstancedMesh#setMatrixAt}.
+   */
+  computeBoundingBox() {
+    const geometry = this.geometry;
+    const count = this.count;
+    if (this.boundingBox === null) {
+      this.boundingBox = new Box3();
+    }
+    if (geometry.boundingBox === null) {
+      geometry.computeBoundingBox();
+    }
+    this.boundingBox.makeEmpty();
+    for (let i = 0; i < count; i++) {
+      this.getMatrixAt(i, _instanceLocalMatrix);
+      _box3.copy(geometry.boundingBox).applyMatrix4(_instanceLocalMatrix);
+      this.boundingBox.union(_box3);
+    }
+  }
+  /**
+   * Computes the bounding sphere of the instanced mesh, and updates {@link InstancedMesh#boundingSphere}
+   * The engine automatically computes the bounding sphere when it is needed, e.g., for ray casting or view frustum culling.
+   * You may need to recompute the bounding sphere if an instance is transformed via {@link InstancedMesh#setMatrixAt}.
+   */
+  computeBoundingSphere() {
+    const geometry = this.geometry;
+    const count = this.count;
+    if (this.boundingSphere === null) {
+      this.boundingSphere = new Sphere();
+    }
+    if (geometry.boundingSphere === null) {
+      geometry.computeBoundingSphere();
+    }
+    this.boundingSphere.makeEmpty();
+    for (let i = 0; i < count; i++) {
+      this.getMatrixAt(i, _instanceLocalMatrix);
+      _sphere$4.copy(geometry.boundingSphere).applyMatrix4(_instanceLocalMatrix);
+      this.boundingSphere.union(_sphere$4);
+    }
+  }
+  copy(source, recursive) {
+    super.copy(source, recursive);
+    this.instanceMatrix.copy(source.instanceMatrix);
+    this.morphTexture = source.morphTexture !== null ? source.morphTexture.clone() : null;
+    this.instanceColor = source.instanceColor !== null ? source.instanceColor.clone() : null;
+    this.count = source.count;
+    this.boundingBox = source.boundingBox !== null ? source.boundingBox.clone() : null;
+    this.boundingSphere = source.boundingSphere !== null ? source.boundingSphere.clone() : null;
+    return this;
+  }
+  /**
+   * Gets the color of the defined instance.
+   *
+   * @param {number} index - The instance index.
+   * @param {Color} color - The target object that is used to store the method's result.
+   * @return {Color} A reference to the target color.
+   */
+  getColorAt(index, color) {
+    if (this.instanceColor === null) {
+      return color.setRGB(1, 1, 1);
+    } else {
+      return color.fromArray(this.instanceColor.array, index * 3);
+    }
+  }
+  /**
+   * Gets the local transformation matrix of the defined instance.
+   *
+   * @param {number} index - The instance index.
+   * @param {Matrix4} matrix - The target object that is used to store the method's result.
+   * @return {Matrix4} A reference to the target matrix.
+   */
+  getMatrixAt(index, matrix) {
+    return matrix.fromArray(this.instanceMatrix.array, index * 16);
+  }
+  /**
+   * Gets the morph target weights of the defined instance.
+   *
+   * @param {number} index - The instance index.
+   * @param {Mesh} object - The target object that is used to store the method's result.
+   */
+  getMorphAt(index, object) {
+    const objectInfluences = object.morphTargetInfluences;
+    const array = this.morphTexture.source.data.data;
+    const len = objectInfluences.length + 1;
+    const dataIndex = index * len + 1;
+    for (let i = 0; i < objectInfluences.length; i++) {
+      objectInfluences[i] = array[dataIndex + i];
+    }
+  }
+  raycast(raycaster, intersects) {
+    const matrixWorld = this.matrixWorld;
+    const raycastTimes = this.count;
+    _mesh$1.geometry = this.geometry;
+    _mesh$1.material = this.material;
+    if (_mesh$1.material === void 0) return;
+    if (this.boundingSphere === null) this.computeBoundingSphere();
+    _sphere$4.copy(this.boundingSphere);
+    _sphere$4.applyMatrix4(matrixWorld);
+    if (raycaster.ray.intersectsSphere(_sphere$4) === false) return;
+    for (let instanceId = 0; instanceId < raycastTimes; instanceId++) {
+      this.getMatrixAt(instanceId, _instanceLocalMatrix);
+      _instanceWorldMatrix.multiplyMatrices(matrixWorld, _instanceLocalMatrix);
+      _mesh$1.matrixWorld = _instanceWorldMatrix;
+      _mesh$1.raycast(raycaster, _instanceIntersects);
+      for (let i = 0, l = _instanceIntersects.length; i < l; i++) {
+        const intersect = _instanceIntersects[i];
+        intersect.instanceId = instanceId;
+        intersect.object = this;
+        intersects.push(intersect);
+      }
+      _instanceIntersects.length = 0;
+    }
+  }
+  /**
+   * Sets the given color to the defined instance. Make sure you set the `needsUpdate` flag of
+   * {@link InstancedMesh#instanceColor} to `true` after updating all the colors.
+   *
+   * @param {number} index - The instance index.
+   * @param {Color} color - The instance color.
+   * @return {InstancedMesh} A reference to this instanced mesh.
+   */
+  setColorAt(index, color) {
+    if (this.instanceColor === null) {
+      this.instanceColor = new InstancedBufferAttribute(new Float32Array(this.instanceMatrix.count * 3).fill(1), 3);
+    }
+    color.toArray(this.instanceColor.array, index * 3);
+    return this;
+  }
+  /**
+   * Sets the given local transformation matrix to the defined instance. Make sure you set the `needsUpdate` flag of
+   * {@link InstancedMesh#instanceMatrix} to `true` after updating all the matrices.
+   *
+   * @param {number} index - The instance index.
+   * @param {Matrix4} matrix - The local transformation.
+   * @return {InstancedMesh} A reference to this instanced mesh.
+   */
+  setMatrixAt(index, matrix) {
+    matrix.toArray(this.instanceMatrix.array, index * 16);
+    return this;
+  }
+  /**
+   * Sets the morph target weights to the defined instance. Make sure you set the `needsUpdate` flag of
+   * {@link InstancedMesh#morphTexture} to `true` after updating all the influences.
+   *
+   * @param {number} index - The instance index.
+   * @param {Mesh} object -  A mesh which `morphTargetInfluences` property containing the morph target weights
+   * of a single instance.
+   * @return {InstancedMesh} A reference to this instanced mesh.
+   */
+  setMorphAt(index, object) {
+    const objectInfluences = object.morphTargetInfluences;
+    const len = objectInfluences.length + 1;
+    if (this.morphTexture === null) {
+      this.morphTexture = new DataTexture(new Float32Array(len * this.count), len, this.count, RedFormat, FloatType);
+    }
+    const array = this.morphTexture.source.data.data;
+    let morphInfluencesSum = 0;
+    for (let i = 0; i < objectInfluences.length; i++) {
+      morphInfluencesSum += objectInfluences[i];
+    }
+    const morphBaseInfluence = this.geometry.morphTargetsRelative ? 1 : 1 - morphInfluencesSum;
+    const dataIndex = len * index;
+    array[dataIndex] = morphBaseInfluence;
+    array.set(objectInfluences, dataIndex + 1);
+    return this;
+  }
+  updateMorphTargets() {
+  }
+  /**
+   * Frees the GPU-related resources allocated by this instance. Call this
+   * method whenever this instance is no longer used in your app.
+   */
+  dispose() {
+    super.dispose();
+    this.instanceMatrix.dispose();
+    if (this.instanceColor !== null) {
+      this.instanceColor.dispose();
+    }
+    if (this.morphTexture !== null) {
+      this.morphTexture.dispose();
+      this.morphTexture = null;
+    }
   }
 };
 var _sphere$3 = /* @__PURE__ */ new Sphere();
@@ -12693,6 +14190,421 @@ var FrustumArray = class _FrustumArray {
     return new _FrustumArray().copy(this);
   }
 };
+var LineBasicMaterial = class extends Material {
+  /**
+   * Constructs a new line basic material.
+   *
+   * @param {Object} [parameters] - An object with one or more properties
+   * defining the material's appearance. Any property of the material
+   * (including any property from inherited materials) can be passed
+   * in here. Color values can be passed any type of value accepted
+   * by {@link Color#set}.
+   */
+  constructor(parameters) {
+    super();
+    this.isLineBasicMaterial = true;
+    this.type = "LineBasicMaterial";
+    this.color = new Color(16777215);
+    this.map = null;
+    this.linewidth = 1;
+    this.linecap = "round";
+    this.linejoin = "round";
+    this.fog = true;
+    this.setValues(parameters);
+  }
+  copy(source) {
+    super.copy(source);
+    this.color.copy(source.color);
+    this.map = source.map;
+    this.linewidth = source.linewidth;
+    this.linecap = source.linecap;
+    this.linejoin = source.linejoin;
+    this.fog = source.fog;
+    return this;
+  }
+};
+var _vStart = /* @__PURE__ */ new Vector3();
+var _vEnd = /* @__PURE__ */ new Vector3();
+var _inverseMatrix$1 = /* @__PURE__ */ new Matrix4();
+var _ray$1 = /* @__PURE__ */ new Ray();
+var _sphere$1 = /* @__PURE__ */ new Sphere();
+var _intersectPointOnRay = /* @__PURE__ */ new Vector3();
+var _intersectPointOnSegment = /* @__PURE__ */ new Vector3();
+var Line = class extends Object3D {
+  /**
+   * Constructs a new line.
+   *
+   * @param {BufferGeometry} [geometry] - The line geometry.
+   * @param {Material|Array<Material>} [material] - The line material.
+   */
+  constructor(geometry = new BufferGeometry(), material = new LineBasicMaterial()) {
+    super();
+    this.isLine = true;
+    this.type = "Line";
+    this.geometry = geometry;
+    this.material = material;
+    this.morphTargetDictionary = void 0;
+    this.morphTargetInfluences = void 0;
+    this.updateMorphTargets();
+  }
+  copy(source, recursive) {
+    super.copy(source, recursive);
+    if (source.morphTargetInfluences !== void 0) {
+      this.morphTargetInfluences = source.morphTargetInfluences.slice();
+    } else {
+      this.morphTargetInfluences = void 0;
+    }
+    if (source.morphTargetDictionary !== void 0) {
+      this.morphTargetDictionary = Object.assign({}, source.morphTargetDictionary);
+    } else {
+      this.morphTargetDictionary = void 0;
+    }
+    this.material = Array.isArray(source.material) ? source.material.slice() : source.material;
+    this.geometry = source.geometry;
+    return this;
+  }
+  /**
+   * Computes an array of distance values which are necessary for rendering dashed lines.
+   * For each vertex in the geometry, the method calculates the cumulative length from the
+   * current point to the very beginning of the line.
+   *
+   * @return {Line} A reference to this line.
+   */
+  computeLineDistances() {
+    const geometry = this.geometry;
+    if (geometry.index === null) {
+      const positionAttribute = geometry.attributes.position;
+      const lineDistances = [0];
+      for (let i = 1, l = positionAttribute.count; i < l; i++) {
+        _vStart.fromBufferAttribute(positionAttribute, i - 1);
+        _vEnd.fromBufferAttribute(positionAttribute, i);
+        lineDistances[i] = lineDistances[i - 1];
+        lineDistances[i] += _vStart.distanceTo(_vEnd);
+      }
+      geometry.setAttribute("lineDistance", new Float32BufferAttribute(lineDistances, 1));
+    } else {
+      warn("Line.computeLineDistances(): Computation only possible with non-indexed BufferGeometry.");
+    }
+    return this;
+  }
+  /**
+   * Returns `true` if this line intersects the given frustum.
+   *
+   * @param {Frustum|FrustumArray} frustum - The frustum to test.
+   * @return {boolean} Whether this line intersects the given frustum or not.
+   */
+  intersectsFrustum(frustum) {
+    return frustum.intersectsObject(this);
+  }
+  /**
+   * Computes intersection points between a casted ray and this line.
+   *
+   * @param {Raycaster} raycaster - The raycaster.
+   * @param {Array<Object>} intersects - The target array that holds the intersection points.
+   */
+  raycast(raycaster, intersects) {
+    const geometry = this.geometry;
+    const matrixWorld = this.matrixWorld;
+    const threshold = raycaster.params.Line.threshold;
+    const drawRange = geometry.drawRange;
+    if (geometry.boundingSphere === null) geometry.computeBoundingSphere();
+    _sphere$1.copy(geometry.boundingSphere);
+    _sphere$1.applyMatrix4(matrixWorld);
+    _sphere$1.radius += threshold;
+    if (raycaster.ray.intersectsSphere(_sphere$1) === false) return;
+    _inverseMatrix$1.copy(matrixWorld).invert();
+    _ray$1.copy(raycaster.ray).applyMatrix4(_inverseMatrix$1);
+    const localThreshold = threshold / ((this.scale.x + this.scale.y + this.scale.z) / 3);
+    const localThresholdSq = localThreshold * localThreshold;
+    const step = this.isLineSegments ? 2 : 1;
+    const index = geometry.index;
+    const attributes = geometry.attributes;
+    const positionAttribute = attributes.position;
+    if (index !== null) {
+      const start = Math.max(0, drawRange.start);
+      const end = Math.min(index.count, drawRange.start + drawRange.count);
+      for (let i = start, l = end - 1; i < l; i += step) {
+        const a = index.getX(i);
+        const b = index.getX(i + 1);
+        const intersect = checkIntersection(this, raycaster, _ray$1, localThresholdSq, a, b, i);
+        if (intersect) {
+          intersects.push(intersect);
+        }
+      }
+      if (this.isLineLoop) {
+        const a = index.getX(end - 1);
+        const b = index.getX(start);
+        const intersect = checkIntersection(this, raycaster, _ray$1, localThresholdSq, a, b, end - 1);
+        if (intersect) {
+          intersects.push(intersect);
+        }
+      }
+    } else {
+      const start = Math.max(0, drawRange.start);
+      const end = Math.min(positionAttribute.count, drawRange.start + drawRange.count);
+      for (let i = start, l = end - 1; i < l; i += step) {
+        const intersect = checkIntersection(this, raycaster, _ray$1, localThresholdSq, i, i + 1, i);
+        if (intersect) {
+          intersects.push(intersect);
+        }
+      }
+      if (this.isLineLoop) {
+        const intersect = checkIntersection(this, raycaster, _ray$1, localThresholdSq, end - 1, start, end - 1);
+        if (intersect) {
+          intersects.push(intersect);
+        }
+      }
+    }
+  }
+  /**
+   * Sets the values of {@link Line#morphTargetDictionary} and {@link Line#morphTargetInfluences}
+   * to make sure existing morph targets can influence this 3D object.
+   */
+  updateMorphTargets() {
+    const geometry = this.geometry;
+    const morphAttributes = geometry.morphAttributes;
+    const keys = Object.keys(morphAttributes);
+    if (keys.length > 0) {
+      const morphAttribute = morphAttributes[keys[0]];
+      if (morphAttribute !== void 0) {
+        this.morphTargetInfluences = [];
+        this.morphTargetDictionary = {};
+        for (let m = 0, ml = morphAttribute.length; m < ml; m++) {
+          const name = morphAttribute[m].name || String(m);
+          this.morphTargetInfluences.push(0);
+          this.morphTargetDictionary[name] = m;
+        }
+      }
+    }
+  }
+};
+function checkIntersection(object, raycaster, ray, thresholdSq, a, b, i) {
+  const positionAttribute = object.geometry.attributes.position;
+  _vStart.fromBufferAttribute(positionAttribute, a);
+  _vEnd.fromBufferAttribute(positionAttribute, b);
+  const distSq = ray.distanceSqToSegment(_vStart, _vEnd, _intersectPointOnRay, _intersectPointOnSegment);
+  if (distSq > thresholdSq) return;
+  _intersectPointOnRay.applyMatrix4(object.matrixWorld);
+  const distance = raycaster.ray.origin.distanceTo(_intersectPointOnRay);
+  if (distance < raycaster.near || distance > raycaster.far) return;
+  return {
+    distance,
+    // What do we want? intersection point on the ray or on the segment??
+    // point: raycaster.ray.at( distance ),
+    point: _intersectPointOnSegment.clone().applyMatrix4(object.matrixWorld),
+    index: i,
+    face: null,
+    faceIndex: null,
+    barycoord: null,
+    object
+  };
+}
+var _start = /* @__PURE__ */ new Vector3();
+var _end = /* @__PURE__ */ new Vector3();
+var LineSegments = class extends Line {
+  /**
+   * Constructs a new line segments.
+   *
+   * @param {BufferGeometry} [geometry] - The line geometry.
+   * @param {Material|Array<Material>} [material] - The line material.
+   */
+  constructor(geometry, material) {
+    super(geometry, material);
+    this.isLineSegments = true;
+    this.type = "LineSegments";
+  }
+  computeLineDistances() {
+    const geometry = this.geometry;
+    if (geometry.index === null) {
+      const positionAttribute = geometry.attributes.position;
+      const lineDistances = [];
+      for (let i = 0, l = positionAttribute.count; i < l; i += 2) {
+        _start.fromBufferAttribute(positionAttribute, i);
+        _end.fromBufferAttribute(positionAttribute, i + 1);
+        lineDistances[i] = i === 0 ? 0 : lineDistances[i - 1];
+        lineDistances[i + 1] = lineDistances[i] + _start.distanceTo(_end);
+      }
+      geometry.setAttribute("lineDistance", new Float32BufferAttribute(lineDistances, 1));
+    } else {
+      warn("LineSegments.computeLineDistances(): Computation only possible with non-indexed BufferGeometry.");
+    }
+    return this;
+  }
+};
+var LineLoop = class extends Line {
+  /**
+   * Constructs a new line loop.
+   *
+   * @param {BufferGeometry} [geometry] - The line geometry.
+   * @param {Material|Array<Material>} [material] - The line material.
+   */
+  constructor(geometry, material) {
+    super(geometry, material);
+    this.isLineLoop = true;
+    this.type = "LineLoop";
+  }
+};
+var PointsMaterial = class extends Material {
+  /**
+   * Constructs a new points material.
+   *
+   * @param {Object} [parameters] - An object with one or more properties
+   * defining the material's appearance. Any property of the material
+   * (including any property from inherited materials) can be passed
+   * in here. Color values can be passed any type of value accepted
+   * by {@link Color#set}.
+   */
+  constructor(parameters) {
+    super();
+    this.isPointsMaterial = true;
+    this.type = "PointsMaterial";
+    this.color = new Color(16777215);
+    this.map = null;
+    this.alphaMap = null;
+    this.size = 1;
+    this.sizeAttenuation = true;
+    this.fog = true;
+    this.setValues(parameters);
+  }
+  copy(source) {
+    super.copy(source);
+    this.color.copy(source.color);
+    this.map = source.map;
+    this.alphaMap = source.alphaMap;
+    this.size = source.size;
+    this.sizeAttenuation = source.sizeAttenuation;
+    this.fog = source.fog;
+    return this;
+  }
+};
+var _inverseMatrix = /* @__PURE__ */ new Matrix4();
+var _ray = /* @__PURE__ */ new Ray();
+var _sphere = /* @__PURE__ */ new Sphere();
+var _position$3 = /* @__PURE__ */ new Vector3();
+var Points = class extends Object3D {
+  /**
+   * Constructs a new point cloud.
+   *
+   * @param {BufferGeometry} [geometry] - The points geometry.
+   * @param {Material|Array<Material>} [material] - The points material.
+   */
+  constructor(geometry = new BufferGeometry(), material = new PointsMaterial()) {
+    super();
+    this.isPoints = true;
+    this.type = "Points";
+    this.geometry = geometry;
+    this.material = material;
+    this.morphTargetDictionary = void 0;
+    this.morphTargetInfluences = void 0;
+    this.updateMorphTargets();
+  }
+  copy(source, recursive) {
+    super.copy(source, recursive);
+    if (source.morphTargetInfluences !== void 0) {
+      this.morphTargetInfluences = source.morphTargetInfluences.slice();
+    } else {
+      this.morphTargetInfluences = void 0;
+    }
+    if (source.morphTargetDictionary !== void 0) {
+      this.morphTargetDictionary = Object.assign({}, source.morphTargetDictionary);
+    } else {
+      this.morphTargetDictionary = void 0;
+    }
+    this.material = Array.isArray(source.material) ? source.material.slice() : source.material;
+    this.geometry = source.geometry;
+    return this;
+  }
+  /**
+   * Returns `true` if this point cloud intersects the given frustum.
+   *
+   * @param {Frustum|FrustumArray} frustum - The frustum to test.
+   * @return {boolean} Whether this point cloud intersects the given frustum or not.
+   */
+  intersectsFrustum(frustum) {
+    return frustum.intersectsObject(this);
+  }
+  /**
+   * Computes intersection points between a casted ray and this point cloud.
+   *
+   * @param {Raycaster} raycaster - The raycaster.
+   * @param {Array<Object>} intersects - The target array that holds the intersection points.
+   */
+  raycast(raycaster, intersects) {
+    const geometry = this.geometry;
+    const matrixWorld = this.matrixWorld;
+    const threshold = raycaster.params.Points.threshold;
+    const drawRange = geometry.drawRange;
+    if (geometry.boundingSphere === null) geometry.computeBoundingSphere();
+    _sphere.copy(geometry.boundingSphere);
+    _sphere.applyMatrix4(matrixWorld);
+    _sphere.radius += threshold;
+    if (raycaster.ray.intersectsSphere(_sphere) === false) return;
+    _inverseMatrix.copy(matrixWorld).invert();
+    _ray.copy(raycaster.ray).applyMatrix4(_inverseMatrix);
+    const localThreshold = threshold / ((this.scale.x + this.scale.y + this.scale.z) / 3);
+    const localThresholdSq = localThreshold * localThreshold;
+    const index = geometry.index;
+    const attributes = geometry.attributes;
+    const positionAttribute = attributes.position;
+    if (index !== null) {
+      const start = Math.max(0, drawRange.start);
+      const end = Math.min(index.count, drawRange.start + drawRange.count);
+      for (let i = start, il = end; i < il; i++) {
+        const a = index.getX(i);
+        _position$3.fromBufferAttribute(positionAttribute, a);
+        testPoint(_position$3, a, localThresholdSq, matrixWorld, raycaster, intersects, this);
+      }
+    } else {
+      const start = Math.max(0, drawRange.start);
+      const end = Math.min(positionAttribute.count, drawRange.start + drawRange.count);
+      for (let i = start, l = end; i < l; i++) {
+        _position$3.fromBufferAttribute(positionAttribute, i);
+        testPoint(_position$3, i, localThresholdSq, matrixWorld, raycaster, intersects, this);
+      }
+    }
+  }
+  /**
+   * Sets the values of {@link Points#morphTargetDictionary} and {@link Points#morphTargetInfluences}
+   * to make sure existing morph targets can influence this 3D object.
+   */
+  updateMorphTargets() {
+    const geometry = this.geometry;
+    const morphAttributes = geometry.morphAttributes;
+    const keys = Object.keys(morphAttributes);
+    if (keys.length > 0) {
+      const morphAttribute = morphAttributes[keys[0]];
+      if (morphAttribute !== void 0) {
+        this.morphTargetInfluences = [];
+        this.morphTargetDictionary = {};
+        for (let m = 0, ml = morphAttribute.length; m < ml; m++) {
+          const name = morphAttribute[m].name || String(m);
+          this.morphTargetInfluences.push(0);
+          this.morphTargetDictionary[name] = m;
+        }
+      }
+    }
+  }
+};
+function testPoint(point, index, localThresholdSq, matrixWorld, raycaster, intersects, object) {
+  const rayPointDistanceSq = _ray.distanceSqToPoint(point);
+  if (rayPointDistanceSq < localThresholdSq) {
+    const intersectPoint = new Vector3();
+    _ray.closestPointToPoint(point, intersectPoint);
+    intersectPoint.applyMatrix4(matrixWorld);
+    const distance = raycaster.ray.origin.distanceTo(intersectPoint);
+    if (distance < raycaster.near || distance > raycaster.far) return;
+    intersects.push({
+      distance,
+      distanceToRay: Math.sqrt(rayPointDistanceSq),
+      point: intersectPoint,
+      index,
+      face: null,
+      faceIndex: null,
+      barycoord: null,
+      object
+    });
+  }
+}
 var CubeTexture = class extends Texture {
   /**
    * Constructs a new cube texture.
@@ -13999,6 +15911,84 @@ var PlaneGeometry = class _PlaneGeometry extends BufferGeometry {
     return new _PlaneGeometry(data.width, data.height, data.widthSegments, data.heightSegments);
   }
 };
+var RingGeometry = class _RingGeometry extends BufferGeometry {
+  /**
+   * Constructs a new ring geometry.
+   *
+   * @param {number} [innerRadius=0.5] - The inner radius of the ring.
+   * @param {number} [outerRadius=1] - The outer radius of the ring.
+   * @param {number} [thetaSegments=32] - Number of segments. A higher number means the ring will be more round. Minimum is `3`.
+   * @param {number} [phiSegments=1] - Number of segments per ring segment. Minimum is `1`.
+   * @param {number} [thetaStart=0] - Starting angle in radians.
+   * @param {number} [thetaLength=Math.PI*2] - Central angle in radians.
+   */
+  constructor(innerRadius = 0.5, outerRadius = 1, thetaSegments = 32, phiSegments = 1, thetaStart = 0, thetaLength = Math.PI * 2) {
+    super();
+    this.type = "RingGeometry";
+    this.parameters = {
+      innerRadius,
+      outerRadius,
+      thetaSegments,
+      phiSegments,
+      thetaStart,
+      thetaLength
+    };
+    thetaSegments = Math.max(3, thetaSegments);
+    phiSegments = Math.max(1, phiSegments);
+    const indices = [];
+    const vertices = [];
+    const normals = [];
+    const uvs = [];
+    let radius = innerRadius;
+    const radiusStep = (outerRadius - innerRadius) / phiSegments;
+    const vertex2 = new Vector3();
+    const uv = new Vector2();
+    for (let j = 0; j <= phiSegments; j++) {
+      for (let i = 0; i <= thetaSegments; i++) {
+        const segment = thetaStart + i / thetaSegments * thetaLength;
+        vertex2.x = radius * Math.cos(segment);
+        vertex2.y = radius * Math.sin(segment);
+        vertices.push(vertex2.x, vertex2.y, vertex2.z);
+        normals.push(0, 0, 1);
+        uv.x = (vertex2.x / outerRadius + 1) / 2;
+        uv.y = (vertex2.y / outerRadius + 1) / 2;
+        uvs.push(uv.x, uv.y);
+      }
+      radius += radiusStep;
+    }
+    for (let j = 0; j < phiSegments; j++) {
+      const thetaSegmentLevel = j * (thetaSegments + 1);
+      for (let i = 0; i < thetaSegments; i++) {
+        const segment = i + thetaSegmentLevel;
+        const a = segment;
+        const b = segment + thetaSegments + 1;
+        const c = segment + thetaSegments + 2;
+        const d = segment + 1;
+        indices.push(a, b, d);
+        indices.push(b, c, d);
+      }
+    }
+    this.setIndex(indices);
+    this.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+    this.setAttribute("normal", new Float32BufferAttribute(normals, 3));
+    this.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
+  }
+  copy(source) {
+    super.copy(source);
+    this.parameters = Object.assign({}, source.parameters);
+    return this;
+  }
+  /**
+   * Factory method for creating an instance of this class from the given
+   * JSON object.
+   *
+   * @param {Object} data - A JSON object representing the serialized geometry.
+   * @return {RingGeometry} A new instance.
+   */
+  static fromJSON(data) {
+    return new _RingGeometry(data.innerRadius, data.outerRadius, data.thetaSegments, data.phiSegments, data.thetaStart, data.thetaLength);
+  }
+};
 var SphereGeometry = class _SphereGeometry extends BufferGeometry {
   /**
    * Constructs a new sphere geometry.
@@ -14512,6 +16502,265 @@ var MeshStandardMaterial = class extends Material {
     return this;
   }
 };
+var MeshPhysicalMaterial = class extends MeshStandardMaterial {
+  /**
+   * Constructs a new mesh physical material.
+   *
+   * @param {Object} [parameters] - An object with one or more properties
+   * defining the material's appearance. Any property of the material
+   * (including any property from inherited materials) can be passed
+   * in here. Color values can be passed any type of value accepted
+   * by {@link Color#set}.
+   */
+  constructor(parameters) {
+    super();
+    this.isMeshPhysicalMaterial = true;
+    this.defines = {
+      "STANDARD": "",
+      "PHYSICAL": ""
+    };
+    this.type = "MeshPhysicalMaterial";
+    this.anisotropyRotation = 0;
+    this.anisotropyMap = null;
+    this.clearcoatMap = null;
+    this.clearcoatRoughness = 0;
+    this.clearcoatRoughnessMap = null;
+    this.clearcoatNormalScale = new Vector2(1, 1);
+    this.clearcoatNormalMap = null;
+    this.diffuseRoughnessMap = null;
+    this.ior = 1.5;
+    Object.defineProperty(this, "reflectivity", {
+      get: function() {
+        return clamp(2.5 * (this.ior - 1) / (this.ior + 1), 0, 1);
+      },
+      set: function(reflectivity) {
+        this.ior = (1 + 0.4 * reflectivity) / (1 - 0.4 * reflectivity);
+      }
+    });
+    this.iridescenceMap = null;
+    this.iridescenceIOR = 1.3;
+    this.iridescenceThicknessMinimum = 100;
+    this.iridescenceThicknessMaximum = 400;
+    this.iridescenceThicknessMap = null;
+    this.sheenColor = new Color(0);
+    this.sheenColorMap = null;
+    this.sheenRoughness = 1;
+    this.sheenRoughnessMap = null;
+    this.transmissionMap = null;
+    this.thickness = 0;
+    this.thicknessMap = null;
+    this.attenuationDistance = Infinity;
+    this.attenuationColor = new Color(1, 1, 1);
+    this.specularIntensity = 1;
+    this.specularIntensityMap = null;
+    this.specularColor = new Color(1, 1, 1);
+    this.specularColorMap = null;
+    this._anisotropy = 0;
+    this._clearcoat = 0;
+    this._diffuseRoughness = 0;
+    this._dispersion = 0;
+    this._iridescence = 0;
+    this._retroreflectivity = 0;
+    this._sheen = 0;
+    this._transmission = 0;
+    this.setValues(parameters);
+  }
+  /**
+   * The anisotropy strength, from `0.0` to `1.0`.
+   *
+   * @type {number}
+   * @default 0
+   */
+  get anisotropy() {
+    return this._anisotropy;
+  }
+  set anisotropy(value) {
+    if (this._anisotropy > 0 !== value > 0) {
+      this.version++;
+    }
+    this._anisotropy = value;
+  }
+  /**
+   * Represents the intensity of the clear coat layer, from `0.0` to `1.0`. Use
+   * clear coat related properties to enable multilayer materials that have a
+   * thin translucent layer over the base layer.
+   *
+   * @type {number}
+   * @default 0
+   */
+  get clearcoat() {
+    return this._clearcoat;
+  }
+  set clearcoat(value) {
+    if (this._clearcoat > 0 !== value > 0) {
+      this.version++;
+    }
+    this._clearcoat = value;
+  }
+  /**
+   * Roughness of the diffuse layer, from `0.0` to `1.0`. A value of `0.0`
+   * uses Lambertian diffuse reflection. Values above `0.0` use the EON
+   * energy-preserving rough diffuse model.
+   *
+   * @type {number}
+   * @default 0
+   */
+  get diffuseRoughness() {
+    return this._diffuseRoughness;
+  }
+  set diffuseRoughness(value) {
+    if (this._diffuseRoughness > 0 !== value > 0) {
+      this.version++;
+    }
+    this._diffuseRoughness = value;
+  }
+  /**
+   * The intensity of the iridescence layer, simulating RGB color shift based on the angle between
+   * the surface and the viewer, from `0.0` to `1.0`.
+   *
+   * @type {number}
+   * @default 0
+   */
+  get iridescence() {
+    return this._iridescence;
+  }
+  set iridescence(value) {
+    if (this._iridescence > 0 !== value > 0) {
+      this.version++;
+    }
+    this._iridescence = value;
+  }
+  /**
+   * Defines the strength of the angular separation of colors (chromatic aberration) transmitting
+   * through a relatively clear volume. Any value zero or larger is valid, the typical range of
+   * realistic values is `[0, 1]`. This property can be only be used with transmissive objects.
+   *
+   * @type {number}
+   * @default 0
+   */
+  get dispersion() {
+    return this._dispersion;
+  }
+  set dispersion(value) {
+    if (this._dispersion > 0 !== value > 0) {
+      this.version++;
+    }
+    this._dispersion = value;
+  }
+  /**
+   * The strength of retroreflection, from `0.0` to `1.0`. A value of `1.0`
+   * evaluates the material's microfacet reflection with the view direction
+   * reflected about the surface normal, redirecting the specular lobe back
+   * toward the light source.
+   *
+   * @type {number}
+   * @default 0
+   */
+  get retroreflectivity() {
+    return this._retroreflectivity;
+  }
+  set retroreflectivity(value) {
+    if (this._retroreflectivity > 0 !== value > 0) {
+      this.version++;
+    }
+    this._retroreflectivity = value;
+  }
+  /**
+   * The intensity of the sheen layer, from `0.0` to `1.0`.
+   *
+   * @type {number}
+   * @default 0
+   */
+  get sheen() {
+    return this._sheen;
+  }
+  set sheen(value) {
+    if (this._sheen > 0 !== value > 0) {
+      this.version++;
+    }
+    this._sheen = value;
+  }
+  /**
+   * Degree of transmission (or optical transparency), from `0.0` to `1.0`.
+   *
+   * Thin, transparent or semitransparent, plastic or glass materials remain
+   * largely reflective even if they are fully transmissive. The transmission
+   * property can be used to model these materials.
+   *
+   * When transmission is non-zero, `opacity` should be  set to `1`.
+   *
+   * @type {number}
+   * @default 0
+   */
+  get transmission() {
+    return this._transmission;
+  }
+  set transmission(value) {
+    if (this._transmission > 0 !== value > 0) {
+      this.version++;
+    }
+    this._transmission = value;
+  }
+  /**
+   * Array of exactly 2 elements, specifying minimum and maximum thickness of the iridescence layer.
+   *
+   * @deprecated since r187. Use {@link MeshPhysicalMaterial#iridescenceThicknessMinimum} and {@link MeshPhysicalMaterial#iridescenceThicknessMaximum} instead.
+   * @type {Array<number,number>}
+   * @default [100,400]
+   */
+  get iridescenceThicknessRange() {
+    warnOnce('MeshPhysicalMaterial: The "iridescenceThicknessRange" property has been replaced by "iridescenceThicknessMinimum" and "iridescenceThicknessMaximum".');
+    return [this.iridescenceThicknessMinimum, this.iridescenceThicknessMaximum];
+  }
+  set iridescenceThicknessRange(value) {
+    warnOnce('MeshPhysicalMaterial: The "iridescenceThicknessRange" property has been replaced by "iridescenceThicknessMinimum" and "iridescenceThicknessMaximum".');
+    this.iridescenceThicknessMinimum = value[0];
+    this.iridescenceThicknessMaximum = value[1];
+  }
+  copy(source) {
+    super.copy(source);
+    this.defines = {
+      "STANDARD": "",
+      "PHYSICAL": ""
+    };
+    this.anisotropy = source.anisotropy;
+    this.anisotropyRotation = source.anisotropyRotation;
+    this.anisotropyMap = source.anisotropyMap;
+    this.clearcoat = source.clearcoat;
+    this.clearcoatMap = source.clearcoatMap;
+    this.clearcoatRoughness = source.clearcoatRoughness;
+    this.clearcoatRoughnessMap = source.clearcoatRoughnessMap;
+    this.clearcoatNormalMap = source.clearcoatNormalMap;
+    this.clearcoatNormalScale.copy(source.clearcoatNormalScale);
+    this.diffuseRoughness = source.diffuseRoughness;
+    this.diffuseRoughnessMap = source.diffuseRoughnessMap;
+    this.dispersion = source.dispersion;
+    this.ior = source.ior;
+    this.iridescence = source.iridescence;
+    this.iridescenceMap = source.iridescenceMap;
+    this.iridescenceIOR = source.iridescenceIOR;
+    this.iridescenceThicknessMinimum = source.iridescenceThicknessMinimum;
+    this.iridescenceThicknessMaximum = source.iridescenceThicknessMaximum;
+    this.iridescenceThicknessMap = source.iridescenceThicknessMap;
+    this.retroreflectivity = source.retroreflectivity;
+    this.sheen = source.sheen;
+    this.sheenColor.copy(source.sheenColor);
+    this.sheenColorMap = source.sheenColorMap;
+    this.sheenRoughness = source.sheenRoughness;
+    this.sheenRoughnessMap = source.sheenRoughnessMap;
+    this.transmission = source.transmission;
+    this.transmissionMap = source.transmissionMap;
+    this.thickness = source.thickness;
+    this.thicknessMap = source.thicknessMap;
+    this.attenuationDistance = source.attenuationDistance;
+    this.attenuationColor.copy(source.attenuationColor);
+    this.specularIntensity = source.specularIntensity;
+    this.specularIntensityMap = source.specularIntensityMap;
+    this.specularColor.copy(source.specularColor);
+    this.specularColorMap = source.specularColorMap;
+    return this;
+  }
+};
 var MeshLambertMaterial = class extends Material {
   /**
    * Constructs a new mesh lambert material.
@@ -14672,6 +16921,64 @@ function convertArray(array, type) {
 }
 function hasTangents(settings) {
   return settings !== void 0 && settings.inTangents !== void 0 && settings.outTangents !== void 0;
+}
+function getKeyframeOrder(times) {
+  function compareTime(i, j) {
+    return times[i] - times[j];
+  }
+  const n = times.length;
+  const result = new Array(n);
+  for (let i = 0; i !== n; ++i) result[i] = i;
+  result.sort(compareTime);
+  return result;
+}
+function sortedArray(values, stride, order) {
+  const nValues = values.length;
+  const result = new values.constructor(nValues);
+  for (let i = 0, dstOffset = 0; dstOffset !== nValues; ++i) {
+    const srcOffset = order[i] * stride;
+    for (let j = 0; j !== stride; ++j) {
+      result[dstOffset++] = values[srcOffset + j];
+    }
+  }
+  return result;
+}
+function flattenJSON(jsonKeys, times, values, valuePropertyName) {
+  let i = 1, key = jsonKeys[0];
+  while (key !== void 0 && key[valuePropertyName] === void 0) {
+    key = jsonKeys[i++];
+  }
+  if (key === void 0) return;
+  let value = key[valuePropertyName];
+  if (value === void 0) return;
+  if (Array.isArray(value)) {
+    do {
+      value = key[valuePropertyName];
+      if (value !== void 0) {
+        times.push(key.time);
+        values.push(...value);
+      }
+      key = jsonKeys[i++];
+    } while (key !== void 0);
+  } else if (value.toArray !== void 0) {
+    do {
+      value = key[valuePropertyName];
+      if (value !== void 0) {
+        times.push(key.time);
+        value.toArray(values, values.length);
+      }
+      key = jsonKeys[i++];
+    } while (key !== void 0);
+  } else {
+    do {
+      value = key[valuePropertyName];
+      if (value !== void 0) {
+        times.push(key.time);
+        values.push(value);
+      }
+      key = jsonKeys[i++];
+    } while (key !== void 0);
+  }
 }
 var Interpolant = class {
   /**
@@ -15468,6 +17775,363 @@ var VectorKeyframeTrack = class extends KeyframeTrack {
   }
 };
 VectorKeyframeTrack.prototype.ValueTypeName = "vector";
+var AnimationClip = class {
+  /**
+   * Constructs a new animation clip.
+   *
+   * Note: Instead of instantiating an AnimationClip directly with the constructor, you can
+   * use the static interface of this class for creating clips. In most cases though, animation clips
+   * will automatically be created by loaders when importing animated 3D assets.
+   *
+   * @param {string} [name=''] - The clip's name.
+   * @param {number} [duration=-1] - The clip's duration in seconds. If a negative value is passed,
+   * the duration will be calculated from the passed keyframes.
+   * @param {Array<KeyframeTrack>} tracks - An array of keyframe tracks.
+   * @param {(NormalAnimationBlendMode|AdditiveAnimationBlendMode)} [blendMode=NormalAnimationBlendMode] - Defines how the animation
+   * is blended/combined when two or more animations are simultaneously played.
+   */
+  constructor(name = "", duration = -1, tracks = [], blendMode = NormalAnimationBlendMode) {
+    this.name = name;
+    this.tracks = tracks;
+    this.duration = duration;
+    this.blendMode = blendMode;
+    this.uuid = generateUUID();
+    this.userData = {};
+    if (this.duration < 0) {
+      this.resetDuration();
+    }
+  }
+  /**
+   * Factory method for creating an animation clip from the given JSON.
+   *
+   * @static
+   * @param {Object} json - The serialized animation clip.
+   * @return {AnimationClip} The new animation clip.
+   */
+  static parse(json) {
+    const tracks = [], jsonTracks = json.tracks, frameTime = 1 / (json.fps || 1);
+    for (let i = 0, n = jsonTracks.length; i !== n; ++i) {
+      tracks.push(parseKeyframeTrack(jsonTracks[i]).scale(frameTime));
+    }
+    const clip = new this(json.name, json.duration, tracks, json.blendMode);
+    clip.uuid = json.uuid;
+    clip.userData = JSON.parse(json.userData || "{}");
+    return clip;
+  }
+  /**
+   * Serializes the given animation clip into JSON.
+   *
+   * @static
+   * @param {AnimationClip} clip - The animation clip to serialize.
+   * @return {Object} The JSON object.
+   */
+  static toJSON(clip) {
+    const tracks = [], clipTracks = clip.tracks;
+    const json = {
+      "name": clip.name,
+      "duration": clip.duration,
+      "tracks": tracks,
+      "uuid": clip.uuid,
+      "blendMode": clip.blendMode,
+      "userData": JSON.stringify(clip.userData)
+    };
+    for (let i = 0, n = clipTracks.length; i !== n; ++i) {
+      tracks.push(KeyframeTrack.toJSON(clipTracks[i]));
+    }
+    return json;
+  }
+  /**
+   * Returns a new animation clip from the passed morph targets array of a
+   * geometry, taking a name and the number of frames per second.
+   *
+   * Note: The fps parameter is required, but the animation speed can be
+   * overridden via {@link AnimationAction#setDuration}.
+   *
+   * @static
+   * @param {string} name - The name of the animation clip.
+   * @param {Array<Object>} morphTargetSequence - A sequence of morph targets.
+   * @param {number} fps - The Frames-Per-Second value.
+   * @param {boolean} noLoop - Whether the clip should be no loop or not.
+   * @return {AnimationClip} The new animation clip.
+   */
+  static CreateFromMorphTargetSequence(name, morphTargetSequence, fps, noLoop) {
+    const numMorphTargets = morphTargetSequence.length;
+    const tracks = [];
+    for (let i = 0; i < numMorphTargets; i++) {
+      let times = [];
+      let values = [];
+      times.push(
+        (i + numMorphTargets - 1) % numMorphTargets,
+        i,
+        (i + 1) % numMorphTargets
+      );
+      values.push(0, 1, 0);
+      const order = getKeyframeOrder(times);
+      times = sortedArray(times, 1, order);
+      values = sortedArray(values, 1, order);
+      if (!noLoop && times[0] === 0) {
+        times.push(numMorphTargets);
+        values.push(values[0]);
+      }
+      tracks.push(
+        new NumberKeyframeTrack(
+          ".morphTargetInfluences[" + morphTargetSequence[i].name + "]",
+          times,
+          values
+        ).scale(1 / fps)
+      );
+    }
+    return new this(name, -1, tracks);
+  }
+  /**
+   * Searches for an animation clip by name, taking as its first parameter
+   * either an array of clips, or a mesh or geometry that contains an
+   * array named "animations" property.
+   *
+   * @static
+   * @param {(Array<AnimationClip>|Object3D)} objectOrClipArray - The array or object to search through.
+   * @param {string} name - The name to search for.
+   * @return {?AnimationClip} The found animation clip. Returns `null` if no clip has been found.
+   */
+  static findByName(objectOrClipArray, name) {
+    let clipArray = objectOrClipArray;
+    if (!Array.isArray(objectOrClipArray)) {
+      const o = objectOrClipArray;
+      clipArray = o.geometry && o.geometry.animations || o.animations;
+    }
+    for (let i = 0; i < clipArray.length; i++) {
+      if (clipArray[i].name === name) {
+        return clipArray[i];
+      }
+    }
+    return null;
+  }
+  /**
+   * Returns an array of new AnimationClips created from the morph target
+   * sequences of a geometry, trying to sort morph target names into
+   * animation-group-based patterns like "Walk_001, Walk_002, Run_001, Run_002...".
+   *
+   * See {@link MD2Loader#parse} as an example for how the method should be used.
+   *
+   * @static
+   * @param {Array<Object>} morphTargets - A sequence of morph targets.
+   * @param {number} fps - The Frames-Per-Second value.
+   * @param {boolean} noLoop - Whether the clip should be no loop or not.
+   * @return {Array<AnimationClip>} An array of new animation clips.
+   */
+  static CreateClipsFromMorphTargetSequences(morphTargets, fps, noLoop) {
+    const animationToMorphTargets = {};
+    const pattern = /^([\w-]*?)([\d]+)$/;
+    for (let i = 0, il = morphTargets.length; i < il; i++) {
+      const morphTarget = morphTargets[i];
+      const parts = morphTarget.name.match(pattern);
+      if (parts && parts.length > 1) {
+        const name = parts[1];
+        let animationMorphTargets = animationToMorphTargets[name];
+        if (!animationMorphTargets) {
+          animationToMorphTargets[name] = animationMorphTargets = [];
+        }
+        animationMorphTargets.push(morphTarget);
+      }
+    }
+    const clips = [];
+    for (const name in animationToMorphTargets) {
+      clips.push(this.CreateFromMorphTargetSequence(name, animationToMorphTargets[name], fps, noLoop));
+    }
+    return clips;
+  }
+  /**
+   * Sets the duration of this clip to the duration of its longest keyframe track.
+   *
+   * @return {AnimationClip} A reference to this animation clip.
+   */
+  resetDuration() {
+    const tracks = this.tracks;
+    let duration = 0;
+    for (let i = 0, n = tracks.length; i !== n; ++i) {
+      const track = this.tracks[i];
+      duration = Math.max(duration, track.times[track.times.length - 1]);
+    }
+    this.duration = duration;
+    return this;
+  }
+  /**
+   * Trims all tracks to the clip's duration.
+   *
+   * @return {AnimationClip} A reference to this animation clip.
+   */
+  trim() {
+    for (let i = 0; i < this.tracks.length; i++) {
+      this.tracks[i].trim(0, this.duration);
+    }
+    return this;
+  }
+  /**
+   * Performs minimal validation on each track in the clip. Returns `true` if all
+   * tracks are valid.
+   *
+   * @return {boolean} Whether the clip's keyframes are valid or not.
+   */
+  validate() {
+    let valid = true;
+    for (let i = 0; i < this.tracks.length; i++) {
+      valid = valid && this.tracks[i].validate();
+    }
+    return valid;
+  }
+  /**
+   * Optimizes each track by removing equivalent sequential keys (which are
+   * common in morph target sequences).
+   *
+   * @return {AnimationClip} A reference to this animation clip.
+   */
+  optimize() {
+    for (let i = 0; i < this.tracks.length; i++) {
+      this.tracks[i].optimize();
+    }
+    return this;
+  }
+  /**
+   * Returns a new animation clip with copied values from this instance.
+   *
+   * @return {AnimationClip} A clone of this instance.
+   */
+  clone() {
+    const tracks = [];
+    for (let i = 0; i < this.tracks.length; i++) {
+      tracks.push(this.tracks[i].clone());
+    }
+    const clip = new this.constructor(this.name, this.duration, tracks, this.blendMode);
+    clip.userData = JSON.parse(JSON.stringify(this.userData));
+    return clip;
+  }
+  /**
+   * Serializes this animation clip into JSON.
+   *
+   * @return {Object} The JSON object.
+   */
+  toJSON() {
+    return this.constructor.toJSON(this);
+  }
+};
+function getTrackTypeForValueTypeName(typeName) {
+  switch (typeName.toLowerCase()) {
+    case "scalar":
+    case "double":
+    case "float":
+    case "number":
+    case "integer":
+      return NumberKeyframeTrack;
+    case "vector":
+    case "vector2":
+    case "vector3":
+    case "vector4":
+      return VectorKeyframeTrack;
+    case "color":
+      return ColorKeyframeTrack;
+    case "quaternion":
+      return QuaternionKeyframeTrack;
+    case "bool":
+    case "boolean":
+      return BooleanKeyframeTrack;
+    case "string":
+      return StringKeyframeTrack;
+  }
+  throw new Error("THREE.KeyframeTrack: Unsupported typeName: " + typeName);
+}
+function parseKeyframeTrack(json) {
+  if (json.type === void 0) {
+    throw new Error("THREE.KeyframeTrack: track type undefined, can not parse");
+  }
+  const trackType = getTrackTypeForValueTypeName(json.type);
+  if (json.times === void 0) {
+    const times = [], values = [];
+    flattenJSON(json.keys, times, values, "value");
+    json.times = times;
+    json.values = values;
+  }
+  let track;
+  if (trackType.parse !== void 0) {
+    track = trackType.parse(json);
+  } else {
+    track = new trackType(json.name, json.times, json.values, json.interpolation);
+  }
+  if (hasTangents(json.settings)) {
+    track.settings = {
+      inTangents: convertArray(json.settings.inTangents, Float32Array),
+      outTangents: convertArray(json.settings.outTangents, Float32Array)
+    };
+  }
+  return track;
+}
+var Cache = {
+  /**
+   * Whether caching is enabled or not.
+   *
+   * @static
+   * @type {boolean}
+   * @default false
+   */
+  enabled: false,
+  /**
+   * A dictionary that holds cached files.
+   *
+   * @static
+   * @type {Object<string,Object>}
+   */
+  files: {},
+  /**
+   * Adds a cache entry with a key to reference the file. If this key already
+   * holds a file, it is overwritten.
+   *
+   * @static
+   * @param {string} key - The key to reference the cached file.
+   * @param {Object} file -  The file to be cached.
+   */
+  add: function(key, file) {
+    if (this.enabled === false) return;
+    if (isBlobURL(key)) return;
+    this.files[key] = file;
+  },
+  /**
+   * Gets the cached value for the given key.
+   *
+   * @static
+   * @param {string} key - The key to reference the cached file.
+   * @return {Object|undefined} The cached file. If the key does not exist `undefined` is returned.
+   */
+  get: function(key) {
+    if (this.enabled === false) return;
+    if (isBlobURL(key)) return;
+    return this.files[key];
+  },
+  /**
+   * Removes the cached file associated with the given key.
+   *
+   * @static
+   * @param {string} key - The key to reference the cached file.
+   */
+  remove: function(key) {
+    delete this.files[key];
+  },
+  /**
+   * Remove all values from the cache.
+   *
+   * @static
+   */
+  clear: function() {
+    this.files = {};
+  }
+};
+function isBlobURL(key) {
+  try {
+    const urlString = key.slice(key.indexOf(":") + 1);
+    const url = new URL(urlString);
+    return url.protocol === "blob:";
+  } catch (e) {
+    return false;
+  }
+}
 var LoadingManager = class {
   /**
    * Constructs a new loading manager.
@@ -15711,6 +18375,313 @@ var Loader = class {
   }
 };
 Loader.DEFAULT_MATERIAL_NAME = "__DEFAULT";
+var loading = {};
+var HttpError = class extends Error {
+  constructor(message, response) {
+    super(message);
+    this.response = response;
+  }
+};
+var FileLoader = class extends Loader {
+  /**
+   * Constructs a new file loader.
+   *
+   * @param {LoadingManager} [manager] - The loading manager.
+   */
+  constructor(manager) {
+    super(manager);
+    this.mimeType = "";
+    this.responseType = "";
+    this._abortController = new AbortController();
+  }
+  /**
+   * Starts loading from the given URL and pass the loaded response to the `onLoad()` callback.
+   *
+   * @param {string} url - The path/URL of the file to be loaded. This can also be a data URI.
+   * @param {function(any)} onLoad - Executed when the loading process has been finished.
+   * @param {onProgressCallback} [onProgress] - Executed while the loading is in progress.
+   * @param {onErrorCallback} [onError] - Executed when errors occur.
+   */
+  load(url, onLoad, onProgress, onError) {
+    if (url === void 0) url = "";
+    if (this.path !== void 0) url = this.path + url;
+    url = this.manager.resolveURL(url);
+    const cached = Cache.get(`file:${url}`);
+    if (cached !== void 0) {
+      this.manager.itemStart(url);
+      setTimeout(() => {
+        if (onLoad) onLoad(cached);
+        this.manager.itemEnd(url);
+      }, 0);
+      return;
+    }
+    if (loading[url] !== void 0) {
+      loading[url].push({
+        onLoad,
+        onProgress,
+        onError
+      });
+      return;
+    }
+    loading[url] = [];
+    loading[url].push({
+      onLoad,
+      onProgress,
+      onError
+    });
+    const req = new Request(url, {
+      headers: new Headers(this.requestHeader),
+      credentials: this.withCredentials ? "include" : "same-origin",
+      priority: this.priority,
+      cache: this.cache,
+      signal: typeof AbortSignal.any === "function" ? AbortSignal.any([this._abortController.signal, this.manager.abortController.signal]) : this._abortController.signal
+    });
+    const mimeType = this.mimeType;
+    const responseType = this.responseType;
+    fetch(req).then((response) => {
+      if (response.status === 200 || response.status === 0) {
+        if (response.status === 0) {
+          warn("FileLoader: HTTP Status 0 received.");
+        }
+        if (typeof ReadableStream === "undefined" || response.body === void 0 || response.body.getReader === void 0) {
+          return response;
+        }
+        const callbacks = loading[url];
+        const reader = response.body.getReader();
+        const contentLength = response.headers.get("X-File-Size") || response.headers.get("Content-Length");
+        const total = contentLength ? parseInt(contentLength) : 0;
+        const lengthComputable = total !== 0;
+        let loaded = 0;
+        const stream = new ReadableStream({
+          start(controller) {
+            readData();
+            function readData() {
+              reader.read().then(({ done, value }) => {
+                if (done) {
+                  controller.close();
+                } else {
+                  loaded += value.byteLength;
+                  const event = new ProgressEvent("progress", { lengthComputable, loaded, total });
+                  for (let i = 0, il = callbacks.length; i < il; i++) {
+                    const callback = callbacks[i];
+                    if (callback.onProgress) callback.onProgress(event);
+                  }
+                  controller.enqueue(value);
+                  readData();
+                }
+              }, (e) => {
+                controller.error(e);
+              });
+            }
+          }
+        });
+        return new Response(stream);
+      } else {
+        throw new HttpError(`fetch for "${response.url}" responded with ${response.status}: ${response.statusText}`, response);
+      }
+    }).then((response) => {
+      switch (responseType) {
+        case "arraybuffer":
+          return response.arrayBuffer();
+        case "blob":
+          return response.blob();
+        case "document":
+          return response.text().then((text) => {
+            const parser = new DOMParser();
+            return parser.parseFromString(text, mimeType);
+          });
+        case "json":
+          return response.json();
+        default:
+          if (mimeType === "") {
+            return response.text();
+          } else {
+            const re = /charset="?([^;"\s]*)"?/i;
+            const exec = re.exec(mimeType);
+            const label = exec && exec[1] ? exec[1].toLowerCase() : void 0;
+            const decoder = new TextDecoder(label);
+            return response.arrayBuffer().then((ab) => decoder.decode(ab));
+          }
+      }
+    }).then((data) => {
+      Cache.add(`file:${url}`, data);
+      const callbacks = loading[url];
+      delete loading[url];
+      for (let i = 0, il = callbacks.length; i < il; i++) {
+        const callback = callbacks[i];
+        if (callback.onLoad) callback.onLoad(data);
+      }
+    }).catch((err) => {
+      const callbacks = loading[url];
+      if (callbacks === void 0) {
+        this.manager.itemError(url);
+        throw err;
+      }
+      delete loading[url];
+      for (let i = 0, il = callbacks.length; i < il; i++) {
+        const callback = callbacks[i];
+        if (callback.onError) callback.onError(err);
+      }
+      this.manager.itemError(url);
+    }).finally(() => {
+      this.manager.itemEnd(url);
+    });
+    this.manager.itemStart(url);
+  }
+  /**
+   * Sets the expected response type.
+   *
+   * @param {('arraybuffer'|'blob'|'document'|'json'|'')} value - The response type.
+   * @return {FileLoader} A reference to this file loader.
+   */
+  setResponseType(value) {
+    this.responseType = value;
+    return this;
+  }
+  /**
+   * Sets the expected mime type of the loaded file.
+   *
+   * @param {string} value - The mime type.
+   * @return {FileLoader} A reference to this file loader.
+   */
+  setMimeType(value) {
+    this.mimeType = value;
+    return this;
+  }
+  /**
+   * Aborts ongoing fetch requests.
+   *
+   * @return {FileLoader} A reference to this instance.
+   */
+  abort() {
+    this._abortController.abort();
+    this._abortController = new AbortController();
+    return this;
+  }
+};
+var _loading = /* @__PURE__ */ new WeakMap();
+var ImageLoader = class extends Loader {
+  /**
+   * Constructs a new image loader.
+   *
+   * @param {LoadingManager} [manager] - The loading manager.
+   */
+  constructor(manager) {
+    super(manager);
+  }
+  /**
+   * Starts loading from the given URL and passes the loaded image
+   * to the `onLoad()` callback. The method also returns a new `Image` object which can
+   * directly be used for texture creation. If you do it this way, the texture
+   * may pop up in your scene once the respective loading process is finished.
+   *
+   * @param {string} url - The path/URL of the file to be loaded. This can also be a data URI.
+   * @param {function(Image)} onLoad - Executed when the loading process has been finished.
+   * @param {onProgressCallback} onProgress - Unsupported in this loader.
+   * @param {onErrorCallback} onError - Executed when errors occur.
+   * @return {Image} The image.
+   */
+  load(url, onLoad, onProgress, onError) {
+    if (this.path !== void 0) url = this.path + url;
+    url = this.manager.resolveURL(url);
+    const scope = this;
+    const cached = Cache.get(`image:${url}`);
+    if (cached !== void 0) {
+      if (cached.complete === true) {
+        scope.manager.itemStart(url);
+        setTimeout(function() {
+          if (onLoad) onLoad(cached);
+          scope.manager.itemEnd(url);
+        }, 0);
+      } else {
+        let arr = _loading.get(cached);
+        if (arr === void 0) {
+          arr = [];
+          _loading.set(cached, arr);
+        }
+        arr.push({ onLoad, onError });
+      }
+      return cached;
+    }
+    const image = createElementNS("img");
+    function onImageLoad() {
+      removeEventListeners();
+      if (onLoad) onLoad(this);
+      const callbacks = _loading.get(this) || [];
+      for (let i = 0; i < callbacks.length; i++) {
+        const callback = callbacks[i];
+        if (callback.onLoad) callback.onLoad(this);
+      }
+      _loading.delete(this);
+      scope.manager.itemEnd(url);
+    }
+    function onImageError(event) {
+      removeEventListeners();
+      if (onError) onError(event);
+      Cache.remove(`image:${url}`);
+      const callbacks = _loading.get(this) || [];
+      for (let i = 0; i < callbacks.length; i++) {
+        const callback = callbacks[i];
+        if (callback.onError) callback.onError(event);
+      }
+      _loading.delete(this);
+      scope.manager.itemError(url);
+      scope.manager.itemEnd(url);
+    }
+    function removeEventListeners() {
+      image.removeEventListener("load", onImageLoad, false);
+      image.removeEventListener("error", onImageError, false);
+    }
+    image.addEventListener("load", onImageLoad, false);
+    image.addEventListener("error", onImageError, false);
+    if (url.slice(0, 5) !== "data:") {
+      if (this.crossOrigin !== void 0) image.crossOrigin = this.crossOrigin;
+    }
+    Cache.add(`image:${url}`, image);
+    scope.manager.itemStart(url);
+    image.fetchPriority = this.priority;
+    image.src = url;
+    return image;
+  }
+};
+var TextureLoader = class extends Loader {
+  /**
+   * Constructs a new texture loader.
+   *
+   * @param {LoadingManager} [manager] - The loading manager.
+   */
+  constructor(manager) {
+    super(manager);
+  }
+  /**
+   * Starts loading from the given URL and pass the fully loaded texture
+   * to the `onLoad()` callback. The method also returns a new texture object which can
+   * directly be used for material creation. If you do it this way, the texture
+   * may pop up in your scene once the respective loading process is finished.
+   *
+   * @param {string} url - The path/URL of the file to be loaded. This can also be a data URI.
+   * @param {function(Texture)} [onLoad] - Executed when the loading process has been finished.
+   * @param {onProgressCallback} [onProgress] - Unsupported in this loader.
+   * @param {onErrorCallback} [onError] - Executed when errors occur.
+   * @return {Texture} The texture.
+   */
+  load(url, onLoad, onProgress, onError) {
+    const texture = new Texture();
+    const loader = new ImageLoader(this.manager);
+    loader.setPriority(this.priority);
+    loader.setCache(this.cache);
+    loader.setCrossOrigin(this.crossOrigin);
+    loader.setPath(this.path);
+    loader.load(url, function(image) {
+      texture.image = image;
+      texture.needsUpdate = true;
+      if (onLoad !== void 0) {
+        onLoad(texture);
+      }
+    }, onProgress, onError);
+    return texture;
+  }
+};
 var Light = class extends Object3D {
   /**
    * Registers the node class that `WebGPURenderer` uses to shade lights of this type.
@@ -16596,6 +19567,142 @@ var DirectionalLight = class extends Light {
     return data;
   }
 };
+var LoaderUtils = class {
+  /**
+   * Extracts the base URL from the given URL.
+   *
+   * @param {string} url -The URL to extract the base URL from.
+   * @return {string} The extracted base URL.
+   */
+  static extractUrlBase(url) {
+    const index = url.lastIndexOf("/");
+    if (index === -1) return "./";
+    return url.slice(0, index + 1);
+  }
+  /**
+   * Resolves relative URLs against the given path. Absolute paths, data urls,
+   * and blob URLs will be returned as is. Invalid URLs will return an empty
+   * string.
+   *
+   * @param {string} url -The URL to resolve.
+   * @param {string} path - The base path for relative URLs to be resolved against.
+   * @return {string} The resolved URL.
+   */
+  static resolveURL(url, path) {
+    if (typeof url !== "string" || url === "") return "";
+    if (/^https?:\/\//i.test(path) && /^\//.test(url)) {
+      path = path.replace(/(^https?:\/\/[^\/]+).*/i, "$1");
+    }
+    if (/^(https?:)?\/\//i.test(url)) return url;
+    if (/^data:.*,.*$/i.test(url)) return url;
+    if (/^blob:.*$/i.test(url)) return url;
+    return path + url;
+  }
+};
+var _errorMap = /* @__PURE__ */ new WeakMap();
+var ImageBitmapLoader = class extends Loader {
+  /**
+   * Constructs a new image bitmap loader.
+   *
+   * @param {LoadingManager} [manager] - The loading manager.
+   */
+  constructor(manager) {
+    super(manager);
+    this.isImageBitmapLoader = true;
+    if (typeof createImageBitmap === "undefined") {
+      warn("ImageBitmapLoader: createImageBitmap() not supported.");
+    }
+    if (typeof fetch === "undefined") {
+      warn("ImageBitmapLoader: fetch() not supported.");
+    }
+    this.options = { premultiplyAlpha: "none" };
+    this._abortController = new AbortController();
+  }
+  /**
+   * Sets the given loader options. The structure of the object must match the `options` parameter of
+   * [createImageBitmap](https://developer.mozilla.org/en-US/docs/Web/API/Window/createImageBitmap).
+   *
+   * Note: When caching is enabled, the cache key is based on the URL only. Loading the same URL with
+   * different options will return the cached result of the first request.
+   *
+   * @param {Object} options - The loader options to set.
+   * @return {ImageBitmapLoader} A reference to this image bitmap loader.
+   */
+  setOptions(options) {
+    this.options = options;
+    return this;
+  }
+  /**
+   * Starts loading from the given URL and pass the loaded image bitmap to the `onLoad()` callback.
+   *
+   * @param {string} url - The path/URL of the file to be loaded. This can also be a data URI.
+   * @param {function(ImageBitmap)} onLoad - Executed when the loading process has been finished.
+   * @param {onProgressCallback} onProgress - Unsupported in this loader.
+   * @param {onErrorCallback} onError - Executed when errors occur.
+   */
+  load(url, onLoad, onProgress, onError) {
+    if (url === void 0) url = "";
+    if (this.path !== void 0) url = this.path + url;
+    url = this.manager.resolveURL(url);
+    const scope = this;
+    const cached = Cache.get(`image-bitmap:${url}`);
+    if (cached !== void 0) {
+      scope.manager.itemStart(url);
+      if (cached.then) {
+        cached.then((imageBitmap) => {
+          if (_errorMap.has(cached) === true) {
+            if (onError) onError(_errorMap.get(cached));
+            scope.manager.itemError(url);
+            scope.manager.itemEnd(url);
+          } else {
+            if (onLoad) onLoad(imageBitmap);
+            scope.manager.itemEnd(url);
+          }
+        });
+        return;
+      }
+      setTimeout(function() {
+        if (onLoad) onLoad(cached);
+        scope.manager.itemEnd(url);
+      }, 0);
+      return;
+    }
+    const fetchOptions = {};
+    fetchOptions.credentials = this.withCredentials || this.crossOrigin !== "anonymous" ? "include" : "same-origin";
+    fetchOptions.headers = this.requestHeader;
+    fetchOptions.priority = this.priority;
+    fetchOptions.cache = this.cache;
+    fetchOptions.signal = typeof AbortSignal.any === "function" ? AbortSignal.any([this._abortController.signal, this.manager.abortController.signal]) : this._abortController.signal;
+    const promise = fetch(url, fetchOptions).then(function(res) {
+      return res.blob();
+    }).then(function(blob) {
+      return createImageBitmap(blob, Object.assign({}, scope.options, { colorSpaceConversion: "none" }));
+    }).then(function(imageBitmap) {
+      Cache.add(`image-bitmap:${url}`, imageBitmap);
+      if (onLoad) onLoad(imageBitmap);
+      scope.manager.itemEnd(url);
+      return imageBitmap;
+    }).catch(function(e) {
+      if (onError) onError(e);
+      _errorMap.set(promise, e);
+      Cache.remove(`image-bitmap:${url}`);
+      scope.manager.itemError(url);
+      scope.manager.itemEnd(url);
+    });
+    Cache.add(`image-bitmap:${url}`, promise);
+    scope.manager.itemStart(url);
+  }
+  /**
+   * Aborts ongoing fetch requests.
+   *
+   * @return {ImageBitmapLoader} A reference to this instance.
+   */
+  abort() {
+    this._abortController.abort();
+    this._abortController = new AbortController();
+    return this;
+  }
+};
 var fov = -90;
 var aspect = 1;
 var CubeCamera = class extends Object3D {
@@ -16853,6 +19960,182 @@ var Timer = class {
 function handleVisibilityChange() {
   if (this._document.hidden === false) this.reset();
 }
+var PropertyMixer = class {
+  /**
+   * Constructs a new property mixer.
+   *
+   * @param {PropertyBinding} binding - The property binding.
+   * @param {string} typeName - The keyframe track type name.
+   * @param {number} valueSize - The keyframe track value size.
+   */
+  constructor(binding, typeName, valueSize) {
+    this.binding = binding;
+    this.valueSize = valueSize;
+    let mixFunction, mixFunctionAdditive, setIdentity;
+    switch (typeName) {
+      case "quaternion":
+        mixFunction = this._slerp;
+        mixFunctionAdditive = this._slerpAdditive;
+        setIdentity = this._setAdditiveIdentityQuaternion;
+        this.buffer = new Float64Array(valueSize * 6);
+        this._workIndex = 5;
+        break;
+      case "string":
+      case "bool":
+        mixFunction = this._select;
+        mixFunctionAdditive = this._select;
+        setIdentity = this._setAdditiveIdentityOther;
+        this.buffer = new Array(valueSize * 5);
+        break;
+      default:
+        mixFunction = this._lerp;
+        mixFunctionAdditive = this._lerpAdditive;
+        setIdentity = this._setAdditiveIdentityNumeric;
+        this.buffer = new Float64Array(valueSize * 5);
+    }
+    this._mixBufferRegion = mixFunction;
+    this._mixBufferRegionAdditive = mixFunctionAdditive;
+    this._setIdentity = setIdentity;
+    this._origIndex = 3;
+    this._addIndex = 4;
+    this.cumulativeWeight = 0;
+    this.cumulativeWeightAdditive = 0;
+    this.useCount = 0;
+    this.referenceCount = 0;
+  }
+  /**
+   * Accumulates data in the `incoming` region into `accu<i>`.
+   *
+   * @param {number} accuIndex - The accumulation index.
+   * @param {number} weight - The weight.
+   */
+  accumulate(accuIndex, weight) {
+    const buffer = this.buffer, stride = this.valueSize, offset = accuIndex * stride + stride;
+    let currentWeight = this.cumulativeWeight;
+    if (currentWeight === 0) {
+      for (let i = 0; i !== stride; ++i) {
+        buffer[offset + i] = buffer[i];
+      }
+      currentWeight = weight;
+    } else {
+      currentWeight += weight;
+      const mix = weight / currentWeight;
+      this._mixBufferRegion(buffer, offset, 0, mix, stride);
+    }
+    this.cumulativeWeight = currentWeight;
+  }
+  /**
+   * Accumulates data in the `incoming` region into `add`.
+   *
+   * @param {number} weight - The weight.
+   */
+  accumulateAdditive(weight) {
+    const buffer = this.buffer, stride = this.valueSize, offset = stride * this._addIndex;
+    if (this.cumulativeWeightAdditive === 0) {
+      this._setIdentity();
+    }
+    this._mixBufferRegionAdditive(buffer, offset, 0, weight, stride);
+    this.cumulativeWeightAdditive += weight;
+  }
+  /**
+   * Applies the state of `accu<i>` to the binding when accus differ.
+   *
+   * @param {number} accuIndex - The accumulation index.
+   */
+  apply(accuIndex) {
+    const stride = this.valueSize, buffer = this.buffer, offset = accuIndex * stride + stride, weight = this.cumulativeWeight, weightAdditive = this.cumulativeWeightAdditive, binding = this.binding;
+    this.cumulativeWeight = 0;
+    this.cumulativeWeightAdditive = 0;
+    if (weight < 1) {
+      const originalValueOffset = stride * this._origIndex;
+      this._mixBufferRegion(
+        buffer,
+        offset,
+        originalValueOffset,
+        1 - weight,
+        stride
+      );
+    }
+    if (weightAdditive > 0) {
+      this._mixBufferRegionAdditive(buffer, offset, this._addIndex * stride, 1, stride);
+    }
+    for (let i = stride, e = stride + stride; i !== e; ++i) {
+      if (buffer[i] !== buffer[i + stride]) {
+        binding.setValue(buffer, offset);
+        break;
+      }
+    }
+  }
+  /**
+   * Remembers the state of the bound property and copy it to both accus.
+   */
+  saveOriginalState() {
+    const binding = this.binding;
+    const buffer = this.buffer, stride = this.valueSize, originalValueOffset = stride * this._origIndex;
+    binding.getValue(buffer, originalValueOffset);
+    for (let i = stride, e = originalValueOffset; i !== e; ++i) {
+      buffer[i] = buffer[originalValueOffset + i % stride];
+    }
+    this._setIdentity();
+    this.cumulativeWeight = 0;
+    this.cumulativeWeightAdditive = 0;
+  }
+  /**
+   * Applies the state previously taken via {@link PropertyMixer#saveOriginalState} to the binding.
+   */
+  restoreOriginalState() {
+    const originalValueOffset = this.valueSize * 3;
+    this.binding.setValue(this.buffer, originalValueOffset);
+  }
+  // internals
+  _setAdditiveIdentityNumeric() {
+    const startIndex = this._addIndex * this.valueSize;
+    const endIndex = startIndex + this.valueSize;
+    for (let i = startIndex; i < endIndex; i++) {
+      this.buffer[i] = 0;
+    }
+  }
+  _setAdditiveIdentityQuaternion() {
+    this._setAdditiveIdentityNumeric();
+    this.buffer[this._addIndex * this.valueSize + 3] = 1;
+  }
+  _setAdditiveIdentityOther() {
+    const startIndex = this._origIndex * this.valueSize;
+    const targetIndex = this._addIndex * this.valueSize;
+    for (let i = 0; i < this.valueSize; i++) {
+      this.buffer[targetIndex + i] = this.buffer[startIndex + i];
+    }
+  }
+  // mix functions
+  _select(buffer, dstOffset, srcOffset, t, stride) {
+    if (t >= 0.5) {
+      for (let i = 0; i !== stride; ++i) {
+        buffer[dstOffset + i] = buffer[srcOffset + i];
+      }
+    }
+  }
+  _slerp(buffer, dstOffset, srcOffset, t) {
+    Quaternion.slerpFlat(buffer, dstOffset, buffer, dstOffset, buffer, srcOffset, t);
+  }
+  _slerpAdditive(buffer, dstOffset, srcOffset, t, stride) {
+    const workOffset = this._workIndex * stride;
+    Quaternion.multiplyQuaternionsFlat(buffer, workOffset, buffer, dstOffset, buffer, srcOffset);
+    Quaternion.slerpFlat(buffer, dstOffset, buffer, dstOffset, buffer, workOffset, t);
+  }
+  _lerp(buffer, dstOffset, srcOffset, t, stride) {
+    const s = 1 - t;
+    for (let i = 0; i !== stride; ++i) {
+      const j = dstOffset + i;
+      buffer[j] = buffer[j] * s + buffer[srcOffset + i] * t;
+    }
+  }
+  _lerpAdditive(buffer, dstOffset, srcOffset, t, stride) {
+    for (let i = 0; i !== stride; ++i) {
+      const j = dstOffset + i;
+      buffer[j] = buffer[j] + buffer[srcOffset + i] * t;
+    }
+  }
+};
 var _RESERVED_CHARS_RE = "\\[\\]\\.:\\/";
 var _reservedRe = new RegExp("[" + _RESERVED_CHARS_RE + "]", "g");
 var _wordChar = "[^" + _RESERVED_CHARS_RE + "]";
@@ -17278,7 +20561,947 @@ PropertyBinding.prototype.SetterByBindingTypeAndVersioning = [
     PropertyBinding.prototype._setValue_fromArray_setMatrixWorldNeedsUpdate
   ]
 ];
+var AnimationAction = class {
+  /**
+   * Constructs a new animation action.
+   *
+   * @param {AnimationMixer} mixer - The mixer that is controlled by this action.
+   * @param {AnimationClip} clip - The animation clip that holds the actual keyframes.
+   * @param {?Object3D} [localRoot=null] - The root object on which this action is performed.
+   * @param {(NormalAnimationBlendMode|AdditiveAnimationBlendMode)} [blendMode] - The blend mode.
+   */
+  constructor(mixer, clip, localRoot = null, blendMode = clip.blendMode) {
+    this._mixer = mixer;
+    this._clip = clip;
+    this._localRoot = localRoot;
+    this.blendMode = blendMode;
+    const tracks = clip.tracks, nTracks = tracks.length, interpolants = new Array(nTracks);
+    const interpolantSettings = {
+      endingStart: ZeroCurvatureEnding,
+      endingEnd: ZeroCurvatureEnding
+    };
+    for (let i = 0; i !== nTracks; ++i) {
+      const interpolant = tracks[i].createInterpolant(null);
+      interpolants[i] = interpolant;
+      interpolant.settings = interpolantSettings;
+    }
+    this._interpolantSettings = interpolantSettings;
+    this._interpolants = interpolants;
+    this._propertyBindings = new Array(nTracks);
+    this._cacheIndex = null;
+    this._byClipCacheIndex = null;
+    this._timeScaleInterpolant = null;
+    this._restoreTimeScale = null;
+    this._weightInterpolant = null;
+    this.loop = LoopRepeat;
+    this._loopCount = -1;
+    this._startTime = null;
+    this.time = 0;
+    this.timeScale = 1;
+    this._effectiveTimeScale = 1;
+    this.weight = 1;
+    this._effectiveWeight = 1;
+    this.repetitions = Infinity;
+    this.paused = false;
+    this.enabled = true;
+    this.clampWhenFinished = false;
+    this.zeroSlopeAtStart = true;
+    this.zeroSlopeAtEnd = true;
+  }
+  /**
+   * Starts the playback of the animation.
+   *
+   * @return {AnimationAction} A reference to this animation action.
+   */
+  play() {
+    this._mixer._activateAction(this);
+    return this;
+  }
+  /**
+   * Stops the playback of the animation.
+   *
+   * @return {AnimationAction} A reference to this animation action.
+   */
+  stop() {
+    this._mixer._deactivateAction(this);
+    return this.reset();
+  }
+  /**
+   * Resets the playback of the animation.
+   *
+   * @return {AnimationAction} A reference to this animation action.
+   */
+  reset() {
+    this.paused = false;
+    this.enabled = true;
+    this.time = 0;
+    this._loopCount = -1;
+    this._startTime = null;
+    return this.stopFading().stopWarping();
+  }
+  /**
+   * Returns `true` if the animation is running.
+   *
+   * @return {boolean} Whether the animation is running or not.
+   */
+  isRunning() {
+    return this.enabled && !this.paused && this.timeScale !== 0 && this._startTime === null && this._mixer._isActiveAction(this);
+  }
+  /**
+   * Returns `true` when {@link AnimationAction#play} has been called.
+   *
+   * @return {boolean} Whether the animation is scheduled or not.
+   */
+  isScheduled() {
+    return this._mixer._isActiveAction(this);
+  }
+  /**
+   * Defines the time when the animation should start.
+   *
+   * @param {number} time - The start time in seconds.
+   * @return {AnimationAction} A reference to this animation action.
+   */
+  startAt(time) {
+    this._startTime = time;
+    return this;
+  }
+  /**
+   * Configures the loop settings for this action.
+   *
+   * @param {(LoopRepeat|LoopOnce|LoopPingPong)} mode - The loop mode.
+   * @param {number} repetitions - The number of repetitions.
+   * @return {AnimationAction} A reference to this animation action.
+   */
+  setLoop(mode, repetitions) {
+    this.loop = mode;
+    this.repetitions = repetitions;
+    return this;
+  }
+  /**
+   * Sets the effective weight of this action.
+   *
+   * An action has no effect and thus an effective weight of zero when the
+   * action is disabled.
+   *
+   * @param {number} weight - The weight to set.
+   * @return {AnimationAction} A reference to this animation action.
+   */
+  setEffectiveWeight(weight) {
+    this.weight = weight;
+    this._effectiveWeight = this.enabled ? weight : 0;
+    return this.stopFading();
+  }
+  /**
+   * Returns the effective weight of this action.
+   *
+   * @return {number} The effective weight.
+   */
+  getEffectiveWeight() {
+    return this._effectiveWeight;
+  }
+  /**
+   * Fades the animation in by increasing its weight gradually from `0` to `1`,
+   * within the passed time interval.
+   *
+   * @param {number} duration - The duration of the fade.
+   * @return {AnimationAction} A reference to this animation action.
+   */
+  fadeIn(duration) {
+    return this._scheduleFading(duration, 0, 1);
+  }
+  /**
+   * Fades the animation out by decreasing its weight gradually from `1` to `0`,
+   * within the passed time interval.
+   *
+   * @param {number} duration - The duration of the fade.
+   * @return {AnimationAction} A reference to this animation action.
+   */
+  fadeOut(duration) {
+    return this._scheduleFading(duration, 1, 0);
+  }
+  /**
+   * Causes this action to fade in and the given action to fade out,
+   * within the passed time interval.
+   *
+   * @param {AnimationAction} fadeOutAction - The animation action to fade out.
+   * @param {number} duration - The duration of the fade.
+   * @param {boolean} [warp=false] - Whether warping should be used or not.
+   * @return {AnimationAction} A reference to this animation action.
+   */
+  crossFadeFrom(fadeOutAction, duration, warp = false) {
+    fadeOutAction.fadeOut(duration);
+    this.fadeIn(duration);
+    if (warp === true) {
+      const fadeInDuration = this._clip.duration, fadeOutDuration = fadeOutAction._clip.duration, startEndRatio = fadeOutDuration / fadeInDuration, endStartRatio = fadeInDuration / fadeOutDuration;
+      fadeOutAction._restoreTimeScale = fadeOutAction.timeScale;
+      this._restoreTimeScale = this.timeScale;
+      fadeOutAction.warp(1, startEndRatio, duration);
+      this.warp(endStartRatio, 1, duration);
+    }
+    return this;
+  }
+  /**
+   * Causes this action to fade out and the given action to fade in,
+   * within the passed time interval.
+   *
+   * @param {AnimationAction} fadeInAction - The animation action to fade in.
+   * @param {number} duration - The duration of the fade.
+   * @param {boolean} [warp=false] - Whether warping should be used or not.
+   * @return {AnimationAction} A reference to this animation action.
+   */
+  crossFadeTo(fadeInAction, duration, warp = false) {
+    return fadeInAction.crossFadeFrom(this, duration, warp);
+  }
+  /**
+   * Stops any fading which is applied to this action.
+   *
+   * @return {AnimationAction} A reference to this animation action.
+   */
+  stopFading() {
+    const weightInterpolant = this._weightInterpolant;
+    if (weightInterpolant !== null) {
+      this._weightInterpolant = null;
+      this._mixer._takeBackControlInterpolant(weightInterpolant);
+    }
+    return this;
+  }
+  /**
+   * Sets the effective time scale of this action.
+   *
+   * An action has no effect and thus an effective time scale of zero when the
+   * action is paused.
+   *
+   * @param {number} timeScale - The time scale to set.
+   * @return {AnimationAction} A reference to this animation action.
+   */
+  setEffectiveTimeScale(timeScale) {
+    this.timeScale = timeScale;
+    this._effectiveTimeScale = this.paused ? 0 : timeScale;
+    return this.stopWarping();
+  }
+  /**
+   * Returns the effective time scale of this action.
+   *
+   * @return {number} The effective time scale.
+   */
+  getEffectiveTimeScale() {
+    return this._effectiveTimeScale;
+  }
+  /**
+   * Sets the duration for a single loop of this action.
+   *
+   * @param {number} duration - The duration to set.
+   * @return {AnimationAction} A reference to this animation action.
+   */
+  setDuration(duration) {
+    this.timeScale = this._clip.duration / duration;
+    return this.stopWarping();
+  }
+  /**
+   * Synchronizes this action with the passed other action.
+   *
+   * @param {AnimationAction} action - The action to sync with.
+   * @return {AnimationAction} A reference to this animation action.
+   */
+  syncWith(action) {
+    this.time = action.time;
+    this.timeScale = action.timeScale;
+    return this.stopWarping();
+  }
+  /**
+   * Decelerates this animation's speed to `0` within the passed time interval.
+   *
+   * @param {number} duration - The duration.
+   * @return {AnimationAction} A reference to this animation action.
+   */
+  halt(duration) {
+    return this.warp(this._effectiveTimeScale, 0, duration);
+  }
+  /**
+   * Changes the playback speed, within the passed time interval, by modifying
+   * {@link AnimationAction#timeScale} gradually from `startTimeScale` to
+   * `endTimeScale`.
+   *
+   * @param {number} startTimeScale - The start time scale.
+   * @param {number} endTimeScale - The end time scale.
+   * @param {number} duration - The duration.
+   * @return {AnimationAction} A reference to this animation action.
+   */
+  warp(startTimeScale, endTimeScale, duration) {
+    const mixer = this._mixer, now = mixer.time, timeScale = this.timeScale;
+    let interpolant = this._timeScaleInterpolant;
+    if (interpolant === null) {
+      interpolant = mixer._lendControlInterpolant();
+      this._timeScaleInterpolant = interpolant;
+    }
+    const times = interpolant.parameterPositions, values = interpolant.sampleValues;
+    times[0] = now;
+    times[1] = now + duration;
+    values[0] = startTimeScale / timeScale;
+    values[1] = endTimeScale / timeScale;
+    return this;
+  }
+  /**
+   * Stops any scheduled warping which is applied to this action.
+   *
+   * @return {AnimationAction} A reference to this animation action.
+   */
+  stopWarping() {
+    const timeScaleInterpolant = this._timeScaleInterpolant;
+    if (timeScaleInterpolant !== null) {
+      this._timeScaleInterpolant = null;
+      this._mixer._takeBackControlInterpolant(timeScaleInterpolant);
+    }
+    this._restoreTimeScale = null;
+    return this;
+  }
+  /**
+   * Returns the animation mixer of this animation action.
+   *
+   * @return {AnimationMixer} The animation mixer.
+   */
+  getMixer() {
+    return this._mixer;
+  }
+  /**
+   * Returns the animation clip of this animation action.
+   *
+   * @return {AnimationClip} The animation clip.
+   */
+  getClip() {
+    return this._clip;
+  }
+  /**
+   * Returns the root object of this animation action.
+   *
+   * @return {Object3D} The root object.
+   */
+  getRoot() {
+    return this._localRoot || this._mixer._root;
+  }
+  // Internal
+  _update(time, deltaTime, timeDirection, accuIndex) {
+    if (!this.enabled) {
+      this._updateWeight(time);
+      return;
+    }
+    const startTime = this._startTime;
+    if (startTime !== null) {
+      const timeRunning = (time - startTime) * timeDirection;
+      if (timeRunning < 0 || timeDirection === 0) {
+        deltaTime = 0;
+      } else {
+        this._startTime = null;
+        deltaTime = timeDirection * timeRunning;
+      }
+    }
+    deltaTime *= this._updateTimeScale(time);
+    const clipTime = this._updateTime(deltaTime);
+    const weight = this._updateWeight(time);
+    if (weight > 0) {
+      const interpolants = this._interpolants;
+      const propertyMixers = this._propertyBindings;
+      switch (this.blendMode) {
+        case AdditiveAnimationBlendMode:
+          for (let j = 0, m = interpolants.length; j !== m; ++j) {
+            interpolants[j].evaluate(clipTime);
+            propertyMixers[j].accumulateAdditive(weight);
+          }
+          break;
+        case NormalAnimationBlendMode:
+        default:
+          for (let j = 0, m = interpolants.length; j !== m; ++j) {
+            interpolants[j].evaluate(clipTime);
+            propertyMixers[j].accumulate(accuIndex, weight);
+          }
+      }
+    }
+  }
+  _updateWeight(time) {
+    let weight = 0;
+    if (this.enabled) {
+      weight = this.weight;
+      const interpolant = this._weightInterpolant;
+      if (interpolant !== null) {
+        const interpolantValue = interpolant.evaluate(time)[0];
+        weight *= interpolantValue;
+        if (time > interpolant.parameterPositions[1]) {
+          this.stopFading();
+          if (interpolantValue === 0) {
+            this.enabled = false;
+          }
+        }
+      }
+    }
+    this._effectiveWeight = weight;
+    return weight;
+  }
+  _updateTimeScale(time) {
+    let timeScale = 0;
+    if (!this.paused) {
+      timeScale = this.timeScale;
+      const interpolant = this._timeScaleInterpolant;
+      if (interpolant !== null) {
+        const interpolantValue = interpolant.evaluate(time)[0];
+        timeScale *= interpolantValue;
+        if (time > interpolant.parameterPositions[1]) {
+          if (timeScale === 0) {
+            this.paused = true;
+          } else {
+            if (this._restoreTimeScale !== null) {
+              timeScale = this._restoreTimeScale;
+            }
+            this.timeScale = timeScale;
+          }
+          this.stopWarping();
+        }
+      }
+    }
+    this._effectiveTimeScale = timeScale;
+    return timeScale;
+  }
+  _updateTime(deltaTime) {
+    const duration = this._clip.duration;
+    const loop = this.loop;
+    let time = this.time + deltaTime;
+    let loopCount = this._loopCount;
+    const pingPong = loop === LoopPingPong;
+    if (deltaTime === 0) {
+      if (loopCount === -1) return time;
+      return pingPong && (loopCount & 1) === 1 ? duration - time : time;
+    }
+    if (loop === LoopOnce) {
+      if (loopCount === -1) {
+        this._loopCount = 0;
+        this._setEndings(true, true, false);
+      }
+      handle_stop: {
+        if (time >= duration) {
+          time = duration;
+        } else if (time < 0) {
+          time = 0;
+        } else {
+          this.time = time;
+          break handle_stop;
+        }
+        if (this.clampWhenFinished) this.paused = true;
+        else this.enabled = false;
+        this.time = time;
+        this._mixer.dispatchEvent({
+          type: "finished",
+          action: this,
+          direction: deltaTime < 0 ? -1 : 1
+        });
+      }
+    } else {
+      if (loopCount === -1) {
+        if (deltaTime >= 0) {
+          loopCount = 0;
+          this._setEndings(true, this.repetitions === 0, pingPong);
+        } else {
+          this._setEndings(this.repetitions === 0, true, pingPong);
+        }
+      }
+      if (time >= duration || time < 0) {
+        const loopDelta = Math.floor(time / duration);
+        time -= duration * loopDelta;
+        loopCount += Math.abs(loopDelta);
+        const pending = this.repetitions - loopCount;
+        if (pending <= 0) {
+          if (this.clampWhenFinished) this.paused = true;
+          else this.enabled = false;
+          time = deltaTime > 0 ? duration : 0;
+          this.time = time;
+          this._mixer.dispatchEvent({
+            type: "finished",
+            action: this,
+            direction: deltaTime > 0 ? 1 : -1
+          });
+        } else {
+          if (pending === 1) {
+            const atStart = deltaTime < 0;
+            this._setEndings(atStart, !atStart, pingPong);
+          } else {
+            this._setEndings(false, false, pingPong);
+          }
+          this._loopCount = loopCount;
+          this.time = time;
+          this._mixer.dispatchEvent({
+            type: "loop",
+            action: this,
+            loopDelta
+          });
+        }
+      } else {
+        this._loopCount = loopCount;
+        this.time = time;
+      }
+      if (pingPong && (loopCount & 1) === 1) {
+        return duration - time;
+      }
+    }
+    return time;
+  }
+  _setEndings(atStart, atEnd, pingPong) {
+    const settings = this._interpolantSettings;
+    if (pingPong) {
+      settings.endingStart = ZeroSlopeEnding;
+      settings.endingEnd = ZeroSlopeEnding;
+    } else {
+      if (atStart) {
+        settings.endingStart = this.zeroSlopeAtStart ? ZeroSlopeEnding : ZeroCurvatureEnding;
+      } else {
+        settings.endingStart = WrapAroundEnding;
+      }
+      if (atEnd) {
+        settings.endingEnd = this.zeroSlopeAtEnd ? ZeroSlopeEnding : ZeroCurvatureEnding;
+      } else {
+        settings.endingEnd = WrapAroundEnding;
+      }
+    }
+  }
+  _scheduleFading(duration, weightNow, weightThen) {
+    const mixer = this._mixer, now = mixer.time;
+    let interpolant = this._weightInterpolant;
+    if (interpolant === null) {
+      interpolant = mixer._lendControlInterpolant();
+      this._weightInterpolant = interpolant;
+    }
+    const times = interpolant.parameterPositions, values = interpolant.sampleValues;
+    times[0] = now;
+    values[0] = weightNow;
+    times[1] = now + duration;
+    values[1] = weightThen;
+    return this;
+  }
+};
 var _controlInterpolantsResultBuffer = new Float32Array(1);
+var AnimationMixer = class extends EventDispatcher {
+  /**
+   * Constructs a new animation mixer.
+   *
+   * @param {Object3D} root - The object whose animations shall be played by this mixer.
+   */
+  constructor(root) {
+    super();
+    this._root = root;
+    this._initMemoryManager();
+    this._accuIndex = 0;
+    this.time = 0;
+    this.timeScale = 1;
+    if (typeof __THREE_DEVTOOLS__ !== "undefined") {
+      __THREE_DEVTOOLS__.dispatchEvent(new CustomEvent("observe", { detail: this }));
+    }
+  }
+  _bindAction(action, prototypeAction) {
+    const root = action._localRoot || this._root, tracks = action._clip.tracks, nTracks = tracks.length, bindings = action._propertyBindings, interpolants = action._interpolants, rootUuid = root.uuid, bindingsByRoot = this._bindingsByRootAndName;
+    let bindingsByName = bindingsByRoot[rootUuid];
+    if (bindingsByName === void 0) {
+      bindingsByName = {};
+      bindingsByRoot[rootUuid] = bindingsByName;
+    }
+    for (let i = 0; i !== nTracks; ++i) {
+      const track = tracks[i], trackName = track.name;
+      let binding = bindingsByName[trackName];
+      if (binding !== void 0) {
+        ++binding.referenceCount;
+        bindings[i] = binding;
+      } else {
+        binding = bindings[i];
+        if (binding !== void 0) {
+          if (binding._cacheIndex === null) {
+            ++binding.referenceCount;
+            this._addInactiveBinding(binding, rootUuid, trackName);
+          }
+          continue;
+        }
+        const path = prototypeAction && prototypeAction._propertyBindings[i].binding.parsedPath;
+        binding = new PropertyMixer(
+          PropertyBinding.create(root, trackName, path),
+          track.ValueTypeName,
+          track.getValueSize()
+        );
+        ++binding.referenceCount;
+        this._addInactiveBinding(binding, rootUuid, trackName);
+        bindings[i] = binding;
+      }
+      interpolants[i].resultBuffer = binding.buffer;
+    }
+  }
+  _activateAction(action) {
+    if (!this._isActiveAction(action)) {
+      if (action._cacheIndex === null) {
+        const rootUuid = (action._localRoot || this._root).uuid, clipUuid = action._clip.uuid, actionsForClip = this._actionsByClip[clipUuid];
+        this._bindAction(
+          action,
+          actionsForClip && actionsForClip.knownActions[0]
+        );
+        this._addInactiveAction(action, clipUuid, rootUuid);
+      }
+      const bindings = action._propertyBindings;
+      for (let i = 0, n = bindings.length; i !== n; ++i) {
+        const binding = bindings[i];
+        if (binding.useCount++ === 0) {
+          this._lendBinding(binding);
+          binding.saveOriginalState();
+        }
+      }
+      this._lendAction(action);
+    }
+  }
+  _deactivateAction(action) {
+    if (this._isActiveAction(action)) {
+      const bindings = action._propertyBindings;
+      for (let i = 0, n = bindings.length; i !== n; ++i) {
+        const binding = bindings[i];
+        if (--binding.useCount === 0) {
+          binding.restoreOriginalState();
+          this._takeBackBinding(binding);
+        }
+      }
+      this._takeBackAction(action);
+    }
+  }
+  // Memory manager
+  _initMemoryManager() {
+    this._actions = [];
+    this._nActiveActions = 0;
+    this._actionsByClip = {};
+    this._bindings = [];
+    this._nActiveBindings = 0;
+    this._bindingsByRootAndName = {};
+    this._controlInterpolants = [];
+    this._nActiveControlInterpolants = 0;
+    const scope = this;
+    this.stats = {
+      actions: {
+        get total() {
+          return scope._actions.length;
+        },
+        get inUse() {
+          return scope._nActiveActions;
+        }
+      },
+      bindings: {
+        get total() {
+          return scope._bindings.length;
+        },
+        get inUse() {
+          return scope._nActiveBindings;
+        }
+      },
+      controlInterpolants: {
+        get total() {
+          return scope._controlInterpolants.length;
+        },
+        get inUse() {
+          return scope._nActiveControlInterpolants;
+        }
+      }
+    };
+  }
+  // Memory management for AnimationAction objects
+  _isActiveAction(action) {
+    const index = action._cacheIndex;
+    return index !== null && index < this._nActiveActions;
+  }
+  _addInactiveAction(action, clipUuid, rootUuid) {
+    const actions = this._actions, actionsByClip = this._actionsByClip;
+    let actionsForClip = actionsByClip[clipUuid];
+    if (actionsForClip === void 0) {
+      actionsForClip = {
+        knownActions: [action],
+        actionByRoot: {}
+      };
+      action._byClipCacheIndex = 0;
+      actionsByClip[clipUuid] = actionsForClip;
+    } else {
+      const knownActions = actionsForClip.knownActions;
+      action._byClipCacheIndex = knownActions.length;
+      knownActions.push(action);
+    }
+    action._cacheIndex = actions.length;
+    actions.push(action);
+    actionsForClip.actionByRoot[rootUuid] = action;
+  }
+  _removeInactiveAction(action) {
+    const actions = this._actions, lastInactiveAction = actions[actions.length - 1], cacheIndex = action._cacheIndex;
+    lastInactiveAction._cacheIndex = cacheIndex;
+    actions[cacheIndex] = lastInactiveAction;
+    actions.pop();
+    action._cacheIndex = null;
+    const clipUuid = action._clip.uuid, actionsByClip = this._actionsByClip, actionsForClip = actionsByClip[clipUuid], knownActionsForClip = actionsForClip.knownActions, lastKnownAction = knownActionsForClip[knownActionsForClip.length - 1], byClipCacheIndex = action._byClipCacheIndex;
+    lastKnownAction._byClipCacheIndex = byClipCacheIndex;
+    knownActionsForClip[byClipCacheIndex] = lastKnownAction;
+    knownActionsForClip.pop();
+    action._byClipCacheIndex = null;
+    const actionByRoot = actionsForClip.actionByRoot, rootUuid = (action._localRoot || this._root).uuid;
+    delete actionByRoot[rootUuid];
+    if (knownActionsForClip.length === 0) {
+      delete actionsByClip[clipUuid];
+    }
+    this._removeInactiveBindingsForAction(action);
+  }
+  _removeInactiveBindingsForAction(action) {
+    const bindings = action._propertyBindings;
+    for (let i = 0, n = bindings.length; i !== n; ++i) {
+      const binding = bindings[i];
+      if (--binding.referenceCount === 0) {
+        this._removeInactiveBinding(binding);
+      }
+    }
+  }
+  _lendAction(action) {
+    const actions = this._actions, prevIndex = action._cacheIndex, lastActiveIndex = this._nActiveActions++, firstInactiveAction = actions[lastActiveIndex];
+    action._cacheIndex = lastActiveIndex;
+    actions[lastActiveIndex] = action;
+    firstInactiveAction._cacheIndex = prevIndex;
+    actions[prevIndex] = firstInactiveAction;
+  }
+  _takeBackAction(action) {
+    const actions = this._actions, prevIndex = action._cacheIndex, firstInactiveIndex = --this._nActiveActions, lastActiveAction = actions[firstInactiveIndex];
+    action._cacheIndex = firstInactiveIndex;
+    actions[firstInactiveIndex] = action;
+    lastActiveAction._cacheIndex = prevIndex;
+    actions[prevIndex] = lastActiveAction;
+  }
+  // Memory management for PropertyMixer objects
+  _addInactiveBinding(binding, rootUuid, trackName) {
+    const bindingsByRoot = this._bindingsByRootAndName, bindings = this._bindings;
+    let bindingByName = bindingsByRoot[rootUuid];
+    if (bindingByName === void 0) {
+      bindingByName = {};
+      bindingsByRoot[rootUuid] = bindingByName;
+    }
+    bindingByName[trackName] = binding;
+    binding._cacheIndex = bindings.length;
+    bindings.push(binding);
+  }
+  _removeInactiveBinding(binding) {
+    const bindings = this._bindings, propBinding = binding.binding, rootUuid = propBinding.rootNode.uuid, trackName = propBinding.path, bindingsByRoot = this._bindingsByRootAndName, bindingByName = bindingsByRoot[rootUuid], lastInactiveBinding = bindings[bindings.length - 1], cacheIndex = binding._cacheIndex;
+    lastInactiveBinding._cacheIndex = cacheIndex;
+    bindings[cacheIndex] = lastInactiveBinding;
+    bindings.pop();
+    delete bindingByName[trackName];
+    if (Object.keys(bindingByName).length === 0) {
+      delete bindingsByRoot[rootUuid];
+    }
+  }
+  _lendBinding(binding) {
+    const bindings = this._bindings, prevIndex = binding._cacheIndex, lastActiveIndex = this._nActiveBindings++, firstInactiveBinding = bindings[lastActiveIndex];
+    binding._cacheIndex = lastActiveIndex;
+    bindings[lastActiveIndex] = binding;
+    firstInactiveBinding._cacheIndex = prevIndex;
+    bindings[prevIndex] = firstInactiveBinding;
+  }
+  _takeBackBinding(binding) {
+    const bindings = this._bindings, prevIndex = binding._cacheIndex, firstInactiveIndex = --this._nActiveBindings, lastActiveBinding = bindings[firstInactiveIndex];
+    binding._cacheIndex = firstInactiveIndex;
+    bindings[firstInactiveIndex] = binding;
+    lastActiveBinding._cacheIndex = prevIndex;
+    bindings[prevIndex] = lastActiveBinding;
+  }
+  // Memory management of Interpolants for weight and time scale
+  _lendControlInterpolant() {
+    const interpolants = this._controlInterpolants, lastActiveIndex = this._nActiveControlInterpolants++;
+    let interpolant = interpolants[lastActiveIndex];
+    if (interpolant === void 0) {
+      interpolant = new LinearInterpolant(
+        new Float32Array(2),
+        new Float32Array(2),
+        1,
+        _controlInterpolantsResultBuffer
+      );
+      interpolant.__cacheIndex = lastActiveIndex;
+      interpolants[lastActiveIndex] = interpolant;
+    }
+    return interpolant;
+  }
+  _takeBackControlInterpolant(interpolant) {
+    const interpolants = this._controlInterpolants, prevIndex = interpolant.__cacheIndex, firstInactiveIndex = --this._nActiveControlInterpolants, lastActiveInterpolant = interpolants[firstInactiveIndex];
+    interpolant.__cacheIndex = firstInactiveIndex;
+    interpolants[firstInactiveIndex] = interpolant;
+    lastActiveInterpolant.__cacheIndex = prevIndex;
+    interpolants[prevIndex] = lastActiveInterpolant;
+  }
+  /**
+   * Returns an instance of {@link AnimationAction} for the passed clip.
+   *
+   * If an action fitting the clip and root parameters doesn't yet exist, it
+   * will be created by this method. Calling this method several times with the
+   * same clip and root parameters always returns the same action.
+   *
+   * @param {AnimationClip|string} clip - An animation clip or alternatively the name of the animation clip.
+   * @param {Object3D} [optionalRoot] - An alternative root object.
+   * @param {(NormalAnimationBlendMode|AdditiveAnimationBlendMode)} [blendMode] - The blend mode.
+   * @return {?AnimationAction} The animation action.
+   */
+  clipAction(clip, optionalRoot, blendMode) {
+    const root = optionalRoot || this._root, rootUuid = root.uuid;
+    let clipObject = typeof clip === "string" ? AnimationClip.findByName(root, clip) : clip;
+    const clipUuid = clipObject !== null ? clipObject.uuid : clip;
+    const actionsForClip = this._actionsByClip[clipUuid];
+    let prototypeAction = null;
+    if (blendMode === void 0) {
+      if (clipObject !== null) {
+        blendMode = clipObject.blendMode;
+      } else {
+        blendMode = NormalAnimationBlendMode;
+      }
+    }
+    if (actionsForClip !== void 0) {
+      const existingAction = actionsForClip.actionByRoot[rootUuid];
+      if (existingAction !== void 0 && existingAction.blendMode === blendMode) {
+        return existingAction;
+      }
+      prototypeAction = actionsForClip.knownActions[0];
+      if (clipObject === null)
+        clipObject = prototypeAction._clip;
+    }
+    if (clipObject === null) return null;
+    const newAction = new AnimationAction(this, clipObject, optionalRoot, blendMode);
+    this._bindAction(newAction, prototypeAction);
+    this._addInactiveAction(newAction, clipUuid, rootUuid);
+    return newAction;
+  }
+  /**
+   * Returns an existing animation action for the passed clip.
+   *
+   * @param {AnimationClip|string} clip - An animation clip or alternatively the name of the animation clip.
+   * @param {Object3D} [optionalRoot] - An alternative root object.
+   * @return {?AnimationAction} The animation action. Returns `null` if no action was found.
+   */
+  existingAction(clip, optionalRoot) {
+    const root = optionalRoot || this._root, rootUuid = root.uuid, clipObject = typeof clip === "string" ? AnimationClip.findByName(root, clip) : clip, clipUuid = clipObject ? clipObject.uuid : clip, actionsForClip = this._actionsByClip[clipUuid];
+    if (actionsForClip !== void 0) {
+      return actionsForClip.actionByRoot[rootUuid] || null;
+    }
+    return null;
+  }
+  /**
+   * Deactivates all previously scheduled actions on this mixer.
+   *
+   * @return {AnimationMixer} A reference to this animation mixer.
+   */
+  stopAllAction() {
+    const actions = this._actions, nActions = this._nActiveActions;
+    for (let i = nActions - 1; i >= 0; --i) {
+      actions[i].stop();
+    }
+    return this;
+  }
+  /**
+   * Advances the global mixer time and updates the animation.
+   *
+   * This is usually done in the render loop by passing the delta
+   * time from {@link Clock} or {@link Timer}.
+   *
+   * @param {number} deltaTime - The delta time in seconds.
+   * @return {AnimationMixer} A reference to this animation mixer.
+   */
+  update(deltaTime) {
+    deltaTime *= this.timeScale;
+    const actions = this._actions, nActions = this._nActiveActions, time = this.time += deltaTime, timeDirection = Math.sign(deltaTime), accuIndex = this._accuIndex ^= 1;
+    for (let i = 0; i !== nActions; ++i) {
+      const action = actions[i];
+      action._update(time, deltaTime, timeDirection, accuIndex);
+    }
+    const bindings = this._bindings, nBindings = this._nActiveBindings;
+    for (let i = 0; i !== nBindings; ++i) {
+      bindings[i].apply(accuIndex);
+    }
+    return this;
+  }
+  /**
+   * Sets the global mixer to a specific time and updates the animation accordingly.
+   *
+   * This is useful when you need to jump to an exact time in an animation. The
+   * input parameter will be scaled by {@link AnimationMixer#timeScale}
+   *
+   * @param {number} time - The time to set in seconds.
+   * @return {AnimationMixer} A reference to this animation mixer.
+   */
+  setTime(time) {
+    this.time = 0;
+    for (let i = 0; i < this._actions.length; i++) {
+      this._actions[i].time = 0;
+    }
+    return this.update(time);
+  }
+  /**
+   * Returns this mixer's root object.
+   *
+   * @return {Object3D} The mixer's root object.
+   */
+  getRoot() {
+    return this._root;
+  }
+  /**
+   * Deallocates all memory resources for a clip. Before using this method make
+   * sure to call {@link AnimationAction#stop} for all related actions.
+   *
+   * @param {AnimationClip} clip - The clip to uncache.
+   */
+  uncacheClip(clip) {
+    const actions = this._actions, clipUuid = clip.uuid, actionsByClip = this._actionsByClip, actionsForClip = actionsByClip[clipUuid];
+    if (actionsForClip !== void 0) {
+      const actionsToRemove = actionsForClip.knownActions;
+      for (let i = 0, n = actionsToRemove.length; i !== n; ++i) {
+        const action = actionsToRemove[i];
+        this._deactivateAction(action);
+        const cacheIndex = action._cacheIndex, lastInactiveAction = actions[actions.length - 1];
+        action._cacheIndex = null;
+        action._byClipCacheIndex = null;
+        lastInactiveAction._cacheIndex = cacheIndex;
+        actions[cacheIndex] = lastInactiveAction;
+        actions.pop();
+        this._removeInactiveBindingsForAction(action);
+      }
+      delete actionsByClip[clipUuid];
+    }
+  }
+  /**
+   * Deallocates all memory resources for a root object. Before using this
+   * method make sure to call {@link AnimationAction#stop} for all related
+   * actions or alternatively {@link AnimationMixer#stopAllAction} when the
+   * mixer operates on a single root.
+   *
+   * @param {Object3D} root - The root object to uncache.
+   */
+  uncacheRoot(root) {
+    const rootUuid = root.uuid, actionsByClip = this._actionsByClip;
+    for (const clipUuid in actionsByClip) {
+      const actionByRoot = actionsByClip[clipUuid].actionByRoot, action = actionByRoot[rootUuid];
+      if (action !== void 0) {
+        this._deactivateAction(action);
+        this._removeInactiveAction(action);
+      }
+    }
+    const bindingsByRoot = this._bindingsByRootAndName, bindingByName = bindingsByRoot[rootUuid];
+    if (bindingByName !== void 0) {
+      for (const trackName in bindingByName) {
+        const binding = bindingByName[trackName];
+        binding.restoreOriginalState();
+        this._removeInactiveBinding(binding);
+      }
+    }
+  }
+  /**
+   * Deallocates all memory resources for an action. The action is identified by the
+   * given clip and an optional root object. Before using this method make
+   * sure to call {@link AnimationAction#stop} to deactivate the action.
+   *
+   * @param {AnimationClip|string} clip - An animation clip or alternatively the name of the animation clip.
+   * @param {Object3D} [optionalRoot] - An alternative root object.
+   */
+  uncacheAction(clip, optionalRoot) {
+    const action = this.existingAction(clip, optionalRoot);
+    if (action !== null) {
+      this._deactivateAction(action);
+      this._removeInactiveAction(action);
+    }
+  }
+};
 var Matrix2 = class {
   static {
     this.prototype.isMatrix2 = true;
@@ -25645,7 +29868,7 @@ var WebXRManager = class extends EventDispatcher {
     let referenceSpaceType = "local-floor";
     let foveation = 1;
     let customReferenceSpace = null;
-    let pose2 = null;
+    let pose = null;
     let glBinding = null;
     let glProjLayer = null;
     let glBaseLayer = null;
@@ -25998,10 +30221,10 @@ var WebXRManager = class extends EventDispatcher {
     };
     let onAnimationFrameCallback = null;
     function onAnimationFrame(time, frame) {
-      pose2 = frame.getViewerPose(customReferenceSpace || referenceSpace);
+      pose = frame.getViewerPose(customReferenceSpace || referenceSpace);
       xrFrame = frame;
-      if (pose2 !== null) {
-        const views = pose2.views;
+      if (pose !== null) {
+        const views = pose.views;
         if (glBaseLayer !== null) {
           renderer.setRenderTargetFramebuffer(newRenderTarget, glBaseLayer.framebuffer);
           renderer.setRenderTarget(newRenderTarget);
@@ -27289,7 +31512,7 @@ var WebGLRenderer = class {
     let _localClippingEnabled = false;
     const _projScreenMatrix3 = new Matrix4();
     const _vector3 = new Vector3();
-    const _vector4 = new Vector4();
+    const _vector42 = new Vector4();
     const _emptyScene = { background: null, fog: null, environment: null, overrideMaterial: null, isScene: true };
     let _renderBackground = false;
     function getTargetPixelRatio() {
@@ -27943,12 +32166,12 @@ var WebGLRenderer = class {
           const frustum = camera.isArrayCamera ? _frustumArray : _frustum;
           if (!object.frustumCulled || object.intersectsFrustum(frustum)) {
             if (sortObjects) {
-              _vector4.setFromMatrixPosition(object.matrixWorld).applyMatrix4(_projScreenMatrix3);
+              _vector42.setFromMatrixPosition(object.matrixWorld).applyMatrix4(_projScreenMatrix3);
             }
             const geometry = objects.update(object);
             const material = object.material;
             if (material.visible) {
-              currentRenderList.push(object, geometry, material, groupOrder, _vector4.z, null, camera);
+              currentRenderList.push(object, geometry, material, groupOrder, _vector42.z, null, camera);
             }
           }
         } else if (object.isMesh || object.isLine || object.isPoints) {
@@ -27959,12 +32182,12 @@ var WebGLRenderer = class {
             if (sortObjects) {
               if (object.boundingSphere !== void 0) {
                 if (object.boundingSphere === null) object.computeBoundingSphere();
-                _vector4.copy(object.boundingSphere.center);
+                _vector42.copy(object.boundingSphere.center);
               } else {
                 if (geometry.boundingSphere === null) geometry.computeBoundingSphere();
-                _vector4.copy(geometry.boundingSphere.center);
+                _vector42.copy(geometry.boundingSphere.center);
               }
-              _vector4.applyMatrix4(object.matrixWorld).applyMatrix4(_projScreenMatrix3);
+              _vector42.applyMatrix4(object.matrixWorld).applyMatrix4(_projScreenMatrix3);
             }
             if (Array.isArray(material)) {
               const groups = geometry.groups;
@@ -27972,11 +32195,11 @@ var WebGLRenderer = class {
                 const group = groups[i];
                 const groupMaterial = material[group.materialIndex];
                 if (groupMaterial && groupMaterial.visible) {
-                  currentRenderList.push(object, geometry, groupMaterial, groupOrder, _vector4.z, group, camera);
+                  currentRenderList.push(object, geometry, groupMaterial, groupOrder, _vector42.z, group, camera);
                 }
               }
             } else if (material.visible) {
-              currentRenderList.push(object, geometry, material, groupOrder, _vector4.z, null, camera);
+              currentRenderList.push(object, geometry, material, groupOrder, _vector42.z, null, camera);
             }
           }
         }
@@ -29445,79 +33668,6 @@ function segura(bon, lado, obj, dist = 0.06, inclina = 0, alturaY = -0.05) {
     obj.quaternion.setFromAxisAngle(eixo, -inclina);
   }
 }
-var POSE0 = {
-  y: 0,
-  qx: 0,
-  cx: 0,
-  cy: 0,
-  cz: 0,
-  px: 0,
-  py: 0,
-  pz: 0,
-  beX: 0,
-  beY: 0,
-  beZ: 0.1,
-  ceX: -0.1,
-  meY: 0,
-  meZ: 0,
-  bdX: 0,
-  bdY: 0,
-  bdZ: -0.1,
-  cdX: -0.1,
-  mdY: 0,
-  mdZ: 0,
-  peX: 0,
-  peZ: 0,
-  jeX: 0,
-  pdX: 0,
-  pdZ: 0,
-  jdX: 0
-};
-var pose = (p) => ({ ...POSE0, ...p });
-function mistura(a, b, t) {
-  const r2 = {};
-  for (const k in POSE0) r2[k] = lerp2(a[k] ?? 0, b[k] ?? 0, t);
-  return r2;
-}
-function aplica(bon, p) {
-  const J2 = bon.userData.J;
-  J2.quadril.position.y = 0.95 + p.y;
-  J2.quadril.rotation.x = p.qx;
-  J2.coluna.rotation.set(p.cx, p.cy, p.cz);
-  J2.pescoco.rotation.set(p.px, p.py, p.pz);
-  J2.ombroe.rotation.set(p.beX, p.beY, p.beZ);
-  J2.cote.rotation.x = p.ceX;
-  J2.pulsoe.rotation.set(0, p.meY ?? 0, p.meZ ?? 0);
-  J2.ombrod.rotation.set(p.bdX, p.bdY, p.bdZ);
-  J2.cotd.rotation.x = p.cdX;
-  J2.pulsod.rotation.set(0, p.mdY ?? 0, p.mdZ ?? 0);
-  J2.coxae.rotation.set(p.peX, 0, p.peZ);
-  J2.joelhoe.rotation.x = p.jeX;
-  J2.coxad.rotation.set(p.pdX, 0, p.pdZ);
-  J2.joelhod.rotation.x = p.jdX;
-}
-function andar(fase, f = 1) {
-  const sn = Math.sin(fase * Math.PI * 2), c = Math.cos(fase * Math.PI * 2);
-  return pose({
-    y: -0.03 * Math.abs(c) * f,
-    cy: 0.07 * sn * f,
-    cx: 0.07,
-    px: 0.05,
-    peX: -0.45 * sn * f,
-    pdX: 0.45 * sn * f,
-    jeX: (Math.max(0, c) * 0.75 + 0.06) * f,
-    jdX: (Math.max(0, -c) * 0.75 + 0.06) * f,
-    beX: 0.35 * sn * f,
-    bdX: -0.35 * sn * f,
-    ceX: -0.3,
-    cdX: -0.3
-  });
-}
-function parado(t, cansado = 0, fase = 0) {
-  const r2 = Math.sin(t * 1.6 + fase);
-  return pose({ cx: 0.02 * r2 + cansado * 0.1, px: 0.05 + cansado * 0.22, y: -4e-3 * r2, beZ: 0.1, bdZ: -0.1 });
-}
-var SENTADO = { y: -0.45, peX: -1.5, pdX: -1.5, jeX: 1.5, jdX: 1.5 };
 
 // ../../../../../tmp/claude-0/s/130717451166/scratchpad/bld/node_modules/three/examples/jsm/shaders/CopyShader.js
 var CopyShader = {
@@ -30608,13 +34758,15 @@ var OutputPass = class extends Pass {
 
 // ../coco/src/pos.js
 var Final = {
-  uniforms: { tDiffuse: { value: null }, res: { value: new Vector2(1080, 1920) }, ca: { value: 5 }, sharp: { value: 0.6 }, vin: { value: 0.45 }, sat: { value: 1.35 }, quente: { value: 0 }, barril: { value: 0.14 }, onda: { value: 0 }, tempo: { value: 0 }, whip: { value: 0 }, flash: { value: 0 } },
+  uniforms: { tDiffuse: { value: null }, res: { value: new Vector2(1080, 1920) }, ca: { value: 5 }, sharp: { value: 0.6 }, vin: { value: 0.45 }, sat: { value: 1.35 }, quente: { value: 0 }, barril: { value: 0.14 }, onda: { value: 0 }, tempo: { value: 0 }, whip: { value: 0 }, flash: { value: 0 }, psico: { value: 0 }, vhs: { value: 0.6 }, niveis: { value: 22 } },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
   fragmentShader: `
-    uniform sampler2D tDiffuse; uniform vec2 res; uniform float ca, sharp, vin, sat, quente, barril, onda, tempo, whip, flash; varying vec2 vUv;
+    uniform sampler2D tDiffuse; uniform vec2 res; uniform float ca, sharp, vin, sat, quente, barril, onda, tempo, whip, flash, psico, vhs, niveis; varying vec2 vUv;
+    vec3 gira(vec3 c, float a){ const vec3 k = vec3(0.57735); float co = cos(a); return c * co + cross(k, c) * sin(a) + k * dot(k, c) * (1.0 - co); }
     void main(){
       vec2 c0 = vUv - 0.5; float d0 = dot(c0, c0);
       vec2 uv = 0.5 + c0 * (1.0 - barril + barril * d0 * 2.0);
+      uv.x += vhs * 0.0016 * sin(uv.y * 90.0 + tempo * 7.0) + vhs * 0.003 * step(0.985, fract(uv.y * 3.0 - tempo * 0.35));
       uv += onda * vec2(sin(uv.y * 18.0 + tempo * 3.0), cos(uv.x * 14.0 + tempo * 2.3)) * 0.01;
       vec2 vUv = uv;
       vec2 c = vUv - 0.5; float d = length(c);
@@ -30629,6 +34781,9 @@ var Final = {
       if (whip > 0.0) { vec3 acc = vec3(0.); for (int i = -6; i <= 6; i++) acc += texture2D(tDiffuse, vUv + vec2(float(i) * whip * 0.012, 0.)).rgb; col = mix(col, acc / 13.0, min(1.0, whip * 1.5)); }
       float l = dot(col, vec3(0.299,0.587,0.114)); col = mix(vec3(l), col, sat);
       col += vec3(quente, quente*0.4, -quente*0.6);
+      if (psico > 0.0) col = gira(col, psico * sin(tempo * 1.3 + vUv.y * 5.0 + vUv.x * 2.0) * 0.9);
+      col = floor(col * niveis + 0.5) / niveis;
+      col *= 1.0 - vhs * 0.14 * step(0.5, fract(gl_FragCoord.y * 0.5));
       col *= 1.0 - vin * smoothstep(0.35, 0.85, d * 1.25);
       col = mix(col, vec3(1.0), flash);
       gl_FragColor = vec4(clamp(col,0.,1.), 1.0);
@@ -30898,68 +35053,6 @@ function quadroBumbum() {
     g.fillStyle = "#e8e8d8";
     g.font = "bold 13px monospace";
     g.fillText("ANUS?", 120, 26);
-    g.strokeStyle = "#8a6a4a";
-    g.lineWidth = 6;
-    g.strokeRect(0, 0, 176, 120);
-  });
-}
-function desenhaTipo(g, i, x, y, s) {
-  g.fillStyle = "#7a4a24";
-  const c = (a, b, r2) => {
-    g.beginPath();
-    g.arc(x + a * s, y + b * s, r2 * s, 0, 7);
-    g.fill();
-  };
-  if (i === 0) {
-    c(0, 0, 3);
-    c(8, 1, 2.6);
-    c(15, -1, 3);
-    c(22, 1, 2.4);
-  } else if (i === 1) {
-    for (let k = 0; k < 6; k++) c(k * 4.5, Math.sin(k * 2) * 1.2, 3.4);
-  } else if (i === 2) {
-    g.fillRect(x - 2 * s, y - 3 * s, 26 * s, 6 * s);
-    g.strokeStyle = "#3a2010";
-    g.lineWidth = s;
-    for (let k = 2; k < 24; k += 5) {
-      g.beginPath();
-      g.moveTo(x + k * s, y - 3 * s);
-      g.lineTo(x + (k + 1) * s, y);
-      g.stroke();
-    }
-  } else if (i === 3) {
-    g.beginPath();
-    g.moveTo(x - 2 * s, y);
-    g.bezierCurveTo(x + 6 * s, y - 8 * s, x + 16 * s, y + 8 * s, x + 26 * s, y);
-    g.lineWidth = 6 * s;
-    g.strokeStyle = "#7a4a24";
-    g.stroke();
-  } else if (i === 4) {
-    c(0, 0, 3.5);
-    c(9, -1, 4);
-    c(18, 1, 3.6);
-  } else if (i === 5) {
-    for (let k = 0; k < 9; k++) c(k * 3 + Math.sin(k * 3) * 1.5, Math.cos(k * 2.3) * 2, 2.2 + k % 3 * 0.6);
-  } else {
-    g.fillStyle = "#9a6a3a";
-    g.beginPath();
-    g.ellipse(x + 12 * s, y + 1 * s, 15 * s, 4 * s, 0, 0, 7);
-    g.fill();
-  }
-}
-function quadroTabela() {
-  return tex(176, 120, (g) => {
-    g.fillStyle = "#1c2420";
-    g.fillRect(0, 0, 176, 120);
-    g.fillStyle = "#e8e8d8";
-    g.font = "bold 10px monospace";
-    g.fillText("7 TIPOS DE COC\xD4", 40, 14);
-    for (let i = 0; i < 7; i++) {
-      g.fillStyle = "#e8e8d8";
-      g.font = "9px monospace";
-      g.fillText(String(i + 1), 18, 30 + i * 13);
-      desenhaTipo(g, i, 40, 27 + i * 13, 1.2);
-    }
     g.strokeStyle = "#8a6a4a";
     g.lineWidth = 6;
     g.strokeRect(0, 0, 176, 120);
@@ -31302,7 +35395,7 @@ function criaOutback() {
   const vidro = mat(null, 2109504, { emissive: 1054752 });
   box(0.7, 0.45, 0.02, vidro, -0.9, 1.45, 0.91, trailer);
   box(0.5, 0.45, 0.02, vidro, 1.1, 1.45, 0.91, trailer);
-  const porta = box(0.55, 1.2, 0.03, mat(null, 14209208), 0.25, 1, 0.92, trailer);
+  const porta2 = box(0.55, 1.2, 0.03, mat(null, 14209208), 0.25, 1, 0.92, trailer);
   for (const x of [-0.8, 0.8]) {
     const r2 = cyl(0.32, 0.32, 0.2, 10, mat(null, 1710618), x, 0.32, 0.9, trailer);
     r2.rotation.x = Math.PI / 2;
@@ -31377,7 +35470,7 @@ function criaOutback() {
   });
   const rolo = criaRolo();
   cena.add(rolo);
-  return { cena, capins, cangurus, passaros, rolo, ceu, nuvens, sol, luz, chao, coala: coala2, arvK, pedraT, rampa, toca, trailer, porta, mesa, balde, cadeira, casinha, corpoC, portaC, vombate: vombate2, moscas, placa, morro };
+  return { cena, capins, cangurus, passaros, rolo, ceu, nuvens, sol, luz, chao, coala: coala2, arvK, pedraT, rampa, toca, trailer, porta: porta2, mesa, balde, cadeira, casinha, corpoC, portaC, vombate: vombate2, moscas, placa, morro };
 }
 function quadroOutback(O2, t) {
   O2.capins.forEach((m, i) => m.rotation.z = Math.sin(t * 2.2 + m.position.x * 0.7) * 0.12);
@@ -31631,102 +35724,299 @@ function jaleco(bon) {
   disco.rotation.x = Math.PI / 2;
 }
 
-// ../coco/src/salas.js
-function criaCasinha() {
+// ../coco/src/sonho.js
+var pix = (t) => {
+  t.magFilter = NearestFilter;
+  t.minFilter = NearestFilter;
+  t.generateMipmaps = false;
+  return t;
+};
+function xadrez(n = 8, a = "#f4f0f8", b = "#18121e", px = 8) {
+  const t = tex(n * px, n * px, (g) => {
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      g.fillStyle = (x + y) % 2 ? b : a;
+      g.fillRect(x * px, y * px, px, px);
+    }
+  });
+  t.wrapS = t.wrapT = RepeatWrapping;
+  return pix(t);
+}
+function porta(cor = 16756952) {
+  const g = new Group();
+  const batente = mat(null, 16447231);
+  box(0.12, 2.3, 0.14, batente, -0.56, 1.15, 0, g);
+  box(0.12, 2.3, 0.14, batente, 0.56, 1.15, 0, g);
+  box(1.24, 0.12, 0.14, batente, 0, 2.3, 0, g);
+  const luz = new Mesh(new PlaneGeometry(1, 2.24), new MeshBasicMaterial({ color: 16774360 }));
+  luz.position.set(0, 1.12, -0.02);
+  g.add(luz);
+  const fol = new Group();
+  fol.position.set(-0.5, 0, 0.02);
+  g.add(fol);
+  box(1, 2.22, 0.05, mat(null, cor), 0.5, 1.12, 0, fol);
+  esfera(0.04, 6, 4, mat(null, 16764992), 0.88, 1.1, 0.05, fol);
+  fol.rotation.y = -0.6;
+  g.userData.folha = fol;
+  return g;
+}
+function deixaSonho(O2) {
+  const { cena } = O2;
+  const R = rng(4100);
+  O2.ceu.material.map = pix(tex(32, 128, (g) => {
+    const gr = g.createLinearGradient(0, 0, 0, 128);
+    gr.addColorStop(0, "#1c1a5a");
+    gr.addColorStop(0.22, "#4a3a9a");
+    gr.addColorStop(0.38, "#b064c8");
+    gr.addColorStop(0.47, "#ff9ac0");
+    gr.addColorStop(0.52, "#ffd8b0");
+    gr.addColorStop(1, "#ffc8d8");
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 32, 128);
+    g.fillStyle = "#fff8e0";
+    for (let i = 0; i < 70; i++) g.fillRect(R() * 32 | 0, R() * 48 | 0, 1, 1);
+  }));
+  cena.fog = new Fog(15773904, 16, 95);
+  O2.nuvens.forEach((n) => n.traverse((o) => {
+    if (o.isMesh) o.material = mat(null, 16765160, { emissive: 12615856, basic: true, fog: false });
+  }));
+  O2.sol.material.color.setHex(16773312);
+  O2.sol.scale.setScalar(1.6);
+  const areia2 = pix(tex(64, 64, (g) => {
+    noise(g, 64, 64, [236, 168, 196], 18, 4101, 2);
+    stains(g, 64, 64, "rgb(190,130,210)", 40, 4102, 0.35);
+    stains(g, 64, 64, "rgb(255,214,200)", 30, 4103, 0.35);
+  }));
+  areia2.wrapS = areia2.wrapT = RepeatWrapping;
+  areia2.repeat.set(60, 60);
+  O2.chao.material = mat(areia2, 16777215);
+  O2.toca.material = mat(null, 14721224);
+  O2.morro.material = mat(null, 10514640, { emissive: 3149904 });
+  O2.morro.scale.multiplyScalar(1.15);
+  cena.children.filter((o) => o.isHemisphereLight).forEach((h) => {
+    h.color.setHex(12628223);
+    h.groundColor.setHex(16748720);
+    h.intensity = 1.35;
+  });
+  O2.luz.color.setHex(16769232);
+  const rosa = mat(null, 16747208, { emissive: 4198448 }), ciano = mat(null, 9101567, { emissive: 1060928 }), lil = mat(null, 13148415);
+  cena.traverse((o) => {
+    if (!o.isMesh || !o.material?.color) return;
+    const c = o.material.color.getHex();
+    if (c === 8034896) o.material = rosa;
+    else if (c === 5929536) o.material = ciano;
+    else if (c === 11055176) o.material = lil;
+    else if (c === 8952378) o.material = rosa;
+  });
+  const lua = esfera(26, 20, 14, mat(pix(tex(32, 32, (g) => {
+    noise(g, 32, 32, [236, 232, 255], 14, 4104, 1);
+    stains(g, 32, 32, "rgb(190,180,230)", 12, 4105, 0.6);
+  })), 16777215, { basic: true, fog: false }), -120, 95, -230, cena);
+  const anel = new Mesh(new RingGeometry(34, 46, 40), mat(null, 16763120, { basic: true, fog: false, double: true, transp: true, opacity: 0.7 }));
+  anel.position.copy(lua.position);
+  anel.rotation.set(1.2, 0.3, 0.2);
+  cena.add(anel);
+  const olho = new Group();
+  olho.position.set(38, 14, -110);
+  cena.add(olho);
+  esfera(9, 22, 16, mat(null, 16775408, { basic: true, fog: false }), 0, 0, 0, olho);
+  const iris = new Group();
+  olho.add(iris);
+  esfera(4.6, 18, 12, mat(null, 4245712, { basic: true, fog: false }), 0, 0, 7.6, iris, [1, 1, 0.35]);
+  esfera(2.2, 14, 10, mat(null, 525320, { basic: true, fog: false }), 0, 0, 8.9, iris, [1, 1, 0.3]);
+  const palp = esfera(9.6, 22, 16, mat(null, 13660320, { basic: true, fog: false }), 0, 0, 0, olho);
+  palp.scale.set(1.02, 0.02, 1.02);
+  const portas = [[-3.4, -5.4, 0.4, 16756952], [5.8, -6.5, -0.5, 10148095], [-8.5, -11, 0.9, 16773280], [9, 3.5, -1.3, 13148415]].map(([x, z, r2, c]) => {
+    const p = porta(c);
+    p.position.set(x, 0, z);
+    p.rotation.y = r2;
+    cena.add(p);
+    return p;
+  });
+  const marrom2 = mat(null, 6961690, { emissive: 2100228 });
+  const flutua = Array.from({ length: 14 }, (_, i) => {
+    const m = box(1, 1, 1, marrom2, 0, 0, 0, cena);
+    m.scale.setScalar(0.4 + R() * 0.7);
+    const a = R() * 6.28, d = 6 + R() * 14;
+    m.userData = { x: Math.cos(a) * d, z: Math.sin(a) * d - 6, y: 2.5 + R() * 6, f: R() * 6 };
+    return m;
+  });
+  const marmore = mat(null, 16314104);
+  for (const [x, z, h] of [[-6.5, -3, 2.6], [-7.6, -3.4, 1.2], [6.8, -2.2, 3.1], [7.9, -1.5, 0.9], [-2, -9, 2]]) {
+    cyl(0.26, 0.3, h, 10, marmore, x, h / 2, z, cena);
+    box(0.75, 0.16, 0.75, marmore, x, h + 0.08, z, cena);
+    box(0.8, 0.14, 0.8, marmore, x, 0.07, z, cena);
+  }
+  const tv = new Group();
+  tv.position.set(-2.9, 0, 1.6);
+  tv.rotation.set(0, 0.7, 0.1);
+  cena.add(tv);
+  box(0.62, 0.5, 0.5, mat(null, 14209216), 0, 0.25, 0, tv);
+  const chiado = [0, 1, 2].map((s) => pix(tex(32, 24, (g) => {
+    const r2 = rng(4200 + s);
+    for (let y = 0; y < 24; y++) for (let x = 0; x < 32; x++) {
+      const v = r2() * 255 | 0;
+      g.fillStyle = `rgb(${v},${v},${v + 20})`;
+      g.fillRect(x, y, 1, 1);
+    }
+  })));
+  const tela = new Mesh(new PlaneGeometry(0.46, 0.36), new MeshBasicMaterial({ map: chiado[0] }));
+  tela.position.set(0, 0.27, 0.252);
+  tv.add(tela);
+  const pisc = new Group();
+  pisc.position.set(3.4, 0, 4.4);
+  cena.add(pisc);
+  const azulejo = pix(tex(16, 16, (g) => {
+    g.fillStyle = "#e8f8ff";
+    g.fillRect(0, 0, 16, 16);
+    g.fillStyle = "#9ad0e8";
+    g.fillRect(0, 15, 16, 1);
+    g.fillRect(15, 0, 1, 16);
+  }));
+  azulejo.wrapS = azulejo.wrapT = RepeatWrapping;
+  azulejo.repeat.set(8, 2);
+  box(3.2, 0.3, 0.2, mat(azulejo), 0, 0.15, -1.1, pisc);
+  box(3.2, 0.3, 0.2, mat(azulejo), 0, 0.15, 1.1, pisc);
+  box(0.2, 0.3, 2.4, mat(azulejo), -1.6, 0.15, 0, pisc);
+  box(0.2, 0.3, 2.4, mat(azulejo), 1.6, 0.15, 0, pisc);
+  const agua = new Mesh(new PlaneGeometry(3, 2), mat(null, 5302527, { emissive: 2138304, transp: true, opacity: 0.85 }));
+  agua.rotation.x = -Math.PI / 2;
+  agua.position.y = 0.2;
+  pisc.add(agua);
+  const cam1 = new Mesh(new PlaneGeometry(1.6, 70), mat(xadrez(2), 16777215));
+  cam1.material = cam1.material.clone();
+  cam1.material.map = xadrez(2);
+  cam1.material.map.repeat.set(2, 88);
+  cam1.rotation.set(-Math.PI / 2, 0, 0.18);
+  cam1.position.set(-0.2, 0.012, -30);
+  cam1.receiveShadow = true;
+  cena.add(cam1);
+  O2.corpoC.traverse((o) => {
+    if (o.isMesh && o.material.map) o.material = mat(null, 13148415);
+  });
+  O2.portaC.traverse((o) => {
+    if (o.isMesh && o.geometry.type === "BoxGeometry") o.material = mat(null, 16747208);
+  });
+  O2.trailer.traverse((o) => {
+    if (o.isMesh && o.material.map) o.material = mat(null, 13694207);
+  });
+  const arco = new Group();
+  arco.position.set(-30, -4, -120);
+  cena.add(arco);
+  ["#ff5a7a", "#ffa050", "#ffe060", "#70e070", "#60c0ff", "#a070ff"].forEach((c, i) => {
+    const r2 = new Mesh(new TorusGeometry(44 - i * 2.2, 1.1, 4, 40, Math.PI), mat(null, new Color(c).getHex(), { basic: true, fog: false, transp: true, opacity: 0.55 }));
+    arco.add(r2);
+  });
+  Object.assign(O2, { lua, olho, iris, palp, portas, flutua, tv, tela, chiado, piscina: pisc, agua });
+}
+function quadroSonho(O2, t, cam2) {
+  O2.flutua.forEach((m, i) => {
+    const u = m.userData;
+    m.position.set(u.x + Math.sin(t * 0.3 + u.f) * 0.6, u.y + Math.sin(t * 0.8 + u.f) * 0.5, u.z);
+    m.rotation.set(t * 0.4 + u.f, t * 0.6 + i, 0);
+  });
+  if (cam2) {
+    O2.iris.lookAt(cam2.position);
+    O2.iris.rotateY(0);
+  }
+  const pisca2 = t % 4.3 < 0.18 ? 1 - Math.abs(t % 4.3 / 0.18 * 2 - 1) : 0;
+  O2.palp.scale.y = 0.02 + pisca2 * 1;
+  O2.tela.material.map = O2.chiado[Math.floor(t * 15) % 3];
+  O2.portas.forEach((p, i) => p.userData.folha.rotation.y = -0.6 - Math.sin(t * 0.7 + i) * 0.35);
+  O2.agua.material.emissive.setHSL(0.52 + Math.sin(t) * 0.04, 0.8, 0.3);
+}
+function criaTrono() {
   const cena = new Scene();
-  cena.background = new Color(1050628);
-  const madeira = mat(tex(64, 64, (g) => {
-    noise(g, 64, 64, [140, 92, 54], 20, 1801, 1);
-    g.fillStyle = "rgba(40,22,10,0.8)";
-    for (let x = 0; x < 64; x += 10) g.fillRect(x, 0, 2, 64);
-    stains(g, 64, 64, "rgb(60,40,20)", 20, 1802, 0.4);
-  }), 16777215, { double: true });
-  madeira.map.wrapS = madeira.map.wrapT = RepeatWrapping;
-  const sala = new Group();
-  cena.add(sala);
-  box(1.4, 0.05, 1.4, madeira, 0, 0, 0, sala);
-  box(1.4, 0.05, 1.4, madeira, 0, 2.2, 0, sala);
-  box(0.05, 2.2, 1.4, madeira, -0.7, 1.1, 0, sala);
-  box(0.05, 2.2, 1.4, madeira, 0.7, 1.1, 0, sala);
-  box(1.4, 2.2, 0.05, madeira, 0, 1.1, -0.7, sala);
-  const porta = box(1.4, 2.2, 0.05, madeira, 0, 1.1, 0.7, sala);
-  const louca = mat(null, 15921386);
+  cena.background = new Color(14217460);
+  cena.fog = new Fog(14217460, 4, 22);
+  const az = pix(tex(16, 16, (g) => {
+    g.fillStyle = "#f6fbfc";
+    g.fillRect(0, 0, 16, 16);
+    g.fillStyle = "#a8c8d0";
+    g.fillRect(0, 15, 16, 1);
+    g.fillRect(15, 0, 1, 16);
+  }));
+  az.wrapS = az.wrapT = RepeatWrapping;
+  const azM = (rx, ry) => {
+    const t = az.clone();
+    t.needsUpdate = true;
+    t.repeat.set(rx, ry);
+    return mat(t, 16777215, { double: true });
+  };
+  const chao = new Mesh(new PlaneGeometry(40, 40), azM(80, 80));
+  chao.rotation.x = -Math.PI / 2;
+  chao.receiveShadow = true;
+  cena.add(chao);
+  for (const [x, z, ry] of [[0, -6, 0], [-6, 0, Math.PI / 2], [6, 0, -Math.PI / 2]]) {
+    const p = new Mesh(new PlaneGeometry(12, 5), azM(24, 10));
+    p.position.set(x, 2.5, z);
+    p.rotation.y = ry;
+    cena.add(p);
+    for (const k of [-3, 0, 3]) {
+      const a = new Mesh(new PlaneGeometry(1.4, 2.6), new MeshBasicMaterial({ color: 1583152 }));
+      a.position.set(x + (ry ? 0 : k), 1.3, z + (ry ? k : 0));
+      a.rotation.y = ry;
+      a.translateZ(0.01);
+      cena.add(a);
+    }
+  }
+  const teto = new Mesh(new PlaneGeometry(12, 12), azM(24, 24));
+  teto.rotation.x = Math.PI / 2;
+  teto.position.y = 5;
+  cena.add(teto);
+  const agua = new Mesh(new PlaneGeometry(40, 40), mat(null, 8052976, { transp: true, opacity: 0.35, emissive: 2785424, solo: 1 }));
+  agua.rotation.x = -Math.PI / 2;
+  agua.position.y = 0.05;
+  cena.add(agua);
+  const deg = new Mesh(new BoxGeometry(1.4, 0.12, 1.4), mat(xadrez(4, "#ffffff", "#ff7ab8", 4)));
+  deg.position.set(0, 0.06, -0.3);
+  deg.receiveShadow = true;
+  cena.add(deg);
+  const louca = mat(null, 16448250);
   const priv = new Group();
-  priv.position.set(0, 0, -0.3);
-  sala.add(priv);
-  cyl(0.16, 0.12, 0.38, 12, louca, 0, 0.19, 0, priv);
-  const borda = new Mesh(new TorusGeometry(0.19, 0.04, 6, 14), mat(null, 3811866));
+  priv.position.set(0, 0.12, -0.3);
+  cena.add(priv);
+  cyl(0.16, 0.12, 0.38, 14, louca, 0, 0.19, 0, priv);
+  const borda = new Mesh(new TorusGeometry(0.19, 0.04, 8, 18), mat(null, 16747208));
   borda.rotation.x = Math.PI / 2;
   borda.position.y = 0.4;
   priv.add(borda);
   box(0.4, 0.4, 0.15, louca, 0, 0.6, -0.27, priv);
-  const agua = new Mesh(new CircleGeometry(0.15, 12), mat(null, 6983840, { emissive: 1056816 }));
-  agua.rotation.x = -Math.PI / 2;
-  agua.position.y = 0.33;
-  priv.add(agua);
-  const vermelho = new PointLight(16715808, 0, 2.5, 1.4);
+  const vermelho = new PointLight(16715824, 0, 3, 1.3);
   vermelho.position.set(0, 0.5, 0.05);
   priv.add(vermelho);
-  const papel = cyl(0.06, 0.06, 0.1, 10, mat(null, 16448240), 0.55, 0.9, -0.2, sala);
+  const pt = porta(16747208);
+  pt.position.set(1.6, 0, -2.2);
+  pt.rotation.y = -0.4;
+  cena.add(pt);
+  const papel = cyl(0.07, 0.07, 0.11, 12, mat(null, 16777215), -0.7, 1.3, -0.5, cena);
   papel.rotation.x = Math.PI / 2;
-  const teia = new Mesh(new PlaneGeometry(0.5, 0.5), new MeshBasicMaterial({ transparent: true, side: DoubleSide, map: tex(64, 64, (g) => {
-    g.strokeStyle = "rgba(240,240,240,0.7)";
-    g.lineWidth = 1;
-    for (let a = 0; a < 7; a++) {
-      g.beginPath();
-      g.moveTo(0, 0);
-      g.lineTo(Math.cos(a / 4) * 90, Math.sin(a / 4) * 90);
-      g.stroke();
-    }
-    for (let r2 = 10; r2 < 64; r2 += 10) {
-      g.beginPath();
-      g.arc(0, 0, r2, 0, Math.PI / 2);
-      g.stroke();
-    }
-  }) }));
-  teia.position.set(-0.66, 2.12, -0.66);
-  teia.rotation.set(0, Math.PI / 4, Math.PI);
-  sala.add(teia);
-  const lamp = esfera(0.05, 6, 5, new MeshBasicMaterial({ color: 16769184 }), 0, 1.95, 0, sala);
-  cena.add(new HemisphereLight(16767136, 4202512, 0.55));
-  const luz = new PointLight(16763008, 1.6, 4, 1.5);
-  luz.position.set(0, 1.9, 0.1);
+  cena.add(new HemisphereLight(16777215, 8442080, 1));
+  const luz = new SpotLight(16774368, 6, 9, 0.45, 0.5, 1);
+  luz.position.set(0, 4.6, 0.4);
+  luz.target.position.set(0, 0, -0.3);
   luz.castShadow = true;
   cena.add(luz);
-  const raio = new SpotLight(16773312, 2.5, 4, 0.25, 0.6, 1);
-  raio.position.set(0, 1.6, 0.8);
-  raio.target.position.set(0, 0.6, -0.4);
-  cena.add(raio);
-  cena.add(raio.target);
+  cena.add(luz.target);
   const rostoL = new PointLight(16771280, 0.35, 3, 1.5);
   cena.add(rostoL);
-  const moscas = [];
-  for (let i = 0; i < 5; i++) moscas.push(esfera(0.012, 4, 3, mat(null, 526344), 0, 1.5, 0, cena));
-  return { cena, priv, vermelho, agua, porta, luz, rostoL, moscas };
+  return { cena, priv, vermelho, agua, papel, porta: pt, luz, rostoL, moscas: [] };
 }
-function criaConsultorio(op = {}) {
+function criaSalaEmo(op = {}) {
   const cena = new Scene();
-  cena.background = new Color(15527666);
-  cena.add(new HemisphereLight(16777215, 12106952, 1.4));
-  const sol = new DirectionalLight(16777215, 1.5);
-  sol.position.set(2, 4, 3);
-  sol.castShadow = true;
-  sol.shadow.mapSize.set(2048, 2048);
-  cena.add(sol);
-  const rostoL = new PointLight(16052479, 0.5, 4, 1.5);
-  cena.add(rostoL);
-  const parede = mat(tex(32, 32, (g) => noise(g, 32, 32, [238, 240, 244], 4, 1901, 2)), 16777215);
-  const piso = mat(tex(64, 64, (g) => {
-    noise(g, 64, 64, [214, 218, 226], 6, 1902, 2);
-    g.fillStyle = "rgba(120,125,140,0.35)";
-    for (let i = 0; i < 64; i += 16) {
-      g.fillRect(i, 0, 1, 64);
-      g.fillRect(0, i, 64, 1);
-    }
-  }), 16777215);
-  piso.map.wrapS = piso.map.wrapT = RepeatWrapping;
-  piso.map.repeat.set(6, 6);
-  const chao = new Mesh(new PlaneGeometry(12, 12), piso);
+  cena.background = new Color(1313310);
+  cena.fog = new Fog(1313310, 6, 14);
+  const R = rng(4300);
+  const parede = mat(pix(tex(32, 32, (g) => {
+    noise(g, 32, 32, [58, 30, 78], 8, 4301, 2);
+    g.fillStyle = "rgba(20,8,30,0.55)";
+    for (let x = 0; x < 32; x += 8) g.fillRect(x, 0, 2, 32);
+    stains(g, 32, 32, "rgb(30,10,40)", 10, 4302, 0.5);
+  })), 16777215);
+  parede.map.wrapS = parede.map.wrapT = RepeatWrapping;
+  parede.map.repeat.set(4, 2);
+  const piso = xadrez(8, "#ece6f0", "#120c16", 8);
+  piso.repeat.set(5, 5);
+  const chao = new Mesh(new PlaneGeometry(12, 12), mat(piso, 16777215));
   chao.rotation.x = -Math.PI / 2;
   chao.receiveShadow = true;
   cena.add(chao);
@@ -31740,59 +36030,47 @@ function criaConsultorio(op = {}) {
     l.rotation.y = -sx * Math.PI / 2;
     cena.add(l);
   }
-  const rod = new Mesh(new BoxGeometry(12, 0.1, 0.03), mat(null, 13159638));
-  rod.position.set(0, 0.05, -2.18);
-  cena.add(rod);
-  const quadroP = (w, h, desenho, x, y) => {
-    const m = new Mesh(new BoxGeometry(w + 0.06, h + 0.06, 0.03), mat(null, 1446938));
-    m.position.set(x, y, -2.18);
-    cena.add(m);
-    const p = new Mesh(new PlaneGeometry(w, h), mat(tex(128, Math.round(128 * h / w), desenho), 16777215));
-    p.position.set(x, y, -2.163);
-    cena.add(p);
-    return p;
-  };
-  quadroP(0.5, 0.38, (g) => {
-    g.fillStyle = "#f6f2e6";
-    g.fillRect(0, 0, 128, 98);
-    g.strokeStyle = "#7a20c0";
-    g.lineWidth = 3;
-    g.strokeRect(6, 6, 116, 86);
-    g.fillStyle = "#1a1420";
-    g.font = "bold 11px monospace";
+  const az = pix(tex(16, 16, (g) => {
+    g.fillStyle = "#7ac8b8";
+    g.fillRect(0, 0, 16, 16);
+    g.fillStyle = "#3a7a70";
+    g.fillRect(0, 15, 16, 1);
+    g.fillRect(15, 0, 1, 16);
+  }));
+  az.wrapS = az.wrapT = RepeatWrapping;
+  az.repeat.set(24, 2);
+  box(12, 0.9, 0.04, mat(az), 0, 0.45, -2.17, cena, false);
+  cena.add(new HemisphereLight(11571455, 3151928, 1));
+  const sol = new DirectionalLight(16771316, 1.2);
+  sol.position.set(2, 4, 3);
+  sol.castShadow = true;
+  sol.shadow.mapSize.set(2048, 2048);
+  cena.add(sol);
+  const rostoL = new PointLight(16050431, 0.7, 4, 1.5);
+  cena.add(rostoL);
+  const neonL = new PointLight(16726682, 2.2, 5, 1.5);
+  neonL.position.set(0.6, 2.6, -1.6);
+  cena.add(neonL);
+  const letreiro = new Mesh(new PlaneGeometry(1.7, 0.42), new MeshBasicMaterial({ transparent: true, map: tex(256, 64, (g) => {
+    g.font = "bold 34px monospace";
     g.textAlign = "center";
-    g.fillText("DIPLOMA", 64, 30);
-    g.font = "9px monospace";
-    g.fillText("Dr. Emo", 64, 50);
-    g.fillText("Ci\xEAncia Emo", 64, 64);
-    g.fillStyle = "#c01830";
-    g.beginPath();
-    g.arc(98, 80, 7, 0, 7);
-    g.fill();
-  }, 0.75, 2);
-  quadroP(0.45, 0.62, (g) => {
-    g.fillStyle = "#121016";
-    g.fillRect(0, 0, 128, 177);
-    g.fillStyle = "#ff3d8e";
-    g.beginPath();
-    g.moveTo(64, 120);
-    g.bezierCurveTo(10, 80, 20, 40, 64, 62);
-    g.bezierCurveTo(108, 40, 118, 80, 64, 120);
-    g.fill();
-    g.strokeStyle = "#121016";
-    g.lineWidth = 4;
-    g.beginPath();
-    g.moveTo(64, 60);
-    g.lineTo(56, 78);
-    g.lineTo(70, 92);
-    g.lineTo(60, 120);
-    g.stroke();
-    g.fillStyle = "#e8e4ee";
-    g.font = "bold 14px monospace";
-    g.textAlign = "center";
-    g.fillText("XOXO", 64, 160);
-  }, 1.5, 1.75);
-  const mold = new Mesh(new BoxGeometry(1.36, 0.94, 0.04), mat(null, 9071178));
+    g.shadowColor = "#ff2a90";
+    g.shadowBlur = 12;
+    g.fillStyle = "#ffd0ec";
+    g.fillText("CI\xCANCIA EMO", 128, 44);
+    g.fillText("CI\xCANCIA EMO", 128, 44);
+  }) }));
+  letreiro.position.set(0.55, 2.75, -2.15);
+  cena.add(letreiro);
+  const cruz = new Group();
+  cruz.position.set(-1.75, 2.55, -2.14);
+  cena.add(cruz);
+  const neonM = new MeshBasicMaterial({ color: 16730792 });
+  box(0.42, 0.13, 0.03, neonM, 0, 0, 0, cruz, false);
+  box(0.13, 0.42, 0.03, neonM, 0, 0, 0, cruz, false);
+  const racha = box(0.02, 0.24, 0.035, mat(null, 1313310), 0.02, 0.04, 5e-3, cruz, false);
+  racha.rotation.z = 0.5;
+  const mold = new Mesh(new BoxGeometry(1.36, 0.94, 0.04), mat(null, 1052690));
   mold.position.set(-1.05, 1.6, -2.18);
   cena.add(mold);
   const quadro = new Mesh(new PlaneGeometry(1.25, 0.85), mat(op.quadro, 16777215));
@@ -31800,50 +36078,163 @@ function criaConsultorio(op = {}) {
   cena.add(quadro);
   quadro.material = quadro.material.clone();
   if (quadro.material.map) quadro.material.map.magFilter = NearestFilter;
-  const neg = new Mesh(new PlaneGeometry(0.5, 0.6), new MeshBasicMaterial({ map: tex(64, 78, (g) => {
-    g.fillStyle = "#1a2a3a";
-    g.fillRect(0, 0, 64, 78);
-    g.strokeStyle = "#cfe6ff";
-    g.lineWidth = 5;
+  const poster = (w, h, x, y, desenho) => {
+    const p = new Mesh(new PlaneGeometry(w, h), mat(pix(tex(64, Math.round(64 * h / w), desenho)), 16777215));
+    p.position.set(x, y, -2.16);
+    cena.add(p);
+    return p;
+  };
+  poster(0.5, 0.7, 1.55, 1.75, (g) => {
+    g.fillStyle = "#f2e6d0";
+    g.fillRect(0, 0, 64, 90);
+    g.fillStyle = "#c01838";
     g.beginPath();
-    g.moveTo(14, 60);
-    g.lineTo(14, 18);
-    g.lineTo(50, 18);
-    g.lineTo(50, 60);
+    g.moveTo(32, 66);
+    g.bezierCurveTo(4, 44, 10, 20, 32, 32);
+    g.bezierCurveTo(54, 20, 60, 44, 32, 66);
+    g.fill();
+    g.strokeStyle = "#f2e6d0";
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(32, 30);
+    g.lineTo(27, 42);
+    g.lineTo(36, 50);
+    g.lineTo(30, 64);
     g.stroke();
+    g.fillStyle = "#3a2030";
+    g.font = "bold 8px monospace";
+    g.textAlign = "center";
+    g.fillText("CORA\xC7\xC3O", 32, 12);
+    g.fillText("PARTIDO", 32, 82);
+  });
+  const rx = new Mesh(new PlaneGeometry(0.5, 0.6), new MeshBasicMaterial({ map: pix(tex(48, 58, (g) => {
+    g.fillStyle = "#0c1a26";
+    g.fillRect(0, 0, 48, 58);
+    g.strokeStyle = "#cfe6ff";
     g.lineWidth = 2;
     g.beginPath();
-    for (let k = 0; k < 6; k++) {
-      g.moveTo(22, 26 + k * 5);
-      g.bezierCurveTo(30, 22 + k * 5, 36, 32 + k * 5, 44, 26 + k * 5);
-    }
+    g.arc(24, 14, 8, 0, 7);
     g.stroke();
-  }) }));
-  neg.position.set(2.95, 1.7, -0.6);
-  neg.rotation.y = -Math.PI / 2;
-  cena.add(neg);
-  const prat = new Mesh(new BoxGeometry(0.9, 0.03, 0.22), mat(null, 1710110));
-  prat.position.set(0.85, 1.32, -2.08);
-  cena.add(prat);
-  const cav = esfera(0.07, 8, 6, mat(null, 15789284), 0.55, 1.41, -2.05, cena);
-  for (const sx of [-1, 1]) esfera(0.018, 5, 4, mat(null, 1052688), 0.55 + sx * 0.025, 1.42, -1.99, cena);
-  [[8003776, 0.8], [1052692, 0.85], [12589104, 0.9]].forEach(([c, x]) => box(0.04, 0.2, 0.15, mat(null, c), x, 1.44, -2.08, cena));
-  const pote = new Mesh(new CylinderGeometry(0.07, 0.07, 0.16, 10), new MeshStandardMaterial({ color: 13693183, transparent: true, opacity: 0.35 }));
-  pote.position.set(1.12, 1.42, -2.06);
+    g.beginPath();
+    g.moveTo(24, 22);
+    g.lineTo(24, 46);
+    g.stroke();
+    for (let k = 0; k < 5; k++) {
+      g.beginPath();
+      g.moveTo(24, 26 + k * 4);
+      g.quadraticCurveTo(12, 28 + k * 4, 14, 34 + k * 4);
+      g.moveTo(24, 26 + k * 4);
+      g.quadraticCurveTo(36, 28 + k * 4, 34, 34 + k * 4);
+      g.stroke();
+    }
+  })) }));
+  rx.position.set(2.95, 1.7, -0.6);
+  rx.rotation.y = -Math.PI / 2;
+  cena.add(rx);
+  const osso = mat(null, 15920348);
+  const esq = new Group();
+  esq.position.set(-2.3, 0, -1.4);
+  esq.rotation.y = 0.7;
+  cena.add(esq);
+  const cr = esfera(0.12, 10, 8, osso, 0, 1.62, 0, esq, [1, 1.1, 1]);
+  for (const sx of [-1, 1]) esfera(0.03, 6, 4, mat(null, 1052688), sx * 0.045, 1.64, 0.1, esq);
+  const franja = esfera(0.13, 8, 6, mat(null, 657932), -0.03, 1.7, 0.03, esq, [1.1, 0.8, 1.05]);
+  esfera(0.08, 6, 4, mat(null, 657932), 0.05, 1.63, 0.1, esq, [0.6, 1.2, 0.3]);
+  esfera(0.04, 5, 4, mat(null, 10109183), -0.08, 1.76, 0.06, esq, [0.6, 1.4, 0.6]);
+  cyl(0.02, 0.02, 0.6, 5, osso, 0, 1.2, 0, esq);
+  for (let k = 0; k < 5; k++) {
+    const c = new Mesh(new TorusGeometry(0.1 - k * 8e-3, 0.012, 4, 10), osso);
+    c.position.set(0, 1.42 - k * 0.07, 0.02);
+    c.rotation.x = Math.PI / 2;
+    esq.add(c);
+  }
+  box(0.22, 0.08, 0.1, osso, 0, 0.88, 0, esq);
+  for (const sx of [-1, 1]) {
+    cyl(0.018, 0.018, 0.75, 5, osso, sx * 0.08, 0.48, 0, esq);
+    const b = cyl(0.015, 0.015, 0.6, 5, osso, sx * 0.16, 1.2, 0, esq);
+    b.rotation.z = sx * 0.15;
+  }
+  cyl(0.02, 0.02, 1.7, 5, mat(null, 9079440), 0, 0.85, -0.12, esq);
+  const maca = new Group();
+  maca.position.set(2, 0, -1.2);
+  maca.rotation.y = -0.25;
+  cena.add(maca);
+  const metal = mat(null, 12106952);
+  for (const [x, z] of [[-0.9, -0.3], [0.9, -0.3], [-0.9, 0.3], [0.9, 0.3]]) cyl(0.02, 0.02, 0.6, 5, metal, x, 0.3, z, maca);
+  box(1.9, 0.1, 0.7, mat(null, 1183764), 0, 0.62, 0, maca);
+  const trav = box(0.45, 0.12, 0.5, mat(pix(tex(16, 16, (g) => {
+    g.fillStyle = "#1a1620";
+    g.fillRect(0, 0, 16, 16);
+    g.fillStyle = "#e8e0f0";
+    g.fillRect(5, 4, 6, 5);
+    g.fillRect(6, 9, 4, 2);
+    g.fillStyle = "#1a1620";
+    g.fillRect(6, 5, 1, 2);
+    g.fillRect(9, 5, 1, 2);
+  })), 16777215), -0.65, 0.73, 0, maca);
+  const soro = new Group();
+  soro.position.set(2.85, 0, -1.7);
+  cena.add(soro);
+  cyl(0.015, 0.015, 1.9, 5, metal, 0, 0.95, 0, soro);
+  const bolsa = box(0.16, 0.24, 0.05, mat(null, 10502399, { emissive: 4198528, transp: true, opacity: 0.85 }), 0.08, 1.75, 0, soro);
+  const mon = new Group();
+  mon.position.set(1.15, 0.78 + 0.4, -1.75);
+  cena.add(mon);
+  box(0.5, 0.38, 0.3, mat(null, 2763312), 0, 0, 0, mon);
+  const ecgC = document.createElement("canvas");
+  ecgC.width = 64;
+  ecgC.height = 40;
+  const ecgT = pix(new CanvasTexture(ecgC));
+  const tela = new Mesh(new PlaneGeometry(0.42, 0.3), new MeshBasicMaterial({ map: ecgT }));
+  tela.position.z = 0.152;
+  mon.add(tela);
+  box(1.6, 0.06, 0.7, mat(null, 1841184), 0.6, 0.78, -1.6, cena);
+  box(1.5, 0.75, 0.05, mat(null, 2367530), 0.6, 0.4, -1.92, cena);
+  const pote = new Mesh(new CylinderGeometry(0.09, 0.09, 0.26, 12), new MeshStandardMaterial({ color: 13693183, transparent: true, opacity: 0.3 }));
+  pote.position.set(0, 0.94, -1.55);
   cena.add(pote);
-  box(0.06, 0.06, 0.06, mat(null, 5911576), 1.12, 1.37, -2.06, cena);
-  const mesa = box(1.5, 0.06, 0.7, mat(null, 2236458), 0.3, 0.78, -1.2, cena);
-  box(1.4, 0.75, 0.05, mat(null, 2762802), 0.3, 0.4, -1.52, cena);
-  box(0.42, 0.34, 0.36, mat(null, 14210248), 0.75, 1, -1.3, cena);
-  box(0.34, 0.26, 0.01, mat(null, 3186784, { emissive: 1064992 }), 0.75, 1.02, -1.115, cena);
-  cyl(0.025, 0.025, 0.14, 6, mat(null, 1118481), -0.2, 0.88, -1.25, cena);
-  const chama = esfera(0.014, 5, 4, new MeshBasicMaterial({ color: 16760928 }), -0.2, 0.97, -1.25, cena, [1, 1.8, 1]);
+  for (let k = 0; k < 3; k++) {
+    cyl(6e-3, 6e-3, 0.2, 4, mat(null, 2113568), -0.02 + k * 0.02, 1, -1.55, cena);
+    esfera(0.03, 6, 5, mat(null, 656904), -0.02 + k * 0.02, 1.12 + k * 0.02, -1.55, cena);
+  }
+  const chamas = [];
+  for (const [x, h] of [[-0.25, 0.14], [-0.15, 0.2], [1.38, 0.12]]) {
+    cyl(0.025, 0.025, h, 6, mat(null, 1118481), x, 0.81 + h / 2, -1.5, cena);
+    chamas.push(esfera(0.014, 5, 4, new MeshBasicMaterial({ color: 16760928 }), x, 0.83 + h, -1.5, cena, [1, 1.8, 1]));
+  }
+  const vela = new PointLight(16752704, 0.8, 2.5, 1.5);
+  vela.position.set(-0.2, 1.1, -1.4);
+  cena.add(vela);
+  const luzinhas = [];
+  for (let i = 0; i < 22; i++) {
+    const x = -2.8 + i * 0.27;
+    const y = 3.15 - Math.sin(i / 21 * Math.PI) * 0.35;
+    luzinhas.push(esfera(0.025, 6, 4, new MeshBasicMaterial({ color: [16739016, 11567359, 8446207][i % 3] }), x, y, -2.12, cena));
+  }
   const dr = criaEmo({ jaleco: true });
   cena.add(dr);
   dr.traverse((o) => {
     if (o.isMesh) o.castShadow = true;
   });
-  return { cena, dr, quadro, rostoL, chama, tela: mesa };
+  return { cena, dr, quadro, rostoL, chamas, luzinhas, ecgC, ecgT, neonL, bolsa, letreiro };
+}
+function quadroSalaEmo(D2, t) {
+  D2.chamas.forEach((c, i) => c.scale.y = 1.6 + Math.sin(t * 13 + i * 2) * 0.35);
+  D2.luzinhas.forEach((l, i) => l.material.color.setHSL(((i * 0.13 + t * 0.15) % 1 + 1) % 1, 0.8, 0.5 + 0.25 * Math.max(0, Math.sin(t * 3 + i))));
+  D2.neonL.intensity = 2 + (Math.sin(t * 37) > 0.93 ? -1.4 : 0);
+  const g = D2.ecgC.getContext("2d");
+  g.fillStyle = "#06120c";
+  g.fillRect(0, 0, 64, 40);
+  g.fillStyle = "#ff4aa8";
+  for (let x = 0; x < 64; x++) {
+    const u = x / 64 * 2 + t * 1.3;
+    const f = u % 1;
+    const y = f > 0.4 && f < 0.44 ? -12 : f > 0.44 && f < 0.48 ? 8 : f > 0.6 && f < 0.7 ? -3 : 0;
+    g.fillRect(x, 22 + y, 1, 2);
+  }
+  g.fillStyle = "#ff9ad0";
+  g.fillRect(48, 4, 12, 2);
+  D2.ecgT.needsUpdate = true;
 }
 
 // ../coco/src/jurandir.js
@@ -32000,28 +36391,2903 @@ function criaJurandir() {
   return bon;
 }
 
+// ../../../../../tmp/claude-0/s/130717451166/scratchpad/bld/node_modules/three/examples/jsm/utils/BufferGeometryUtils.js
+function toTrianglesDrawMode(geometry, drawMode) {
+  if (drawMode === TrianglesDrawMode) {
+    console.warn("THREE.BufferGeometryUtils.toTrianglesDrawMode(): Geometry already defined as triangles.");
+    return geometry;
+  }
+  if (drawMode === TriangleFanDrawMode || drawMode === TriangleStripDrawMode) {
+    let index = geometry.getIndex();
+    if (index === null) {
+      const indices = [];
+      const position = geometry.getAttribute("position");
+      if (position !== void 0) {
+        for (let i = 0; i < position.count; i++) {
+          indices.push(i);
+        }
+        geometry.setIndex(indices);
+        index = geometry.getIndex();
+      } else {
+        console.error("THREE.BufferGeometryUtils.toTrianglesDrawMode(): Undefined position attribute. Processing not possible.");
+        return geometry;
+      }
+    }
+    const numberOfTriangles = index.count - 2;
+    const newIndices = [];
+    if (drawMode === TriangleFanDrawMode) {
+      for (let i = 1; i <= numberOfTriangles; i++) {
+        newIndices.push(index.getX(0));
+        newIndices.push(index.getX(i));
+        newIndices.push(index.getX(i + 1));
+      }
+    } else {
+      for (let i = 0; i < numberOfTriangles; i++) {
+        if (i % 2 === 0) {
+          newIndices.push(index.getX(i));
+          newIndices.push(index.getX(i + 1));
+          newIndices.push(index.getX(i + 2));
+        } else {
+          newIndices.push(index.getX(i + 2));
+          newIndices.push(index.getX(i + 1));
+          newIndices.push(index.getX(i));
+        }
+      }
+    }
+    if (newIndices.length / 3 !== numberOfTriangles) {
+      console.error("THREE.BufferGeometryUtils.toTrianglesDrawMode(): Unable to generate correct amount of triangles.");
+    }
+    geometry.setIndex(newIndices);
+    geometry.clearGroups();
+    return geometry;
+  } else {
+    console.error("THREE.BufferGeometryUtils.toTrianglesDrawMode(): Unknown draw mode:", drawMode);
+    return geometry;
+  }
+}
+
+// ../../../../../tmp/claude-0/s/130717451166/scratchpad/bld/node_modules/three/examples/jsm/utils/SkeletonUtils.js
+function clone(source) {
+  const sourceLookup = /* @__PURE__ */ new Map();
+  const cloneLookup = /* @__PURE__ */ new Map();
+  const clone2 = source.clone();
+  parallelTraverse(source, clone2, function(sourceNode, clonedNode) {
+    sourceLookup.set(clonedNode, sourceNode);
+    cloneLookup.set(sourceNode, clonedNode);
+  });
+  clone2.traverse(function(node) {
+    if (!node.isSkinnedMesh) return;
+    const clonedMesh = node;
+    const sourceMesh = sourceLookup.get(node);
+    const sourceBones = sourceMesh.skeleton.bones;
+    clonedMesh.skeleton = sourceMesh.skeleton.clone();
+    clonedMesh.bindMatrix.copy(sourceMesh.bindMatrix);
+    clonedMesh.skeleton.bones = sourceBones.map(function(bone) {
+      return cloneLookup.get(bone);
+    });
+    clonedMesh.bind(clonedMesh.skeleton, clonedMesh.bindMatrix);
+  });
+  return clone2;
+}
+function parallelTraverse(a, b, callback) {
+  callback(a, b);
+  for (let i = 0; i < a.children.length; i++) {
+    parallelTraverse(a.children[i], b.children[i], callback);
+  }
+}
+
+// ../../../../../tmp/claude-0/s/130717451166/scratchpad/bld/node_modules/three/examples/jsm/loaders/GLTFLoader.js
+var GLTFLoader = class extends Loader {
+  /**
+   * Constructs a new glTF loader.
+   *
+   * @param {LoadingManager} [manager] - The loading manager.
+   */
+  constructor(manager) {
+    super(manager);
+    this.dracoLoader = null;
+    this.ktx2Loader = null;
+    this.meshoptDecoder = null;
+    this.pluginCallbacks = [];
+    this.register(function(parser) {
+      return new GLTFMaterialsClearcoatExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMaterialsDiffuseRoughnessExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMaterialsDispersionExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFTextureBasisUExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFTextureWebPExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFTextureAVIFExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMaterialsSheenExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMaterialsTransmissionExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMaterialsVolumeExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMaterialsIorExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMaterialsEmissiveStrengthExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMaterialsSpecularExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMaterialsIridescenceExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMaterialsAnisotropyExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMaterialsBumpExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFLightsExtension(parser);
+    });
+    this.register(function(parser) {
+      return new GLTFMeshoptCompression(parser, EXTENSIONS.EXT_MESHOPT_COMPRESSION);
+    });
+    this.register(function(parser) {
+      return new GLTFMeshoptCompression(parser, EXTENSIONS.KHR_MESHOPT_COMPRESSION);
+    });
+    this.register(function(parser) {
+      return new GLTFMeshGpuInstancing(parser);
+    });
+  }
+  /**
+   * Starts loading from the given URL and passes the loaded glTF asset
+   * to the `onLoad()` callback.
+   *
+   * @param {string} url - The path/URL of the file to be loaded. This can also be a data URI.
+   * @param {function(GLTFLoader~LoadObject)} onLoad - Executed when the loading process has been finished.
+   * @param {onProgressCallback} onProgress - Executed while the loading is in progress.
+   * @param {onErrorCallback} onError - Executed when errors occur.
+   */
+  load(url, onLoad, onProgress, onError) {
+    const scope = this;
+    let resourcePath;
+    if (this.resourcePath !== "") {
+      resourcePath = this.resourcePath;
+    } else if (this.path !== "") {
+      const relativeUrl = LoaderUtils.extractUrlBase(url);
+      resourcePath = LoaderUtils.resolveURL(relativeUrl, this.path);
+    } else {
+      resourcePath = LoaderUtils.extractUrlBase(url);
+    }
+    this.manager.itemStart(url);
+    const _onError = function(e) {
+      if (onError) {
+        onError(e);
+      } else {
+        console.error(e);
+      }
+      scope.manager.itemError(url);
+      scope.manager.itemEnd(url);
+    };
+    const loader = new FileLoader(this.manager);
+    loader.setPriority(this.priority);
+    loader.setCache(this.cache);
+    loader.setPath(this.path);
+    loader.setResponseType("arraybuffer");
+    loader.setRequestHeader(this.requestHeader);
+    loader.setWithCredentials(this.withCredentials);
+    loader.load(url, function(data) {
+      try {
+        scope.parse(data, resourcePath, function(gltf) {
+          onLoad(gltf);
+          scope.manager.itemEnd(url);
+        }, _onError);
+      } catch (e) {
+        _onError(e);
+      }
+    }, onProgress, _onError);
+  }
+  /**
+   * Sets the given Draco loader to this loader. Required for decoding assets
+   * compressed with the `KHR_draco_mesh_compression` extension.
+   *
+   * @param {DRACOLoader} dracoLoader - The Draco loader to set.
+   * @return {GLTFLoader} A reference to this loader.
+   */
+  setDRACOLoader(dracoLoader) {
+    this.dracoLoader = dracoLoader;
+    return this;
+  }
+  /**
+   * Sets the given KTX2 loader to this loader. Required for loading KTX2
+   * compressed textures.
+   *
+   * @param {KTX2Loader} ktx2Loader - The KTX2 loader to set.
+   * @return {GLTFLoader} A reference to this loader.
+   */
+  setKTX2Loader(ktx2Loader) {
+    this.ktx2Loader = ktx2Loader;
+    return this;
+  }
+  /**
+   * Sets the given meshopt decoder. Required for decoding assets
+   * compressed with the `EXT_meshopt_compression` extension.
+   *
+   * @param {Object} meshoptDecoder - The meshopt decoder to set.
+   * @return {GLTFLoader} A reference to this loader.
+   */
+  setMeshoptDecoder(meshoptDecoder) {
+    this.meshoptDecoder = meshoptDecoder;
+    return this;
+  }
+  /**
+   * Registers a plugin callback. This API is internally used to implement the various
+   * glTF extensions but can also used by third-party code to add additional logic
+   * to the loader.
+   *
+   * @param {function(parser:GLTFParser)} callback - The callback function to register.
+   * @return {GLTFLoader} A reference to this loader.
+   */
+  register(callback) {
+    if (this.pluginCallbacks.indexOf(callback) === -1) {
+      this.pluginCallbacks.push(callback);
+    }
+    return this;
+  }
+  /**
+   * Unregisters a plugin callback.
+   *
+   * @param {Function} callback - The callback function to unregister.
+   * @return {GLTFLoader} A reference to this loader.
+   */
+  unregister(callback) {
+    if (this.pluginCallbacks.indexOf(callback) !== -1) {
+      this.pluginCallbacks.splice(this.pluginCallbacks.indexOf(callback), 1);
+    }
+    return this;
+  }
+  /**
+   * Parses the given glTF data and returns the resulting group.
+   *
+   * @param {string|ArrayBuffer} data - The raw glTF data.
+   * @param {string} path - The URL base path.
+   * @param {function(GLTFLoader~LoadObject)} onLoad - Executed when the loading process has been finished.
+   * @param {onErrorCallback} onError - Executed when errors occur.
+   */
+  parse(data, path, onLoad, onError) {
+    let json;
+    const extensions = {};
+    const plugins = {};
+    const textDecoder = new TextDecoder();
+    if (typeof data === "string") {
+      json = JSON.parse(data);
+    } else if (data instanceof ArrayBuffer) {
+      const magic = textDecoder.decode(new Uint8Array(data, 0, 4));
+      if (magic === BINARY_EXTENSION_HEADER_MAGIC) {
+        try {
+          extensions[EXTENSIONS.KHR_BINARY_GLTF] = new GLTFBinaryExtension(data);
+        } catch (error2) {
+          if (onError) onError(error2);
+          return;
+        }
+        json = JSON.parse(extensions[EXTENSIONS.KHR_BINARY_GLTF].content);
+      } else {
+        json = JSON.parse(textDecoder.decode(data));
+      }
+    } else {
+      json = data;
+    }
+    if (json.asset === void 0 || json.asset.version[0] < 2) {
+      if (onError) onError(new Error("THREE.GLTFLoader: Unsupported asset. glTF versions >=2.0 are supported."));
+      return;
+    }
+    const parser = new GLTFParser(json, {
+      path: path || this.resourcePath || "",
+      crossOrigin: this.crossOrigin,
+      priority: this.priority,
+      cache: this.cache,
+      withCredentials: this.withCredentials,
+      requestHeader: this.requestHeader,
+      manager: this.manager,
+      ktx2Loader: this.ktx2Loader,
+      meshoptDecoder: this.meshoptDecoder
+    });
+    parser.fileLoader.setRequestHeader(this.requestHeader);
+    for (let i = 0; i < this.pluginCallbacks.length; i++) {
+      const plugin = this.pluginCallbacks[i](parser);
+      if (!plugin.name) console.error("THREE.GLTFLoader: Invalid plugin found: missing name");
+      plugins[plugin.name] = plugin;
+      extensions[plugin.name] = true;
+    }
+    if (json.extensionsUsed) {
+      for (let i = 0; i < json.extensionsUsed.length; ++i) {
+        const extensionName = json.extensionsUsed[i];
+        const extensionsRequired = json.extensionsRequired || [];
+        switch (extensionName) {
+          case EXTENSIONS.KHR_MATERIALS_UNLIT:
+            extensions[extensionName] = new GLTFMaterialsUnlitExtension();
+            break;
+          case EXTENSIONS.KHR_DRACO_MESH_COMPRESSION:
+            extensions[extensionName] = new GLTFDracoMeshCompressionExtension(json, this.dracoLoader);
+            break;
+          case EXTENSIONS.KHR_TEXTURE_TRANSFORM:
+            extensions[extensionName] = new GLTFTextureTransformExtension();
+            break;
+          case EXTENSIONS.KHR_MESH_QUANTIZATION:
+            extensions[extensionName] = new GLTFMeshQuantizationExtension();
+            break;
+          default:
+            if (extensionsRequired.indexOf(extensionName) >= 0 && plugins[extensionName] === void 0) {
+              console.warn('THREE.GLTFLoader: Unknown extension "' + extensionName + '".');
+            }
+        }
+      }
+    }
+    parser.setExtensions(extensions);
+    parser.setPlugins(plugins);
+    parser.parse(onLoad, onError);
+  }
+  /**
+   * Async version of {@link GLTFLoader#parse}.
+   *
+   * @async
+   * @param {string|ArrayBuffer} data - The raw glTF data.
+   * @param {string} path - The URL base path.
+   * @return {Promise<GLTFLoader~LoadObject>} A Promise that resolves with the loaded glTF when the parsing has been finished.
+   */
+  parseAsync(data, path) {
+    const scope = this;
+    return new Promise(function(resolve, reject) {
+      scope.parse(data, path, resolve, reject);
+    });
+  }
+};
+function GLTFRegistry() {
+  let objects = {};
+  return {
+    get: function(key) {
+      return objects[key];
+    },
+    add: function(key, object) {
+      objects[key] = object;
+    },
+    remove: function(key) {
+      delete objects[key];
+    },
+    removeAll: function() {
+      objects = {};
+    }
+  };
+}
+function getMaterialExtension(parser, materialIndex, extensionName) {
+  const materialDef = parser.json.materials[materialIndex];
+  if (materialDef.extensions && materialDef.extensions[extensionName]) {
+    return materialDef.extensions[extensionName];
+  }
+  return null;
+}
+var EXTENSIONS = {
+  KHR_BINARY_GLTF: "KHR_binary_glTF",
+  KHR_DRACO_MESH_COMPRESSION: "KHR_draco_mesh_compression",
+  KHR_LIGHTS_PUNCTUAL: "KHR_lights_punctual",
+  KHR_MATERIALS_CLEARCOAT: "KHR_materials_clearcoat",
+  KHR_MATERIALS_DIFFUSE_ROUGHNESS: "KHR_materials_diffuse_roughness",
+  KHR_MATERIALS_DISPERSION: "KHR_materials_dispersion",
+  KHR_MATERIALS_IOR: "KHR_materials_ior",
+  KHR_MATERIALS_SHEEN: "KHR_materials_sheen",
+  KHR_MATERIALS_SPECULAR: "KHR_materials_specular",
+  KHR_MATERIALS_TRANSMISSION: "KHR_materials_transmission",
+  KHR_MATERIALS_IRIDESCENCE: "KHR_materials_iridescence",
+  KHR_MATERIALS_ANISOTROPY: "KHR_materials_anisotropy",
+  KHR_MATERIALS_UNLIT: "KHR_materials_unlit",
+  KHR_MATERIALS_VOLUME: "KHR_materials_volume",
+  KHR_TEXTURE_BASISU: "KHR_texture_basisu",
+  KHR_TEXTURE_TRANSFORM: "KHR_texture_transform",
+  KHR_MESH_QUANTIZATION: "KHR_mesh_quantization",
+  KHR_MATERIALS_EMISSIVE_STRENGTH: "KHR_materials_emissive_strength",
+  EXT_MATERIALS_BUMP: "EXT_materials_bump",
+  EXT_TEXTURE_WEBP: "EXT_texture_webp",
+  EXT_TEXTURE_AVIF: "EXT_texture_avif",
+  EXT_MESHOPT_COMPRESSION: "EXT_meshopt_compression",
+  KHR_MESHOPT_COMPRESSION: "KHR_meshopt_compression",
+  EXT_MESH_GPU_INSTANCING: "EXT_mesh_gpu_instancing"
+};
+var GLTFLightsExtension = class {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_LIGHTS_PUNCTUAL;
+    this.cache = { refs: {}, uses: {} };
+  }
+  _markDefs() {
+    const parser = this.parser;
+    const nodeDefs = this.parser.json.nodes || [];
+    for (let nodeIndex = 0, nodeLength = nodeDefs.length; nodeIndex < nodeLength; nodeIndex++) {
+      const nodeDef = nodeDefs[nodeIndex];
+      if (nodeDef.extensions && nodeDef.extensions[this.name] && nodeDef.extensions[this.name].light !== void 0) {
+        parser._addNodeRef(this.cache, nodeDef.extensions[this.name].light);
+      }
+    }
+  }
+  _loadLight(lightIndex) {
+    const parser = this.parser;
+    const cacheKey = "light:" + lightIndex;
+    let dependency = parser.cache.get(cacheKey);
+    if (dependency) return dependency;
+    const json = parser.json;
+    const extensions = json.extensions && json.extensions[this.name] || {};
+    const lightDefs = extensions.lights || [];
+    const lightDef = lightDefs[lightIndex];
+    let lightNode;
+    const color = new Color(16777215);
+    if (lightDef.color !== void 0) color.setRGB(lightDef.color[0], lightDef.color[1], lightDef.color[2], LinearSRGBColorSpace);
+    const range = lightDef.range !== void 0 ? lightDef.range : 0;
+    switch (lightDef.type) {
+      case "directional":
+        lightNode = new DirectionalLight(color);
+        lightNode.target.position.set(0, 0, -1);
+        lightNode.add(lightNode.target);
+        break;
+      case "point":
+        lightNode = new PointLight(color);
+        lightNode.distance = range;
+        break;
+      case "spot":
+        lightNode = new SpotLight(color);
+        lightNode.distance = range;
+        lightDef.spot = lightDef.spot || {};
+        lightDef.spot.innerConeAngle = lightDef.spot.innerConeAngle !== void 0 ? lightDef.spot.innerConeAngle : 0;
+        lightDef.spot.outerConeAngle = lightDef.spot.outerConeAngle !== void 0 ? lightDef.spot.outerConeAngle : Math.PI / 4;
+        lightNode.angle = lightDef.spot.outerConeAngle;
+        lightNode.penumbra = 1 - lightDef.spot.innerConeAngle / lightDef.spot.outerConeAngle;
+        lightNode.target.position.set(0, 0, -1);
+        lightNode.add(lightNode.target);
+        break;
+      default:
+        throw new Error("THREE.GLTFLoader: Unexpected light type: " + lightDef.type);
+    }
+    lightNode.position.set(0, 0, 0);
+    assignExtrasToUserData(lightNode, lightDef);
+    if (lightDef.intensity !== void 0) lightNode.intensity = lightDef.intensity;
+    lightNode.name = parser.createUniqueName(lightDef.name || "light_" + lightIndex);
+    dependency = Promise.resolve(lightNode);
+    parser.cache.add(cacheKey, dependency);
+    return dependency;
+  }
+  getDependency(type, index) {
+    if (type !== "light") return;
+    return this._loadLight(index);
+  }
+  createNodeAttachment(nodeIndex) {
+    const self2 = this;
+    const parser = this.parser;
+    const json = parser.json;
+    const nodeDef = json.nodes[nodeIndex];
+    const lightDef = nodeDef.extensions && nodeDef.extensions[this.name] || {};
+    const lightIndex = lightDef.light;
+    if (lightIndex === void 0) return null;
+    return this._loadLight(lightIndex).then(function(light) {
+      return parser._getNodeRef(self2.cache, lightIndex, light);
+    });
+  }
+};
+var GLTFMaterialsUnlitExtension = class {
+  constructor() {
+    this.name = EXTENSIONS.KHR_MATERIALS_UNLIT;
+  }
+  getMaterialType() {
+    return MeshBasicMaterial;
+  }
+  extendParams(materialParams, materialDef, parser) {
+    const pending = [];
+    materialParams.color = new Color(1, 1, 1);
+    materialParams.opacity = 1;
+    const metallicRoughness = materialDef.pbrMetallicRoughness;
+    if (metallicRoughness) {
+      if (Array.isArray(metallicRoughness.baseColorFactor)) {
+        const array = metallicRoughness.baseColorFactor;
+        materialParams.color.setRGB(array[0], array[1], array[2], LinearSRGBColorSpace);
+        materialParams.opacity = array[3];
+      }
+      if (metallicRoughness.baseColorTexture !== void 0) {
+        pending.push(parser.assignTexture(materialParams, "map", metallicRoughness.baseColorTexture, SRGBColorSpace));
+      }
+    }
+    return Promise.all(pending);
+  }
+};
+var GLTFMaterialsEmissiveStrengthExtension = class {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_MATERIALS_EMISSIVE_STRENGTH;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    if (extension.emissiveStrength !== void 0) {
+      materialParams.emissiveIntensity = extension.emissiveStrength;
+    }
+    return Promise.resolve();
+  }
+};
+var GLTFMaterialsClearcoatExtension = class {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_MATERIALS_CLEARCOAT;
+  }
+  getMaterialType(materialIndex) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    return extension !== null ? MeshPhysicalMaterial : null;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    const pending = [];
+    if (extension.clearcoatFactor !== void 0) {
+      materialParams.clearcoat = extension.clearcoatFactor;
+    }
+    if (extension.clearcoatTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "clearcoatMap", extension.clearcoatTexture));
+    }
+    if (extension.clearcoatRoughnessFactor !== void 0) {
+      materialParams.clearcoatRoughness = extension.clearcoatRoughnessFactor;
+    }
+    if (extension.clearcoatRoughnessTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "clearcoatRoughnessMap", extension.clearcoatRoughnessTexture));
+    }
+    if (extension.clearcoatNormalTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "clearcoatNormalMap", extension.clearcoatNormalTexture));
+      if (extension.clearcoatNormalTexture.scale !== void 0) {
+        const scale = extension.clearcoatNormalTexture.scale;
+        materialParams.clearcoatNormalScale = new Vector2(scale, scale);
+      }
+    }
+    return Promise.all(pending);
+  }
+};
+var GLTFMaterialsDiffuseRoughnessExtension = class {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_MATERIALS_DIFFUSE_ROUGHNESS;
+  }
+  getMaterialType(materialIndex) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    return extension !== null ? MeshPhysicalMaterial : null;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    const pending = [];
+    materialParams.diffuseRoughness = extension.diffuseRoughnessFactor !== void 0 ? extension.diffuseRoughnessFactor : 0;
+    if (extension.diffuseRoughnessTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "diffuseRoughnessMap", extension.diffuseRoughnessTexture));
+    }
+    return Promise.all(pending);
+  }
+};
+var GLTFMaterialsDispersionExtension = class {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_MATERIALS_DISPERSION;
+  }
+  getMaterialType(materialIndex) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    return extension !== null ? MeshPhysicalMaterial : null;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    materialParams.dispersion = extension.dispersion !== void 0 ? extension.dispersion : 0;
+    return Promise.resolve();
+  }
+};
+var GLTFMaterialsIridescenceExtension = class {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_MATERIALS_IRIDESCENCE;
+  }
+  getMaterialType(materialIndex) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    return extension !== null ? MeshPhysicalMaterial : null;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    const pending = [];
+    if (extension.iridescenceFactor !== void 0) {
+      materialParams.iridescence = extension.iridescenceFactor;
+    }
+    if (extension.iridescenceTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "iridescenceMap", extension.iridescenceTexture));
+    }
+    if (extension.iridescenceIor !== void 0) {
+      materialParams.iridescenceIOR = extension.iridescenceIor;
+    }
+    if (extension.iridescenceThicknessMinimum !== void 0) {
+      materialParams.iridescenceThicknessMinimum = extension.iridescenceThicknessMinimum;
+    }
+    if (extension.iridescenceThicknessMaximum !== void 0) {
+      materialParams.iridescenceThicknessMaximum = extension.iridescenceThicknessMaximum;
+    }
+    if (extension.iridescenceThicknessTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "iridescenceThicknessMap", extension.iridescenceThicknessTexture));
+    }
+    return Promise.all(pending);
+  }
+};
+var GLTFMaterialsSheenExtension = class {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_MATERIALS_SHEEN;
+  }
+  getMaterialType(materialIndex) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    return extension !== null ? MeshPhysicalMaterial : null;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    const pending = [];
+    materialParams.sheenColor = new Color(0, 0, 0);
+    materialParams.sheenRoughness = 0;
+    materialParams.sheen = 1;
+    if (extension.sheenColorFactor !== void 0) {
+      const colorFactor = extension.sheenColorFactor;
+      materialParams.sheenColor.setRGB(colorFactor[0], colorFactor[1], colorFactor[2], LinearSRGBColorSpace);
+    }
+    if (extension.sheenRoughnessFactor !== void 0) {
+      materialParams.sheenRoughness = extension.sheenRoughnessFactor;
+    }
+    if (extension.sheenColorTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "sheenColorMap", extension.sheenColorTexture, SRGBColorSpace));
+    }
+    if (extension.sheenRoughnessTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "sheenRoughnessMap", extension.sheenRoughnessTexture));
+    }
+    return Promise.all(pending);
+  }
+};
+var GLTFMaterialsTransmissionExtension = class {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_MATERIALS_TRANSMISSION;
+  }
+  getMaterialType(materialIndex) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    return extension !== null ? MeshPhysicalMaterial : null;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    const pending = [];
+    if (extension.transmissionFactor !== void 0) {
+      materialParams.transmission = extension.transmissionFactor;
+    }
+    if (extension.transmissionTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "transmissionMap", extension.transmissionTexture));
+    }
+    return Promise.all(pending);
+  }
+};
+var GLTFMaterialsVolumeExtension = class {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_MATERIALS_VOLUME;
+  }
+  getMaterialType(materialIndex) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    return extension !== null ? MeshPhysicalMaterial : null;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    const pending = [];
+    materialParams.thickness = extension.thicknessFactor !== void 0 ? extension.thicknessFactor : 0;
+    if (extension.thicknessTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "thicknessMap", extension.thicknessTexture));
+    }
+    materialParams.attenuationDistance = extension.attenuationDistance || Infinity;
+    const colorArray = extension.attenuationColor || [1, 1, 1];
+    materialParams.attenuationColor = new Color().setRGB(colorArray[0], colorArray[1], colorArray[2], LinearSRGBColorSpace);
+    return Promise.all(pending);
+  }
+};
+var GLTFMaterialsIorExtension = class {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_MATERIALS_IOR;
+  }
+  getMaterialType(materialIndex) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    return extension !== null ? MeshPhysicalMaterial : null;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    materialParams.ior = extension.ior !== void 0 ? extension.ior : 1.5;
+    if (materialParams.ior === 0) materialParams.ior = 1e3;
+    return Promise.resolve();
+  }
+};
+var GLTFMaterialsSpecularExtension = class {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_MATERIALS_SPECULAR;
+  }
+  getMaterialType(materialIndex) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    return extension !== null ? MeshPhysicalMaterial : null;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    const pending = [];
+    materialParams.specularIntensity = extension.specularFactor !== void 0 ? extension.specularFactor : 1;
+    if (extension.specularTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "specularIntensityMap", extension.specularTexture));
+    }
+    const colorArray = extension.specularColorFactor || [1, 1, 1];
+    materialParams.specularColor = new Color().setRGB(colorArray[0], colorArray[1], colorArray[2], LinearSRGBColorSpace);
+    if (extension.specularColorTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "specularColorMap", extension.specularColorTexture, SRGBColorSpace));
+    }
+    return Promise.all(pending);
+  }
+};
+var GLTFMaterialsBumpExtension = class {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.EXT_MATERIALS_BUMP;
+  }
+  getMaterialType(materialIndex) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    return extension !== null ? MeshPhysicalMaterial : null;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    const pending = [];
+    materialParams.bumpScale = extension.bumpFactor !== void 0 ? extension.bumpFactor : 1;
+    if (extension.bumpTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "bumpMap", extension.bumpTexture));
+    }
+    return Promise.all(pending);
+  }
+};
+var GLTFMaterialsAnisotropyExtension = class {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_MATERIALS_ANISOTROPY;
+  }
+  getMaterialType(materialIndex) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    return extension !== null ? MeshPhysicalMaterial : null;
+  }
+  extendMaterialParams(materialIndex, materialParams) {
+    const extension = getMaterialExtension(this.parser, materialIndex, this.name);
+    if (extension === null) return Promise.resolve();
+    const pending = [];
+    if (extension.anisotropyStrength !== void 0) {
+      materialParams.anisotropy = extension.anisotropyStrength;
+    }
+    if (extension.anisotropyRotation !== void 0) {
+      materialParams.anisotropyRotation = extension.anisotropyRotation;
+    }
+    if (extension.anisotropyTexture !== void 0) {
+      pending.push(this.parser.assignTexture(materialParams, "anisotropyMap", extension.anisotropyTexture));
+    }
+    return Promise.all(pending);
+  }
+};
+var GLTFTextureBasisUExtension = class {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.KHR_TEXTURE_BASISU;
+  }
+  loadTexture(textureIndex) {
+    const parser = this.parser;
+    const json = parser.json;
+    const textureDef = json.textures[textureIndex];
+    if (!textureDef.extensions || !textureDef.extensions[this.name]) {
+      return null;
+    }
+    const extension = textureDef.extensions[this.name];
+    const loader = parser.options.ktx2Loader;
+    if (!loader) {
+      if (json.extensionsRequired && json.extensionsRequired.indexOf(this.name) >= 0) {
+        throw new Error("THREE.GLTFLoader: setKTX2Loader must be called before loading KTX2 textures");
+      } else {
+        return null;
+      }
+    }
+    return parser.loadTextureImage(textureIndex, extension.source, loader);
+  }
+};
+var GLTFTextureWebPExtension = class {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.EXT_TEXTURE_WEBP;
+  }
+  loadTexture(textureIndex) {
+    const name = this.name;
+    const parser = this.parser;
+    const json = parser.json;
+    const textureDef = json.textures[textureIndex];
+    if (!textureDef.extensions || !textureDef.extensions[name]) {
+      return null;
+    }
+    const extension = textureDef.extensions[name];
+    const source = json.images[extension.source];
+    let loader = parser.textureLoader;
+    if (source.uri) {
+      const handler = parser.options.manager.getHandler(source.uri);
+      if (handler !== null) loader = handler;
+    }
+    return parser.loadTextureImage(textureIndex, extension.source, loader);
+  }
+};
+var GLTFTextureAVIFExtension = class {
+  constructor(parser) {
+    this.parser = parser;
+    this.name = EXTENSIONS.EXT_TEXTURE_AVIF;
+  }
+  loadTexture(textureIndex) {
+    const name = this.name;
+    const parser = this.parser;
+    const json = parser.json;
+    const textureDef = json.textures[textureIndex];
+    if (!textureDef.extensions || !textureDef.extensions[name]) {
+      return null;
+    }
+    const extension = textureDef.extensions[name];
+    const source = json.images[extension.source];
+    let loader = parser.textureLoader;
+    if (source.uri) {
+      const handler = parser.options.manager.getHandler(source.uri);
+      if (handler !== null) loader = handler;
+    }
+    return parser.loadTextureImage(textureIndex, extension.source, loader);
+  }
+};
+var GLTFMeshoptCompression = class {
+  constructor(parser, name) {
+    this.name = name;
+    this.parser = parser;
+  }
+  loadBufferView(index) {
+    const json = this.parser.json;
+    const bufferView = json.bufferViews[index];
+    if (bufferView.extensions && bufferView.extensions[this.name]) {
+      const extensionDef = bufferView.extensions[this.name];
+      const buffer = this.parser.getDependency("buffer", extensionDef.buffer);
+      const decoder = this.parser.options.meshoptDecoder;
+      if (!decoder || !decoder.supported) {
+        if (json.extensionsRequired && json.extensionsRequired.indexOf(this.name) >= 0) {
+          throw new Error("THREE.GLTFLoader: setMeshoptDecoder must be called before loading compressed files");
+        } else {
+          return null;
+        }
+      }
+      return buffer.then(function(res) {
+        const byteOffset = extensionDef.byteOffset || 0;
+        const byteLength = extensionDef.byteLength || 0;
+        const count = extensionDef.count;
+        const stride = extensionDef.byteStride;
+        const source = new Uint8Array(res, byteOffset, byteLength);
+        if (decoder.decodeGltfBufferAsync) {
+          return decoder.decodeGltfBufferAsync(count, stride, source, extensionDef.mode, extensionDef.filter).then(function(res2) {
+            return res2.buffer;
+          });
+        } else {
+          return decoder.ready.then(function() {
+            const result = new ArrayBuffer(count * stride);
+            decoder.decodeGltfBuffer(new Uint8Array(result), count, stride, source, extensionDef.mode, extensionDef.filter);
+            return result;
+          });
+        }
+      });
+    } else {
+      return null;
+    }
+  }
+};
+var GLTFMeshGpuInstancing = class {
+  constructor(parser) {
+    this.name = EXTENSIONS.EXT_MESH_GPU_INSTANCING;
+    this.parser = parser;
+  }
+  createNodeMesh(nodeIndex) {
+    const json = this.parser.json;
+    const nodeDef = json.nodes[nodeIndex];
+    if (!nodeDef.extensions || !nodeDef.extensions[this.name] || nodeDef.mesh === void 0) {
+      return null;
+    }
+    const meshDef = json.meshes[nodeDef.mesh];
+    for (const primitive of meshDef.primitives) {
+      if (primitive.mode !== WEBGL_CONSTANTS.TRIANGLES && primitive.mode !== WEBGL_CONSTANTS.TRIANGLE_STRIP && primitive.mode !== WEBGL_CONSTANTS.TRIANGLE_FAN && primitive.mode !== void 0) {
+        return null;
+      }
+    }
+    const extensionDef = nodeDef.extensions[this.name];
+    const attributesDef = extensionDef.attributes;
+    const pending = [];
+    const attributes = {};
+    for (const key in attributesDef) {
+      pending.push(this.parser.getDependency("accessor", attributesDef[key]).then((accessor) => {
+        attributes[key] = accessor;
+        return attributes[key];
+      }));
+    }
+    if (pending.length < 1) {
+      return null;
+    }
+    pending.push(this.parser.createNodeMesh(nodeIndex));
+    return Promise.all(pending).then((results) => {
+      const nodeObject = results.pop();
+      const meshes = nodeObject.isGroup ? nodeObject.children : [nodeObject];
+      const count = results[0].count;
+      const instancedMeshes = [];
+      for (const mesh of meshes) {
+        const m = new Matrix4();
+        const p = new Vector3();
+        const q = new Quaternion();
+        const s = new Vector3(1, 1, 1);
+        const instancedMesh = new InstancedMesh(mesh.geometry, mesh.material, count);
+        for (let i = 0; i < count; i++) {
+          if (attributes.TRANSLATION) {
+            p.fromBufferAttribute(attributes.TRANSLATION, i);
+          }
+          if (attributes.ROTATION) {
+            q.fromBufferAttribute(attributes.ROTATION, i);
+          }
+          if (attributes.SCALE) {
+            s.fromBufferAttribute(attributes.SCALE, i);
+          }
+          instancedMesh.setMatrixAt(i, m.compose(p, q, s));
+        }
+        let instanceGeometry = null;
+        for (const attributeName in attributes) {
+          if (attributeName === "_COLOR_0") {
+            const attr = attributes[attributeName];
+            instancedMesh.instanceColor = new InstancedBufferAttribute(attr.array, attr.itemSize, attr.normalized);
+          } else if (attributeName !== "TRANSLATION" && attributeName !== "ROTATION" && attributeName !== "SCALE") {
+            if (instanceGeometry === null) {
+              const source = instancedMesh.geometry;
+              instanceGeometry = new BufferGeometry();
+              instanceGeometry.name = source.name;
+              for (const name in source.attributes) instanceGeometry.setAttribute(name, source.attributes[name]);
+              for (const name in source.morphAttributes) instanceGeometry.morphAttributes[name] = source.morphAttributes[name];
+              if (source.index !== null) instanceGeometry.setIndex(source.index);
+              instanceGeometry.morphTargetsRelative = source.morphTargetsRelative;
+              for (const group of source.groups) instanceGeometry.addGroup(group.start, group.count, group.materialIndex);
+              if (source.boundingBox !== null) instanceGeometry.boundingBox = source.boundingBox.clone();
+              if (source.boundingSphere !== null) instanceGeometry.boundingSphere = source.boundingSphere.clone();
+              instanceGeometry.drawRange.start = source.drawRange.start;
+              instanceGeometry.drawRange.count = source.drawRange.count;
+              instanceGeometry.userData = Object.assign({}, source.userData);
+              instancedMesh.geometry = instanceGeometry;
+            }
+            const attr = attributes[attributeName];
+            instanceGeometry.setAttribute(attributeName, new InstancedBufferAttribute(attr.array, attr.itemSize, attr.normalized));
+          }
+        }
+        Object3D.prototype.copy.call(instancedMesh, mesh);
+        this.parser.assignFinalMaterial(instancedMesh);
+        instancedMeshes.push(instancedMesh);
+      }
+      if (nodeObject.isGroup) {
+        nodeObject.clear();
+        nodeObject.add(...instancedMeshes);
+        return nodeObject;
+      }
+      return instancedMeshes[0];
+    });
+  }
+};
+var BINARY_EXTENSION_HEADER_MAGIC = "glTF";
+var BINARY_EXTENSION_HEADER_LENGTH = 12;
+var BINARY_EXTENSION_CHUNK_TYPES = { JSON: 1313821514, BIN: 5130562 };
+var GLTFBinaryExtension = class {
+  constructor(data) {
+    this.name = EXTENSIONS.KHR_BINARY_GLTF;
+    this.content = null;
+    this.body = null;
+    const headerView = new DataView(data, 0, BINARY_EXTENSION_HEADER_LENGTH);
+    const textDecoder = new TextDecoder();
+    this.header = {
+      magic: textDecoder.decode(new Uint8Array(data.slice(0, 4))),
+      version: headerView.getUint32(4, true),
+      length: headerView.getUint32(8, true)
+    };
+    if (this.header.magic !== BINARY_EXTENSION_HEADER_MAGIC) {
+      throw new Error("THREE.GLTFLoader: Unsupported glTF-Binary header.");
+    } else if (this.header.version < 2) {
+      throw new Error("THREE.GLTFLoader: Legacy binary file detected.");
+    }
+    const chunkContentsLength = this.header.length - BINARY_EXTENSION_HEADER_LENGTH;
+    const chunkView = new DataView(data, BINARY_EXTENSION_HEADER_LENGTH);
+    let chunkIndex = 0;
+    while (chunkIndex < chunkContentsLength) {
+      const chunkLength = chunkView.getUint32(chunkIndex, true);
+      chunkIndex += 4;
+      const chunkType = chunkView.getUint32(chunkIndex, true);
+      chunkIndex += 4;
+      if (chunkType === BINARY_EXTENSION_CHUNK_TYPES.JSON) {
+        const contentArray = new Uint8Array(data, BINARY_EXTENSION_HEADER_LENGTH + chunkIndex, chunkLength);
+        this.content = textDecoder.decode(contentArray);
+      } else if (chunkType === BINARY_EXTENSION_CHUNK_TYPES.BIN) {
+        const byteOffset = BINARY_EXTENSION_HEADER_LENGTH + chunkIndex;
+        this.body = data.slice(byteOffset, byteOffset + chunkLength);
+      }
+      chunkIndex += chunkLength;
+    }
+    if (this.content === null) {
+      throw new Error("THREE.GLTFLoader: JSON content not found.");
+    }
+  }
+};
+var GLTFDracoMeshCompressionExtension = class {
+  constructor(json, dracoLoader) {
+    if (!dracoLoader) {
+      throw new Error("THREE.GLTFLoader: No DRACOLoader instance provided.");
+    }
+    this.name = EXTENSIONS.KHR_DRACO_MESH_COMPRESSION;
+    this.json = json;
+    this.dracoLoader = dracoLoader;
+    this.dracoLoader.preload();
+  }
+  decodePrimitive(primitive, parser) {
+    const json = this.json;
+    const dracoLoader = this.dracoLoader;
+    const bufferViewIndex = primitive.extensions[this.name].bufferView;
+    const gltfAttributeMap = primitive.extensions[this.name].attributes;
+    const threeAttributeMap = {};
+    const attributeNormalizedMap = {};
+    const attributeTypeMap = {};
+    for (const attributeName in gltfAttributeMap) {
+      const threeAttributeName = ATTRIBUTES[attributeName] || attributeName.toLowerCase();
+      threeAttributeMap[threeAttributeName] = gltfAttributeMap[attributeName];
+    }
+    for (const attributeName in primitive.attributes) {
+      const threeAttributeName = ATTRIBUTES[attributeName] || attributeName.toLowerCase();
+      if (gltfAttributeMap[attributeName] !== void 0) {
+        const accessorDef = json.accessors[primitive.attributes[attributeName]];
+        const componentType = WEBGL_COMPONENT_TYPES[accessorDef.componentType];
+        attributeTypeMap[threeAttributeName] = componentType.name;
+        attributeNormalizedMap[threeAttributeName] = accessorDef.normalized === true;
+      }
+    }
+    return parser.getDependency("bufferView", bufferViewIndex).then(function(bufferView) {
+      return new Promise(function(resolve, reject) {
+        dracoLoader.decodeDracoFile(bufferView, function(geometry) {
+          for (const attributeName in geometry.attributes) {
+            const attribute = geometry.attributes[attributeName];
+            const normalized = attributeNormalizedMap[attributeName];
+            if (normalized !== void 0) attribute.normalized = normalized;
+          }
+          resolve(geometry);
+        }, threeAttributeMap, attributeTypeMap, LinearSRGBColorSpace, reject);
+      });
+    });
+  }
+};
+var GLTFTextureTransformExtension = class {
+  constructor() {
+    this.name = EXTENSIONS.KHR_TEXTURE_TRANSFORM;
+  }
+  extendTexture(texture, transform) {
+    if ((transform.texCoord === void 0 || transform.texCoord === texture.channel) && transform.offset === void 0 && transform.rotation === void 0 && transform.scale === void 0) {
+      return texture;
+    }
+    texture = texture.clone();
+    if (transform.texCoord !== void 0) {
+      texture.channel = transform.texCoord;
+    }
+    if (transform.offset !== void 0) {
+      texture.offset.fromArray(transform.offset);
+    }
+    if (transform.rotation !== void 0) {
+      texture.rotation = transform.rotation;
+    }
+    if (transform.scale !== void 0) {
+      texture.repeat.fromArray(transform.scale);
+    }
+    if (transform.rotation !== void 0) {
+      const c = Math.cos(texture.rotation);
+      const s = Math.sin(texture.rotation);
+      texture.matrix.set(
+        texture.repeat.x * c,
+        texture.repeat.y * s,
+        texture.offset.x,
+        -texture.repeat.x * s,
+        texture.repeat.y * c,
+        texture.offset.y,
+        0,
+        0,
+        1
+      );
+      texture.matrixAutoUpdate = false;
+    }
+    texture.needsUpdate = true;
+    return texture;
+  }
+};
+var GLTFMeshQuantizationExtension = class {
+  constructor() {
+    this.name = EXTENSIONS.KHR_MESH_QUANTIZATION;
+  }
+};
+var GLTFCubicSplineInterpolant = class extends Interpolant {
+  constructor(parameterPositions, sampleValues, sampleSize, resultBuffer) {
+    super(parameterPositions, sampleValues, sampleSize, resultBuffer);
+  }
+  copySampleValue_(index) {
+    const result = this.resultBuffer, values = this.sampleValues, valueSize = this.valueSize, offset = index * valueSize * 3 + valueSize;
+    for (let i = 0; i !== valueSize; i++) {
+      result[i] = values[offset + i];
+    }
+    return result;
+  }
+  interpolate_(i1, t0, t, t1) {
+    const result = this.resultBuffer;
+    const values = this.sampleValues;
+    const stride = this.valueSize;
+    const stride2 = stride * 2;
+    const stride3 = stride * 3;
+    const td = t1 - t0;
+    const p = (t - t0) / td;
+    const pp = p * p;
+    const ppp = pp * p;
+    const offset1 = i1 * stride3;
+    const offset0 = offset1 - stride3;
+    const s2 = -2 * ppp + 3 * pp;
+    const s3 = ppp - pp;
+    const s0 = 1 - s2;
+    const s1 = s3 - pp + p;
+    for (let i = 0; i !== stride; i++) {
+      const p0 = values[offset0 + i + stride];
+      const m0 = values[offset0 + i + stride2] * td;
+      const p1 = values[offset1 + i + stride];
+      const m1 = values[offset1 + i] * td;
+      result[i] = s0 * p0 + s1 * m0 + s2 * p1 + s3 * m1;
+    }
+    return result;
+  }
+};
+var _quaternion = new Quaternion();
+var GLTFCubicSplineQuaternionInterpolant = class extends GLTFCubicSplineInterpolant {
+  interpolate_(i1, t0, t, t1) {
+    const result = super.interpolate_(i1, t0, t, t1);
+    _quaternion.fromArray(result).normalize().toArray(result);
+    return result;
+  }
+};
+var WEBGL_CONSTANTS = {
+  FLOAT: 5126,
+  //FLOAT_MAT2: 35674,
+  FLOAT_MAT3: 35675,
+  FLOAT_MAT4: 35676,
+  FLOAT_VEC2: 35664,
+  FLOAT_VEC3: 35665,
+  FLOAT_VEC4: 35666,
+  LINEAR: 9729,
+  REPEAT: 10497,
+  SAMPLER_2D: 35678,
+  POINTS: 0,
+  LINES: 1,
+  LINE_LOOP: 2,
+  LINE_STRIP: 3,
+  TRIANGLES: 4,
+  TRIANGLE_STRIP: 5,
+  TRIANGLE_FAN: 6,
+  UNSIGNED_BYTE: 5121,
+  UNSIGNED_SHORT: 5123
+};
+var WEBGL_COMPONENT_TYPES = {
+  5120: Int8Array,
+  5121: Uint8Array,
+  5122: Int16Array,
+  5123: Uint16Array,
+  5125: Uint32Array,
+  5126: Float32Array
+};
+var WEBGL_FILTERS = {
+  9728: NearestFilter,
+  9729: LinearFilter,
+  9984: NearestMipmapNearestFilter,
+  9985: LinearMipmapNearestFilter,
+  9986: NearestMipmapLinearFilter,
+  9987: LinearMipmapLinearFilter
+};
+var WEBGL_WRAPPINGS = {
+  33071: ClampToEdgeWrapping,
+  33648: MirroredRepeatWrapping,
+  10497: RepeatWrapping
+};
+var WEBGL_TYPE_SIZES = {
+  "SCALAR": 1,
+  "VEC2": 2,
+  "VEC3": 3,
+  "VEC4": 4,
+  "MAT2": 4,
+  "MAT3": 9,
+  "MAT4": 16
+};
+var ATTRIBUTES = {
+  POSITION: "position",
+  NORMAL: "normal",
+  TANGENT: "tangent",
+  TEXCOORD_0: "uv",
+  TEXCOORD_1: "uv1",
+  TEXCOORD_2: "uv2",
+  TEXCOORD_3: "uv3",
+  COLOR_0: "color",
+  WEIGHTS_0: "skinWeight",
+  JOINTS_0: "skinIndex"
+};
+var PATH_PROPERTIES = {
+  scale: "scale",
+  translation: "position",
+  rotation: "quaternion",
+  weights: "morphTargetInfluences"
+};
+var INTERPOLATION = {
+  CUBICSPLINE: void 0,
+  // We use a custom interpolant (GLTFCubicSplineInterpolation) for CUBICSPLINE tracks. Each
+  // keyframe track will be initialized with a default interpolation type, then modified.
+  LINEAR: InterpolateLinear,
+  STEP: InterpolateDiscrete
+};
+var ALPHA_MODES = {
+  OPAQUE: "OPAQUE",
+  MASK: "MASK",
+  BLEND: "BLEND"
+};
+function createDefaultMaterial(cache2) {
+  if (cache2["DefaultMaterial"] === void 0) {
+    cache2["DefaultMaterial"] = new MeshStandardMaterial({
+      color: 16777215,
+      emissive: 0,
+      metalness: 1,
+      roughness: 1,
+      transparent: false,
+      depthTest: true,
+      side: FrontSide
+    });
+  }
+  return cache2["DefaultMaterial"];
+}
+function addUnknownExtensionsToUserData(knownExtensions, object, objectDef) {
+  for (const name in objectDef.extensions) {
+    if (knownExtensions[name] === void 0) {
+      object.userData.gltfExtensions = object.userData.gltfExtensions || {};
+      object.userData.gltfExtensions[name] = objectDef.extensions[name];
+    }
+  }
+}
+function assignExtrasToUserData(object, gltfDef) {
+  if (gltfDef.extras !== void 0) {
+    if (typeof gltfDef.extras === "object") {
+      Object.assign(object.userData, gltfDef.extras);
+    } else {
+      console.warn("THREE.GLTFLoader: Ignoring primitive type .extras, " + gltfDef.extras);
+    }
+  }
+}
+function addMorphTargets(geometry, targets, parser) {
+  let hasMorphPosition = false;
+  let hasMorphNormal = false;
+  let hasMorphColor = false;
+  for (let i = 0, il = targets.length; i < il; i++) {
+    const target = targets[i];
+    if (target.POSITION !== void 0) hasMorphPosition = true;
+    if (target.NORMAL !== void 0) hasMorphNormal = true;
+    if (target.COLOR_0 !== void 0) hasMorphColor = true;
+    if (hasMorphPosition && hasMorphNormal && hasMorphColor) break;
+  }
+  if (!hasMorphPosition && !hasMorphNormal && !hasMorphColor) return Promise.resolve(geometry);
+  const pendingPositionAccessors = [];
+  const pendingNormalAccessors = [];
+  const pendingColorAccessors = [];
+  for (let i = 0, il = targets.length; i < il; i++) {
+    const target = targets[i];
+    if (hasMorphPosition) {
+      const pendingAccessor = target.POSITION !== void 0 ? parser.getDependency("accessor", target.POSITION) : geometry.attributes.position;
+      pendingPositionAccessors.push(pendingAccessor);
+    }
+    if (hasMorphNormal) {
+      const pendingAccessor = target.NORMAL !== void 0 ? parser.getDependency("accessor", target.NORMAL) : geometry.attributes.normal;
+      pendingNormalAccessors.push(pendingAccessor);
+    }
+    if (hasMorphColor) {
+      const pendingAccessor = target.COLOR_0 !== void 0 ? parser.getDependency("accessor", target.COLOR_0) : geometry.attributes.color;
+      pendingColorAccessors.push(pendingAccessor);
+    }
+  }
+  return Promise.all([
+    Promise.all(pendingPositionAccessors),
+    Promise.all(pendingNormalAccessors),
+    Promise.all(pendingColorAccessors)
+  ]).then(function(accessors) {
+    const morphPositions = accessors[0];
+    const morphNormals = accessors[1];
+    const morphColors = accessors[2];
+    if (hasMorphPosition) geometry.morphAttributes.position = morphPositions;
+    if (hasMorphNormal) geometry.morphAttributes.normal = morphNormals;
+    if (hasMorphColor) geometry.morphAttributes.color = morphColors;
+    geometry.morphTargetsRelative = true;
+    return geometry;
+  });
+}
+function updateMorphTargets(mesh, meshDef) {
+  mesh.updateMorphTargets();
+  if (meshDef.weights !== void 0) {
+    for (let i = 0, il = meshDef.weights.length; i < il; i++) {
+      mesh.morphTargetInfluences[i] = meshDef.weights[i];
+    }
+  }
+  if (meshDef.extras && Array.isArray(meshDef.extras.targetNames)) {
+    const targetNames = meshDef.extras.targetNames;
+    if (mesh.morphTargetInfluences.length === targetNames.length) {
+      mesh.morphTargetDictionary = {};
+      for (let i = 0, il = targetNames.length; i < il; i++) {
+        mesh.morphTargetDictionary[targetNames[i]] = i;
+      }
+    } else {
+      console.warn("THREE.GLTFLoader: Invalid extras.targetNames length. Ignoring names.");
+    }
+  }
+}
+function createPrimitiveKey(primitiveDef) {
+  let geometryKey;
+  const dracoExtension = primitiveDef.extensions && primitiveDef.extensions[EXTENSIONS.KHR_DRACO_MESH_COMPRESSION];
+  if (dracoExtension) {
+    geometryKey = "draco:" + dracoExtension.bufferView + ":" + dracoExtension.indices + ":" + createAttributesKey(dracoExtension.attributes);
+  } else {
+    geometryKey = primitiveDef.indices + ":" + createAttributesKey(primitiveDef.attributes) + ":" + primitiveDef.mode;
+  }
+  if (primitiveDef.targets !== void 0) {
+    for (let i = 0, il = primitiveDef.targets.length; i < il; i++) {
+      geometryKey += ":" + createAttributesKey(primitiveDef.targets[i]);
+    }
+  }
+  return geometryKey;
+}
+function createAttributesKey(attributes) {
+  let attributesKey = "";
+  const keys = Object.keys(attributes).sort();
+  for (let i = 0, il = keys.length; i < il; i++) {
+    attributesKey += keys[i] + ":" + attributes[keys[i]] + ";";
+  }
+  return attributesKey;
+}
+function getNormalizedComponentScale(constructor) {
+  switch (constructor) {
+    case Int8Array:
+      return 1 / 127;
+    case Uint8Array:
+      return 1 / 255;
+    case Int16Array:
+      return 1 / 32767;
+    case Uint16Array:
+      return 1 / 65535;
+    default:
+      throw new Error("THREE.GLTFLoader: Unsupported normalized accessor component type.");
+  }
+}
+function getImageURIMimeType(uri) {
+  if (uri.search(/\.jpe?g($|\?)/i) > 0 || uri.search(/^data\:image\/jpeg/) === 0) return "image/jpeg";
+  if (uri.search(/\.webp($|\?)/i) > 0 || uri.search(/^data\:image\/webp/) === 0) return "image/webp";
+  if (uri.search(/\.ktx2($|\?)/i) > 0 || uri.search(/^data\:image\/ktx2/) === 0) return "image/ktx2";
+  return "image/png";
+}
+var _identityMatrix2 = new Matrix4();
+var GLTFParser = class {
+  constructor(json = {}, options = {}) {
+    this.json = json;
+    this.extensions = {};
+    this.plugins = {};
+    this.options = options;
+    this.cache = new GLTFRegistry();
+    this.associations = /* @__PURE__ */ new Map();
+    this.primitiveCache = {};
+    this.nodeCache = {};
+    this.meshCache = { refs: {}, uses: {} };
+    this.cameraCache = { refs: {}, uses: {} };
+    this.lightCache = { refs: {}, uses: {} };
+    this.sourceCache = {};
+    this.textureCache = {};
+    this.nodeNamesUsed = {};
+    let isSafari = false;
+    let safariVersion = -1;
+    let isFirefox = false;
+    let firefoxVersion = -1;
+    if (typeof navigator !== "undefined" && typeof navigator.userAgent !== "undefined") {
+      const userAgent = navigator.userAgent;
+      isSafari = /^((?!chrome|android).)*safari/i.test(userAgent) === true;
+      const safariMatch = userAgent.match(/Version\/(\d+)/);
+      safariVersion = isSafari && safariMatch ? parseInt(safariMatch[1], 10) : -1;
+      isFirefox = userAgent.indexOf("Firefox") > -1;
+      firefoxVersion = isFirefox ? userAgent.match(/Firefox\/([0-9]+)\./)[1] : -1;
+    }
+    if (typeof createImageBitmap === "undefined" || isSafari && safariVersion < 17 || isFirefox && firefoxVersion < 98) {
+      this.textureLoader = new TextureLoader(this.options.manager);
+      this.textureLoader.setPriority(this.options.priority);
+      this.textureLoader.setCache(this.options.cache);
+    } else {
+      this.textureLoader = new ImageBitmapLoader(this.options.manager);
+      this.textureLoader.setPriority(this.options.priority);
+      this.textureLoader.setCache(this.options.cache);
+    }
+    this.textureLoader.setCrossOrigin(this.options.crossOrigin);
+    this.textureLoader.setWithCredentials(this.options.withCredentials);
+    this.textureLoader.setRequestHeader(this.options.requestHeader);
+    this.fileLoader = new FileLoader(this.options.manager);
+    this.fileLoader.setPriority(this.options.priority);
+    this.fileLoader.setCache(this.options.cache);
+    this.fileLoader.setResponseType("arraybuffer");
+    if (this.options.withCredentials || this.options.crossOrigin === "use-credentials") {
+      this.fileLoader.setWithCredentials(true);
+    }
+  }
+  setExtensions(extensions) {
+    this.extensions = extensions;
+  }
+  setPlugins(plugins) {
+    this.plugins = plugins;
+  }
+  parse(onLoad, onError) {
+    const parser = this;
+    const json = this.json;
+    const extensions = this.extensions;
+    this.cache.removeAll();
+    this.nodeCache = {};
+    this._invokeAll(function(ext) {
+      return ext._markDefs && ext._markDefs();
+    });
+    Promise.all(this._invokeAll(function(ext) {
+      return ext.beforeRoot && ext.beforeRoot();
+    })).then(function() {
+      return Promise.all([
+        parser.getDependencies("scene"),
+        parser.getDependencies("animation"),
+        parser.getDependencies("camera")
+      ]);
+    }).then(function(dependencies) {
+      const result = {
+        scene: dependencies[0][json.scene || 0],
+        scenes: dependencies[0],
+        animations: dependencies[1],
+        cameras: dependencies[2],
+        asset: json.asset,
+        parser,
+        userData: {}
+      };
+      addUnknownExtensionsToUserData(extensions, result, json);
+      assignExtrasToUserData(result, json);
+      return Promise.all(parser._invokeAll(function(ext) {
+        return ext.afterRoot && ext.afterRoot(result);
+      })).then(function() {
+        for (const scene of result.scenes) {
+          scene.updateMatrixWorld();
+        }
+        onLoad(result);
+      });
+    }).catch(onError);
+  }
+  /**
+   * Marks the special nodes/meshes in json for efficient parse.
+   *
+   * @private
+   */
+  _markDefs() {
+    const nodeDefs = this.json.nodes || [];
+    const skinDefs = this.json.skins || [];
+    const meshDefs = this.json.meshes || [];
+    for (let skinIndex = 0, skinLength = skinDefs.length; skinIndex < skinLength; skinIndex++) {
+      const joints = skinDefs[skinIndex].joints;
+      for (let i = 0, il = joints.length; i < il; i++) {
+        nodeDefs[joints[i]].isBone = true;
+      }
+    }
+    for (let nodeIndex = 0, nodeLength = nodeDefs.length; nodeIndex < nodeLength; nodeIndex++) {
+      const nodeDef = nodeDefs[nodeIndex];
+      if (nodeDef.mesh !== void 0) {
+        this._addNodeRef(this.meshCache, nodeDef.mesh);
+        if (nodeDef.skin !== void 0) {
+          meshDefs[nodeDef.mesh].isSkinnedMesh = true;
+        }
+      }
+      if (nodeDef.camera !== void 0) {
+        this._addNodeRef(this.cameraCache, nodeDef.camera);
+      }
+    }
+  }
+  /**
+   * Counts references to shared node / Object3D resources. These resources
+   * can be reused, or "instantiated", at multiple nodes in the scene
+   * hierarchy. Mesh, Camera, and Light instances are instantiated and must
+   * be marked. Non-scenegraph resources (like Materials, Geometries, and
+   * Textures) can be reused directly and are not marked here.
+   *
+   * Example: CesiumMilkTruck sample model reuses "Wheel" meshes.
+   *
+   * @private
+   * @param {Object} cache
+   * @param {Object3D} index
+   */
+  _addNodeRef(cache2, index) {
+    if (index === void 0) return;
+    if (cache2.refs[index] === void 0) {
+      cache2.refs[index] = cache2.uses[index] = 0;
+    }
+    cache2.refs[index]++;
+  }
+  /**
+   * Returns a reference to a shared resource, cloning it if necessary.
+   *
+   * @private
+   * @param {Object} cache
+   * @param {number} index
+   * @param {Object} object
+   * @return {Object}
+   */
+  _getNodeRef(cache2, index, object) {
+    if (cache2.refs[index] <= 1) return object;
+    const ref = object.clone();
+    const updateMappings = (original, clone2) => {
+      const mappings = this.associations.get(original);
+      if (mappings != null) {
+        this.associations.set(clone2, mappings);
+      }
+      for (const [i, child] of original.children.entries()) {
+        updateMappings(child, clone2.children[i]);
+      }
+    };
+    updateMappings(object, ref);
+    ref.name += "_instance_" + cache2.uses[index]++;
+    return ref;
+  }
+  _invokeOne(func) {
+    const extensions = Object.values(this.plugins);
+    extensions.push(this);
+    for (let i = 0; i < extensions.length; i++) {
+      const result = func(extensions[i]);
+      if (result) return result;
+    }
+    return null;
+  }
+  _invokeAll(func) {
+    const extensions = Object.values(this.plugins);
+    extensions.unshift(this);
+    const pending = [];
+    for (let i = 0; i < extensions.length; i++) {
+      const result = func(extensions[i]);
+      if (result) pending.push(result);
+    }
+    return pending;
+  }
+  /**
+   * Requests the specified dependency asynchronously, with caching.
+   *
+   * @private
+   * @param {string} type
+   * @param {number} index
+   * @return {Promise<Object3D|Material|Texture|AnimationClip|ArrayBuffer|Object>}
+   */
+  getDependency(type, index) {
+    const cacheKey = type + ":" + index;
+    let dependency = this.cache.get(cacheKey);
+    if (!dependency) {
+      switch (type) {
+        case "scene":
+          dependency = this.loadScene(index);
+          break;
+        case "node":
+          dependency = this._invokeOne(function(ext) {
+            return ext.loadNode && ext.loadNode(index);
+          });
+          break;
+        case "mesh":
+          dependency = this._invokeOne(function(ext) {
+            return ext.loadMesh && ext.loadMesh(index);
+          });
+          break;
+        case "accessor":
+          dependency = this.loadAccessor(index);
+          break;
+        case "bufferView":
+          dependency = this._invokeOne(function(ext) {
+            return ext.loadBufferView && ext.loadBufferView(index);
+          });
+          break;
+        case "buffer":
+          dependency = this.loadBuffer(index);
+          break;
+        case "material":
+          dependency = this._invokeOne(function(ext) {
+            return ext.loadMaterial && ext.loadMaterial(index);
+          });
+          break;
+        case "texture":
+          dependency = this._invokeOne(function(ext) {
+            return ext.loadTexture && ext.loadTexture(index);
+          });
+          break;
+        case "skin":
+          dependency = this.loadSkin(index);
+          break;
+        case "animation":
+          dependency = this._invokeOne(function(ext) {
+            return ext.loadAnimation && ext.loadAnimation(index);
+          });
+          break;
+        case "camera":
+          dependency = this.loadCamera(index);
+          break;
+        default:
+          dependency = this._invokeOne(function(ext) {
+            return ext != this && ext.getDependency && ext.getDependency(type, index);
+          });
+          if (!dependency) {
+            throw new Error("Unknown type: " + type);
+          }
+          break;
+      }
+      this.cache.add(cacheKey, dependency);
+    }
+    return dependency;
+  }
+  /**
+   * Requests all dependencies of the specified type asynchronously, with caching.
+   *
+   * @private
+   * @param {string} type
+   * @return {Promise<Array<Object>>}
+   */
+  getDependencies(type) {
+    let dependencies = this.cache.get(type);
+    if (!dependencies) {
+      const parser = this;
+      const defs = this.json[type + (type === "mesh" ? "es" : "s")] || [];
+      dependencies = Promise.all(defs.map(function(def, index) {
+        return parser.getDependency(type, index);
+      }));
+      this.cache.add(type, dependencies);
+    }
+    return dependencies;
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#buffers-and-buffer-views
+   *
+   * @private
+   * @param {number} bufferIndex
+   * @return {Promise<ArrayBuffer>}
+   */
+  loadBuffer(bufferIndex) {
+    const bufferDef = this.json.buffers[bufferIndex];
+    const loader = this.fileLoader;
+    if (bufferDef.type && bufferDef.type !== "arraybuffer") {
+      throw new Error("THREE.GLTFLoader: " + bufferDef.type + " buffer type is not supported.");
+    }
+    if (bufferDef.uri === void 0 && bufferIndex === 0) {
+      return Promise.resolve(this.extensions[EXTENSIONS.KHR_BINARY_GLTF].body);
+    }
+    const options = this.options;
+    return new Promise(function(resolve, reject) {
+      loader.load(LoaderUtils.resolveURL(bufferDef.uri, options.path), resolve, void 0, function() {
+        reject(new Error('THREE.GLTFLoader: Failed to load buffer "' + bufferDef.uri + '".'));
+      });
+    });
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#buffers-and-buffer-views
+   *
+   * @private
+   * @param {number} bufferViewIndex
+   * @return {Promise<ArrayBuffer>}
+   */
+  loadBufferView(bufferViewIndex) {
+    const bufferViewDef = this.json.bufferViews[bufferViewIndex];
+    return this.getDependency("buffer", bufferViewDef.buffer).then(function(buffer) {
+      const byteLength = bufferViewDef.byteLength || 0;
+      const byteOffset = bufferViewDef.byteOffset || 0;
+      return buffer.slice(byteOffset, byteOffset + byteLength);
+    });
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#accessors
+   *
+   * @private
+   * @param {number} accessorIndex
+   * @return {Promise<BufferAttribute|InterleavedBufferAttribute>}
+   */
+  loadAccessor(accessorIndex) {
+    const parser = this;
+    const json = this.json;
+    const accessorDef = this.json.accessors[accessorIndex];
+    if (accessorDef.bufferView === void 0 && accessorDef.sparse === void 0) {
+      const itemSize = WEBGL_TYPE_SIZES[accessorDef.type];
+      const TypedArray = WEBGL_COMPONENT_TYPES[accessorDef.componentType];
+      const normalized = accessorDef.normalized === true;
+      const array = new TypedArray(accessorDef.count * itemSize);
+      return Promise.resolve(new BufferAttribute(array, itemSize, normalized));
+    }
+    const pendingBufferViews = [];
+    if (accessorDef.bufferView !== void 0) {
+      pendingBufferViews.push(this.getDependency("bufferView", accessorDef.bufferView));
+    } else {
+      pendingBufferViews.push(null);
+    }
+    if (accessorDef.sparse !== void 0) {
+      pendingBufferViews.push(this.getDependency("bufferView", accessorDef.sparse.indices.bufferView));
+      pendingBufferViews.push(this.getDependency("bufferView", accessorDef.sparse.values.bufferView));
+    }
+    return Promise.all(pendingBufferViews).then(function(bufferViews) {
+      const bufferView = bufferViews[0];
+      const itemSize = WEBGL_TYPE_SIZES[accessorDef.type];
+      const TypedArray = WEBGL_COMPONENT_TYPES[accessorDef.componentType];
+      const elementBytes = TypedArray.BYTES_PER_ELEMENT;
+      const itemBytes = elementBytes * itemSize;
+      const byteOffset = accessorDef.byteOffset || 0;
+      const byteStride = accessorDef.bufferView !== void 0 ? json.bufferViews[accessorDef.bufferView].byteStride : void 0;
+      const normalized = accessorDef.normalized === true;
+      let array, bufferAttribute;
+      if (byteStride && byteStride !== itemBytes) {
+        const ibSlice = Math.floor(byteOffset / byteStride);
+        const ibCacheKey = "InterleavedBuffer:" + accessorDef.bufferView + ":" + accessorDef.componentType + ":" + ibSlice + ":" + accessorDef.count;
+        let ib = parser.cache.get(ibCacheKey);
+        if (!ib) {
+          array = new TypedArray(bufferView, ibSlice * byteStride, accessorDef.count * byteStride / elementBytes);
+          ib = new InterleavedBuffer(array, byteStride / elementBytes);
+          parser.cache.add(ibCacheKey, ib);
+        }
+        bufferAttribute = new InterleavedBufferAttribute(ib, itemSize, byteOffset % byteStride / elementBytes, normalized);
+      } else {
+        if (bufferView === null) {
+          array = new TypedArray(accessorDef.count * itemSize);
+        } else {
+          array = new TypedArray(bufferView, byteOffset, accessorDef.count * itemSize);
+        }
+        bufferAttribute = new BufferAttribute(array, itemSize, normalized);
+      }
+      if (accessorDef.sparse !== void 0) {
+        const itemSizeIndices = WEBGL_TYPE_SIZES.SCALAR;
+        const TypedArrayIndices = WEBGL_COMPONENT_TYPES[accessorDef.sparse.indices.componentType];
+        const byteOffsetIndices = accessorDef.sparse.indices.byteOffset || 0;
+        const byteOffsetValues = accessorDef.sparse.values.byteOffset || 0;
+        const sparseIndices = new TypedArrayIndices(bufferViews[1], byteOffsetIndices, accessorDef.sparse.count * itemSizeIndices);
+        const sparseValues = new TypedArray(bufferViews[2], byteOffsetValues, accessorDef.sparse.count * itemSize);
+        if (bufferView !== null) {
+          bufferAttribute = new BufferAttribute(bufferAttribute.array.slice(), bufferAttribute.itemSize, bufferAttribute.normalized);
+        }
+        bufferAttribute.normalized = false;
+        for (let i = 0, il = sparseIndices.length; i < il; i++) {
+          const index = sparseIndices[i];
+          bufferAttribute.setX(index, sparseValues[i * itemSize]);
+          if (itemSize >= 2) bufferAttribute.setY(index, sparseValues[i * itemSize + 1]);
+          if (itemSize >= 3) bufferAttribute.setZ(index, sparseValues[i * itemSize + 2]);
+          if (itemSize >= 4) bufferAttribute.setW(index, sparseValues[i * itemSize + 3]);
+          if (itemSize >= 5) throw new Error("THREE.GLTFLoader: Unsupported itemSize in sparse BufferAttribute.");
+        }
+        bufferAttribute.normalized = normalized;
+      }
+      return bufferAttribute;
+    });
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#textures
+   *
+   * @private
+   * @param {number} textureIndex
+   * @return {Promise<?Texture>}
+   */
+  loadTexture(textureIndex) {
+    const json = this.json;
+    const options = this.options;
+    const textureDef = json.textures[textureIndex];
+    const sourceIndex = textureDef.source;
+    const sourceDef = json.images[sourceIndex];
+    let loader = this.textureLoader;
+    if (sourceDef.uri) {
+      const handler = options.manager.getHandler(sourceDef.uri);
+      if (handler !== null) loader = handler;
+    }
+    return this.loadTextureImage(textureIndex, sourceIndex, loader);
+  }
+  loadTextureImage(textureIndex, sourceIndex, loader) {
+    const parser = this;
+    const json = this.json;
+    const textureDef = json.textures[textureIndex];
+    const sourceDef = json.images[sourceIndex];
+    const cacheKey = (sourceDef.uri || sourceDef.bufferView) + ":" + textureDef.sampler;
+    if (this.textureCache[cacheKey]) {
+      return this.textureCache[cacheKey];
+    }
+    const promise = this.loadImageSource(sourceIndex, loader).then(function(texture) {
+      texture.flipY = false;
+      texture.name = textureDef.name || sourceDef.name || "";
+      if (texture.name === "" && typeof sourceDef.uri === "string" && sourceDef.uri.startsWith("data:image/") === false) {
+        texture.name = sourceDef.uri;
+      }
+      const samplers = json.samplers || {};
+      const sampler = samplers[textureDef.sampler] || {};
+      texture.magFilter = WEBGL_FILTERS[sampler.magFilter] || LinearFilter;
+      texture.minFilter = WEBGL_FILTERS[sampler.minFilter] || LinearMipmapLinearFilter;
+      texture.wrapS = WEBGL_WRAPPINGS[sampler.wrapS] || RepeatWrapping;
+      texture.wrapT = WEBGL_WRAPPINGS[sampler.wrapT] || RepeatWrapping;
+      texture.generateMipmaps = !texture.isCompressedTexture && texture.minFilter !== NearestFilter && texture.minFilter !== LinearFilter;
+      parser.associations.set(texture, { textures: textureIndex });
+      return texture;
+    }).catch(function() {
+      return null;
+    });
+    this.textureCache[cacheKey] = promise;
+    return promise;
+  }
+  loadImageSource(sourceIndex, loader) {
+    const parser = this;
+    const json = this.json;
+    const options = this.options;
+    if (this.sourceCache[sourceIndex] !== void 0) {
+      return this.sourceCache[sourceIndex].then((texture) => texture.clone());
+    }
+    const sourceDef = json.images[sourceIndex];
+    const URL2 = self.URL || self.webkitURL;
+    let sourceURI = sourceDef.uri || "";
+    let isObjectURL = false;
+    let pending;
+    if (loader.isKTX2Loader === true && sourceDef.bufferView !== void 0) {
+      pending = parser.getDependency("bufferView", sourceDef.bufferView).then(function(bufferView) {
+        return new Promise(function(resolve, reject) {
+          loader.parse(bufferView, resolve, reject);
+        });
+      });
+    } else {
+      if (sourceDef.bufferView !== void 0) {
+        sourceURI = parser.getDependency("bufferView", sourceDef.bufferView).then(function(bufferView) {
+          isObjectURL = true;
+          const blob = new Blob([bufferView], { type: sourceDef.mimeType });
+          sourceURI = URL2.createObjectURL(blob);
+          return sourceURI;
+        });
+      } else if (sourceDef.uri === void 0) {
+        throw new Error("THREE.GLTFLoader: Image " + sourceIndex + " is missing URI and bufferView");
+      }
+      pending = Promise.resolve(sourceURI).then(function(sourceURI2) {
+        return new Promise(function(resolve, reject) {
+          let onLoad = resolve;
+          if (loader.isImageBitmapLoader === true) {
+            onLoad = function(imageBitmap) {
+              const texture = new Texture(imageBitmap);
+              texture.needsUpdate = true;
+              resolve(texture);
+            };
+          }
+          loader.load(LoaderUtils.resolveURL(sourceURI2, options.path), onLoad, void 0, reject);
+        });
+      });
+    }
+    const promise = pending.then(function(texture) {
+      if (isObjectURL === true) {
+        URL2.revokeObjectURL(sourceURI);
+      }
+      assignExtrasToUserData(texture, sourceDef);
+      texture.userData.mimeType = sourceDef.mimeType || getImageURIMimeType(sourceDef.uri);
+      return texture;
+    }).catch(function(error2) {
+      console.error("THREE.GLTFLoader: Couldn't load texture", sourceURI);
+      throw error2;
+    });
+    this.sourceCache[sourceIndex] = promise;
+    return promise;
+  }
+  /**
+   * Asynchronously assigns a texture to the given material parameters.
+   *
+   * @private
+   * @param {Object} materialParams
+   * @param {string} mapName
+   * @param {Object} mapDef
+   * @param {string} [colorSpace]
+   * @return {Promise<Texture>}
+   */
+  assignTexture(materialParams, mapName, mapDef, colorSpace) {
+    const parser = this;
+    return this.getDependency("texture", mapDef.index).then(function(texture) {
+      if (!texture) return null;
+      if (mapDef.texCoord !== void 0 && mapDef.texCoord > 0) {
+        texture = texture.clone();
+        texture.channel = mapDef.texCoord;
+      }
+      if (parser.extensions[EXTENSIONS.KHR_TEXTURE_TRANSFORM]) {
+        const transform = mapDef.extensions !== void 0 ? mapDef.extensions[EXTENSIONS.KHR_TEXTURE_TRANSFORM] : void 0;
+        if (transform) {
+          const gltfReference = parser.associations.get(texture);
+          texture = parser.extensions[EXTENSIONS.KHR_TEXTURE_TRANSFORM].extendTexture(texture, transform);
+          parser.associations.set(texture, gltfReference);
+        }
+      }
+      if (colorSpace !== void 0) {
+        texture.colorSpace = colorSpace;
+      }
+      materialParams[mapName] = texture;
+      return texture;
+    });
+  }
+  /**
+   * Assigns final material to a Mesh, Line, or Points instance. The instance
+   * already has a material (generated from the glTF material options alone)
+   * but reuse of the same glTF material may require multiple threejs materials
+   * to accommodate different primitive types, defines, etc. New materials will
+   * be created if necessary, and reused from a cache.
+   *
+   * @private
+   * @param {Object3D} mesh Mesh, Line, or Points instance.
+   */
+  assignFinalMaterial(mesh) {
+    const geometry = mesh.geometry;
+    let material = mesh.material;
+    const useDerivativeTangents = geometry.attributes.tangent === void 0;
+    const useVertexColors = geometry.attributes.color !== void 0;
+    const useFlatShading = geometry.attributes.normal === void 0;
+    if (mesh.isPoints) {
+      const cacheKey = "PointsMaterial:" + material.uuid;
+      let pointsMaterial = this.cache.get(cacheKey);
+      if (!pointsMaterial) {
+        pointsMaterial = new PointsMaterial();
+        Material.prototype.copy.call(pointsMaterial, material);
+        pointsMaterial.color.copy(material.color);
+        pointsMaterial.map = material.map;
+        pointsMaterial.sizeAttenuation = false;
+        this.cache.add(cacheKey, pointsMaterial);
+      }
+      material = pointsMaterial;
+    } else if (mesh.isLine) {
+      const cacheKey = "LineBasicMaterial:" + material.uuid;
+      let lineMaterial = this.cache.get(cacheKey);
+      if (!lineMaterial) {
+        lineMaterial = new LineBasicMaterial();
+        Material.prototype.copy.call(lineMaterial, material);
+        lineMaterial.color.copy(material.color);
+        lineMaterial.map = material.map;
+        this.cache.add(cacheKey, lineMaterial);
+      }
+      material = lineMaterial;
+    }
+    if (useDerivativeTangents || useVertexColors || useFlatShading) {
+      let cacheKey = "ClonedMaterial:" + material.uuid + ":";
+      if (useDerivativeTangents) cacheKey += "derivative-tangents:";
+      if (useVertexColors) cacheKey += "vertex-colors:";
+      if (useFlatShading) cacheKey += "flat-shading:";
+      let cachedMaterial = this.cache.get(cacheKey);
+      if (!cachedMaterial) {
+        cachedMaterial = material.clone();
+        if (useVertexColors) cachedMaterial.vertexColors = true;
+        if (useFlatShading) cachedMaterial.flatShading = true;
+        if (useDerivativeTangents) {
+          if (cachedMaterial.normalScale) cachedMaterial.normalScale.y *= -1;
+          if (cachedMaterial.clearcoatNormalScale) cachedMaterial.clearcoatNormalScale.y *= -1;
+        }
+        this.cache.add(cacheKey, cachedMaterial);
+        this.associations.set(cachedMaterial, this.associations.get(material));
+      }
+      material = cachedMaterial;
+    }
+    mesh.material = material;
+  }
+  getMaterialType() {
+    return MeshStandardMaterial;
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#materials
+   *
+   * @private
+   * @param {number} materialIndex
+   * @return {Promise<Material>}
+   */
+  loadMaterial(materialIndex) {
+    const parser = this;
+    const json = this.json;
+    const extensions = this.extensions;
+    const materialDef = json.materials[materialIndex];
+    let materialType;
+    const materialParams = {};
+    const materialExtensions = materialDef.extensions || {};
+    const pending = [];
+    if (materialExtensions[EXTENSIONS.KHR_MATERIALS_UNLIT]) {
+      const kmuExtension = extensions[EXTENSIONS.KHR_MATERIALS_UNLIT];
+      materialType = kmuExtension.getMaterialType();
+      pending.push(kmuExtension.extendParams(materialParams, materialDef, parser));
+    } else {
+      const metallicRoughness = materialDef.pbrMetallicRoughness || {};
+      materialParams.color = new Color(1, 1, 1);
+      materialParams.opacity = 1;
+      if (Array.isArray(metallicRoughness.baseColorFactor)) {
+        const array = metallicRoughness.baseColorFactor;
+        materialParams.color.setRGB(array[0], array[1], array[2], LinearSRGBColorSpace);
+        materialParams.opacity = array[3];
+      }
+      if (metallicRoughness.baseColorTexture !== void 0) {
+        pending.push(parser.assignTexture(materialParams, "map", metallicRoughness.baseColorTexture, SRGBColorSpace));
+      }
+      materialParams.metalness = metallicRoughness.metallicFactor !== void 0 ? metallicRoughness.metallicFactor : 1;
+      materialParams.roughness = metallicRoughness.roughnessFactor !== void 0 ? metallicRoughness.roughnessFactor : 1;
+      if (metallicRoughness.metallicRoughnessTexture !== void 0) {
+        pending.push(parser.assignTexture(materialParams, "metalnessMap", metallicRoughness.metallicRoughnessTexture));
+        pending.push(parser.assignTexture(materialParams, "roughnessMap", metallicRoughness.metallicRoughnessTexture));
+      }
+      materialType = this._invokeOne(function(ext) {
+        return ext.getMaterialType && ext.getMaterialType(materialIndex);
+      });
+      pending.push(Promise.all(this._invokeAll(function(ext) {
+        return ext.extendMaterialParams && ext.extendMaterialParams(materialIndex, materialParams);
+      })));
+    }
+    if (materialDef.doubleSided === true) {
+      materialParams.side = DoubleSide;
+    }
+    const alphaMode = materialDef.alphaMode || ALPHA_MODES.OPAQUE;
+    if (alphaMode === ALPHA_MODES.BLEND) {
+      materialParams.transparent = true;
+      materialParams.depthWrite = false;
+    } else {
+      materialParams.transparent = false;
+      if (alphaMode === ALPHA_MODES.MASK) {
+        materialParams.alphaTest = materialDef.alphaCutoff !== void 0 ? materialDef.alphaCutoff : 0.5;
+      }
+    }
+    if (materialDef.normalTexture !== void 0 && materialType !== MeshBasicMaterial) {
+      pending.push(parser.assignTexture(materialParams, "normalMap", materialDef.normalTexture));
+      materialParams.normalScale = new Vector2(1, 1);
+      if (materialDef.normalTexture.scale !== void 0) {
+        const scale = materialDef.normalTexture.scale;
+        materialParams.normalScale.set(scale, scale);
+      }
+    }
+    if (materialDef.occlusionTexture !== void 0 && materialType !== MeshBasicMaterial) {
+      pending.push(parser.assignTexture(materialParams, "aoMap", materialDef.occlusionTexture));
+      if (materialDef.occlusionTexture.strength !== void 0) {
+        materialParams.aoMapIntensity = materialDef.occlusionTexture.strength;
+      }
+    }
+    if (materialDef.emissiveFactor !== void 0 && materialType !== MeshBasicMaterial) {
+      const emissiveFactor = materialDef.emissiveFactor;
+      materialParams.emissive = new Color().setRGB(emissiveFactor[0], emissiveFactor[1], emissiveFactor[2], LinearSRGBColorSpace);
+    }
+    if (materialDef.emissiveTexture !== void 0 && materialType !== MeshBasicMaterial) {
+      pending.push(parser.assignTexture(materialParams, "emissiveMap", materialDef.emissiveTexture, SRGBColorSpace));
+    }
+    return Promise.all(pending).then(function() {
+      const material = new materialType(materialParams);
+      if (materialDef.name) material.name = materialDef.name;
+      assignExtrasToUserData(material, materialDef);
+      parser.associations.set(material, { materials: materialIndex });
+      if (materialDef.extensions) addUnknownExtensionsToUserData(extensions, material, materialDef);
+      return material;
+    });
+  }
+  /**
+   * When Object3D instances are targeted by animation, they need unique names.
+   *
+   * @private
+   * @param {string} originalName
+   * @return {string}
+   */
+  createUniqueName(originalName) {
+    const sanitizedName = PropertyBinding.sanitizeNodeName(originalName || "");
+    if (sanitizedName in this.nodeNamesUsed) {
+      return sanitizedName + "_" + ++this.nodeNamesUsed[sanitizedName];
+    } else {
+      this.nodeNamesUsed[sanitizedName] = 0;
+      return sanitizedName;
+    }
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#geometry
+   *
+   * Creates BufferGeometries from primitives.
+   *
+   * @private
+   * @param {Array<GLTF.Primitive>} primitives
+   * @return {Promise<Array<BufferGeometry>>}
+   */
+  loadGeometries(primitives) {
+    const parser = this;
+    const extensions = this.extensions;
+    const cache2 = this.primitiveCache;
+    function createDracoPrimitive(primitive) {
+      return extensions[EXTENSIONS.KHR_DRACO_MESH_COMPRESSION].decodePrimitive(primitive, parser).then(function(geometry) {
+        return addPrimitiveAttributes(geometry, primitive, parser);
+      });
+    }
+    const pending = [];
+    for (let i = 0, il = primitives.length; i < il; i++) {
+      const primitive = primitives[i];
+      const cacheKey = createPrimitiveKey(primitive);
+      const cached = cache2[cacheKey];
+      if (cached) {
+        pending.push(cached.promise);
+      } else {
+        let geometryPromise;
+        if (primitive.extensions && primitive.extensions[EXTENSIONS.KHR_DRACO_MESH_COMPRESSION]) {
+          geometryPromise = createDracoPrimitive(primitive);
+        } else {
+          geometryPromise = addPrimitiveAttributes(new BufferGeometry(), primitive, parser);
+        }
+        if (primitive.mode === WEBGL_CONSTANTS.TRIANGLE_STRIP) {
+          geometryPromise = geometryPromise.then((geometry) => toTrianglesDrawMode(geometry, TriangleStripDrawMode));
+        } else if (primitive.mode === WEBGL_CONSTANTS.TRIANGLE_FAN) {
+          geometryPromise = geometryPromise.then((geometry) => toTrianglesDrawMode(geometry, TriangleFanDrawMode));
+        }
+        cache2[cacheKey] = { primitive, promise: geometryPromise };
+        pending.push(geometryPromise);
+      }
+    }
+    return Promise.all(pending);
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#meshes
+   *
+   * @private
+   * @param {number} meshIndex
+   * @return {Promise<Group|Mesh|SkinnedMesh|Line|Points>}
+   */
+  loadMesh(meshIndex) {
+    const parser = this;
+    const json = this.json;
+    const extensions = this.extensions;
+    const meshDef = json.meshes[meshIndex];
+    const primitives = meshDef.primitives;
+    const pending = [];
+    for (let i = 0, il = primitives.length; i < il; i++) {
+      const material = primitives[i].material === void 0 ? createDefaultMaterial(this.cache) : this.getDependency("material", primitives[i].material);
+      pending.push(material);
+    }
+    pending.push(parser.loadGeometries(primitives));
+    return Promise.all(pending).then(async function(results) {
+      const materials = results.slice(0, results.length - 1);
+      const geometries = results[results.length - 1];
+      const meshes = [];
+      for (let i = 0, il = geometries.length; i < il; i++) {
+        const geometry = geometries[i];
+        const primitive = primitives[i];
+        let mesh;
+        const material = materials[i];
+        if (primitive.mode === WEBGL_CONSTANTS.TRIANGLES || primitive.mode === WEBGL_CONSTANTS.TRIANGLE_STRIP || primitive.mode === WEBGL_CONSTANTS.TRIANGLE_FAN || primitive.mode === void 0) {
+          const needsSkinning = meshDef.isSkinnedMesh === true;
+          const hasSkinningAttributes = geometry.hasAttribute("skinIndex") && geometry.hasAttribute("skinWeight");
+          if (needsSkinning && hasSkinningAttributes === false) {
+            console.warn("THREE.GLTFLoader: Missing skinIndex or skinWeight attributes. Skinning disabled.");
+          }
+          mesh = needsSkinning && hasSkinningAttributes ? new SkinnedMesh(geometry, material) : new Mesh(geometry, material);
+          if (mesh.isSkinnedMesh === true) {
+            mesh.normalizeSkinWeights();
+          }
+        } else if (primitive.mode === WEBGL_CONSTANTS.LINES) {
+          mesh = new LineSegments(geometry, material);
+        } else if (primitive.mode === WEBGL_CONSTANTS.LINE_STRIP) {
+          mesh = new Line(geometry, material);
+        } else if (primitive.mode === WEBGL_CONSTANTS.LINE_LOOP) {
+          mesh = new LineLoop(geometry, material);
+        } else if (primitive.mode === WEBGL_CONSTANTS.POINTS) {
+          mesh = new Points(geometry, material);
+        } else {
+          throw new Error("THREE.GLTFLoader: Primitive mode unsupported: " + primitive.mode);
+        }
+        if (Object.keys(mesh.geometry.morphAttributes).length > 0) {
+          updateMorphTargets(mesh, meshDef);
+        }
+        mesh.name = parser.createUniqueName(meshDef.name || "mesh_" + meshIndex);
+        assignExtrasToUserData(mesh, meshDef);
+        if (primitive.extensions) addUnknownExtensionsToUserData(extensions, mesh, primitive);
+        parser.assignFinalMaterial(mesh);
+        meshes.push(mesh);
+      }
+      for (let i = 0, il = meshes.length; i < il; i++) {
+        parser.associations.set(meshes[i], {
+          meshes: meshIndex,
+          primitives: i
+        });
+      }
+      if (meshes.length === 1) {
+        if (meshDef.extensions) addUnknownExtensionsToUserData(extensions, meshes[0], meshDef);
+        return meshes[0];
+      }
+      const group = new Group();
+      if (meshDef.extensions) addUnknownExtensionsToUserData(extensions, group, meshDef);
+      parser.associations.set(group, { meshes: meshIndex });
+      for (let i = 0, il = meshes.length; i < il; i++) {
+        group.add(meshes[i]);
+      }
+      return group;
+    });
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#cameras
+   *
+   * @private
+   * @param {number} cameraIndex
+   * @return {Promise<Camera>|undefined}
+   */
+  loadCamera(cameraIndex) {
+    let camera;
+    const cameraDef = this.json.cameras[cameraIndex];
+    const params = cameraDef[cameraDef.type];
+    if (!params) {
+      console.warn("THREE.GLTFLoader: Missing camera parameters.");
+      return;
+    }
+    if (cameraDef.type === "perspective") {
+      camera = new PerspectiveCamera(MathUtils.radToDeg(params.yfov), params.aspectRatio || 1, params.znear || 1, params.zfar || 2e6);
+    } else if (cameraDef.type === "orthographic") {
+      camera = new OrthographicCamera(-params.xmag, params.xmag, params.ymag, -params.ymag, params.znear, params.zfar);
+    }
+    if (cameraDef.name) camera.name = this.createUniqueName(cameraDef.name);
+    assignExtrasToUserData(camera, cameraDef);
+    return Promise.resolve(camera);
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#skins
+   *
+   * @private
+   * @param {number} skinIndex
+   * @return {Promise<Skeleton>}
+   */
+  loadSkin(skinIndex) {
+    const skinDef = this.json.skins[skinIndex];
+    const pending = [];
+    for (let i = 0, il = skinDef.joints.length; i < il; i++) {
+      pending.push(this._loadNodeShallow(skinDef.joints[i]));
+    }
+    if (skinDef.inverseBindMatrices !== void 0) {
+      pending.push(this.getDependency("accessor", skinDef.inverseBindMatrices));
+    } else {
+      pending.push(null);
+    }
+    return Promise.all(pending).then(function(results) {
+      const inverseBindMatrices = results.pop();
+      const jointNodes = results;
+      const bones = [];
+      const boneInverses = [];
+      for (let i = 0, il = jointNodes.length; i < il; i++) {
+        const jointNode = jointNodes[i];
+        if (jointNode) {
+          bones.push(jointNode);
+          const mat2 = new Matrix4();
+          if (inverseBindMatrices !== null) {
+            mat2.fromArray(inverseBindMatrices.array, i * 16);
+          }
+          boneInverses.push(mat2);
+        } else {
+          console.warn('THREE.GLTFLoader: Joint "%s" could not be found.', skinDef.joints[i]);
+        }
+      }
+      return new Skeleton(bones, boneInverses);
+    });
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#animations
+   *
+   * @private
+   * @param {number} animationIndex
+   * @return {Promise<AnimationClip>}
+   */
+  loadAnimation(animationIndex) {
+    const json = this.json;
+    const parser = this;
+    const animationDef = json.animations[animationIndex];
+    const animationName = animationDef.name ? animationDef.name : "animation_" + animationIndex;
+    const pendingNodes = [];
+    const pendingInputAccessors = [];
+    const pendingOutputAccessors = [];
+    const pendingSamplers = [];
+    const pendingTargets = [];
+    for (let i = 0, il = animationDef.channels.length; i < il; i++) {
+      const channel = animationDef.channels[i];
+      const sampler = animationDef.samplers[channel.sampler];
+      const target = channel.target;
+      const name = target.node;
+      const input = animationDef.parameters !== void 0 ? animationDef.parameters[sampler.input] : sampler.input;
+      const output = animationDef.parameters !== void 0 ? animationDef.parameters[sampler.output] : sampler.output;
+      if (target.node === void 0) continue;
+      pendingNodes.push(this.getDependency("node", name));
+      pendingInputAccessors.push(this.getDependency("accessor", input));
+      pendingOutputAccessors.push(this.getDependency("accessor", output));
+      pendingSamplers.push(sampler);
+      pendingTargets.push(target);
+    }
+    return Promise.all([
+      Promise.all(pendingNodes),
+      Promise.all(pendingInputAccessors),
+      Promise.all(pendingOutputAccessors),
+      Promise.all(pendingSamplers),
+      Promise.all(pendingTargets)
+    ]).then(function(dependencies) {
+      const nodes = dependencies[0];
+      const inputAccessors = dependencies[1];
+      const outputAccessors = dependencies[2];
+      const samplers = dependencies[3];
+      const targets = dependencies[4];
+      const tracks = [];
+      for (let i = 0, il = nodes.length; i < il; i++) {
+        const node = nodes[i];
+        const inputAccessor = inputAccessors[i];
+        const outputAccessor = outputAccessors[i];
+        const sampler = samplers[i];
+        const target = targets[i];
+        if (node === void 0) continue;
+        if (node.updateMatrix) {
+          node.updateMatrix();
+        }
+        const createdTracks = parser._createAnimationTracks(node, inputAccessor, outputAccessor, sampler, target);
+        if (createdTracks) {
+          for (let k = 0; k < createdTracks.length; k++) {
+            tracks.push(createdTracks[k]);
+          }
+        }
+      }
+      const animation = new AnimationClip(animationName, void 0, tracks);
+      assignExtrasToUserData(animation, animationDef);
+      return animation;
+    });
+  }
+  createNodeMesh(nodeIndex) {
+    const json = this.json;
+    const parser = this;
+    const nodeDef = json.nodes[nodeIndex];
+    if (nodeDef.mesh === void 0) return null;
+    return parser.getDependency("mesh", nodeDef.mesh).then(function(mesh) {
+      const node = parser._getNodeRef(parser.meshCache, nodeDef.mesh, mesh);
+      if (nodeDef.weights !== void 0) {
+        node.traverse(function(o) {
+          if (!o.isMesh) return;
+          for (let i = 0, il = nodeDef.weights.length; i < il; i++) {
+            o.morphTargetInfluences[i] = nodeDef.weights[i];
+          }
+        });
+      }
+      return node;
+    });
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#nodes-and-hierarchy
+   *
+   * @private
+   * @param {number} nodeIndex
+   * @return {Promise<Object3D>}
+   */
+  loadNode(nodeIndex) {
+    const json = this.json;
+    const parser = this;
+    const nodeDef = json.nodes[nodeIndex];
+    const nodePending = parser._loadNodeShallow(nodeIndex);
+    const childPending = [];
+    const childrenDef = nodeDef.children || [];
+    for (let i = 0, il = childrenDef.length; i < il; i++) {
+      childPending.push(parser.getDependency("node", childrenDef[i]));
+    }
+    const skeletonPending = nodeDef.skin === void 0 ? Promise.resolve(null) : parser.getDependency("skin", nodeDef.skin);
+    return Promise.all([
+      nodePending,
+      Promise.all(childPending),
+      skeletonPending
+    ]).then(function(results) {
+      const node = results[0];
+      const children = results[1];
+      const skeleton = results[2];
+      if (skeleton !== null) {
+        node.traverse(function(mesh) {
+          if (!mesh.isSkinnedMesh) return;
+          mesh.bind(skeleton, _identityMatrix2);
+        });
+      }
+      for (let i = 0, il = children.length; i < il; i++) {
+        node.add(children[i]);
+      }
+      if (node.userData.pivot !== void 0 && children.length > 0) {
+        const pivot = node.userData.pivot;
+        const pivotChild = children[0];
+        node.pivot = new Vector3().fromArray(pivot);
+        node.position.x -= pivot[0];
+        node.position.y -= pivot[1];
+        node.position.z -= pivot[2];
+        pivotChild.position.set(0, 0, 0);
+        delete node.userData.pivot;
+      }
+      return node;
+    });
+  }
+  // ._loadNodeShallow() parses a single node.
+  // skin and child nodes are created and added in .loadNode() (no '_' prefix).
+  _loadNodeShallow(nodeIndex) {
+    const json = this.json;
+    const extensions = this.extensions;
+    const parser = this;
+    if (this.nodeCache[nodeIndex] !== void 0) {
+      return this.nodeCache[nodeIndex];
+    }
+    const nodeDef = json.nodes[nodeIndex];
+    const nodeName = nodeDef.name ? parser.createUniqueName(nodeDef.name) : "";
+    const pending = [];
+    const meshPromise = parser._invokeOne(function(ext) {
+      return ext.createNodeMesh && ext.createNodeMesh(nodeIndex);
+    });
+    if (meshPromise) {
+      pending.push(meshPromise);
+    }
+    if (nodeDef.camera !== void 0) {
+      pending.push(parser.getDependency("camera", nodeDef.camera).then(function(camera) {
+        return parser._getNodeRef(parser.cameraCache, nodeDef.camera, camera);
+      }));
+    }
+    parser._invokeAll(function(ext) {
+      return ext.createNodeAttachment && ext.createNodeAttachment(nodeIndex);
+    }).forEach(function(promise) {
+      pending.push(promise);
+    });
+    this.nodeCache[nodeIndex] = Promise.all(pending).then(function(objects) {
+      let node;
+      if (nodeDef.isBone === true) {
+        node = new Bone();
+      } else if (objects.length > 1) {
+        node = new Group();
+      } else if (objects.length === 1) {
+        node = objects[0];
+      } else {
+        node = new Object3D();
+      }
+      if (node !== objects[0]) {
+        for (let i = 0, il = objects.length; i < il; i++) {
+          node.add(objects[i]);
+        }
+      }
+      if (nodeDef.name) {
+        node.userData.name = nodeDef.name;
+        node.name = nodeName;
+      }
+      assignExtrasToUserData(node, nodeDef);
+      if (nodeDef.extensions) addUnknownExtensionsToUserData(extensions, node, nodeDef);
+      if (nodeDef.matrix !== void 0) {
+        const matrix = new Matrix4();
+        matrix.fromArray(nodeDef.matrix);
+        node.applyMatrix4(matrix);
+      } else {
+        if (nodeDef.translation !== void 0) {
+          node.position.fromArray(nodeDef.translation);
+        }
+        if (nodeDef.rotation !== void 0) {
+          node.quaternion.fromArray(nodeDef.rotation);
+        }
+        if (nodeDef.scale !== void 0) {
+          node.scale.fromArray(nodeDef.scale);
+        }
+      }
+      if (!parser.associations.has(node)) {
+        parser.associations.set(node, {});
+      } else if (nodeDef.mesh !== void 0 && parser.meshCache.refs[nodeDef.mesh] > 1) {
+        const mapping = parser.associations.get(node);
+        parser.associations.set(node, { ...mapping });
+      }
+      parser.associations.get(node).nodes = nodeIndex;
+      return node;
+    });
+    return this.nodeCache[nodeIndex];
+  }
+  /**
+   * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#scenes
+   *
+   * @private
+   * @param {number} sceneIndex
+   * @return {Promise<Group>}
+   */
+  loadScene(sceneIndex) {
+    const extensions = this.extensions;
+    const sceneDef = this.json.scenes[sceneIndex];
+    const parser = this;
+    const scene = new Group();
+    if (sceneDef.name) scene.name = parser.createUniqueName(sceneDef.name);
+    assignExtrasToUserData(scene, sceneDef);
+    if (sceneDef.extensions) addUnknownExtensionsToUserData(extensions, scene, sceneDef);
+    const nodeIds = sceneDef.nodes || [];
+    const pending = [];
+    for (let i = 0, il = nodeIds.length; i < il; i++) {
+      pending.push(parser.getDependency("node", nodeIds[i]));
+    }
+    return Promise.all(pending).then(function(nodes) {
+      for (let i = 0, il = nodes.length; i < il; i++) {
+        const node = nodes[i];
+        if (node.parent !== null) {
+          scene.add(clone(node));
+        } else {
+          scene.add(node);
+        }
+      }
+      const reduceAssociations = (node) => {
+        const reducedAssociations = /* @__PURE__ */ new Map();
+        for (const [key, value] of parser.associations) {
+          if (key instanceof Material || key instanceof Texture) {
+            reducedAssociations.set(key, value);
+          }
+        }
+        node.traverse((node2) => {
+          const mappings = parser.associations.get(node2);
+          if (mappings != null) {
+            reducedAssociations.set(node2, mappings);
+          }
+        });
+        return reducedAssociations;
+      };
+      parser.associations = reduceAssociations(scene);
+      return scene;
+    });
+  }
+  _createAnimationTracks(node, inputAccessor, outputAccessor, sampler, target) {
+    const tracks = [];
+    const targetName = node.name ? node.name : node.uuid;
+    const targetNames = [];
+    function collectMorphTargets(object) {
+      if (object.morphTargetInfluences) {
+        targetNames.push(object.name ? object.name : object.uuid);
+      }
+    }
+    if (PATH_PROPERTIES[target.path] === PATH_PROPERTIES.weights) {
+      collectMorphTargets(node);
+      if (node.isGroup) {
+        node.children.forEach(collectMorphTargets);
+      }
+    } else {
+      targetNames.push(targetName);
+    }
+    let TypedKeyframeTrack;
+    switch (PATH_PROPERTIES[target.path]) {
+      case PATH_PROPERTIES.weights:
+        TypedKeyframeTrack = NumberKeyframeTrack;
+        break;
+      case PATH_PROPERTIES.rotation:
+        TypedKeyframeTrack = QuaternionKeyframeTrack;
+        break;
+      case PATH_PROPERTIES.translation:
+      case PATH_PROPERTIES.scale:
+        TypedKeyframeTrack = VectorKeyframeTrack;
+        break;
+      default:
+        switch (outputAccessor.itemSize) {
+          case 1:
+            TypedKeyframeTrack = NumberKeyframeTrack;
+            break;
+          case 2:
+          case 3:
+          default:
+            TypedKeyframeTrack = VectorKeyframeTrack;
+            break;
+        }
+        break;
+    }
+    const interpolation = sampler.interpolation !== void 0 ? INTERPOLATION[sampler.interpolation] : InterpolateLinear;
+    const outputArray = this._getArrayFromAccessor(outputAccessor);
+    for (let j = 0, jl = targetNames.length; j < jl; j++) {
+      const track = new TypedKeyframeTrack(
+        targetNames[j] + "." + PATH_PROPERTIES[target.path],
+        inputAccessor.array,
+        outputArray,
+        interpolation
+      );
+      if (sampler.interpolation === "CUBICSPLINE") {
+        this._createCubicSplineTrackInterpolant(track);
+      }
+      tracks.push(track);
+    }
+    return tracks;
+  }
+  _getArrayFromAccessor(accessor) {
+    let outputArray = accessor.array;
+    if (accessor.normalized) {
+      const scale = getNormalizedComponentScale(outputArray.constructor);
+      const scaled = new Float32Array(outputArray.length);
+      for (let j = 0, jl = outputArray.length; j < jl; j++) {
+        scaled[j] = outputArray[j] * scale;
+      }
+      outputArray = scaled;
+    }
+    return outputArray;
+  }
+  _createCubicSplineTrackInterpolant(track) {
+    track.createInterpolant = function InterpolantFactoryMethodGLTFCubicSpline(result) {
+      const interpolantType = this instanceof QuaternionKeyframeTrack ? GLTFCubicSplineQuaternionInterpolant : GLTFCubicSplineInterpolant;
+      return new interpolantType(this.times, this.values, this.getValueSize() / 3, result);
+    };
+    track.createInterpolant.isInterpolantFactoryMethodGLTFCubicSpline = true;
+  }
+};
+function computeBounds(geometry, primitiveDef, parser) {
+  const attributes = primitiveDef.attributes;
+  const box2 = new Box3();
+  if (attributes.POSITION !== void 0) {
+    const accessor = parser.json.accessors[attributes.POSITION];
+    const min = accessor.min;
+    const max = accessor.max;
+    if (min !== void 0 && max !== void 0) {
+      box2.set(
+        new Vector3(min[0], min[1], min[2]),
+        new Vector3(max[0], max[1], max[2])
+      );
+      if (accessor.normalized) {
+        const boxScale = getNormalizedComponentScale(WEBGL_COMPONENT_TYPES[accessor.componentType]);
+        box2.min.multiplyScalar(boxScale);
+        box2.max.multiplyScalar(boxScale);
+      }
+    } else {
+      console.warn("THREE.GLTFLoader: Missing min/max properties for accessor POSITION.");
+      return;
+    }
+  } else {
+    return;
+  }
+  const targets = primitiveDef.targets;
+  if (targets !== void 0) {
+    const maxDisplacement = new Vector3();
+    const vector = new Vector3();
+    for (let i = 0, il = targets.length; i < il; i++) {
+      const target = targets[i];
+      if (target.POSITION !== void 0) {
+        const accessor = parser.json.accessors[target.POSITION];
+        const min = accessor.min;
+        const max = accessor.max;
+        if (min !== void 0 && max !== void 0) {
+          vector.setX(Math.max(Math.abs(min[0]), Math.abs(max[0])));
+          vector.setY(Math.max(Math.abs(min[1]), Math.abs(max[1])));
+          vector.setZ(Math.max(Math.abs(min[2]), Math.abs(max[2])));
+          if (accessor.normalized) {
+            const boxScale = getNormalizedComponentScale(WEBGL_COMPONENT_TYPES[accessor.componentType]);
+            vector.multiplyScalar(boxScale);
+          }
+          maxDisplacement.max(vector);
+        } else {
+          console.warn("THREE.GLTFLoader: Missing min/max properties for accessor POSITION.");
+        }
+      }
+    }
+    box2.expandByVector(maxDisplacement);
+  }
+  geometry.boundingBox = box2;
+  const sphere = new Sphere();
+  box2.getCenter(sphere.center);
+  sphere.radius = box2.min.distanceTo(box2.max) / 2;
+  geometry.boundingSphere = sphere;
+}
+function addPrimitiveAttributes(geometry, primitiveDef, parser) {
+  const attributes = primitiveDef.attributes;
+  const pending = [];
+  function assignAttributeAccessor(accessorIndex, attributeName) {
+    return parser.getDependency("accessor", accessorIndex).then(function(accessor) {
+      geometry.setAttribute(attributeName, accessor);
+    });
+  }
+  for (const gltfAttributeName in attributes) {
+    const threeAttributeName = ATTRIBUTES[gltfAttributeName] || gltfAttributeName.toLowerCase();
+    if (threeAttributeName in geometry.attributes) continue;
+    pending.push(assignAttributeAccessor(attributes[gltfAttributeName], threeAttributeName));
+  }
+  if (primitiveDef.indices !== void 0 && !geometry.index) {
+    const accessor = parser.getDependency("accessor", primitiveDef.indices).then(function(accessor2) {
+      geometry.setIndex(accessor2);
+    });
+    pending.push(accessor);
+  }
+  if (ColorManagement.workingColorSpace !== LinearSRGBColorSpace && "COLOR_0" in attributes) {
+    console.warn(`THREE.GLTFLoader: Converting vertex colors from "srgb-linear" to "${ColorManagement.workingColorSpace}" not supported.`);
+  }
+  assignExtrasToUserData(geometry, primitiveDef);
+  computeBounds(geometry, primitiveDef, parser);
+  return Promise.all(pending).then(function() {
+    return primitiveDef.targets !== void 0 ? addMorphTargets(geometry, primitiveDef.targets, parser) : geometry;
+  });
+}
+
+// ../coco/src/anima.js
+var MAPA = {
+  robo: {
+    hips: "Hips",
+    spine: "Torso",
+    head: "Head",
+    ua_e: "UpperArm.L",
+    fa_e: "LowerArm.L",
+    ha_e: "Palm2.L",
+    ua_d: "UpperArm.R",
+    fa_d: "LowerArm.R",
+    ha_d: "Palm2.R",
+    th_e: "UpperLeg.L",
+    sh_e: "LowerLeg.L",
+    ft_e: "Foot.L",
+    th_d: "UpperLeg.R",
+    sh_d: "LowerLeg.R",
+    ft_d: "Foot.R"
+  },
+  mixamo: {
+    hips: "mixamorig:Hips",
+    spine: "mixamorig:Spine2",
+    head: "mixamorig:Head",
+    ua_e: "mixamorig:LeftArm",
+    fa_e: "mixamorig:LeftForeArm",
+    ha_e: "mixamorig:LeftHand",
+    ua_d: "mixamorig:RightArm",
+    fa_d: "mixamorig:RightForeArm",
+    ha_d: "mixamorig:RightHand",
+    th_e: "mixamorig:LeftUpLeg",
+    sh_e: "mixamorig:LeftLeg",
+    ft_e: "mixamorig:LeftFoot",
+    th_d: "mixamorig:RightUpLeg",
+    sh_d: "mixamorig:RightLeg",
+    ft_d: "mixamorig:RightFoot"
+  }
+};
+var ARQ = { robo: "anim/RobotExpressive.glb", xbot: "anim/Xbot.glb", samba: "anim/Michelle.glb" };
+var TIPO = { robo: "robo", xbot: "mixamo", samba: "mixamo" };
+var FONTES = {};
+var _v2 = new Vector3();
+var _w = new Vector3();
+var _q2 = new Quaternion();
+var _q22 = new Quaternion();
+var VIRA = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI);
+async function carregaAnimacoes() {
+  const ld = new GLTFLoader();
+  for (const [nome, arq] of Object.entries(ARQ)) {
+    const g = await ld.loadAsync(arq);
+    const root = g.scene;
+    root.updateMatrixWorld(true);
+    const ossos = {};
+    root.traverse((o) => {
+      if (!o.isBone) return;
+      for (const n of [o.name, o.name.replace(/_\d+$/, "")]) if (!ossos[n]) ossos[n] = o;
+    });
+    const m = {};
+    for (const [k, n] of Object.entries(MAPA[TIPO[nome]])) {
+      m[k] = ossos[n] || ossos[PropertyBinding.sanitizeNodeName(n)];
+      if (!m[k]) throw new Error(nome + ": osso " + n);
+    }
+    let skel = null;
+    root.traverse((o) => {
+      if (o.isSkinnedMesh && !skel) skel = o.skeleton;
+    });
+    root.updateMatrixWorld(true);
+    const rest = {};
+    for (const k of ["hips", "spine", "head"]) rest[k] = m[k].getWorldQuaternion(new Quaternion());
+    const hipY = m.hips.getWorldPosition(new Vector3()).y, pe = m.ft_e.getWorldPosition(new Vector3()).y;
+    const vira = m.ua_e.getWorldPosition(new Vector3()).x < 0;
+    const mixer = new AnimationMixer(root);
+    const acoes = {};
+    for (const c of g.animations) {
+      const a = mixer.clipAction(c);
+      acoes[c.name] = { a, dur: c.duration };
+    }
+    const f = { nome, root, m, rest, alt: hipY - pe, hipY, vira, mixer, acoes };
+    for (const c of g.animations) if (!FONTES[c.name]) FONTES[c.name] = f;
+  }
+  return Object.keys(FONTES);
+}
+function amostra(clipe, t, segure = false) {
+  const f = FONTES[clipe];
+  if (!f) throw new Error("clipe? " + clipe);
+  const { a, dur } = f.acoes[clipe];
+  for (const k in f.acoes) f.acoes[k].a.stop();
+  a.reset();
+  a.play();
+  a.setEffectiveWeight(1);
+  f.mixer.setTime(segure ? Math.min(t, dur - 1e-3) : (t % dur + dur) % dur);
+  f.root.updateMatrixWorld(true);
+  const P = { q: {}, d: {} };
+  for (const k of ["hips", "spine", "head"]) {
+    f.m[k].getWorldQuaternion(_q2);
+    P.q[k] = _q2.clone().multiply(_q22.copy(f.rest[k]).invert());
+  }
+  const dir = (a2, b) => f.m[b].getWorldPosition(_w).sub(f.m[a2].getWorldPosition(_v2)).normalize().clone();
+  P.d.ua_e = dir("ua_e", "fa_e");
+  P.d.fa_e = dir("fa_e", "ha_e");
+  P.d.ua_d = dir("ua_d", "fa_d");
+  P.d.fa_d = dir("fa_d", "ha_d");
+  P.d.th_e = dir("th_e", "sh_e");
+  P.d.sh_e = dir("sh_e", "ft_e");
+  P.d.th_d = dir("th_d", "sh_d");
+  P.d.sh_d = dir("sh_d", "ft_d");
+  P.dy = (f.m.hips.getWorldPosition(_v2).y - f.hipY) / f.alt;
+  if (f.vira) {
+    for (const k in P.q) P.q[k] = VIRA.clone().multiply(P.q[k]).multiply(VIRA.clone().invert());
+    for (const k in P.d) P.d[k].applyQuaternion(VIRA);
+  }
+  return P;
+}
+function mistura(A, B, k) {
+  if (k <= 0) return A;
+  if (k >= 1) return B;
+  const P = { q: {}, d: {}, dy: A.dy + (B.dy - A.dy) * k };
+  for (const n in A.q) P.q[n] = A.q[n].clone().slerp(B.q[n], k);
+  for (const n in A.d) P.d[n] = A.d[n].clone().lerp(B.d[n], k).normalize();
+  return P;
+}
+function poseSeq(seq, t, transicao = 0.25) {
+  let i = 0;
+  for (let j = 0; j < seq.length; j++) if (t >= seq[j][1]) i = j;
+  const s = (k2) => {
+    const [c, t0, o = {}] = seq[k2];
+    return amostra(c, (t - t0) * (o.vel ?? 1) + (o.desde ?? 0), o.segure);
+  };
+  const atual = s(i);
+  if (i === 0) return atual;
+  const k = (t - seq[i][1]) / transicao;
+  if (k >= 1) return atual;
+  return mistura(s(i - 1), atual, k * k * (3 - 2 * k));
+}
+var BAIXO = new Vector3(0, -1, 0);
+function travaGiro(P, max) {
+  const f = V0.set(0, 0, 1).applyQuaternion(P.q.hips);
+  const yaw = Math.atan2(f.x, f.z);
+  const lim = Math.max(-max, Math.min(max, yaw));
+  const q = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), lim - yaw);
+  const R = { q: {}, d: {}, dy: P.dy };
+  for (const k in P.q) R.q[k] = q.clone().multiply(P.q[k]);
+  for (const k in P.d) R.d[k] = P.d[k].clone().applyQuaternion(q);
+  return R;
+}
+var V0 = new Vector3();
+function aplicaPose(bon, P, extra = {}) {
+  const J2 = bon.userData.J;
+  P = travaGiro(P, extra.giro ?? 0.35);
+  const qh = P.q.hips, qs = P.q.spine, qhd = P.q.head;
+  J2.quadril.quaternion.copy(qh);
+  J2.coluna.quaternion.copy(qh.clone().invert().multiply(qs));
+  J2.pescoco.quaternion.copy(qs.clone().invert().multiply(qhd));
+  {
+    const ang = 2 * Math.acos(Math.min(1, Math.abs(J2.pescoco.quaternion.w)));
+    if (ang > 0.45) J2.pescoco.quaternion.slerp(new Quaternion(), 1 - 0.45 / ang);
+  }
+  if (extra.cabeca) J2.pescoco.quaternion.multiply(_q2.setFromEuler(new Euler(...extra.cabeca)));
+  J2.quadril.position.y = 0.95 + P.dy * 0.9 + (extra.dy ?? 0);
+  const membro = (osso, pai, d) => {
+    _v2.copy(d).applyQuaternion(_q22.copy(pai).invert());
+    osso.quaternion.setFromUnitVectors(BAIXO, _v2);
+    return pai.clone().multiply(osso.quaternion);
+  };
+  for (const l of ["e", "d"]) {
+    const qo = membro(J2["ombro" + l], qs, P.d["ua_" + l]);
+    membro(J2["cot" + l], qo, P.d["fa_" + l]);
+    J2["pulso" + l].rotation.set(0, 0, 0);
+    const qc = membro(J2["coxa" + l], qh, P.d["th_" + l]);
+    membro(J2["joelho" + l], qc, P.d["sh_" + l]);
+  }
+}
+
 // ../coco/cena/dados.js
-var ENV = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.22, 0.57, 0.83, 0.91, 0.79, 0.56, 0.71, 0.61, 0.53, 0.69, 0.7, 0.6, 0.62, 0.72, 0.75, 0.88, 0.76, 0.31, 0.61, 0.83, 0.79, 0.6, 0.52, 0.7, 0.85, 0.67, 0.62, 0.72, 0.83, 0.61, 0.38, 0.37, 0.25, 0.13, 0.09, 0.09, 0.07, 0.06, 0.06, 0.05, 0.09, 0.67, 0.93, 0.79, 0.58, 0.3, 0.56, 0.6, 0.81, 0.89, 0.93, 0.94, 0.77, 0.57, 0.74, 0.89, 0.78, 0.8, 0.73, 0.73, 0.73, 0.7, 0.68, 0.71, 0.68, 0.67, 0.7, 0.68, 0.65, 0.67, 0.62, 0.59, 0.61, 0.57, 0.53, 0.55, 0.52, 0.46, 0.52, 0.47, 0.46, 0.48, 0.45, 0.45, 0.4, 0.4, 0.35, 0.36, 0.46, 0.41, 0.44, 0.44, 0.41, 0.37, 0.25, 0.09, 0.06, 0.05, 0.05, 0.04, 0.33, 1, 0.92, 0.91, 0.64, 0.57, 0.2, 0.94, 0.83, 0.9, 0.87, 0.99, 0.96, 1, 1, 0.89, 0.73, 0.62, 0.97, 0.49, 0.65, 0.72, 0.33, 0.53, 0.92, 0.72, 0.76, 0.65, 1, 0.89, 0.7, 0.57, 0.8, 0.97, 0.48, 0.02, 0.01, 0.34, 0.97, 1, 0.76, 0.97, 1, 0.79, 0.74, 0.85, 1, 0.95, 0.9, 0.87, 0.78, 0.61, 0.41, 0.02, 0, 0, 0, 0, 0, 1, 1, 0.95, 0.69, 0.69, 0.99, 0.75, 0.83, 0.79, 0.99, 0.89, 0.63, 0.6, 0.25, 0.36, 0.47, 0.63, 0.41, 0.09, 0.02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.32, 1, 1, 1, 0.67, 0.04, 0.01, 0.44, 0.95, 1, 1, 1, 1, 1, 0.63, 0.15, 0.01, 0.01, 0.01, 0.01, 0, 0, 0, 0.42, 0.77, 0.68, 0.75, 0.63, 0.55, 0.54, 0.49, 0.99, 0.84, 0.74, 0.18, 1, 0.66, 0.15, 1, 0.98, 0.94, 0.63, 0.78, 0.97, 0.66, 0.55, 0.46, 0.71, 0.84, 0.78, 0.91, 0.34, 0.46, 1, 0.7, 0.67, 1, 1, 0.84, 0.97, 0.95, 0.69, 0.63, 0.16, 0.85, 0.9, 0.78, 0.96, 0.92, 1, 0.87, 0.79, 0.26, 0.66, 0.55, 0.6, 0.54, 0.46, 0.11, 0.01, 0, 0, 0, 0, 0.56, 0.69, 0.86, 0.81, 0.78, 0.68, 0.48, 0.02, 0.84, 0.8, 0.77, 0.8, 0.75, 0.7, 0.52, 0.49, 0.4, 0.91, 0.75, 0.78, 0.58, 0.93, 0.45, 0.57, 0.2, 0.47, 0.97, 0.72, 0.78, 0.47, 0.56, 0.61, 0.74, 0.54, 0.48, 0.47, 0.43, 0.13, 0, 0, 0, 0, 0, 0, 0.57, 0.66, 0.83, 0.51, 0.72, 0.7, 0.32, 0.31, 0.42, 0.88, 0.76, 0.59, 0.36, 0.19, 0.62, 0.64, 0.46, 0.6, 0.4, 0.01, 0.61, 0.8, 0.65, 0.6, 0.41, 0.57, 0.64, 0.61, 0.55, 0.23, 0.06, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0.46, 0.99, 1, 1, 0.61, 0.85, 1, 1, 0.76, 0.95, 1, 0.83, 0.82, 0.59, 0.48, 0.43, 0.71, 0.85, 0.81, 0.84, 0.78, 0.71, 1, 0.96, 0.8, 0.96, 0.94, 1, 0.87, 0.83, 0.75, 0.69, 0.69, 0.6, 0.39, 0.17, 0, 0, 0, 0, 0, 0, 0.66, 0.88, 1, 1, 0.88, 0.98, 1, 0.82, 0.78, 0.78, 0.62, 0.82, 1, 1, 1, 1, 0.73, 0.65, 0.86, 0.84, 0.76, 0.26, 0.06, 0, 0, 0, 0, 0, 0, 0, 0.21, 1, 0.91, 0.08, 0.02, 0.74, 1, 1, 1, 0.78, 0.83, 1, 1, 1, 0.86, 1, 1, 1, 0.86, 0.83, 0.96, 0.89, 0.63, 0.44, 0.43, 0.79, 1, 0.82, 0.73, 0.22, 0.14, 1, 0.93, 0.84, 0.9, 1, 1, 1, 0.97, 0.92, 0.7, 0.21, 0.02, 0, 0, 0, 0, 0, 0, 0.14, 0.74, 0.98, 1, 0.92, 0.96, 0.83, 0.88, 0.69, 0.51, 0.51, 0.68, 0.69, 0.58, 0.39, 0.43, 0.35, 0.31, 0.25, 0.13, 0.07, 0.06, 0.04, 0.01, 0.01, 0, 0, 0, 0, 0, 0, 0, 0.94, 1, 0.97, 1, 1, 1, 0.86, 0.3, 0.01, 0, 0, 0, 0.59, 1, 0.82, 0.81, 0.32, 0.94, 0.89, 0.48, 0.93, 0.89, 0.95, 0.95, 1, 0.96, 0.98, 0.74, 0.7, 0.59, 0.5, 0.1, 0.3, 0.4, 0.71, 1, 1, 0.93, 0.9, 0.81, 1, 0.95, 1, 1, 0.72, 0.76, 0.71, 0.66, 0.68, 0.67, 0.64, 0.63, 0.6, 0.56, 0.49, 0.49, 0.48, 0.5, 0.47, 0.48, 0.46, 0.44, 0.49, 0.46, 0.49, 0.45, 0.48, 0.47, 0.48, 0.52, 0.47, 0.52, 0.51, 0.55, 0.5, 0.55, 0.55, 0.51, 0.55, 0.45, 0.54, 0.48, 0.49, 0.48, 0.49, 0.84, 0.93, 0.69, 0.6, 0.81, 0.81, 0.68, 0.64, 0.6, 0.27, 0.13, 0.12, 0.09, 0.07, 0.06, 0.05, 0.39, 1, 0.83, 0.96, 0.96, 0.99, 0.92, 1, 0.92, 0.9, 0.83, 0.14, 0.54, 0.86, 0.79, 0.61, 0.61, 0.29, 0.54, 0.82, 0.85, 0.93, 1, 0.78, 0.81, 0.98, 0.92, 0.96, 0.85, 0.81, 0.78, 0.77, 0.52, 0.07, 0.62, 0.9, 0.64, 0.46, 0.03, 1, 0.95, 0.51, 0.4, 0.89, 0.86, 0.22, 0.83, 0.86, 0.3, 0.37, 0.97, 1, 1, 0.93, 0.56, 0.2, 0.01, 0.01, 0, 0.01, 0.98, 0.86, 0.51, 0.49, 0.31, 0.63, 0.9, 0.74, 0.79, 0.73, 0.65, 0.87, 0.6, 0.66, 0.46, 0.09, 0.63, 0.88, 0.97, 0.9, 0.91, 0.73, 0.48, 0.37, 0.48, 0.45, 0.5, 0.26, 0.01, 0.01, 0.01, 0.37, 0.86, 0.93, 0.84, 0.9, 0.66, 0.56, 0.44, 0.76, 1, 0.79, 0.36, 0.48, 0.93, 0.98, 0.88, 0.94, 0.82, 0.76, 0.95, 0.77, 0.97, 0.79, 0.83, 0.78, 0.99, 0.89, 0.79, 0.8, 0.6, 0.39, 0.47, 0.1, 0.01, 0, 0, 0, 0, 0, 0.01, 0.94, 0.88, 0.93, 0.93, 1, 1, 1, 0.99, 0.73, 0.93, 0.85, 0.91, 0.76, 1, 0.96, 0.67, 0.79, 0.87, 0.76, 0.58, 0.26, 0.17, 0.63, 0.61, 0.37, 0.15, 0.01, 0.01, 0.01, 0.01, 0.01, 0.4, 0.89, 0.78, 0.98, 0.71, 0.61, 0.52, 0.65, 0.9, 0.71, 0.82, 0.94, 0.76, 0.6, 0.99, 0.76, 0.6, 0.7, 0.87, 0.65, 0.78, 0.9, 0.82, 0.7, 0.59, 0.36, 0.42, 0.53, 0.85, 0.64, 0.52, 0.42, 0.31, 0.01, 0.01, 0.01, 0.01, 0.01, 0.75, 0.76, 0.7, 0.71, 0.88, 0.9, 0.88, 0.84, 0.57, 0.32, 1, 0.73, 0.71, 0.13, 0.6, 0.92, 0.64, 0.99, 0.97, 0.95, 0.98, 1, 0.92, 0.96, 1, 0.87, 0.89, 0.82, 0.6, 0.97, 0.84, 0.78, 0.88, 0.87, 0.8, 0.61, 0.91, 0.89, 0.67, 0.78, 0.93, 0.68, 0.59, 0.91, 0.98, 1, 0.71, 0.13, 0.16, 0.96, 0.8, 0.69, 0.67, 0.65, 0.71, 0.67, 0.52, 0.34, 0.35, 0.68, 0.69, 0.47, 0.35, 0.46, 0.03, 0, 0.5, 0.87, 0.85, 0.92, 0.89, 0.79, 0.67, 0.99, 0.69, 0.97, 0.82, 1, 0.85, 0.95, 1, 0.96, 0.96, 1, 1, 0.91, 0.65, 0.05, 0.02, 0.01, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.07, 0.28, 0.46, 0.49, 0.61, 0.86, 0.95, 1, 0.89, 0.98, 0.79, 0.51, 0.09, 0.29, 0.66, 1, 1, 1, 1, 0.86, 0.93, 1, 0.94, 1, 1, 0.84, 0.97, 0.54, 0.09, 0.14, 0.08, 0.02, 0.01, 0.19, 1, 1, 0.86, 0.98, 0.78, 1, 0.82, 0.61, 0.79, 1, 0.87, 0.97, 0.96, 0.76, 0.81, 0.87, 1, 0.96, 0.92, 1, 1, 1, 0.95, 1, 0.77, 0.84, 0.99, 0.97, 0.99, 0.95, 0.61, 0.14, 0.04, 0.03, 0.02, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.88, 0.8, 0.7, 0.75, 0.85, 1, 0.93, 0.68, 0.64, 0.92, 0.79, 0.85, 0.58, 0.29, 0.21, 0.12, 0.1, 0.1, 0.06, 0.06, 0.06, 0.05, 0.04, 0.03, 0.4, 0.9, 0.79, 0.55, 0.52, 0.74, 0.62, 0.66, 0.63, 0.61, 0.75, 1, 1, 1, 0.96, 0.87, 0.68, 0.6, 0.61, 0.37, 0.54, 0.64, 0.83, 0.86, 0.51, 0.14, 0.11, 0.5, 0.88, 0.7, 0.52, 0.49, 0.54, 0.65, 0.82, 0.86, 0.73, 0.68, 0.62, 0.38, 0.5, 0.55, 0.42, 0.48, 0.55, 0.48, 0.37, 0.37, 0.47, 0.45, 0.38, 0.35, 0.42, 0.51, 0.5, 0.42, 0.39, 0.5, 0.51, 0.47, 0.41, 0.37, 0.39, 0.42, 0.53, 0.72, 0.64, 0.55, 0.49, 0.55, 0.62, 0.55, 0.51, 0.3, 0.17, 0.09, 0.06, 0.07, 0.05, 0.04, 0.04, 0.48, 0.89, 0.5, 0.17, 0.63, 1, 0.8, 0.92, 1, 0.73, 0.83, 0.96, 0.99, 0.88, 0.89, 0.86, 0.97, 0.8, 0.55, 0.6, 0.91, 0.72, 1, 0.99, 0.63, 0.5, 0.98, 1, 0.91, 0.89, 0.87, 0.63, 0.37, 0.4, 0.81, 0.56, 0.17, 0.87, 0.98, 0.87, 0.65, 0.81, 0.72, 1, 0.87, 0.5, 1, 1, 1, 0.85, 0.77, 0.77, 0.56, 0.34, 0.12, 0, 0, 0, 0, 0.01, 0.91, 1, 0.73, 0.53, 0.58, 0.55, 0.56, 0.94, 0.48, 0.24, 0.98, 0.77, 0.67, 0.76, 1, 1, 0.92, 0.73, 0.56, 0.85, 0.87, 0.43, 0.35, 0.7, 0.75, 0.58, 0.97, 0.98, 0.93, 1, 1, 0.96, 0.57, 0.49, 0.55, 1, 0.93, 0.46, 0.79, 0.73, 0.63, 0.71, 0.56, 0.47, 0.12, 0.01, 0, 0, 0, 0.22, 0.72, 0.49, 1, 1, 0.69, 0.71, 0.29, 0.39, 1, 0.97, 0.89, 0.56, 0.31, 0.42, 0.92, 0.8, 0.65, 1, 0.89, 0.91, 0.71, 1, 0.69, 0.63, 0.49, 0.91, 0.9, 0.98, 1, 0.86, 0.78, 0.64, 0.56, 0.8, 0.88, 0.5, 0.34, 0.13, 0.01, 0, 0, 0, 0.01, 0.01, 1, 1, 0.83, 0.94, 0.95, 0.92, 0.67, 0.64, 0.37, 0.53, 1, 0.86, 0.45, 0.01, 0, 0.01, 0, 0, 0, 0, 0, 0.36, 0.72, 0.92, 1, 0.97, 0.44, 0.6, 0.5, 0.42, 0.38, 0.07, 0, 0, 0, 0.01, 0.43, 0.53, 0.48, 0.71, 0.68, 0.56, 0.68, 0.63, 0.73, 0.44, 0.44, 0.37, 0.8, 0.78, 0.78, 0.74, 0.72, 0.88, 0.78, 0.75, 0.48, 0.45, 0.29, 0.03, 0, 0, 0, 0, 0, 0.81, 0.84, 0.73, 0.59, 0.59, 0.88, 0.88, 0.83, 0.7, 0.81, 0.91, 0.99, 0.86, 0.89, 0.78, 0.63, 0.58, 0.54, 0.48, 0.56, 0.34, 0.72, 0.58, 0.69, 0.65, 0.35, 0.28, 0.57, 0.85, 0.59, 0.48, 0.35, 0.59, 0.6, 0.51, 0.56, 0.35, 0.48, 0.46, 0.27, 0.02, 0.01, 0, 0, 0, 0.62, 0.92, 0.98, 0.94, 0.92, 0.59, 0.63, 0.55, 1, 0.92, 0.97, 0.78, 0.56, 0.61, 0.31, 0.16, 0.01, 0, 0, 0, 0, 0, 0, 0.01, 0.56, 0.64, 0.77, 0.87, 0.79, 0.85, 0.91, 0.85, 0.83, 0.82, 0.93, 0.9, 0.64, 0.57, 0.52, 0.31, 0.01, 0.39, 0.62, 0.57, 0.76, 0.82, 0.56, 0.04, 0.36, 1, 0.9, 0.89, 0.84, 1, 0.83, 0.69, 0.85, 0.88, 0.67, 0.64, 0.51, 0.55, 0.56, 0.44, 0.57, 0.46, 0.35, 0.04, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.26, 0.48, 0.7, 0.97, 1, 1, 1, 0.78, 0.81, 0.93, 1, 0.92, 0.69, 0.62, 0.51, 0.13, 0, 0, 0, 0.09, 0.45, 0.76, 0.59, 0.05, 0.01, 0.06, 0.23, 0.61, 0.25, 0.03, 0.03, 0.03, 0.23, 0.81, 0.99, 1, 0.69, 0.38, 0.24, 0.24, 0.84, 1, 1, 1, 1, 1, 1, 0.69, 0.43, 0.26, 0.11, 0.03, 0.01, 0, 0, 0, 0.26, 0.91, 0.85, 0.67, 0.56, 0.89, 1, 1, 0.83, 0.92, 0.83, 0.61, 0.81, 0.61, 0.75, 0.97, 0.76, 0.66, 0.46, 0.3, 0.92, 0.73, 0.23, 0.03, 0.89, 0.77, 0.38, 0.01, 0.01, 0.96, 0.83, 0.94, 0.93, 0.97, 0.92, 0.83, 0.97, 0.53, 0.24, 0.99, 0.64, 0.62, 1, 0.96, 0.8, 0.88, 0.97, 0.85, 0.43, 0.49, 0.9, 0.9, 0.83, 0.64, 0.58, 0.51, 0.48, 0.49, 0.9, 0.7, 0.54, 0.03, 0.54, 0.87, 0.59, 0.02, 0.24, 0.69, 0.8, 0.71, 0.06, 0.56, 1, 0.88, 0.75, 0.61, 0.61, 0.84, 0.49, 0.04, 0.76, 1, 0.5, 0.23, 0.62, 0.93, 0.78, 0.48, 0.45, 0.18, 0.07, 0.01, 0, 0, 0, 0.48, 0.86, 0.71, 0.86, 0.77, 0.54, 0.18, 0.19, 0.75, 0.73, 0.66, 0.76, 0.91, 0.86, 0.32, 0.13, 0.44, 0.83, 0.7, 0.18, 0.11, 0.12, 0.16, 0.91, 1, 0.84, 0.48, 0.37, 0.73, 0.78, 0.98, 1, 0.97, 0.79, 0.77, 0.75, 0.77, 0.85, 0.71, 0.48, 0.17, 0.14, 0.11, 0.09, 0.08, 0.07, 0.06, 0.05, 0.04, 0.04, 0.03, 0.02, 0.02, 0.02, 0.74, 0.9, 0.79, 0.94, 0.69, 0.28, 0.12, 0.14, 0.58, 0.66, 0.61, 0.85, 0.85, 0.97, 0.51, 0.12, 0.12, 0.46, 0.8, 0.76, 0.69, 0.71, 0.81, 0.62, 0.61, 0.56, 0.85, 1, 0.67, 0.38, 0.14, 0.12, 0.11, 0.48, 0.86, 0.83, 0.86, 0.8, 1, 0.96, 0.94, 0.94, 1, 0.99, 0.96, 0.94, 0.88, 0.82, 0.8, 0.7, 0.69, 0.75, 0.71, 0.79, 0.77, 0.72, 0.71, 0.68, 0.72, 0.72, 0.73, 0.73, 0.78, 0.69, 0.72, 0.73, 0.78, 0.71, 0.74, 0.74, 0.72, 0.78, 0.69, 0.68, 0.45, 0.38, 0.44, 0.45, 0.16, 0.08, 0.08, 0.06, 0.05, 0.04, 0.04, 1, 1, 0.96, 0.92, 0.84, 0.68, 0.87, 0.86, 0.92, 0.56, 0.93, 0.89, 0.65, 0.69, 0.4, 0.98, 0.92, 0.69, 0.59, 0.61, 0.61, 0.59, 0.48, 0.22, 0.01, 0, 0, 0, 0, 0, 0, 0, 0.12, 0.52, 0.59, 0.73, 1, 0.58, 1, 0.77, 0.69, 0.55, 0.57, 0.93, 0.89, 0.3, 0.02, 0.84, 0.7, 0.6, 0.47, 0.52, 1, 0.84, 0.93, 0.76, 0.69, 0.1, 0.39, 1, 0.87, 0.51, 0.54, 1, 0.96, 0.86, 0.91, 0.9, 0.8, 0.87, 1, 1, 0.87, 0.28, 0.01, 0, 0, 0, 0, 0.55, 1, 1, 0.97, 0.64, 0.93, 0.96, 0.66, 0.62, 0.55, 1, 0.94, 0.84, 0.92, 0.87, 0.99, 0.91, 0.8, 0.97, 1, 0.77, 0.73, 0.52, 0.3, 0.25, 0.52, 0.42, 0.03, 0, 0.01, 0, 0.02, 1, 1, 1, 0.24, 0.64, 0.87, 0.79, 0.58, 0.54, 0.5, 1, 1, 0.74, 0.75, 0.96, 0.62, 0.92, 1, 0.8, 1, 1, 0.83, 0.7, 0.61, 0.39, 0.6, 0.36, 0.37, 0.83, 0.65, 0.55, 0.26, 0.03, 0, 0, 0, 0, 0, 0.02, 0.36, 0.56, 0.62, 0.6, 0.79, 1, 1, 0.86, 0.66, 0.82, 0.85, 0.92, 0.78, 1, 0.9, 0.78, 0.73, 0.61, 0.27, 0.65, 0.72, 0.76, 0.68, 0.66, 0.73, 0.73, 0.71, 0.78, 0.72, 0.74, 0.69, 0.63, 0.56, 0.53, 0.6, 0.59, 0.49, 0.54, 0.56, 0.54, 0.55, 0.54, 0.49, 0.52, 0.55, 0.55, 0.63, 0.62, 0.59, 0.69, 0.69, 0.66, 0.75, 0.71, 0.68, 0.71, 0.59, 0.65, 0.76, 0.55, 0.25, 0.15, 0.11, 0.07, 0.06, 0.05, 0.05, 0.05, 0.04, 0.03, 0.02, 0.02, 0.02, 0.02, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-var T = { "tum0": 0.95, "s1": [0.35, 3.49], "dun0": 3.59, "n1": [3.69, 6.22], "cubos": 6.32, "ploc0": 6.32, "ploc1": 6.54, "ploc2": 6.76, "boom": 7.07, "fiu": 7.12, "m1": [7.22, 7.69], "n2": [7.99, 13.96], "n3": [14.21, 16.56], "en": [16.86, 17.45], "n4": [17.9, 18.93], "sobe": 18.08, "s2": [18.98, 21.04], "n4b": [21.29, 24.18], "n5": [24.33, 30.05], "nhac0": 28.45, "nhac1": 28.75, "nhac2": 29.05, "nhac3": 29.35, "nhac4": 29.65, "n6": [30.15, 30.82], "porta": 30.87, "trono": 30.87, "pum0": 31.12, "splash": 31.57, "olha": 32.07, "boom2": 32.47, "k1": [32.52, 34.65], "dun": 34.75, "s3": [35.9, 39.17], "n7": [39.42, 42.86], "n8": [43.06, 48.01], "n9": [48.21, 50.42], "pum1": 50.52, "m2": [51.37, 53.01], "n10": [53.26, 56.22], "s4": [56.42, 60.79], "n11": [61.04, 65.78], "s5": [66.03, 68.05], "plim": 68.15, "fim": 69.65, "cortes": [3.69, 6.32, 7.99, 14.21, 16.86, 21.29, 24.33, 30.87, 39.42, 43.06, 48.21, 53.26, 61.04] };
+var ENV = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.22, 0.56, 0.81, 0.89, 0.77, 0.55, 0.69, 0.6, 0.52, 0.68, 0.69, 0.59, 0.61, 0.71, 0.73, 0.86, 0.75, 0.31, 0.6, 0.82, 0.77, 0.59, 0.52, 0.68, 0.83, 0.66, 0.61, 0.7, 0.82, 0.6, 0.37, 0.36, 0.24, 0.13, 0.09, 0.09, 0.07, 0.06, 0.06, 0.05, 0.09, 0.65, 0.91, 0.77, 0.57, 0.3, 0.55, 0.59, 0.79, 0.87, 0.92, 0.92, 0.76, 0.56, 0.72, 0.88, 0.77, 0.79, 0.72, 0.72, 0.71, 0.69, 0.67, 0.7, 0.67, 0.66, 0.69, 0.66, 0.64, 0.66, 0.61, 0.58, 0.6, 0.56, 0.52, 0.54, 0.51, 0.46, 0.52, 0.46, 0.45, 0.47, 0.44, 0.45, 0.39, 0.4, 0.35, 0.35, 0.45, 0.4, 0.43, 0.44, 0.4, 0.37, 0.24, 0.09, 0.06, 0.05, 0.05, 0.04, 0.5, 0.98, 1, 1, 1, 0.94, 0.88, 0.83, 0.45, 0.01, 0.01, 0.01, 0.01, 0, 0, 0, 0, 0, 0.29, 1, 0.9, 0.9, 0.89, 0.66, 0.83, 1, 0.72, 0.47, 0.94, 0.62, 0.8, 1, 1, 0.63, 0.56, 0.87, 0.66, 0.1, 0.4, 1, 0.88, 0.55, 0.03, 0.01, 0.4, 0.91, 0.74, 0.62, 0.63, 0.94, 0.48, 0.04, 0.29, 0.96, 1, 0.99, 0.61, 0.42, 0.95, 0.75, 0.43, 0.28, 0.02, 0.01, 0, 0, 0, 0.17, 0.74, 1, 0.99, 0.68, 0.84, 0.67, 0.71, 0.56, 0.76, 0.87, 0.72, 0.43, 0.92, 0.58, 0.61, 0.71, 0.74, 0.65, 0.67, 0.72, 0.42, 0.46, 0.45, 0.03, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.47, 1, 1, 0.86, 0.51, 0.02, 0.02, 0.46, 1, 1, 1, 1, 1, 1, 0.5, 0.1, 0.01, 0.01, 0.01, 0.01, 0, 0, 0, 0.8, 0.86, 0.98, 0.82, 0.83, 0.77, 0.6, 0.61, 1, 0.74, 0.59, 0.56, 0.58, 0.77, 1, 0.82, 1, 0.52, 0.56, 0.76, 1, 0.6, 0.88, 1, 0.88, 0.71, 1, 1, 1, 0.93, 0.82, 0.6, 1, 0.5, 0.75, 0.93, 1, 0.9, 0.74, 0.64, 0.62, 0.4, 0.85, 0.55, 0.16, 0.79, 0.77, 0.51, 0.9, 0.93, 0.85, 0.74, 0.56, 0.32, 0.15, 0.47, 0.54, 0.35, 0.03, 0, 0, 0, 0, 0, 0, 0, 0.4, 0.82, 0.83, 0.91, 0.95, 0.99, 0.73, 0.86, 0.81, 0.87, 0.62, 0.05, 0.41, 0.88, 0.88, 0.81, 1, 0.68, 0.24, 0.01, 0, 0.37, 0.92, 0.9, 1, 0.71, 0.82, 0.91, 0.72, 0.76, 0.6, 0.5, 0.5, 0.78, 0.65, 0.92, 0.52, 0.77, 0.49, 0.48, 0.1, 0.82, 0.85, 0.72, 0.63, 0.79, 0.65, 0.53, 0.49, 0.56, 0.75, 0.72, 0.43, 0.76, 0.62, 0.46, 0.78, 0.74, 0.51, 0.31, 0.37, 0.24, 0.15, 0, 0, 0, 0, 0, 0, 0.61, 1, 1, 0.73, 0.6, 0.44, 0.65, 0.65, 0.26, 0.99, 0.91, 0.96, 0.73, 0.05, 0.53, 0.99, 0.91, 0.86, 0.72, 0.82, 0.99, 0.92, 0.8, 0.23, 0.01, 0, 0.65, 0.87, 0.85, 0.73, 0.76, 0.89, 1, 1, 0.96, 0.92, 0.92, 0.82, 0.63, 0.54, 0.17, 0.02, 0, 0, 0, 0.01, 1, 0.83, 0.49, 0.03, 0.66, 0.77, 0.59, 0.55, 0.55, 0.61, 0.68, 0.61, 0.67, 0.49, 0.41, 0.14, 0.01, 0, 0, 0, 0, 0, 0.26, 0.6, 0.85, 0.98, 0.84, 0.62, 0.64, 0.87, 0.93, 0.83, 0.77, 0.71, 0.67, 0.59, 0.72, 0.81, 0.61, 0.55, 0.86, 0.86, 0.69, 0.56, 0.56, 0.44, 0.67, 0.68, 0.48, 0.26, 0.01, 0.01, 0, 0, 0, 0, 0, 0, 0.01, 1, 1, 0.37, 0.02, 0, 0.41, 0.56, 1, 1, 0.67, 0.67, 1, 1, 0.81, 0.87, 0.88, 1, 1, 0.9, 0.81, 0.89, 0.85, 0.68, 0.5, 0.42, 0.39, 0.68, 0.99, 0.87, 0.5, 0.02, 0.59, 0.92, 0.73, 0.95, 1, 0.97, 0.95, 0.88, 0.66, 0.44, 0.2, 0.03, 0.01, 0, 0, 0, 0, 0, 0, 0.61, 0.93, 1, 0.94, 0.91, 0.85, 0.76, 0.82, 0.43, 0.55, 0.61, 0.69, 0.62, 0.38, 0.41, 0.36, 0.32, 0.25, 0.15, 0.06, 0.07, 0.04, 0.01, 0.01, 0, 0, 0, 0, 0, 0, 0, 0.85, 1, 1, 1, 1, 0.66, 0.51, 0.15, 0.01, 0.01, 0.01, 0.02, 0.91, 0.77, 0.67, 0.61, 0.9, 1, 0.94, 0.75, 0.37, 0.89, 0.43, 0.51, 0.99, 0.65, 0.91, 0.97, 0.97, 0.62, 0.62, 0.57, 0.55, 0.18, 0.29, 0.4, 0.7, 1, 1, 0.91, 0.88, 0.79, 0.98, 0.93, 1, 1, 0.71, 0.74, 0.7, 0.65, 0.67, 0.66, 0.63, 0.62, 0.59, 0.55, 0.49, 0.48, 0.47, 0.49, 0.46, 0.47, 0.45, 0.43, 0.48, 0.45, 0.48, 0.45, 0.48, 0.46, 0.47, 0.51, 0.47, 0.52, 0.5, 0.54, 0.49, 0.54, 0.54, 0.5, 0.54, 0.44, 0.53, 0.47, 0.49, 0.47, 0.49, 0.82, 0.91, 0.67, 0.59, 0.79, 0.8, 0.67, 0.63, 0.59, 0.27, 0.12, 0.11, 0.09, 0.07, 0.06, 0.05, 0.15, 0.62, 0.72, 0.81, 0.85, 0.89, 0.98, 0.82, 0.92, 0.86, 0.91, 0.73, 0.12, 0.43, 0.98, 0.72, 0.55, 0.53, 0.32, 0.13, 0.58, 0.83, 0.92, 0.82, 0.93, 0.97, 0.74, 0.09, 0.51, 0.91, 0.7, 0.62, 0.51, 0.91, 1, 1, 0.79, 0.71, 0.69, 0.73, 0.84, 0.67, 0.56, 0.65, 1, 0.89, 0.76, 0.61, 0.58, 0.56, 0.37, 0.61, 0.88, 0.64, 0.62, 0.35, 0.45, 0.44, 0.88, 0.76, 0.71, 0.72, 0.61, 0.94, 0.66, 0.64, 0.51, 0.08, 0.49, 0.86, 0.74, 0.71, 0.62, 0.65, 0.6, 0.47, 0.45, 0.51, 0.46, 0.36, 0.07, 0.01, 0, 0, 0, 0, 0, 0.68, 0.95, 0.69, 0.23, 0.01, 0.7, 0.87, 0.98, 0.83, 0.25, 0.67, 0.9, 0.67, 0.69, 0.29, 0.4, 0.54, 0.89, 0.92, 0.72, 0.88, 0.64, 0.63, 0.7, 0.75, 0.75, 0.58, 0.62, 0.71, 0.71, 0.62, 0.43, 0.28, 0.54, 0.49, 0.5, 0.43, 0.32, 0.04, 0, 0, 0, 0, 0, 0, 0, 0.01, 0.26, 0.21, 0.06, 0, 0, 0.19, 0.9, 1, 0.88, 0.57, 0.55, 0.53, 0.84, 0.85, 0.63, 0.31, 0.83, 0.82, 0.91, 0.9, 0.87, 0.75, 0.71, 1, 1, 0.91, 0.78, 0.67, 0.98, 0.67, 0.87, 0.85, 0.83, 0.54, 0.6, 0.68, 0.55, 0.48, 0.29, 0.15, 0.02, 0.01, 0, 0, 0, 0, 0, 0.01, 0.15, 0.02, 0.36, 1, 0.92, 0.84, 0.66, 0.68, 0.85, 0.78, 0.69, 0.81, 0.79, 0.92, 0.32, 0.62, 1, 0.87, 1, 0.9, 0.91, 0.88, 0.96, 1, 1, 1, 0.82, 0.87, 0.97, 0.87, 0.68, 0.82, 0.91, 0.91, 0.88, 0.25, 0.27, 0.92, 1, 1, 0.72, 0.99, 0.8, 0.7, 0.9, 0.75, 0.77, 1, 0.74, 0.08, 0.76, 0.78, 0.6, 0.7, 0.81, 0.79, 0.86, 0.68, 0.66, 0.85, 0.76, 0.59, 0.22, 0.02, 0, 0.77, 0.88, 0.87, 0.88, 0.76, 0.71, 0.93, 0.68, 0.9, 0.85, 1, 0.81, 0.95, 1, 0.97, 0.93, 1, 0.99, 0.85, 0.25, 0.02, 0.02, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.28, 0.58, 0.65, 1, 1, 1, 0.94, 1, 0.85, 0.45, 0.2, 0.31, 0.64, 0.97, 1, 1, 1, 1, 1, 1, 0.97, 1, 0.9, 1, 1, 1, 1, 0.75, 0.29, 0.09, 0.05, 0.04, 0.02, 0.24, 0.97, 1, 1, 1, 0.83, 0.89, 0.3, 0.57, 0.98, 1, 1, 0.86, 0.86, 0.98, 1, 0.99, 1, 1, 0.93, 0.37, 0.19, 0.78, 1, 0.85, 1, 0.91, 0.69, 0.61, 0.61, 0.84, 0.94, 1, 1, 1, 1, 1, 1, 0.8, 0.67, 0.97, 1, 0.97, 1, 1, 0.78, 0.72, 0.41, 0.15, 0.06, 0.03, 0.02, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.55, 0.94, 0.65, 0.72, 0.77, 0.93, 1, 0.75, 0.67, 0.84, 0.8, 0.83, 0.65, 0.42, 0.22, 0.15, 0.1, 0.1, 0.08, 0.06, 0.06, 0.05, 0.04, 0.03, 0.03, 0.82, 0.77, 0.69, 0.44, 0.69, 0.68, 0.6, 0.65, 0.6, 0.69, 0.92, 0.99, 1, 1, 0.87, 0.71, 0.71, 0.63, 0.37, 0.45, 0.62, 0.72, 0.93, 0.57, 0.28, 0.12, 0.22, 0.77, 0.77, 0.64, 0.47, 0.51, 0.62, 0.72, 0.86, 0.79, 0.66, 0.59, 0.54, 0.39, 0.53, 0.48, 0.45, 0.5, 0.5, 0.41, 0.33, 0.43, 0.47, 0.4, 0.36, 0.36, 0.48, 0.51, 0.44, 0.37, 0.45, 0.51, 0.48, 0.42, 0.38, 0.36, 0.39, 0.45, 0.69, 0.66, 0.56, 0.49, 0.5, 0.61, 0.55, 0.57, 0.27, 0.28, 0.1, 0.07, 0.06, 0.06, 0.04, 0.04, 0.03, 0.83, 1, 1, 1, 0.98, 0.75, 0.8, 0.65, 0.32, 0.61, 0.97, 0.87, 0.38, 0.57, 0.89, 0.68, 0.11, 0.01, 0.56, 0.96, 0.94, 0.91, 0.81, 0.72, 0.54, 0.05, 0.74, 1, 0.84, 0.68, 0.76, 0.47, 0.97, 0.92, 0.78, 0.82, 0.76, 0.61, 0.57, 0.3, 0.65, 0.78, 0.55, 0.48, 0.18, 0.01, 0, 0.01, 0.01, 0.01, 0, 0, 0, 0.09, 1, 0.72, 1, 0.91, 0.93, 0.59, 0.64, 0.39, 0.91, 0.54, 0.05, 0.01, 0.01, 0.01, 0, 0, 0, 0, 0, 0, 0, 0.17, 0.4, 0.41, 1, 1, 0.81, 0.79, 0.89, 0.89, 0.65, 0.67, 0.27, 0.01, 0, 0, 0, 0, 0.29, 1, 0.76, 1, 0.66, 0.71, 0.87, 0.67, 0.46, 0.55, 0.95, 0.87, 0.85, 0.9, 0.8, 1, 0.84, 0.76, 0.46, 0.03, 0.01, 0, 0.01, 0.01, 0.92, 1, 0.74, 0.73, 0.96, 0.82, 0.93, 0.86, 0.73, 0.9, 0.96, 1, 1, 0.87, 0.86, 0.92, 0.85, 0.5, 0.74, 0.83, 0.81, 0.97, 0.45, 0.38, 0.18, 0.92, 0.76, 0.82, 0.64, 0.87, 0.6, 0.57, 0.31, 0.61, 0.77, 0.58, 0.61, 0.87, 0.95, 0.91, 0.93, 0.91, 0.69, 0.86, 0.84, 0.57, 0.47, 0.54, 0.69, 0.43, 0.37, 0.35, 0.51, 0.56, 0.61, 0.23, 0.03, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.26, 0.47, 0.69, 0.95, 1, 1, 0.99, 0.77, 0.8, 0.91, 0.98, 0.9, 0.68, 0.61, 0.5, 0.13, 0, 0, 0, 0.09, 0.45, 0.75, 0.58, 0.05, 0.01, 0.06, 0.22, 0.6, 0.25, 0.02, 0.03, 0.03, 0.23, 0.8, 0.98, 1, 0.68, 0.37, 0.24, 0.24, 0.82, 1, 1, 1, 1, 1, 1, 0.67, 0.43, 0.26, 0.11, 0.03, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.46, 0.91, 1, 1, 0.9, 0.64, 0.92, 0.92, 0.94, 0.91, 0.81, 0.92, 0.9, 0.8, 0.6, 0.41, 0.74, 0.93, 0.86, 0.79, 0.75, 0.84, 0.71, 0.63, 0.62, 0.49, 0.46, 0.13, 0.01, 0, 0, 0, 0, 0, 0, 0.24, 0.6, 0.54, 0.86, 0.63, 1, 0.79, 0.69, 0.52, 0.61, 0.93, 0.14, 0.69, 0.75, 0.49, 0.64, 1, 1, 0.49, 0.4, 0.99, 0.71, 0.54, 0.55, 0.93, 0.84, 0.85, 0.81, 0.51, 0.63, 0.77, 0.67, 0.43, 0.13, 0.01, 0, 0, 0, 0, 0.05, 1, 0.89, 0.86, 0.59, 0.73, 0.7, 0.5, 0.53, 0.49, 0.73, 0.87, 0.84, 0.82, 0.95, 0.83, 0.54, 0.78, 0.64, 0.53, 0.69, 0.92, 0.81, 0.65, 0.6, 0.33, 0.44, 0.59, 0.52, 0.55, 0.37, 0.05, 0.01, 0, 0, 0, 0, 0.4, 0.98, 0.95, 0.83, 0.44, 0.02, 0.01, 0.86, 1, 0.89, 0.85, 0.47, 0.57, 0.82, 0.18, 0.49, 0.73, 0.6, 0.84, 0.94, 0.86, 0.81, 0.66, 0.59, 0.63, 0.32, 0.48, 0.76, 0.67, 0.59, 0.34, 0.09, 0.01, 0, 0, 0, 0, 0, 0, 0.39, 0.71, 0.65, 0.5, 0.29, 0.82, 0.89, 0.81, 0.82, 0.62, 0.53, 0.59, 0.38, 0.05, 0.01, 0, 0, 0, 0, 0.03, 0.41, 0.55, 0.6, 0.59, 0.85, 1, 1, 0.78, 0.7, 0.77, 0.84, 0.92, 0.82, 1, 0.87, 0.75, 0.74, 0.53, 0.3, 0.68, 0.72, 0.7, 0.67, 0.66, 0.71, 0.71, 0.7, 0.77, 0.71, 0.73, 0.65, 0.62, 0.54, 0.53, 0.59, 0.57, 0.5, 0.52, 0.56, 0.53, 0.53, 0.53, 0.49, 0.51, 0.54, 0.54, 0.63, 0.59, 0.63, 0.65, 0.68, 0.7, 0.69, 0.7, 0.69, 0.67, 0.58, 0.68, 0.7, 0.54, 0.21, 0.15, 0.08, 0.07, 0.06, 0.05, 0.05, 0.04, 0.04, 0.03, 0.02, 0.02, 0.02, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+var T = { "tum0": 0.95, "s1": [0.35, 3.49], "dun0": 3.59, "n1": [3.69, 6.68], "cubos": 6.78, "ploc0": 6.78, "ploc1": 7, "ploc2": 7.22, "boom": 7.53, "fiu": 7.58, "m1": [7.68, 8.15], "n2": [8.45, 14.96], "n3": [15.21, 17.8], "en": [18.1, 18.69], "n4": [19.14, 20.23], "sobe": 19.38, "s2": [20.28, 22.34], "n4b": [22.59, 27.08], "n5": [27.23, 30.7], "nhac0": 29.1, "nhac1": 29.4, "nhac2": 29.7, "nhac3": 30, "nhac4": 30.3, "n6": [30.8, 31.44], "porta": 31.49, "trono": 31.49, "pum0": 31.74, "splash": 32.19, "olha": 32.69, "boom2": 33.09, "k1": [33.14, 35.83], "dun": 35.93, "s3": [37.08, 40.35], "n7": [40.6, 46.32], "pum1": 46.42, "m2": [47.27, 48.91], "desmaio": 48.96, "n11": [49.51, 54.91], "s5": [55.16, 57.18], "plim": 57.28, "fim": 58.78, "cortes": [3.69, 6.78, 8.45, 15.21, 18.1, 22.59, 27.23, 31.49, 40.6, 47.27, 49.51] };
 
 // ../coco/src/filme_coco.js
 padraoLiso(true);
 var DUR = T.fim;
-var r = new WebGLRenderer({ canvas: document.getElementById("gl"), antialias: true, preserveDrawingBuffer: true });
+var RW = W / 2;
+var RH = H / 2;
+var r = new WebGLRenderer({ canvas: document.getElementById("gl"), antialias: false, preserveDrawingBuffer: true });
 r.setPixelRatio(1);
-r.setSize(W, H, false);
+r.setSize(RW, RH, false);
 r.shadowMap.enabled = true;
-r.shadowMap.type = PCFSoftShadowMap;
+r.shadowMap.type = PCFShadowMap;
 r.toneMapping = ACESFilmicToneMapping;
-var pos = criaPos(r, W, H, { bloom: 0.25, raio: 0.5, limiar: 0.85 });
+var pos = criaPos(r, RW, RH, { bloom: 0.35, raio: 0.5, limiar: 0.8 });
 var cam = new PerspectiveCamera(50, W / H, 0.02, 700);
 var ov = document.getElementById("ov").getContext("2d");
 var O = criaOutback();
-var C = criaCasinha();
-var E = criaEstomago({});
+deixaSonho(O);
+var C = criaTrono();
+var E = criaEstomago({ dream: true });
 var QB = quadroBumbum();
-var QT = quadroTabela();
-var D = criaConsultorio({ quadro: QB });
+var D = criaSalaEmo({ quadro: QB });
 var DR = D.dr;
 var J = criaJurandir();
 O.cena.add(J);
@@ -32029,23 +39295,20 @@ var JC = criaJurandir();
 C.cena.add(JC);
 var VB = O.vombate;
 var KO = O.coala;
-var luzRosto = new PointLight(16771280, 0.8, 4, 1.5);
+var luzRosto = new PointLight(16771312, 0.8, 4, 1.5);
 O.cena.add(luzRosto);
+await carregaAnimacoes();
 var cubos = criaCubos(40);
 cubos.forEach((c) => O.cena.add(c));
 var cuboAbre = criaCubos(1)[0];
 O.cena.add(cuboAbre);
-var bolaRola = new Mesh(new SphereGeometry(0.06, 8, 6), cubos[0].material);
-bolaRola.castShadow = true;
-O.cena.add(bolaRola);
 var beterJ = criaBeterraba();
 O.cena.add(beterJ);
 var beterD = criaBeterraba();
 beterD.scale.setScalar(1.6);
 D.cena.add(beterD);
 var bacs = criaBacterias(E.cena, 18);
-var corVerde = new Color(6340640);
-var corMarrom = new Color(4860432);
+var corMarrom = new Color(5910544);
 E.chiclete.material = E.chiclete.material.clone();
 var cuboOlho = new Mesh(new BoxGeometry(0.42, 0.42, 0.42), new MeshLambertMaterial({ color: 5911574, flatShading: true }));
 for (const s of [-1, 1]) {
@@ -32066,23 +39329,20 @@ var fazPum = (cena) => Array.from({ length: 40 }, () => {
 });
 var PUM = { [O.cena.uuid]: fazPum(O.cena), [E.cena.uuid]: fazPum(E.cena), [C.cena.uuid]: fazPum(C.cena) };
 var poeira = Array.from({ length: 14 }, () => {
-  const m = new Mesh(new IcosahedronGeometry(1, 0), new MeshLambertMaterial({ color: 14721136, transparent: true, opacity: 0.7, flatShading: true }));
+  const m = new Mesh(new IcosahedronGeometry(1, 0), new MeshLambertMaterial({ color: 16761056, transparent: true, opacity: 0.7, flatShading: true }));
   m.visible = false;
   O.cena.add(m);
   return m;
 });
 var V3 = (x, y, z) => new Vector3(x, y, z);
 var _h = new Vector3();
-var _q2 = new Quaternion();
 var env = (t) => ENV[clamp2(Math.floor(t * 30), 0, ENV.length - 1)] || 0;
+var bate = (t) => Math.max(0, env(t) - env(t - 2 / 30));
 var cabeca = (bon) => {
   bon.updateMatrixWorld(true);
   return bon.userData.J.cab.getWorldPosition(_h).clone();
 };
-var eixos = (bon) => {
-  bon.userData.J.cab.getWorldQuaternion(_q2);
-  return { n: V3(0, 0, 1).applyQuaternion(_q2).normalize(), up: V3(0, 1, 0).applyQuaternion(_q2).normalize() };
-};
+var frente = (bon) => V3(Math.sin(bon.rotation.y), 0, Math.cos(bon.rotation.y));
 var treme = (t, a = 1) => V3(Math.sin(t * 0.9) * 0.01 + Math.sin(t * 2.3) * 3e-3, Math.sin(t * 1.1) * 8e-3 + Math.sin(t * 2.9) * 2e-3, 0).multiplyScalar(a);
 var SHOT = 0;
 function mira(p, alvo, fov2, t, a = 1, rolo = 0) {
@@ -32093,11 +39353,11 @@ function mira(p, alvo, fov2, t, a = 1, rolo = 0) {
   cam.up.set(Math.sin(rolo), Math.cos(rolo), 0);
   cam.lookAt(alvo);
 }
-function close(bon, dist, lado, cima, fov2, t, a = 1, olhaY = 0, rolo = 0) {
+function deFrente(bon, dist, lado, cima, fov2, t, a = 1, olhaY = 0, rolo = 0) {
   const h = cabeca(bon);
-  const { n, up } = eixos(bon);
-  const sd = new Vector3().crossVectors(up, n).normalize();
-  mira(h.clone().addScaledVector(n, dist).addScaledVector(sd, lado).addScaledVector(up, cima), h.clone().addScaledVector(up, olhaY), fov2, t, a, rolo);
+  const n = frente(bon);
+  const sd = V3(n.z, 0, -n.x);
+  mira(h.clone().addScaledVector(n, dist).addScaledVector(sd, lado).add(V3(0, cima, 0)), h.clone().add(V3(0, olhaY, 0)), fov2, t, a, rolo);
 }
 function voa(s, d, a0, a1, l0, l1, fov2, a = 1, rolo = 0) {
   const k = ease(clamp2(s / d));
@@ -32113,61 +39373,39 @@ function boca3(bon, t, f = 1) {
   boca(bon, v > 0.62 ? "grito" : v > 0.4 ? sob > 0.08 ? "o" : "aberta" : v > 0.14 ? "meia" : "fechada");
 }
 var pisca = (t, fase = 0) => (t + fase) % 2.9 < 0.11;
-var GESTOS = [
-  { beX: -0.9, beZ: 0.5, ceX: -1.3, bdX: -0.9, bdZ: -0.5, cdX: -1.3 },
-  // palmas abertas
-  { bdX: -2.1, bdZ: -0.25, cdX: -0.7, beX: -0.4, ceX: -0.9, cz: -0.05 },
-  // dedo pra cima
-  { beX: -0.75, beZ: -0.15, ceX: -1.7, bdX: -0.75, bdZ: 0.15, cdX: -1.7 },
-  // mãos juntas
-  { beX: -1.25, beZ: 0.7, ceX: -0.9, bdX: -0.3, cdX: -1.2, cy: 0.12 },
-  // explicando com a esquerda
-  { beX: -0.35, beZ: 0.9, ceX: -1.4, bdX: -0.35, bdZ: -0.9, cdX: -1.4, cz: 0.06 },
-  // ombros pra cima (dã)
-  { bdX: -1.3, bdZ: -0.6, cdX: -1, beX: -0.5, ceX: -1.2, cy: -0.12 }
-  // explicando com a direita
-];
-function gestoFala(t, sem = 0) {
-  const p = 0.9, i = Math.floor(t / p), k = ease(clamp2((t / p - i) / 0.35));
-  const h = (n) => Math.floor(Math.abs(Math.sin((n + sem) * 12.9898) * 43758.5453)) % GESTOS.length;
-  const a = GESTOS[h(i - 1)], b = GESTOS[h(i)], r2 = {};
-  for (const key of /* @__PURE__ */ new Set([...Object.keys(a), ...Object.keys(b)])) r2[key] = lerp2(a[key] ?? 0, b[key] ?? 0, k);
-  const e = env(t), bate = (env(t) - env(t - 2 / 30)) * 1.4;
-  r2.bdX = (r2.bdX ?? 0) - bate * 0.3;
-  r2.beX = (r2.beX ?? 0) - bate * 0.25;
-  r2.px = 0.02 + bate * 0.5 + Math.sin(t * 2.3) * 0.04;
-  r2.pz = Math.sin(i * 1.7) * 0.12;
-  r2.py = Math.sin(i * 2.3) * 0.18;
-  r2.cx = (r2.cx ?? 0) + 0.05 + e * 0.05;
-  return r2;
+function anima(bon, seq, t, extra = {}) {
+  aplicaPose(bon, poseSeq(seq, t), extra);
 }
-function mascando(bon, t) {
-  boca(bon, Math.floor(t * 5) % 2 ? "aberta" : "fechada");
+var FALA = ["agree", "Yes", "idle", "headShake", "ThumbsUp", "agree", "No", "idle"];
+function doutorFala(t, t0, lista = FALA, troca2 = 1.6) {
+  const seq = [[lista[0], t0, { desde: 0.2 }]];
+  for (let k = 1; t0 + k * troca2 <= t + 0.01; k++) seq.push([lista[k % lista.length], t0 + k * troca2, { desde: 0.2 }]);
+  anima(DR, seq, t, { cabeca: [bate(t) * 0.7 - 0.05, Math.sin(t * 0.8) * 0.08, Math.sin(t * 0.6) * 0.06] });
 }
-var respira = (t) => ({ cx: Math.sin(t * 1.7) * 0.03, px: 0.06 + Math.sin(t * 1.3) * 0.05 });
-var JPORTA = V3(3.7, 0, -0.95);
-var JROT = -0.5 + 0.35;
-var CAD = V3(2.3, 0, 1.15);
-var CADROT = Math.PI - 0.3;
-function jura(bon, t, p, x, z, rot, y = 0) {
+function rostoDr(t, tipo = "fala") {
+  olhos(DR, tipo === "canta" ? env(t) > 0.5 ? "fechado" : "meio" : pisca(t) ? "fechado" : env(t) > 0.85 ? "arregalado" : t % 5 < 2.5 ? "meio" : "aberto");
+  boca3(DR, t, 1.25);
+  fecharMao(DR, 0.35);
+}
+function apresenta(t, s, d0 = 1.9, d1 = 1.6, lado = 0.1, fov2 = 38, rolo = 0, desce = 0.2) {
+  DR.position.set(0, 0, 0);
+  DR.rotation.set(0, 0, 0);
+  rostoDr(t, D.modo);
+  DR.updateMatrixWorld(true);
+  const h = DR.userData.J.cab.getWorldPosition(V3(0, 0, 0));
+  const d = lerp2(d0, d1, ease(clamp2(s / 2.5)));
+  mira(V3(h.x + lado, h.y - 0.05, h.z + d), V3(h.x, h.y - desce, h.z), fov2, s, 1.2, rolo + Math.sin(t * 0.7) * 0.05);
+}
+function jura(bon, t, x, z, rot, seq, extra = {}) {
   bon.visible = true;
-  bon.position.set(x, y, z);
+  bon.position.set(x, 0, z);
   bon.rotation.set(0, rot, 0);
-  const q = { ...p };
-  q.cy = (q.cy ?? 0) + Math.sin(t * 0.9) * 0.06;
-  q.pz = (q.pz ?? 0) + Math.sin(t * 1.4) * 0.08;
-  q.py = (q.py ?? 0) + Math.sin(t * 0.6) * 0.15;
-  aplica(bon, q);
+  anima(bon, seq, t, extra);
   bon.userData.fios(t);
   bon.userData.meleca(0.03 + 0.11 * Math.pow(t * 0.45 % 1, 1.6));
   fecharMao(bon, 0.4 + Math.sin(t * 2) * 0.2);
 }
 var jOlhos = (bon, t, tipo) => olhos(bon, pisca(t, 1.3) && tipo !== "fechado" ? "fechado" : tipo);
-var COCA = (t) => pose({ ...parado(t), bdX: -0.4, bdZ: 0.35, cdX: -1.9 + Math.sin(t * 16) * 0.3, beX: -0.1, cx: -0.08, px: 0.2, py: 0.4 });
-var COME = (t) => pose({ ...SENTADO, ...respira(t), cx: 0.15, px: 0.15, bdX: -1.3 + Math.max(0, Math.sin(t * 7)) * 0.35, bdZ: -0.3, cdX: -1.9, beX: -0.6, beZ: 0.2, ceX: -0.9 });
-var TCHAU = (t) => pose({ ...parado(t), ...respira(t), bdX: -2.6, bdZ: -0.2 + Math.sin(t * 12) * 0.35, cdX: -0.4, cy: -0.4, py: -0.3 });
-var SENTA_VASO = (t, olha = 0, susto = 0) => pose({ ...SENTADO, cx: 0.3 + olha * 0.5 - susto * 0.4 + Math.sin(t * 22) * 0.012, px: 0.1 + olha * 0.6 - susto * 0.5, beX: -0.6 - susto * 1, ceX: -1.2 + susto * 0.4, bdX: -0.6 - susto * 1, cdX: -1.2 + susto * 0.4, beZ: 0.2 + susto * 0.5, bdZ: -0.2 - susto * 0.5 });
-var ALIVIO = (t) => pose({ ...parado(t), cx: -0.15, px: -0.25, beX: -0.4, beZ: 0.5, bdX: -0.4, bdZ: -0.5 });
 var VPOS = V3(0.6, 0, 0.55);
 function vombate(x, z, rot, t, anda = 0) {
   VB.visible = true;
@@ -32199,26 +39437,6 @@ function coala(t, fala = 0, olho = "aberto", cai = 0) {
     KO.rotation.set(0, 0, 0);
   }
 }
-function apresenta(t, s, gesto = "fala", d0 = 1.9, d1 = 1.6, lado = 0.15, fov2 = 38, rolo = 0) {
-  DR.position.set(0, 0, 0);
-  DR.rotation.set(0, 0, 0);
-  const g = gesto === "aponta" ? { bdX: -1.4, bdZ: -0.9, cdX: -0.3 } : gesto === "quadro" ? { beX: -1.2, beZ: 1, ceX: -0.4, py: 0.35 } : gesto === "canta" ? { bdX: -1, bdZ: -0.9, cdX: -0.5, beX: -1, beZ: 0.9, ceX: -0.5, cx: -0.12 } : gesto === "beterraba" ? { bdX: -1.5, bdZ: -0.2, cdX: -1.1, beX: -0.4, ceX: -1 } : gesto === "segredo" ? { cx: 0.3, px: 0.15, bdX: -1.2, bdZ: -0.3, cdX: -1.9 } : gestoFala(t);
-  const extra = gesto === "fala" ? {} : { px: Math.sin(t * 1.3) * 0.06 - 0.05 + (env(t) - env(t - 2 / 30)) * 0.6, pz: 0.1 + Math.sin(t * 0.9) * 0.05, cy: Math.sin(t * 0.8) * 0.08 };
-  if (gesto === "canta") Object.assign(g, { bdX: -1 - env(t) * 0.6, beX: -1 - env(t) * 0.6, pz: Math.sin(t * 3) * 0.15, cz: Math.sin(t * 3) * 0.05 });
-  if (gesto === "quadro") Object.assign(g, { cy: 0.12, beX: -1.5 - Math.sin(t * 4) * 0.1, beZ: 0.9, ceX: -0.2, bdX: -0.6 - env(t) * 0.4, cdX: -1.3, bdZ: -0.3, py: Math.max(0, Math.sin(t * 1.2)) * 0.45 });
-  aplica(DR, pose({ ...parado(t), cx: 0.08, ...extra, ...g }));
-  DR.position.y = Math.abs(Math.sin(t * 2.6)) * 6e-3;
-  fecharMao(DR, gesto === "aponta" ? 0.8 : gesto === "beterraba" ? 0.7 : 0.3);
-  olhos(DR, gesto === "canta" ? env(t) > 0.5 ? "fechado" : "meio" : pisca(t) ? "fechado" : env(t) > 0.85 ? "arregalado" : t % 5 < 2.5 ? "meio" : "aberto");
-  boca3(DR, t, 1.25);
-  beterD.visible = gesto === "beterraba";
-  if (beterD.visible) segura(DR, "d", beterD, 0.07, 0, 0.02);
-  DR.updateMatrixWorld(true);
-  const h = DR.userData.J.cab.getWorldPosition(V3(0, 0, 0));
-  const d = lerp2(d0, d1, ease(clamp2(s / 2.5)));
-  const qx = gesto === "quadro" ? -0.05 : 0;
-  mira(V3(h.x + lado, h.y - 0.05, h.z + d), V3(h.x + qx, h.y - 0.2, h.z), fov2, s, 1.2, rolo + Math.sin(t * 0.7) * 0.05);
-}
 function nuvemPum(cena, o, idade, forca = 1, n = 12, dir = V3(0, 0.3, -1), semente = 0) {
   if (idade < 0 || idade > 3) return;
   const lista = PUM[cena.uuid];
@@ -32241,8 +39459,7 @@ function nuvemPum(cena, o, idade, forca = 1, n = 12, dir = V3(0, 0.3, -1), semen
 var bunda = (bon) => {
   bon.updateMatrixWorld(true);
   const p = bon.userData.J.quadril.getWorldPosition(V3(0, 0, 0));
-  const { n } = eixos(bon);
-  return p.addScaledVector(n, -0.25);
+  return p.addScaledVector(frente(bon), -0.25);
 };
 var reset = () => {
   for (const k in PUM) {
@@ -32254,7 +39471,6 @@ var reset = () => {
   J.visible = false;
   cubos.forEach((c) => c.position.y = -10);
   cuboAbre.position.y = -10;
-  bolaRola.position.y = -10;
   beterJ.visible = false;
   beterD.visible = false;
   bacs.forEach((b) => b.position.y = -10);
@@ -32262,55 +39478,60 @@ var reset = () => {
   E.chiclete.visible = true;
   E.chiclete.scale.setScalar(1);
   C.vermelho.intensity = 0;
-  C.luz.intensity = 1.6;
   D.quadro.material.map = QB;
+  D.modo = "fala";
   coala(0);
   O.portaC.rotation.y = 0;
   O.corpoC.position.set(0, 0, 0);
   O.corpoC.rotation.set(0, 0, 0);
   O.porta.rotation.y = 0;
-  O.sol.position.set(60, 120, -200);
-  O.luz.color.setHex(16773336);
-  O.luz.intensity = 2.6;
-  pos.bloom.strength = 0.25;
+  pos.bloom.strength = 0.35;
   const u = pos.fin.uniforms;
-  u.sat.value = 1.18;
-  u.quente.value = 0.02;
-  u.vin.value = 0.32;
-  u.sharp.value = 0.55;
-  u.ca.value = 3;
-  u.barril.value = 0.07;
+  u.sat.value = 1.22;
+  u.quente.value = 0.03;
+  u.vin.value = 0.42;
+  u.sharp.value = 0.35;
+  u.ca.value = 2.2;
+  u.barril.value = 0.09;
   u.onda.value = 0;
   u.whip.value = 0;
   u.flash.value = 0;
+  u.psico.value = 0;
+  u.vhs.value = 0.7;
+  u.niveis.value = 22;
 };
 var meme = (forte = 1) => {
   const u = pos.fin.uniforms;
   u.sat.value = 1.9;
-  u.sharp.value = 2;
-  u.ca.value = 10 * forte;
-  u.barril.value = 0.16;
+  u.sharp.value = 1.4;
+  u.ca.value = 8 * forte;
+  u.barril.value = 0.18;
+  u.psico.value = 0.5 * forte;
+};
+var sonho = (k = 1) => {
+  const u = pos.fin.uniforms;
+  u.onda.value = 0.35 * k;
+  u.psico.value = Math.max(u.psico.value, 0.12 * k);
 };
 var em = (k, f) => T[k][0] + (T[k][1] - T[k][0]) * f;
-var N1V = em("n1", 0.66);
-var N2A = em("n2", 0.36);
-var N2B = em("n2", 0.58);
-var N2C = em("n2", 0.8);
-var N5A = em("n5", 0.24);
-var N5B = em("n5", 0.6);
-var N8B = em("n8", 0.42);
-var N9P = em("n9", 0.55);
+var N1A = em("n1", 0.18);
+var N1V = em("n1", 0.42);
+var N2A = em("n2", 0.34);
+var N2B = em("n2", 0.6);
+var N5A = em("n5", 0.36);
+var N7A = em("n7", 0.3);
+var N7B = em("n7", 0.62);
 var N11A = em("n11", 0.42);
-var N11B = em("n11", 0.7);
+var N11B = em("n11", 0.66);
 var S3B = em("s3", 0.5);
 var A1 = 1.25;
 var PL = [
-  // ===== GANCHO: cubo cai do céu no deserto, TUM na pedra, poeira =====
+  // ===== GANCHO: cubo GIGANTE de cocô cai do céu de sonho, TUM =====
   [0, A1, O, (t, s) => {
     const k = clamp2(s / 0.95);
     const pT = O.pedraT.position;
-    cuboAbre.scale.setScalar(1.8);
-    cuboAbre.position.set(pT.x, lerp2(4, pT.y + 0.3, k * k) + (k >= 1 ? Math.abs(Math.sin((s - 0.95) * 16)) * 0.05 * Math.exp(-(s - 0.95) * 6) : 0), pT.z);
+    cuboAbre.scale.setScalar(2.4);
+    cuboAbre.position.set(pT.x, lerp2(5, pT.y + 0.35, k * k) + (k >= 1 ? Math.abs(Math.sin((s - 0.95) * 16)) * 0.06 * Math.exp(-(s - 0.95) * 6) : 0), pT.z);
     cuboAbre.rotation.set(s * 3 * (1 - k), s * 4 * (1 - k), 0);
     if (s > 0.95) poeira.forEach((m, i) => {
       const a = i / 14 * Math.PI * 2, q = s - 0.95;
@@ -32318,39 +39539,56 @@ var PL = [
       m.position.set(pT.x + Math.cos(a) * (0.3 + q * 1.4), pT.y + 0.1 + q * 0.4, pT.z + Math.sin(a) * (0.3 + q * 1.4));
       m.scale.setScalar(0.05 + q * 0.12);
     });
-    mira(V3(pT.x + 0.7, 0.6, pT.z + 2.4), V3(pT.x, Math.max(0.4, cuboAbre.position.y + 0.15), pT.z), 50, s, k >= 1 ? 4 * Math.exp(-(s - 0.95) * 8) : 0.5);
+    mira(V3(pT.x + 0.9, 0.5, pT.z + 2.7), V3(pT.x, Math.max(0.55, cuboAbre.position.y + 0.2), pT.z), 54, s, k >= 1 ? 5 * Math.exp(-(s - 0.95) * 8) : 0.5);
+    sonho(0.6);
   }],
-  // o doutor canta em coral: "Você já cagou... quadradooo?" (médio, depois soco no rosto no "quadrado")
-  [A1, em("s1", 0.55), D, (t, s) => apresenta(t, s, "canta", 1.9, 1.5, 0.2, 38)],
-  [em("s1", 0.55), T.n1[0], D, (t, s) => apresenta(t, s, "canta", 1.15, 0.95, -0.05, 36, -0.12)],
-  // ===== "Pois tem um bicho que faz isso todo dia:" — câmera rasante pelo deserto até a toca =====
-  [T.n1[0], N1V, O, (t, s) => {
-    coala(t);
-    voa(s, N1V - T.n1[0], [-3, 0.35, 7], [0.4, 0.5, 2.6], [0, 0.6, 0], [0.6, 0.25, -0.3], 50, 0.8);
+  // o doutor DANÇA e canta em coral: "Você já cagou... quadradooo?"
+  [A1, em("s1", 0.55), D, (t, s) => {
+    D.modo = "canta";
+    anima(DR, [["SambaDance", A1, { desde: 3 }]], t);
+    apresenta(t, s, 2.4, 1.9, 0.15, 40, 0, -0.18);
+    sonho(0.4);
   }],
-  // "...o VOMBATE!" — sai da toca, inteiro na tela, cartão de nome
-  [N1V, T.cubos, O, (t, s) => {
-    const k = ease(clamp2(s / 0.5));
+  [em("s1", 0.55), T.n1[0], D, (t, s) => {
+    D.modo = "canta";
+    anima(DR, [["SambaDance", A1, { desde: 3 }]], t);
+    apresenta(t, s, 1.2, 1, -0.05, 36, -0.14, -0.12);
+    pos.fin.uniforms.psico.value = 0.45;
+    pos.bloom.strength = 0.6;
+  }],
+  // "Não?" — balança a cabeça, cara de deboche
+  [T.n1[0], N1A, D, (t, s) => {
+    anima(DR, [["No", T.n1[0] - 0.3]], t);
+    apresenta(t, s, 1.3, 1.2, 0.1, 36);
+  }],
+  // "Pois esse bicho aqui..." — o vombate sai da toca, INTEIRO na tela, cartão de nome
+  [N1A, N1V, O, (t, s) => {
+    const k = ease(clamp2(s / 0.45));
     vombate(0.6, lerp2(-0.7, VPOS.z, k), 0, t, k < 1);
+    coala(t);
     verTodo(V3(0.6, 0.3, 0.1), 1.6, 0.35, 0.35, 44, s);
+    sonho(0.3);
   }],
-  // ploc ploc ploc: vista de lado, corpo inteiro
-  [T.cubos, T.boom, O, (t, s) => {
+  // "...caga CUBO. Todo santo dia." — de lado, os cubos saindo um atrás do outro
+  [N1V, T.boom, O, (t, s) => {
     const rot = -Math.PI / 2;
     vombate(VPOS.x, VPOS.z, rot, t);
     const b = traseira(rot);
-    cubos.slice(0, 3).forEach((c, i) => cuboSai(c, T.cubos + i * 0.22, t, b, V3(1, 0, 0), 0.12 + i * 0.11));
-    VB.position.y = [0, 0.22, 0.44].some((d) => s > d && s < d + 0.08) ? 0.03 : 0;
-    verTodo(V3(VPOS.x + 0.2, 0.28, VPOS.z), 1.5, 0.12, 0.25, 42, s);
+    const t1 = T.cubos;
+    cubos.slice(0, 3).forEach((c, i) => cuboSai(c, t1 + i * 0.22, t, b, V3(1, 0, 0), 0.12 + i * 0.11));
+    cuboSai(cubos[3], N1V + 0.25, t, b, V3(1, 0, 0.6), 0.5);
+    VB.position.y = [0, 0.22, 0.44].some((d) => t - t1 > d && t - t1 < d + 0.08) ? 0.03 : 0;
+    verTodo(V3(VPOS.x + 0.25, 0.28, VPOS.z), 1.5, 0.12, 0.25, 42, s);
   }],
-  // ZOOM DE MEME no coala: "É o quê?!"
+  // ZOOM DE MEME no coala: "É o quê?!" (trovão, tudo derrete)
   [T.boom, T.n2[0], O, (t, s) => {
     coala(t, env(t) * 1.2, "arregalado");
     const h = KO.position.clone().add(V3(0, 0.27, 0));
-    mira(h.clone().add(V3(0, 0.02, lerp2(1.8, 0.95, ease(clamp2(s / 0.12))))), h, 40, s, 6 * (1 - seg(s, 0.25, 0.9)));
+    mira(h.clone().add(V3(0, 0.02, lerp2(1.8, 0.9, ease(clamp2(s / 0.12))))), h, 40, s, 6 * (1 - seg(s, 0.25, 0.9)));
     meme();
+    pos.fin.uniforms.onda.value = 0.8;
   }, 1.1],
-  // ===== "Ele solta quase cem cubinhos por noite..." — chuva de cubos, contador =====
+  // ===== "Quase cem cubinhos de bosta por noite!" — chuva de cubos + contador =====
   [T.n2[0], N2A, O, (t, s) => {
     const rot = -Math.PI / 2 - 0.4;
     vombate(VPOS.x, VPOS.z, rot, t);
@@ -32367,245 +39605,238 @@ var PL = [
       c.rotation.set(0, R() * 3, 0);
     });
     verTodo(V3(VPOS.x + 0.3, 0.25, VPOS.z), 1.7, -0.5 - s * 0.25, 0.7, 46, s);
+    sonho(0.3);
   }],
-  // "...e empilha em cima das pedras," — cubo cai na pedra; vombate do lado, inteiro
+  // "E ele empilha tudo em cima das pedras" — torre de cubos na pedra, vombate do lado
   [N2A, N2B, O, (t, s) => {
     const pT = O.pedraT.position;
     vombate(pT.x + 0.85, pT.z + 0.1, -Math.PI / 2, t);
-    const c = cubos[0];
-    const k = clamp2(s / 0.35);
-    c.position.set(pT.x, lerp2(0.9, pT.y + 0.27, k * k), pT.z);
-    c.rotation.set(0, 0.4, 0);
-    verTodo(V3(pT.x + 0.4, 0.3, pT.z), 1.9, -0.25, 0.45, 44, s);
+    for (let i = 0; i < 4; i++) {
+      const c = cubos[i];
+      const k = clamp2((s - i * 0.3) / 0.3);
+      c.position.set(pT.x + i % 2 * 0.02, lerp2(1.2, pT.y + 0.27 + i * 0.085, k * k), pT.z);
+      c.rotation.set(0, 0.4 + i * 0.3, 0);
+    }
+    verTodo(V3(pT.x + 0.4, 0.35, pT.z), 1.9, -0.25, 0.45, 44, s);
   }],
-  // "...pra marcar território." — carimbo
-  [N2B, N2C, O, (t, s) => {
+  // "pra avisar: esse território é meu, otário." — o vombate encara a câmera
+  [N2B, T.n3[0], O, (t, s) => {
     const pT = O.pedraT.position;
-    vombate(pT.x + 0.7, pT.z + 0.35, -Math.PI / 2 - 0.6, t);
-    const c = cubos[0];
-    c.position.set(pT.x, pT.y + 0.27, pT.z);
-    c.rotation.set(0, 0.4, 0);
-    verTodo(V3(pT.x + 0.35, 0.3, pT.z + 0.15), 1.6, -0.15, 0.4, 44, s);
+    vombate(pT.x + 0.7, pT.z + 0.5, 0.25, t);
+    for (let i = 0; i < 4; i++) {
+      const c = cubos[i];
+      c.position.set(pT.x + i % 2 * 0.02, pT.y + 0.27 + i * 0.085, pT.z);
+      c.rotation.set(0, 0.4 + i * 0.3, 0);
+    }
+    const h = VB.position.clone().add(V3(0, 0.3, 0.3));
+    mira(h.clone().add(V3(0.1, 0.12, lerp2(1.4, 1, ease(s / 2)))), h, 42, s, 0.8);
+    sonho(0.25);
   }],
-  // "Cubo não sai rolando!" — na rampa de pedra: a bolinha rola, o cubo fica
-  [N2C, T.n3[0], O, (t, s) => {
-    const R0 = O.rampa;
-    const topo = V3(R0.position.x + 0.55, R0.position.y + 0.125 + 0.55 * Math.sin(0.28) + 0.05, R0.position.z);
-    const c = cubos[0];
-    c.position.set(topo.x - 0.05, topo.y - 0.01, topo.z - 0.2);
-    c.rotation.set(0, 0, 0.28);
-    const k = Math.max(0, s - 0.15);
-    const dx = Math.min(1.7, k * k * 2.2);
-    bolaRola.position.set(topo.x - 0.05 - dx * Math.cos(0.28), Math.max(0.06, topo.y + 0.02 - dx * Math.sin(0.28) - Math.max(0, dx - 1.15) * 0.6), topo.z + 0.2);
-    bolaRola.rotation.z = k * 10;
-    mira(V3(R0.position.x + 0.3, 1.1, R0.position.z + 3.4), V3(R0.position.x + 0.2, 0.4, R0.position.z), 44, s, 0.5);
+  // ===== "E o mais bizarro: o cubo não é feito no..." — o doutor chega pertinho (segredo) =====
+  [T.n3[0], T.en[0] - 0.15, D, (t, s) => {
+    anima(DR, [["sneak_pose", T.n3[0]]], t, { cabeca: [0.15, 0, 0.1] });
+    apresenta(t, s, 1.4, 0.8, 0.1, 36);
   }],
-  // ===== "E o mais doido: o cubo não é feito no..." — o doutor chega pertinho (segredo) =====
-  [T.n3[0], T.en[0] - 0.15, D, (t, s) => apresenta(t, s, "segredo", 1.4, 0.8, 0.1, 36)],
   // "Anus." — lousa do bumbum, preto e branco
   [T.en[0] - 0.15, T.n4[0], D, (t, s) => {
-    apresenta(t, s, "quadro", 3.6, 3.4, -0.7, 46);
+    doutorFala(t, T.en[0]);
+    rostoDr(t);
     const q = D.quadro.position;
     mira(V3(q.x + 0.15, q.y, q.z + 1.35), V3(q.x, q.y - 0.05, q.z), 40, s, 0.4);
     const u = pos.fin.uniforms;
     u.sat.value = 0.1;
     u.vin.value = 0.85;
   }],
-  // "...ou, em português..."
-  [T.n4[0], T.s2[0], D, (t, s) => apresenta(t, s, "fala", 1.7, 1.4, 0.35, 36, 0.08)],
-  // "ÂNUUUS!" (coral) — câmera girando em volta, flashes rosa
+  // "...ou, em bom português..."
+  [T.n4[0], T.s2[0], D, (t, s) => {
+    anima(DR, [["agree", T.n4[0]]], t);
+    apresenta(t, s, 1.7, 1.4, 0.35, 36, 0.08);
+  }],
+  // "ÂNUUUS!" (coral) — o doutor sambando, câmera girando, flashes rosa
   [T.s2[0], T.n4b[0], D, (t, s) => {
-    apresenta(t, s, "canta", 1.2, 1, 0, 38);
+    D.modo = "canta";
+    anima(DR, [["SambaDance", T.s2[0], { desde: 1.5 }]], t);
+    apresenta(t, s, 1.4, 1.2, 0, 40);
     const h = cabeca(DR);
     const a = s * 0.9 - 0.4;
-    mira(V3(h.x + Math.sin(a) * 1.15, h.y - 0.05, h.z + Math.cos(a) * 1.15), V3(h.x, h.y - 0.12, h.z), 38, s, 1, Math.sin(s * 3) * 0.1);
+    mira(V3(h.x + Math.sin(a) * 1.3, h.y - 0.1, h.z + Math.cos(a) * 1.3), V3(h.x, h.y - 0.25, h.z), 40, s, 1, Math.sin(s * 3) * 0.1);
     const u = pos.fin.uniforms;
-    u.quente.value = 0.05;
     u.flash.value = Math.max(0, Math.sin(s * 9)) ** 8 * 0.25;
-    pos.bloom.strength = 0.45;
+    u.psico.value = 0.5;
+    pos.bloom.strength = 0.6;
   }],
-  // ===== "É o intestino dele que aperta o cocô e faz as quinas!" — a bola vira cubo =====
+  // ===== "É o intestino que esmaga a bosta e faz as quinas." — a bola vira cubo =====
   [T.n4b[0], T.n5[0], E, (t, s) => {
-    const k = seg(s, 1.2, 1.5);
+    const k = seg(s, 1.4, 1.7);
     const g = E.chiclete;
     g.material.color.copy(corMarrom);
     g.material.emissive.setHex(1050624);
-    const aperta = 1 - 0.25 * Math.max(0, Math.sin(s * 9));
+    const aperta = 1 - 0.28 * Math.max(0, Math.sin(s * 9));
     g.scale.set(aperta * (1 - k) + 1e-3, (2 - aperta) * (1 - k) + 1e-3, 1 - k + 1e-3);
     g.visible = k < 1;
     cuboOlho.visible = k > 0;
     cuboOlho.position.copy(g.position);
-    cuboOlho.scale.setScalar(k * (1 + Math.sin(s * 20) * 0.05 * (1 - seg(s, 1.5, 2))) + 1e-3);
+    cuboOlho.scale.setScalar(k * (1 + Math.sin(s * 20) * 0.05 * (1 - seg(s, 1.7, 2.2))) + 1e-3);
     cuboOlho.rotation.set(0, Math.sin(s * 2) * 0.4, 0);
     mira(g.position.clone().add(V3(0.15, 0.3, 1.25)), g.position.clone().add(V3(0, 0.02, 0)), 52, s, 0.8);
+    pos.fin.uniforms.psico.value = 0.6;
+    pos.fin.uniforms.onda.value = 0.5;
   }],
-  // ===== "Esse é o JURANDIR." — sai do trailer, cartão de nome =====
+  // ===== "Esse é o vô Jurandir." — sai do trailer dando TCHAU (animação pronta) =====
   [T.n5[0], N5A, O, (t, s) => {
     O.porta.rotation.y = -1.6 * seg(s, 0, 0.15);
-    const k = ease(clamp2(s / 0.4));
-    jura(J, t, mistura(andar(s * 1.8), TCHAU(t), k), lerp2(3.95, JPORTA.x, k), lerp2(-1.4, JPORTA.z, k), JROT);
+    jura(J, t, 3.7, -0.95, -0.15, [["Walking", T.n5[0] - 1], ["Wave", T.n5[0] + 0.35]]);
+    J.position.z = lerp2(-1.4, -0.95, ease(clamp2(s / 0.4)));
     jOlhos(J, t, "arregalado");
     boca(J, "aberta");
-    close(J, lerp2(1.3, 1.05, ease(s / 1.5)), 0.25, -0.15, 42, s, 1.2, -0.2);
+    deFrente(J, lerp2(1.9, 1.5, ease(s / 1.5)), 0.2, 0, 44, s, 1, -0.25);
+    sonho(0.3);
   }],
-  // "Ele mora no deserto, vizinho dos vombates..." — plano aberto: trailer, deserto, o vombate passa e ele dá tchau
-  [N5A, N5B, O, (t, s) => {
-    jura(J, t, TCHAU(t), JPORTA.x, JPORTA.z, JROT - 0.7);
-    jOlhos(J, t, "aberto");
-    boca(J, "meia");
-    J.position.y = Math.abs(Math.sin(t * 7)) * 0.05;
-    vombate(2.2 - s * 0.45, 0.4, -Math.PI / 2, t, 1);
-    coala(t);
-    voa(s, N5B - N5A, [1.4, 1.5, 5.4], [1.9, 1.3, 4.8], [2.5, 0.7, -0.6], [2.4, 0.7, -0.4], 50);
-  }],
-  // "...e ontem comeu um balde de beterraba." — na mesinha, NHAC NHAC
-  [N5B, T.n6[0], O, (t, s) => {
-    jura(J, t, COME(t), CAD.x, CAD.z, CADROT);
-    mascando(J, t);
+  // "Ontem ele comeu um balde inteiro de beterraba..." — sentado, NHAC NHAC
+  [N5A, T.n6[0], O, (t, s) => {
+    jura(J, t, 2.3, 1.15, Math.PI - 0.3, [["Sitting", N5A - 2, { segure: true }]]);
+    const Jj = J.userData.J;
+    Jj.ombrod.rotation.set(-1.3 + Math.max(0, Math.sin(t * 7)) * 0.35, 0, -0.3);
+    Jj.cotd.rotation.set(-1.9, 0, 0);
+    boca(J, Math.floor(t * 5) % 2 ? "aberta" : "fechada");
     jOlhos(J, t, "meio");
     beterJ.visible = true;
     segura(J, "d", beterJ, 0.06, 0, 0.02);
-    const h = cabeca(J);
-    mira(V3(h.x - 0.15, h.y + 0.15, h.z - 1.15), V3(h.x, h.y - 0.2, h.z), 44, s, 1.4);
+    deFrente(J, 1.15, -0.15, 0.1, 44, s, 1.2, -0.25);
   }],
-  // ===== "Hoje de manhã..." — sol nascendo, ele corre pra casinha, a porta BATE =====
+  // ===== "Hoje de manhã..." — ele CORRE pela areia até a casinha, a porta BATE =====
   [T.n6[0], T.trono, O, (t, s) => {
-    O.sol.position.set(60, lerp2(10, 40, ease(s / 0.8)), -200);
-    O.luz.color.setHex(16756848);
     const cP = O.casinha.position;
-    const k = clamp2(s / 0.65);
+    const k = clamp2(s / 0.7);
     const dest = V3(cP.x + 0.6, 0, cP.z + 1);
-    jura(J, t, andar(s * 3.2, 1.4), lerp2(dest.x + 2.2, dest.x, k), lerp2(dest.z + 1.4, dest.z, k), -2.1);
+    jura(J, t, lerp2(dest.x + 2.4, dest.x, k), lerp2(dest.z + 1.5, dest.z, k), -2.1, [["Running", T.n6[0], { vel: 1.4 }]]);
     jOlhos(J, t, "arregalado");
     boca(J, "grito");
     J.visible = k < 1;
     mira(V3(cP.x + 4.2, 1.6, cP.z + 5.6), V3(cP.x + 0.8, 0.9, cP.z + 1), 46, s, 0.8);
+    sonho(0.4);
   }],
-  // ===== dentro da casinha: PRRT, SPLASH, ele olha pra baixo... vermelho =====
+  // ===== no TRONO (sala de azulejo infinita): PRRT, SPLASH, ele olha pra baixo... vermelho =====
   [T.trono, T.boom2, C, (t, s) => {
     const olha = seg(t, T.olha, T.olha + 0.3);
-    jura(JC, t, SENTA_VASO(t, olha), 0, -0.22, 0);
+    jura(JC, t, 0, -0.12, 0, [["Sitting", T.trono - 2, { segure: true }]], { cabeca: [0.2 + olha * 0.7, 0, 0], dy: 0.05 });
     jOlhos(JC, t, olha > 0.5 ? "arregalado" : "meio");
     boca(JC, "fechada");
     nuvemPum(C.cena, bunda(JC), t - T.pum0, 0.35, 5, V3(0, 0, -1));
-    C.vermelho.intensity = t > T.splash ? 1.2 + olha * 1.2 : 0;
+    C.vermelho.intensity = t > T.splash ? 1.2 + olha * 1.5 : 0;
     const h = cabeca(JC);
-    mira(V3(0.35, 1.55, 0.6), V3(h.x, h.y - 0.3, h.z), 56, s, 0.8);
+    mira(V3(0.9, 1.5, 1.9), V3(h.x, h.y - 0.35, h.z), 52, s, 0.8);
+    sonho(0.4);
   }],
-  // "SOCORRO! TÁ VERMELHO!" — rosto vermelho, grito...
-  [T.boom2, em("k1", 0.55), C, (t, s) => {
-    jura(JC, t, SENTA_VASO(t, 0, 1), 0, -0.22, 0);
+  // "SOCORRO! TÔ CAGANDO SANGUE!" — pula da privada gritando
+  [T.boom2, em("k1", 0.6), C, (t, s) => {
+    jura(JC, t, 0, -0.12, 0, [["Jump", T.boom2 - 0.15, { segure: true }]]);
     jOlhos(JC, t, "arregalado");
     boca3(JC, t, 1.4);
-    C.vermelho.intensity = 1;
-    C.luz.intensity = 0.8;
-    close(JC, 0.55, 0, -0.06, lerp2(44, 30, ease(clamp2(s / 0.15))), s, 5 * (1 - seg(s, 0.3, 1)));
-    meme(0.6);
-    pos.fin.uniforms.sat.value = 1.4;
-  }, 0.75],
-  // ...e a casinha inteira pula lá fora, o coala acorda assustado
-  [em("k1", 0.55), T.dun, O, (t, s) => {
+    C.vermelho.intensity = 2.5;
+    deFrente(JC, 0.6, 0, -0.04, lerp2(46, 32, ease(clamp2(s / 0.15))), s, 5 * (1 - seg(s, 0.3, 1)));
+    meme(0.7);
+    pos.fin.uniforms.quente.value = 0.12;
+  }, 0.85],
+  // ...e lá fora a casinha inteira pula, o coala acorda assustado
+  [em("k1", 0.6), T.dun, O, (t, s) => {
     const pula = Math.abs(Math.sin(s * 14)) * 0.12 * (1 - seg(s, 0.6, 1.1));
     O.corpoC.position.y = pula;
     O.corpoC.rotation.z = Math.sin(s * 23) * 0.05;
     coala(t, 0, "arregalado");
     const cP = O.casinha.position;
     mira(V3(cP.x + 3.4, 1.4, cP.z + 4.6), V3(cP.x + 1, 1.2, cP.z + 0.5), 52, s, 2.5);
+    sonho(0.6);
   }],
-  // tun tun tuuun — 3 zooms
+  // tun tun tuuun — 3 zooms na cara dele
   [T.dun, T.s3[0], C, (t, s) => {
-    jura(JC, t, SENTA_VASO(t, 0, 1), 0, -0.22, 0);
+    jura(JC, t, 0, -0.12, 0, [["Sitting", T.dun - 2, { segure: true }]], { cabeca: [-0.1, 0, 0], dy: 0.05 });
     jOlhos(JC, t, "arregalado");
     boca(JC, "aberta");
-    C.vermelho.intensity = 1;
-    C.luz.intensity = 0.8;
+    C.vermelho.intensity = 2;
     const z = s < 0.28 ? 0 : s < 0.56 ? 1 : 2;
-    close(JC, [1, 0.68, 0.42][z], [0.3, -0.25, 0][z], 0, 44, s, z === 2 ? 2 : 0.6, 0, [0.1, -0.1, 0][z]);
+    deFrente(JC, [1, 0.68, 0.42][z], [0.3, -0.25, 0][z], 0, 44, s, z === 2 ? 2 : 0.6, 0, [0.1, -0.1, 0][z]);
     const u = pos.fin.uniforms;
-    u.sat.value = 1.2;
+    u.sat.value = 1.3;
     u.quente.value = 0.1 + z * 0.05;
     u.vin.value = 0.6 + z * 0.15;
+    u.psico.value = z * 0.2;
   }, 0.95],
-  // ===== "Calma, é só a beterraaaba!" (coral) — o doutor com a beterraba / Jurandir aliviado =====
-  [T.s3[0], S3B, D, (t, s) => apresenta(t, s, "beterraba", 1.7, 1.1, 0.1, 38)],
+  // ===== "Calma, é só a beterraaaba!" (coral) — o doutor com a beterraba / o vô DANÇA de alívio =====
+  [T.s3[0], S3B, D, (t, s) => {
+    D.modo = "canta";
+    anima(DR, [["SambaDance", T.s3[0], { desde: 7 }]], t);
+    beterD.visible = true;
+    segura(DR, "d", beterD, 0.07, 0, 0.02);
+    apresenta(t, s, 1.9, 1.4, 0.1, 40, 0, 0.3);
+    sonho(0.4);
+  }],
   [S3B, T.n7[0], O, (t, s) => {
     const cP = O.casinha.position;
     O.portaC.rotation.y = -1.4;
-    jura(J, t, ALIVIO(t), cP.x + 0.75, cP.z + 1.15, 0.55);
+    jura(J, t, cP.x + 0.8, cP.z + 1.3, 0.55, [["SambaDance", S3B, { desde: 4 }]]);
     jOlhos(J, t, "fechado");
     boca(J, "aberta");
-    close(J, lerp2(1.6, 1.25, ease(s / 1.6)), 0.1, -0.1, 44, s, 0.8, -0.15);
+    deFrente(J, lerp2(2.4, 1.9, ease(s / 1.6)), 0.1, -0.2, 46, s, 0.8, -0.35);
+    sonho(0.7);
   }],
-  // ===== "Cocô normal é marrom por causa da bile, um suco verde que vem do fígado." =====
-  [T.n7[0], T.n8[0], E, (t, s) => {
-    const k = seg(t, T.n7[0] + 1, T.n7[1] - 0.2);
-    E.chiclete.material.color.copy(corVerde).lerp(corMarrom, k);
-    E.chiclete.material.emissive.setHex(1052672);
-    const g = E.chiclete.position;
-    mira(g.clone().add(V3(0.25 - s * 0.1, 0.32, lerp2(1.7, 1.05, ease(s / 3)))), g.clone().add(V3(0, 0.03, 0)), 50, s);
-  }],
-  // "Três quartos dele são água..." / "...e bilhões de bactérias" (dançando em volta)
-  [T.n8[0], N8B, E, (t, s) => {
+  // ===== "Bosta é três quartos água." =====
+  [T.n7[0], N7A, E, (t, s) => {
     E.chiclete.material.color.copy(corMarrom);
     E.suco.material.color.setHex(3195135);
     const g = E.chiclete.position;
     mira(g.clone().add(V3(-0.35, 0.3, 1.2)), g.clone().add(V3(0, 0, 0)), 54, s, 0.8);
+    pos.fin.uniforms.psico.value = 0.4;
   }],
-  [N8B, T.n9[0], E, (t, s) => {
+  // "O resto? Fibra, comida velha..." — comida passando
+  [N7A, N7B, E, (t, s) => {
     E.chiclete.material.color.copy(corMarrom);
     const g = E.chiclete.position;
-    const q = seg(t, N8B, N8B + 0.5);
+    mira(g.clone().add(V3(0.5, 0.15, 1.6 - s * 0.2)), g.clone().add(V3(0, -0.1, -0.5)), 54, s, 0.8, 0.1);
+    pos.fin.uniforms.psico.value = 0.4;
+  }],
+  // "...e bilhões de bactérias peidando lá dentro." — bactérias dançando e soltando nuvenzinhas
+  [N7B, T.pum1, E, (t, s) => {
+    E.chiclete.material.color.copy(corMarrom);
+    const g = E.chiclete.position;
+    const q = seg(s, 0, 0.5);
     bacs.forEach((b, i) => {
       const ud = b.userData, a = t * ud.v + ud.f;
       b.position.set(g.x + Math.cos(a) * ud.r * q, g.y + ud.h + Math.sin(t * 6 + i) * 0.04, g.z + Math.sin(a) * ud.r * q);
       b.rotation.y = -a;
-    });
-    mira(g.clone().add(V3(0.3, 0.45, 1.2)), g.clone().add(V3(0, 0.02, 0)), 56, s, 0.8, Math.sin(s * 2) * 0.08);
-  }],
-  // "E o cheiro? São elas soltando gás." — as bactérias soltando nuvenzinhas
-  [T.n9[0], N9P, E, (t, s) => {
-    E.chiclete.material.color.copy(corMarrom);
-    const g = E.chiclete.position;
-    bacs.forEach((b, i) => {
-      const ud = b.userData, a = t * ud.v + ud.f;
-      b.position.set(g.x + Math.cos(a) * ud.r, g.y + ud.h, g.z + Math.sin(a) * ud.r);
-      b.rotation.y = -a;
       if (i % 3 === 0) nuvemPum(E.cena, b.position, (s - i * 0.04 + 1.2) % 1.2, 0.18, 2, V3(0, 0.5, 0), i);
     });
-    mira(g.clone().add(V3(-0.2, 0.5, 1.1)), g.clone().add(V3(0, 0.05, 0)), 56, s, 0.8);
+    mira(g.clone().add(V3(0.3, 0.45, 1.2)), g.clone().add(V3(0, 0.02, 0)), 56, s, 0.8, Math.sin(s * 2) * 0.08);
+    pos.fin.uniforms.psico.value = 0.6;
+    pos.fin.uniforms.onda.value = 0.4;
   }],
-  // ...PRRRRT! lá fora: a porta da casinha abre e sai a nuvem verde
-  [N9P, T.m2[0], O, (t, s) => {
+  // PRRRRRT! lá fora: a porta da casinha abre e sai a nuvem verde
+  [T.pum1, T.m2[0], O, (t, s) => {
     const cP = O.casinha.position;
-    O.portaC.rotation.y = -1.4 * seg(t, T.pum1 - 0.2, T.pum1);
-    jura(J, t, ALIVIO(t), cP.x + 0.75, cP.z + 1.1, 0.55);
+    O.portaC.rotation.y = -1.4 * seg(t, T.pum1 - 0.1, T.pum1 + 0.1);
+    jura(J, t, cP.x + 0.8, cP.z + 1.2, 0.55, [["idle", T.pum1]]);
     jOlhos(J, t, "fechado");
-    boca(J, "fechada");
+    boca(J, "meia");
     coala(t, 0, "aberto");
     nuvemPum(O.cena, V3(cP.x + 0.6, 0.8, cP.z + 0.9), t - T.pum1, 2.2, 30, V3(1.2, 0.3, 0.6));
-    mira(V3(cP.x + 1.4, 1.2, cP.z + 4.6), V3(cP.x + 0.6, 1, cP.z + 0.6), 52, s, 1 + 4 * (t > T.pum1 ? 1 - seg(t, T.pum1, T.pum1 + 0.6) : 0));
+    mira(V3(cP.x + 1.4, 1.2, cP.z + 4.6), V3(cP.x + 0.6, 1, cP.z + 0.6), 52, s, 1 + 4 * (1 - seg(s, 0, 0.6)));
+    sonho(0.5);
   }],
-  // coala: "Eita, que fedô!" ...e desmaia, cai do galho
-  [T.m2[0], T.n10[0], O, (t, s) => {
-    const cai = seg(t, T.m2[1] + 0.05, T.m2[1] + 0.45);
+  // coala: "Eita, que fedô!" ...e desmaia, cai do galho (PLOFT só aqui dentro)
+  [T.m2[0], T.n11[0], O, (t, s) => {
+    const cai = seg(t, T.m2[1] + 0.05, T.m2[1] + 0.4);
     coala(t, t < T.m2[1] ? env(t) * 1.3 : 0, t < T.m2[1] ? "arregalado" : "fechado", cai);
     nuvemPum(O.cena, KOPOS.clone().add(V3(1.2, -1.2, 0.2)), 1 + s * 0.3, 1.2, 14, V3(0.3, -0.5, 0));
     const h = KOPOS.clone().add(V3(0, 0.2 - cai * 1.2, 0));
     mira(V3(h.x + 0.3, h.y + 0.1, h.z + 1.6 + cai * 1.2), h, 42, s, 0.8 + cai * 3);
+    pos.fin.uniforms.psico.value = 0.3;
   }],
-  // ===== "Os médicos têm até uma tabela com sete tipos de cocô." =====
-  [T.n10[0], T.s4[0], D, (t, s) => {
-    D.quadro.material.map = QT;
-    apresenta(t, s, "quadro", 1.9, 1.6, -0.3, 44);
+  // ===== "Moral da história: se você cagou quadrado..." — o doutor de frente, centralizado =====
+  [T.n11[0], N11A, D, (t, s) => {
+    doutorFala(t, T.n11[0], ["agree", "ThumbsUp", "Yes"], 1.2);
+    apresenta(t, s, 1.5, 1.15, 0.1, 36);
   }],
-  // "Do tipo pedrinha... ao tipo sopinhaaa!" (coral) — tabela grande na tela
-  [T.s4[0], T.n11[0], D, (t, s) => {
-    D.quadro.material.map = QT;
-    apresenta(t, s, "canta", 2.2, 1.7, 0.1, 40);
-  }],
-  // ===== "Moral da história: se você cagar quadrado..." =====
-  [T.n11[0], N11A, D, (t, s) => apresenta(t, s, "aponta", 1.5, 1.15, 0.15, 36)],
-  // "...ou você é um vombate," — o vombate de frente, INTEIRO, com seus cubinhos
+  // "...ou você é um vombate," — o vombate de frente, INTEIRO, com a torre de cubos
   [N11A, N11B, O, (t, s) => {
     vombate(VPOS.x, VPOS.z, 0.2, t);
     cubos.slice(0, 4).forEach((c, i) => {
@@ -32613,29 +39844,31 @@ var PL = [
       c.rotation.set(0, 0, 0);
     });
     verTodo(V3(VPOS.x + 0.15, 0.3, VPOS.z), 1.3, 0.2, 0.3, 42, s);
+    sonho(0.3);
   }],
-  // "...ou precisa de um médico." — Jurandir olhando pra câmera, preocupado
+  // "...ou corre pro médico, cagão." — o vô CORRE desesperado em direção à câmera
   [N11B, T.s5[0], O, (t, s) => {
-    jura(J, t, COCA(t), JPORTA.x, JPORTA.z, JROT - 0.3);
+    jura(J, t, 1.2, lerp2(-3, 1.2, ease(clamp2(s / 1.8))), 0, [["Running", N11B, { vel: 1.3 }]]);
     jOlhos(J, t, "arregalado");
-    boca(J, "fechada");
-    close(J, lerp2(0.9, 0.6, ease(s / 1.5)), 0, -0.05, 40, s, 1.5);
+    boca(J, "grito");
+    deFrente(J, 2.2, 0.15, 0, 46, s, 1.6, -0.3);
+    sonho(0.6);
   }],
-  // "VOMBAAATE!" (coral) — o vombate inteiro, cubo sai, câmera sobe pro céu azul
+  // "VOMBAAATE!" (coral) — o vô e o vombate dançando, câmera sobe pro céu de sonho
   [T.s5[0], T.fim + 1, O, (t, s) => {
     vombate(VPOS.x, VPOS.z, 0.2, t);
+    VB.position.y = Math.abs(Math.sin(t * 8)) * 0.06;
     coala(t, 0, "aberto");
-    jura(J, t, TCHAU(t), VPOS.x + 1.3, VPOS.z - 0.4, -0.6);
-    jOlhos(J, t, "aberto");
+    jura(J, t, VPOS.x + 0.85, VPOS.z + 0.05, -0.35, [["Dance", T.s5[0]]]);
+    jOlhos(J, t, "fechado");
     boca(J, "aberta");
     cubos.slice(0, 4).forEach((c, i) => {
       c.position.set(VPOS.x + 0.45 + i % 2 * 0.1, 0.043 + Math.floor(i / 2) * 0.085, VPOS.z - 0.2);
     });
-    cuboSai(cubos[4], T.s5[0] + 0.8, t, traseira(0.2), V3(-0.2, 0, -1), 0.2);
-    const c0 = V3(VPOS.x + 0.5, 0.4, VPOS.z);
-    const hf = 2 * Math.atan(Math.tan(21 * Math.PI / 180) * (W / H));
-    const d = 2.6 * 1.3 / 2 / Math.tan(hf / 2);
-    voa(s, T.fim - T.s5[0], [c0.x + 0.6, 0.8, c0.z + d], [c0.x + 0.6, 9, c0.z + d + 6], [c0.x, 0.4, c0.z], [c0.x + 20, 40, -150], 42);
+    const c0 = V3(VPOS.x + 0.45, 0.6, VPOS.z);
+    voa(Math.max(0, s - 1.4), T.fim - T.s5[0] - 1.4, [c0.x, 1, c0.z + 4.4], [c0.x + 0.4, 8, c0.z + 9], [c0.x, 0.5, c0.z], [c0.x + 20, 30, -150], 44);
+    sonho(0.8);
+    pos.fin.uniforms.psico.value = 0.5;
   }]
 ];
 var INICIO = { [O.cena.uuid]: 0, [E.cena.uuid]: T.n4b[0] - 2, [C.cena.uuid]: 0, [D.cena.uuid]: 0 };
@@ -32649,13 +39882,14 @@ var graos = [0, 1, 2, 3].map((sd) => {
   for (let i = 0; i < img.data.length; i += 4) {
     const v = R() * 255;
     img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
-    img.data[i + 3] = 12;
+    img.data[i + 3] = 14;
   }
   g.putImageData(img, 0, 0);
   return c;
 });
+var PLANO = [0, 0];
 function onoma(txt, x, y, px, esc, cor, t0, t, dur = 0.9, rot = 0) {
-  if (t < t0 || t > t0 + dur) return;
+  if (t < t0 || t > t0 + dur || t0 < PLANO[0] - 0.05 || t >= PLANO[1]) return;
   const k = clamp2((t - t0) / 0.08);
   const sc = lerp2(1.8, 1, ease(k)) * (1 + Math.sin((t - t0) * 40) * 0.03);
   ov.save();
@@ -32680,34 +39914,6 @@ function cartao(nome, sub, cor, t0, t, dur, y = 1460) {
   if (sub) textoPixel(ov, sub, 540, 110, 10, 3.2, "#111");
   ov.restore();
 }
-var NOMES = ["PEDRINHA", "BOLINHAS", "LINGUI\xC7A", "PERFEITO", "MOLINHO", "PASTA", "SOPINHA"];
-function tabela(t) {
-  const a = T.s4[0] - 0.1, b = T.s4[1];
-  if (t < a || t > b + 0.4) return;
-  const k = clamp2((t - a) / 0.2) * (1 - clamp2((t - b - 0.1) / 0.3));
-  const x0 = 90, y0 = 360, w = 900, hh = 150;
-  ov.save();
-  ov.globalAlpha = k;
-  ov.fillStyle = "#141018";
-  ov.fillRect(x0 - 16, y0 - 16, w + 32, hh * 7 + 32);
-  ov.fillStyle = "#f4ead8";
-  ov.fillRect(x0, y0, w, hh * 7);
-  const atual = Math.min(6, Math.floor(clamp2((t - T.s4[0]) / (T.s4[1] - T.s4[0] - 0.3)) * 7));
-  for (let i = 0; i < 7; i++) {
-    const y = y0 + i * hh;
-    if (i === atual) {
-      ov.fillStyle = "#ff9ad0";
-      ov.fillRect(x0, y, w, hh);
-    }
-    ov.strokeStyle = "#141018";
-    ov.lineWidth = 6;
-    ov.strokeRect(x0, y, w, hh);
-    textoPixel(ov, String(i + 1), x0 + 60, y + 30, 16, 5, "#141018");
-    desenhaTipo(ov, i, x0 + 170, y + hh / 2, 7);
-    textoPixel(ov, NOMES[i], x0 + 700, y + 45, 12, 3.6, "#141018");
-  }
-  ov.restore();
-}
 function contador(t) {
   if (t < T.n2[0] || t > N2A) return;
   const n = Math.min(100, Math.floor((t - T.n2[0]) / (N2A - T.n2[0] - 0.2) * 100));
@@ -32716,32 +39922,40 @@ function contador(t) {
   textoPixel(ov, "POR NOITE", W / 2 + 4, 484, 12, 5, "#000");
   textoPixel(ov, "POR NOITE", W / 2, 480, 12, 5, "#ffffff");
 }
+function vhs(t) {
+  if (Math.floor(t * 1.2) % 2 === 0) textoPixel(ov, "PLAY \u25B6", 70, 70, 12, 4, "#f0f0f0", "left");
+  textoPixel(ov, "SP  0:" + String(Math.floor(t)).padStart(2, "0"), 70, 140, 9, 3.4, "#f0f0f0", "left");
+  textoPixel(ov, "DEZ. 19 1998", 640, H - 150, 10, 3.6, "#f0e0a0", "left");
+}
 function overlay(t) {
   ov.clearRect(0, 0, W, H);
   ov.imageSmoothingEnabled = false;
   ov.drawImage(graos[Math.floor(t * 24) % 4], 0, 0, W, H);
-  if (t > 0.2 && t < T.s1[1] + 0.2) {
+  if (t > 0.2 && t < T.s1[1] + 0.15) {
     const b = 1 + Math.max(0, Math.sin(t * 9.6)) ** 6 * 0.06;
     ov.save();
     ov.translate(W / 2, 0);
     ov.scale(b, b);
-    textoPixel(ov, "VOC\xCA J\xC1", 6, 266, 18, 7, "#000");
-    textoPixel(ov, "VOC\xCA J\xC1", 0, 260, 18, 7, "#ffffff");
-    textoPixel(ov, "CAGOU", 8, 408, 22, 9, "#000");
-    textoPixel(ov, "CAGOU", 0, 400, 22, 9, "#ffd060");
-    textoPixel(ov, "QUADRADO?", 8, 578, 20, 8, "#000");
-    textoPixel(ov, "QUADRADO?", 0, 570, 20, 8, "#ff70b0");
+    textoPixel(ov, "VOC\xCA J\xC1", 6, 216, 18, 7, "#000");
+    textoPixel(ov, "VOC\xCA J\xC1", 0, 210, 18, 7, "#ffffff");
+    textoPixel(ov, "CAGOU", 8, 348, 22, 9, "#000");
+    textoPixel(ov, "CAGOU", 0, 340, 22, 9, "#ffd060");
+    textoPixel(ov, "QUADRADO?", 8, 508, 20, 8, "#000");
+    textoPixel(ov, "QUADRADO?", 0, 500, 20, 8, "#ff70b0");
     ov.restore();
   }
-  onoma("TUM!", 760, 1250, 16, 7, "#ffffff", T.tum0, t, 0.35, 0.1);
-  cartao("VOMBATE", "mora na Austr\xE1lia \u2022 faz coc\xF4 em cubo", "#ffd040", N1V + 0.15, t, T.cubos - N1V);
+  onoma("TUM!", 760, 1250, 16, 7, "#ffffff", T.tum0, t, 0.3, 0.1);
+  onoma("N\xC3O?", W / 2, 1450, 20, 8, "#ffffff", T.n1[0], t, N1A - T.n1[0], -0.06);
+  cartao("VOMBATE", "Austr\xE1lia \u2022 caga cubo", "#ffd040", N1A + 0.1, t, N1V - N1A - 0.05);
+  onoma("CAGA CUBO", W / 2, 330, 16, 6.5, "#ffe0a0", N1V + 0.05, t, T.cubos - N1V, -0.04);
   onoma("PLOC!", 330, 1150, 14, 6, "#c08a50", T.cubos, t, 0.3, -0.1);
   onoma("PLOC!", 700, 1050, 14, 6, "#c08a50", T.cubos + 0.22, t, 0.3, 0.1);
-  onoma("PLOC!", 520, 1250, 14, 6, "#c08a50", T.cubos + 0.44, t, 0.35);
-  onoma("\xC9 O QU\xCA?!", W / 2, 1450, 18, 8, "#ffe030", T.m1[0] - 0.05, t, T.m1[1] - T.m1[0] + 0.3, -0.05);
+  onoma("PLOC!", 520, 1250, 14, 6, "#c08a50", T.cubos + 0.44, t, 0.3);
+  onoma("\xC9 O QU\xCA?!", W / 2, 1450, 18, 8, "#ffe030", T.boom, t, T.m1[1] - T.boom + 0.3, -0.05);
   contador(t);
-  onoma("TERRIT\xD3RIO DO VOMBATE", W / 2, 360, 11, 4.4, "#ff4040", N2B + 0.05, t, N2C - N2B - 0.05, -0.08);
-  onoma("N\xC3O ROLA!", W / 2, 360, 16, 6, "#fff4c0", N2C + 0.7, t, T.n3[0] - N2C - 0.7);
+  onoma("TORRE DE BOSTA", W / 2, 340, 13, 5.2, "#ffd040", N2A + 0.3, t, N2B - N2A - 0.3, 0.04);
+  onoma("TERRIT\xD3RIO MEU", W / 2, 320, 13, 5.2, "#ff4060", N2B + 0.1, t, 1.5, -0.08);
+  onoma("OT\xC1RIO", W / 2, 1450, 22, 9, "#ffffff", T.n3[0] - 0.9, t, 0.9, 0.06);
   if (t > T.en[0] - 0.1 && t < T.n4[0]) {
     textoPixel(ov, "EM INGL\xCAS:", W / 2, 1380, 12, 4, "#e8e8e8");
     textoPixel(ov, "ANUS", W / 2, 1460, 22, 9, "#ffffff");
@@ -32759,61 +39973,75 @@ function overlay(t) {
     textoPixel(ov, "INTESTINO", W / 2 + 5, 285, 18, 7, "#000");
     textoPixel(ov, "INTESTINO", W / 2, 280, 18, 7, "#ffb0c8");
   }
-  onoma("QUINAS!", W / 2, 1480, 18, 7, "#ffd040", T.n4b[0] + 1.25, t, T.n5[0] - T.n4b[0] - 1.3, -0.06);
-  cartao("JURANDIR", "vizinho dos vombates", "#7ad0ff", T.n5[0] + 0.15, t, N5A - T.n5[0] + 0.3);
-  onoma("1 BALDE", W / 2, 340, 18, 7, "#ff4a7a", N5B + 0.3, t, T.n6[0] - N5B - 0.3, 0.05);
+  onoma("COC\xD4 COM QUINA!", W / 2, 1480, 14, 5.6, "#ffd040", T.n4b[0] + 1.75, t, T.n5[0] - T.n4b[0] - 1.8, -0.06);
+  cartao("V\xD4 JURANDIR", "comeu 1 balde de beterraba", "#7ad0ff", T.n5[0] + 0.15, t, N5A - T.n5[0] + 0.2);
+  onoma("1 BALDE", W / 2, 340, 18, 7, "#ff4a7a", N5A + 0.3, t, T.n6[0] - N5A - 0.3, 0.05);
   onoma("NHAC", 760, 900, 12, 5, "#ff6090", T.nhac0, t, 0.25);
   onoma("NHAC", 330, 1e3, 12, 5, "#ff6090", T.nhac2, t, 0.25);
   onoma("NHAC", 720, 1100, 12, 5, "#ff6090", T.nhac4, t, 0.25);
   if (t > T.n6[0] && t < T.trono) textoPixel(ov, "NO DIA SEGUINTE...", W / 2, 260, 13, 5, "#fff4c0");
-  onoma("BLAM!", W / 2, 1300, 16, 7, "#ffffff", T.porta, t, 0.3, -0.1);
+  onoma("BLAM!", W / 2, 1300, 16, 7, "#ffffff", T.porta - 0.02, t, 0.3, -0.1);
   onoma("PRRT", 300, 1300, 12, 6, "#8ad030", T.pum0, t, 0.4, -0.1);
   onoma("SPLASH", 720, 1350, 12, 6, "#a0d8ff", T.splash, t, 0.4, 0.1);
-  onoma("T\xC1 VERMELHO!", W / 2, 1500, 16, 6, "#ff3030", T.k1[0] + 0.5, t, em("k1", 0.55) - T.k1[0] - 0.5, -0.04);
-  if (t > T.n7[0] + 0.5 && t < T.n7[1]) textoPixel(ov, "BILE", W / 2, 300, 18, 7, "#90e040");
-  if (t > T.n8[0] + 0.1 && t < N8B) textoPixel(ov, "75% \xC1GUA", W / 2, 300, 18, 7, "#80d8ff");
-  if (t > N8B && t < T.n9[0]) {
-    textoPixel(ov, "BILH\xD5ES DE", W / 2, 260, 14, 5, "#c0f040");
-    textoPixel(ov, "BACT\xC9RIAS", W / 2, 360, 18, 7, "#c0f040");
+  onoma("SOCORRO!", W / 2, 1500, 18, 7, "#ff3030", T.boom2, t, em("k1", 0.6) - T.boom2, -0.04);
+  if (t > T.n7[0] + 0.2 && t < N7A) textoPixel(ov, "75% \xC1GUA", W / 2, 300, 18, 7, "#80d8ff");
+  if (t > N7A && t < N7B) {
+    textoPixel(ov, "FIBRA +", W / 2, 260, 16, 6, "#ffe0a0");
+    textoPixel(ov, "COMIDA VELHA", W / 2, 370, 14, 5.4, "#ffe0a0");
   }
-  if (t > T.n9[0] && t < N9P) textoPixel(ov, "G\xC1S!", W / 2, 300, 20, 8, "#8ad030");
-  onoma("PRRRRRRRT!!", W / 2, 520, 18, 7, "#8ad030", T.pum1, t, 0.9, -0.08);
+  if (t > N7B && t < T.pum1) {
+    textoPixel(ov, "BACT\xC9RIAS", W / 2, 260, 18, 7, "#c0f040");
+    textoPixel(ov, "PEIDANDO", W / 2, 390, 18, 7, "#8ad030");
+  }
+  onoma("PRRRRRRRT!!", W / 2, 520, 18, 7, "#8ad030", T.pum1, t, 0.85, -0.08);
   onoma("EITA!", W / 2, 1450, 18, 8, "#ffe030", T.m2[0], t, T.m2[1] - T.m2[0], 0.05);
-  onoma("PLOFT", 700, 1300, 14, 6, "#ffffff", T.m2[1] + 0.45, t, 0.4, 0.1);
-  tabela(t);
-  const f = Math.max(clamp2(1 - t / 0.2), clamp2((t - (T.fim - 0.8)) / 0.8));
+  onoma("PLOFT", 640, 1250, 14, 6, "#ffffff", T.m2[1] + 0.4, t, 0.3, 0.1);
+  onoma("CAG\xC3O!", W / 2, 1480, 24, 9, "#ff70b0", em("n11", 0.85), t, T.s5[0] - em("n11", 0.85), 0.05);
+  if (t > T.s5[0] && t < T.s5[1] + 0.3) {
+    const b = 1 + Math.sin(t * 16) * 0.03;
+    ov.save();
+    ov.translate(W / 2, 360);
+    ov.scale(b, b);
+    textoPixel(ov, "VOMBAAATE", 6, 6, 20, 7.5, "#000");
+    textoPixel(ov, "VOMBAAATE", 0, 0, 20, 7.5, "#ffd040");
+    ov.restore();
+  }
+  vhs(t);
+  const f = Math.max(clamp2(1 - t / 0.15), clamp2((t - (T.fim - 0.8)) / 0.8));
   if (f > 0) {
     ov.fillStyle = `rgba(0,0,0,${f})`;
     ov.fillRect(0, 0, W, H);
   }
 }
 window.__seek = async (t) => {
-  const pl = PL.find((p) => t >= p[0] && t < p[1]) || PL[PL.length - 1];
+  const i = PL.findIndex((p) => t >= p[0] && t < p[1]);
+  const pl = PL[i < 0 ? PL.length - 1 : i];
+  PLANO = [pl[0], pl[1]];
   const Cn = pl[2];
   const u = t - INICIO[Cn.cena.uuid];
   reset();
   SHOT = t - pl[0];
   if (Cn === E) quadroEstomago(E, u, cam);
   else if (Cn === O) quadroOutback(O, t);
+  else if (Cn === D) quadroSalaEmo(D, t);
   pl[3](t, t - pl[0], u);
+  if (Cn === O) quadroSonho(O, t, cam);
   if (Cn === E) {
     E.lanterna.position.copy(cam.position).add(V3(0.3, 0.4, 0));
     E.lanterna.intensity = 2.2;
-    pos.bloom.strength = 0.3;
   }
+  if (Cn === C) C.agua.material.emissive.setHSL(0.5 + Math.sin(t) * 0.05, 0.6, 0.25);
   luzRosto.position.copy(cam.position).add(V3(0.2, 0.3, 0));
   C.rostoL.position.copy(cam.position).add(V3(0.2, 0.3, 0));
   D.rostoL.position.copy(cam.position).add(V3(0.3, 0.3, 0));
-  C.moscas.forEach((m, i) => m.position.set(Math.sin(t * (5 + i) + i) * 0.4, 1.3 + Math.sin(t * (7 + i)) * 0.3, Math.cos(t * (6 + i)) * 0.3));
-  D.chama.scale.y = 1.6 + Math.sin(t * 13) * 0.3;
   for (const c of T.cortes) if (t >= c && t < c + 0.14) pos.fin.uniforms.whip.value = 1 - (t - c) / 0.14;
-  r.toneMappingExposure = pl[4] ?? (Cn === E ? 0.75 : Cn === O ? 0.95 : Cn === C ? 0.8 : 1);
-  if (Cn === C) r.toneMappingExposure = Math.min(r.toneMappingExposure, 0.8);
+  pos.fin.uniforms.tempo.value = t;
+  r.toneMappingExposure = pl[4] ?? (Cn === E ? 0.8 : Cn === O ? 0.95 : Cn === C ? 0.85 : 1.05);
   pos.render(Cn.cena, cam);
   overlay(t);
 };
 document.getElementById("raiz").dataset.duration = DUR;
-window.__dbg = () => ({ cam: cam.position.toArray().map((v) => +v.toFixed(2)), fov: cam.fov, cubo: cuboAbre.position.toArray(), pT: O.pedraT.position.toArray(), J: J.position.toArray(), vis: J.visible });
+window.__dbg = () => ({ cam: cam.position.toArray().map((v) => +v.toFixed(2)), fov: cam.fov, J: J.position.toArray(), vis: J.visible });
 window.__pronto = true;
 /*! Bundled license information:
 

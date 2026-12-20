@@ -166,3 +166,34 @@ Render: Playwright Chromium + swiftshader, 1080×1920, 30 fps, `window.__seek(t)
 de quadros (hstack) e olhar antes do render final; depois do final, olhar de novo alguns quadros.
 Entregar com SendUserFile e explicar em português: personagem, elementos dreamcore, partes em coral, memes.
 MP4/WAV não vão pro git (são pesados); o código, falas e vozes mp3 sim.
+
+## Regras da versão 4 (vídeo do cocô v4 — pedido do usuário depois do v3)
+Referência pronta: `projeto/coco` (`src/filme_coco.js`, `src/sonho.js`, `src/anima.js`, `musica_nost.py`, `mix.py`).
+- **O DOUTOR NUNCA MUDA**: sempre `criaEmo({ jaleco: true })` sem mexer na aparência (franja emo com mecha roxa,
+  delineador, boca roxa com piercing, pescoço longo, jaleco branco, camiseta de caveira, estetoscópio, crachá
+  "DR. EMO"). Pode reconstruir o movimento, nunca o visual.
+- **Animações prontas**: `src/anima.js` carrega GLBs de exemplo do three.js (baixados de raw.githubusercontent.com,
+  pasta `cena/anim/`: RobotExpressive CC0 + Xbot/Michelle) e transfere o movimento pros nossos bonecos por
+  DIREÇÃO dos ossos (braços/pernas) + rotação de quadril/coluna/cabeça. Clipes: Dance, Death, Idle, Jump, No,
+  Punch, Running, Sitting, Standing, ThumbsUp, Walking, WalkJump, Wave, Yes, agree, headShake, idle, run,
+  sad_pose, sneak_pose, walk, SambaDance. Uso: `aplicaPose(bon, poseSeq([[clipe, t0, {desde, vel, segure}]...], t), extra)`.
+  O giro do corpo é travado (±0,35 rad) pra quem dança ficar de FRENTE; a cabeça é limitada a 0,45 rad.
+  Pro doutor cantar use **SambaDance** (Dance do robô deixa os braços em T). Toques à mão por cima (comer, olhar pra baixo).
+- **Mais DREAMCORE / psicodélico / estranho**: o cenário dos bichos e do protagonista vira mundo de sonho
+  (areia rosa-lilás, céu de fim de tarde eterno com estrelas, lua com anel, olho gigante que segue a câmera,
+  portas soltas com luz, cubos/objetos flutuando, caminho xadrez, piscininha de azulejo, TV de tubo chiando,
+  colunas gregas, arco-íris). Banheiro = "poolroom" de azulejo infinito. Intestino psicodélico (dream:true).
+- **Sala do doutor emo + medicina**: paredes roxo-escuras, piso xadrez, neon "CIÊNCIA EMO", cruz de farmácia
+  rachada em neon rosa, esqueleto com franja emo, maca de lençol preto + travesseiro de caveira, soro roxo,
+  monitor cardíaco com batimento rosa, raio-x, pôster de coração partido, rosas pretas no vidro, velas, luzinhas.
+- **Mais low poly + nostálgico, mas nítido**: 3D renderizado em 540×960 e ampliado pixelado
+  (`#gl{image-rendering:pixelated}`), posterização (22 níveis), linhas de VHS, fita ondulando, carimbo
+  "PLAY ▶ / SP 0:xx / DEZ. 19 1998". Texto 2D continua em 1080×1920 nítido. Variação de cor psicodélica
+  (`psico`) SÓ oscilando, nunca acumulando com o tempo (senão a pele fica verde).
+- **Música nostálgica que "passa um sentimento"**: `musica_nost.py` (pad de fita desafinado, coral de vogal,
+  caixinha de música, Ebmaj7–Dm7–Cm9–Bbmaj7, sem bateria). A batidinha continua só sob as partes cantadas.
+- **Palavreado escrachado** (bosta, cagão, otário, "tô cagando sangue", bactérias peidando) pra fazer rir.
+- **40–60 s**, engraçado do início ao fim; os **10 primeiros segundos** são os mais importantes: objeto
+  absurdo caindo do céu + pergunta cantada em coral + doutor dançando + bicho + "É o quê?!" antes de 10 s.
+- **Sem vazamento entre planos**: onomatopeias só aparecem dentro do plano em que começaram (`PLANO`), e o
+  apresentador fica sempre centralizado de frente (bug do "segundo 53" do v3).

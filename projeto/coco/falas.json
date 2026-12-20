@@ -9,19 +9,19 @@
   "id": "n1",
   "tipo": "normal",
   "voz": "PT",
-  "texto": "Pois tem um bicho que faz isso todo dia: o vombate."
+  "texto": "Não? Pois esse bicho aqui caga cubo. Todo santo dia."
  },
  {
   "id": "n2",
   "tipo": "normal",
   "voz": "PT",
-  "texto": "Ele solta quase cem cubinhos por noite... e empilha em cima das pedras, pra marcar território. Cubo não sai rolando!"
+  "texto": "Quase cem cubinhos de bosta por noite! E ele empilha tudo em cima das pedras pra avisar: esse território é meu, otário."
  },
  {
   "id": "n3",
   "tipo": "normal",
   "voz": "PT",
-  "texto": "E o mais doido: o cubo não é feito no..."
+  "texto": "E o mais bizarro: o cubo não é feito no..."
  },
  {
   "id": "en",
@@ -33,7 +33,7 @@
   "id": "n4",
   "tipo": "normal",
   "voz": "PT",
-  "texto": "...ou, em português..."
+  "texto": "...ou, em bom português..."
  },
  {
   "id": "s2",
@@ -45,13 +45,13 @@
   "id": "n4b",
   "tipo": "normal",
   "voz": "PT",
-  "texto": "É o intestino dele que aperta o cocô e faz as quinas!"
+  "texto": "É o intestino que esmaga a bosta e faz as quinas. Cocô com quina, minha gente!"
  },
  {
   "id": "n5",
   "tipo": "normal",
   "voz": "PT",
-  "texto": "Esse é o Jurandir. Ele mora no deserto, vizinho dos vombates... e ontem comeu um balde de beterraba."
+  "texto": "Esse é o vô Jurandir. Ontem ele comeu um balde inteiro de beterraba..."
  },
  {
   "id": "n6",
@@ -63,7 +63,7 @@
   "id": "k1",
   "tipo": "normal",
   "voz": "JURANDIR",
-  "texto": "[gritando, desesperado] Socorro! Tá vermelho!"
+  "texto": "[gritando, desesperado] Socorro! Tô cagando sangue!"
  },
  {
   "id": "s3",
@@ -75,37 +75,13 @@
   "id": "n7",
   "tipo": "normal",
   "voz": "PT",
-  "texto": "Cocô normal é marrom por causa da bile, um suco verde que vem do fígado."
- },
- {
-  "id": "n8",
-  "tipo": "normal",
-  "voz": "PT",
-  "texto": "Três quartos dele são água. O resto? Fibra, células velhas... e bilhões de bactérias."
- },
- {
-  "id": "n9",
-  "tipo": "normal",
-  "voz": "PT",
-  "texto": "E o cheiro? São elas soltando gás."
- },
- {
-  "id": "n10",
-  "tipo": "normal",
-  "voz": "PT",
-  "texto": "Os médicos até têm uma tabela com sete tipos de cocô."
- },
- {
-  "id": "s4",
-  "tipo": "cantado",
-  "voz": "PT",
-  "texto": "Do tipo pedrinha... ao tipo sopinha!"
+  "texto": "Bosta é três quartos água. O resto? Fibra, comida velha... e bilhões de bactérias peidando lá dentro."
  },
  {
   "id": "n11",
   "tipo": "normal",
   "voz": "PT",
-  "texto": "Moral da história: se você cagar quadrado... ou você é um vombate, ou precisa de um médico."
+  "texto": "Moral da história: se você cagou quadrado... ou você é um vombate, ou corre pro médico, cagão."
  },
  {
   "id": "s5",

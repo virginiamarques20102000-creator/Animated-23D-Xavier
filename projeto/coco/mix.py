@@ -141,11 +141,11 @@ def batida(dur, bpm=92):
 
 
 # ---------------- linha do tempo do vídeo do COCÔ (sequencial) ----------------
-NARR = ["n1", "n2", "n3", "n4", "n4b", "n5", "n6", "n7", "n8", "n9", "n10", "n11"]
+NARR = ["n1", "n2", "n3", "n4", "n4b", "n5", "n6", "n7", "n11"]
 VOZ = {}
-for k in NARR: VOZ[k] = apara(le_mp3(f"voz/{k}.mp3", 1.28))       # narrador mais rápido (vídeo dinâmico)
+for k in NARR: VOZ[k] = apara(le_mp3(f"voz/{k}.mp3", 1.33))       # narrador mais rápido (vídeo dinâmico)
 for k in ("en", "k1"): VOZ[k] = apara(le_mp3(f"voz/{k}.mp3"))
-for k in ("s1", "s2", "s3", "s4", "s5"): VOZ[k] = apara(le(f"voz/{k}_fx.wav"))
+for k in ("s1", "s2", "s3", "s5"): VOZ[k] = apara(le(f"voz/{k}_fx.wav"))
 import subprocess as _sp
 _sp.run(["ffmpeg", "-v", "error", "-y", "-i", "../chiclete/voz/m1.mp3", "-af", "asetrate=44100*1.45,aresample=44100,atempo=0.78", "-ac", "1", "-ar", str(SR), "/tmp/_m1.wav"], check=True)
 VOZ["m1"] = apara(le("/tmp/_m1.wav"))  # "É o quê?!" FININHO e engraçado
@@ -195,13 +195,10 @@ fx("boom2", boom(), cur - 0.05, 0.9)
 fala("k1", 0.1, 1.0)                              # "Socorro! Tá vermelho!"
 fx("dun", dun_dun_duun(), cur, 0.8); cur += 1.15
 fala("s3", 0.25)                                  # "Calma, é só a beterraaaba!" (coral)
-fala("n7", 0.2)                                   # bile
-fala("n8", 0.2)                                   # água, fibra, bactérias
-fala("n9", 0.1)                                   # cheiro
+fala("n7", 0.1)                                   # água, fibra, bactérias peidando
 fx("pum1", pum(0.9, 85, 1.2), cur, 1.0); cur += 0.85
-fala("m2", 0.25, 1.0)                             # gnomo: "Eita, que fedô!"
-fala("n10", 0.2)                                  # tabela de 7 tipos
-fala("s4", 0.25)                                  # "Do tipo pedrinha... ao tipo sopinhaaa!" (coral)
+fala("m2", 0.25, 1.0)                             # coala: "Eita, que fedô!"
+fx("desmaio", apito(False, 0.7), cur - 0.2, 0.5); cur += 0.35
 fala("n11", 0.25)                                 # moral
 fala("s5", 0.3)                                   # "Vombaaate!" (coral)
 fx("plim", plim(), cur - 0.2, 0.6)
@@ -212,7 +209,7 @@ for t0, x, g, pista in eventos:
     i = int(t0 * SR); m = min(len(x), N - i); (voz if pista == "voz" else sfx)[i:i + m] += x[:m] * g
 
 
-for nome in ("s1", "s2", "s3", "s4", "s5"):
+for nome in ("s1", "s2", "s3", "s5"):
     a0, b2 = T[nome]; pre = 0.35
     x = batida(b2 - a0 + pre)
     i = int((a0 - pre) * SR); i0 = max(0, i); x = x[i0 - i:]; m = min(len(x), N - i0); sfx[i0:i0 + m] += x[:m] * 0.42
@@ -240,18 +237,20 @@ def trilha(N, bpm=112):
         if p in (1, 5): poe(marimba(a[(p // 2) % 3] * 2, 0.2), t0 + b / 2, 0.22)
         k += 1; t0 += b / 2
     return y[:N]
-m = trilha(N)
+import subprocess as _sp2
+_sp2.run(["python3", "musica_nost.py", "/tmp/_mus.wav", str(DUR + 1)], check=True)
+m = le("/tmp/_mus.wav")[:N]; m = np.concatenate([m, np.zeros(N - len(m))]) * 2.2   # trilha NOSTÁLGICA (pad de fita, coral, caixinha de música)
 tt = np.arange(N) / SR
 def janela(a, b, r=0.25): return np.clip(np.minimum((tt - a) / r, (b - tt) / r), 0, 1)
 musica = m * (1 - 0.85 * janela(T["dun"], T["s3"][0], 0.05))      # quase some no tun-tun-tuuun
-for nome in ("s1", "s2", "s3", "s4", "s5"): musica *= 1 - 0.85 * janela(T[nome][0] - 0.35, T[nome][1] + 0.4, 0.08)   # no canto só a batidinha
+for nome in ("s1", "s2", "s3", "s5"): musica *= 1 - 0.85 * janela(T[nome][0] - 0.35, T[nome][1] + 0.4, 0.08)   # no canto só a batidinha
 # whoosh nos cortes rápidos (o vídeo também borra a imagem nesses instantes)
 def whoosh():
     d = 0.32; n = int(d * SR); x = rng.standard_normal(n); t = np.arange(n) / SR
     y = np.zeros(n); fc = np.geomspace(500, 3500, n)
     for j in range(0, n, 441): y[j:j + 441] = hp(lp(x[j:j + 441], fc[j]), fc[j] * 0.4)
     return y * np.sin(np.pi * t / d) ** 2 * 0.6
-CORTES = [T[k][0] for k in ("n1", "n2", "n3", "en", "n4b", "n5", "n7", "n8", "n9", "n10", "n11")] + [T["trono"], T["cubos"]]
+CORTES = [T[k][0] for k in ("n1", "n2", "n3", "en", "n4b", "n5", "n7", "m2", "n11")] + [T["trono"], T["cubos"]]
 T["cortes"] = sorted(round(c, 2) for c in CORTES)
 for c in T["cortes"]:
     i = int(max(0, c - 0.16) * SR); w = whoosh(); sfx[i:i + len(w)] += w[:max(0, N - i)] * 0.5
@@ -267,7 +266,7 @@ for k in range(int(DUR / 1.7)):
         if m > 0: amb[a:a + m] += ch[:m]
 mosca = np.sin(2 * np.pi * (180 + 25 * np.sin(2 * np.pi * 3.3 * tt)) * tt) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.7 * tt)) * 0.02
 amb += mosca * janela(T["trono"], T["s3"][0], 0.2)
-amb *= 1 - janela(T["n4b"][0], T["n5"][0], 0.2) - janela(T["n7"][0], T["n9"][1], 0.2)   # dentro do intestino não tem passarinho
+amb *= 1 - janela(T["n4b"][0], T["n5"][0], 0.2) - janela(T["n7"][0], T["n7"][1], 0.2)   # dentro do intestino não tem passarinho
 mix = voz + musica + sfx + amb
 fo = int(0.5 * SR); mix[-fo:] *= np.linspace(1, 0, fo)
 mix = np.tanh(mix * 1.1) / np.tanh(1.1); mix = mix / np.abs(mix).max() * 0.95
