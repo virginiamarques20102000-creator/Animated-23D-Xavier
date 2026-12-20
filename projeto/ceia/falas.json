@@ -1,0 +1,80 @@
+[
+ {
+  "id": "s1",
+  "tipo": "cantado",
+  "voz": "PT",
+  "texto": "Você já peidou... na ceia?"
+ },
+ {
+  "id": "n1",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Não? Mentira! Todo mundo peida. Em média, quinze vezes por dia."
+ },
+ {
+  "id": "n2",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Essa é a tia Neide. Na ceia, ela comeu feijão, farofa, arroz com passas... e três pratos de pavê."
+ },
+ {
+  "id": "n3",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "O feijão tem um açúcar que o seu corpo não consegue digerir. Ele desce inteirinho até o intestino grosso... e lá embaixo, quem é que tá esperando?"
+ },
+ {
+  "id": "s2",
+  "tipo": "cantado",
+  "voz": "PT",
+  "texto": "As bactérias!"
+ },
+ {
+  "id": "n4",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Trilhões delas! Elas comem o que você não digeriu e soltam gás. Muito gás."
+ },
+ {
+  "id": "n5",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "E a uva-passa? Tem sorbitol: combustível de peido premium."
+ },
+ {
+  "id": "n6",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Meia-noite. Hora do abraço..."
+ },
+ {
+  "id": "k1",
+  "tipo": "normal",
+  "voz": "NEIDE",
+  "texto": "[envergonhada, se defendendo] Não fui eu! Foi a árvore!"
+ },
+ {
+  "id": "n7",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Calma, gente: quase todo o peido nem tem cheiro. O fedô vem de um tiquinho de enxofre... que tem cheiro de..."
+ },
+ {
+  "id": "s3",
+  "tipo": "cantado",
+  "voz": "PT",
+  "texto": "Ovo podre!"
+ },
+ {
+  "id": "n8",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Moral da história: segurar não adianta, uma hora ele sai. Então, nesse Natal... peida lá fora, tia Neide."
+ },
+ {
+  "id": "s4",
+  "tipo": "cantado",
+  "voz": "PT",
+  "texto": "Feliz Natal!"
+ }
+]

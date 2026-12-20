@@ -1,0 +1,318 @@
+// "Você já peidou na ceia?" — Ciência Emo de NATAL. O DOUTOR emo de jaleco é o MESMO de sempre (criaEmo), na sala
+// emo + medicina (agora com uma arvorezinha preta de Natal). Protagonista nova: TIA NEIDE. Cenário novo: sala de
+// jantar de Natal dreamcore anos 90 (ceia.js) + intestino psicodélico com as bactérias dançando.
+// Bonecos com animações prontas (anima.js); dança nas partes cantadas; corpo inteiro na tela.
+import * as THREE from "three";
+import { W, H, seg, lerp, ease, clamp, rng, textoPixel, padraoLiso, tex, mat, esfera, cyl } from "../../ps1b/src/motor.js";
+import { olhos, boca, fecharMao, segura } from "../../ps1b/src/boneco.js";
+import { criaPos } from "./pos.js";
+import { criaEstomago, quadroEstomago } from "../../chiclete/src/estomago.js";
+import { criaSalaEmo, quadroSalaEmo } from "./sonho.js";
+import { criaSalaCeia, quadroCeia, criaNeide, criaParente, criaArvore, criaOvo } from "./ceia.js";
+import { criaBacterias } from "./props.js";
+import { carregaAnimacoes, poseSeq, aplicaPose } from "./anima.js";
+import { ENV, T } from "../cena/dados.js";
+
+padraoLiso(true);
+const DUR = T.fim, RW = W / 2, RH = H / 2;
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById("gl"), antialias: false, preserveDrawingBuffer: true });
+r.setPixelRatio(1); r.setSize(RW, RH, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
+r.toneMapping = THREE.ACESFilmicToneMapping;
+const pos = criaPos(r, RW, RH, { bloom: 0.4, raio: 0.5, limiar: 0.78 });
+const cam = new THREE.PerspectiveCamera(50, W / H, 0.02, 700);
+const ov = document.getElementById("ov").getContext("2d");
+// lousa do doutor: 99% sem cheiro / 1% enxofre
+const lousa = tex(128, 88, (g) => { g.fillStyle = "#1a2a22"; g.fillRect(0, 0, 128, 88); g.fillStyle = "#f0f0e0"; g.font = "bold 11px monospace"; g.textAlign = "center";
+  g.fillText("O PEIDO", 64, 14); g.fillStyle = "#a0ff80"; g.fillRect(14, 22, 84, 14); g.fillStyle = "#ffd040"; g.fillRect(98, 22, 16, 14);
+  g.fillStyle = "#f0f0e0"; g.font = "9px monospace"; g.fillText("99% SEM CHEIRO", 56, 52); g.fillStyle = "#ffd040"; g.fillText("1% ENXOFRE = FEDÔ", 64, 68); g.fillStyle = "#ff80c0"; g.fillText("(ovo podre)", 64, 82); });
+lousa.magFilter = THREE.NearestFilter;
+const S = criaSalaCeia(), E = criaEstomago({ dream: true });
+const D = criaSalaEmo({ quadro: lousa }), DR = D.dr;
+const NE = criaNeide(); S.cena.add(NE);
+const P1 = criaParente(71, [150, 30, 40]), P2 = criaParente(83, [40, 60, 150]); S.cena.add(P1); S.cena.add(P2);
+const AR = criaArvore(); AR.position.set(2.1, 0, -1.5); AR.rotation.y = -0.55; S.cena.add(AR);
+const OVO = criaOvo(); OVO.visible = false; S.cena.add(OVO);
+// arvorezinha PRETA de Natal na sala do doutor (com bolas rosa)
+{ const a = new THREE.Group(); a.position.set(-2.1, 0, -1.6); D.cena.add(a); [[0.32, 0.5, 0.45], [0.24, 0.42, 0.78], [0.15, 0.34, 1.04]].forEach(([rr, h, y]) => { const c = new THREE.Mesh(new THREE.ConeGeometry(rr, h, 8), mat(null, 0x121016)); c.position.y = y; a.add(c); });
+  for (let i = 0; i < 8; i++) esfera(0.035, 6, 4, new THREE.MeshBasicMaterial({ color: i % 2 ? 0xff4aa8 : 0xb070ff }), Math.cos(i * 2.4) * (0.3 - i * 0.025), 0.4 + i * 0.09, Math.sin(i * 2.4) * (0.3 - i * 0.025) + 0.05, a); }
+const passa = esfera(0.07, 10, 8, mat(null, 0x4a1438, { emissive: 0x100410 }), 0, -10, 0, D.cena, [1, 0.8, 1]);
+const luzRosto = S.rostoL;
+await carregaAnimacoes();
+
+const bacs = criaBacterias(E.cena, 18);
+E.chiclete.material = E.chiclete.material.clone(); E.chiclete.material.color.setHex(0x6a2a18); E.chiclete.material.emissive.setHex(0x1a0804); E.chiclete.scale.set(1.3, 0.8, 0.9);
+const nuvemMat = new THREE.MeshLambertMaterial({ color: 0x9ad040, emissive: 0x3a6a08, transparent: true, opacity: 0.6, flatShading: true });
+const fazPum = (cena, n = 40) => Array.from({ length: n }, () => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 0), nuvemMat); m.visible = false; cena.add(m); return m; });
+const PUM = { [S.cena.uuid]: fazPum(S.cena, 70), [E.cena.uuid]: fazPum(E.cena) };
+
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const _h = new THREE.Vector3();
+const env = (t) => ENV[clamp(Math.floor(t * 30), 0, ENV.length - 1)] || 0;
+const bate = (t) => Math.max(0, env(t) - env(t - 2 / 30));
+const cabeca = (bon) => { bon.updateMatrixWorld(true); return bon.userData.J.cab.getWorldPosition(_h).clone(); };
+const frente = (bon) => V3(Math.sin(bon.rotation.y), 0, Math.cos(bon.rotation.y));
+const treme = (t, a = 1) => V3(Math.sin(t * 0.9) * 0.01 + Math.sin(t * 2.3) * 0.003, Math.sin(t * 1.1) * 0.008 + Math.sin(t * 2.9) * 0.002, 0).multiplyScalar(a);
+let SHOT = 0;
+function mira(p, alvo, fov, t, a = 1, rolo = 0) {
+  const soco = 1 - 0.14 * Math.exp(-SHOT * 9);
+  cam.fov = fov * soco; cam.updateProjectionMatrix(); cam.position.copy(p).add(treme(t, a)); cam.up.set(Math.sin(rolo), Math.cos(rolo), 0); cam.lookAt(alvo);
+}
+function deFrente(bon, dist, lado, cima, fov, t, a = 1, olhaY = 0, rolo = 0) {
+  const h = cabeca(bon); const n = frente(bon); const sd = V3(n.z, 0, -n.x);
+  mira(h.clone().addScaledVector(n, dist).addScaledVector(sd, lado).add(V3(0, cima, 0)), h.clone().add(V3(0, olhaY, 0)), fov, t, a, rolo);
+}
+function voa(s, d, a0, a1, l0, l1, fov, a = 1, rolo = 0) { const k = ease(clamp(s / d)); mira(V3(...a0).lerp(V3(...a1), k), V3(...l0).lerp(V3(...l1), k), fov, s, a, rolo); }
+function boca3(bon, t, f = 1) {
+  const v = ((env(t) + env(t - 1 / 30)) / 2) * f, sob = env(t) - env(t - 2 / 30);
+  boca(bon, v > 0.62 ? "grito" : v > 0.4 ? (sob > 0.08 ? "o" : "aberta") : v > 0.14 ? "meia" : "fechada");
+}
+const pisca = (t, fase = 0) => ((t + fase) % 2.9) < 0.11;
+function anima(bon, seq, t, extra = {}) { aplicaPose(bon, poseSeq(seq, t), extra); }
+
+// ---------- doutor ----------
+const FALA = ["agree", "Yes", "idle", "headShake", "ThumbsUp", "agree", "No", "idle"];
+function doutorFala(t, t0, lista = FALA, troca = 1.6) {
+  const seq = [[lista[0], t0, { desde: 0.2 }]]; for (let k = 1; t0 + k * troca <= t + 0.01; k++) seq.push([lista[k % lista.length], t0 + k * troca, { desde: 0.2 }]);
+  anima(DR, seq, t, { cabeca: [bate(t) * 0.7 - 0.05, Math.sin(t * 0.8) * 0.08, Math.sin(t * 0.6) * 0.06] });
+}
+function rostoDr(t, tipo = "fala") {
+  olhos(DR, tipo === "canta" ? (env(t) > 0.5 ? "fechado" : "meio") : pisca(t) ? "fechado" : env(t) > 0.85 ? "arregalado" : (t % 5) < 2.5 ? "meio" : "aberto");
+  boca3(DR, t, 1.25); fecharMao(DR, 0.35);
+}
+// doutor CENTRALIZADO, de frente e de CORPO INTEIRO (dist 2,2–3,6 m)
+function apresenta(t, s, d0, d1, lado = 0.1, fov = 40, rolo = 0, desce = 0.3) {
+  DR.position.set(0, 0, 0); DR.rotation.set(0, 0, 0); rostoDr(t, D.modo);
+  DR.updateMatrixWorld(true); const h = DR.userData.J.cab.getWorldPosition(V3(0, 0, 0)); const d = lerp(d0, d1, ease(clamp(s / 2.5)));
+  mira(V3(h.x + lado, h.y - 0.05, h.z + d), V3(h.x, h.y - desce, h.z), fov, s, 1.2, rolo + Math.sin(t * 0.7) * 0.05);
+}
+const danca = (t, t0, desde = 3) => { D.modo = "canta"; anima(DR, [["SambaDance", t0, { desde }]], t); };
+
+// ---------- tia Neide, parentes, árvore ----------
+const NPOS = V3(0.3, 0, -1.1);
+function neide(t, x, z, rot, seq, extra = {}) { NE.visible = true; NE.position.set(x, 0, z); NE.rotation.set(0, rot, 0); anima(NE, seq, t, extra); fecharMao(NE, 0.4); }
+const nOlhos = (t, tipo) => olhos(NE, pisca(t, 0.8) && tipo !== "fechado" ? "fechado" : tipo);
+const sentada = (t, t0 = -5) => [["Sitting", t0, { segure: true }]];
+function parentes(t, acordado = 0, seq = null) {
+  [[P1, -0.9], [P2, 0.95]].forEach(([p, x], i) => { p.visible = true; p.position.set(x, 0, -1.1); p.rotation.set(0, 0, 0);
+    if (seq) anima(p, seq.map(([c, t0, o]) => [c, t0, { ...o, desde: (o?.desde ?? 0) + i * 2.3 }]), t);
+    else anima(p, sentada(t), t, { cabeca: [0.9 - acordado * 0.9, Math.sin(t * 0.5 + i) * 0.1, 0], dy: 0.02 });
+    olhos(p, acordado > 0.5 ? (pisca(t, i) ? "fechado" : "arregalado") : "fechado"); boca(p, acordado > 0.5 ? "aberta" : "meia"); });
+}
+function arvore(t, fala = 0, olho = "aberto", cai = 0, liga = 1) {
+  AR.visible = true; AR.userData.fala(fala); AR.userData.olhos(olho === "aberto" && pisca(t, 0.4) ? "fechado" : olho, t); AR.userData.piscaLuz(t, liga);
+  AR.userData.corpo.rotation.set(0, 0, 0); AR.rotation.set(0, -0.55, 0); AR.position.set(2.1, 0, -1.5);
+  if (cai > 0) { const k = ease(clamp(cai)); AR.rotation.set(0, -0.55, -1.45 * k); AR.position.x = 2.1 + 0.15 * k; }
+  else AR.userData.corpo.rotation.z = Math.sin(t * 2.2) * 0.02;
+}
+// ---------- pum ----------
+function nuvemPum(cena, o, idade, forca = 1, n = 12, dir = V3(0, 0.3, -1), semente = 0) {
+  if (idade < 0 || idade > 3) return; const lista = PUM[cena.uuid]; if (!lista) return;
+  const R = rng(Math.floor(o.x * 100 + o.z * 37) + n + semente); let u = lista.used || 0;
+  for (let i = 0; i < n && u < lista.length; i++, u++) {
+    const m = lista[u]; const k = clamp(idade / (0.6 + R() * 0.6));
+    const dx = V3((R() - 0.5) * 1.4, R() * 0.9 + 0.2, (R() - 0.5) * 1.4).add(dir.clone().multiplyScalar(0.8)).multiplyScalar(forca * ease(k) * 0.9);
+    m.visible = true; m.position.copy(o).add(dx); m.position.y += idade * 0.25;
+    m.scale.setScalar((0.08 + R() * 0.12) * forca * (0.4 + ease(k) * 1.4)); m.rotation.set(i, i * 2, idade);
+  }
+  lista.used = u; nuvemMat.opacity = 0.65 * (1 - clamp((idade - 1.4) / 1.6));
+}
+const bunda = (bon) => { bon.updateMatrixWorld(true); const p = bon.userData.J.quadril.getWorldPosition(V3(0, 0, 0)); return p.addScaledVector(frente(bon), -0.2); };
+
+const reset = () => {
+  for (const k in PUM) { PUM[k].forEach((m) => (m.visible = false)); PUM[k].used = 0; }
+  NE.visible = false; P1.visible = false; P2.visible = false; OVO.visible = false; passa.position.y = -10;
+  bacs.forEach((b) => (b.position.y = -10)); E.chiclete.visible = true; D.modo = "fala"; S.verde.intensity = 0; S.lustre.intensity = 2.2;
+  S.hora.rotation.z = -2.2; S.minuto.rotation.z = -1.0; arvore(0);
+  pos.bloom.strength = 0.4;
+  const u = pos.fin.uniforms; u.sat.value = 1.2; u.quente.value = 0.04; u.vin.value = 0.42; u.sharp.value = 0.35; u.ca.value = 2.2; u.barril.value = 0.09; u.onda.value = 0; u.whip.value = 0; u.flash.value = 0; u.psico.value = 0; u.vhs.value = 0.7; u.niveis.value = 22;
+};
+const meme = (forte = 1) => { const u = pos.fin.uniforms; u.sat.value = 1.9; u.sharp.value = 1.4; u.ca.value = 8 * forte; u.barril.value = 0.18; u.psico.value = 0.5 * forte; };
+const sonho = (k = 1) => { const u = pos.fin.uniforms; u.onda.value = 0.3 * k; u.psico.value = Math.max(u.psico.value, 0.12 * k); };
+
+const em = (k, f) => T[k][0] + (T[k][1] - T[k][0]) * f;
+const S1B = em("s1", 0.5);
+const N1A = em("n1", 0.22), N1B = em("n1", 0.55);           // "Não? Mentira!" | "Todo mundo peida." | "Em média, quinze por dia."
+const N2A = em("n2", 0.3), N2B = em("n2", 0.76);            // "Essa é a tia Neide." | "feijão, farofa, arroz com passas" | "três pratos de pavê"
+const N3A = em("n3", 0.4), N3B = em("n3", 0.74);            // açúcar que não digere | desce até o intestino grosso | quem tá esperando?
+const S2B = em("s2", 0.55);
+const N4A = em("n4", 0.5);
+const N5A = em("n5", 0.42);
+const N6A = em("n6", 0.45);
+const N7A = em("n7", 0.5);
+const S3B = em("s3", 0.45), S4B = em("s4", 0.42);
+const N8A = em("n8", 0.42), N8B = em("n8", 0.68);
+const COMIDAS = [["feijao", "FEIJÃO", "#c08050"], ["farofa", "FAROFA", "#ffe090"], ["arroz", "ARROZ C/ PASSAS", "#ffffff"]];
+
+const PL = [
+  // ===== GANCHO: a ceia dreamcore, a tia Neide sentada... PRRRT! =====
+  [0, T.s1[0], S, (t, s) => { neide(t, NPOS.x, NPOS.z, 0, sentada(t), { cabeca: [0.1, 0, 0] }); nOlhos(t, s > 0.25 ? "arregalado" : "meio"); boca(NE, s > 0.3 ? "o" : "fechada"); parentes(t);
+    nuvemPum(S.cena, bunda(NE).add(V3(0, 0.1, 0)), t - T.pum0, 0.6, 14, V3(0, 0.6, 0.6)); S.verde.intensity = t > T.pum0 ? 1.5 : 0;
+    mira(V3(lerp(0.9, 0.6, s), 1.55, lerp(1.9, 1.4, ease(s / 0.85))), V3(0.3, 1.05, -0.9), 50, s, t > T.pum0 ? 4 * Math.exp(-(t - T.pum0) * 5) : 0.5); sonho(0.4); }],
+  // o doutor DANÇA e canta em coral: "Você já peidou... na ceiaaa?"
+  [T.s1[0], S1B, D, (t, s) => { danca(t, T.s1[0], 3); apresenta(t, s, 3.6, 3.3, 0.15, 40, 0, 0.02); sonho(0.4); }],
+  [S1B, T.n1[0], D, (t, s) => { danca(t, T.s1[0], 3); apresenta(t, s, 2.8, 2.5, -0.05, 40, -0.1, 0.0); pos.fin.uniforms.psico.value = 0.4; pos.bloom.strength = 0.6; }],
+  // "Não? Mentira!"
+  [T.n1[0], N1A, D, (t, s) => { anima(DR, [["No", T.n1[0] - 0.3]], t); apresenta(t, s, 2.4, 2.2, 0.1, 38, 0, 0.35); }],
+  // "Todo mundo peida." — a família dormindo na mesa soltando nuvenzinhas
+  [N1A, N1B, S, (t, s) => { neide(t, NPOS.x, NPOS.z, 0, sentada(t)); nOlhos(t, "meio"); boca(NE, "fechada"); parentes(t);
+    [P1, P2, NE].forEach((p, i) => nuvemPum(S.cena, bunda(p).add(V3(0, 0.1, 0)), ((s + i * 0.35) % 1.05), 0.35, 4, V3(0, 0.6, 0.5), i));
+    voa(s, N1B - N1A, [-1.6, 1.6, 2.4], [1.4, 1.5, 2.3], [0, 0.9, -0.8], [0.2, 0.9, -0.8], 46, 0.6); sonho(0.3); }],
+  // "Em média, quinze vezes por dia." — a tia de corpo inteiro, contador ×15
+  [N1B, T.boom, S, (t, s) => { neide(t, NPOS.x, NPOS.z, 0, sentada(t)); nOlhos(t, "aberto"); boca(NE, "meia"); parentes(t);
+    const k = Math.min(15, Math.floor(s / (T.boom - N1B - 0.2) * 15)); for (let i = 0; i < Math.min(k, 6); i++) nuvemPum(S.cena, bunda(NE).add(V3(0, 0.1, 0)), (s * 1.3 + i * 0.25) % 1.2, 0.25, 2, V3(0, 0.6, 0.4), i);
+    deFrente(NE, 2.9, 0.2, 0.35, 44, s, 0.8, -0.3); }],
+  // ZOOM DE MEME na árvore de Natal: "É o quê?!"
+  [T.boom, T.n2[0], S, (t, s) => { arvore(t, env(t) * 1.2, "arregalado"); const h = AR.localToWorld(V3(0, 1.4, 0.5));
+    mira(h.clone().add(V3(-0.3, 0.05, lerp(2.6, 1.4, ease(clamp(s / 0.12))))), h, 44, s, 6 * (1 - seg(s, 0.25, 0.9))); meme(); pos.fin.uniforms.onda.value = 0.8; }, 1.1],
+  // ===== "Essa é a tia Neide." — ela levanta e dá TCHAU =====
+  [T.n2[0], N2A, S, (t, s) => { neide(t, NPOS.x, NPOS.z + 0.25, 0, [["Wave", T.n2[0] - 0.2]]); nOlhos(t, "aberto"); boca3(NE, t, 0.6); parentes(t);
+    deFrente(NE, lerp(3.3, 2.9, ease(s / 1.5)), 0.15, 0.1, 44, s, 1, -0.35); sonho(0.3); }],
+  // "Na ceia, ela comeu feijão, farofa, arroz com passas..." — câmera passeia pela mesa
+  [N2A, N2B, S, (t, s) => { neide(t, NPOS.x, NPOS.z, 0, sentada(t)); nOlhos(t, "meio"); boca(NE, Math.floor(t * 5) % 2 ? "aberta" : "fechada"); parentes(t);
+    const k = clamp(s / (N2B - N2A)); const x = lerp(-1.25, 0.85, k); mira(V3(x + 0.15, 1.3, 0.55), V3(x, 0.86, -0.35), 44, s, 0.5); sonho(0.3); }],
+  // "...e três pratos de pavê." — comendo sem parar
+  [N2B, T.n3[0], S, (t, s) => { neide(t, NPOS.x, NPOS.z, 0, sentada(t)); const Jn = NE.userData.J; Jn.ombrod.rotation.set(-1.3 + Math.max(0, Math.sin(t * 9)) * 0.4, 0, -0.3); Jn.cotd.rotation.set(-1.9, 0, 0);
+    boca(NE, Math.floor(t * 6) % 2 ? "aberta" : "fechada"); nOlhos(t, "fechado"); parentes(t); deFrente(NE, 2.3, -0.2, 0.3, 44, s, 1.2, -0.25); }],
+  // ===== "O feijão tem um açúcar que o seu corpo não consegue digerir." =====
+  [T.n3[0], N3A, D, (t, s) => { doutorFala(t, T.n3[0]); apresenta(t, s, 2.5, 2.2, 0.1, 38, 0, 0.35); }],
+  // "Ele desce inteirinho até o intestino grosso..." — o feijão escorrega pelo intestino
+  [N3A, N3B, E, (t, s) => { const g = E.chiclete.position; mira(g.clone().add(V3(0.2, 0.35, 1.4)), g.clone().add(V3(0, 0.02, 0)), 52, s, 0.8); pos.fin.uniforms.psico.value = 0.35; pos.fin.uniforms.onda.value = 0.4; }],
+  // "...e lá embaixo, quem é que tá esperando?" — escuro, olhinhos no fundo
+  [N3B, T.s2[0], E, (t, s) => { const g = E.chiclete.position;
+    bacs.forEach((b, i) => { const ud = b.userData; b.position.set(g.x + Math.cos(ud.f) * ud.r * 1.3, g.y + ud.h, g.z - 1.2 + Math.sin(ud.f) * 0.5); b.rotation.y = 0; });
+    mira(g.clone().add(V3(0, 0.25, 1.0 - s * 0.15)), g.clone().add(V3(0, 0.05, -1.2)), 50, s, 0.6); pos.fin.uniforms.vin.value = 0.9; }, 0.45],
+  // ===== "AS BACTÉRIAAAS!" (coral) — festa das bactérias, depois o doutor dançando =====
+  [T.s2[0], S2B, E, (t, s) => { const g = E.chiclete.position;
+    bacs.forEach((b, i) => { const ud = b.userData, a = t * ud.v * 1.6 + ud.f; b.position.set(g.x + Math.cos(a) * ud.r, g.y + ud.h + Math.abs(Math.sin(t * 9 + i)) * 0.12, g.z + Math.sin(a) * ud.r); b.rotation.set(Math.sin(t * 9 + i) * 0.4, -a, 0); });
+    mira(g.clone().add(V3(Math.sin(s * 2) * 0.4, 0.5, 1.25)), g.clone().add(V3(0, 0.02, 0)), 56, s, 1, Math.sin(s * 4) * 0.12);
+    const u = pos.fin.uniforms; u.psico.value = 0.8; u.flash.value = Math.max(0, Math.sin(s * 10)) ** 8 * 0.2; pos.bloom.strength = 0.7; }],
+  [S2B, T.n4[0], D, (t, s) => { danca(t, S2B, 8); apresenta(t, s, 3.8, 3.5, 0, 40, 0.06, 0.1); pos.fin.uniforms.psico.value = 0.45; pos.fin.uniforms.flash.value = Math.max(0, Math.sin(s * 10)) ** 8 * 0.2; }],
+  // ===== "Trilhões delas! Elas comem o que você não digeriu e soltam gás. MUITO gás." =====
+  [T.n4[0], N4A, E, (t, s) => { const g = E.chiclete.position; const q = 1 - seg(s, 0, 2.5) * 0.5; E.chiclete.scale.set(1.3 * q, 0.8 * q, 0.9 * q);
+    bacs.forEach((b, i) => { const ud = b.userData, a = t * ud.v + ud.f; const rr = ud.r * 0.6; b.position.set(g.x + Math.cos(a) * rr, g.y + ud.h * 0.5, g.z + Math.sin(a) * rr); b.rotation.y = -a; });
+    mira(g.clone().add(V3(0.35, 0.5, 1.2)), g.clone().add(V3(0, 0.02, 0)), 54, s, 0.8); pos.fin.uniforms.psico.value = 0.35; }],
+  [N4A, T.n5[0], E, (t, s) => { const g = E.chiclete.position; E.chiclete.visible = false;
+    bacs.forEach((b, i) => { const ud = b.userData, a = t * ud.v + ud.f; b.position.set(g.x + Math.cos(a) * ud.r, g.y + ud.h, g.z + Math.sin(a) * ud.r); b.rotation.y = -a;
+      nuvemPum(E.cena, b.position, (s - i * 0.05 + 1.2) % 1.2, 0.2 + s * 0.08, 2, V3(0, 0.5, 0), i); });
+    mira(g.clone().add(V3(0.3, 0.45, 1.4 + s * 0.2)), g.clone().add(V3(0, 0.05, 0)), 56, s, 0.8 + s * 0.6); pos.fin.uniforms.psico.value = 0.5; pos.fin.uniforms.onda.value = 0.4 + s * 0.2; }],
+  // ===== "E a uva-passa?" — o arroz com passas de pertinho =====
+  [T.n5[0], N5A, S, (t, s) => { neide(t, NPOS.x, NPOS.z, 0, sentada(t)); parentes(t); const a = S.comida.arroz.getWorldPosition(V3(0, 0, 0));
+    mira(a.clone().add(V3(0.1, lerp(0.6, 0.38, ease(s / 1.2)), lerp(0.9, 0.55, ease(s / 1.2)))), a.clone().add(V3(0, 0.05, 0)), 44, s, 0.5); sonho(0.3); }],
+  // "Tem sorbitol: combustível de peido premium." — o doutor mostrando a passa
+  [N5A, T.n6[0], D, (t, s) => { doutorFala(t, N5A, ["ThumbsUp", "agree"], 1.2); segura(DR, "d", passa, 0.06, 0, 0.02); apresenta(t, s, 2.4, 2.0, 0.1, 38, 0, 0.35); }],
+  // ===== "Meia-noite." — o relógio bate DONG =====
+  [T.n6[0], N6A, S, (t, s) => { parentes(t); neide(t, NPOS.x, NPOS.z, 0, sentada(t)); const k = seg(s, 0, 0.5); S.hora.rotation.z = lerp(-2.2, 0, k); S.minuto.rotation.z = lerp(-1.0, 0, k);
+    const m = S.rel.localToWorld(V3(0, 1.6, 0.2)); mira(m.clone().add(V3(0.15, 0.0, lerp(1.6, 1.2, ease(s)))), m.clone().add(V3(0, -0.1, 0)), 46, s, 1 + Math.max(0, Math.sin(s * 11)) * 1.5); }],
+  // "Hora do abraço..." — a tia vem de braços abertos (todo mundo acorda)
+  [N6A, T.pum1, S, (t, s) => { parentes(t, 1, [["Standing", N6A - 0.5, { segure: true }]]); const k = clamp(s / 1.2);
+    neide(t, lerp(0.3, -0.1, k), lerp(-0.7, 0.2, k), 0.15, [["Walking", N6A - 0.3]]); const J = NE.userData.J; J.ombroe.rotation.set(-1.2, 0, 0.6); J.ombrod.rotation.set(-1.2, 0, -0.6); J.cote.rotation.set(-0.3, 0, 0); J.cotd.rotation.set(-0.3, 0, 0);
+    nOlhos(t, "aberto"); boca(NE, "aberta"); deFrente(NE, 3.2, 0.2, 0.15, 46, s, 0.6, -0.35); }],
+  // ===== PRRRRRRRRRT!!! — o peidão da meia-noite enche a sala =====
+  [T.pum1, T.k1[0], S, (t, s) => { parentes(t, 1, [["Standing", N6A - 0.5, { segure: true }]]); neide(t, -0.1, 0.2, 0.15, [["Jump", T.pum1 - 0.2, { segure: true }]]); nOlhos(t, "fechado"); boca(NE, "o");
+    nuvemPum(S.cena, bunda(NE).add(V3(0, 0.1, 0)), s * 0.9, 2.6, 60, V3(0, 0.3, 0.8)); S.verde.intensity = 4; S.lustre.intensity = 2.2 * (Math.sin(t * 40) > 0 ? 1 : 0.3);
+    arvore(t, 0, "arregalado"); mira(V3(0.6, 1.6, 4.2), V3(0.3, 1.0, -0.5), 54, s, 6 * (1 - seg(s, 0.4, 1.4))); meme(0.8); pos.fin.uniforms.onda.value = 1.0; pos.fin.uniforms.quente.value = -0.05; }],
+  // "NÃO FUI EU! FOI A ÁRVORE!" — a tia apontando pra árvore
+  [T.k1[0], T.m2[0], S, (t, s) => { parentes(t, 1, [["Standing", N6A - 0.5, { segure: true }]]); neide(t, -0.1, 0.2, 0.35, [["No", T.k1[0] - 0.2]]);
+    if (t > em("k1", 0.5)) { const J = NE.userData.J; J.ombrod.rotation.set(-1.5, 0, -1.0); J.cotd.rotation.set(0, 0, 0); }
+    nOlhos(t, "arregalado"); boca3(NE, t, 1.2); nuvemPum(S.cena, V3(0, 1.2, 0), 1.6 + s * 0.2, 2.2, 30, V3(0.3, 0.2, 0.5)); S.verde.intensity = 2;
+    deFrente(NE, 3.0, -0.3, 0.15, 46, s, 1.2, -0.3); meme(0.3); }],
+  // a árvore: "EITA, QUE FEDÔ!" ...e desmaia, cai no chão (PLOFT só aqui dentro)
+  [T.m2[0], T.n7[0], S, (t, s) => { const cai = seg(t, T.m2[1] + 0.05, T.m2[1] + 0.45); arvore(t, t < T.m2[1] ? env(t) * 1.3 : 0, t < T.m2[1] ? "arregalado" : "fechado", cai, cai < 0.5 ? 1 : 0);
+    nuvemPum(S.cena, V3(1.6, 1.0, -1.0), 1.7 + s * 0.2, 1.6, 20, V3(0.3, 0.1, 0)); S.verde.intensity = 1.5;
+    const h = AR.position.clone().add(V3(cai * 0.8, 1.4 - cai * 1.1, 0)); mira(V3(h.x - 1.2, 1.5 - cai * 0.4, h.z + 3.4), h, 48, s, 0.8 + cai * 3); pos.fin.uniforms.psico.value = 0.3; }],
+  // ===== "Calma, gente: quase todo o peido nem tem cheiro..." — o doutor na lousa =====
+  [T.n7[0], N7A, D, (t, s) => { doutorFala(t, T.n7[0]); apresenta(t, s, 2.6, 2.3, -0.3, 40, 0, 0.3); }],
+  [N7A, T.s3[0], D, (t, s) => { doutorFala(t, N7A, ["agree", "headShake", "Yes"], 1.3); rostoDr(t); const q = D.quadro.position; mira(V3(q.x + 0.2, q.y, q.z + 2.3), V3(q.x, q.y - 0.05, q.z), 40, s, 0.4); }],
+  // ===== "OVO PODREEE!" (coral) — doutor dançando / ovo podre gigante na ceia =====
+  [T.s3[0], S3B, D, (t, s) => { danca(t, T.s3[0], 12); apresenta(t, s, 3.8, 3.5, 0.1, 40, 0, 0.1); sonho(0.4); }],
+  [S3B, T.n8[0], S, (t, s) => { parentes(t, 1, [["Standing", N6A - 0.5, { segure: true }]]); OVO.visible = true; OVO.position.set(0, 1.35 + Math.sin(t * 2) * 0.08, -0.3); OVO.rotation.set(0, t, Math.sin(t * 3) * 0.2); OVO.userData.anima(t);
+    nuvemPum(S.cena, V3(0, 1.4, -0.3), (s * 1.2) % 1.5, 0.9, 12, V3(0, 0.4, 0.3)); mira(V3(0.3, 1.5, 2.0), V3(0, 1.3, -0.3), 44, s, 1.2); sonho(0.6); pos.fin.uniforms.psico.value = 0.4; }],
+  // ===== "Moral da história: segurar não adianta, uma hora ele sai." =====
+  [T.n8[0], N8A, D, (t, s) => { doutorFala(t, T.n8[0], ["agree", "No", "Yes"], 1.3); apresenta(t, s, 2.5, 2.1, 0.1, 38, 0, 0.35); }],
+  // "Então, nesse Natal..." — a tia olha pra câmera, sem graça
+  [N8A, N8B, S, (t, s) => { neide(t, 0.2, 0.0, 0, [["sad_pose", N8A]]); nOlhos(t, "meio"); boca(NE, "fechada"); parentes(t, 1, [["Standing", N6A - 0.5, { segure: true }]]);
+    deFrente(NE, lerp(3.2, 2.8, ease(s / 1.5)), 0.7, 0.15, 44, s, 0.8, -0.3); }],
+  // "...peida lá fora, tia Neide." — ela sai pela porta brilhante... e a nuvem volta
+  [N8B, T.s4[0], S, (t, s) => { const k = clamp(s / 1.4); const p = S.porta.position; neide(t, lerp(-0.6, p.x, k), lerp(0.0, p.z - 0.2, k), Math.PI + 0.35, [["Walking", N8B]]); NE.visible = k < 1;
+    nuvemPum(S.cena, V3(p.x, 1.0, p.z + 0.2), s - 1.45, 1.8, 30, V3(0, 0.2, 1.2)); mira(V3(p.x + 1.4, 1.5, p.z + 4.2), V3(p.x, 1.0, p.z), 46, s, 1 + (s > 1.45 ? 3 * (1 - seg(s, 1.45, 2.2)) : 0)); }],
+  // ===== "FELIZ NATAAAL!" (coral) — o doutor sambando / a família toda dançando na ceia =====
+  [T.s4[0], S4B, D, (t, s) => { danca(t, T.s4[0], 6); apresenta(t, s, 3.8, 3.5, 0.1, 40, 0, 0.1); pos.fin.uniforms.psico.value = 0.4; }],
+  [S4B, T.fim + 1, S, (t, s) => { neide(t, 0.3, 0.95, 0, [["SambaDance", S4B, { desde: 9 }]]); nOlhos(t, "fechado"); boca(NE, "aberta"); parentes(t, 1, [["SambaDance", S4B, { desde: 9.5 }]]);
+    arvore(t, 0.3 + Math.sin(t * 8) * 0.3, "aberto"); AR.userData.corpo.rotation.z = Math.sin(t * 6) * 0.08;
+    voa(Math.max(0, s - 1.6), T.fim - S4B - 1.6, [0.4, 1.5, 4.6], [0.4, 3.0, 6.0], [0.3, 0.95, -0.2], [0.4, 2.2, -2.4], 50); sonho(0.6); }],
+];
+const INICIO = { [S.cena.uuid]: 0, [E.cena.uuid]: N3A - 1, [D.cena.uuid]: 0 };
+
+// ---------- sobreposições 2D (cada texto só vive DENTRO do seu plano) ----------
+const graos = [0, 1, 2, 3].map((sd) => { const c = document.createElement("canvas"); c.width = W / 3; c.height = H / 3; const g = c.getContext("2d"); const img = g.createImageData(c.width, c.height); const R = rng(sd + 1); for (let i = 0; i < img.data.length; i += 4) { const v = R() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 14; } g.putImageData(img, 0, 0); return c; });
+let PLANO = [0, 0];
+function onoma(txt, x, y, px, esc, cor, t0, t, dur = 0.9, rot = 0) {
+  if (t < t0 || t > t0 + dur || t0 < PLANO[0] - 0.05 || t >= PLANO[1]) return;
+  const k = clamp((t - t0) / 0.08); const sc = lerp(1.8, 1, ease(k)) * (1 + Math.sin((t - t0) * 40) * 0.03);
+  ov.save(); ov.translate(x, y); ov.rotate(rot); ov.scale(sc, sc);
+  textoPixel(ov, txt, 6, 6, px, esc, "#000"); textoPixel(ov, txt, 0, 0, px, esc, cor); ov.restore();
+}
+function cartao(nome, sub, cor, t0, t, dur, y = 1460) {
+  if (t < t0 || t > t0 + dur) return; const k = ease(clamp((t - t0) / 0.18)) * (1 - ease(clamp((t - t0 - dur + 0.15) / 0.15)));
+  ov.save(); ov.translate(lerp(-W, 0, k), y); ov.rotate(-0.06);
+  ov.fillStyle = "#111"; ov.fillRect(40, -20, 980, 230); ov.fillStyle = cor; ov.fillRect(60, -40, 980, 200);
+  textoPixel(ov, nome, 540, -10, 22, 7.5, "#111"); if (sub) textoPixel(ov, sub, 540, 110, 10, 3.2, "#111"); ov.restore();
+}
+function cantado(txt, t, a, b, y, cor) { if (t < a || t > b + 0.2) return; const k = 1 + Math.sin(t * 16) * 0.03; ov.save(); ov.translate(W / 2, y); ov.scale(k, k); textoPixel(ov, txt, 6, 6, 22, 5.6, "#000"); textoPixel(ov, txt, 0, 0, 22, 5.6, cor); ov.restore(); }
+function overlay(t) {
+  ov.clearRect(0, 0, W, H); ov.imageSmoothingEnabled = false;
+  ov.drawImage(graos[Math.floor(t * 24) % 4], 0, 0, W, H);
+  if (t > T.s1[0] - 0.1 && t < T.s1[1] + 0.15) { const b = 1 + Math.max(0, Math.sin(t * 9.6)) ** 6 * 0.06; ov.save(); ov.translate(W / 2, 0); ov.scale(b, b);
+    textoPixel(ov, "VOCÊ JÁ", 6, 216, 18, 7, "#000"); textoPixel(ov, "VOCÊ JÁ", 0, 210, 18, 7, "#ffffff"); textoPixel(ov, "PEIDOU", 8, 348, 22, 9, "#000"); textoPixel(ov, "PEIDOU", 0, 340, 22, 9, "#9ae040");
+    textoPixel(ov, "NA CEIA?", 8, 508, 20, 8, "#000"); textoPixel(ov, "NA CEIA?", 0, 500, 20, 8, "#ff5060"); ov.restore(); }
+  onoma("PRRRT!", W / 2, 1350, 18, 7, "#9ae040", T.pum0, t, 0.6, -0.08);
+  onoma("MENTIRA!", W / 2, 1450, 20, 8, "#ffffff", T.n1[0] + 0.5, t, N1A - T.n1[0] - 0.5, -0.06);
+  onoma("TODO MUNDO PEIDA", W / 2, 330, 13, 5.2, "#9ae040", N1A + 0.1, t, N1B - N1A, 0.04);
+  if (t > N1B && t < T.boom) { const n = Math.min(15, Math.floor((t - N1B) / (T.boom - N1B - 0.2) * 15)); textoPixel(ov, "×" + n, W / 2 + 6, 306, 26, 9, "#000"); textoPixel(ov, "×" + n, W / 2, 300, 26, 9, "#9ae040"); textoPixel(ov, "POR DIA", W / 2 + 4, 484, 12, 5, "#000"); textoPixel(ov, "POR DIA", W / 2, 480, 12, 5, "#ffffff"); }
+  onoma("É O QUÊ?!", W / 2, 1450, 18, 8, "#ffe030", T.boom, t, T.m1[1] - T.boom + 0.3, -0.05);
+  cartao("TIA NEIDE", "rainha da ceia", "#ff7ab8", T.n2[0] + 0.15, t, N2A - T.n2[0]);
+  if (t > N2A && t < N2B) { const i = Math.min(2, Math.floor((t - N2A) / ((N2B - N2A) / 3))); const [, nome, cor] = COMIDAS[i]; onoma(nome, W / 2, 360, 16, 6.5, cor, N2A + i * (N2B - N2A) / 3, t, (N2B - N2A) / 3, 0.04 * (i - 1)); }
+  onoma("3 PRATOS DE PAVÊ", W / 2, 340, 13, 5.4, "#ffd040", N2B + 0.2, t, T.n3[0] - N2B - 0.2, 0.05);
+  onoma("NHAC", 760, 900, 12, 5, "#ff6090", T.nhac1, t, 0.25); onoma("NHAC", 330, 1000, 12, 5, "#ff6090", T.nhac3, t, 0.25); onoma("NHAC", 720, 1100, 12, 5, "#ff6090", T.nhac5, t, 0.25);
+  if (t > T.n3[0] + 0.3 && t < N3A) { textoPixel(ov, "AÇÚCAR QUE", W / 2, 260, 13, 5, "#ffffff"); textoPixel(ov, "NÃO DIGERE", W / 2, 360, 16, 6, "#ff80c0"); }
+  if (t > N3A + 0.2 && t < N3B) { textoPixel(ov, "INTESTINO", W / 2 + 5, 285, 18, 7, "#000"); textoPixel(ov, "INTESTINO", W / 2, 280, 18, 7, "#ffb0c8"); textoPixel(ov, "GROSSO", W / 2, 420, 14, 5.4, "#ffb0c8"); }
+  onoma("???", W / 2, 1400, 24, 9, "#ffffff", N3B + 0.5, t, T.s2[0] - N3B - 0.5);
+  cantado("BACTÉRIAAAS", t, T.s2[0], T.s2[1], 1480, "#c0f040");
+  onoma("TRILHÕES!", W / 2, 330, 20, 8, "#c0f040", T.n4[0] + 0.1, t, N4A - T.n4[0] - 0.1, -0.05);
+  onoma("MUITO GÁS", W / 2, 330, 20, 8, "#9ae040", N4A + 0.5, t, T.n5[0] - N4A - 0.5, 0.05);
+  onoma("UVA-PASSA", W / 2, 330, 18, 7, "#c080ff", T.n5[0] + 0.2, t, N5A - T.n5[0] - 0.2, -0.04);
+  if (t > N5A + 0.3 && t < T.n6[0]) { textoPixel(ov, "SORBITOL", W / 2, 260, 18, 7, "#c080ff"); textoPixel(ov, "PREMIUM ★", W / 2, 400, 14, 5.5, "#ffd040"); }
+  onoma("DONG", 300, 1250, 14, 6, "#ffe0a0", T.dong0, t, 0.4, -0.1); onoma("DONG", 760, 1150, 14, 6, "#ffe0a0", T.dong1, t, 0.4, 0.1); onoma("DONG", 520, 1350, 16, 7, "#ffe0a0", T.dong2, t, 0.5);
+  if (t > T.n6[0] && t < N6A) textoPixel(ov, "00:00", W / 2, 280, 22, 8, "#ffffff");
+  onoma("ABRAÇO!", W / 2, 360, 18, 7, "#ff7ab8", N6A + 0.2, t, T.pum1 - N6A - 0.2, 0.05);
+  onoma("PRRRRRRRRRRT!!!", W / 2, 520, 16, 6.2, "#9ae040", T.pum1, t, 1.4, -0.08);
+  onoma("FOI A ÁRVORE!", W / 2, 1480, 16, 6.5, "#ff3040", em("k1", 0.5), t, T.m2[0] - em("k1", 0.5), -0.04);
+  onoma("EITA, QUE FEDÔ!", W / 2, 1450, 15, 6, "#ffe030", T.m2[0], t, T.m2[1] - T.m2[0], 0.05);
+  onoma("PLOFT", 640, 1250, 14, 6, "#ffffff", T.tombo, t, 0.35, 0.1);
+  if (t > T.n7[0] + 0.2 && t < N7A) { textoPixel(ov, "99% SEM", W / 2, 260, 18, 7, "#a0ff80"); textoPixel(ov, "CHEIRO", W / 2, 390, 18, 7, "#a0ff80"); }
+  if (t > N7A && t < T.s3[0]) { textoPixel(ov, "1% ENXOFRE", W / 2, 280, 16, 6.5, "#ffd040"); }
+  cantado("OVO PODREEE", t, T.s3[0], T.s3[1], 1480, "#c0e060");
+  onoma("SEGURAR NÃO ADIANTA", W / 2, 340, 11, 4.4, "#ffffff", T.n8[0] + 1.0, t, N8A - T.n8[0] - 1.0, 0.03);
+  onoma("LÁ FORA, TIA!", W / 2, 1480, 16, 6.5, "#ff7ab8", N8B + 0.3, t, T.s4[0] - N8B - 0.3, -0.05);
+  if (t > T.s4[0] && t < T.s4[1] + 0.4) cantado("FELIZ NATAAAL", t, T.s4[0], T.s4[1] + 0.2, t < S4B ? 360 : 1640, "#ff5060");
+  const f = Math.max(clamp(1 - t / 0.12), clamp((t - (T.fim - 0.8)) / 0.8));
+  if (f > 0) { ov.fillStyle = `rgba(0,0,0,${f})`; ov.fillRect(0, 0, W, H); }
+}
+
+window.__seek = async (t) => {
+  const i = PL.findIndex((p) => t >= p[0] && t < p[1]); const pl = PL[i < 0 ? PL.length - 1 : i];
+  PLANO = [pl[0], pl[1]];
+  const Cn = pl[2]; const u = t - INICIO[Cn.cena.uuid];
+  reset(); SHOT = t - pl[0];
+  if (Cn === E) quadroEstomago(E, u, cam); else if (Cn === S) quadroCeia(S, t); else if (Cn === D) quadroSalaEmo(D, t);
+  pl[3](t, t - pl[0], u);
+  if (Cn === E) { E.lanterna.position.copy(cam.position).add(V3(0.3, 0.4, 0)); E.lanterna.intensity = 2.2; }
+  luzRosto.position.copy(cam.position).add(V3(0.2, 0.3, 0)); D.rostoL.position.copy(cam.position).add(V3(0.3, 0.3, 0));
+  for (const c of T.cortes) if (t >= c && t < c + 0.14) pos.fin.uniforms.whip.value = 1 - (t - c) / 0.14;
+  pos.fin.uniforms.tempo.value = t;
+  r.toneMappingExposure = pl[4] ?? (Cn === E ? 0.85 : Cn === S ? 1.0 : 1.05);
+  pos.render(Cn.cena, cam);
+  overlay(t);
+};
+document.getElementById("raiz").dataset.duration = DUR;
+window.__pronto = true;
