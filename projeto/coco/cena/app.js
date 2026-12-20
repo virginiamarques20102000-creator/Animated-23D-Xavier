@@ -39546,20 +39546,20 @@ var PL = [
   [A1, em("s1", 0.55), D, (t, s) => {
     D.modo = "canta";
     anima(DR, [["SambaDance", A1, { desde: 3 }]], t);
-    apresenta(t, s, 2.4, 1.9, 0.15, 40, 0, -0.18);
+    apresenta(t, s, 3.6, 3.3, 0.15, 40, 0, 0.02);
     sonho(0.4);
   }],
   [em("s1", 0.55), T.n1[0], D, (t, s) => {
     D.modo = "canta";
     anima(DR, [["SambaDance", A1, { desde: 3 }]], t);
-    apresenta(t, s, 1.2, 1, -0.05, 36, -0.14, -0.12);
+    apresenta(t, s, 2.8, 2.5, -0.05, 40, -0.1, 0);
     pos.fin.uniforms.psico.value = 0.45;
     pos.bloom.strength = 0.6;
   }],
   // "Não?" — balança a cabeça, cara de deboche
   [T.n1[0], N1A, D, (t, s) => {
     anima(DR, [["No", T.n1[0] - 0.3]], t);
-    apresenta(t, s, 1.3, 1.2, 0.1, 36);
+    apresenta(t, s, 2.4, 2.2, 0.1, 38, 0, 0.35);
   }],
   // "Pois esse bicho aqui..." — o vombate sai da toca, INTEIRO na tela, cartão de nome
   [N1A, N1V, O, (t, s) => {
@@ -39635,7 +39635,7 @@ var PL = [
   // ===== "E o mais bizarro: o cubo não é feito no..." — o doutor chega pertinho (segredo) =====
   [T.n3[0], T.en[0] - 0.15, D, (t, s) => {
     anima(DR, [["sneak_pose", T.n3[0]]], t, { cabeca: [0.15, 0, 0.1] });
-    apresenta(t, s, 1.4, 0.8, 0.1, 36);
+    apresenta(t, s, 2.4, 1.8, 0.1, 38, 0, 0.3);
   }],
   // "Anus." — lousa do bumbum, preto e branco
   [T.en[0] - 0.15, T.n4[0], D, (t, s) => {
@@ -39650,7 +39650,7 @@ var PL = [
   // "...ou, em bom português..."
   [T.n4[0], T.s2[0], D, (t, s) => {
     anima(DR, [["agree", T.n4[0]]], t);
-    apresenta(t, s, 1.7, 1.4, 0.35, 36, 0.08);
+    apresenta(t, s, 2.5, 2.2, 0.3, 38, 0.06, 0.35);
   }],
   // "ÂNUUUS!" (coral) — o doutor sambando, câmera girando, flashes rosa
   [T.s2[0], T.n4b[0], D, (t, s) => {
@@ -39659,7 +39659,7 @@ var PL = [
     apresenta(t, s, 1.4, 1.2, 0, 40);
     const h = cabeca(DR);
     const a = s * 0.9 - 0.4;
-    mira(V3(h.x + Math.sin(a) * 1.3, h.y - 0.1, h.z + Math.cos(a) * 1.3), V3(h.x, h.y - 0.25, h.z), 40, s, 1, Math.sin(s * 3) * 0.1);
+    mira(V3(h.x + Math.sin(a) * 3.4, h.y - 0.2, h.z + Math.cos(a) * 3.4), V3(h.x, h.y - 0.6, h.z), 40, s, 1, Math.sin(s * 3) * 0.1);
     const u = pos.fin.uniforms;
     u.flash.value = Math.max(0, Math.sin(s * 9)) ** 8 * 0.25;
     u.psico.value = 0.5;
@@ -39689,7 +39689,7 @@ var PL = [
     J.position.z = lerp2(-1.4, -0.95, ease(clamp2(s / 0.4)));
     jOlhos(J, t, "arregalado");
     boca(J, "aberta");
-    deFrente(J, lerp2(1.9, 1.5, ease(s / 1.5)), 0.2, 0, 44, s, 1, -0.25);
+    deFrente(J, lerp2(3, 2.6, ease(s / 1.5)), 0.2, 0, 44, s, 1, -0.5);
     sonho(0.3);
   }],
   // "Ontem ele comeu um balde inteiro de beterraba..." — sentado, NHAC NHAC
@@ -39702,7 +39702,7 @@ var PL = [
     jOlhos(J, t, "meio");
     beterJ.visible = true;
     segura(J, "d", beterJ, 0.06, 0, 0.02);
-    deFrente(J, 1.15, -0.15, 0.1, 44, s, 1.2, -0.25);
+    deFrente(J, 2.1, -0.15, 0.1, 44, s, 1.2, -0.45);
   }],
   // ===== "Hoje de manhã..." — ele CORRE pela areia até a casinha, a porta BATE =====
   [T.n6[0], T.trono, O, (t, s) => {
@@ -39734,7 +39734,7 @@ var PL = [
     jOlhos(JC, t, "arregalado");
     boca3(JC, t, 1.4);
     C.vermelho.intensity = 2.5;
-    deFrente(JC, 0.6, 0, -0.04, lerp2(46, 32, ease(clamp2(s / 0.15))), s, 5 * (1 - seg(s, 0.3, 1)));
+    deFrente(JC, 2.9, 0, -0.25, lerp2(52, 42, ease(clamp2(s / 0.15))), s, 5 * (1 - seg(s, 0.3, 1)));
     meme(0.7);
     pos.fin.uniforms.quente.value = 0.12;
   }, 0.85],
@@ -39768,7 +39768,7 @@ var PL = [
     anima(DR, [["SambaDance", T.s3[0], { desde: 7 }]], t);
     beterD.visible = true;
     segura(DR, "d", beterD, 0.07, 0, 0.02);
-    apresenta(t, s, 1.9, 1.4, 0.1, 40, 0, 0.3);
+    apresenta(t, s, 3.5, 3.1, 0.1, 40, 0, 0.55);
     sonho(0.4);
   }],
   [S3B, T.n7[0], O, (t, s) => {
@@ -39777,7 +39777,7 @@ var PL = [
     jura(J, t, cP.x + 0.8, cP.z + 1.3, 0.55, [["SambaDance", S3B, { desde: 4 }]]);
     jOlhos(J, t, "fechado");
     boca(J, "aberta");
-    deFrente(J, lerp2(2.4, 1.9, ease(s / 1.6)), 0.1, -0.2, 46, s, 0.8, -0.35);
+    deFrente(J, lerp2(3.5, 3.1, ease(s / 1.6)), 0.1, -0.2, 46, s, 0.8, -0.6);
     sonho(0.7);
   }],
   // ===== "Bosta é três quartos água." =====
@@ -39834,7 +39834,7 @@ var PL = [
   // ===== "Moral da história: se você cagou quadrado..." — o doutor de frente, centralizado =====
   [T.n11[0], N11A, D, (t, s) => {
     doutorFala(t, T.n11[0], ["agree", "ThumbsUp", "Yes"], 1.2);
-    apresenta(t, s, 1.5, 1.15, 0.1, 36);
+    apresenta(t, s, 2.5, 2.1, 0.1, 38, 0, 0.35);
   }],
   // "...ou você é um vombate," — o vombate de frente, INTEIRO, com a torre de cubos
   [N11A, N11B, O, (t, s) => {
@@ -39851,7 +39851,7 @@ var PL = [
     jura(J, t, 1.2, lerp2(-3, 1.2, ease(clamp2(s / 1.8))), 0, [["Running", N11B, { vel: 1.3 }]]);
     jOlhos(J, t, "arregalado");
     boca(J, "grito");
-    deFrente(J, 2.2, 0.15, 0, 46, s, 1.6, -0.3);
+    deFrente(J, 3, 0.15, 0, 46, s, 1.6, -0.55);
     sonho(0.6);
   }],
   // "VOMBAAATE!" (coral) — o vô e o vombate dançando, câmera sobe pro céu de sonho
@@ -39859,7 +39859,7 @@ var PL = [
     vombate(VPOS.x, VPOS.z, 0.2, t);
     VB.position.y = Math.abs(Math.sin(t * 8)) * 0.06;
     coala(t, 0, "aberto");
-    jura(J, t, VPOS.x + 0.85, VPOS.z + 0.05, -0.35, [["Dance", T.s5[0]]]);
+    jura(J, t, VPOS.x + 0.85, VPOS.z + 0.05, -0.35, [["SambaDance", T.s5[0], { desde: 9 }]]);
     jOlhos(J, t, "fechado");
     boca(J, "aberta");
     cubos.slice(0, 4).forEach((c, i) => {
@@ -39921,11 +39921,6 @@ function contador(t) {
   textoPixel(ov, "\xD7" + n, W / 2, 300, 26, 9, "#ffd040");
   textoPixel(ov, "POR NOITE", W / 2 + 4, 484, 12, 5, "#000");
   textoPixel(ov, "POR NOITE", W / 2, 480, 12, 5, "#ffffff");
-}
-function vhs(t) {
-  if (Math.floor(t * 1.2) % 2 === 0) textoPixel(ov, "PLAY \u25B6", 70, 70, 12, 4, "#f0f0f0", "left");
-  textoPixel(ov, "SP  0:" + String(Math.floor(t)).padStart(2, "0"), 70, 140, 9, 3.4, "#f0f0f0", "left");
-  textoPixel(ov, "DEZ. 19 1998", 640, H - 150, 10, 3.6, "#f0e0a0", "left");
 }
 function overlay(t) {
   ov.clearRect(0, 0, W, H);
@@ -40006,7 +40001,6 @@ function overlay(t) {
     textoPixel(ov, "VOMBAAATE", 0, 0, 20, 7.5, "#ffd040");
     ov.restore();
   }
-  vhs(t);
   const f = Math.max(clamp2(1 - t / 0.15), clamp2((t - (T.fim - 0.8)) / 0.8));
   if (f > 0) {
     ov.fillStyle = `rgba(0,0,0,${f})`;
