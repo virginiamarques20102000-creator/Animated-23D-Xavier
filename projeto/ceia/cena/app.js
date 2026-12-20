@@ -12436,6 +12436,180 @@ var Material = class extends EventDispatcher {
     if (value === true) this.version++;
   }
 };
+var SpriteMaterial = class extends Material {
+  /**
+   * Constructs a new sprite material.
+   *
+   * @param {Object} [parameters] - An object with one or more properties
+   * defining the material's appearance. Any property of the material
+   * (including any property from inherited materials) can be passed
+   * in here. Color values can be passed any type of value accepted
+   * by {@link Color#set}.
+   */
+  constructor(parameters) {
+    super();
+    this.isSpriteMaterial = true;
+    this.type = "SpriteMaterial";
+    this.color = new Color(16777215);
+    this.map = null;
+    this.alphaMap = null;
+    this.rotation = 0;
+    this.sizeAttenuation = true;
+    this.transparent = true;
+    this.fog = true;
+    this.setValues(parameters);
+  }
+  copy(source) {
+    super.copy(source);
+    this.color.copy(source.color);
+    this.map = source.map;
+    this.alphaMap = source.alphaMap;
+    this.rotation = source.rotation;
+    this.sizeAttenuation = source.sizeAttenuation;
+    this.fog = source.fog;
+    return this;
+  }
+};
+var _geometry;
+var _intersectPoint = /* @__PURE__ */ new Vector3();
+var _worldScale = /* @__PURE__ */ new Vector3();
+var _mvPosition = /* @__PURE__ */ new Vector3();
+var _alignedPosition = /* @__PURE__ */ new Vector2();
+var _rotatedPosition = /* @__PURE__ */ new Vector2();
+var _viewWorldMatrix = /* @__PURE__ */ new Matrix4();
+var _vA$1 = /* @__PURE__ */ new Vector3();
+var _vB$1 = /* @__PURE__ */ new Vector3();
+var _vC$1 = /* @__PURE__ */ new Vector3();
+var _uvA = /* @__PURE__ */ new Vector2();
+var _uvB = /* @__PURE__ */ new Vector2();
+var _uvC = /* @__PURE__ */ new Vector2();
+var Sprite = class extends Object3D {
+  /**
+   * Constructs a new sprite.
+   *
+   * @param {(SpriteMaterial|SpriteNodeMaterial)} [material] - The sprite material.
+   */
+  constructor(material = new SpriteMaterial()) {
+    super();
+    this.isSprite = true;
+    this.type = "Sprite";
+    if (_geometry === void 0) {
+      _geometry = new BufferGeometry();
+      const float32Array = new Float32Array([
+        -0.5,
+        -0.5,
+        0,
+        0,
+        0,
+        0.5,
+        -0.5,
+        0,
+        1,
+        0,
+        0.5,
+        0.5,
+        0,
+        1,
+        1,
+        -0.5,
+        0.5,
+        0,
+        0,
+        1
+      ]);
+      const interleavedBuffer = new InterleavedBuffer(float32Array, 5);
+      _geometry.setIndex([0, 1, 2, 0, 2, 3]);
+      _geometry.setAttribute("position", new InterleavedBufferAttribute(interleavedBuffer, 3, 0, false));
+      _geometry.setAttribute("uv", new InterleavedBufferAttribute(interleavedBuffer, 2, 3, false));
+    }
+    this.geometry = _geometry;
+    this.material = material;
+    this.center = new Vector2(0.5, 0.5);
+    this.count = 1;
+  }
+  /**
+   * Returns `true` if this sprite intersects the given frustum.
+   *
+   * @param {Frustum|FrustumArray} frustum - The frustum to test.
+   * @return {boolean} Whether this sprite intersects the given frustum or not.
+   */
+  intersectsFrustum(frustum) {
+    return frustum.intersectsSprite(this);
+  }
+  /**
+   * Computes intersection points between a casted ray and this sprite.
+   *
+   * @param {Raycaster} raycaster - The raycaster.
+   * @param {Array<Object>} intersects - The target array that holds the intersection points.
+   */
+  raycast(raycaster, intersects) {
+    if (raycaster.camera === null) {
+      error('Sprite: "Raycaster.camera" needs to be set in order to raycast against sprites.');
+    }
+    _worldScale.setFromMatrixScale(this.matrixWorld);
+    _viewWorldMatrix.copy(raycaster.camera.matrixWorld);
+    this.modelViewMatrix.multiplyMatrices(raycaster.camera.matrixWorldInverse, this.matrixWorld);
+    _mvPosition.setFromMatrixPosition(this.modelViewMatrix);
+    if (raycaster.camera.isPerspectiveCamera && this.material.sizeAttenuation === false) {
+      _worldScale.multiplyScalar(-_mvPosition.z);
+    }
+    const rotation = this.material.rotation;
+    let sin, cos;
+    if (rotation !== 0) {
+      cos = Math.cos(rotation);
+      sin = Math.sin(rotation);
+    }
+    const center = this.center;
+    transformVertex(_vA$1.set(-0.5, -0.5, 0), _mvPosition, center, _worldScale, sin, cos);
+    transformVertex(_vB$1.set(0.5, -0.5, 0), _mvPosition, center, _worldScale, sin, cos);
+    transformVertex(_vC$1.set(0.5, 0.5, 0), _mvPosition, center, _worldScale, sin, cos);
+    _uvA.set(0, 0);
+    _uvB.set(1, 0);
+    _uvC.set(1, 1);
+    let intersect = raycaster.ray.intersectTriangle(_vA$1, _vB$1, _vC$1, false, _intersectPoint);
+    if (intersect === null) {
+      transformVertex(_vB$1.set(-0.5, 0.5, 0), _mvPosition, center, _worldScale, sin, cos);
+      _uvB.set(0, 1);
+      intersect = raycaster.ray.intersectTriangle(_vA$1, _vC$1, _vB$1, false, _intersectPoint);
+      if (intersect === null) {
+        return;
+      }
+    }
+    const distance = raycaster.ray.origin.distanceTo(_intersectPoint);
+    if (distance < raycaster.near || distance > raycaster.far) return;
+    intersects.push({
+      distance,
+      point: _intersectPoint.clone(),
+      uv: Triangle.getInterpolation(_intersectPoint, _vA$1, _vB$1, _vC$1, _uvA, _uvB, _uvC, new Vector2()),
+      face: null,
+      object: this
+    });
+  }
+  copy(source, recursive) {
+    super.copy(source, recursive);
+    if (source.center !== void 0) this.center.copy(source.center);
+    this.material = source.material;
+    return this;
+  }
+  toJSON(meta) {
+    const data = super.toJSON(meta);
+    data.object.center = this.center.toArray();
+    return data;
+  }
+};
+function transformVertex(vertexPosition, mvPosition, center, scale, sin, cos) {
+  _alignedPosition.subVectors(vertexPosition, center).addScalar(0.5).multiply(scale);
+  if (sin !== void 0) {
+    _rotatedPosition.x = cos * _alignedPosition.x - sin * _alignedPosition.y;
+    _rotatedPosition.y = sin * _alignedPosition.x + cos * _alignedPosition.y;
+  } else {
+    _rotatedPosition.copy(_alignedPosition);
+  }
+  vertexPosition.copy(mvPosition);
+  vertexPosition.x += _rotatedPosition.x;
+  vertexPosition.y += _rotatedPosition.y;
+  vertexPosition.applyMatrix4(_viewWorldMatrix);
+}
 var _vector$7 = /* @__PURE__ */ new Vector3();
 var _segCenter = /* @__PURE__ */ new Vector3();
 var _segDir = /* @__PURE__ */ new Vector3();
@@ -33047,25 +33221,6 @@ function esfera(r2, ws, hs, m, x = 0, y = 0, z = 0, parent, esc = [1, 1, 1]) {
   if (parent) parent.add(mesh);
   return mesh;
 }
-function textoPixel(g, str, x, y, px, escala, cor = "#fff", alinhar = "center") {
-  const c = document.createElement("canvas");
-  c.width = 600;
-  c.height = px * 2;
-  const k = c.getContext("2d");
-  k.font = `bold ${px}px "DejaVu Sans Mono", monospace`;
-  k.textBaseline = "top";
-  k.fillStyle = "#fff";
-  const off = Math.round(px * 0.35);
-  k.fillText(str, 0, off);
-  const tw = Math.ceil(k.measureText(str).width);
-  const img = k.getImageData(0, 0, c.width, c.height);
-  const x0 = alinhar === "center" ? x - tw * escala / 2 : x;
-  for (const [col, d] of [["rgba(0,0,0,0.85)", escala], [cor, 0]]) {
-    g.fillStyle = col;
-    for (let yy = 0; yy < c.height; yy++) for (let xx = 0; xx < tw; xx++)
-      if (img.data[(yy * c.width + xx) * 4 + 3] > 110) g.fillRect(Math.round(x0 + xx * escala + d), Math.round(y + (yy - off) * escala + d), escala, escala);
-  }
-}
 var clamp2 = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 var lerp2 = (a, b, t) => a + (b - a) * t;
 var ease = (t) => {
@@ -33639,7 +33794,7 @@ var FullscreenTriangleGeometry = class extends BufferGeometry {
     this.setAttribute("uv", new Float32BufferAttribute([0, 2, 0, 0, 2, 0], 2));
   }
 };
-var _geometry = new FullscreenTriangleGeometry();
+var _geometry2 = new FullscreenTriangleGeometry();
 var FullScreenQuad = class {
   /**
    * Constructs a new full screen quad.
@@ -33647,7 +33802,7 @@ var FullScreenQuad = class {
    * @param {?Material} material - The material to render te full screen quad with.
    */
   constructor(material) {
-    this._mesh = new Mesh(_geometry, material);
+    this._mesh = new Mesh(_geometry2, material);
   }
   /**
    * Frees the GPU-related resources allocated by this instance. Call this
@@ -34635,19 +34790,20 @@ var OutputPass = class extends Pass {
 
 // ../ceia/src/pos.js
 var Final = {
-  uniforms: { tDiffuse: { value: null }, res: { value: new Vector2(1080, 1920) }, ca: { value: 5 }, sharp: { value: 0.6 }, vin: { value: 0.45 }, sat: { value: 1.35 }, quente: { value: 0 }, barril: { value: 0.14 }, onda: { value: 0 }, tempo: { value: 0 }, whip: { value: 0 }, flash: { value: 0 }, psico: { value: 0 }, vhs: { value: 0.6 }, niveis: { value: 22 }, tom: { value: 0 }, desbota: { value: 0 }, sombraCor: { value: new Vector3(0.05, 0.24, 0.3) }, luzCor: { value: new Vector3(1, 0.72, 0.38) } },
+  uniforms: { tDiffuse: { value: null }, res: { value: new Vector2(1080, 1920) }, ca: { value: 5 }, sharp: { value: 0.6 }, vin: { value: 0.45 }, sat: { value: 1.35 }, quente: { value: 0 }, barril: { value: 0.14 }, onda: { value: 0 }, tempo: { value: 0 }, whip: { value: 0 }, flash: { value: 0 }, psico: { value: 0 }, vhs: { value: 0.6 }, niveis: { value: 22 }, tom: { value: 0 }, desbota: { value: 0 }, glitch: { value: 0 }, sombraCor: { value: new Vector3(0.22, 0.26, 0.1) }, luzCor: { value: new Vector3(1, 0.86, 0.6) } },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
   fragmentShader: `
-    uniform sampler2D tDiffuse; uniform vec2 res; uniform float ca, sharp, vin, sat, quente, barril, onda, tempo, whip, flash, psico, vhs, niveis, tom, desbota; uniform vec3 sombraCor, luzCor; varying vec2 vUv;
+    uniform sampler2D tDiffuse; uniform vec2 res; uniform float ca, sharp, vin, sat, quente, barril, onda, tempo, whip, flash, psico, vhs, niveis, tom, desbota, glitch; uniform vec3 sombraCor, luzCor; varying vec2 vUv;
     vec3 gira(vec3 c, float a){ const vec3 k = vec3(0.57735); float co = cos(a); return c * co + cross(k, c) * sin(a) + k * dot(k, c) * (1.0 - co); }
     void main(){
       vec2 c0 = vUv - 0.5; float d0 = dot(c0, c0);
       vec2 uv = 0.5 + c0 * (1.0 - barril + barril * d0 * 2.0);
       uv.x += vhs * 0.0016 * sin(uv.y * 90.0 + tempo * 7.0) + vhs * 0.003 * step(0.985, fract(uv.y * 3.0 - tempo * 0.35));
+      if (glitch > 0.0) { float b = floor(uv.y * 22.0 + floor(tempo * 30.0) * 7.0); float h = fract(sin(b * 12.9898) * 43758.5453); uv.x += (h - 0.5) * 0.12 * glitch * step(0.45, fract(h * 7.3)); }
       uv += onda * vec2(sin(uv.y * 18.0 + tempo * 3.0), cos(uv.x * 14.0 + tempo * 2.3)) * 0.01;
       vec2 vUv = uv;
       vec2 c = vUv - 0.5; float d = length(c);
-      vec2 off = c * ca * (0.4 + d * 1.6) / res * 2.0;
+      vec2 off = c * (ca + glitch * 30.0) * (0.4 + d * 1.6) / res * 2.0;
       vec3 col;
       col.r = texture2D(tDiffuse, vUv + off).r;
       col.g = texture2D(tDiffuse, vUv).g;
@@ -35297,24 +35453,40 @@ function quadroSalaEmo(D2, t) {
 // ../ceia/src/rostofoto.js
 var TAM = 256;
 var py = (y) => (1 - (y * 0.47 + 0.5)) * TAM;
+var cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+var EXPR = {
+  neutra: {},
+  nojo: { franze: 1.2, lidE: 0.62, lidD: 0.72, sorri: -0.9, nariz: 1.2, bico: 0.45, brE: -0.5, brD: -0.5 },
+  desconfiada: { brE: -0.8, brD: 0.9, lidE: 0.6, lidD: 0.1, olhaX: 0.9, sorri: -0.4, torto: 9 },
+  choque: { brE: 1.3, brD: 1.3, lidE: -0.9, lidD: -0.9, sorri: -0.2 },
+  risada: { brE: 0.4, brD: 0.4, lidE: 0.85, lidD: 0.85, boch: 1.2, sorri: 1.25 },
+  culpada: { preoc: 1.3, olhaX: -0.9, sorri: 0.8, dentes: 1, lidE: 0.25, lidD: 0.25, torto: -7 },
+  esforco: { franze: 0.9, lidE: 0.9, lidD: 0.9, nariz: 0.7, sorri: -0.35, dentes: 1, boch: 0.5 },
+  alivio: { brE: 0.6, brD: 0.6, lidE: 0.55, lidD: 0.55, sorri: 0.75, boch: 0.6, olhaY: -0.6 },
+  careta: { brE: 1, brD: -0.6, lidE: -0.5, lidD: 0.55, vesgo: 1, sorri: 0.45, torto: 10, dentuca: 1 },
+  sono: { lidE: 0.8, lidD: 0.85, brE: -0.1, brD: -0.1, sorri: -0.1 }
+};
 function cabecaFoto() {
-  let g = new SphereGeometry(1, 9, 8);
+  let g = new SphereGeometry(1, 18, 14);
   const p = g.attributes.position, v = new Vector3();
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i);
-    const n = 3.2, s = Math.pow(Math.abs(v.x) ** n + Math.abs(v.y) ** n + Math.abs(v.z) ** n, 1 / n) || 1;
+    const n = 2.6, s = Math.pow(Math.abs(v.x) ** n + Math.abs(v.y) ** n + Math.abs(v.z) ** n, 1 / n) || 1;
     let x = v.x / s, y = v.y / s, z = v.z / s;
-    if (y > 0.78) y = 0.78 + (y - 0.78) * 0.25;
+    if (y > 0.8) y = 0.8 + (y - 0.8) * 0.35;
     if (y < 0) {
       const k = Math.min(1, -y);
-      x *= 1 - 0.32 * k * k;
-      z *= 1 - 0.18 * k;
+      x *= 1 - 0.36 * k * k;
+      z *= 1 - 0.12 * k;
     }
-    if (z > 0.5) z += 0.22 * Math.exp(-((x / 0.2) ** 2 + ((y + 0.3) / 0.25) ** 2));
-    p.setXYZ(i, x * 0.9, y, z * 0.92);
+    if (y < -0.75 && z > 0.3) z += 0.06;
+    if (z > 0.5) z += 0.24 * Math.exp(-((x / 0.17) ** 2 + ((y + 0.28) / 0.24) ** 2));
+    if (z > 0.4) for (const sx of [-0.38, 0.38]) z -= 0.07 * Math.exp(-(((x - sx) / 0.16) ** 2 + ((y - 0.02) / 0.1) ** 2));
+    if (z > 0.3) x *= 1 + 0.06 * Math.exp(-(((y + 0.15) / 0.18) ** 2));
+    p.setXYZ(i, x * 0.9, y, z * 0.94);
   }
-  g = g.toNonIndexed();
   g.computeVertexNormals();
+  g = g.toNonIndexed();
   const pp = g.attributes.position, uv = g.attributes.uv;
   g.clearGroups();
   for (let i = 0; i < pp.count; i++) uv.setXY(i, pp.getX(i) / 0.9 * 0.5 + 0.5, pp.getY(i) * 0.47 + 0.5);
@@ -35331,13 +35503,14 @@ function cabecaFoto() {
   g.addGroup(ini, pp.count - ini, atual);
   return g;
 }
-function pinta(o, olhar, boca2) {
+function pinta(o, olhar, boca2, nomeExpr) {
+  const X = { ...EXPR[nomeExpr] || {} };
   const c = document.createElement("canvas");
   c.width = c.height = TAM;
   const g = c.getContext("2d");
   const R = rng(o.seed);
   const [r0, g0, b0] = o.pele;
-  const k = (f, a = 1) => `rgba(${Math.min(255, r0 * f) | 0},${Math.min(255, g0 * f * 0.97) | 0},${Math.min(255, b0 * f * 0.94) | 0},${a})`;
+  const k = (f, a = 1) => `rgba(${cl(r0 * f, 0, 255) | 0},${cl(g0 * f * 0.96, 0, 255) | 0},${cl(b0 * f * 0.92, 0, 255) | 0},${a})`;
   const blob = (x, y, rx, ry, cor, a = 1, rot = 0) => {
     g.save();
     g.translate(x, y);
@@ -35353,234 +35526,297 @@ function pinta(o, olhar, boca2) {
     g.fill();
     g.restore();
   };
-  const C = (fx) => fx;
-  const cx = TAM / 2, ey = py(0.02), nY = py(-0.34), mY = py(-0.56);
-  const E2 = o.careta ? 1 : 0;
-  const gv = g.createRadialGradient(cx, ey + 6, 8, cx, ey + 20, 150);
-  gv.addColorStop(0, k(1.05));
-  gv.addColorStop(0.5, k(0.88));
-  gv.addColorStop(1, k(0.48));
+  const linha = (pts, cor, w) => {
+    g.strokeStyle = cor;
+    g.lineWidth = w;
+    g.lineCap = "round";
+    g.beginPath();
+    g.moveTo(pts[0], pts[1]);
+    if (pts.length === 4) g.lineTo(pts[2], pts[3]);
+    else g.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]);
+    g.stroke();
+  };
+  const cx = TAM / 2, ey = py(0.02), nY = py(-0.34), mY = py(-0.57);
+  const sorri = X.sorri || 0, boch = X.boch || 0, nariz = X.nariz || 0, franze = X.franze || 0, preoc = X.preoc || 0, bico = (X.bico || 0) + (boca2 === "o" ? 0.8 : 0);
+  const gv = g.createRadialGradient(cx, ey + 10, 10, cx, ey + 24, 150);
+  gv.addColorStop(0, k(1.04));
+  gv.addColorStop(0.5, k(0.92));
+  gv.addColorStop(1, k(0.66));
   g.fillStyle = gv;
   g.fillRect(0, 0, TAM, TAM);
-  blob(cx, py(0.45), 70, 30, k(1.2, 0.6));
-  blob(cx - 6, nY - 10, 10, 30, k(1.25, 0.6));
-  blob(22, ey + 30, 24, 60, k(0.55, 0.7));
-  blob(TAM - 22, ey + 30, 24, 60, k(0.55, 0.7));
-  blob(cx, py(-1), 90, 20, k(0.5, 0.8));
-  blob(cx - 52, mY - 22, 26, 22, k(0.82, 0.5));
-  blob(cx + 52, mY - 22, 26, 22, k(0.82, 0.5));
+  for (let i = 0; i < 260; i++) {
+    const x = R() * TAM, y = R() * TAM, rr = 4 + R() * 14;
+    blob(x, y, rr, rr * (0.6 + R() * 0.6), R() < 0.5 ? "rgba(200,90,80,0.07)" : "rgba(120,90,40,0.06)");
+  }
+  blob(cx, py(0.5), 74, 30, k(1.18, 0.55));
+  blob(cx - 4, nY - 12, 10, 34, k(1.22, 0.6));
+  blob(18, ey + 30, 26, 70, k(0.5, 0.75));
+  blob(TAM - 18, ey + 30, 26, 70, k(0.5, 0.75));
+  blob(cx, py(-1.02), 96, 22, k(0.45, 0.85));
+  blob(cx - 54, mY - 26, 26, 24, k(0.8, 0.5));
+  blob(cx + 54, mY - 26, 26, 24, k(0.8, 0.5));
+  if (o.idade) {
+    blob(cx - 62, mY + 12, 20, 26, k(0.7, 0.5));
+    blob(cx + 62, mY + 12, 20, 26, k(0.7, 0.5));
+  }
   if (o.blush) {
-    blob(cx - 56, nY, 24, 16, "rgba(240,90,110,0.55)");
-    blob(cx + 56, nY, 24, 16, "rgba(240,90,110,0.55)");
+    blob(cx - 58, nY - 2, 26, 16, "rgba(235,80,100,0.45)");
+    blob(cx + 58, nY - 2, 26, 16, "rgba(235,80,100,0.45)");
   }
-  g.strokeStyle = k(0.72, 0.55);
-  g.lineWidth = 1.5;
-  for (let i = 0; i < (o.idade ? 4 : 2) + E2 * 2; i++) {
-    const y = py(0.62) - i * 9 + (olhar === "arregalado" ? -4 : 0);
+  if (boch > 0) for (const s of [-1, 1]) blob(cx + s * 52, nY - 14, 26, 16, k(1.15, 0.6 * boch));
+  g.save();
+  g.translate(cx, ey + 28);
+  g.scale(1.2, 1.2);
+  g.translate(-cx, -(ey + 28));
+  if (o.cabeloCurto) {
+    const [hr2, hg2, hb2] = o.cabelo;
+    g.fillStyle = `rgb(${hr2},${hg2},${hb2})`;
     g.beginPath();
-    g.moveTo(cx - 50, y + 3);
-    g.quadraticCurveTo(cx, y - 5 - E2 * 4, cx + 50, y + 3 + E2 * 6);
-    g.stroke();
-  }
-  for (const s of [-1, 1]) blob(cx + s * 46, ey + 2, 34, 22, k(0.5, 0.6 + (o.olheira ?? 0.6) * 0.4));
-  const [hr, hg, hb] = o.cabelo;
-  for (const s of [-1, 1]) {
-    const sobe = (olhar === "arregalado" ? 10 : 0) + (E2 ? s < 0 ? 16 : -4 : 0);
-    for (let i = 0; i < 140; i++) {
-      const t2 = R();
-      const x = cx + s * (16 + t2 * 50);
-      const y = ey - 26 - sobe - Math.sin(t2 * Math.PI) * (6 + E2 * (s < 0 ? 8 : 0)) + (E2 && s > 0 ? (1 - t2) * 8 : 0) + R() * 5;
-      g.fillStyle = `rgba(${hr * 0.7 | 0},${hg * 0.7 | 0},${hb * 0.7 | 0},0.75)`;
-      g.fillRect(x, y, 2.4, 1.6);
+    g.moveTo(0, 0);
+    g.lineTo(0, ey - 10);
+    for (let x = 0; x <= TAM; x += 8) {
+      const y = x < 34 || x > TAM - 34 ? ey - 6 : py(0.66) + Math.sin(x * 0.7) * 3 + R() * 4;
+      g.lineTo(x, y);
+    }
+    g.lineTo(TAM, 0);
+    g.fill();
+    for (let i = 0; i < 400; i++) {
+      g.fillStyle = `rgba(${hr2 * 0.6 | 0},${hg2 * 0.6 | 0},${hb2 * 0.6 | 0},0.5)`;
+      g.fillRect(R() * TAM, R() * py(0.66), 1, 3);
     }
   }
-  if (o.sombra) for (const s of [-1, 1]) blob(cx + s * 44, ey - 12, 28, 12, o.sombra);
+  const levanta = Math.max(X.brE || 0, X.brD || 0, preoc, 0) + (olhar === "arregalado" ? 0.5 : 0);
+  for (let i = 0; i < 2 + Math.round(levanta * 3) + (o.idade ? 1 : 0); i++) {
+    const y = ey - 46 - i * 8;
+    linha([cx - 46, y + 3, cx, y - 4 - preoc * 5, cx + 46, y + 3], k(0.7, 0.18 + levanta * 0.3), 1.4);
+  }
+  if (franze > 0) for (const s of [-1, 1]) linha([cx + s * 5, ey - 40, cx + s * 3, ey - 30, cx + s * 6, ey - 20], k(0.55, 0.7 * franze), 2);
+  const [hr, hg, hb] = o.cabelo;
+  const base = { aberto: 0, meio: 0.45, fechado: 1, arregalado: -0.6 }[olhar] ?? 0;
   for (const s of [-1, 1]) {
     const ex = cx + s * 44;
-    let ab = olhar === "meio" ? 6 : olhar === "arregalado" ? 16 : 10;
-    if (E2 && olhar !== "fechado") ab *= s < 0 ? 1.45 : 0.6;
-    if (olhar === "fechado") {
-      g.strokeStyle = "rgba(60,30,30,0.9)";
-      g.lineWidth = 3;
+    const lado = s < 0 ? "E" : "D";
+    const fecha = cl(base + (X["lid" + lado] || 0), -0.8, 1);
+    const sobe = (X["br" + lado] || 0) + (olhar === "arregalado" ? 0.5 : 0);
+    blob(ex, ey + 2, 34, 22, k(0.5, 0.55 + (o.olheira ?? 0.5) * 0.35));
+    const yIn = ey - 28 - sobe * 10 + franze * 9 - preoc * 10, yOut = ey - 30 - sobe * 12 + preoc * 4 - franze * 2, yMid = Math.min(yIn, yOut) - 6 - sobe * 3;
+    for (let i = 0; i < 230; i++) {
+      const t2 = R();
+      const x = cx + s * (14 + t2 * 52);
+      const y = (1 - t2) * (1 - t2) * yIn + 2 * (1 - t2) * t2 * yMid + t2 * t2 * yOut + (R() - 0.5) * (6 - t2 * 3);
+      g.fillStyle = `rgba(${hr * 0.6 | 0},${hg * 0.6 | 0},${hb * 0.6 | 0},${0.55 + R() * 0.3})`;
+      g.fillRect(x, y, 3, 2);
+    }
+    if (o.sombra) blob(ex, ey - 10, 26, 12, o.sombra);
+    const hu = 12 * (1 - fecha), hl = 8 * (1 - Math.max(0, fecha) * 0.55 - boch * 0.35);
+    if (fecha > 0.93) {
+      const arco = boch > 0.5 ? -6 : 3;
+      linha([ex - 20, ey + 1, ex, ey + arco, ex + 20, ey + 1], "rgba(50,25,25,0.9)", 3);
+      if (o.cilios) for (let i = -3; i <= 3; i++) linha([ex + i * 5, ey + 1 + arco * 0.5, ex + i * 6, ey + 5 + arco * 0.4], "#140a0c", 1.2);
+    } else {
+      g.save();
       g.beginPath();
-      g.moveTo(ex - 18, ey);
-      g.quadraticCurveTo(ex, ey + 6, ex + 18, ey);
-      g.stroke();
-      g.strokeStyle = k(0.6, 0.7);
-      g.lineWidth = 1.5;
-      for (const d of [-1, 1]) {
-        g.beginPath();
-        g.moveTo(ex + s * 20, ey + d * 2);
-        g.lineTo(ex + s * 30, ey + d * 7);
-        g.stroke();
+      g.moveTo(ex - 22, ey);
+      g.quadraticCurveTo(ex - 2, ey - hu * 2, ex + 22, ey - 1);
+      g.quadraticCurveTo(ex + 2, ey + hl * 1.8, ex - 22, ey);
+      g.clip();
+      const gs = g.createLinearGradient(0, ey - hu, 0, ey + hl);
+      gs.addColorStop(0, "#9e8e86");
+      gs.addColorStop(0.45, "#ebe2da");
+      gs.addColorStop(1, "#cdb8b0");
+      g.fillStyle = gs;
+      g.fillRect(ex - 24, ey - 26, 48, 50);
+      blob(ex - s * 18, ey, 6, 5, "rgba(220,110,110,0.55)");
+      const irX = ex + (X.olhaX || 0) * 9 - (X.vesgo ? s * 8 : 0), irY = ey + (X.olhaY || 0) * 4, ir = 9.5;
+      const [ia, ib, ic] = o.iris || [80, 60, 40];
+      const gi = g.createRadialGradient(irX, irY, 1, irX, irY, ir);
+      gi.addColorStop(0, `rgb(${ia * 0.55 | 0},${ib * 0.55 | 0},${ic * 0.55 | 0})`);
+      gi.addColorStop(0.65, `rgb(${ia},${ib},${ic})`);
+      gi.addColorStop(1, "#1a120c");
+      g.fillStyle = gi;
+      g.beginPath();
+      g.arc(irX, irY, ir, 0, 7);
+      g.fill();
+      g.fillStyle = "#070505";
+      g.beginPath();
+      g.arc(irX, irY, fecha < -0.3 ? 2.2 : 3.8, 0, 7);
+      g.fill();
+      g.fillStyle = "rgba(255,255,255,0.9)";
+      g.fillRect(irX + 2, irY - 5, 3, 3);
+      g.fillStyle = "rgba(40,20,20,0.5)";
+      g.fillRect(ex - 24, ey - hu * 1.05 - 2, 48, 5);
+      g.restore();
+      g.lineCap = "round";
+      linha([ex - 22, ey, ex - 2, ey - hu * 2, ex + 22, ey - 1], "rgba(70,36,32,0.85)", 2.2);
+      linha([ex - 20, ey + 1, ex + 2, ey + hl * 1.8, ex + 21, ey], k(0.62, 0.7), 1.4);
+      if (o.cilios) for (let i = -3; i <= 3; i++) {
+        const yy = ey - hu * (1 - (i / 4) ** 2) - 1;
+        linha([ex + i * 5, yy, ex + i * 5.6 + s, yy - 3], "rgba(20,10,12,0.6)", 1);
       }
-      continue;
     }
-    g.save();
-    g.beginPath();
-    g.ellipse(ex, ey, 24, ab * 1.15, 0, 0, 7);
-    g.clip();
-    const gs = g.createLinearGradient(0, ey - ab, 0, ey + ab);
-    gs.addColorStop(0, "#b8a8a0");
-    gs.addColorStop(0.5, "#ece4dc");
-    gs.addColorStop(1, "#d8c4bc");
-    g.fillStyle = gs;
-    g.fillRect(ex - 22, ey - 16, 44, 32);
-    blob(ex - s * 16, ey, 6, 6, "rgba(220,110,110,0.5)");
-    const vesgo = E2 ? -s * 8 : 0;
-    const irX = ex + vesgo, ir = olhar === "arregalado" ? 7.5 : 9.5;
-    const [ia, ib, ic] = o.iris || [80, 60, 40];
-    const gi = g.createRadialGradient(irX, ey, 1, irX, ey, ir);
-    gi.addColorStop(0, `rgb(${ia * 0.6 | 0},${ib * 0.6 | 0},${ic * 0.6 | 0})`);
-    gi.addColorStop(0.7, `rgb(${ia},${ib},${ic})`);
-    gi.addColorStop(1, "#201810");
-    g.fillStyle = gi;
-    g.beginPath();
-    g.arc(irX, ey, ir, 0, 7);
-    g.fill();
-    g.fillStyle = "#080606";
-    g.beginPath();
-    g.arc(irX, ey, olhar === "arregalado" ? 2 : 3.6, 0, 7);
-    g.fill();
-    g.fillStyle = "rgba(255,255,255,0.9)";
-    g.fillRect(irX + 2, ey - 4, 3, 3);
-    g.fillStyle = "rgba(60,30,30,0.45)";
-    g.fillRect(ex - 22, ey - ab, 44, 4);
-    g.restore();
-    g.strokeStyle = "rgba(50,25,25,0.9)";
-    g.lineWidth = 2.5;
-    g.beginPath();
-    g.ellipse(ex, ey, 24, ab * 1.15, 0, Math.PI, 2 * Math.PI);
-    g.stroke();
-    g.strokeStyle = k(0.7, 0.6);
-    g.lineWidth = 1.5;
-    g.beginPath();
-    g.ellipse(ex, ey + 2, 20, ab + 4, 0, 0.2, Math.PI - 0.2);
-    g.stroke();
-    if (o.cilios) {
-      g.fillStyle = "#140a0c";
-      for (let i = -3; i <= 3; i++) g.fillRect(ex + i * 5, ey - ab - 4 + Math.abs(i), 1.5, 5);
-    }
-    g.strokeStyle = k(0.66, 0.6);
-    g.lineWidth = 1.2;
-    g.beginPath();
-    g.moveTo(ex - 16, ey + ab + 8);
-    g.quadraticCurveTo(ex, ey + ab + 13, ex + 16, ey + ab + 8);
-    g.stroke();
+    linha([ex - 20, ey - hu - 7 - Math.max(0, sobe) * 4, ex, ey - hu - 12 - Math.max(0, sobe) * 5, ex + 20, ey - hu - 6], k(0.62, 0.55), 1.4);
+    linha([ex - 16, ey + hl + 9, ex, ey + hl + 14 - boch * 3, ex + 16, ey + hl + 8], k(0.64, 0.6), 1.4);
+    if (fecha > 0.35 || boch > 0.4) for (let j = 0; j < 3; j++) linha([ex + s * 24, ey - 3 + j * 5, ex + s * 31, ey - 6 + j * 7, ex + s * 36, ey - 8 + j * 9], k(0.62, 0.5), 1.2);
   }
-  blob(cx - 14, nY, 10, 18, k(0.6, 0.7));
-  blob(cx + 14, nY, 10, 18, k(0.66, 0.6));
-  blob(cx, nY + 2, 16, 11, k(1.18, 0.7));
-  blob(cx, nY + 14, 24, 6, k(0.45, 0.7));
-  g.fillStyle = "rgba(50,22,20,0.85)";
-  g.beginPath();
-  g.ellipse(cx - 10, nY + 12, 5 + E2 * 2, 3 + E2, 0.3, 0, 7);
-  g.fill();
-  g.beginPath();
-  g.ellipse(cx + 10, nY + 12, 5 + E2 * 2, 3 + E2, -0.3, 0, 7);
-  g.fill();
-  g.strokeStyle = k(0.6, 0.6);
-  g.lineWidth = 2.5;
+  blob(cx - 15, nY - 2, 10, 20, k(0.58, 0.7));
+  blob(cx + 15, nY - 2, 10, 20, k(0.64, 0.6));
+  blob(cx, nY + 2, 17, 12, k(1.16, 0.7));
+  blob(cx, nY + 15, 26, 6, k(0.42, 0.7));
+  const abreNar = nariz * 2 + (X.franze || 0);
+  g.fillStyle = "rgba(55,24,20,0.6)";
   for (const s of [-1, 1]) {
     g.beginPath();
-    g.moveTo(cx + s * 22, nY + 4);
-    g.quadraticCurveTo(cx + s * 40, mY - 8, cx + s * 36 + (E2 ? s * 6 : 0), mY + 14);
-    g.stroke();
+    g.ellipse(cx + s * 10, nY + 13, 4 + abreNar, 2.4 + abreNar * 0.6, s * -0.3, 0, 7);
+    g.fill();
   }
-  if (o.barba) for (let i = 0; i < 1300; i++) {
-    const a = R() * Math.PI, rr = 55 + R() * 55;
-    const x = cx + Math.cos(a) * rr * 0.95, y = mY - 26 + Math.sin(a) * rr * 0.55;
+  if (nariz > 0) for (let i = 0; i < 3; i++) {
+    linha([cx - 12, ey + 8 + i * 6, cx, ey + 4 + i * 6, cx + 12, ey + 8 + i * 6], k(0.58, 0.55 * nariz), 1.4);
+  }
+  const fundo = 0.55 + Math.max(0, sorri) * 0.35 + nariz * 0.3;
+  for (const s of [-1, 1]) linha([cx + s * 22, nY + 2, cx + s * (40 + Math.max(0, sorri) * 8), mY - 10, cx + s * (36 + sorri * 6), mY + 16], k(0.56, fundo), 2.6);
+  if (o.barba) for (let i = 0; i < 1500; i++) {
+    const a = R() * Math.PI, rr = 52 + R() * 60;
+    const x = cx + Math.cos(a) * rr * 0.95, y = mY - 28 + Math.sin(a) * rr * 0.55;
     if (y < nY + 16) continue;
-    g.fillStyle = `rgba(40,30,26,${0.18 + R() * 0.25})`;
+    g.fillStyle = `rgba(40,30,26,${0.15 + R() * 0.25})`;
     g.fillRect(x, y, 1.5, 1.5);
   }
-  const lab = o.batom || k(0.72, 1);
-  const torto = E2 ? 10 : 0, inclina = E2 ? -0.12 : 0;
+  const abre = { fechada: 0, meia: 0.35, aberta: 0.7, grito: 1, o: 0.6 }[boca2] ?? 0;
+  const W2 = 33 * (1 - bico * 0.5) + Math.max(0, sorri) * 6 + abre * 3 + (X.dentuca ? 4 : 0);
+  const cy0 = mY - sorri * 9;
+  const lab = o.batom || k(0.74, 1);
   g.save();
-  g.translate(cx + torto, mY);
-  g.rotate(inclina);
-  const abre = { fechada: 0, meia: 8, aberta: 18, grito: 28, o: 16 }[boca2] ?? 0;
-  const larg = boca2 === "o" ? 14 : E2 ? 40 : 30;
-  if (abre > 0) {
-    g.fillStyle = "#2a0a0c";
+  g.translate(cx + (X.torto || 0), 0);
+  g.rotate((X.torto || 0) * -8e-3);
+  const topo = mY - 3 - abre * 6, baixo = mY + 3 + abre * 24 + (bico > 0.5 ? 4 : 0);
+  if (abre > 0.05) {
+    g.fillStyle = "#24080a";
     g.beginPath();
-    g.ellipse(0, 4, larg, abre, 0, 0, 7);
+    g.moveTo(-W2, cy0);
+    g.quadraticCurveTo(0, topo - 8, W2, cy0);
+    g.quadraticCurveTo(0, baixo + 6, -W2, cy0);
     g.fill();
-    if (boca2 !== "o") {
-      g.fillStyle = "#f0ead8";
-      g.fillRect(-larg * 0.7, 4 - abre, larg * 1.4, Math.min(9, abre * 0.6));
-      g.fillStyle = "rgba(120,100,80,0.6)";
-      for (let i = -3; i <= 3; i++) g.fillRect(i * larg * 0.2, 4 - abre, 1, 8);
+    if (bico < 0.6) {
+      g.fillStyle = "#efe8d4";
+      g.beginPath();
+      g.moveTo(-W2 * 0.8, cy0 - 1);
+      g.quadraticCurveTo(0, topo - 6, W2 * 0.8, cy0 - 1);
+      g.lineTo(W2 * 0.7, cy0 + 4);
+      g.quadraticCurveTo(0, topo + 6, -W2 * 0.7, cy0 + 4);
+      g.fill();
+      g.strokeStyle = "rgba(110,90,70,0.6)";
+      g.lineWidth = 1;
+      for (let i = -3; i <= 3; i++) {
+        g.beginPath();
+        g.moveTo(i * W2 * 0.2, topo - 3);
+        g.lineTo(i * W2 * 0.2, topo + 6);
+        g.stroke();
+      }
+      if (abre > 0.8) {
+        g.fillStyle = "#e4dcc8";
+        g.fillRect(-W2 * 0.5, baixo - 6, W2, 6);
+      }
     }
-    g.fillStyle = "#b03848";
+    g.fillStyle = "#a83848";
     g.beginPath();
-    g.ellipse(0, 4 + abre * 0.55, larg * 0.5, abre * 0.35, 0, 0, 7);
+    g.ellipse(0, baixo - abre * 6, W2 * 0.45, abre * 7, 0, 0, 7);
     g.fill();
     g.strokeStyle = lab;
     g.lineWidth = 6;
     g.beginPath();
-    g.ellipse(0, 4, larg + 2, abre + 3, 0, 0, 7);
+    g.moveTo(-W2, cy0);
+    g.quadraticCurveTo(0, topo - 10, W2, cy0);
+    g.stroke();
+    g.lineWidth = 7;
+    g.beginPath();
+    g.moveTo(-W2, cy0);
+    g.quadraticCurveTo(0, baixo + 9, W2, cy0);
     g.stroke();
   } else {
     g.fillStyle = lab;
     g.beginPath();
-    g.moveTo(-larg, -2 - (E2 ? 6 : 0));
-    g.quadraticCurveTo(0, -10, larg, 2);
-    g.quadraticCurveTo(0, 14, -larg, -2 - (E2 ? 6 : 0));
+    g.moveTo(-W2, cy0);
+    g.quadraticCurveTo(-W2 * 0.4, mY - 9, -2, mY - 5);
+    g.quadraticCurveTo(W2 * 0.4, mY - 9, W2, cy0);
+    g.quadraticCurveTo(0, mY + 17 + bico * 5, -W2, cy0);
     g.fill();
-    g.strokeStyle = "rgba(60,20,20,0.9)";
-    g.lineWidth = 2;
-    g.beginPath();
-    g.moveTo(-larg, -2 - (E2 ? 6 : 0));
-    g.quadraticCurveTo(0, 4, larg, 2);
-    g.stroke();
-    if (o.dentuca) {
-      g.fillStyle = "#f4eedc";
-      g.fillRect(-9, 1, 8, 11);
-      g.fillRect(1, 1, 8, 11);
-      g.strokeStyle = "rgba(120,100,80,0.8)";
+    blob(0, mY + 8, W2 * 0.55, 4, "rgba(255,240,240,0.35)");
+    blob(-W2 * 0.8, cy0, 6, 4, "rgba(60,10,20,0.5)");
+    blob(W2 * 0.8, cy0, 6, 4, "rgba(60,10,20,0.5)");
+    if (X.dentes || X.dentuca) {
+      g.fillStyle = "#f0eadb";
+      const dw = X.dentuca ? 9 : W2 * 0.75;
+      g.fillRect(-dw, mY - 2, dw * 2, X.dentuca ? 11 : 6);
+      g.strokeStyle = "rgba(110,90,70,0.7)";
       g.lineWidth = 1;
-      g.strokeRect(-9, 1, 8, 11);
-      g.strokeRect(1, 1, 8, 11);
+      for (let i = -3; i <= 3; i++) {
+        g.beginPath();
+        g.moveTo(i * dw / 3.5, mY - 2);
+        g.lineTo(i * dw / 3.5, mY + 4);
+        g.stroke();
+      }
     }
+    linha([-W2, cy0, 0, mY + (sorri > 0 ? 3 : -1) + bico * 2, W2, cy0], "rgba(55,18,18,0.9)", 2);
   }
   g.restore();
-  if (o.batom) blob(cx + torto + 30, mY - 8, 10, 6, "rgba(200,30,60,0.45)");
+  if (bico > 0.3) for (const s of [-1, 1]) linha([cx + s * 8, mY + 22, cx + s * 4, mY + 28, cx + s * 9, mY + 34], k(0.6, 0.5), 1.2);
+  blob(cx, mY + 22, 24, 5, k(0.6, 0.5));
+  blob(cx, mY + 34, 16, 8, k(1.12, 0.45));
+  blob(cx, nY + 24, 6, 8, k(0.75, 0.4));
+  if (o.batom) blob(cx + (X.torto || 0) + 30, mY - 6, 10, 6, "rgba(200,30,60,0.4)");
   if (o.pinta) {
     g.fillStyle = "#3a1a14";
     g.beginPath();
-    g.arc(cx + 34, mY - 16, 3, 0, 7);
+    g.arc(cx + 36, mY - 18, 3, 0, 7);
     g.fill();
   }
+  blob(cx - 20, py(0.45), 22, 9, "rgba(255,250,240,0.25)");
+  blob(cx - 3, nY + 2, 6, 5, "rgba(255,250,240,0.45)");
+  g.restore();
   const img = g.getImageData(0, 0, TAM, TAM);
   const R2 = rng(o.seed + 9);
   for (let i = 0; i < img.data.length; i += 4) {
-    const n = (R2() - 0.5) * 16;
+    const n = (R2() - 0.5) * 14;
     img.data[i] += n;
-    img.data[i + 1] += n;
-    img.data[i + 2] += n;
+    img.data[i + 1] += n * 0.9;
+    img.data[i + 2] += n * 0.8;
   }
   g.putImageData(img, 0, 0);
   const c2 = document.createElement("canvas");
   c2.width = c2.height = TAM;
   const g2 = c2.getContext("2d");
-  g2.filter = "blur(0.8px)";
+  g2.filter = "blur(1px)";
   g2.drawImage(c, 0, 0);
   const t = new CanvasTexture(c2);
   t.colorSpace = SRGBColorSpace;
   t.wrapS = t.wrapT = ClampToEdgeWrapping;
-  t.anisotropy = 1;
   return t;
 }
 function aplicaRostoFoto(bon, o) {
   const J = bon.userData.J;
+  const cache2 = /* @__PURE__ */ new Map();
+  J.expr = o.expr || "neutra";
   J.cab.geometry.dispose();
   J.cab.geometry = cabecaFoto();
   J.cab.scale.set(0.138, 0.136, 0.13);
   J.cab.position.y -= 0.018;
-  for (const ol of ["aberto", "meio", "fechado", "arregalado"]) for (const bo of ["fechada", "meia", "aberta", "grito", "o"]) J.rostos[ol + "_" + bo] = pinta(o, ol, bo);
-  J.matRosto.map = J.rostos[J.olhar + "_" + J.boca];
+  J.matRosto.flatShading = false;
   J.matRosto.needsUpdate = true;
+  J.rostos = new Proxy({}, { get(_, key) {
+    if (typeof key !== "string") return void 0;
+    const ch = J.expr + "|" + key;
+    if (!cache2.has(ch)) {
+      const [ol, bo] = key.split("_");
+      cache2.set(ch, pinta(o, ol, bo, J.expr));
+    }
+    return cache2.get(ch);
+  } });
+  J.matRosto.map = J.rostos[J.olhar + "_" + J.boca];
+}
+function expressao(bon, nome) {
+  const J = bon.userData.J;
+  J.expr = nome;
+  J.matRosto.map = J.rostos[J.olhar + "_" + J.boca];
 }
 
 // ../ceia/src/ceia.js
@@ -35642,7 +35878,7 @@ function criaNeide() {
     topete: 1.2
   });
   const J = bon.userData.J;
-  aplicaRostoFoto(bon, { pele: [222, 172, 142], cabelo: [120, 30, 50], seed: 61, idade: 1, careta: true, blush: true, dentuca: true, cilios: true, pinta: true, batom: "rgba(200,20,50,1)", sombra: "rgba(60,140,255,0.8)", iris: [40, 110, 200], olheira: 0.4 });
+  aplicaRostoFoto(bon, { pele: [222, 172, 142], cabelo: [120, 30, 50], seed: 61, idade: 1, blush: true, cilios: true, pinta: true, batom: "rgba(200,20,50,1)", sombra: "rgba(60,140,255,0.55)", expr: "careta", iris: [40, 110, 200], olheira: 0.4 });
   const cab = mat(tex(8, 8, (g) => noise(g, 8, 8, [130, 22, 56], 26, 3002, 1)), 16777215);
   const R = rng(3003);
   for (let i = 0; i < 46; i++) {
@@ -35668,7 +35904,7 @@ function criaNeide() {
 function criaParente(seed, cor) {
   const bon = criaBoneco({ pele: [220, 176, 150], cabelo: [60, 40, 30], camisaTex: sueter(cor, seed), calca: 3158090, sapato: 2760736, seed, largura: 1, barriga: 1.1, mangaLonga: true, olheira: 0.5 });
   const J = bon.userData.J;
-  aplicaRostoFoto(bon, { pele: [210, 158, 128], cabelo: [60, 40, 30], seed, barba: true, iris: [70, 50, 30], olheira: 0.7 });
+  aplicaRostoFoto(bon, { pele: [210, 158, 128], cabelo: [50, 34, 26], seed, barba: true, cabeloCurto: true, iris: [70, 50, 30], olheira: 0.7 });
   const gorro = new Group();
   gorro.position.set(0, 0.32, -0.02);
   gorro.rotation.set(-0.3, 0, 0.25);
@@ -35778,7 +36014,7 @@ function criaOvo() {
 function criaSalaCeia() {
   const cena = new Scene();
   cena.background = new Color(793104);
-  cena.fog = new Fog(1976856, 7, 16);
+  cena.fog = new Fog(3815456, 3.5, 13);
   const R = rng(3300);
   const pap = pix2(tex(32, 32, (g) => {
     noise(g, 32, 32, [40, 92, 62], 8, 3301, 2);
@@ -36029,7 +36265,7 @@ function criaSalaCeia() {
   const bolas = [];
   for (let i = 0; i < 9; i++) {
     const b = esfera(0.14 + R() * 0.12, 14, 10, new MeshPhongMaterial({ color: [13637664, 16760880, 1605696, 15263984][i % 4], shininess: 90, emissive: 1574916 }), 0, 0, 0, cena);
-    b.userData = { x: -2.6 + R() * 5.2, y: 1.7 + R() * 1.5, z: -2.2 + R() * 1.4, f: R() * 6 };
+    b.userData = { x: -2.6 + R() * 5.2, y: 2.4 + R() * 1, z: -2.2 + R() * 1.4, f: R() * 6 };
     bolas.push(b);
   }
   const nG = new BufferGeometry();
@@ -39006,7 +39242,111 @@ function aplicaPose(bon, P, extra = {}) {
 var ENV = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.19, 1, 0.73, 0.8, 1, 1, 0.76, 0.83, 0.71, 0.72, 0.95, 1, 1, 0.86, 0.62, 0.83, 1, 1, 0.76, 0.23, 0.49, 0.99, 0.9, 0.71, 0.3, 0.42, 1, 1, 1, 1, 0.81, 0.72, 0.59, 0.5, 0.32, 0.11, 0.11, 0.14, 0.11, 0.09, 0.08, 0.06, 0.04, 0.03, 0.03, 0.03, 0.03, 0.26, 1, 1, 0.98, 0.63, 0.74, 0.83, 0.75, 0.64, 0.93, 0.94, 0.94, 0.97, 1, 0.98, 0.83, 0.96, 0.85, 0.76, 0.91, 0.9, 0.89, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.96, 1, 0.99, 0.89, 1, 0.95, 1, 1, 0.95, 0.88, 0.86, 0.72, 0.68, 0.67, 0.77, 0.78, 0.7, 0.66, 0.88, 0.88, 0.63, 0.55, 0.31, 0.1, 0.09, 0.08, 0.06, 0.06, 0.62, 1, 1, 1, 1, 0.92, 0.86, 0.99, 0.94, 0.79, 0.38, 0.01, 0.01, 0.01, 0.01, 0.01, 0, 0, 0, 0, 0.81, 1, 0.99, 0.94, 0.89, 0.93, 0.35, 0.67, 0.6, 0.85, 0.83, 1, 0.93, 0.72, 0.68, 0.43, 0.46, 0.15, 0, 0, 0, 0, 0, 0, 0, 0.74, 0.99, 1, 0.74, 1, 0.84, 1, 1, 0.98, 0.93, 0.97, 0.99, 0.77, 0.12, 0.01, 1, 0.91, 1, 0.77, 0.56, 0.57, 0.72, 0.69, 0.59, 0.26, 0.22, 0.01, 0, 0, 0, 0, 0, 0, 0.01, 0.83, 0.76, 0.78, 0.86, 0.88, 0.82, 0.84, 0.84, 0.49, 0.71, 0.96, 0.75, 0.78, 0.24, 0.01, 0.01, 0, 0.01, 0.49, 0.77, 0.78, 0.9, 0.95, 0.62, 0.57, 0.9, 0.87, 0.48, 0.54, 0.77, 0.93, 1, 0.88, 0.63, 0.59, 0.86, 0.86, 0.65, 0.61, 0.15, 0.58, 0.98, 0.75, 0.7, 0.54, 0.7, 0.83, 0.73, 0.56, 0.7, 0.5, 0.56, 0.55, 0.38, 0.34, 0.01, 0, 0, 0, 0, 0, 0.06, 0.81, 1, 1, 0.82, 0.09, 0.01, 0.36, 0.69, 1, 1, 1, 1, 1, 0.82, 0.25, 0.03, 0.01, 0.01, 0.01, 0.01, 0, 0, 0, 0.81, 0.76, 0.94, 0.93, 0.61, 0.66, 0.53, 0.64, 0.9, 0.72, 0.2, 0.65, 1, 0.89, 0.82, 0.62, 0.16, 0.03, 0.39, 0.55, 0.76, 0.94, 0.94, 0.76, 0.82, 1, 1, 0.98, 1, 0.79, 0.79, 0.5, 0.53, 0.61, 0.63, 0.51, 0.37, 0.07, 0.01, 0, 0, 0, 0, 0, 0, 0.09, 1, 0.96, 0.73, 0.56, 0.53, 0.52, 0.91, 1, 0.88, 1, 0.94, 0.83, 0.41, 0.02, 0.03, 0.01, 0.04, 0.08, 0.12, 0.11, 0.09, 0.79, 0.91, 0.72, 0.71, 0.21, 0.57, 0.83, 0.6, 0.79, 0.87, 0.88, 0.66, 0.44, 0.41, 0.36, 0.64, 0.86, 0.65, 0.49, 0.61, 0.72, 0.89, 0.83, 0.7, 0.73, 0.5, 0.37, 0.05, 0, 0, 0, 0.05, 0.28, 0.41, 0.82, 0.64, 0.56, 0.84, 0.84, 0.79, 0.51, 0.37, 0.36, 0.68, 0.68, 0.4, 0.25, 0.03, 0, 0, 0.1, 0.73, 0.54, 0.54, 0.46, 0.88, 0.87, 0.83, 0.59, 0.43, 0.24, 0.84, 0.74, 0.09, 0.81, 0.7, 0.69, 0.63, 0.57, 0.52, 0.46, 0.62, 0.44, 0.45, 0.44, 0.18, 0, 0, 0, 0, 0, 0, 0.86, 0.74, 0.17, 0.01, 0, 0.73, 0.71, 0.85, 0.84, 0.6, 0.54, 0.44, 0.22, 0, 0.71, 0.69, 0.67, 0.62, 0.28, 0.09, 0.88, 0.8, 0.61, 0.51, 0.94, 0.39, 0.81, 0.75, 0.53, 0.32, 0.47, 0.65, 0.58, 0.49, 0.18, 0.03, 0, 0, 0.25, 0.83, 0.44, 0.42, 0.51, 0.87, 0.55, 0.68, 0.92, 0.87, 0.95, 0.93, 0.71, 0.46, 0.01, 0, 0, 0, 0, 0, 0.18, 0.97, 0.81, 1, 1, 1, 0.92, 0.73, 0.7, 0.54, 0.57, 1, 0.99, 0.7, 0.15, 0.86, 0.88, 0.57, 0.32, 0.16, 0.02, 0, 0, 0, 0.53, 1, 0.62, 0.49, 0.58, 0.58, 1, 0.77, 0.11, 0.35, 0.88, 0.95, 0.88, 0.57, 0.24, 0.5, 0.95, 1, 1, 1, 0.96, 0.75, 0.51, 1, 0.74, 0.6, 0.61, 0.54, 0.7, 0.83, 0.79, 0.52, 0.77, 0.72, 0.66, 0.81, 0.64, 0.82, 0.8, 0.64, 0.89, 0.75, 0.6, 0.57, 0.38, 0.3, 0.06, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.17, 0.95, 0.67, 0.88, 0.43, 0.82, 0.92, 0.87, 0.81, 0.54, 0.57, 0.48, 0.67, 0.83, 0.96, 0.92, 0.78, 0.11, 0.81, 0.84, 0.86, 0.86, 0.76, 0.93, 0.95, 0.97, 0.95, 0.7, 0.68, 0.63, 0.33, 0.18, 0.02, 0.01, 0, 0, 0.53, 0.78, 0.45, 0.01, 0, 0.56, 0.91, 0.87, 0.82, 0.86, 0.94, 0.87, 0.6, 0.14, 0.72, 0.67, 0.46, 0.4, 0.33, 0.62, 0.96, 0.84, 0.92, 0.79, 0.89, 0.98, 0.97, 1, 0.76, 0.62, 0.6, 0.48, 0.67, 0.67, 0.47, 0.12, 0.01, 0, 0, 0, 0, 0, 0, 0.66, 0.94, 0.77, 0.86, 0.7, 0.71, 0.65, 0.57, 1, 0.9, 0.77, 0.67, 0.59, 0.56, 0.62, 0.76, 0.66, 0.27, 0.12, 0.01, 0, 0, 0, 0, 0, 0, 0, 0.3, 0.93, 0.64, 0.63, 0.86, 0.86, 0.85, 0.73, 0.1, 0.25, 0.71, 0.36, 0.01, 0.64, 0.7, 0.72, 0.57, 0.54, 0.48, 0.85, 0.8, 0.78, 1, 0.96, 0.75, 0.64, 0.6, 0.69, 0.46, 0.22, 0.01, 0, 0, 0, 0, 0, 0, 0, 0.78, 0.71, 0.68, 0.7, 0.6, 0.68, 0.6, 0.4, 0.32, 0.81, 0.67, 0.59, 0.19, 0.38, 0.39, 0.11, 0.11, 0.69, 1, 1, 0.86, 0.69, 0.58, 0.67, 0.64, 0.63, 0.67, 0.63, 0.62, 0.63, 0.62, 0.61, 0.62, 0.61, 0.6, 0.66, 0.62, 0.58, 0.65, 0.61, 0.6, 0.64, 0.6, 0.57, 0.59, 0.57, 0.56, 0.53, 0.52, 0.52, 0.52, 0.53, 0.52, 0.56, 0.59, 0.6, 0.59, 0.59, 0.66, 0.68, 0.68, 0.74, 0.79, 0.66, 0.69, 0.86, 0.45, 0.32, 0.65, 0.6, 0.52, 0.49, 0.2, 0.09, 0.08, 0.07, 0.06, 0.05, 0.04, 0.42, 0.62, 0.48, 1, 0.93, 0.71, 0.77, 0.99, 1, 0.98, 1, 0.84, 0.84, 0.85, 0.77, 0.65, 0.57, 1, 0.92, 0.75, 0.73, 0.73, 0.83, 0.84, 0.65, 0.5, 0.53, 0.49, 0.45, 0.11, 0.02, 0.01, 0, 0, 0, 0, 0, 0, 0.48, 0.98, 0.89, 0.91, 0.92, 0.5, 0.53, 0.18, 1, 1, 0.91, 0.88, 0.72, 0.91, 0.8, 0.74, 0.67, 0.38, 0.07, 0, 0.01, 1, 0.75, 0.37, 0.46, 0.79, 0.88, 0.77, 0.65, 0.51, 0.74, 0.81, 0.83, 0.59, 0.76, 0.75, 0.93, 0.72, 0.69, 0.69, 0.72, 0.71, 0.65, 0.79, 0.81, 0.63, 0.92, 0.97, 0.8, 0.84, 0.54, 0.06, 0.02, 0, 0, 0, 0.91, 0.87, 0.55, 0.57, 0.48, 0.47, 0.48, 0.79, 0.88, 0.81, 0.78, 0.52, 0.17, 0.87, 0.76, 0.71, 0.67, 0.7, 0.65, 0.8, 0.76, 0.72, 0.65, 0.58, 0.51, 0.34, 0.5, 0.44, 0.44, 0.3, 0.04, 0, 0, 0, 0, 0, 0, 0.01, 0.73, 1, 0.97, 0.9, 0.81, 0.7, 0.57, 0.33, 0.76, 0.61, 0.8, 0.71, 0.64, 0.53, 0.51, 0.44, 0.39, 0.51, 0.43, 0.34, 0.05, 0.01, 0, 0, 0.84, 1, 1, 0.93, 0.82, 1, 1, 0.8, 0.81, 0.83, 0.12, 0.44, 0.9, 0.68, 0.66, 0.77, 0.6, 0.65, 0.82, 0.35, 0.01, 0, 0, 0, 0.01, 0.04, 0.08, 0.04, 0.01, 0.01, 0, 0.01, 1, 0.88, 0.77, 0.94, 0.92, 0.73, 0.55, 0.68, 0.97, 0.9, 0.59, 1, 0.68, 0.06, 0.32, 0.98, 0.73, 0.64, 0.67, 0.52, 0.58, 0.32, 0.12, 0, 0, 0, 0, 0, 0, 0.01, 0.97, 0.95, 0.89, 0.92, 0.9, 0.83, 0.66, 0.6, 0.27, 0.76, 1, 0.76, 0.81, 0.97, 0.81, 0.66, 0.91, 0.34, 0.01, 0.82, 1, 0.91, 0.89, 0.75, 0.99, 0.67, 0.06, 0, 0, 1, 0.75, 0.78, 0.65, 0.79, 0.7, 0.7, 0.6, 0.65, 0.7, 0.5, 0.59, 0.46, 0.03, 0, 0, 0, 0, 0, 0, 0.59, 0.87, 0.97, 1, 1, 0.97, 1, 0.75, 0.69, 0.87, 0.89, 0.82, 0.7, 0.39, 0.19, 0.65, 0.43, 0.58, 0.29, 0.17, 0.03, 0.01, 0, 0, 0, 0, 0, 0, 0, 0.01, 0.47, 0.9, 1, 0.88, 0.68, 0.96, 0.83, 0.59, 0.85, 0.99, 0.83, 0.55, 0.94, 0.84, 0.72, 0.59, 0.57, 0.54, 0.45, 0.73, 0.62, 0.41, 0.2, 0.03, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.07, 0.82, 1, 1, 0.96, 0.45, 0.18, 0.11, 0.1, 0.09, 0.46, 0.84, 0.67, 0.44, 0.47, 0.66, 0.73, 0.85, 0.64, 0.62, 0.59, 0.31, 0.23, 0.07, 0.03, 0.01, 0.01, 0.01, 0, 0, 0, 0.01, 0.01, 0.04, 0.08, 0.59, 0.86, 0.69, 0.72, 0.58, 0.54, 0.46, 0.37, 0.39, 0.48, 0.54, 0.57, 0.4, 0.42, 0.23, 0.2, 0.47, 0.51, 0.25, 0.27, 0.16, 0.07, 0.01, 0, 0.15, 0.39, 0.6, 0.82, 1, 1, 1, 0.78, 0.77, 0.87, 0.97, 0.91, 0.68, 0.62, 0.44, 0.04, 0, 0, 0.06, 0.34, 0.72, 0.69, 0.21, 0.01, 0.07, 0.4, 0.58, 0.19, 0.02, 0.03, 0.03, 0.59, 0.86, 1, 0.97, 0.42, 0.28, 0.23, 0.61, 1, 1, 1, 1, 1, 1, 0.67, 0.38, 0.23, 0.07, 0.02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.43, 0.73, 0.85, 0.83, 1, 0.84, 0.9, 0.83, 0.69, 0.47, 0.53, 0.68, 0.65, 0.54, 0.45, 0.26, 0.54, 0.48, 0.52, 0.35, 0.05, 0.01, 0.01, 0.01, 0.01, 0.01, 0, 0, 0.01, 0.43, 1, 0.92, 0.81, 0.85, 0.64, 0.76, 0.71, 0.08, 0.01, 0.5, 1, 1, 0.76, 1, 0.91, 0.4, 0.08, 0.97, 0.94, 0.98, 0.94, 0.87, 0.83, 1, 0.9, 0.95, 0.91, 1, 0.89, 0.93, 0.91, 0.22, 0.67, 0.86, 0.84, 0.77, 0.63, 0.62, 0.84, 0.87, 0.83, 0.71, 0.56, 0.72, 0.44, 0.3, 0.1, 0.01, 0, 0, 0, 0, 0, 0.01, 0.75, 1, 0.6, 0.53, 0.52, 0.92, 0.67, 0.81, 1, 1, 1, 0.89, 0.73, 0.53, 0.3, 0.04, 0.01, 0.38, 0.87, 0.72, 0.94, 0.83, 0.88, 0.94, 0.64, 0.85, 0.84, 0.98, 0.66, 0.35, 0.43, 0.6, 0.9, 0.24, 0.02, 0.51, 1, 0.88, 0.97, 0.97, 1, 0.93, 0.82, 0.64, 0.87, 0.85, 0.91, 0.76, 0.63, 0.55, 0.94, 0.91, 0.71, 0.56, 0.34, 0.39, 0.8, 0.61, 0.42, 0.39, 0.11, 0.01, 0.01, 0, 0, 0, 0.01, 0.01, 0.43, 0.96, 0.26, 0.79, 0.74, 0.65, 0.49, 0.65, 0.64, 0.54, 1, 0.87, 0.8, 0.71, 0.8, 0.61, 0.61, 0.77, 0.73, 0.59, 0.66, 0.59, 0.38, 0.14, 0, 0, 0, 0, 0, 0, 0.49, 1, 1, 1, 1, 0.84, 0.49, 0.88, 0.9, 1, 0.54, 0.22, 0.16, 0.14, 0.55, 1, 1, 0.97, 0.78, 0.91, 0.55, 0.74, 0.56, 0.45, 0.51, 0.55, 0.61, 0.47, 0.58, 0.69, 0.51, 0.6, 0.73, 0.59, 0.67, 0.74, 0.64, 0.77, 0.82, 0.67, 0.85, 0.88, 0.7, 0.82, 0.81, 0.62, 0.83, 0.91, 0.62, 0.85, 0.92, 0.66, 0.7, 0.71, 0.56, 0.46, 0.46, 0.41, 0.46, 0.46, 0.43, 0.19, 0.08, 0.06, 0.05, 0.06, 0.05, 0.04, 0.04, 0.06, 1, 1, 0.91, 0.85, 0.63, 0.97, 0.83, 0.92, 0.87, 0.83, 0.79, 0.77, 0.79, 0.7, 0.71, 0.63, 0.56, 1, 0.81, 0.71, 0.51, 0.68, 0.61, 0.67, 0.51, 0.37, 0.01, 0, 0, 0, 0, 0, 0, 0.45, 0.54, 0.45, 0.97, 0.73, 0.87, 0.96, 0.91, 0.85, 0.75, 0.77, 0.74, 0.5, 0.65, 0.92, 1, 1, 0.91, 0.92, 0.9, 0.77, 0.56, 0.68, 0.7, 0.83, 0.9, 0.92, 0.91, 0.9, 0.82, 0.61, 0.14, 0.68, 0.72, 0.64, 0.56, 0.29, 0.24, 0.01, 0, 0, 0, 0, 0.83, 1, 1, 1, 0.82, 0.69, 0.81, 0.92, 1, 0.96, 0.82, 0.78, 0.84, 0.8, 0.74, 0.75, 0.74, 0.52, 0.59, 0.46, 0.71, 0.66, 0.55, 0.56, 0.67, 0.54, 0.59, 0.37, 0.14, 0.02, 0, 0, 0, 0, 0.59, 1, 0.96, 0.44, 0.91, 0.91, 0.9, 0.8, 0.71, 0.46, 0.02, 0.01, 0, 0, 0, 0.01, 0.71, 1, 0.98, 1, 0.93, 0.62, 0.49, 0.98, 0.87, 0.84, 0.35, 0.34, 0.99, 0.71, 0.74, 0.88, 0.85, 0.89, 0.71, 0.1, 0.01, 0.01, 0, 0, 0, 0, 0, 0, 0.86, 1, 0.88, 0.92, 0.83, 0.99, 0.87, 0.65, 0.81, 0.77, 0.53, 0.45, 0.37, 0.86, 0.81, 0.8, 0.67, 0.56, 0.65, 0.39, 0.36, 0.11, 0.01, 0.02, 0.5, 0.55, 0.84, 0.87, 0.76, 0.63, 0.76, 0.84, 0.59, 0.64, 0.72, 0.48, 0.6, 0.71, 0.59, 0.37, 0.32, 0.16, 0.01, 0, 0, 0, 0, 0, 0.4, 0.57, 0.63, 0.89, 0.75, 0.43, 0.48, 0.68, 0.8, 1, 0.88, 0.84, 0.87, 0.97, 0.73, 0.77, 0.97, 0.97, 0.6, 0.16, 0.61, 0.85, 0.72, 0.84, 1, 1, 1, 0.99, 0.87, 0.92, 0.87, 0.94, 0.97, 1, 1, 1, 0.97, 0.91, 0.92, 1, 1, 1, 1, 1, 1, 0.93, 0.98, 1, 1, 0.92, 0.9, 0.86, 0.78, 0.68, 0.64, 0.69, 0.69, 0.71, 0.75, 0.74, 0.68, 0.73, 0.74, 0.65, 0.68, 0.71, 0.71, 0.51, 0.46, 0.36, 0.2, 0.11, 0.09, 0.06, 0.06, 0.06, 0.04, 0.03, 0.02, 0.02, 0.02, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 var T = { "pum0": 0.2, "s1": [0.85, 4.24], "dun0": 4.34, "n1": [4.44, 8.88], "boom": 8.98, "fiu": 9.03, "m1": [9.13, 9.6], "n2": [9.9, 16], "nhac0": 13.8, "nhac1": 14.12, "nhac2": 14.44, "nhac3": 14.76, "nhac4": 15.08, "nhac5": 15.4, "n3": [16.15, 24.01], "glup": 18.54, "encolhe": 18.79, "plimE": 19.17, "sobe": 23.41, "s2": [24.31, 26.7], "n4": [26.95, 31.99], "bolha0": 30.39, "bolha1": 30.74, "bolha2": 31.09, "bolha3": 31.44, "n5": [32.14, 35.59], "n6": [35.84, 37.58], "dong0": 35.84, "dong1": 36.39, "dong2": 36.94, "abraco": 37.83, "pum1": 38.03, "boom2": 38.08, "arranhao": 39.38, "k1": [39.53, 41.32], "m2": [41.47, 43.04], "desmaio": 43.14, "tombo": 43.64, "n7": [43.79, 49.6], "s3": [49.85, 51.86], "n8": [52.16, 58.66], "s4": [58.91, 61.24], "plim": 61.34, "fim": 62.84, "cortes": [4.44, 9.13, 9.9, 16.15, 26.95, 32.14, 37.83, 39.53, 43.79, 52.16] };
 
+// ../ceia/falas.json
+var falas_default = [
+  {
+    id: "s1",
+    tipo: "cantado",
+    voz: "PT",
+    texto: "Voc\xEA j\xE1 peidou... na ceia?"
+  },
+  {
+    id: "n1",
+    tipo: "normal",
+    voz: "PT",
+    texto: "N\xE3o? Mentira! Todo mundo peida. Em m\xE9dia, quinze vezes por dia."
+  },
+  {
+    id: "n2",
+    tipo: "normal",
+    voz: "PT",
+    texto: "Essa \xE9 a tia Neide. Na ceia, ela comeu feij\xE3o, farofa, arroz com passas... e tr\xEAs pratos de pav\xEA."
+  },
+  {
+    id: "n3",
+    tipo: "normal",
+    voz: "PT",
+    texto: "O feij\xE3o tem um a\xE7\xFAcar que o seu corpo n\xE3o consegue digerir. Ele desce inteirinho at\xE9 o intestino grosso... e l\xE1 embaixo, quem \xE9 que t\xE1 esperando?"
+  },
+  {
+    id: "s2",
+    tipo: "cantado",
+    voz: "PT",
+    texto: "As bact\xE9rias!"
+  },
+  {
+    id: "n4",
+    tipo: "normal",
+    voz: "PT",
+    texto: "Trilh\xF5es delas! Elas comem o que voc\xEA n\xE3o digeriu e soltam g\xE1s. Muito g\xE1s."
+  },
+  {
+    id: "n5",
+    tipo: "normal",
+    voz: "PT",
+    texto: "E a uva-passa? Tem sorbitol: combust\xEDvel de peido premium."
+  },
+  {
+    id: "n6",
+    tipo: "normal",
+    voz: "PT",
+    texto: "Meia-noite. Hora do abra\xE7o..."
+  },
+  {
+    id: "k1",
+    tipo: "normal",
+    voz: "NEIDE",
+    texto: "[envergonhada, se defendendo] N\xE3o fui eu! Foi a \xE1rvore!"
+  },
+  {
+    id: "n7",
+    tipo: "normal",
+    voz: "PT",
+    texto: "Calma, gente: quase todo o peido nem tem cheiro. O fed\xF4 vem de um tiquinho de enxofre... que tem cheiro de..."
+  },
+  {
+    id: "s3",
+    tipo: "cantado",
+    voz: "PT",
+    texto: "Ovo podre!"
+  },
+  {
+    id: "n8",
+    tipo: "normal",
+    voz: "PT",
+    texto: "Moral da hist\xF3ria: segurar n\xE3o adianta, uma hora ele sai. Ent\xE3o, nesse Natal... peida l\xE1 fora, tia Neide."
+  },
+  {
+    id: "s4",
+    tipo: "cantado",
+    voz: "PT",
+    texto: "Feliz Natal!"
+  }
+];
+
 // ../ceia/src/filme_ceia.js
+function textoPixel(g, str, x, y, px, esc, cor = "#fff") {
+  const sz = Math.round(px * esc * 0.62);
+  g.save();
+  g.font = `bold ${sz}px "Liberation Sans", Arial, sans-serif`;
+  g.textAlign = "center";
+  g.textBaseline = "top";
+  if (cor === "#000") {
+    g.fillStyle = "rgba(0,0,0,0.5)";
+    g.fillText(str, x, y);
+  } else if (cor === "#111") {
+    g.fillStyle = cor;
+    g.fillText(str, x, y);
+  } else {
+    g.lineJoin = "round";
+    g.lineWidth = Math.max(4, sz * 0.16);
+    g.strokeStyle = "#0c0c0c";
+    g.strokeText(str, x, y);
+    g.fillStyle = cor;
+    g.fillText(str, x, y);
+  }
+  g.restore();
+}
 padraoLiso(true);
 var DUR = T.fim;
 var RW = W / 2;
@@ -39113,13 +39453,57 @@ E.chiclete.material = E.chiclete.material.clone();
 E.chiclete.material.color.setHex(6957592);
 E.chiclete.material.emissive.setHex(1705988);
 E.chiclete.scale.set(1.3, 0.8, 0.9);
-var nuvemMat = new MeshLambertMaterial({ color: 10145856, emissive: 3828232, transparent: true, opacity: 0.6, flatShading: true });
+var fumTex = (() => {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const g = c.getContext("2d");
+  const R = rng(77);
+  for (let i = 0; i < 16; i++) {
+    const x = 32 + (R() - 0.5) * 24, y = 32 + (R() - 0.5) * 24, rr = 9 + R() * 14;
+    const gr = g.createRadialGradient(x, y, 0, x, y, rr);
+    gr.addColorStop(0, "rgba(255,255,255,0.45)");
+    gr.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 64, 64);
+  }
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  return t;
+})();
 var fazPum = (cena, n = 40) => Array.from({ length: n }, () => {
-  const m = new Mesh(new IcosahedronGeometry(1, 0), nuvemMat);
+  const m = new Sprite(new SpriteMaterial({ map: fumTex, color: 12894810, transparent: true, opacity: 0.6, depthWrite: false }));
   m.visible = false;
   cena.add(m);
   return m;
 });
+var molM = [mat(null, 15781920, { emissive: 4206592 }), mat(null, 16053492)];
+var fazMol = (cena, n) => Array.from({ length: n }, () => {
+  const g = new Group();
+  esfera(0.05, 12, 9, molM[0], 0, 0, 0, g);
+  for (const s of [-1, 1]) {
+    esfera(0.03, 10, 8, molM[1], s * 0.055, -0.04, 0, g);
+    const b = cyl(8e-3, 8e-3, 0.05, 5, molM[1], s * 0.03, -0.02, 0, g);
+    b.rotation.z = s * 0.9;
+  }
+  g.visible = false;
+  cena.add(g);
+  return g;
+});
+var MOL = { [S.cena.uuid]: fazMol(S.cena, 10), [D.cena.uuid]: fazMol(D.cena, 10) };
+function moleculas(cena, centro, t, raio = 0.6, n = 8) {
+  MOL[cena.uuid].forEach((m, i) => {
+    m.visible = i < n;
+    const a = t * (0.5 + i * 0.07) + i * 2.1;
+    m.position.set(centro.x + Math.cos(a) * raio * (0.6 + i % 3 * 0.25), centro.y + Math.sin(t * 0.9 + i) * 0.25 + (i % 4 - 1.5) * 0.15, centro.z + Math.sin(a) * raio * 0.5);
+    m.rotation.set(t + i, t * 0.7 + i, 0);
+  });
+}
+var FOG0 = { c: S.cena.fog.color.clone(), n: S.cena.fog.near, f: S.cena.fog.far };
+function fedor(k) {
+  S.cena.fog.color.copy(FOG0.c).lerp(new Color(7828026), k);
+  S.cena.fog.near = lerp2(FOG0.n, 1.2, k);
+  S.cena.fog.far = lerp2(FOG0.f, 9, k);
+}
 var PUM = { [S.cena.uuid]: fazPum(S.cena, 70), [E.cena.uuid]: fazPum(E.cena) };
 var V3 = (x, y, z) => new Vector3(x, y, z);
 var _h = new Vector3();
@@ -39183,24 +39567,30 @@ var danca = (t, t0, desde = 3) => {
   anima(DR, [["SambaDance", t0, { desde }]], t);
 };
 var NPOS = V3(0.3, 0, -1.1);
+var EXN = "neutra";
 function neide(t, x, z, rot, seq, extra = {}) {
   NE.visible = true;
   NE.position.set(x, 0, z);
   NE.rotation.set(0, rot, 0);
-  anima(NE, seq, t, extra);
+  expressao(NE, EXN);
+  const micro = [Math.sin(t * 1.7) * 0.05 + bate(t) * 0.35, Math.sin(t * 0.9) * 0.14, Math.sin(t * 1.3) * 0.09];
+  const c = extra.cabeca ? extra.cabeca.map((v, i) => v + micro[i] * 0.5) : micro;
+  anima(NE, seq, t, { ...extra, cabeca: c });
   fecharMao(NE, 0.4);
 }
 var nOlhos = (t, tipo) => olhos(NE, pisca(t, 0.8) && tipo !== "fechado" ? "fechado" : tipo);
 var sentada = (t, t0 = -5) => [["Sitting", t0, { segure: true }]];
-function parentes(t, acordado = 0, seq = null) {
+function parentes(t, acordado = 0, seq = null, ex = null) {
+  ex = ex ?? (acordado > 0.5 ? "choque" : "sono");
   [[P1, -0.9], [P2, 0.95]].forEach(([p, x], i) => {
     p.visible = true;
     p.position.set(x, 0, -1.1);
     p.rotation.set(0, 0, 0);
     if (seq) anima(p, seq.map(([c, t0, o]) => [c, t0, { ...o, desde: (o?.desde ?? 0) + i * 2.3 }]), t);
     else anima(p, sentada(t), t, { cabeca: [0.9 - acordado * 0.9, Math.sin(t * 0.5 + i) * 0.1, 0], dy: 0.02 });
-    olhos(p, acordado > 0.5 ? pisca(t, i) ? "fechado" : "arregalado" : "fechado");
-    boca(p, acordado > 0.5 ? "aberta" : "meia");
+    expressao(p, ex);
+    olhos(p, ex === "sono" ? "fechado" : pisca(t, i * 1.3) ? "fechado" : "aberto");
+    boca(p, ex === "risada" ? Math.floor(t * 5 + i) % 2 ? "aberta" : "grito" : ex === "nojo" ? "fechada" : ex === "choque" ? "o" : "meia");
   });
 }
 function arvore(t, fala = 0, olho = "aberto", cai = 0, liga = 1) {
@@ -39230,11 +39620,11 @@ function nuvemPum(cena, o, idade, forca = 1, n = 12, dir = V3(0, 0.3, -1), semen
     m.visible = true;
     m.position.copy(o).add(dx);
     m.position.y += idade * 0.25;
-    m.scale.setScalar((0.08 + R() * 0.12) * forca * (0.4 + ease(k) * 1.4));
-    m.rotation.set(i, i * 2, idade);
+    m.scale.setScalar((0.08 + R() * 0.12) * forca * (0.4 + ease(k) * 1.4) * 2.6);
+    m.material.rotation = i + idade * 0.4;
+    m.material.opacity = 0.5 * (1 - clamp2((idade - 1.4) / 1.6)) * clamp2(idade * 6);
   }
   lista.used = u;
-  nuvemMat.opacity = 0.65 * (1 - clamp2((idade - 1.4) / 1.6));
 }
 var bunda = (bon) => {
   bon.updateMatrixWorld(true);
@@ -39263,35 +39653,38 @@ var reset = () => {
   S.hora.rotation.z = -2.2;
   S.minuto.rotation.z = -1;
   arvore(0);
-  pos.bloom.strength = 0.5;
+  pos.bloom.strength = 0.38;
+  fedor(0);
+  EXN = "neutra";
+  for (const k in MOL) MOL[k].forEach((m) => m.visible = false);
   const u = pos.fin.uniforms;
-  u.tom.value = 0.38;
-  u.desbota.value = 0.45;
-  u.sat.value = 1.1;
-  u.quente.value = 0.02;
-  u.vin.value = 0.5;
-  u.sharp.value = 0.35;
-  u.ca.value = 2.2;
-  u.barril.value = 0.09;
+  u.tom.value = 0.5;
+  u.desbota.value = 0.35;
+  u.sat.value = 0.84;
+  u.quente.value = 0.03;
+  u.vin.value = 0.55;
+  u.sharp.value = 0.12;
+  u.ca.value = 1.2;
+  u.barril.value = 0.04;
   u.onda.value = 0;
   u.whip.value = 0;
+  u.glitch.value = 0;
   u.flash.value = 0;
   u.psico.value = 0;
-  u.vhs.value = 0.7;
-  u.niveis.value = 22;
+  u.vhs.value = 0;
+  u.niveis.value = 255;
 };
 var meme = (forte = 1) => {
   const u = pos.fin.uniforms;
-  u.sat.value = 1.9;
-  u.sharp.value = 1.4;
-  u.ca.value = 8 * forte;
-  u.barril.value = 0.18;
-  u.psico.value = 0.5 * forte;
+  u.sat.value = 1.15;
+  u.sharp.value = 0.4;
+  u.ca.value = 5 * forte;
+  u.barril.value = 0.1;
+  u.psico.value = 0.15 * forte;
 };
 var sonho = (k = 1) => {
   const u = pos.fin.uniforms;
-  u.onda.value = 0.3 * k;
-  u.psico.value = Math.max(u.psico.value, 0.12 * k);
+  u.onda.value = 0.12 * k;
 };
 var em = (k, f) => T[k][0] + (T[k][1] - T[k][0]) * f;
 var S1B = em("s1", 0.42);
@@ -39315,12 +39708,14 @@ var COMIDAS = [["feijao", "FEIJ\xC3O", "#c08050"], ["farofa", "FAROFA", "#ffe090
 var PL = [
   // ===== GANCHO: a ceia dreamcore, a tia Neide sentada... PRRRT! =====
   [0, T.s1[0], S, (t, s) => {
+    EXN = t < T.pum0 ? "alivio" : t < T.pum0 + 0.32 ? "choque" : "culpada";
     neide(t, NPOS.x, NPOS.z, 0, sentada(t), { cabeca: [0.1, 0, 0] });
-    nOlhos(t, s > 0.25 ? "arregalado" : "meio");
-    boca(NE, s > 0.3 ? "o" : "fechada");
+    nOlhos(t, "aberto");
+    boca(NE, EXN === "choque" ? "o" : "fechada");
     parentes(t);
+    fedor(clamp2((t - T.pum0) * 1.2) * 0.45);
     nuvemPum(S.cena, bunda(NE).add(V3(0, 0.1, 0)), t - T.pum0, 0.6, 14, V3(0, 0.6, 0.6));
-    S.verde.intensity = t > T.pum0 ? 0.8 : 0;
+    S.verde.intensity = t > T.pum0 ? 0.25 : 0;
     if (t < T.pum0) mira(V3(0.9, 1.55, 1.9), V3(0.3, 1.05, -0.9), 50, s, 0.5);
     else {
       const h = cabeca(NE);
@@ -39338,12 +39733,14 @@ var PL = [
   }],
   // a tia Neide de CARETA, culpada, com a nuvem verde subindo e os parentes acordando
   [S1B, S1C, S, (t, s) => {
+    EXN = "culpada";
     neide(t, NPOS.x, NPOS.z, 0, sentada(t), { cabeca: [0.05, Math.sin(t * 9) * 0.15, 0] });
-    nOlhos(t, "arregalado");
-    boca(NE, "meia");
-    parentes(t, 1);
+    nOlhos(t, "aberto");
+    boca(NE, "fechada");
+    parentes(t, 1, null, "nojo");
+    fedor(0.55);
     nuvemPum(S.cena, bunda(NE).add(V3(0, 0.1, 0)), 0.9 + s * 0.6, 0.9, 20, V3(0, 0.8, 0.4));
-    S.verde.intensity = 0.9;
+    S.verde.intensity = 0.3;
     deFrente(NE, lerp2(1.1, 1.3, s), 0.15, 0, 44, s, 1.4, -0.12, Math.sin(t * 2) * 0.08);
     sonho(0.6);
   }],
@@ -39360,6 +39757,7 @@ var PL = [
   }],
   // "Todo mundo peida." — a família dormindo na mesa soltando nuvenzinhas
   [N1A, N1B, S, (t, s) => {
+    EXN = "alivio";
     neide(t, NPOS.x, NPOS.z, 0, sentada(t));
     nOlhos(t, "meio");
     boca(NE, "fechada");
@@ -39370,9 +39768,10 @@ var PL = [
   }],
   // "Em média, quinze vezes por dia." — a tia de corpo inteiro, contador ×15
   [N1B, T.boom, S, (t, s) => {
-    neide(t, NPOS.x, NPOS.z, 0, sentada(t));
+    EXN = "risada";
+    neide(t, NPOS.x, NPOS.z, 0, sentada(t), { cabeca: [0.1 + Math.abs(Math.sin(t * 11)) * 0.12, 0, 0] });
     nOlhos(t, "aberto");
-    boca(NE, "meia");
+    boca(NE, Math.floor(t * 7) % 2 ? "aberta" : "grito");
     parentes(t);
     const k = Math.min(15, Math.floor(s / (T.boom - N1B - 0.2) * 15));
     for (let i = 0; i < Math.min(k, 6); i++) nuvemPum(S.cena, bunda(NE).add(V3(0, 0.1, 0)), (s * 1.3 + i * 0.25) % 1.2, 0.25, 2, V3(0, 0.6, 0.4), i);
@@ -39388,15 +39787,17 @@ var PL = [
   }, 1.1],
   // ===== "Essa é a tia Neide." — ela levanta e dá TCHAU =====
   [T.n2[0], N2A, S, (t, s) => {
+    EXN = "careta";
     neide(t, NPOS.x, -1.25, 0, [["Wave", T.n2[0] - 0.2]]);
     nOlhos(t, "aberto");
-    boca3(NE, t, 0.6);
+    boca(NE, "fechada");
     parentes(t);
     deFrente(NE, lerp2(3.3, 2.9, ease(s / 1.5)), 0.15, 0.1, 44, s, 1, -0.35);
     sonho(0.3);
   }],
   // "Na ceia, ela comeu feijão, farofa, arroz com passas..." — câmera passeia pela mesa
   [N2A, N2B, S, (t, s) => {
+    EXN = "alivio";
     neide(t, NPOS.x, NPOS.z, 0, sentada(t));
     nOlhos(t, "meio");
     boca(NE, Math.floor(t * 5) % 2 ? "aberta" : "fechada");
@@ -39408,12 +39809,13 @@ var PL = [
   }],
   // "...e três pratos de pavê." — comendo sem parar
   [N2B, T.n3[0], S, (t, s) => {
+    EXN = "risada";
     neide(t, NPOS.x, NPOS.z, 0, sentada(t));
     const Jn = NE.userData.J;
     Jn.ombrod.rotation.set(-1.3 + Math.max(0, Math.sin(t * 9)) * 0.4, 0, -0.3);
     Jn.cotd.rotation.set(-1.9, 0, 0);
-    boca(NE, Math.floor(t * 6) % 2 ? "aberta" : "fechada");
-    nOlhos(t, "fechado");
+    boca(NE, Math.floor(t * 6) % 2 ? "aberta" : "meia");
+    nOlhos(t, "aberto");
     parentes(t);
     deFrente(NE, 2.3, -0.2, 0.3, 44, s, 1.2, -0.25);
   }],
@@ -39525,6 +39927,7 @@ var PL = [
   }],
   // ===== "E a uva-passa?" — o arroz com passas de pertinho =====
   [T.n5[0], N5A, S, (t, s) => {
+    EXN = "desconfiada";
     neide(t, NPOS.x, NPOS.z, 0, sentada(t));
     parentes(t);
     const a = S.comida.arroz.getWorldPosition(V3(0, 0, 0));
@@ -39540,6 +39943,7 @@ var PL = [
   // ===== "Meia-noite." — o relógio bate DONG =====
   [T.n6[0], N6A, S, (t, s) => {
     parentes(t);
+    EXN = "sono";
     neide(t, NPOS.x, NPOS.z, 0, sentada(t));
     const k = seg(s, 0, 0.5);
     S.hora.rotation.z = lerp2(-2.2, 0, k);
@@ -39557,39 +39961,49 @@ var PL = [
     J.ombrod.rotation.set(-1.2, 0, -0.6);
     J.cote.rotation.set(-0.3, 0, 0);
     J.cotd.rotation.set(-0.3, 0, 0);
+    EXN = "risada";
+    expressao(NE, EXN);
     nOlhos(t, "aberto");
     boca(NE, "aberta");
     deFrente(NE, 3.2, 0.2, 0.15, 46, s, 0.6, -0.35);
   }],
+  // close da cara de ESFORÇO... e de ALÍVIO (micro-expressão do segundo do peido)
   // ===== PRRRRRRRRRT!!! — o peidão da meia-noite enche a sala =====
   [T.pum1, T.k1[0], S, (t, s) => {
-    parentes(t, 1, [["Standing", N6A - 0.5, { segure: true }]]);
+    parentes(t, 1, [["Standing", N6A - 0.5, { segure: true }]], s > 0.5 ? "nojo" : "choque");
+    EXN = s < 0.55 ? "esforco" : "alivio";
     neide(t, -1, 1, 0.3, [["Jump", T.pum1 - 0.2, { segure: true }]]);
-    nOlhos(t, "fechado");
-    boca(NE, "o");
+    nOlhos(t, s < 0.55 ? "aberto" : "meio");
+    boca(NE, s < 0.55 ? "fechada" : "meia");
+    fedor(clamp2(s * 1.5));
     nuvemPum(S.cena, bunda(NE).add(V3(0, 0.1, 0)), s * 0.9, 2.6, 60, V3(0, 0.3, 0.8));
-    S.verde.intensity = 4;
+    S.verde.intensity = 1.2;
     S.lustre.intensity = 2.2 * (Math.sin(t * 40) > 0 ? 1 : 0.3);
     arvore(t, 0, "arregalado");
-    mira(V3(-0.3, 1.6, 4.6), V3(-0.8, 1, 0.5), 54, s, 6 * (1 - seg(s, 0.4, 1.4)));
+    if (s < 0.55) mira(V3(-0.3, 1.6, 4.6), V3(-0.8, 1, 0.5), 54, s, 6 * (1 - seg(s, 0.4, 1.4)));
+    else deFrente(NE, 1, 0.15, 0.03, 48, s, 2.5, -0.08);
     meme(0.8);
     pos.fin.uniforms.onda.value = 1;
     pos.fin.uniforms.quente.value = -0.05;
   }],
   // "NÃO FUI EU! FOI A ÁRVORE!" — a tia apontando pra árvore
   [T.k1[0], T.m2[0], S, (t, s) => {
-    parentes(t, 1, [["Standing", N6A - 0.5, { segure: true }]]);
+    parentes(t, 1, [["Standing", N6A - 0.5, { segure: true }]], "nojo");
+    EXN = bate(t) > 0.22 ? "choque" : t < em("k1", 0.5) ? "culpada" : "desconfiada";
     neide(t, -1, 1, 0.45, [["No", T.k1[0] - 0.2]]);
+    fedor(0.9);
+    moleculas(S.cena, cabeca(NE).add(V3(0.2, -0.2, 0.3)), t, 0.7, 6);
     if (t > em("k1", 0.5)) {
       const J = NE.userData.J;
       J.ombrod.rotation.set(-1.5, 0, -1);
       J.cotd.rotation.set(0, 0, 0);
     }
-    nOlhos(t, "arregalado");
+    nOlhos(t, "aberto");
     boca3(NE, t, 1.2);
     nuvemPum(S.cena, V3(0, 1.2, 0), 1.6 + s * 0.2, 2.2, 30, V3(0.3, 0.2, 0.5));
-    S.verde.intensity = 2;
-    deFrente(NE, 3, -0.3, 0.15, 46, s, 1.2, -0.3);
+    S.verde.intensity = 0.6;
+    if (t < em("k1", 0.5)) deFrente(NE, 1.2, -0.2, 0.04, 46, s, 1.8, -0.1, Math.sin(t * 3) * 0.06);
+    else deFrente(NE, 2.7, -0.3, 0.15, 46, s, 1.2, -0.3);
     meme(0.3);
   }],
   // a árvore: "EITA, QUE FEDÔ!" ...e desmaia, cai no chão (PLOFT só aqui dentro)
@@ -39597,7 +40011,8 @@ var PL = [
     const cai = seg(t, T.m2[1] + 0.05, T.m2[1] + 0.45);
     arvore(t, t < T.m2[1] ? env(t) * 1.3 : 0, t < T.m2[1] ? "arregalado" : "fechado", cai, cai < 0.5 ? 1 : 0);
     nuvemPum(S.cena, V3(1.6, 1, -1), 1.7 + s * 0.2, 1.6, 20, V3(0.3, 0.1, 0));
-    S.verde.intensity = 1.5;
+    S.verde.intensity = 0.5;
+    fedor(0.75);
     const h = AR.position.clone().add(V3(cai * 0.8, 1.4 - cai * 1.1, 0));
     mira(V3(h.x - 1.2, 1.5 - cai * 0.4, h.z + 3.4), h, 48, s, 0.8 + cai * 3);
     pos.fin.uniforms.psico.value = 0.3;
@@ -39611,6 +40026,7 @@ var PL = [
     doutorFala(t, N7A, ["agree", "headShake", "Yes"], 1.3);
     rostoDr(t);
     const q = D.quadro.position;
+    moleculas(D.cena, q.clone().add(V3(0.2, 0, 1.2)), t, 0.55, 8);
     mira(V3(q.x + 0.2, q.y, q.z + 2.3), V3(q.x, q.y - 0.05, q.z), 40, s, 0.4);
   }],
   // ===== "OVO PODREEE!" (coral) — doutor dançando / ovo podre gigante na ceia =====
@@ -39620,13 +40036,15 @@ var PL = [
     sonho(0.4);
   }],
   [S3B, T.n8[0], S, (t, s) => {
-    parentes(t, 1, [["Standing", N6A - 0.5, { segure: true }]]);
+    parentes(t, 1, [["Standing", N6A - 0.5, { segure: true }]], "nojo");
+    fedor(0.6);
+    moleculas(S.cena, V3(0, 1.4, 0.2), t, 0.8, 10);
     OVO.visible = true;
     OVO.position.set(0, 1.35 + Math.sin(t * 2) * 0.08, -0.3);
     OVO.rotation.set(0, t, Math.sin(t * 3) * 0.2);
     OVO.userData.anima(t);
     nuvemPum(S.cena, V3(0, 1.4, -0.3), s * 1.2 % 1.5, 0.9, 12, V3(0, 0.4, 0.3));
-    mira(V3(0.3, 1.5, 2), V3(0, 1.3, -0.3), 44, s, 1.2);
+    mira(V3(0.3, 1.6, 2.9), V3(0, 1.3, -0.3), 46, s, 1.2);
     sonho(0.6);
     pos.fin.uniforms.psico.value = 0.4;
   }],
@@ -39637,10 +40055,11 @@ var PL = [
   }],
   // "Então, nesse Natal..." — a tia olha pra câmera, sem graça
   [N8A, N8B, S, (t, s) => {
+    EXN = "culpada";
     neide(t, 0.2, 0.9, 0, [["sad_pose", N8A]]);
-    nOlhos(t, "meio");
+    nOlhos(t, "aberto");
     boca(NE, "fechada");
-    parentes(t, 1, [["Standing", N6A - 0.5, { segure: true }]]);
+    parentes(t, 1, [["Standing", N6A - 0.5, { segure: true }]], "desconfiada");
     deFrente(NE, lerp2(3.2, 2.8, ease(s / 1.5)), 0.7, 0.15, 44, s, 0.8, -0.3);
   }],
   // "...peida lá fora, tia Neide." — ela sai pela porta brilhante... e a nuvem volta
@@ -39650,6 +40069,7 @@ var PL = [
     neide(t, lerp2(-1.9, p.x, k), lerp2(0.5, p.z - 0.2, k), Math.PI - 0.1, [["Walking", N8B]]);
     NE.visible = k < 1;
     nuvemPum(S.cena, V3(p.x, 1, p.z + 0.2), s - 1.45, 1.8, 30, V3(0, 0.2, 1.2));
+    fedor(clamp2((s - 1.45) * 1.5) * 0.6);
     mira(V3(p.x + 1.4, 1.5, p.z + 4.2), V3(p.x, 1, p.z), 46, s, 1 + (s > 1.45 ? 3 * (1 - seg(s, 1.45, 2.2)) : 0));
   }],
   // ===== "FELIZ NATAAAL!" (coral) — o doutor sambando / a família toda dançando na ceia =====
@@ -39659,10 +40079,11 @@ var PL = [
     pos.fin.uniforms.psico.value = 0.4;
   }],
   [S4B, T.fim + 1, S, (t, s) => {
+    EXN = "risada";
     neide(t, 0.3, 0.95, 0, [["SambaDance", S4B, { desde: 9 }]]);
-    nOlhos(t, "fechado");
+    nOlhos(t, "aberto");
     boca(NE, "aberta");
-    parentes(t, 1, [["SambaDance", S4B, { desde: 9.5 }]]);
+    parentes(t, 1, [["SambaDance", S4B, { desde: 9.5 }]], "risada");
     arvore(t, 0.3 + Math.sin(t * 8) * 0.3, "aberto");
     AR.userData.corpo.rotation.z = Math.sin(t * 6) * 0.08;
     voa(Math.max(0, s - 1.6), T.fim - S4B - 1.6, [0.4, 1.5, 4.6], [0.4, 3, 6], [0.3, 0.95, -0.2], [0.4, 2.2, -2.4], 50);
@@ -39722,20 +40143,75 @@ function cantado(txt, t, a, b, y, cor) {
   textoPixel(ov, txt, 0, 0, 22, 5.6, cor);
   ov.restore();
 }
+var LEG = [];
+{
+  const txt = Object.fromEntries(falas_default.map((f) => [f.id, f.texto.replace(/\[[^\]]*\]/g, "").trim()]));
+  txt.m1 = "\xC9 o qu\xEA?!";
+  txt.m2 = "Eita, que fed\xF4!";
+  for (const id of ["n1", "n2", "n3", "n4", "n5", "n6", "k1", "m1", "m2", "n7", "n8"]) {
+    if (!T[id] || !txt[id]) continue;
+    const ws = txt[id].split(/\s+/).filter(Boolean);
+    const tot = ws.reduce((a, w) => a + w.length + 2, 0);
+    let acc = T[id][0];
+    const d = T[id][1] - T[id][0];
+    for (const w of ws) {
+      const dd = d * (w.length + 2) / tot;
+      LEG.push([acc, acc + dd, w.toLowerCase()]);
+      acc += dd;
+    }
+  }
+}
+function legenda(t) {
+  const L = LEG.find((l) => t >= l[0] && t < l[1] + 0.05);
+  if (!L) return;
+  const k = ease(clamp2((t - L[0]) / 0.07));
+  ov.save();
+  ov.translate(W / 2, 1235);
+  ov.scale(0.85 + 0.15 * k, 0.85 + 0.15 * k);
+  ov.font = 'italic bold 66px "Liberation Sans", Arial, sans-serif';
+  ov.textAlign = "center";
+  ov.textBaseline = "middle";
+  ov.lineJoin = "round";
+  ov.lineWidth = 12;
+  ov.strokeStyle = "#0b2350";
+  ov.strokeText(L[2], 0, 0);
+  ov.fillStyle = "#a9dcff";
+  ov.fillText(L[2], 0, 0);
+  ov.restore();
+}
+function caixaPov(t) {
+  if (t > T.n2[0]) return;
+  ov.save();
+  ov.font = '600 50px "Liberation Sans", Arial, sans-serif';
+  ov.textAlign = "center";
+  ov.textBaseline = "middle";
+  const l1 = "pov: ceia de natal", l2 = "na casa da tia";
+  const w1 = ov.measureText(l1).width + 44, w2 = ov.measureText(l2).width + 44;
+  ov.fillStyle = "#fff";
+  const rr = (x, y, w, h) => {
+    ov.beginPath();
+    ov.roundRect(x, y, w, h, 14);
+    ov.fill();
+  };
+  rr(W / 2 - w1 / 2, 120, w1, 70);
+  rr(W / 2 - w2 / 2, 184, w2, 70);
+  ov.fillStyle = "#111";
+  ov.fillText(l1, W / 2, 157);
+  ov.fillText(l2, W / 2, 221);
+  ov.restore();
+}
 function overlay(t) {
   ov.clearRect(0, 0, W, H);
-  ov.imageSmoothingEnabled = false;
+  ov.imageSmoothingEnabled = true;
+  caixaPov(t);
   ov.drawImage(graos[Math.floor(t * 24) % 4], 0, 0, W, H);
   if (t > T.s1[0] - 0.1 && t < T.s1[1] + 0.15) {
     const b = 1 + Math.max(0, Math.sin(t * 9.6)) ** 6 * 0.06;
     ov.save();
     ov.translate(W / 2, 0);
     ov.scale(b, b);
-    textoPixel(ov, "VOC\xCA J\xC1", 6, 216, 18, 7, "#000");
-    textoPixel(ov, "VOC\xCA J\xC1", 0, 210, 18, 7, "#ffffff");
-    textoPixel(ov, "PEIDOU", 8, 348, 22, 9, "#000");
-    textoPixel(ov, "PEIDOU", 0, 340, 22, 9, "#9ae040");
-    textoPixel(ov, "NA CEIA?", 8, 508, 20, 8, "#000");
+    textoPixel(ov, "VOC\xCA J\xC1", 0, 300, 18, 7, "#ffffff");
+    textoPixel(ov, "PEIDOU", 0, 385, 22, 9, "#c8e040");
     textoPixel(ov, "NA CEIA?", 0, 500, 20, 8, "#ff5060");
     ov.restore();
   }
@@ -39804,6 +40280,7 @@ function overlay(t) {
   onoma("SEGURAR N\xC3O ADIANTA", W / 2, 340, 11, 4.4, "#ffffff", T.n8[0] + 1, t, N8A - T.n8[0] - 1, 0.03);
   onoma("L\xC1 FORA, TIA!", W / 2, 1480, 16, 6.5, "#ff7ab8", N8B + 0.3, t, T.s4[0] - N8B - 0.3, -0.05);
   if (t > T.s4[0] && t < T.s4[1] + 0.4) cantado("FELIZ NATAAAL", t, T.s4[0], T.s4[1] + 0.2, t < S4B ? 360 : 1640, "#ff5060");
+  legenda(t);
   const f = Math.max(clamp2(1 - t / 0.12), clamp2((t - (T.fim - 0.8)) / 0.8));
   if (f > 0) {
     ov.fillStyle = `rgba(0,0,0,${f})`;
@@ -39827,8 +40304,11 @@ window.__seek = async (t) => {
     E.lanterna.intensity = 2.2;
   }
   luzRosto.position.copy(cam.position).add(V3(0.2, 0.3, 0));
+  luzRosto.intensity = 0.9;
+  luzRosto.distance = 5;
   D.rostoL.position.copy(cam.position).add(V3(0.3, 0.3, 0));
-  for (const c of T.cortes) if (t >= c && t < c + 0.14) pos.fin.uniforms.whip.value = 1 - (t - c) / 0.14;
+  pos.fin.uniforms.psico.value *= 0.35;
+  for (const c of T.cortes) if (t >= c - 0.03 && t < c + 0.16) pos.fin.uniforms.glitch.value = 1 - Math.abs(t - c) / 0.16;
   pos.fin.uniforms.tempo.value = t;
   r.toneMappingExposure = pl[4] ?? (Cn === E ? 0.85 : Cn === S ? 1 : 1.05);
   pos.render(Cn.cena, cam);

@@ -8,19 +8,20 @@ import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 
 const Final = {
-  uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(1080, 1920) }, ca: { value: 5.0 }, sharp: { value: 0.6 }, vin: { value: 0.45 }, sat: { value: 1.35 }, quente: { value: 0.0 }, barril: { value: 0.14 }, onda: { value: 0.0 }, tempo: { value: 0 }, whip: { value: 0 }, flash: { value: 0 }, psico: { value: 0 }, vhs: { value: 0.6 }, niveis: { value: 22 }, tom: { value: 0 }, desbota: { value: 0 }, sombraCor: { value: new THREE.Vector3(0.05, 0.24, 0.3) }, luzCor: { value: new THREE.Vector3(1.0, 0.72, 0.38) } },
+  uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(1080, 1920) }, ca: { value: 5.0 }, sharp: { value: 0.6 }, vin: { value: 0.45 }, sat: { value: 1.35 }, quente: { value: 0.0 }, barril: { value: 0.14 }, onda: { value: 0.0 }, tempo: { value: 0 }, whip: { value: 0 }, flash: { value: 0 }, psico: { value: 0 }, vhs: { value: 0.6 }, niveis: { value: 22 }, tom: { value: 0 }, desbota: { value: 0 }, glitch: { value: 0 }, sombraCor: { value: new THREE.Vector3(0.22, 0.26, 0.1) }, luzCor: { value: new THREE.Vector3(1.0, 0.86, 0.6) } },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
   fragmentShader: `
-    uniform sampler2D tDiffuse; uniform vec2 res; uniform float ca, sharp, vin, sat, quente, barril, onda, tempo, whip, flash, psico, vhs, niveis, tom, desbota; uniform vec3 sombraCor, luzCor; varying vec2 vUv;
+    uniform sampler2D tDiffuse; uniform vec2 res; uniform float ca, sharp, vin, sat, quente, barril, onda, tempo, whip, flash, psico, vhs, niveis, tom, desbota, glitch; uniform vec3 sombraCor, luzCor; varying vec2 vUv;
     vec3 gira(vec3 c, float a){ const vec3 k = vec3(0.57735); float co = cos(a); return c * co + cross(k, c) * sin(a) + k * dot(k, c) * (1.0 - co); }
     void main(){
       vec2 c0 = vUv - 0.5; float d0 = dot(c0, c0);
       vec2 uv = 0.5 + c0 * (1.0 - barril + barril * d0 * 2.0);
       uv.x += vhs * 0.0016 * sin(uv.y * 90.0 + tempo * 7.0) + vhs * 0.003 * step(0.985, fract(uv.y * 3.0 - tempo * 0.35));
+      if (glitch > 0.0) { float b = floor(uv.y * 22.0 + floor(tempo * 30.0) * 7.0); float h = fract(sin(b * 12.9898) * 43758.5453); uv.x += (h - 0.5) * 0.12 * glitch * step(0.45, fract(h * 7.3)); }
       uv += onda * vec2(sin(uv.y * 18.0 + tempo * 3.0), cos(uv.x * 14.0 + tempo * 2.3)) * 0.01;
       vec2 vUv = uv;
       vec2 c = vUv - 0.5; float d = length(c);
-      vec2 off = c * ca * (0.4 + d * 1.6) / res * 2.0;
+      vec2 off = c * (ca + glitch * 30.0) * (0.4 + d * 1.6) / res * 2.0;
       vec3 col;
       col.r = texture2D(tDiffuse, vUv + off).r;
       col.g = texture2D(tDiffuse, vUv).g;

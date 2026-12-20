@@ -3,7 +3,7 @@
 // jantar de Natal dreamcore anos 90 (ceia.js) + intestino psicodélico com as bactérias dançando.
 // Bonecos com animações prontas (anima.js); dança nas partes cantadas; corpo inteiro na tela.
 import * as THREE from "three";
-import { W, H, seg, lerp, ease, clamp, rng, textoPixel, padraoLiso, tex, mat, esfera, cyl } from "../../ps1b/src/motor.js";
+import { W, H, seg, lerp, ease, clamp, rng, padraoLiso, tex, mat, esfera, cyl } from "../../ps1b/src/motor.js";
 import { olhos, boca, fecharMao, segura } from "../../ps1b/src/boneco.js";
 import { criaPos } from "./pos.js";
 import { criaEstomago, quadroEstomago } from "../../chiclete/src/estomago.js";
@@ -13,6 +13,16 @@ import { criaEmo } from "../../chiclete/src/emo.js";
 import { criaBacterias } from "./props.js";
 import { carregaAnimacoes, poseSeq, aplicaPose } from "./anima.js";
 import { ENV, T } from "../cena/dados.js";
+import { expressao } from "./rostofoto.js";
+import FALAS from "../falas.json";
+// texto limpo (fonte sem serifa grossa com contorno, estilo TikTok da referência) no lugar da fonte de pixel
+function textoPixel(g, str, x, y, px, esc, cor = "#fff") {
+  const sz = Math.round(px * esc * 0.62); g.save(); g.font = `bold ${sz}px "Liberation Sans", Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "top";
+  if (cor === "#000") { g.fillStyle = "rgba(0,0,0,0.5)"; g.fillText(str, x, y); }
+  else if (cor === "#111") { g.fillStyle = cor; g.fillText(str, x, y); }
+  else { g.lineJoin = "round"; g.lineWidth = Math.max(4, sz * 0.16); g.strokeStyle = "#0c0c0c"; g.strokeText(str, x, y); g.fillStyle = cor; g.fillText(str, x, y); }
+  g.restore();
+}
 
 padraoLiso(true);
 const DUR = T.fim, RW = W / 2, RH = H / 2;
@@ -57,8 +67,20 @@ function cocoMini(t, esc = 1, dancando = true, t0 = 0) {
 }
 const alvoE = (alt = 0.38) => E.chiclete.position.clone().add(V3(0, alt, 0));
 E.chiclete.material = E.chiclete.material.clone(); E.chiclete.material.color.setHex(0x6a2a18); E.chiclete.material.emissive.setHex(0x1a0804); E.chiclete.scale.set(1.3, 0.8, 0.9);
-const nuvemMat = new THREE.MeshLambertMaterial({ color: 0x9ad040, emissive: 0x3a6a08, transparent: true, opacity: 0.6, flatShading: true });
-const fazPum = (cena, n = 40) => Array.from({ length: n }, () => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 0), nuvemMat); m.visible = false; cena.add(m); return m; });
+const fumTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"); const R = rng(77);
+  for (let i = 0; i < 16; i++) { const x = 32 + (R() - 0.5) * 24, y = 32 + (R() - 0.5) * 24, rr = 9 + R() * 14; const gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, "rgba(255,255,255,0.45)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const fazPum = (cena, n = 40) => Array.from({ length: n }, () => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: fumTex, color: 0xc4c25a, transparent: true, opacity: 0.6, depthWrite: false })); m.visible = false; cena.add(m); return m; });
+// moléculas de H2S (enxofre amarelo + 2 hidrogênios brancos), como as bolinhas da referência
+const molM = [mat(null, 0xf0d020, { emissive: 0x403000 }), mat(null, 0xf4f4f4)];
+const fazMol = (cena, n) => Array.from({ length: n }, () => { const g = new THREE.Group(); esfera(0.05, 12, 9, molM[0], 0, 0, 0, g);
+  for (const s of [-1, 1]) { esfera(0.03, 10, 8, molM[1], s * 0.055, -0.04, 0, g); const b = cyl(0.008, 0.008, 0.05, 5, molM[1], s * 0.03, -0.02, 0, g); b.rotation.z = s * 0.9; }
+  g.visible = false; cena.add(g); return g; });
+const MOL = { [S.cena.uuid]: fazMol(S.cena, 10), [D.cena.uuid]: fazMol(D.cena, 10) };
+function moleculas(cena, centro, t, raio = 0.6, n = 8) { MOL[cena.uuid].forEach((m, i) => { m.visible = i < n; const a = t * (0.5 + i * 0.07) + i * 2.1;
+  m.position.set(centro.x + Math.cos(a) * raio * (0.6 + (i % 3) * 0.25), centro.y + Math.sin(t * 0.9 + i) * 0.25 + (i % 4 - 1.5) * 0.15, centro.z + Math.sin(a) * raio * 0.5); m.rotation.set(t + i, t * 0.7 + i, 0); }); }
+const FOG0 = { c: S.cena.fog.color.clone(), n: S.cena.fog.near, f: S.cena.fog.far };
+function fedor(k) { S.cena.fog.color.copy(FOG0.c).lerp(new THREE.Color(0x77723a), k); S.cena.fog.near = lerp(FOG0.n, 1.2, k); S.cena.fog.far = lerp(FOG0.f, 9, k); }
 const PUM = { [S.cena.uuid]: fazPum(S.cena, 70), [E.cena.uuid]: fazPum(E.cena) };
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -105,14 +127,21 @@ const danca = (t, t0, desde = 3) => { D.modo = "canta"; anima(DR, [["SambaDance"
 
 // ---------- tia Neide, parentes, árvore ----------
 const NPOS = V3(0.3, 0, -1.1);
-function neide(t, x, z, rot, seq, extra = {}) { NE.visible = true; NE.position.set(x, 0, z); NE.rotation.set(0, rot, 0); anima(NE, seq, t, extra); fecharMao(NE, 0.4); }
+let EXN = "neutra";
+function neide(t, x, z, rot, seq, extra = {}) { NE.visible = true; NE.position.set(x, 0, z); NE.rotation.set(0, rot, 0); expressao(NE, EXN);
+  // micro-expressões: cabeça que balança, inclina e acena junto com as sílabas da narração
+  const micro = [Math.sin(t * 1.7) * 0.05 + bate(t) * 0.35, Math.sin(t * 0.9) * 0.14, Math.sin(t * 1.3) * 0.09];
+  const c = extra.cabeca ? extra.cabeca.map((v, i) => v + micro[i] * 0.5) : micro;
+  anima(NE, seq, t, { ...extra, cabeca: c }); fecharMao(NE, 0.4); }
 const nOlhos = (t, tipo) => olhos(NE, pisca(t, 0.8) && tipo !== "fechado" ? "fechado" : tipo);
 const sentada = (t, t0 = -5) => [["Sitting", t0, { segure: true }]];
-function parentes(t, acordado = 0, seq = null) {
+function parentes(t, acordado = 0, seq = null, ex = null) {
+  ex = ex ?? (acordado > 0.5 ? "choque" : "sono");
   [[P1, -0.9], [P2, 0.95]].forEach(([p, x], i) => { p.visible = true; p.position.set(x, 0, -1.1); p.rotation.set(0, 0, 0);
     if (seq) anima(p, seq.map(([c, t0, o]) => [c, t0, { ...o, desde: (o?.desde ?? 0) + i * 2.3 }]), t);
     else anima(p, sentada(t), t, { cabeca: [0.9 - acordado * 0.9, Math.sin(t * 0.5 + i) * 0.1, 0], dy: 0.02 });
-    olhos(p, acordado > 0.5 ? (pisca(t, i) ? "fechado" : "arregalado") : "fechado"); boca(p, acordado > 0.5 ? "aberta" : "meia"); });
+    expressao(p, ex); olhos(p, ex === "sono" ? "fechado" : pisca(t, i * 1.3) ? "fechado" : "aberto");
+    boca(p, ex === "risada" ? (Math.floor(t * 5 + i) % 2 ? "aberta" : "grito") : ex === "nojo" ? "fechada" : ex === "choque" ? "o" : "meia"); });
 }
 function arvore(t, fala = 0, olho = "aberto", cai = 0, liga = 1) {
   AR.visible = true; AR.userData.fala(fala); AR.userData.olhos(olho === "aberto" && pisca(t, 0.4) ? "fechado" : olho, t); AR.userData.piscaLuz(t, liga);
@@ -128,9 +157,10 @@ function nuvemPum(cena, o, idade, forca = 1, n = 12, dir = V3(0, 0.3, -1), semen
     const m = lista[u]; const k = clamp(idade / (0.6 + R() * 0.6));
     const dx = V3((R() - 0.5) * 1.4, R() * 0.9 + 0.2, (R() - 0.5) * 1.4).add(dir.clone().multiplyScalar(0.8)).multiplyScalar(forca * ease(k) * 0.9);
     m.visible = true; m.position.copy(o).add(dx); m.position.y += idade * 0.25;
-    m.scale.setScalar((0.08 + R() * 0.12) * forca * (0.4 + ease(k) * 1.4)); m.rotation.set(i, i * 2, idade);
+    m.scale.setScalar((0.08 + R() * 0.12) * forca * (0.4 + ease(k) * 1.4) * 2.6); m.material.rotation = i + idade * 0.4;
+    m.material.opacity = 0.5 * (1 - clamp((idade - 1.4) / 1.6)) * clamp(idade * 6);
   }
-  lista.used = u; nuvemMat.opacity = 0.65 * (1 - clamp((idade - 1.4) / 1.6));
+  lista.used = u;
 }
 const bunda = (bon) => { bon.updateMatrixWorld(true); const p = bon.userData.J.quadril.getWorldPosition(V3(0, 0, 0)); return p.addScaledVector(frente(bon), -0.2); };
 
@@ -139,11 +169,11 @@ const reset = () => {
   NE.visible = false; P1.visible = false; P2.visible = false; OVO.visible = false; passa.position.y = -10;
   bacs.forEach((b) => (b.position.y = -10)); E.chiclete.visible = false; COCO.visible = false; MINI.visible = false; DR.scale.setScalar(1); pilula.position.y = -10; D.modo = "fala"; S.verde.intensity = 0; S.lustre.intensity = 2.2;
   S.hora.rotation.z = -2.2; S.minuto.rotation.z = -1.0; arvore(0);
-  pos.bloom.strength = 0.5;
-  const u = pos.fin.uniforms; u.tom.value = 0.38; u.desbota.value = 0.45; u.sat.value = 1.1; u.quente.value = 0.02; u.vin.value = 0.5; u.sharp.value = 0.35; u.ca.value = 2.2; u.barril.value = 0.09; u.onda.value = 0; u.whip.value = 0; u.flash.value = 0; u.psico.value = 0; u.vhs.value = 0.7; u.niveis.value = 22;
+  pos.bloom.strength = 0.38; fedor(0); EXN = "neutra"; for (const k in MOL) MOL[k].forEach((m) => (m.visible = false));
+  const u = pos.fin.uniforms; u.tom.value = 0.5; u.desbota.value = 0.35; u.sat.value = 0.84; u.quente.value = 0.03; u.vin.value = 0.55; u.sharp.value = 0.12; u.ca.value = 1.2; u.barril.value = 0.04; u.onda.value = 0; u.whip.value = 0; u.glitch.value = 0; u.flash.value = 0; u.psico.value = 0; u.vhs.value = 0; u.niveis.value = 255;
 };
-const meme = (forte = 1) => { const u = pos.fin.uniforms; u.sat.value = 1.9; u.sharp.value = 1.4; u.ca.value = 8 * forte; u.barril.value = 0.18; u.psico.value = 0.5 * forte; };
-const sonho = (k = 1) => { const u = pos.fin.uniforms; u.onda.value = 0.3 * k; u.psico.value = Math.max(u.psico.value, 0.12 * k); };
+const meme = (forte = 1) => { const u = pos.fin.uniforms; u.sat.value = 1.15; u.sharp.value = 0.4; u.ca.value = 5 * forte; u.barril.value = 0.1; u.psico.value = 0.15 * forte; };
+const sonho = (k = 1) => { const u = pos.fin.uniforms; u.onda.value = 0.12 * k; };
 
 const em = (k, f) => T[k][0] + (T[k][1] - T[k][0]) * f;
 const S1B = em("s1", 0.42), S1C = em("s1", 0.72);
@@ -161,40 +191,40 @@ const COMIDAS = [["feijao", "FEIJÃO", "#c08050"], ["farofa", "FAROFA", "#ffe090
 
 const PL = [
   // ===== GANCHO: a ceia dreamcore, a tia Neide sentada... PRRRT! =====
-  [0, T.s1[0], S, (t, s) => { neide(t, NPOS.x, NPOS.z, 0, sentada(t), { cabeca: [0.1, 0, 0] }); nOlhos(t, s > 0.25 ? "arregalado" : "meio"); boca(NE, s > 0.3 ? "o" : "fechada"); parentes(t);
-    nuvemPum(S.cena, bunda(NE).add(V3(0, 0.1, 0)), t - T.pum0, 0.6, 14, V3(0, 0.6, 0.6)); S.verde.intensity = t > T.pum0 ? 0.8 : 0;
+  [0, T.s1[0], S, (t, s) => { EXN = t < T.pum0 ? "alivio" : t < T.pum0 + 0.32 ? "choque" : "culpada"; neide(t, NPOS.x, NPOS.z, 0, sentada(t), { cabeca: [0.1, 0, 0] }); nOlhos(t, "aberto"); boca(NE, EXN === "choque" ? "o" : "fechada"); parentes(t); fedor(clamp((t - T.pum0) * 1.2) * 0.45);
+    nuvemPum(S.cena, bunda(NE).add(V3(0, 0.1, 0)), t - T.pum0, 0.6, 14, V3(0, 0.6, 0.6)); S.verde.intensity = t > T.pum0 ? 0.25 : 0;
     if (t < T.pum0) mira(V3(0.9, 1.55, 1.9), V3(0.3, 1.05, -0.9), 50, s, 0.5);
     else { const h = cabeca(NE); const k = ease(clamp((t - T.pum0) / 0.14)); mira(h.clone().add(V3(lerp(0.6, 0.08, k), lerp(0.4, 0.02, k), lerp(2.6, 0.75, k))), h.clone().add(V3(0, lerp(-0.4, -0.06, k), 0)), 50, s, 4 * Math.exp(-(t - T.pum0) * 5)); meme(0.4); }
     sonho(0.4); }],
   // o doutor DANÇA e canta em coral: "Você já peidou... na ceiaaa?"
   [T.s1[0], S1B, D, (t, s) => { danca(t, T.s1[0], 3); apresenta(t, s, 3.6, 3.3, 0.15, 40, 0, 0.02); sonho(0.4); }],
   // a tia Neide de CARETA, culpada, com a nuvem verde subindo e os parentes acordando
-  [S1B, S1C, S, (t, s) => { neide(t, NPOS.x, NPOS.z, 0, sentada(t), { cabeca: [0.05, Math.sin(t * 9) * 0.15, 0] }); nOlhos(t, "arregalado"); boca(NE, "meia"); parentes(t, 1);
-    nuvemPum(S.cena, bunda(NE).add(V3(0, 0.1, 0)), 0.9 + s * 0.6, 0.9, 20, V3(0, 0.8, 0.4)); S.verde.intensity = 0.9;
+  [S1B, S1C, S, (t, s) => { EXN = "culpada"; neide(t, NPOS.x, NPOS.z, 0, sentada(t), { cabeca: [0.05, Math.sin(t * 9) * 0.15, 0] }); nOlhos(t, "aberto"); boca(NE, "fechada"); parentes(t, 1, null, "nojo"); fedor(0.55);
+    nuvemPum(S.cena, bunda(NE).add(V3(0, 0.1, 0)), 0.9 + s * 0.6, 0.9, 20, V3(0, 0.8, 0.4)); S.verde.intensity = 0.3;
     deFrente(NE, lerp(1.1, 1.3, s), 0.15, 0.0, 44, s, 1.4, -0.12, Math.sin(t * 2) * 0.08); sonho(0.6); }],
   [S1C, T.n1[0], D, (t, s) => { danca(t, T.s1[0], 3); apresenta(t, s, 2.8, 2.5, -0.05, 40, -0.1, 0.0); pos.fin.uniforms.psico.value = 0.4; pos.bloom.strength = 0.6; }],
   // "Não? Mentira!"
   [T.n1[0], N1A, D, (t, s) => { anima(DR, [["No", T.n1[0] - 0.3]], t); apresenta(t, s, 2.4, 2.2, 0.1, 38, 0, 0.35); }],
   // "Todo mundo peida." — a família dormindo na mesa soltando nuvenzinhas
-  [N1A, N1B, S, (t, s) => { neide(t, NPOS.x, NPOS.z, 0, sentada(t)); nOlhos(t, "meio"); boca(NE, "fechada"); parentes(t);
+  [N1A, N1B, S, (t, s) => { EXN = "alivio"; neide(t, NPOS.x, NPOS.z, 0, sentada(t)); nOlhos(t, "meio"); boca(NE, "fechada"); parentes(t);
     [P1, P2, NE].forEach((p, i) => nuvemPum(S.cena, bunda(p).add(V3(0, 0.1, 0)), ((s + i * 0.35) % 1.05), 0.35, 4, V3(0, 0.6, 0.5), i));
     voa(s, N1B - N1A, [-1.6, 1.6, 2.4], [1.4, 1.5, 2.3], [0, 0.9, -0.8], [0.2, 0.9, -0.8], 46, 0.6); sonho(0.3); }],
   // "Em média, quinze vezes por dia." — a tia de corpo inteiro, contador ×15
-  [N1B, T.boom, S, (t, s) => { neide(t, NPOS.x, NPOS.z, 0, sentada(t)); nOlhos(t, "aberto"); boca(NE, "meia"); parentes(t);
+  [N1B, T.boom, S, (t, s) => { EXN = "risada"; neide(t, NPOS.x, NPOS.z, 0, sentada(t), { cabeca: [0.1 + Math.abs(Math.sin(t * 11)) * 0.12, 0, 0] }); nOlhos(t, "aberto"); boca(NE, Math.floor(t * 7) % 2 ? "aberta" : "grito"); parentes(t);
     const k = Math.min(15, Math.floor(s / (T.boom - N1B - 0.2) * 15)); for (let i = 0; i < Math.min(k, 6); i++) nuvemPum(S.cena, bunda(NE).add(V3(0, 0.1, 0)), (s * 1.3 + i * 0.25) % 1.2, 0.25, 2, V3(0, 0.6, 0.4), i);
     deFrente(NE, 2.9, 0.2, 0.35, 44, s, 0.8, -0.3); }],
   // ZOOM DE MEME na árvore de Natal: "É o quê?!"
   [T.boom, T.n2[0], S, (t, s) => { arvore(t, env(t) * 1.2, "arregalado"); const h = AR.localToWorld(V3(0, 1.4, 0.5));
     mira(h.clone().add(V3(-0.3, 0.05, lerp(2.6, 1.4, ease(clamp(s / 0.12))))), h, 44, s, 6 * (1 - seg(s, 0.25, 0.9))); meme(); pos.fin.uniforms.onda.value = 0.8; }, 1.1],
   // ===== "Essa é a tia Neide." — ela levanta e dá TCHAU =====
-  [T.n2[0], N2A, S, (t, s) => { neide(t, NPOS.x, -1.25, 0, [["Wave", T.n2[0] - 0.2]]); nOlhos(t, "aberto"); boca3(NE, t, 0.6); parentes(t);
+  [T.n2[0], N2A, S, (t, s) => { EXN = "careta"; neide(t, NPOS.x, -1.25, 0, [["Wave", T.n2[0] - 0.2]]); nOlhos(t, "aberto"); boca(NE, "fechada"); parentes(t);
     deFrente(NE, lerp(3.3, 2.9, ease(s / 1.5)), 0.15, 0.1, 44, s, 1, -0.35); sonho(0.3); }],
   // "Na ceia, ela comeu feijão, farofa, arroz com passas..." — câmera passeia pela mesa
-  [N2A, N2B, S, (t, s) => { neide(t, NPOS.x, NPOS.z, 0, sentada(t)); nOlhos(t, "meio"); boca(NE, Math.floor(t * 5) % 2 ? "aberta" : "fechada"); parentes(t);
+  [N2A, N2B, S, (t, s) => { EXN = "alivio"; neide(t, NPOS.x, NPOS.z, 0, sentada(t)); nOlhos(t, "meio"); boca(NE, Math.floor(t * 5) % 2 ? "aberta" : "fechada"); parentes(t);
     const k = clamp(s / (N2B - N2A)); const x = lerp(-1.25, 0.85, k); mira(V3(x + 0.15, 1.3, 0.55), V3(x, 0.86, -0.35), 44, s, 0.5); sonho(0.3); }],
   // "...e três pratos de pavê." — comendo sem parar
-  [N2B, T.n3[0], S, (t, s) => { neide(t, NPOS.x, NPOS.z, 0, sentada(t)); const Jn = NE.userData.J; Jn.ombrod.rotation.set(-1.3 + Math.max(0, Math.sin(t * 9)) * 0.4, 0, -0.3); Jn.cotd.rotation.set(-1.9, 0, 0);
-    boca(NE, Math.floor(t * 6) % 2 ? "aberta" : "fechada"); nOlhos(t, "fechado"); parentes(t); deFrente(NE, 2.3, -0.2, 0.3, 44, s, 1.2, -0.25); }],
+  [N2B, T.n3[0], S, (t, s) => { EXN = "risada"; neide(t, NPOS.x, NPOS.z, 0, sentada(t)); const Jn = NE.userData.J; Jn.ombrod.rotation.set(-1.3 + Math.max(0, Math.sin(t * 9)) * 0.4, 0, -0.3); Jn.cotd.rotation.set(-1.9, 0, 0);
+    boca(NE, Math.floor(t * 6) % 2 ? "aberta" : "meia"); nOlhos(t, "aberto"); parentes(t); deFrente(NE, 2.3, -0.2, 0.3, 44, s, 1.2, -0.25); }],
   // ===== "O feijão tem um açúcar que o seu corpo não consegue digerir." =====
   [T.n3[0], N3A, D, (t, s) => { doutorFala(t, T.n3[0]); const J = DR.userData.J;
     if (t > T.glup - 0.6) { const k = ease(clamp((t - (T.glup - 0.6)) / 0.35)); J.ombrod.rotation.set(-1.3 * k, 0, -0.3 * k); J.cotd.rotation.set(-1.9 * k, 0, 0); DR.updateMatrixWorld(true);
@@ -228,48 +258,50 @@ const PL = [
       nuvemPum(E.cena, b.position, (s - i * 0.05 + 1.2) % 1.2, 0.2 + s * 0.08, 2, V3(0, 0.5, 0), i); });
     mira(alvoE(0.25).add(V3(0.3, 0.4, 1.7 + s * 0.2)), alvoE(0.2), 56, s, 0.8 + s * 0.6); pos.fin.uniforms.psico.value = 0.5; pos.fin.uniforms.onda.value = 0.4 + s * 0.2; }],
   // ===== "E a uva-passa?" — o arroz com passas de pertinho =====
-  [T.n5[0], N5A, S, (t, s) => { neide(t, NPOS.x, NPOS.z, 0, sentada(t)); parentes(t); const a = S.comida.arroz.getWorldPosition(V3(0, 0, 0));
+  [T.n5[0], N5A, S, (t, s) => { EXN = "desconfiada"; neide(t, NPOS.x, NPOS.z, 0, sentada(t)); parentes(t); const a = S.comida.arroz.getWorldPosition(V3(0, 0, 0));
     mira(a.clone().add(V3(0.1, lerp(0.6, 0.38, ease(s / 1.2)), lerp(0.9, 0.55, ease(s / 1.2)))), a.clone().add(V3(0, 0.05, 0)), 44, s, 0.5); sonho(0.3); }],
   // "Tem sorbitol: combustível de peido premium." — o doutor mostrando a passa
   [N5A, T.n6[0], D, (t, s) => { doutorFala(t, N5A, ["ThumbsUp", "agree"], 1.2); segura(DR, "d", passa, 0.06, 0, 0.02); apresenta(t, s, 2.4, 2.0, 0.1, 38, 0, 0.35); }],
   // ===== "Meia-noite." — o relógio bate DONG =====
-  [T.n6[0], N6A, S, (t, s) => { parentes(t); neide(t, NPOS.x, NPOS.z, 0, sentada(t)); const k = seg(s, 0, 0.5); S.hora.rotation.z = lerp(-2.2, 0, k); S.minuto.rotation.z = lerp(-1.0, 0, k);
+  [T.n6[0], N6A, S, (t, s) => { parentes(t); EXN = "sono"; neide(t, NPOS.x, NPOS.z, 0, sentada(t)); const k = seg(s, 0, 0.5); S.hora.rotation.z = lerp(-2.2, 0, k); S.minuto.rotation.z = lerp(-1.0, 0, k);
     const m = S.rel.localToWorld(V3(0, 1.6, 0.2)); mira(m.clone().add(V3(0.15, 0.0, lerp(1.6, 1.2, ease(s)))), m.clone().add(V3(0, -0.1, 0)), 46, s, 1 + Math.max(0, Math.sin(s * 11)) * 1.5); }],
   // "Hora do abraço..." — a tia vem de braços abertos (todo mundo acorda)
   [N6A, T.pum1, S, (t, s) => { parentes(t, 1, [["Standing", N6A - 0.5, { segure: true }]]); const k = clamp(s / 1.2);
     neide(t, lerp(-1.95, -1.0, k), lerp(0.2, 1.0, k), 0.45, [["Walking", N6A - 0.3]]); const J = NE.userData.J; J.ombroe.rotation.set(-1.2, 0, 0.6); J.ombrod.rotation.set(-1.2, 0, -0.6); J.cote.rotation.set(-0.3, 0, 0); J.cotd.rotation.set(-0.3, 0, 0);
-    nOlhos(t, "aberto"); boca(NE, "aberta"); deFrente(NE, 3.2, 0.2, 0.15, 46, s, 0.6, -0.35); }],
+    EXN = "risada"; expressao(NE, EXN); nOlhos(t, "aberto"); boca(NE, "aberta"); deFrente(NE, 3.2, 0.2, 0.15, 46, s, 0.6, -0.35); }],
+  // close da cara de ESFORÇO... e de ALÍVIO (micro-expressão do segundo do peido)
+
   // ===== PRRRRRRRRRT!!! — o peidão da meia-noite enche a sala =====
-  [T.pum1, T.k1[0], S, (t, s) => { parentes(t, 1, [["Standing", N6A - 0.5, { segure: true }]]); neide(t, -1.0, 1.0, 0.3, [["Jump", T.pum1 - 0.2, { segure: true }]]); nOlhos(t, "fechado"); boca(NE, "o");
-    nuvemPum(S.cena, bunda(NE).add(V3(0, 0.1, 0)), s * 0.9, 2.6, 60, V3(0, 0.3, 0.8)); S.verde.intensity = 4; S.lustre.intensity = 2.2 * (Math.sin(t * 40) > 0 ? 1 : 0.3);
-    arvore(t, 0, "arregalado"); mira(V3(-0.3, 1.6, 4.6), V3(-0.8, 1.0, 0.5), 54, s, 6 * (1 - seg(s, 0.4, 1.4))); meme(0.8); pos.fin.uniforms.onda.value = 1.0; pos.fin.uniforms.quente.value = -0.05; }],
+  [T.pum1, T.k1[0], S, (t, s) => { parentes(t, 1, [["Standing", N6A - 0.5, { segure: true }]], s > 0.5 ? "nojo" : "choque"); EXN = s < 0.55 ? "esforco" : "alivio"; neide(t, -1.0, 1.0, 0.3, [["Jump", T.pum1 - 0.2, { segure: true }]]); nOlhos(t, s < 0.55 ? "aberto" : "meio"); boca(NE, s < 0.55 ? "fechada" : "meia"); fedor(clamp(s * 1.5));
+    nuvemPum(S.cena, bunda(NE).add(V3(0, 0.1, 0)), s * 0.9, 2.6, 60, V3(0, 0.3, 0.8)); S.verde.intensity = 1.2; S.lustre.intensity = 2.2 * (Math.sin(t * 40) > 0 ? 1 : 0.3);
+    arvore(t, 0, "arregalado"); if (s < 0.55) mira(V3(-0.3, 1.6, 4.6), V3(-0.8, 1.0, 0.5), 54, s, 6 * (1 - seg(s, 0.4, 1.4))); else deFrente(NE, 1.0, 0.15, 0.03, 48, s, 2.5, -0.08); meme(0.8); pos.fin.uniforms.onda.value = 1.0; pos.fin.uniforms.quente.value = -0.05; }],
   // "NÃO FUI EU! FOI A ÁRVORE!" — a tia apontando pra árvore
-  [T.k1[0], T.m2[0], S, (t, s) => { parentes(t, 1, [["Standing", N6A - 0.5, { segure: true }]]); neide(t, -1.0, 1.0, 0.45, [["No", T.k1[0] - 0.2]]);
+  [T.k1[0], T.m2[0], S, (t, s) => { parentes(t, 1, [["Standing", N6A - 0.5, { segure: true }]], "nojo"); EXN = bate(t) > 0.22 ? "choque" : t < em("k1", 0.5) ? "culpada" : "desconfiada"; neide(t, -1.0, 1.0, 0.45, [["No", T.k1[0] - 0.2]]); fedor(0.9); moleculas(S.cena, cabeca(NE).add(V3(0.2, -0.2, 0.3)), t, 0.7, 6);
     if (t > em("k1", 0.5)) { const J = NE.userData.J; J.ombrod.rotation.set(-1.5, 0, -1.0); J.cotd.rotation.set(0, 0, 0); }
-    nOlhos(t, "arregalado"); boca3(NE, t, 1.2); nuvemPum(S.cena, V3(0, 1.2, 0), 1.6 + s * 0.2, 2.2, 30, V3(0.3, 0.2, 0.5)); S.verde.intensity = 2;
-    deFrente(NE, 3.0, -0.3, 0.15, 46, s, 1.2, -0.3); meme(0.3); }],
+    nOlhos(t, "aberto"); boca3(NE, t, 1.2); nuvemPum(S.cena, V3(0, 1.2, 0), 1.6 + s * 0.2, 2.2, 30, V3(0.3, 0.2, 0.5)); S.verde.intensity = 0.6;
+    if (t < em("k1", 0.5)) deFrente(NE, 1.2, -0.2, 0.04, 46, s, 1.8, -0.1, Math.sin(t * 3) * 0.06); else deFrente(NE, 2.7, -0.3, 0.15, 46, s, 1.2, -0.3); meme(0.3); }],
   // a árvore: "EITA, QUE FEDÔ!" ...e desmaia, cai no chão (PLOFT só aqui dentro)
   [T.m2[0], T.n7[0], S, (t, s) => { const cai = seg(t, T.m2[1] + 0.05, T.m2[1] + 0.45); arvore(t, t < T.m2[1] ? env(t) * 1.3 : 0, t < T.m2[1] ? "arregalado" : "fechado", cai, cai < 0.5 ? 1 : 0);
-    nuvemPum(S.cena, V3(1.6, 1.0, -1.0), 1.7 + s * 0.2, 1.6, 20, V3(0.3, 0.1, 0)); S.verde.intensity = 1.5;
+    nuvemPum(S.cena, V3(1.6, 1.0, -1.0), 1.7 + s * 0.2, 1.6, 20, V3(0.3, 0.1, 0)); S.verde.intensity = 0.5; fedor(0.75);
     const h = AR.position.clone().add(V3(cai * 0.8, 1.4 - cai * 1.1, 0)); mira(V3(h.x - 1.2, 1.5 - cai * 0.4, h.z + 3.4), h, 48, s, 0.8 + cai * 3); pos.fin.uniforms.psico.value = 0.3; }],
   // ===== "Calma, gente: quase todo o peido nem tem cheiro..." — o doutor na lousa =====
   [T.n7[0], N7A, D, (t, s) => { doutorFala(t, T.n7[0]); apresenta(t, s, 2.6, 2.3, -0.3, 40, 0, 0.3); }],
-  [N7A, T.s3[0], D, (t, s) => { doutorFala(t, N7A, ["agree", "headShake", "Yes"], 1.3); rostoDr(t); const q = D.quadro.position; mira(V3(q.x + 0.2, q.y, q.z + 2.3), V3(q.x, q.y - 0.05, q.z), 40, s, 0.4); }],
+  [N7A, T.s3[0], D, (t, s) => { doutorFala(t, N7A, ["agree", "headShake", "Yes"], 1.3); rostoDr(t); const q = D.quadro.position; moleculas(D.cena, q.clone().add(V3(0.2, 0, 1.2)), t, 0.55, 8); mira(V3(q.x + 0.2, q.y, q.z + 2.3), V3(q.x, q.y - 0.05, q.z), 40, s, 0.4); }],
   // ===== "OVO PODREEE!" (coral) — doutor dançando / ovo podre gigante na ceia =====
   [T.s3[0], S3B, D, (t, s) => { danca(t, T.s3[0], 12); apresenta(t, s, 3.8, 3.5, 0.1, 40, 0, 0.1); sonho(0.4); }],
-  [S3B, T.n8[0], S, (t, s) => { parentes(t, 1, [["Standing", N6A - 0.5, { segure: true }]]); OVO.visible = true; OVO.position.set(0, 1.35 + Math.sin(t * 2) * 0.08, -0.3); OVO.rotation.set(0, t, Math.sin(t * 3) * 0.2); OVO.userData.anima(t);
-    nuvemPum(S.cena, V3(0, 1.4, -0.3), (s * 1.2) % 1.5, 0.9, 12, V3(0, 0.4, 0.3)); mira(V3(0.3, 1.5, 2.0), V3(0, 1.3, -0.3), 44, s, 1.2); sonho(0.6); pos.fin.uniforms.psico.value = 0.4; }],
+  [S3B, T.n8[0], S, (t, s) => { parentes(t, 1, [["Standing", N6A - 0.5, { segure: true }]], "nojo"); fedor(0.6); moleculas(S.cena, V3(0, 1.4, 0.2), t, 0.8, 10); OVO.visible = true; OVO.position.set(0, 1.35 + Math.sin(t * 2) * 0.08, -0.3); OVO.rotation.set(0, t, Math.sin(t * 3) * 0.2); OVO.userData.anima(t);
+    nuvemPum(S.cena, V3(0, 1.4, -0.3), (s * 1.2) % 1.5, 0.9, 12, V3(0, 0.4, 0.3)); mira(V3(0.3, 1.6, 2.9), V3(0, 1.3, -0.3), 46, s, 1.2); sonho(0.6); pos.fin.uniforms.psico.value = 0.4; }],
   // ===== "Moral da história: segurar não adianta, uma hora ele sai." =====
   [T.n8[0], N8A, D, (t, s) => { doutorFala(t, T.n8[0], ["agree", "No", "Yes"], 1.3); apresenta(t, s, 2.5, 2.1, 0.1, 38, 0, 0.35); }],
   // "Então, nesse Natal..." — a tia olha pra câmera, sem graça
-  [N8A, N8B, S, (t, s) => { neide(t, 0.2, 0.9, 0, [["sad_pose", N8A]]); nOlhos(t, "meio"); boca(NE, "fechada"); parentes(t, 1, [["Standing", N6A - 0.5, { segure: true }]]);
+  [N8A, N8B, S, (t, s) => { EXN = "culpada"; neide(t, 0.2, 0.9, 0, [["sad_pose", N8A]]); nOlhos(t, "aberto"); boca(NE, "fechada"); parentes(t, 1, [["Standing", N6A - 0.5, { segure: true }]], "desconfiada");
     deFrente(NE, lerp(3.2, 2.8, ease(s / 1.5)), 0.7, 0.15, 44, s, 0.8, -0.3); }],
   // "...peida lá fora, tia Neide." — ela sai pela porta brilhante... e a nuvem volta
   [N8B, T.s4[0], S, (t, s) => { const k = clamp(s / 1.4); const p = S.porta.position; neide(t, lerp(-1.9, p.x, k), lerp(0.5, p.z - 0.2, k), Math.PI - 0.1, [["Walking", N8B]]); NE.visible = k < 1;
-    nuvemPum(S.cena, V3(p.x, 1.0, p.z + 0.2), s - 1.45, 1.8, 30, V3(0, 0.2, 1.2)); mira(V3(p.x + 1.4, 1.5, p.z + 4.2), V3(p.x, 1.0, p.z), 46, s, 1 + (s > 1.45 ? 3 * (1 - seg(s, 1.45, 2.2)) : 0)); }],
+    nuvemPum(S.cena, V3(p.x, 1.0, p.z + 0.2), s - 1.45, 1.8, 30, V3(0, 0.2, 1.2)); fedor(clamp((s - 1.45) * 1.5) * 0.6); mira(V3(p.x + 1.4, 1.5, p.z + 4.2), V3(p.x, 1.0, p.z), 46, s, 1 + (s > 1.45 ? 3 * (1 - seg(s, 1.45, 2.2)) : 0)); }],
   // ===== "FELIZ NATAAAL!" (coral) — o doutor sambando / a família toda dançando na ceia =====
   [T.s4[0], S4B, D, (t, s) => { danca(t, T.s4[0], 6); apresenta(t, s, 3.8, 3.5, 0.1, 40, 0, 0.1); pos.fin.uniforms.psico.value = 0.4; }],
-  [S4B, T.fim + 1, S, (t, s) => { neide(t, 0.3, 0.95, 0, [["SambaDance", S4B, { desde: 9 }]]); nOlhos(t, "fechado"); boca(NE, "aberta"); parentes(t, 1, [["SambaDance", S4B, { desde: 9.5 }]]);
+  [S4B, T.fim + 1, S, (t, s) => { EXN = "risada"; neide(t, 0.3, 0.95, 0, [["SambaDance", S4B, { desde: 9 }]]); nOlhos(t, "aberto"); boca(NE, "aberta"); parentes(t, 1, [["SambaDance", S4B, { desde: 9.5 }]], "risada");
     arvore(t, 0.3 + Math.sin(t * 8) * 0.3, "aberto"); AR.userData.corpo.rotation.z = Math.sin(t * 6) * 0.08;
     voa(Math.max(0, s - 1.6), T.fim - S4B - 1.6, [0.4, 1.5, 4.6], [0.4, 3.0, 6.0], [0.3, 0.95, -0.2], [0.4, 2.2, -2.4], 50); sonho(0.6); }],
 ];
@@ -291,12 +323,24 @@ function cartao(nome, sub, cor, t0, t, dur, y = 1460) {
   textoPixel(ov, nome, 540, -10, 22, 7.5, "#111"); if (sub) textoPixel(ov, sub, 540, 110, 10, 3.2, "#111"); ov.restore();
 }
 function cantado(txt, t, a, b, y, cor) { if (t < a || t > b + 0.2) return; const k = 1 + Math.sin(t * 16) * 0.03; ov.save(); ov.translate(W / 2, y); ov.scale(k, k); textoPixel(ov, txt, 6, 6, 22, 5.6, "#000"); textoPixel(ov, txt, 0, 0, 22, 5.6, cor); ov.restore(); }
+const LEG = [];
+{ const txt = Object.fromEntries(FALAS.map((f) => [f.id, f.texto.replace(/\[[^\]]*\]/g, "").trim()])); txt.m1 = "É o quê?!"; txt.m2 = "Eita, que fedô!";
+  for (const id of ["n1", "n2", "n3", "n4", "n5", "n6", "k1", "m1", "m2", "n7", "n8"]) { if (!T[id] || !txt[id]) continue; const ws = txt[id].split(/\s+/).filter(Boolean);
+    const tot = ws.reduce((a, w) => a + w.length + 2, 0); let acc = T[id][0]; const d = T[id][1] - T[id][0];
+    for (const w of ws) { const dd = d * (w.length + 2) / tot; LEG.push([acc, acc + dd, w.toLowerCase()]); acc += dd; } } }
+function legenda(t) { const L = LEG.find((l) => t >= l[0] && t < l[1] + 0.05); if (!L) return; const k = ease(clamp((t - L[0]) / 0.07));
+  ov.save(); ov.translate(W / 2, 1235); ov.scale(0.85 + 0.15 * k, 0.85 + 0.15 * k); ov.font = 'italic bold 66px "Liberation Sans", Arial, sans-serif'; ov.textAlign = "center"; ov.textBaseline = "middle";
+  ov.lineJoin = "round"; ov.lineWidth = 12; ov.strokeStyle = "#0b2350"; ov.strokeText(L[2], 0, 0); ov.fillStyle = "#a9dcff"; ov.fillText(L[2], 0, 0); ov.restore(); }
+function caixaPov(t) { if (t > T.n2[0]) return; ov.save(); ov.font = '600 50px "Liberation Sans", Arial, sans-serif'; ov.textAlign = "center"; ov.textBaseline = "middle";
+  const l1 = "pov: ceia de natal", l2 = "na casa da tia"; const w1 = ov.measureText(l1).width + 44, w2 = ov.measureText(l2).width + 44; ov.fillStyle = "#fff";
+  const rr = (x, y, w, h) => { ov.beginPath(); ov.roundRect(x, y, w, h, 14); ov.fill(); }; rr(W / 2 - w1 / 2, 120, w1, 70); rr(W / 2 - w2 / 2, 184, w2, 70);
+  ov.fillStyle = "#111"; ov.fillText(l1, W / 2, 157); ov.fillText(l2, W / 2, 221); ov.restore(); }
 function overlay(t) {
-  ov.clearRect(0, 0, W, H); ov.imageSmoothingEnabled = false;
+  ov.clearRect(0, 0, W, H); ov.imageSmoothingEnabled = true; caixaPov(t);
   ov.drawImage(graos[Math.floor(t * 24) % 4], 0, 0, W, H);
   if (t > T.s1[0] - 0.1 && t < T.s1[1] + 0.15) { const b = 1 + Math.max(0, Math.sin(t * 9.6)) ** 6 * 0.06; ov.save(); ov.translate(W / 2, 0); ov.scale(b, b);
-    textoPixel(ov, "VOCÊ JÁ", 6, 216, 18, 7, "#000"); textoPixel(ov, "VOCÊ JÁ", 0, 210, 18, 7, "#ffffff"); textoPixel(ov, "PEIDOU", 8, 348, 22, 9, "#000"); textoPixel(ov, "PEIDOU", 0, 340, 22, 9, "#9ae040");
-    textoPixel(ov, "NA CEIA?", 8, 508, 20, 8, "#000"); textoPixel(ov, "NA CEIA?", 0, 500, 20, 8, "#ff5060"); ov.restore(); }
+    textoPixel(ov, "VOCÊ JÁ", 0, 300, 18, 7, "#ffffff"); textoPixel(ov, "PEIDOU", 0, 385, 22, 9, "#c8e040");
+    textoPixel(ov, "NA CEIA?", 0, 500, 20, 8, "#ff5060"); ov.restore(); }
   onoma("PRRRT!", W / 2, 1350, 18, 7, "#9ae040", T.pum0, t, 0.6, -0.08);
   onoma("MENTIRA!", W / 2, 1450, 20, 8, "#ffffff", T.n1[0] + 0.5, t, N1A - T.n1[0] - 0.5, -0.06);
   onoma("TODO MUNDO PEIDA", W / 2, 330, 13, 5.2, "#9ae040", N1A + 0.1, t, N1B - N1A, 0.04);
@@ -329,6 +373,7 @@ function overlay(t) {
   onoma("SEGURAR NÃO ADIANTA", W / 2, 340, 11, 4.4, "#ffffff", T.n8[0] + 1.0, t, N8A - T.n8[0] - 1.0, 0.03);
   onoma("LÁ FORA, TIA!", W / 2, 1480, 16, 6.5, "#ff7ab8", N8B + 0.3, t, T.s4[0] - N8B - 0.3, -0.05);
   if (t > T.s4[0] && t < T.s4[1] + 0.4) cantado("FELIZ NATAAAL", t, T.s4[0], T.s4[1] + 0.2, t < S4B ? 360 : 1640, "#ff5060");
+  legenda(t);
   const f = Math.max(clamp(1 - t / 0.12), clamp((t - (T.fim - 0.8)) / 0.8));
   if (f > 0) { ov.fillStyle = `rgba(0,0,0,${f})`; ov.fillRect(0, 0, W, H); }
 }
@@ -341,8 +386,9 @@ window.__seek = async (t) => {
   if (Cn === E) quadroEstomago(E, u, cam); else if (Cn === S) quadroCeia(S, t); else if (Cn === D) quadroSalaEmo(D, t);
   pl[3](t, t - pl[0], u);
   if (Cn === E) { E.lanterna.position.copy(cam.position).add(V3(0.3, 0.4, 0)); E.lanterna.intensity = 2.2; }
-  luzRosto.position.copy(cam.position).add(V3(0.2, 0.3, 0)); D.rostoL.position.copy(cam.position).add(V3(0.3, 0.3, 0));
-  for (const c of T.cortes) if (t >= c && t < c + 0.14) pos.fin.uniforms.whip.value = 1 - (t - c) / 0.14;
+  luzRosto.position.copy(cam.position).add(V3(0.2, 0.3, 0)); luzRosto.intensity = 0.9; luzRosto.distance = 5; D.rostoL.position.copy(cam.position).add(V3(0.3, 0.3, 0));
+  pos.fin.uniforms.psico.value *= 0.35;
+  for (const c of T.cortes) if (t >= c - 0.03 && t < c + 0.16) pos.fin.uniforms.glitch.value = 1 - Math.abs(t - c) / 0.16;
   pos.fin.uniforms.tempo.value = t;
   r.toneMappingExposure = pl[4] ?? (Cn === E ? 0.85 : Cn === S ? 1.0 : 1.05);
   pos.render(Cn.cena, cam);
