@@ -42,7 +42,7 @@ export function criaNeide() {
     seed: 61, barba: false, bigode: false, idade: 1, largura: 1.15, barriga: 1.45, olheira: 0.25, iris: [40, 110, 200], mangaLonga: true, mancha: false, topete: 1.2 });
   const J = bon.userData.J;
   // rosto estilo FOTO de PS2 com CARETA hilária (sobrancelha torta, vesga, dentuça, batom borrado, sombra azul)
-  aplicaRostoFoto(bon, { pele: [222, 172, 142], cabelo: [120, 30, 50], seed: 61, idade: 1, blush: true, cilios: true, pinta: true, batom: "rgba(200,20,50,1)", sombra: "rgba(60,140,255,0.55)", expr: "careta", iris: [40, 110, 200], olheira: 0.4 });
+  aplicaRostoFoto(bon, { pele: [222, 172, 142], cabelo: [120, 30, 50], seed: 61, idade: 1, careta: true, blush: true, dentuca: true, cilios: true, pinta: true, batom: "rgba(200,20,50,1)", sombra: "rgba(60,140,255,0.8)", iris: [40, 110, 200], olheira: 0.4 });
   // permanente gigante (cacho por cacho)
   const cab = mat(tex(8, 8, (g) => noise(g, 8, 8, [130, 22, 56], 26, 3002, 1)), 0xffffff); const R = rng(3003);
   for (let i = 0; i < 46; i++) { const a = R() * Math.PI * 2, b = R() * Math.PI * 0.62; const r = 0.17 + R() * 0.03;
@@ -62,7 +62,7 @@ export function criaNeide() {
 export function criaParente(seed, cor) {
   const bon = criaBoneco({ pele: [220, 176, 150], cabelo: [60, 40, 30], camisaTex: sueter(cor, seed), calca: 0x30304a, sapato: 0x2a2020, seed, largura: 1.0, barriga: 1.1, mangaLonga: true, olheira: 0.5 });
   const J = bon.userData.J;
-  aplicaRostoFoto(bon, { pele: [210, 158, 128], cabelo: [50, 34, 26], seed, barba: true, cabeloCurto: true, iris: [70, 50, 30], olheira: 0.7 });
+  aplicaRostoFoto(bon, { pele: [210, 158, 128], cabelo: [60, 40, 30], seed, barba: true, iris: [70, 50, 30], olheira: 0.7 });
   // gorro de Papai Noel
   const gorro = new THREE.Group(); gorro.position.set(0, 0.32, -0.02); gorro.rotation.set(-0.3, 0, 0.25); J.pescoco.add(gorro);
   cyl(0.135, 0.135, 0.05, 14, mat(null, 0xf4f4f0), 0, 0, 0, gorro); const cone = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.26, 12), mat(null, 0xd01828)); cone.position.y = 0.14; gorro.add(cone);
@@ -106,7 +106,7 @@ export function criaOvo() {
 }
 
 export function criaSalaCeia() {
-  const cena = new THREE.Scene(); cena.background = new THREE.Color(0x0c1a10); cena.fog = new THREE.Fog(0x3a3820, 3.5, 13);
+  const cena = new THREE.Scene(); cena.background = new THREE.Color(0x0c1a10); cena.fog = new THREE.Fog(0x1e2a18, 7, 16);
   const R = rng(3300);
   // papel de parede florido anos 90, desbotado
   const pap = pix(tex(32, 32, (g) => { noise(g, 32, 32, [40, 92, 62], 8, 3301, 2); for (let y = 2; y < 32; y += 10) for (let x = 2 + (y % 20 ? 5 : 0); x < 32; x += 10) { g.fillStyle = "#d8b050"; g.fillRect(x, y, 3, 3); g.fillStyle = "#a02030"; g.fillRect(x + 1, y + 1, 1, 1); g.fillStyle = "#c8a048"; g.fillRect(x + 1, y + 3, 1, 3); } g.fillStyle = "rgba(240,210,140,0.22)"; g.fillRect(0, 0, 2, 32); }));
@@ -177,7 +177,7 @@ export function criaSalaCeia() {
   box(0.08, 2.1, 0.08, mold, -0.49, 1.05, 0.02, porta); box(0.08, 2.1, 0.08, mold, 0.49, 1.05, 0.02, porta); box(1.06, 0.08, 0.08, mold, 0, 2.08, 0.02, porta);
   // bolas de Natal gigantes flutuando, neve dentro da sala, varal de luzinhas
   const bolas = []; for (let i = 0; i < 9; i++) { const b = esfera(0.14 + R() * 0.12, 14, 10, new THREE.MeshPhongMaterial({ color: [0xd01820, 0xffc030, 0x188040, 0xe8e8f0][i % 4], shininess: 90, emissive: 0x180804 }), 0, 0, 0, cena);
-    b.userData = { x: -2.6 + R() * 5.2, y: 2.4 + R() * 1.0, z: -2.2 + R() * 1.4, f: R() * 6 }; bolas.push(b); }
+    b.userData = { x: -2.6 + R() * 5.2, y: 1.7 + R() * 1.5, z: -2.2 + R() * 1.4, f: R() * 6 }; bolas.push(b); }
   const nG = new THREE.BufferGeometry(); const NN = 500; const np = new Float32Array(NN * 3); for (let i = 0; i < NN; i++) { np[i * 3] = (R() - 0.5) * 7; np[i * 3 + 1] = R() * 4; np[i * 3 + 2] = -2.4 + R() * 5; }
   nG.setAttribute("position", new THREE.BufferAttribute(np, 3)); const neveBase = np.slice();
   const neve = new THREE.Points(nG, new THREE.PointsMaterial({ color: 0xffffff, size: 0.035, transparent: true, opacity: 0.85 })); cena.add(neve);
