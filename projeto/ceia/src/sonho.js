@@ -125,9 +125,9 @@ export function criaTrono() {
 
 // ---------- sala do doutor: emo + medicina ----------
 export function criaSalaEmo(op = {}) {
-  const cena = new THREE.Scene(); cena.background = new THREE.Color(0x140a1e); cena.fog = new THREE.Fog(0x140a1e, 6, 14);
+  const N = op.natal; const cena = new THREE.Scene(); cena.background = new THREE.Color(N ? 0x06140c : 0x140a1e); cena.fog = new THREE.Fog(N ? 0x06140c : 0x140a1e, 6, 14);
   const R = rng(4300);
-  const parede = mat(pix(tex(32, 32, (g) => { noise(g, 32, 32, [58, 30, 78], 8, 4301, 2); g.fillStyle = "rgba(20,8,30,0.55)"; for (let x = 0; x < 32; x += 8) g.fillRect(x, 0, 2, 32); stains(g, 32, 32, "rgb(30,10,40)", 10, 4302, 0.5); })), 0xffffff);
+  const parede = mat(pix(tex(32, 32, (g) => { noise(g, 32, 32, N ? [22, 54, 36] : [58, 30, 78], 8, 4301, 2); g.fillStyle = N ? "rgba(90,10,20,0.6)" : "rgba(20,8,30,0.55)"; for (let x = 0; x < 32; x += 8) g.fillRect(x, 0, 2, 32); stains(g, 32, 32, "rgb(30,10,40)", 10, 4302, 0.5); })), 0xffffff);
   parede.map.wrapS = parede.map.wrapT = THREE.RepeatWrapping; parede.map.repeat.set(4, 2);
   const piso = xadrez(8, "#ece6f0", "#120c16", 8); piso.repeat.set(5, 5);
   const chao = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), mat(piso, 0xffffff)); chao.rotation.x = -Math.PI / 2; chao.receiveShadow = true; cena.add(chao);
@@ -137,10 +137,10 @@ export function criaSalaEmo(op = {}) {
   const az = pix(tex(16, 16, (g) => { g.fillStyle = "#7ac8b8"; g.fillRect(0, 0, 16, 16); g.fillStyle = "#3a7a70"; g.fillRect(0, 15, 16, 1); g.fillRect(15, 0, 1, 16); })); az.wrapS = az.wrapT = THREE.RepeatWrapping; az.repeat.set(24, 2);
   box(12, 0.9, 0.04, mat(az), 0, 0.45, -2.17, cena, false);
   // luzes: roxa ambiente, neon rosa, vela
-  cena.add(new THREE.HemisphereLight(0xb090ff, 0x301838, 1.0));
-  const sol = new THREE.DirectionalLight(0xffe8f4, 1.2); sol.position.set(2, 4, 3); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); cena.add(sol);
+  cena.add(new THREE.HemisphereLight(N ? 0xffd8a0 : 0xb090ff, N ? 0x0a2412 : 0x301838, 1.0));
+  const sol = new THREE.DirectionalLight(N ? 0xfff0d0 : 0xffe8f4, 1.2); sol.position.set(2, 4, 3); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); cena.add(sol);
   const rostoL = new THREE.PointLight(0xf4e8ff, 0.7, 4, 1.5); cena.add(rostoL);
-  const neonL = new THREE.PointLight(0xff3a9a, 2.2, 5, 1.5); neonL.position.set(0.6, 2.6, -1.6); cena.add(neonL);
+  const neonL = new THREE.PointLight(N ? 0xff2a2a : 0xff3a9a, 2.2, 5, 1.5); neonL.position.set(0.6, 2.6, -1.6); cena.add(neonL);
   // letreiro neon CIÊNCIA EMO + cruz de farmácia rachada
   const letreiro = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.42), new THREE.MeshBasicMaterial({ transparent: true, map: tex(256, 64, (g) => {
     g.font = "bold 34px monospace"; g.textAlign = "center"; g.shadowColor = "#ff2a90"; g.shadowBlur = 12; g.fillStyle = "#ffd0ec"; g.fillText("CIÊNCIA EMO", 128, 44); g.fillText("CIÊNCIA EMO", 128, 44); }) }));
@@ -192,12 +192,12 @@ export function criaSalaEmo(op = {}) {
   for (let i = 0; i < 22; i++) { const x = -2.8 + i * 0.27; const y = 3.15 - Math.sin((i / 21) * Math.PI) * 0.35; luzinhas.push(esfera(0.025, 6, 4, new THREE.MeshBasicMaterial({ color: [0xff6ac8, 0xb080ff, 0x80e0ff][i % 3] }), x, y, -2.12, cena)); }
   // o doutor (o MESMO de sempre)
   const dr = criaEmo({ jaleco: true }); cena.add(dr); dr.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-  return { cena, dr, quadro, rostoL, chamas, luzinhas, ecgC, ecgT, neonL, bolsa, letreiro };
+  return { cena, dr, quadro, rostoL, chamas, luzinhas, ecgC, ecgT, neonL, bolsa, letreiro, natal: !!N };
 }
 
 export function quadroSalaEmo(D, t) {
   D.chamas.forEach((c, i) => (c.scale.y = 1.6 + Math.sin(t * 13 + i * 2) * 0.35));
-  D.luzinhas.forEach((l, i) => l.material.color.setHSL((((i * 0.13 + t * 0.15) % 1) + 1) % 1, 0.8, 0.5 + 0.25 * Math.max(0, Math.sin(t * 3 + i))));
+  D.luzinhas.forEach((l, i) => D.natal ? l.material.color.setHex([0xff2020, 0x20ff50, 0xffc020][(i + Math.floor(t * 3)) % 3]).multiplyScalar(0.5 + 0.5 * Math.max(0, Math.sin(t * 3 + i))) : l.material.color.setHSL((((i * 0.13 + t * 0.15) % 1) + 1) % 1, 0.8, 0.5 + 0.25 * Math.max(0, Math.sin(t * 3 + i))));
   D.neonL.intensity = 2.0 + (Math.sin(t * 37) > 0.93 ? -1.4 : 0);
   const g = D.ecgC.getContext("2d"); g.fillStyle = "#06120c"; g.fillRect(0, 0, 64, 40); g.fillStyle = "#ff4aa8";
   for (let x = 0; x < 64; x++) { const u = (x / 64) * 2 + t * 1.3; const f = u % 1; const y = f > 0.4 && f < 0.44 ? -12 : f > 0.44 && f < 0.48 ? 8 : f > 0.6 && f < 0.7 ? -3 : 0; g.fillRect(x, 22 + y, 1, 2); }

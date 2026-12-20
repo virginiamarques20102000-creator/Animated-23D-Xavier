@@ -11,6 +11,7 @@
 import * as THREE from "three";
 import { mat, tex, noise, stains, rng, box, cyl, esfera } from "../../ps1b/src/motor.js";
 import { criaBoneco } from "../../ps1b/src/boneco.js";
+import { aplicaRostoFoto } from "./rostofoto.js";
 
 const pix = (t) => { t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; return t; };
 
@@ -40,18 +41,15 @@ export function criaNeide() {
   const bon = criaBoneco({ pele: [244, 204, 178], cabelo: [120, 20, 50], camisaTex: sueter(), calca: 0xa01828, sapato: 0x1a1a1a,
     seed: 61, barba: false, bigode: false, idade: 1, largura: 1.15, barriga: 1.45, olheira: 0.25, iris: [40, 110, 200], mangaLonga: true, mancha: false, topete: 1.2 });
   const J = bon.userData.J;
-  for (const k in J.rostos) { const [ol] = k.split("_"); rostoNeide(J.rostos[k], ol); }
+  // rosto estilo FOTO de PS2 com CARETA hilária (sobrancelha torta, vesga, dentuça, batom borrado, sombra azul)
+  aplicaRostoFoto(bon, { pele: [222, 172, 142], cabelo: [120, 30, 50], seed: 61, idade: 1, careta: true, blush: true, dentuca: true, cilios: true, pinta: true, batom: "rgba(200,20,50,1)", sombra: "rgba(60,140,255,0.8)", iris: [40, 110, 200], olheira: 0.4 });
   // permanente gigante (cacho por cacho)
   const cab = mat(tex(8, 8, (g) => noise(g, 8, 8, [130, 22, 56], 26, 3002, 1)), 0xffffff); const R = rng(3003);
   for (let i = 0; i < 46; i++) { const a = R() * Math.PI * 2, b = R() * Math.PI * 0.62; const r = 0.17 + R() * 0.03;
     const x = Math.cos(a) * Math.sin(b) * r, y = 0.25 + Math.cos(b) * r * 0.95, z = Math.sin(a) * Math.sin(b) * r - 0.02;
     if (z > 0.06 && y < 0.3 && Math.abs(x) < 0.09) continue;    // deixa a cara livre
     esfera(0.05 + R() * 0.02, 7, 5, cab, x, y, z, J.pescoco); }
-  // óculos fundo de garrafa
-  const aro = mat(null, 0xd040a0); const lente = new THREE.MeshLambertMaterial({ color: 0xc8e8ff, transparent: true, opacity: 0.28 });
-  for (const s of [-1, 1]) { const a = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.006, 6, 18), aro); a.position.set(s * 0.045, 0.205, 0.132); J.pescoco.add(a);
-    const l = new THREE.Mesh(new THREE.CircleGeometry(0.034, 16), lente); l.position.set(s * 0.045, 0.205, 0.134); J.pescoco.add(l); }
-  box(0.025, 0.006, 0.006, aro, 0, 0.21, 0.135, J.pescoco);
+  // (sem óculos: a careta de "foto" fica à mostra)
   // tiara de chifre de rena
   const chifre = mat(null, 0x8a5a2a);
   for (const s of [-1, 1]) { const c = cyl(0.008, 0.012, 0.12, 5, chifre, s * 0.09, 0.43, 0.0, J.pescoco); c.rotation.z = -s * 0.35; const r2 = cyl(0.006, 0.008, 0.06, 5, chifre, s * 0.12, 0.45, 0.0, J.pescoco); r2.rotation.z = -s * 1.1; }
@@ -64,6 +62,7 @@ export function criaNeide() {
 export function criaParente(seed, cor) {
   const bon = criaBoneco({ pele: [220, 176, 150], cabelo: [60, 40, 30], camisaTex: sueter(cor, seed), calca: 0x30304a, sapato: 0x2a2020, seed, largura: 1.0, barriga: 1.1, mangaLonga: true, olheira: 0.5 });
   const J = bon.userData.J;
+  aplicaRostoFoto(bon, { pele: [210, 158, 128], cabelo: [60, 40, 30], seed, barba: true, iris: [70, 50, 30], olheira: 0.7 });
   // gorro de Papai Noel
   const gorro = new THREE.Group(); gorro.position.set(0, 0.32, -0.02); gorro.rotation.set(-0.3, 0, 0.25); J.pescoco.add(gorro);
   cyl(0.135, 0.135, 0.05, 14, mat(null, 0xf4f4f0), 0, 0, 0, gorro); const cone = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.26, 12), mat(null, 0xd01828)); cone.position.y = 0.14; gorro.add(cone);
@@ -107,20 +106,20 @@ export function criaOvo() {
 }
 
 export function criaSalaCeia() {
-  const cena = new THREE.Scene(); cena.background = new THREE.Color(0x1a0f24); cena.fog = new THREE.Fog(0x3a2040, 7, 16);
+  const cena = new THREE.Scene(); cena.background = new THREE.Color(0x0c1a10); cena.fog = new THREE.Fog(0x1e2a18, 7, 16);
   const R = rng(3300);
   // papel de parede florido anos 90, desbotado
-  const pap = pix(tex(32, 32, (g) => { noise(g, 32, 32, [214, 170, 190], 8, 3301, 2); for (let y = 2; y < 32; y += 10) for (let x = 2 + (y % 20 ? 5 : 0); x < 32; x += 10) { g.fillStyle = "#b06a90"; g.fillRect(x, y, 3, 3); g.fillStyle = "#6a9a70"; g.fillRect(x + 1, y + 3, 1, 3); } g.fillStyle = "rgba(255,255,255,0.18)"; g.fillRect(0, 0, 2, 32); }));
+  const pap = pix(tex(32, 32, (g) => { noise(g, 32, 32, [40, 92, 62], 8, 3301, 2); for (let y = 2; y < 32; y += 10) for (let x = 2 + (y % 20 ? 5 : 0); x < 32; x += 10) { g.fillStyle = "#d8b050"; g.fillRect(x, y, 3, 3); g.fillStyle = "#a02030"; g.fillRect(x + 1, y + 1, 1, 1); g.fillStyle = "#c8a048"; g.fillRect(x + 1, y + 3, 1, 3); } g.fillStyle = "rgba(240,210,140,0.22)"; g.fillRect(0, 0, 2, 32); }));
   pap.wrapS = pap.wrapT = THREE.RepeatWrapping; pap.repeat.set(5, 2);
   const parede = mat(pap, 0xffffff);
-  const carp = pix(tex(16, 16, (g) => { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = (x + y) % 2 ? "#4a1830" : "#e8c8d8"; g.fillRect(x * 4, y * 4, 4, 4); } })); carp.wrapS = carp.wrapT = THREE.RepeatWrapping; carp.repeat.set(8, 8);
+  const carp = pix(tex(16, 16, (g) => { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = (x + y) % 2 ? "#5a1018" : "#e8dcc0"; g.fillRect(x * 4, y * 4, 4, 4); } })); carp.wrapS = carp.wrapT = THREE.RepeatWrapping; carp.repeat.set(8, 8);
   const chao = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), mat(carp)); chao.rotation.x = -Math.PI / 2; chao.receiveShadow = true; cena.add(chao);
   const fundo = new THREE.Mesh(new THREE.PlaneGeometry(14, 5), parede); fundo.position.set(0, 2.5, -2.5); fundo.receiveShadow = true; cena.add(fundo);
   for (const sx of [-1, 1]) { const l = new THREE.Mesh(new THREE.PlaneGeometry(9, 5), parede); l.position.set(sx * 3.3, 2.5, 1.5); l.rotation.y = -sx * Math.PI / 2; l.receiveShadow = true; cena.add(l); }
-  box(14, 0.12, 0.05, mat(null, 0xf0e0e8), 0, 0.06, -2.47, cena, false);
+  box(14, 0.12, 0.05, mat(null, 0x5a3418), 0, 0.06, -2.47, cena, false);
   // janela com neve e lua rosa
   const jan = new THREE.Group(); jan.position.set(0.4, 1.75, -2.46); cena.add(jan);
-  const ceuJ = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.1), new THREE.MeshBasicMaterial({ map: pix(tex(32, 28, (g) => { const gr = g.createLinearGradient(0, 0, 0, 28); gr.addColorStop(0, "#1a1050"); gr.addColorStop(1, "#c060a0"); g.fillStyle = gr; g.fillRect(0, 0, 32, 28); g.fillStyle = "#ffd0f0"; g.beginPath(); g.arc(22, 9, 6, 0, 7); g.fill(); g.fillStyle = "#f8f8ff"; g.fillRect(0, 24, 32, 4); })), fog: false }));
+  const ceuJ = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.1), new THREE.MeshBasicMaterial({ map: pix(tex(32, 28, (g) => { const gr = g.createLinearGradient(0, 0, 0, 28); gr.addColorStop(0, "#04102a"); gr.addColorStop(1, "#2a6a8a"); g.fillStyle = gr; g.fillRect(0, 0, 32, 28); g.fillStyle = "#fff0c0"; g.beginPath(); g.arc(22, 9, 6, 0, 7); g.fill(); g.fillStyle = "#f8f8ff"; g.fillRect(0, 24, 32, 4); })), fog: false }));
   jan.add(ceuJ); const mold = mat(null, 0xf8f0f4); box(1.4, 0.06, 0.06, mold, 0, 0, 0.02, jan); box(0.06, 1.2, 0.06, mold, 0, 0, 0.02, jan); box(1.45, 0.08, 0.1, mold, 0, -0.58, 0.04, jan); box(1.45, 0.08, 0.1, mold, 0, 0.58, 0.04, jan); box(0.08, 1.2, 0.1, mold, -0.69, 0, 0.04, jan); box(0.08, 1.2, 0.1, mold, 0.69, 0, 0.04, jan);
   // mesa da ceia
   const mesa = new THREE.Group(); cena.add(mesa);
@@ -174,19 +173,19 @@ export function criaSalaCeia() {
   // porta solta brilhando (dreamcore)
   const porta = new THREE.Group(); porta.position.set(-1.6, 0, -2.44); cena.add(porta);
   const luzP = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 2.0), new THREE.MeshBasicMaterial({ color: 0xfff2d8, fog: false })); luzP.position.set(0, 1.0, 0.01); porta.add(luzP);
-  const folha = new THREE.Group(); folha.position.set(-0.45, 0, 0.03); porta.add(folha); box(0.9, 2.0, 0.04, mat(null, 0xff8ac8), 0.45, 1.0, 0, folha); folha.rotation.y = -0.9;
+  const folha = new THREE.Group(); folha.position.set(-0.45, 0, 0.03); porta.add(folha); box(0.9, 2.0, 0.04, mat(null, 0xa01828), 0.45, 1.0, 0, folha); folha.rotation.y = -0.9;
   box(0.08, 2.1, 0.08, mold, -0.49, 1.05, 0.02, porta); box(0.08, 2.1, 0.08, mold, 0.49, 1.05, 0.02, porta); box(1.06, 0.08, 0.08, mold, 0, 2.08, 0.02, porta);
   // bolas de Natal gigantes flutuando, neve dentro da sala, varal de luzinhas
-  const bolas = []; for (let i = 0; i < 9; i++) { const b = esfera(0.14 + R() * 0.12, 14, 10, new THREE.MeshPhongMaterial({ color: [0xff4a8a, 0x60d8ff, 0xffd040, 0xb070ff][i % 4], shininess: 90, emissive: 0x200818 }), 0, 0, 0, cena);
-    b.userData = { x: -2.6 + R() * 5.2, y: 1.7 + R() * 1.5, z: -2 + R() * 2.8, f: R() * 6 }; bolas.push(b); }
+  const bolas = []; for (let i = 0; i < 9; i++) { const b = esfera(0.14 + R() * 0.12, 14, 10, new THREE.MeshPhongMaterial({ color: [0xd01820, 0xffc030, 0x188040, 0xe8e8f0][i % 4], shininess: 90, emissive: 0x180804 }), 0, 0, 0, cena);
+    b.userData = { x: -2.6 + R() * 5.2, y: 1.7 + R() * 1.5, z: -2.2 + R() * 1.4, f: R() * 6 }; bolas.push(b); }
   const nG = new THREE.BufferGeometry(); const NN = 500; const np = new Float32Array(NN * 3); for (let i = 0; i < NN; i++) { np[i * 3] = (R() - 0.5) * 7; np[i * 3 + 1] = R() * 4; np[i * 3 + 2] = -2.4 + R() * 5; }
   nG.setAttribute("position", new THREE.BufferAttribute(np, 3)); const neveBase = np.slice();
   const neve = new THREE.Points(nG, new THREE.PointsMaterial({ color: 0xffffff, size: 0.035, transparent: true, opacity: 0.85 })); cena.add(neve);
   const luzinhas = []; for (let i = 0; i < 30; i++) { const x = -3 + i * 0.2; luzinhas.push(esfera(0.03, 6, 4, new THREE.MeshBasicMaterial({ color: 0xffffff }), x, 3.1 - Math.sin((i / 29) * Math.PI) * 0.4, -2.4, cena)); }
   // luzes
-  cena.add(new THREE.HemisphereLight(0xd0b0ff, 0x603048, 0.9));
+  cena.add(new THREE.HemisphereLight(0xffe0b0, 0x203a20, 0.9));
   const lustre = new THREE.PointLight(0xffd8b0, 2.2, 7, 1.3); lustre.position.set(0, 2.6, 0); lustre.castShadow = true; lustre.shadow.mapSize.set(1024, 1024); cena.add(lustre);
-  const rostoL = new THREE.PointLight(0xffe8f0, 0.6, 4, 1.5); cena.add(rostoL);
+  const rostoL = new THREE.PointLight(0xffe8d0, 0.3, 4, 1.5); cena.add(rostoL);
   const verde = new THREE.PointLight(0x80ff40, 0, 5, 1.2); verde.position.set(0.3, 1.2, -0.6); cena.add(verde);
   return { cena, mesa, comida, cadeiras, rel, hora, minuto, pend, fogo, luzFogo, tela, chiado, porta, bolas, neve, neveBase, luzinhas, lustre, rostoL, verde, chamas };
 }
@@ -194,10 +193,22 @@ export function criaSalaCeia() {
 export function quadroCeia(S, t) {
   S.bolas.forEach((b, i) => { const u = b.userData; b.position.set(u.x + Math.sin(t * 0.3 + u.f) * 0.25, u.y + Math.sin(t * 0.8 + u.f) * 0.15, u.z); b.rotation.y = t * 0.5 + i; });
   const p = S.neve.geometry.attributes.position.array; for (let i = 0; i < p.length; i += 3) { p[i + 1] = ((S.neveBase[i + 1] - t * 0.25) % 4 + 4) % 4; p[i] = S.neveBase[i] + Math.sin(t * 0.7 + i) * 0.1; } S.neve.geometry.attributes.position.needsUpdate = true;
-  S.luzinhas.forEach((l, i) => l.material.color.setHSL((i * 0.11 + t * 0.2) % 1, 0.9, 0.6));
+  S.luzinhas.forEach((l, i) => l.material.color.setHex([0xff3020, 0x30ff60, 0xffd040][(i + Math.floor(t * 2.5)) % 3]).multiplyScalar(0.6 + 0.4 * Math.max(0, Math.sin(t * 4 + i))));
   S.fogo.forEach((f, i) => { f.scale.y = 1.6 + Math.sin(t * 13 + i * 2) * 0.5; });
   S.luzFogo.intensity = 1.4 + Math.sin(t * 17) * 0.2;
   S.chamas.forEach((c, i) => (c.scale.y = 1.6 + Math.sin(t * 11 + i) * 0.3));
   S.pend.rotation.z = Math.sin(t * Math.PI) * 0.25;
   S.tela.material.map = S.chiado[Math.floor(t * 15) % 3];
+}
+
+// COCÔ do intestino (espiral marrom com olhinhos) — o doutor em miniatura vai em cima dele dançando
+export function criaCocoE() {
+  const g = new THREE.Group(); const m = mat(tex(16, 16, (c) => noise(c, 16, 16, [104, 62, 30], 20, 3501, 2)), 0xffffff);
+  [[0.26, 0.1, 0], [0.2, 0.09, 0.16], [0.13, 0.075, 0.3]].forEach(([r, t, y]) => { const tr = new THREE.Mesh(new THREE.TorusGeometry(r, t, 8, 16), m); tr.rotation.x = Math.PI / 2; tr.position.y = y; tr.castShadow = true; g.add(tr); });
+  const ponta = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.16, 10), m); ponta.position.set(0, 0.42, 0); ponta.rotation.z = 0.4; g.add(ponta);
+  const pupilas = [];
+  for (const s of [-1, 1]) { const o = esfera(0.06, 10, 8, mat(null, 0xffffff, { emissive: 0x303030 }), s * 0.08, 0.2, 0.2, g); pupilas.push(esfera(0.028, 8, 6, mat(null, 0x101010), 0, 0, 0.045, o)); }
+  const boca = esfera(0.05, 8, 6, mat(null, 0x3a0a0a), 0, 0.07, 0.25, g, [1.4, 0.6, 0.5]);
+  g.userData = { pupilas, boca };
+  return g;
 }

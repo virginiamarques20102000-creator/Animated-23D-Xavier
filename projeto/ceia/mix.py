@@ -179,6 +179,8 @@ fala("m1", 0.3, 1.0)                              # árvore: "É o quê?!"
 fala("n2", 0.15)                                  # tia Neide e o cardápio
 for i in range(6): fx(f"nhac{i}", nhac(), T["n2"][1] - 2.2 + i * 0.32, 0.5)
 fala("n3", 0.3)                                   # feijão desce até o intestino grosso... quem tá esperando?
+_n3a = T["n3"][0] + 0.4 * (T["n3"][1] - T["n3"][0])  # doutor toma a pílula e ENCOLHE (vira miniatura em cima do cocô)
+fx("glup", nhac(), _n3a - 0.75, 0.7); fx("encolhe", tom(2400, 300, 0.45) * np.hanning(int(0.45 * SR)) * 0.4, _n3a - 0.5, 0.8); fx("plimE", plim(), _n3a - 0.12, 0.6)
 n = int(0.9 * SR); prato = hp(rng.standard_normal(n), 4000) * np.linspace(0, 1, n) ** 3 * 0.25
 fx("sobe", prato, cur - 0.9, 1.0)
 fala("s2", 0.25)                                  # "As bactériaaas!" (coral)
