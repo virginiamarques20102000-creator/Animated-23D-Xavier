@@ -17,8 +17,11 @@ export function cabecaFoto() {
     // "quadratiza" (superelipse) -> bloco
     const n = 3.2, s = Math.pow(Math.abs(v.x) ** n + Math.abs(v.y) ** n + Math.abs(v.z) ** n, 1 / n) || 1;
     let x = v.x / s, y = v.y / s, z = v.z / s;
-    if (y > 0.78) y = 0.78 + (y - 0.78) * 0.25;                       // topo achatado
-    if (y < 0) { const k = Math.min(1, -y); x *= 1 - 0.32 * k * k; z *= 1 - 0.18 * k; } // queixo e maxilar
+    if (y > 0.78) y = 0.78 + (y - 0.78) * 0.25;                       // topo achatado (testa larga e reta: o "quadrado")
+    // o "triângulo": do meio do rosto pra baixo as bochechas descem RETAS e afinam até um queixo estreito e achatado
+    if (y < 0.25) { const k = Math.min(1, (0.25 - y) / 1.25); x *= 1 - 0.55 * k; z *= 1 - 0.22 * k; }
+    if (y < -0.9) y = -0.9 + (y + 0.9) * 0.3;                          // queixo cortado reto
+    if (y > 0.25) x *= 1.06;                                           // testa/têmporas um pouco mais largas
     if (z > 0.5) z += 0.22 * Math.exp(-((x / 0.2) ** 2 + ((y + 0.3) / 0.25) ** 2)); // nariz (facetado)
     p.setXYZ(i, x * 0.9, y, z * 0.92);
   }
