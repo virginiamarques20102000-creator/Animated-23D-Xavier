@@ -1,29 +1,26 @@
-"""AMOSTRA de "sambinha" (teste para o usuário ouvir): a narração Fish vira canto NATURAL de samba — cada sílaba
-cai no tempo de uma grade de semicolcheias sincopada, com a nota da melodia, deslizando entre notas (portamento),
-vibrato leve nas notas longas e um pouco da entonação original mantida (não é autotune duro, nem coral).
-Batida de samba feita por código: surdo, tamborim (telecoteco), pandeiro/ganzá, cavaquinho e violão de 7 cordas.
-  python3 samba.py  -> amostra_samba.wav / .mp3
+"""AMOSTRA de "sambinha" v3. A voz NÃO é picotada: cada frase falada inteira (Fish) ganha melodia de samba do mesmo
+jeito do canto aprovado (cada trecho com voz recebe uma nota; a última vogal estica), só que voz única e natural
+(sem coral), com deslize entre notas e vibrato leve. A MÚSICA se encaixa na voz: cada frase começa num tempo forte,
+o andamento é calculado pelo tamanho das frases e a batida COMEÇA JUNTO com a primeira palavra.
+  python3 samba.py  -> amostra_samba.mp3
 """
-import subprocess, wave, numpy as np, pyworld as pw
-SR = 44100; FP = 5.0; BPM = 98; SEMI = 60 / BPM / 4          # semicolcheia (compasso 2/4 = 8 semicolcheias)
+import sys, subprocess, wave, numpy as np, pyworld as pw
+sys.path.insert(0, "../ceia"); sys.argv = sys.argv[:1]
+from canto import trechos
+SR = 44100; FP = 5.0
 rng = np.random.default_rng(7)
 N = {n: 440 * 2 ** ((i - 9) / 12) for i, n in enumerate(["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"])}
-TRANSP = -4   # tom mais baixo, perto da voz falada: menos distorção, palavra mais clara
+TRANSP = -4
 def nota(s): return N[s[:-1]] * 2 ** (int(s[-1]) - 4 + TRANSP / 12)
 
-# letra: (frase, [(início em semicolcheias, duração, nota)] por sílaba)
+# melodia por frase (as notas vão para os trechos com voz, em ordem; a última estica)
 LETRA = [
-    ("f1", [("Tia", 2), ("Neide", 2), ("comeu", 2), ("feijão", 2)],
-     [(0, 1, "E3"), (1, 1, "E3"), (2, 2, "G3"), (4, 2, "E3"), (6, 1, "D3"), (7, 2, "C3"), (9, 2, "D3"), (11, 5, "E3")]),            # Ti-a Nei-de co-meu fei-JÃO
-    ("f2", [("farofa", 3), ("passa", 2), ("e", 1), ("pavê", 2)],
-     [(0, 1, "E3"), (1, 1, "F3"), (2, 2, "G3"), (4, 1, "A3"), (5, 2, "G3"), (7, 2, "F3"), (9, 2, "E3"), (11, 5, "D3")]),            # fa-ro-fa, pas-sa e pa-VÊ
-    ("f3", [("deu", 1), ("meia", 2), ("noite", 2), ("foi", 1), ("abraçar", 3)],
-     [(0, 1, "D3"), (1, 1, "F3"), (2, 1, "F3"), (3, 2, "A3"), (5, 2, "G3"), (7, 1, "F3"), (8, 1, "E3"), (9, 2, "F3"), (11, 5, "G3")]), # deu mei-a noi-te, foi a-bra-ÇAR
-    ("f4", [("e o", 1), ("peido", 2), ("não", 1), ("quis", 1), ("esperar", 3)],
-     [(0, 1, "G3"), (1, 1, "A3"), (2, 2, "G3"), (4, 1, "E3"), (5, 2, "D3"), (7, 1, "E3"), (8, 2, "D3"), (10, 6, "C3")]),            # eo pei-do não quis es-pe-RAR
+    ("f1", ["E3", "E3", "G3", "E3", "D3", "C3", "D3", "E3"], 0.55),     # Tia Neide comeu feijão
+    ("f2", ["E3", "F3", "G3", "A3", "G3", "F3", "E3", "D3"], 0.55),     # farofa, passa e pavê
+    ("f3", ["D3", "F3", "F3", "A3", "G3", "F3", "E3", "G3"], 0.55),     # deu meia-noite, foi abraçar
+    ("f4", ["G3", "A3", "G3", "E3", "D3", "E3", "D3", "C3"], 0.8),      # e o peido não quis esperar!
 ]
-ACORDES = [["C3", "E3", "G3", "C4"], ["A2", "E3", "G3", "C#4"], ["D3", "F3", "A3", "C4"], ["G2", "F3", "B3", "D4"]]   # C  A7  Dm  G7 (2 compassos cada)
-INTRO = 16   # 2 compassos de batida antes da voz
+ACORDES = [["C3", "E3", "G3", "C4"], ["A2", "E3", "G3", "C#4"], ["D3", "F3", "A3", "C4"], ["G2", "F3", "B3", "D4"]]
 
 
 def le(p):
@@ -31,81 +28,39 @@ def le(p):
     w = wave.open("/tmp/_s.wav"); return np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(float) / 32768
 
 
-def silabas(x, f0, k):
-    """sílabas de UMA palavra: acha os k NÚCLEOS de vogal (picos de volume com voz) e corta nos vales entre eles.
-    Devolve, por sílaba: (início, começo da vogal, fim da vogal, fim) em quadros de 5 ms."""
-    hop = int(SR * FP / 1000); n = min(len(f0), len(x) // hop)
-    e = np.array([np.sqrt(np.mean(x[i * hop:(i + 1) * hop] ** 2)) for i in range(n)]); e = np.convolve(e, np.ones(5) / 5, "same")
-    ativo = np.where(e > 0.05 * e.max())[0]; a, b = int(ativo[0]), int(ativo[-1]) + 1; L = b - a
-    pk = [i for i in range(a + 1, b - 1) if f0[i] > 0 and e[i] >= e[i - 1] and e[i] >= e[i + 1]]
-    pk.sort(key=lambda i: -e[i]); nuc = []
-    for p in pk:
-        if all(abs(p - q) >= max(10, 0.16 * L) for q in nuc): nuc.append(p)
-        if len(nuc) == k: break
-    if len(nuc) < k: nuc = [a + int(L * (j + 0.5) / k) for j in range(k)]
-    nuc.sort(); bordas = [a] + [p + int(np.argmin(e[p:q])) for p, q in zip(nuc, nuc[1:])] + [b]
-    out = []
-    for j, p in enumerate(nuc):
-        s0, s1 = bordas[j], bordas[j + 1]; lim = 0.45 * e[p]
-        c0 = p
-        while c0 > s0 and f0[c0 - 1] > 0 and e[c0 - 1] > lim: c0 -= 1
-        c1 = p + 1
-        while c1 < s1 and f0[c1] > 0 and e[c1] > lim: c1 += 1
-        out.append((s0, c0, max(c1, c0 + 2), s1))
-    return out
-
-
-def arquivo(w):
-    import unicodedata
-    return "voz/w_" + unicodedata.normalize("NFKD", w).encode("ascii", "ignore").decode().replace(" ", "_") + ".mp3"
-
-
-def canta_palavra(w, k, notas, t0, nota_ant):
-    """a palavra INTEIRA é sintetizada de uma vez (som natural, consoantes intactas); só a vogal de cada sílaba
-    estica/encolhe para a vogal cair em cima da batida e durar até a próxima nota"""
-    x = le(arquivo(w))
+def canta(fid, mel, segura):
+    x = le(f"voz/{fid}.mp3")
+    # corta o silêncio do começo: a frase começa exatamente no tempo forte
+    a = int(np.argmax(np.abs(x) > 0.02 * np.abs(x).max())); x = x[max(0, a - int(0.01 * SR)):]
     f0, t = pw.harvest(x, SR, frame_period=FP, f0_floor=60, f0_ceil=400)
     sp = pw.cheaptrick(x, f0, t, SR); ap = pw.d4c(x, f0, t, SR)
-    sil = silabas(x, f0, k); med = np.median(f0[f0 > 0]) if (f0 > 0).any() else 120
-    fq = FP / 1000; T = [t0 + ini * SEMI for ini, _, _ in notas]
-    idx = []; alvo = []; nucleo = []; longo = []
-    inicio = T[0] - (sil[0][1] - sil[0][0]) * fq          # a consoante inicial entra antes do tempo
-    for j, ((s0, c0, c1, s1), (ini, dur, nt)) in enumerate(zip(sil, notas)):
-        pre = list(range(s0, c0)); pos_ = list(range(c1, s1))
-        if j + 1 < len(sil): fim_slot = T[j + 1] - (sil[j + 1][1] - sil[j + 1][0]) * fq
-        else: fim_slot = T[j] + dur * SEMI * (0.95 if dur < 4 else 1.0)
-        agora = inicio + len(idx) * fq
-        n_core = max(3, int(round((fim_slot - agora) / fq)) - len(pre) - len(pos_))
-        core = list(np.linspace(c0, c1 - 1, n_core).round().astype(int))
-        for q, parte in ((0, pre), (1, core), (0, pos_)):
-            idx += parte; alvo += [nota(nt)] * len(parte); nucleo += [q] * len(parte); longo += [n_core * fq > 0.33] * len(parte)
-    idx = np.array(idx); alvo = np.array(alvo, float); nucleo = np.array(nucleo); fr = np.arange(len(idx)) * fq
-    f = alvo.copy()
-    # portamento: em cada troca de nota, desliza ~50 ms a partir da nota anterior
-    ant = nota_ant or alvo[0]; ult = 0
-    for i in range(len(f)):
-        if i == 0 or alvo[i] != alvo[i - 1]: ant = alvo[i - 1] if i else (nota_ant or alvo[0]); ult = i
-        f[i] *= (ant / alvo[i]) ** np.exp(-(i - ult) * fq / 0.05)
-    orig = f0[idx]; dev = np.where(orig > 0, np.log2(np.maximum(orig, 1) / med), 0)
-    f *= 2 ** (np.clip(dev, -0.3, 0.3) * 0.15)
-    # vibrato só no meio das vogais longas
-    viv = np.zeros(len(f)); cnt = 0
-    for i in range(len(f)): cnt = cnt + 1 if (nucleo[i] and longo[i]) else 0; viv[i] = np.clip((cnt * fq - 0.2) / 0.2, 0, 1)
-    f *= 2 ** (0.02 * np.sin(2 * np.pi * 5.5 * fr) * viv)
-    f = np.where((orig > 0) | (nucleo == 1), f, 0.0)          # consoantes surdas continuam surdas (s, f, ch, p...)
-    y = pw.synthesize(np.ascontiguousarray(f), np.ascontiguousarray(sp[idx]), np.ascontiguousarray(ap[idx]), SR, FP)
-    fade = int(0.008 * SR); y[:fade] *= np.linspace(0, 1, fade); y[-fade:] *= np.linspace(1, 0, fade)
-    return (inicio, y), alvo[-1]
+    seg = trechos(f0, x); hop = int(SR * FP / 1000)
+    forte = lambda sg: np.sqrt(np.mean(x[sg[0] * hop:sg[1] * hop] ** 2)); ref = np.median([forte(sg) for sg in seg])
+    while len(seg) > 1 and ((seg[-1][1] - seg[-1][0]) < 20 or forte(seg[-1]) < 0.5 * ref): seg = seg[:-1]
+    k = len(seg); notas = [nota(mel[min(len(mel) - 2, int(i * (len(mel) - 1) / max(k - 1, 1)))]) for i in range(k - 1)] + [nota(mel[-1])]
+    idx = []; alvo = []; estic = []; ant = 0
+    for j, ((s0, s1), nt) in enumerate(zip(seg, notas)):
+        idx += list(range(ant, s0)); alvo += [nt] * (s0 - ant); estic += [0] * (s0 - ant)
+        if j == k - 1:   # última vogal: estica segurando a nota
+            v = [i for i in range(s0, s1) if f0[i] > 0] or list(range(s0, s1)); m0 = v[len(v) // 4]; m1 = max(m0 + 3, v[-1 - len(v) // 4])
+            n = int(segura * 1000 / FP); parte = list(range(s0, m0)) + list(np.linspace(m0, m1, n).round().astype(int)) + list(range(m1, s1))
+            idx += parte; alvo += [nt] * len(parte); estic += [0] * (m0 - s0) + [1] * n + [0] * (s1 - m1)
+        else:
+            idx += list(range(s0, s1)); alvo += [nt] * (s1 - s0); estic += [0] * (s1 - s0)
+        ant = s1
+    idx += list(range(ant, len(f0))); alvo += [notas[-1]] * (len(f0) - ant); estic += [0] * (len(f0) - ant)
+    idx = np.array(idx); alvo = np.array(alvo); estic = np.array(estic); fr = np.arange(len(idx)) * FP / 1000
+    # deslize suave entre notas (média móvel em escala log) + 20% da entonação original + vibrato na nota segurada
+    la = np.log2(alvo); la = np.convolve(np.r_[[la[0]] * 6, la, [la[-1]] * 6], np.ones(13) / 13, "valid")
+    orig = f0[idx]; med = np.median(f0[f0 > 0]); dev = np.where(orig > 0, np.clip(np.log2(np.maximum(orig, 1) / med), -0.3, 0.3), 0)
+    cnt = np.cumsum(estic) * FP / 1000; vib = 0.025 * np.sin(2 * np.pi * 5.5 * fr) * np.clip((cnt - 0.12) / 0.2, 0, 1) * estic
+    f = 2 ** (la + dev * 0.2 + vib); f = np.where((orig > 0) | (estic == 1), f, 0.0)
+    apx = ap[idx].copy(); apx[estic == 1] = np.minimum(apx[estic == 1], np.median(ap[f0 > 0], axis=0))
+    y = pw.synthesize(np.ascontiguousarray(f), np.ascontiguousarray(sp[idx]), np.ascontiguousarray(apx), SR, FP)
+    return y / (np.abs(y).max() + 1e-9)
 
 
-def canta_frase(palavras, notas, t0, nota_ant=None):
-    out = []; ni = 0
-    for w, k in palavras:
-        ped, nota_ant = canta_palavra(w, k, notas[ni:ni + k], t0, nota_ant); ni += k; out.append(ped)
-    return out, nota_ant
-
-
-def reverb(x, seg=1.2, mix=0.14):
+def reverb(x, seg=0.9, mix=0.08):
     k = int(seg * SR); ir = rng.standard_normal(k) * np.exp(-np.arange(k) / SR * 6.9 / seg); ir[:400] = 0
     n = 1 << int(np.ceil(np.log2(len(x) + k))); w = np.fft.irfft(np.fft.rfft(np.r_[x, np.zeros(k)], n) * np.fft.rfft(ir, n), n)[:len(x)]
     return x * (1 - mix) + w / (np.abs(w).max() + 1e-9) * np.abs(x).max() * mix
@@ -123,41 +78,39 @@ def pluck(f, d=0.9, brilho=0.5):  # Karplus-Strong
 def cavaco(acorde): return sum(pluck(nota(nt) * 2, 0.35, 0.6) * 0.18 for nt in acorde[1:])
 
 
-def batida(n_semi):
+def batida(n_semi, SEMI, n_frase):
     L = int((n_semi * SEMI + 2) * SR); m = np.zeros(L)
     def pos(s, x, g=1.0):
         i = int(s * SEMI * SR); j = min(L, i + len(x)); m[i:j] += x[:j - i] * g
-    TAMB = [1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1]          # telecoteco (2 compassos)
+    TAMB = [1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1]
     CAV = [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 0]
     pc = {}
     for s in range(n_semi):
-        c = (s // 8) % 2 == 1
         if s % 8 == 0: pos(s, surdo(False))
         if s % 8 == 4: pos(s, surdo(True))
         if TAMB[s % 16]: pos(s, tamborim(), 0.8 if s % 4 else 1)
         pos(s, ganza(s % 4 == 3))
-        ac = ACORDES[(max(0, s - INTRO) // 16) % 4] if s >= INTRO else ACORDES[(s // 8) % 2 * 3]
+        ac = ACORDES[min(s // n_frase, 3)]
         if CAV[s % 16]:
-            k = tuple(ac)
-            if k not in pc: pc[k] = cavaco(ac)
-            pos(s, pc[k], 0.9)
-        if s % 8 in (0, 4, 6): pos(s, pluck(nota(ac[0]) / 2, 0.7, 0.3) * (0.55 if s % 8 != 6 else 0.35))   # violão de 7 (baixaria)
+            if tuple(ac) not in pc: pc[tuple(ac)] = cavaco(ac)
+            pos(s, pc[tuple(ac)], 0.9)
+        if s % 8 in (0, 4, 6): pos(s, pluck(nota(ac[0]) / 2, 0.7, 0.3) * (0.55 if s % 8 != 6 else 0.35))
     return m
 
 
 if __name__ == "__main__":
-    n_semi = INTRO + 16 * len(LETRA) + 10
-    bat = batida(n_semi)
+    vozes = [canta(f, m, h) for f, m, h in LETRA]
+    # andamento: cada frase ocupa 2 compassos de 2/4 (16 semicolcheias); a maior frase cabe com folga
+    slot = max(len(v) for v in vozes) / SR + 0.15; SEMI = slot / 16; print("BPM", round(60 / SEMI / 4, 1))
+    n_semi = 16 * len(vozes) + 8
+    bat = batida(n_semi, SEMI, 16)
     voz = np.zeros(len(bat))
-    ant = None
-    for k, (fid, palavras, notas) in enumerate(LETRA):
-        pedacos, ant = canta_frase(palavras, notas, (INTRO + 16 * k) * SEMI, ant)
-        for st, y in pedacos:
-            i = max(0, int(st * SR)); j = min(len(voz), i + len(y)); voz[i:j] += y[:j - i]
-    voz = reverb(voz / (np.abs(voz).max() + 1e-9), 0.9, 0.08)
-    mix = voz * 1.0 + bat / (np.abs(bat).max() + 1e-9) * 0.38
-    fim = int((n_semi * SEMI + 1.2) * SR); mix = mix[:fim]; mix[-int(1.0 * SR):] *= np.linspace(1, 0, int(1.0 * SR))
+    for k, y in enumerate(vozes):
+        i = int(k * slot * SR); voz[i:i + len(y)] += y[:len(voz) - i]
+    voz = reverb(voz / np.abs(voz).max())
+    mix = voz * 1.0 + bat / np.abs(bat).max() * 0.35
+    fim = int((n_semi * SEMI + 0.3) * SR); mix = mix[:fim]; mix[-int(0.8 * SR):] *= np.linspace(1, 0, int(0.8 * SR))
     mix = mix / np.abs(mix).max() * 0.9
-    with wave.open("amostra_samba.wav", "wb") as o: o.setnchannels(1); o.setsampwidth(2); o.setframerate(SR); o.writeframes((mix * 32767).astype(np.int16).tobytes())
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "amostra_samba.wav", "-af", "loudnorm=I=-14:TP=-1", "-b:a", "192k", "amostra_samba.mp3"], check=True)
+    with wave.open("/tmp/_samba.wav", "wb") as o: o.setnchannels(1); o.setsampwidth(2); o.setframerate(SR); o.writeframes((mix * 32767).astype(np.int16).tobytes())
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "/tmp/_samba.wav", "-af", "loudnorm=I=-14:TP=-1", "-b:a", "192k", "amostra_samba.mp3"], check=True)
     print("ok", round(len(mix) / SR, 2), "s")
