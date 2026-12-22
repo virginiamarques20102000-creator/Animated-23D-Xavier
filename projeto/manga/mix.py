@@ -263,21 +263,20 @@ def voz(k):
     return x, d
 import subprocess as _sp
 
-T = {}; eventos = []; PARA = False
+T = {}; eventos = []; PARA = False; CLIPES = {}
 def fala(k, gap=0.15, g=0.9):
     global cur, PARA
     if PARA: return False
     v = voz(k)
     if v is None: PARA = True; print("parou antes de", k, "(sem voz/" + k + ")"); return False
-    x, d = v; T[k] = [round(cur, 2), round(cur + d, 2)]; eventos.append((cur, x, g, "voz")); cur += d + gap; return True
+    x, d = v; T[k] = [round(cur, 2), round(cur + d, 2)]; eventos.append((cur, x, g, "voz")); CLIPES[k] = (cur, x); cur += d + gap; return True
 def fx(nome, x, t, g=1.0):
     if PARA: return
     T.setdefault(nome, round(t, 2)); eventos.append((t, x, g, "sfx"))
 PREVIA = "--previa" in sys.argv
 
 # ===== PLANO 0 (0–0,9 s): copo chegando na boca do Jurandir → CRASH ZOOM na vó com o chinelo =====
-fx("fuuu", fuuu(0.8), 0.0, 0.7); fx("dun0", boom(), 0.32, 0.75); fx("coco0", cacarejo(2), 0.05, 0.4)
-cur = 0.9
+cur = 0.0                                          # [Thiago] o vídeo já ABRE com a pergunta cantada
 fala("s1", 0.15)                                   # "Manga com leite... MATAAA?" (coral) — batidinha junto
 fala("n1", 0.12)                                   # "Não mente. Sua vó também jurava."
 if "n1" in T: fx("hp50", bip_perde(), T["n1"][0] + 0.25, 0.7)
@@ -350,7 +349,22 @@ g = grilos(3.0)
 for k in range(int(DUR / 2.6) + 1): i = int(k * 2.6 * SR); amb[i:i + len(g)] += g[:max(0, N - i)] * 0.35
 amb += passarinhos(DUR)[:N] + lp(rng.standard_normal(N), 500) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.11 * tt)) * 0.02
 if "silencio" in T: amb *= 1 + 1.5 * janela(*T["silencio"], 0.1)     # no silêncio os grilos aparecem
-mix = vozp + musica + sfx + amb
+# [Thiago] "o barulho do efeito é tão grande que não dá pra escutar": tudo que não é voz fica >= 14 dB abaixo dela
+from scipy.ndimage import maximum_filter1d, minimum_filter1d, uniform_filter1d
+def rms(x, w=0.03): return np.sqrt(uniform_filter1d(x ** 2, int(w * SR)) + 1e-12)
+resto = musica + sfx + amb
+ev = maximum_filter1d(rms(vozp), int(0.25 * SR))          # voz "segura" 250 ms (sem bombear entre sílabas)
+er = maximum_filter1d(rms(resto), int(0.08 * SR))
+ga = np.where(ev > 0.012, np.minimum(1.0, ev * 10 ** (-14 / 20) / er), 1.0)
+ga = uniform_filter1d(minimum_filter1d(ga, int(0.1 * SR)), int(0.04 * SR))   # ataque rápido, solta suave
+resto = resto * ga
+MED = {}
+for k in T:
+    if isinstance(T[k], list) and len(T[k]) == 2 and k in CLIPES:
+        a, b = int(T[k][0] * SR), int(T[k][1] * SR)
+        MED[k] = round(10 * np.log10((vozp[a:b] ** 2).sum() / ((resto[a:b] ** 2).sum() + 1e-12)), 1)
+print("voz acima do resto (dB):", MED)
+mix = vozp + resto
 fo = int(0.35 * SR); mix[-fo:] *= np.linspace(1, 0, fo)
 mix = np.tanh(mix * 1.1) / np.tanh(1.1); mix = mix / np.abs(mix).max() * 0.95
 with wave.open("audio.wav", "wb") as w:
@@ -361,6 +375,29 @@ def envelope(x):
     return np.clip(e / (np.percentile(e[e > 0.01], 90) + 1e-9), 0, 1)
 e = envelope(vozp)
 QUEM = {k: FALAS[k]["voz"] if k in FALAS else "CRIA" for k in T if isinstance(T[k], list) and k in FALAS or k == "m1"}
+RHUBARB = "/tmp/claude-0/s/130717451166/scratchpad/dl_rhubarb/Rhubarb-Lip-Sync-1.14.0-Linux/rhubarb"
+LIPS = {}
+for k, (t0, x) in CLIPES.items():
+    f = TMP + "lip_" + k + ".wav"; y = np.clip(x / (np.abs(x).max() + 1e-9) * 0.9, -1, 1)
+    with wave.open(f, "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((y * 32767).astype("<i2").tobytes())
+    r = _sp.run([RHUBARB, "-r", "phonetic", "-f", "json", "--extendedShapes", "GHX", f], capture_output=True, text=True)
+    if r.returncode: print("rhubarb falhou em", k, r.stderr[-300:]); continue
+    LIPS[k] = [[round(t0 + c["start"], 3), c["value"]] for c in json.loads(r.stdout)["mouthCues"]]
+# falas CANTADAS: o Rhubarb se perde no coral/autotune → bocas pelas sílabas marcadas no canto.py (vogal esticada = boca aberta)
+from canto import SILABAS
+BOCA_SIL = {"s1": [("A", "D"), ("B", "D"), ("B", "E"), ("H", "C"), ("B", "C"), ("A", "D"), ("B", "D")]}   # Man|ga|com|lei|te ma|TAAA
+for k in BOCA_SIL:
+    if k not in CLIPES or k not in SILABAS: continue
+    t0, x = CLIPES[k]; y = le(f"voz/{k}_fx.wav"); e = np.array([np.sqrt((y[j:j + 441] ** 2).mean()) for j in range(0, len(y), 441)])
+    corte = np.where(e > e.max() * 0.06)[0][0] * 441 / SR          # o mesmo corte do apara()
+    cues = []
+    for i, ((a, b), (cons, vog)) in enumerate(zip(SILABAS[k], BOCA_SIL[k])):
+        a -= corte; b -= corte; cues += [[a, cons], [a + 0.06, vog]]
+        prox = SILABAS[k][i + 1][0] - corte if i + 1 < len(SILABAS[k]) else None
+        if prox is not None and prox - b > 0.15: cues.append([b, "X"])     # pausa ("leite... mata")
+    cues.append([T[k][1] - t0, "X"])
+    LIPS[k] = [[round(t0 + max(0, c), 3), v] for c, v in cues]
+print("lip sync (Rhubarb):", {k: len(v) for k, v in LIPS.items()})
 os.makedirs("cena", exist_ok=True)
-open("cena/dados.js", "w").write(f"export const ENV = {json.dumps([round(float(v), 2) for v in e])};\nexport const T = {json.dumps(T)};\nexport const QUEM = {json.dumps(QUEM)};\n")
+open("cena/dados.js", "w").write(f"export const ENV = {json.dumps([round(float(v), 2) for v in e])};\nexport const T = {json.dumps(T)};\nexport const QUEM = {json.dumps(QUEM)};\nexport const LIPS = {json.dumps(LIPS)};\n")
 print(json.dumps(T)); print("duração", DUR)
