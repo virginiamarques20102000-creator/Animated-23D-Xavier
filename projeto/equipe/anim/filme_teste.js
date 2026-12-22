@@ -1,0 +1,51 @@
+// Teste do anima.js v2: o Seu Valdomiro faz cada clipe novo por 1,5 s, com o nome na tela.
+import * as THREE from "three";
+import { W, H, textoPixel, padraoLiso, mat } from "/home/user/Animated-23D-Xavier/projeto/ps1b/src/motor.js";
+import { fecharMao } from "/home/user/Animated-23D-Xavier/projeto/ps1b/src/boneco.js";
+import { criaValdomiro } from "/home/user/Animated-23D-Xavier/projeto/xixi/src/posto.js";
+import { carregaAnimacoes, poseClipe, aplicaPose, APELIDOS, duracao, _fonte } from "/home/user/Animated-23D-Xavier/projeto/equipe/anim/anima.js";
+padraoLiso(true);
+const RW = W / 2, RH = H / 2;
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById("gl"), antialias: false, preserveDrawingBuffer: true });
+r.setPixelRatio(1); r.setSize(RW, RH, false); r.shadowMap.enabled = true;
+const cena = new THREE.Scene(); cena.background = new THREE.Color(0x30506a);
+cena.add(new THREE.HemisphereLight(0xffffff, 0x404040, 1.6));
+const sol = new THREE.DirectionalLight(0xffffff, 2.2); sol.position.set(2, 5, 4); sol.castShadow = true; cena.add(sol);
+const chao = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), mat(null, 0x8a9a80)); chao.rotation.x = -Math.PI / 2; chao.receiveShadow = true; cena.add(chao);
+const grade = new THREE.GridHelper(20, 40, 0x000000, 0x445544); grade.position.y = 0.002; cena.add(grade);
+const VA = criaValdomiro(); cena.add(VA);
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 100);
+const ov = document.getElementById("ov").getContext("2d");
+const nomes = await carregaAnimacoes();
+const DESTAQUES = ["malandro", "passinho", "dancinha", "provocar", "comemorar2", "susto", "correr_desesperado", "tremer_frio", "rir", "farejar", "vomitar", "barriga_doendo", "apontar", "tonto", "cair_pra_tras", "desmaiar", "escorregar", "fazer_forca", "bracos_cruzados", "zumbi"];
+const SO = new URLSearchParams(location.search).get("so");
+const LISTA = SO === "todos" || SO === "" ? Object.keys(APELIDOS) : SO ? SO.split(",") : DESTAQUES;
+const PASSO = 1.5;
+window.__lista = LISTA;
+window.__seek = async (t) => {
+  const i = Math.min(LISTA.length - 1, Math.floor(t / PASSO)), u = t - i * PASSO, nome = LISTA[i];
+  const clipe = APELIDOS[nome] ?? nome; const dur = duracao(clipe);
+  const loop = /loop|Loop|ing$|^mao:|Idle|Dance|Taunt|Sneaking|Crawling|Walking/.test(clipe) && !/Lie_Down|StandUp|Sit_.*_Down/.test(clipe);
+  // clipes de uma vez só: estica pra caber em 1,5 s
+  const tt = loop ? u : u * Math.max(1, dur / PASSO) ;
+  if (window.__orig) { cena.remove(window.__orig); window.__orig.children.slice().forEach((c) => c.removeFromParent()); } window.__orig = null;
+  aplicaPose(VA, poseClipe(nome, tt, { segure: !loop }), { giro: 0.6 });
+  fecharMao(VA, 0.5);
+  VA.position.x = 0.55;
+  const F = _fonte(clipe);
+  if (F) { const g = new THREE.Group(); g.add(F.root); F.root.position.set(0,0,0); const bb = new THREE.Box3().setFromObject(F.root); const e = 1.75 / Math.max(0.01, bb.max.y - bb.min.y); g.scale.setScalar(e); g.position.set(-0.6, 0, 0); if (F.vira) g.rotation.y = Math.PI; cena.add(g); window.__orig = g; F.root.updateMatrixWorld(true); }
+  const vista = new URLSearchParams(location.search).get("vista") || "34";
+  const ang = vista === "lado" ? Math.PI / 2 : vista === "frente" ? 0 : 0.6;
+  cam.position.set(Math.sin(ang) * 5.2, 1.4, Math.cos(ang) * 5.2); cam.lookAt(0, 0.85, 0);
+  r.render(cena, cam);
+  ov.clearRect(0, 0, W, H);
+  textoPixel(ov, nome.toUpperCase(), W / 2, 120, 12, 5, "#ffe030");
+  textoPixel(ov, clipe, W / 2, 230, 9, 3.4, "#ffffff");
+  textoPixel(ov, (loop ? "loop " : "1x ") + dur.toFixed(2) + "s  t=" + tt.toFixed(2), W / 2, 1800, 8, 3, "#a0e8ff");
+};
+document.getElementById("raiz").dataset.duration = LISTA.length * PASSO;
+window.__pronto = true;
+window.__dbg = (nome, t) => { const P = poseClipe(nome, t); const F = _fonte(nome); const o = {}; for (const k in P.d) o[k] = P.d[k].toArray().map((x) => +x.toFixed(2)); o.dy = P.dy; o.vira = F?.vira;
+  if (F) { const ns = []; F.root.traverse((x) => { if (/arm|wrist|hand/i.test(x.name)) ns.push(x.name + (x.isBone ? "*" : "") + " " + x.getWorldPosition(new THREE.Vector3()).toArray().map((v) => v.toFixed(2)).join(",")); }); o.nos = ns.slice(0, 14); } return o; };
+window.__dbg2 = (nome, t) => { VA.position.set(0, 0, 0); const P = poseClipe(nome, t); aplicaPose(VA, P, { giro: 0.6 }); VA.updateMatrixWorld(true); const J = VA.userData.J; const w = (o) => o.getWorldPosition(new THREE.Vector3()).toArray().map((x) => +x.toFixed(2));
+  return { fa: P.d.fa_d.toArray().map((x) => +x.toFixed(2)), pedido: P.d.ua_d.toArray().map((x) => +x.toFixed(2)), ombro: w(J.ombrod), cot: w(J.cotd), pulso: w(J.pulsod), qs: P.q.spine.toArray().map((x) => +x.toFixed(2)) }; };

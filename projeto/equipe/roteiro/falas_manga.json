@@ -1,0 +1,140 @@
+[
+ {
+  "id": "s1",
+  "tipo": "cantado",
+  "voz": "PT",
+  "texto": "Manga com leite... mata?"
+ },
+ {
+  "id": "n1",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Não mente. Sua vó também jurava."
+ },
+ {
+  "id": "v1",
+  "tipo": "megafone",
+  "voz": "NEIDE",
+  "texto": "Larga, Jurandir! Manga com leite mata!"
+ },
+ {
+  "id": "m1",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "É o quê?!"
+ },
+ {
+  "id": "v2",
+  "tipo": "telefone",
+  "voz": "NEIDE",
+  "texto": "Alô, padre? O Jurandir vai misturar!"
+ },
+ {
+  "id": "n2",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Seu Jurandir Mangueira. Sessenta e sete anos..."
+ },
+ {
+  "id": "m2",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "Six seven!"
+ },
+ {
+  "id": "n3",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Duas mangueiras no quintal... e nunca misturou."
+ },
+ {
+  "id": "k1",
+  "tipo": "normal",
+  "voz": "VALDO",
+  "texto": "Hoje eu misturo. Pela ciência!"
+ },
+ {
+  "id": "n4",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Neste verão... um homem vai desafiar a vó."
+ },
+ {
+  "id": "k2",
+  "tipo": "normal",
+  "voz": "VALDO",
+  "texto": "Eu... tô vivo?"
+ },
+ {
+  "id": "n5",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Tá vivo. Nenhum estudo mostrou que a mistura faz mal."
+ },
+ {
+  "id": "s2",
+  "tipo": "cantado",
+  "voz": "PT",
+  "texto": "É mito, vovó!"
+ },
+ {
+  "id": "n6",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Deixa eu ver lá dentro."
+ },
+ {
+  "id": "n7",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Aqui o estômago bate tudo: manga, leite, feijão... vira papa."
+ },
+ {
+  "id": "n8",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "E o Brasil toma todo dia:"
+ },
+ {
+  "id": "s3",
+  "tipo": "cantado",
+  "voz": "PT",
+  "texto": "Vitamina de manga!"
+ },
+ {
+  "id": "n9",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "E mais: deu piriri? Pode ser lactose. Com ou sem manga."
+ },
+ {
+  "id": "n10",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Boletim do intestino: lactose detectada. Abram as janelas."
+ },
+ {
+  "id": "v3",
+  "tipo": "normal",
+  "voz": "NEIDE",
+  "texto": "Credo! Foi a manga!"
+ },
+ {
+  "id": "n11",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Moral: pode misturar. Só não chupa manga de camisa branca."
+ },
+ {
+  "id": "m3",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "Menos mil de aura."
+ },
+ {
+  "id": "s4",
+  "tipo": "cantado",
+  "voz": "PT",
+  "texto": "Manga com leite, Jurandir!"
+ }
+]
