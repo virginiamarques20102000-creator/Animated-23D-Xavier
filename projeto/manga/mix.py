@@ -241,12 +241,12 @@ def nivela(x, alvo=ALVO):
     r = np.sqrt((fr[fr > fr.max() * 0.2] ** 2).mean()) + 1e-9; y = x * alvo / r; p = np.abs(y).max()
     return y * (0.95 / p) if p > 0.95 else y
 TEMPO = {"PT": 1.3, "VALDO": 1.15, "NEIDE": 1.15, "CRIA": 1.05}
-TEMPO_ID = {"n4": 1.12}                          # "Neste verão..." dramático, devagar
+TEMPO_ID = {"n4": 1.12, **{f"n2{i}": 1.38 for i in range(1, 8)}}   # 2ª metade mais ligeira (alvo < 60 s)                          # "Neste verão..." dramático, devagar
 def voz(k):
     f = FALAS.get(k)
     if k == "m1":   # "É o quê?!" reaproveitado (mesmo tratamento fininho do xixi), agora é o vira-lata caramelo
-        _sp.run(["ffmpeg", "-v", "error", "-y", "-i", "../chiclete/voz/m1.mp3", "-af", "asetrate=44100*1.45,aresample=44100,atempo=0.78", "-ac", "1", "-ar", str(SR), TMP + "m1.wav"], check=True)
-        x, d = apara(le(TMP + "m1.wav")); return nivela(x), d
+        # [Thiago] voz FINA e engraçada de bichinho de desenho (+8 semitons, formantes junto), sem eco nem distorção
+        x = le_mp3("../chiclete/voz/m1.mp3", 1.0); x, d = apara(EFEITOS["desenho"](x)); return nivela(x), d
     if f["tipo"] == "cantado":
         if not os.path.exists(f"voz/{k}_fx.wav"): return None
         x, d = apara(le(f"voz/{k}_fx.wav")); return nivela(x, 0.105), d
@@ -307,18 +307,26 @@ fala("n5", 0.25)                                   # "Tá vivo. Nenhum estudo mo
 if "n5" in T: fx("carimbo", carimbo(), T["n5"][1] - 0.35, 0.5)
 if PREVIA: PARA = True
 # ===== (resto do vídeo: s2, n6 ... s4) — entra aqui depois da aprovação da prévia =====
-fala("s2", 0.25)
-fala("n6", 0.15)
-fala("n7", 0.15)
-fala("n8", 0.1)
-fala("s3", 0.25)
-fala("n9", 0.15)
-fala("n10", 0.15)
-fala("v3", 0.15, 1.0)
-fala("n11", 0.15)
-fala("m3", 0.2, 1.0)
-fala("s4", 0.3)
-DUR = round(cur + (0.3 if "n5" in T and "s2" not in T else 1.3), 2); T["fim"] = DUR
+# ===== 2ª METADE: a virada da maionese =====
+fala("s2", 0.2)                                    # "É mito, vovó!" (coral)
+fala("n21", 0.1)                                   # "Mas a vó acertou numa coisa: o perigo da ceia é..."
+if "n21" in T: fx("tique", coracao(3, 120), T["n21"][1] - 1.0, 0.3)
+fx("vilao", dun_dun_duun(), cur, 0.5)
+fala("s5", 0.15)                                   # "Maionese no calor!" (coral)
+fx("boom2", boom(), cur - 0.05, 0.5)
+fala("v4", 0.15, 1.0)                              # vó: "Eu sabia!"
+fala("n22", 0.12)                                  # bactérias
+if "n22" in T:
+    for i in range(6): fx(f"pop{i}", plim(), T["n22"][0] + 0.8 + i * 0.4 * 0.85 ** i, 0.25)
+fala("n23", 0.12)                                  # regra 2 h / 1 h
+fala("n24", 0.12)                                  # ovo cru / salmonela
+fala("n25", 0.12)                                  # doutorzinho na barriga
+fala("n26", 0.05)                                  # "Boletim do intestino: abram as janelas."
+fx("pum", pum(0.9, 85, 1.0), cur, 0.7); cur += 0.6  # o pum verde (no buraco entre as falas)
+fala("v3", 0.15, 1.0)                              # vó: "Credo! Foi a manga!"
+fala("n27", 0.2)                                   # moral
+fala("s4", 0.2)                                    # refrão "Manga com leite, Jurandir!" — emenda no começo (loop)
+DUR = round(cur + 0.35, 2); T["fim"] = DUR       # termina seco no fim do refrão (emenda no começo: loop)
 N = int(DUR * SR)
 vozp = np.zeros(N); sfx = np.zeros(N)
 for t0, x, g, pista in eventos:
@@ -327,22 +335,22 @@ CANTOS = [k for k in ("s1", "s2", "s3", "s4") if k in T]
 for nome in CANTOS:                 # batidinha: COMEÇA junto com a voz e para seca no fim da frase
     a0, b2 = T[nome]; x = batida(b2 - a0); i0 = int(a0 * SR); m = min(len(x), N - i0); sfx[i0:i0 + m] += x[:m] * 0.15
 
-_sp.run(["python3", "musica_nost.py", TMP + "mus.wav", str(DUR + 1)], check=True)
+_sp.run(["python3", "musica_verao.py", TMP + "mus.wav", str(DUR + 1)], check=True)
 m = le(TMP + "mus.wav")[:N]; m = np.concatenate([m, np.zeros(N - len(m))]) * 2.2
 tt = np.arange(N) / SR
 def janela(a, b, r=0.25): return np.clip(np.minimum((tt - a) / r, (b - tt) / r), 0, 1)
 musica = m.copy()
-for nome in CANTOS: musica *= 1 - 0.9 * janela(T[nome][0] - 0.05, T[nome][1] + 0.3, 0.06)   # no canto só a batidinha
+for nome in CANTOS: musica *= 1 - 0.5 * janela(T[nome][0] - 0.05, T[nome][1] + 0.3, 0.06)   # no canto a trilha baixa (batidinha + coral na frente)
 if "silencio" in T: musica *= 1 - janela(T["n4"][1] - 0.3, T["silencio"][1] + 0.2, 0.15)      # silêncio de verdade
 for k in ("v1", "m1"):
     if k in T: musica *= 1 - 0.6 * janela(T[k][0] - 0.1, T[k][1] + 0.1, 0.05)
-CORTES = [T[k][0] for k in ("n1", "v1", "m1", "v2", "n2", "m2", "n3", "k1", "n4", "k2", "n5", "s2", "n6", "n7", "n8", "s3", "n9", "n10", "v3", "n11", "m3", "s4") if k in T]
+CORTES = [T[k][0] for k in ("n1", "v1", "m1", "v2", "n2", "m2", "n3", "k1", "n4", "k2", "n5", "s2", "n21", "s5", "v4", "n22", "n23", "n24", "n25", "n26", "v3", "n27", "s4") if k in T]
 T["cortes"] = sorted(round(c, 2) for c in CORTES)
 for c in T["cortes"]:
     i = int(max(0, c - 0.16) * SR); w = whoosh(); sfx[i:i + len(w)] += w[:max(0, N - i)] * 0.45
 env = np.sqrt(np.convolve(vozp ** 2, np.ones(2205) / 2205, "same"))
 duck = np.convolve(1 - 0.55 * np.clip(env / 0.05, 0, 1), np.ones(4410) / 4410, "same")
-musica *= duck * 0.055   # trilha bem por baixo da voz (~ -12 dB)
+musica *= 0.035 / (np.sqrt((m ** 2).mean()) + 1e-9)   # [Thiago] trilha AUDÍVEL o vídeo todo; debaixo da fala o sidechain abaixo segura ≥14 dB
 # quintal ao entardecer: grilos, passarinhos, ventinho nas folhas da mangueira
 amb = np.zeros(N)
 g = grilos(3.0)
@@ -385,7 +393,10 @@ for k, (t0, x) in CLIPES.items():
     LIPS[k] = [[round(t0 + c["start"], 3), c["value"]] for c in json.loads(r.stdout)["mouthCues"]]
 # falas CANTADAS: o Rhubarb se perde no coral/autotune → bocas pelas sílabas marcadas no canto.py (vogal esticada = boca aberta)
 from canto import SILABAS
-BOCA_SIL = {"s1": [("A", "D"), ("B", "D"), ("B", "E"), ("H", "C"), ("B", "C"), ("A", "D"), ("B", "D")]}   # Man|ga|com|lei|te ma|TAAA
+BOCA_SIL = {"s1": [("A", "D"), ("B", "D"), ("B", "E"), ("H", "C"), ("B", "C"), ("A", "D"), ("B", "D")],   # Man|ga|com|lei|te ma|TAAA
+            "s2": [("X", "C"), ("A", "B"), ("B", "E"), ("G", "E"), ("G", "E")],                           # É|mi|to vo|VÓ
+            "s5": [("A", "D"), ("B", "E"), ("B", "C"), ("B", "C"), ("B", "E"), ("B", "D"), ("H", "E")],   # Ma|io|ne|se|no|ca|LOR
+            "s4": [("A", "D"), ("B", "D"), ("B", "E"), ("H", "C"), ("B", "C"), ("B", "F"), ("H", "D"), ("B", "C")]}   # Man|ga|com|lei|te Ju|ran|DIR
 for k in BOCA_SIL:
     if k not in CLIPES or k not in SILABAS: continue
     t0, x = CLIPES[k]; y = le(f"voz/{k}_fx.wav"); e = np.array([np.sqrt((y[j:j + 441] ** 2).mean()) for j in range(0, len(y), 441)])

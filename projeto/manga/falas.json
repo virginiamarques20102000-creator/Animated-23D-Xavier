@@ -78,40 +78,52 @@
   "texto": "É mito, vovó!"
  },
  {
-  "id": "n6",
+  "id": "n21",
   "tipo": "normal",
   "voz": "PT",
-  "texto": "Deixa eu ver lá dentro."
+  "texto": "Mas a vó acertou numa coisa: o perigo da ceia é..."
  },
  {
-  "id": "n7",
-  "tipo": "normal",
-  "voz": "PT",
-  "texto": "Aqui o estômago bate tudo: manga, leite, feijão... vira papa."
- },
- {
-  "id": "n8",
-  "tipo": "normal",
-  "voz": "PT",
-  "texto": "E o Brasil toma todo dia:"
- },
- {
-  "id": "s3",
+  "id": "s5",
   "tipo": "cantado",
   "voz": "PT",
-  "texto": "Vitamina de manga!"
+  "texto": "Maionese no calor!"
  },
  {
-  "id": "n9",
+  "id": "v4",
   "tipo": "normal",
-  "voz": "PT",
-  "texto": "E mais: deu piriri? Pode ser lactose. Com ou sem manga."
+  "voz": "NEIDE",
+  "texto": "Eu sabia!"
  },
  {
-  "id": "n10",
+  "id": "n22",
   "tipo": "normal",
   "voz": "PT",
-  "texto": "Boletim do intestino: lactose detectada. Abram as janelas."
+  "texto": "Fora da geladeira, no calor, vira festa de bactéria."
+ },
+ {
+  "id": "n23",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Regra: duas horas fora, no máximo. No calorzão, uma."
+ },
+ {
+  "id": "n24",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "E maionese caseira com ovo cru pode trazer salmonela."
+ },
+ {
+  "id": "n25",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Manga com leite? De boa. Piriri pode ser lactose."
+ },
+ {
+  "id": "n26",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Boletim do intestino: abram as janelas."
  },
  {
   "id": "v3",
@@ -120,16 +132,10 @@
   "texto": "Credo! Foi a manga!"
  },
  {
-  "id": "n11",
+  "id": "n27",
   "tipo": "normal",
   "voz": "PT",
-  "texto": "Moral: pode misturar. Só não chupa manga de camisa branca."
- },
- {
-  "id": "m3",
-  "tipo": "normal",
-  "voz": "CRIA",
-  "texto": "Menos mil de aura."
+  "texto": "Moral: manga com leite, pode. Maionese no sol, não."
  },
  {
   "id": "s4",

@@ -49,14 +49,18 @@ def trechos(f0, x):
 # notas por trecho com voz; ("*", nota, segundos, nota_final) estica aquele trecho
 MELODIA = {
     "s1": [C3, E3, C3, E3, G3, A3, ("*", C4, 1.05, A3)],          # Man-ga com lei-te... ma-TAAA? (sobe = pergunta)
-    "s2": [E3, G3, E3, G3, ("*", A3, 1.3, G3)],                  # É mi-to, vo-VÓÓÓ!
+    "s2": [E3, G3, E3, G3, ("*", A3, 0.8, G3)],                  # É mi-to, vo-VÓÓÓ!
     "s3": [C3, E3, G3, E3, G3, A3, ("*", A3, 1.2, G3)],          # Vi-ta-mi-na de man-GAAA!
-    "s4": [C3, E3, C3, E3, G3, A3, G3, ("*", C4, 1.4, A3)],      # Man-ga com lei-te, Ju-ran-DIIIR!
+    "s4": [C3, E3, C3, E3, G3, A3, G3, ("*", C4, 0.9, A3)],
+    "s5": [C3, E3, G3, E3, G3, A3, ("*", C4, 0.9, A3)],          # Ma-io-ne-se no ca-LOOOR!      # Man-ga com lei-te, Ju-ran-DIIIR!
 }
 
 
 # sílabas marcadas à mão (s) quando a separação automática erra; s1: Man|ga|com|lei|te... ma|TA?
-SILABAS = {"s1": [(0.09, 0.37), (0.37, 0.53), (0.55, 0.71), (0.72, 0.96), (0.97, 1.28), (1.62, 1.92), (1.95, 2.2)]}
+SILABAS = {"s1": [(0.09, 0.37), (0.37, 0.53), (0.55, 0.71), (0.72, 0.96), (0.97, 1.28), (1.62, 1.92), (1.95, 2.2)],
+           "s2": [(0.08, 0.2), (0.2, 0.32), (0.32, 0.5), (0.62, 0.79), (0.8, 1.24)],                                       # É|mi|to vo|VÓ
+           "s5": [(0.08, 0.27), (0.27, 0.46), (0.46, 0.66), (0.66, 0.84), (0.84, 0.97), (0.97, 1.17), (1.21, 1.84)],      # Ma|io|ne|se|no|ca|LOR
+           "s4": [(0.08, 0.3), (0.3, 0.53), (0.6, 0.78), (0.78, 0.99), (1.04, 1.37), (1.55, 1.8), (1.8, 2.0), (2.0, 2.48)]}  # Man|ga|com|lei|te Ju|ran|DIR
 
 
 def canta(fid, x):
