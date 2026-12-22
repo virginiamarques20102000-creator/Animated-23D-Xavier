@@ -1,0 +1,360 @@
+"""Mixagem do vídeo MANGA COM LEITE MATA? (Ciência Emo): vozes Fish (sem ElevenLabs), partes cantadas com autotune+coral
+(canto.py) e batidinha que COMEÇA JUNTO com a voz e para quando a frase acaba, megafone 1x e telefone 1x (efeitos_extra.py),
+efeitos de meme feitos por código, trilha nostálgica.
+  python3 canto.py && python3 mix.py            -> audio.wav + cena/dados.js (tempos T + envelopes ENV/ENVQ da boca)
+  python3 mix.py --previa                        -> só até o fim do n5 (carimbo MITO)
+A linha do tempo para sozinha na primeira fala que ainda não tem arquivo em voz/ (dá pra mixar a prévia antes de gerar tudo).
+"""
+import json, wave, sys, os, numpy as np
+TMP = "/tmp/claude-0/s/130717451166/scratchpad/manga_"
+os.makedirs(os.path.dirname(TMP), exist_ok=True)
+
+
+SR = 44100
+rng = np.random.default_rng(3)
+
+
+def le(p):
+    w = wave.open(p); x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(float) / 32768
+    return x.reshape(-1, w.getnchannels()).mean(1) if w.getnchannels() > 1 else x
+
+
+def le_mp3(p, tempo=1.0):
+    import subprocess
+    af = ["-af", f"atempo={tempo}"] if tempo != 1 else []
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", p, *af, "-ac", "1", "-ar", str(SR), TMP + "_m.wav"], check=True)
+    return le(TMP + "_m.wav")
+
+
+def fftconv(x, h):
+    n = 1 << int(np.ceil(np.log2(len(x) + len(h)))); return np.fft.irfft(np.fft.rfft(x, n) * np.fft.rfft(h, n), n)[:len(x)]
+
+
+def lp(x, fc):
+    k = int(SR / fc * 5) + 1; a = np.exp(-2 * np.pi * fc / SR); return fftconv(x, (1 - a) * a ** np.arange(k))
+
+
+def hp(x, fc): return x - lp(x, fc)
+
+
+def apara(x):
+    e = np.array([np.sqrt((x[j:j + 441] ** 2).mean()) for j in range(0, len(x), 441)])
+    on = np.where(e > e.max() * 0.06)[0]; on2 = np.where(e > e.max() * 0.15)[0]
+    return x[on[0] * 441:], (on2[-1] - on[0]) / 100   # áudio sem silêncio inicial, duração da fala sem a cauda
+
+
+def reverb(x, seg=1.0, mix=0.25):
+    k = int(seg * SR); ir = rng.standard_normal(k) * np.exp(-np.arange(k) / SR * 6.9 / seg); ir = lp(ir, 3000); ir[:200] = 0
+    y = np.concatenate([x, np.zeros(k)]); w = fftconv(y, ir); w *= np.abs(x).max() / (np.abs(w).max() + 1e-9)
+    return y * (1 - mix) + w * mix
+
+
+# ---------------- efeitos sonoros (todos originais, sintetizados) ----------------
+def tom(f0, f1, d, onda="sin"):
+    n = int(d * SR); f = np.geomspace(f0, f1, n); ph = 2 * np.pi * np.cumsum(f) / SR
+    return np.sin(ph) if onda == "sin" else (2 * ((ph / (2 * np.pi)) % 1) - 1)
+
+
+def env_ad(n, a=0.005, r=0.1):
+    x = np.arange(n) / SR; return np.clip(x / a, 0, 1) * np.exp(-x / r)
+
+
+def boom():  # pancada grave de meme (zoom na cara)
+    d = 1.6; n = int(d * SR)
+    x = tom(110, 38, d) * env_ad(n, 0.003, 0.45) + lp(rng.standard_normal(n), 300) * env_ad(n, 0.001, 0.05) * 0.8
+    return reverb(np.tanh(x * 3) * 0.9, 1.2, 0.3)
+
+
+def arranhao():  # arranhão de disco
+    d = 0.42; n = int(d * SR); t = np.arange(n) / SR
+    f = 900 + 700 * np.sin(2 * np.pi * 7 * t); ph = 2 * np.pi * np.cumsum(f) / SR
+    return (hp(rng.standard_normal(n), 1200) * 0.6 + np.sin(ph) * 0.3) * np.hanning(n) * (0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 14 * t)))
+
+
+def metais(f, d):  # nota de metal (dramático)
+    n = int(d * SR); x = sum(tom(f * k, f * k, d, "saw") / k for k in (1, 1.003, 2.001)); x = lp(x, 1800)
+    return x * np.minimum(env_ad(n, 0.03, d * 2), np.linspace(1, 0, n) ** 0.3)
+
+
+def dun_dun_duun():
+    a = metais(196, 0.22); b = metais(196, 0.22); c = metais(155.6, 0.9); c = c * (1 + 0.05 * np.sin(2 * np.pi * 6 * np.arange(len(c)) / SR) * (np.arange(len(c)) > 0.2 * SR))
+    out = np.zeros(int(1.6 * SR)); out[:len(a)] += a; out[int(0.28 * SR):int(0.28 * SR) + len(b)] += b; out[int(0.56 * SR):int(0.56 * SR) + len(c)] += c
+    return reverb(out * 0.6, 1.5, 0.3)
+
+
+def grilos(d=1.2):
+    n = int(d * SR); t = np.arange(n) / SR; x = np.sin(2 * np.pi * 4600 * t)
+    g = ((t * 3.3) % 1 < 0.22) * (np.sin(2 * np.pi * 45 * t) > 0)
+    return x * g * 0.25 * np.hanning(n)
+
+
+def pum(d=0.6, f=95, forte=1.0):  # pum cartunesco: pulso grave irregular + ruído molhado
+    n = int(d * SR); t = np.arange(n) / SR
+    ff = f * (1 + 0.25 * np.sin(2 * np.pi * 3.1 * t) + 0.15 * rng.standard_normal(n).cumsum() / np.sqrt(n) * 3)
+    ph = 2 * np.pi * np.cumsum(ff) / SR; x = (np.sin(ph) > 0.2).astype(float) - 0.5
+    x = lp(x, 900) * 1.5 + lp(rng.standard_normal(n), 500) * 0.25
+    am = 0.6 + 0.4 * np.abs(np.sin(2 * np.pi * (5 + 4 * rng.random()) * t))
+    e = np.clip(t / 0.02, 0, 1) * np.clip((d - t) / 0.08, 0, 1)
+    return np.tanh(x * am * e * 2 * forte) * 0.8
+
+
+def apito(sobe=True, d=0.8):
+    return tom(500, 1800, d) * np.hanning(int(d * SR)) * 0.4 if sobe else tom(1800, 400, d) * np.hanning(int(d * SR)) * 0.4
+
+
+def plim():
+    d = 1.2; n = int(d * SR); return sum(tom(f, f, d) * env_ad(n, 0.002, 0.35) / (i + 1) for i, f in enumerate([1568, 2349, 3136])) * 0.5
+
+
+def trombone_triste():
+    out = []
+    for f, d in [(233, 0.45), (220, 0.45), (207.6, 0.45), (196, 1.2)]:
+        n = int(d * SR); t = np.arange(n) / SR
+        x = tom(f, f * (0.97 if d > 1 else 1), d, "saw") * (1 + 0.04 * np.sin(2 * np.pi * 5.5 * t))
+        wah = lp(x, 600) * (0.6 + 0.4 * np.sin(np.pi * t / d)) + lp(x, 1600) * 0.4 * np.sin(np.pi * t / d)
+        out.append(wah * env_ad(n, 0.04, d * 3) * np.clip((d - t) / 0.05, 0, 1))
+    return reverb(np.concatenate(out) * 0.6, 1.0, 0.2)
+
+
+def ruido(d, fc_lo, fc_hi, a=0.01, r=0.05):
+    n = int(d * SR); return hp(lp(rng.standard_normal(n), fc_hi), fc_lo) * env_ad(n, a, r)
+
+
+def kick():
+    n = int(0.35 * SR); return tom(140, 42, 0.35) * env_ad(n, 0.002, 0.11) * 1.2
+def caixa():
+    n = int(0.25 * SR); return (hp(lp(rng.standard_normal(n), 6000), 900) * env_ad(n, 0.001, 0.06) * 0.6 + tom(220, 170, 0.25) * env_ad(n, 0.001, 0.05) * 0.5)
+def chimbal(aberto=False):
+    n = int((0.18 if aberto else 0.05) * SR); return hp(rng.standard_normal(n), 7000) * env_ad(n, 0.001, 0.06 if aberto else 0.015) * 0.35
+def baixo(f, d):
+    n = int(d * SR); x = np.sin(2 * np.pi * f * np.arange(n) / SR); x = np.tanh(x * 1.6); return lp(x, 400) * env_ad(n, 0.01, d * 0.6) * 0.5
+def batida(dur, bpm=92):
+    """boom-bap lo-fi; termina EXATAMENTE em dur com uma batida final (bumbo + caixa + chimbal aberto)"""
+    b = 60 / bpm; n = int((dur + 0.6) * SR); y = np.zeros(n)
+    def poe(x, t, g=1.0):
+        i = int(t * SR); m = min(len(x), n - i)
+        if m > 0: y[i:i + m] += x[:m] * g
+    raizes = [65.41, 55.0, 43.65, 49.0]
+    k = 0; t0 = 0.0
+    while t0 < dur - b * 0.4:
+        c = k % 4
+        if c in (0, 2): poe(kick(), t0, 1.0 if c == 0 else 0.8)
+        if c in (1, 3): poe(caixa(), t0 + 0.012, 0.85)
+        poe(chimbal(), t0, 0.7); poe(chimbal(), t0 + b / 2 + 0.018, 0.45)
+        if c == 0: poe(baixo(raizes[(k // 4) % 4], min(b * 3.5, dur - t0)), t0, 1.0)
+        k += 1; t0 += b
+    corta = np.clip((dur - np.arange(n) / SR) / 0.04 + 1, 0, 1); y *= corta     # tudo para no fim da frase
+    poe(kick(), dur, 1.1); poe(caixa(), dur, 1.0); poe(chimbal(True), dur, 0.9); poe(baixo(65.41, 0.35), dur, 1.0)
+    return y
+
+
+
+
+
+# ---------------- sons novos do vídeo da MANGA (todos sintetizados aqui) ----------------
+def microfonia(d=0.45):   # apito de microfonia do megafone de quermesse
+    n = int(d * SR); t = np.arange(n) / SR; f = 2650 + 40 * np.sin(2 * np.pi * 5 * t)
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.3 * np.sin(4 * np.pi * np.cumsum(f) / SR)
+    return x * np.clip(t / d, 0, 1) ** 2 * np.clip((d - t) / 0.03, 0, 1) * 0.22
+def cacarejo(n_=2):       # "cocó!" da galinha: pulsos nasais com o tom caindo
+    out = []
+    for i in range(n_):
+        d = 0.13 if i < n_ - 1 else 0.3; n = int(d * SR); t = np.arange(n) / SR
+        f = np.geomspace(780 if i < n_ - 1 else 980, 520, n); ph = 2 * np.pi * np.cumsum(f) / SR
+        x = np.sign(np.sin(ph)) * 0.4 + np.sin(2 * ph) * 0.3 + hp(rng.standard_normal(n), 2000) * 0.15
+        out.append(lp(x, 3500) * np.sin(np.pi * t / d) ** 0.6 * (0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 38 * t)))); out.append(np.zeros(int(0.05 * SR)))
+    return np.concatenate(out) * 0.5
+def tututu(k=3):          # sinal de chamada do telefone fixo (425 Hz)
+    b = np.sin(2 * np.pi * 425 * np.arange(int(0.22 * SR)) / SR) * 0.25; b *= np.clip(np.arange(len(b)) / 400, 0, 1) * np.clip((len(b) - np.arange(len(b))) / 400, 0, 1)
+    return np.concatenate([np.concatenate([b, np.zeros(int(0.16 * SR))]) for _ in range(k)])
+def violino_drama(d=1.3):  # cordas em trêmolo subindo (dramalhão de novela)
+    n = int(d * SR); t = np.arange(n) / SR; x = np.zeros(n)
+    for f in (392, 466.2, 587.3):
+        ff = f * (1 + 0.008 * np.sin(2 * np.pi * 6 * t)) * np.geomspace(1, 1.06, n); x += tom(1, 1, d, "saw") * 0 + (2 * ((np.cumsum(ff) / SR) % 1) - 1)
+    x = lp(x, 2600) * (0.55 + 0.45 * np.abs(np.sin(2 * np.pi * 9 * t)))
+    return reverb(x * np.clip(t / 0.08, 0, 1) * np.clip((d - t) / 0.3, 0, 1) * 0.22, 1.2, 0.3)
+def acorde_epico(d=1.6):   # metais + bumbo: "+1000 de aura"
+    x = metais(130.8, d) + metais(164.8, d) * 0.8 + metais(196, d) * 0.8 + metais(261.6, d) * 0.6
+    n = len(x); k = kick(); x[:len(k)] += k * 1.5
+    return reverb(x * 0.45, 1.6, 0.35)
+def whoom(d=1.2):          # "NESTE VERÃO..." — varredura grave de trailer
+    n = int(d * SR); t = np.arange(n) / SR
+    x = tom(55, 38, d) * 0.9 + lp(rng.standard_normal(n), 220) * 0.6
+    return reverb(np.tanh(x * 2) * env_ad(n, 0.25, 0.6) * 0.8, 1.8, 0.35)
+def coracao(k=4, bpm=70):  # tum-tum
+    b = 60 / bpm; out = np.zeros(int((k * b + 0.4) * SR))
+    for i in range(k):
+        for dt, g in ((0, 1.0), (0.18, 0.7)):
+            j = int((i * b + dt) * SR); c = tom(70, 40, 0.18) * env_ad(int(0.18 * SR), 0.004, 0.05) * g; out[j:j + len(c)] += c
+    return lp(out, 300) * 1.4
+def carimbo():             # "TUM!" do carimbo MITO
+    d = 0.5; n = int(d * SR); x = tom(120, 50, d) * env_ad(n, 0.001, 0.09) + lp(rng.standard_normal(n), 1200) * env_ad(n, 0.001, 0.03) * 0.8
+    return reverb(np.tanh(x * 2.5) * 0.9, 0.6, 0.2)
+def gole(): d = 0.25; n = int(d * SR); return tom(300, 120, d) * env_ad(n, 0.01, 0.06) * 0.5
+def trovao(d=2.2):
+    n = int(d * SR); t = np.arange(n) / SR; x = rng.standard_normal(n)
+    estalo = hp(x, 1500) * np.exp(-t / 0.05) * 0.5
+    ronco = lp(x, 160) * (np.exp(-t / 0.7) * (1 + 0.6 * np.sin(2 * np.pi * 3 * t) * np.exp(-t / 0.5))) * 3
+    return reverb(np.tanh((estalo + ronco) * 1.5) * 0.8, 1.5, 0.35)
+def fiu(): d = 0.35; return tom(900, 2600, d) * np.hanning(int(d * SR)) * 0.35
+def passarinhos(d):        # bem-te-vi / sanhaço de fim de tarde (piados curtos)
+    n = int(d * SR); out = np.zeros(n); r = np.random.default_rng(21)
+    for i in range(int(d * 0.7)):
+        j = int(r.random() * max(1, n - SR)); f = 2600 + r.random() * 1500
+        for q in range(r.integers(2, 4)):
+            c = tom(f, f * (1.3 if q % 2 else 0.8), 0.09) * np.hanning(int(0.09 * SR)) * 0.08; k = j + int(q * 0.12 * SR); out[k:k + len(c)] += c[:max(0, n - k)]
+    return out
+def whoosh():
+    d = 0.32; n = int(d * SR); x = rng.standard_normal(n); t = np.arange(n) / SR
+    y = np.zeros(n); fc = np.geomspace(500, 3500, n)
+    for j in range(0, n, 441): y[j:j + 441] = hp(lp(x[j:j + 441], fc[j]), fc[j] * 0.4)
+    return y * np.sin(np.pi * t / d) ** 2 * 0.6
+
+def bip_perde():          # bip de jogo perdendo vida (descendo)
+    out = []
+    for f in (880, 660, 440):
+        n = int(0.07 * SR); out.append(np.sign(np.sin(2 * np.pi * f * np.arange(n) / SR)) * 0.18 * env_ad(n, 0.002, 0.05)); out.append(np.zeros(int(0.02 * SR)))
+    return np.concatenate(out)
+def level_up():            # "level up" 8-bit (arpejo subindo)
+    out = []
+    for f in (523, 659, 784, 1047, 1319):
+        n = int(0.075 * SR); t = np.arange(n) / SR; out.append(((2 * ((f * t) % 1) - 1) * 0.5 + np.sign(np.sin(2 * np.pi * f * t)) * 0.5) * 0.17 * np.clip((n - np.arange(n)) / 300, 0, 1))
+    n = int(0.3 * SR); f = 1568; out.append(np.sign(np.sin(2 * np.pi * f * np.arange(n) / SR)) * 0.15 * env_ad(n, 0.002, 0.15))
+    return np.concatenate(out)
+def plaft():               # chinelo batendo no copo: estalo + tilintar de vidro
+    d = 0.6; n = int(d * SR); t = np.arange(n) / SR
+    est = hp(rng.standard_normal(n), 1500) * np.exp(-t / 0.02) * 0.9
+    vidro = sum(np.sin(2 * np.pi * f * t) * np.exp(-t / 0.25) / (i + 1) for i, f in enumerate([2900, 4350, 5800])) * 0.25
+    return (est + vidro) * 0.8
+def fuuu(d=0.9):           # chinelo girando no ar em câmera lenta ("fuuu fuuu")
+    n = int(d * SR); t = np.arange(n) / SR; x = rng.standard_normal(n)
+    y = hp(lp(x, 1400), 300) * (0.3 + 0.7 * np.abs(np.sin(2 * np.pi * 3.2 * t))) 
+    return y * np.hanning(n) * 0.5
+
+# ---------------- vozes ----------------
+sys.path.insert(0, "../equipe/vozes")
+from efeitos_extra import EFEITOS
+FALAS = {f["id"]: f for f in json.load(open("falas.json"))}
+ALVO = 0.12                                     # todas as falas com o mesmo volume médio (a vó veio bem mais baixa)
+def nivela(x, alvo=ALVO):
+    fr = np.array([np.sqrt((x[j:j + 1323] ** 2).mean()) for j in range(0, len(x) - 1323, 1323)])   # RMS só das partes COM voz (pausas não contam)
+    r = np.sqrt((fr[fr > fr.max() * 0.2] ** 2).mean()) + 1e-9; y = x * alvo / r; p = np.abs(y).max()
+    return y * (0.95 / p) if p > 0.95 else y
+TEMPO = {"PT": 1.3, "VALDO": 1.15, "NEIDE": 1.15, "CRIA": 1.05}
+TEMPO_ID = {"n4": 1.12}                          # "Neste verão..." dramático, devagar
+def voz(k):
+    f = FALAS.get(k)
+    if k == "m1":   # "É o quê?!" reaproveitado (mesmo tratamento fininho do xixi), agora é o vira-lata caramelo
+        _sp.run(["ffmpeg", "-v", "error", "-y", "-i", "../chiclete/voz/m1.mp3", "-af", "asetrate=44100*1.45,aresample=44100,atempo=0.78", "-ac", "1", "-ar", str(SR), TMP + "m1.wav"], check=True)
+        x, d = apara(le(TMP + "m1.wav")); return nivela(x), d
+    if f["tipo"] == "cantado":
+        if not os.path.exists(f"voz/{k}_fx.wav"): return None
+        x, d = apara(le(f"voz/{k}_fx.wav")); return nivela(x, 0.105), d
+    if not os.path.exists(f"voz/{k}.mp3"): return None
+    x, d = apara(le_mp3(f"voz/{k}.mp3", TEMPO_ID.get(k, TEMPO[f["voz"]]))); x = nivela(x)
+    if f["tipo"] in ("megafone", "telefone"):
+        y = EFEITOS[f["tipo"]](x); y = nivela(y, ALVO * (1.0 if f["tipo"] == "megafone" else 1.1))   # [fiscal] megafone igualado, sem estourar
+        return y, d + 0.1
+    return x, d
+import subprocess as _sp
+
+T = {}; eventos = []; PARA = False
+def fala(k, gap=0.15, g=0.9):
+    global cur, PARA
+    if PARA: return False
+    v = voz(k)
+    if v is None: PARA = True; print("parou antes de", k, "(sem voz/" + k + ")"); return False
+    x, d = v; T[k] = [round(cur, 2), round(cur + d, 2)]; eventos.append((cur, x, g, "voz")); cur += d + gap; return True
+def fx(nome, x, t, g=1.0):
+    if PARA: return
+    T.setdefault(nome, round(t, 2)); eventos.append((t, x, g, "sfx"))
+PREVIA = "--previa" in sys.argv
+
+# ===== PLANO 0 (0–0,9 s): copo chegando na boca do Jurandir → CRASH ZOOM na vó com o chinelo =====
+fx("fuuu", fuuu(0.8), 0.0, 0.7); fx("dun0", boom(), 0.32, 0.75); fx("coco0", cacarejo(2), 0.05, 0.4)
+cur = 0.9
+fala("s1", 0.15)                                   # "Manga com leite... MATAAA?" (coral) — batidinha junto
+fala("n1", 0.12)                                   # "Não mente. Sua vó também jurava."
+if "n1" in T: fx("hp50", bip_perde(), T["n1"][0] + 0.25, 0.7)
+fx("microfonia", microfonia(0.35), cur - 0.02, 0.8); cur += 0.25
+fala("v1", 0.1, 0.95)                              # MEGAFONE: "Larga, Jurandir! Manga com leite mata!"
+if "v1" in T: fx("plaft", plaft(), T["v1"][0] + 1.3, 0.6); fx("hp10", bip_perde(), T["v1"][0] + 1.45, 0.6)
+fx("boom", trovao(), cur - 0.05, 0.38); fx("fiu", fiu(), cur, 0.5); cur += 0.1
+fala("m1", 0.2, 1.0)                               # caramelo: "É o quê?!" (antes dos 10 s)
+fx("tututu", tututu(2), cur - 0.05, 0.6); cur += 0.5
+fala("v2", 0.1, 0.95)                              # TELEFONE: "Alô, padre? Ele vai misturar!"
+fx("violino", violino_drama(1.3), T.get("v2", [cur, cur])[1] - 0.55, 0.8); cur += 0.25
+fala("n2", 0.12)                                   # "Seu Jurandir Mangueira. Sessenta e sete anos..."
+fx("coco1", cacarejo(2), cur - 0.05, 0.6)
+fala("m2", 0.1, 1.0)                               # galinha: "Six seven!"
+fx("dun67", boom(), T.get("m2", [cur, cur])[1] - 0.25, 0.25); cur += 0.15
+fala("n3", 0.15)                                   # "Duas mangueiras no quintal... e nunca misturou."
+fx("epico", acorde_epico(), cur - 0.05, 0.22)
+fala("k1", 0.2, 1.0)                               # Jurandir: "Hoje eu misturo. Pela ciência!"
+fx("whoom", whoom(), cur - 0.15, 0.35)
+fala("n4", 0.1)                                    # "Neste verão... um homem vai desafiar a vó."
+fx("coracao", coracao(3), T.get("n4", [cur, cur])[0] + 1.2, 0.35)
+fx("gole", gole(), cur - 0.6, 0.7); fx("gole2", gole(), cur - 0.3, 0.7)
+if not PARA: T["silencio"] = [round(cur, 2), round(cur + 0.95, 2)]; cur += 0.95   # silêncio: só os grilos (câmera de segurança)
+fala("k2", 0.12, 1.0)                              # "Eu... tô vivo?"
+if "k2" in T: fx("levelup", level_up(), T["k2"][1] - 0.15, 0.6)
+fala("n5", 0.25)                                   # "Tá vivo. Nenhum estudo mostrou que a mistura faz mal."
+if "n5" in T: fx("carimbo", carimbo(), T["n5"][1] - 0.35, 0.5)
+if PREVIA: PARA = True
+# ===== (resto do vídeo: s2, n6 ... s4) — entra aqui depois da aprovação da prévia =====
+fala("s2", 0.25)
+fala("n6", 0.15)
+fala("n7", 0.15)
+fala("n8", 0.1)
+fala("s3", 0.25)
+fala("n9", 0.15)
+fala("n10", 0.15)
+fala("v3", 0.15, 1.0)
+fala("n11", 0.15)
+fala("m3", 0.2, 1.0)
+fala("s4", 0.3)
+DUR = round(cur + (0.3 if "n5" in T and "s2" not in T else 1.3), 2); T["fim"] = DUR
+N = int(DUR * SR)
+vozp = np.zeros(N); sfx = np.zeros(N)
+for t0, x, g, pista in eventos:
+    i = int(t0 * SR); m = max(0, min(len(x), N - i)); (vozp if pista == "voz" else sfx)[i:i + m] += x[:m] * g
+CANTOS = [k for k in ("s1", "s2", "s3", "s4") if k in T]
+for nome in CANTOS:                 # batidinha: COMEÇA junto com a voz e para seca no fim da frase
+    a0, b2 = T[nome]; x = batida(b2 - a0); i0 = int(a0 * SR); m = min(len(x), N - i0); sfx[i0:i0 + m] += x[:m] * 0.15
+
+_sp.run(["python3", "musica_nost.py", TMP + "mus.wav", str(DUR + 1)], check=True)
+m = le(TMP + "mus.wav")[:N]; m = np.concatenate([m, np.zeros(N - len(m))]) * 2.2
+tt = np.arange(N) / SR
+def janela(a, b, r=0.25): return np.clip(np.minimum((tt - a) / r, (b - tt) / r), 0, 1)
+musica = m.copy()
+for nome in CANTOS: musica *= 1 - 0.9 * janela(T[nome][0] - 0.05, T[nome][1] + 0.3, 0.06)   # no canto só a batidinha
+if "silencio" in T: musica *= 1 - janela(T["n4"][1] - 0.3, T["silencio"][1] + 0.2, 0.15)      # silêncio de verdade
+for k in ("v1", "m1"):
+    if k in T: musica *= 1 - 0.6 * janela(T[k][0] - 0.1, T[k][1] + 0.1, 0.05)
+CORTES = [T[k][0] for k in ("n1", "v1", "m1", "v2", "n2", "m2", "n3", "k1", "n4", "k2", "n5", "s2", "n6", "n7", "n8", "s3", "n9", "n10", "v3", "n11", "m3", "s4") if k in T]
+T["cortes"] = sorted(round(c, 2) for c in CORTES)
+for c in T["cortes"]:
+    i = int(max(0, c - 0.16) * SR); w = whoosh(); sfx[i:i + len(w)] += w[:max(0, N - i)] * 0.45
+env = np.sqrt(np.convolve(vozp ** 2, np.ones(2205) / 2205, "same"))
+duck = np.convolve(1 - 0.55 * np.clip(env / 0.05, 0, 1), np.ones(4410) / 4410, "same")
+musica *= duck * 0.055   # trilha bem por baixo da voz (~ -12 dB)
+# quintal ao entardecer: grilos, passarinhos, ventinho nas folhas da mangueira
+amb = np.zeros(N)
+g = grilos(3.0)
+for k in range(int(DUR / 2.6) + 1): i = int(k * 2.6 * SR); amb[i:i + len(g)] += g[:max(0, N - i)] * 0.35
+amb += passarinhos(DUR)[:N] + lp(rng.standard_normal(N), 500) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.11 * tt)) * 0.02
+if "silencio" in T: amb *= 1 + 1.5 * janela(*T["silencio"], 0.1)     # no silêncio os grilos aparecem
+mix = vozp + musica + sfx + amb
+fo = int(0.35 * SR); mix[-fo:] *= np.linspace(1, 0, fo)
+mix = np.tanh(mix * 1.1) / np.tanh(1.1); mix = mix / np.abs(mix).max() * 0.95
+with wave.open("audio.wav", "wb") as w:
+    w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix * 32767).astype("<i2").tobytes())
+fps = 30
+def envelope(x):
+    e = np.array([np.sqrt((x[int(i * SR / fps):int((i + 1) * SR / fps)] ** 2).mean()) for i in range(int(DUR * fps))])
+    return np.clip(e / (np.percentile(e[e > 0.01], 90) + 1e-9), 0, 1)
+e = envelope(vozp)
+QUEM = {k: FALAS[k]["voz"] if k in FALAS else "CRIA" for k in T if isinstance(T[k], list) and k in FALAS or k == "m1"}
+os.makedirs("cena", exist_ok=True)
+open("cena/dados.js", "w").write(f"export const ENV = {json.dumps([round(float(v), 2) for v in e])};\nexport const T = {json.dumps(T)};\nexport const QUEM = {json.dumps(QUEM)};\n")
+print(json.dumps(T)); print("duração", DUR)

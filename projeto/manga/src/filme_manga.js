@@ -1,0 +1,343 @@
+// "MANGA COM LEITE MATA?" — Ciência Emo. O DOUTOR emo de jaleco é o MESMO de sempre (criaEmo), na sala dele com a
+// paleta nova verde-manga + laranja. Protagonista novo: SEU JURANDIR MANGUEIRA (67 anos, regata, bigodão amarelo de
+// manga) e DONA COTINHA, a vó do chinelo. Cenários novos da equipe: quintal de vó ao entardecer, cozinha de vó, estômago.
+// Roteiro: projeto/equipe/roteiro/roteiro_manga.md (tabela de planos). Tempos reais: cena/dados.js (mix.py).
+// ESTA VERSÃO: planos da PRÉVIA (0 → carimbo MITO, ~30 s). O resto (s2 … s4) entra depois da aprovação.
+import * as THREE from "three";
+import { W, H, seg, lerp, ease, clamp, rng, textoPixel, padraoLiso, tex, mat } from "../../ps1b/src/motor.js";
+import { olhos, boca, fecharMao, segura } from "../../ps1b/src/boneco.js";
+import { criaPos } from "./pos.js";
+import { criaSalaEmo, quadroSalaEmo } from "./sala.js";
+import { criaQuintal, quadroQuintal, criaCozinhaVo, quadroCozinhaVo, criaCopoAmericano, corManga } from "../../equipe/cenario/quintal.js";
+import { expressao, transicao, falar, olhar } from "../../equipe/rosto/rostolowpoly.js";
+import { carregaAnimacoes, poseSeq, aplicaPose } from "../../equipe/anim/anima.js";
+import { criaJurandir, criaVo, criaChinelo } from "./elenco.js";
+import { ENV, T } from "../cena/dados.js";
+
+padraoLiso(true);
+const DUR = T.fim, RW = W / 2, RH = H / 2;
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById("gl"), antialias: false, preserveDrawingBuffer: true });
+r.setPixelRatio(1); r.setSize(RW, RH, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
+r.toneMapping = THREE.ACESFilmicToneMapping;
+const pos = criaPos(r, RW, RH, { bloom: 0.4, raio: 0.5, limiar: 0.78 });
+const cam = new THREE.PerspectiveCamera(50, W / H, 0.02, 700);
+const ov = document.getElementById("ov").getContext("2d");
+
+// lousa do doutor: MANGA + LEITE = <3 (o carimbo MITO é sobreposição 2D, na hora do "TUM!")
+const lousa = tex(128, 88, (g) => { g.fillStyle = "#1a2a10"; g.fillRect(0, 0, 128, 88); g.textAlign = "center"; g.font = "bold 10px monospace";
+  g.fillStyle = "#ffb030"; g.fillText("MANGA", 30, 30); g.fillStyle = "#f0f0e0"; g.fillText("+", 64, 30); g.fillStyle = "#f6f1e2"; g.fillText("LEITE", 98, 30);
+  g.fillStyle = "#f0f0e0"; g.fillText("=", 64, 50); g.fillStyle = "#ff5070"; g.beginPath(); g.moveTo(64, 78); g.bezierCurveTo(48, 66, 52, 56, 64, 62); g.bezierCurveTo(76, 56, 80, 66, 64, 78); g.fill(); });
+lousa.magFilter = THREE.NearestFilter;
+
+const Q = criaQuintal({ estranho: 1 }), K = criaCozinhaVo({ estranho: 1 });
+const D = criaSalaEmo({ quadro: lousa, manga: true }), DR = D.dr;
+const JU = criaJurandir(); Q.cena.add(JU);
+const VO = criaVo(); Q.cena.add(VO);
+const VOk = criaVo(); K.cena.add(VOk);                 // a mesma vó, na cozinha (telefone)
+const CHI = criaChinelo(); Q.cena.add(CHI);
+const COPO = Q.copo; Q.cena.attach(COPO); const COPO0 = COPO.position.clone(); const COPOr = COPO.rotation.clone();
+const MEGA = Q.megafone; const MEGA0 = MEGA.position.clone(), MEGAr = MEGA.rotation.clone();
+const FONE = K.telefone.userData.fone; K.cena.attach(FONE); const FONE0 = FONE.position.clone(), FONEr = FONE.rotation.clone();
+// manga na mão do Jurandir (a da mesa fica)
+const MANGAm = Q.MANGAS[0].m.clone(); Q.cena.add(MANGAm); MANGAm.scale.multiplyScalar(1.0);
+await carregaAnimacoes({ so: ["robo", "ual", "gsk", "kk_geral", "kk_sim", "kk_mov", "kk_mov2", "kk_esp", "kk_ferr", "kq_bracos"] });   // SÓ fontes CC0 (sem Mixamo)
+
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const _h = new THREE.Vector3();
+const env = (t) => ENV[clamp(Math.floor(t * 30), 0, ENV.length - 1)] || 0;
+const bate = (t) => Math.max(0, env(t) - env(t - 2 / 30));
+const cabeca = (bon) => { bon.updateMatrixWorld(true); const RL = bon.userData.RL; return (RL ? RL.cabeca : bon.userData.J.cab).getWorldPosition(_h).clone(); };
+const frente = (bon) => V3(Math.sin(bon.rotation.y), 0, Math.cos(bon.rotation.y));
+const treme = (t, a = 1) => V3(Math.sin(t * 0.9) * 0.01 + Math.sin(t * 2.3) * 0.003, Math.sin(t * 1.1) * 0.008 + Math.sin(t * 2.9) * 0.002, 0).multiplyScalar(a);
+let SHOT = 0;
+function mira(p, alvo, fov, t, a = 1, rolo = 0) {
+  const soco = 1 - 0.14 * Math.exp(-SHOT * 9);
+  cam.fov = fov * soco; cam.updateProjectionMatrix(); cam.position.copy(p).add(treme(t, a)); cam.up.set(Math.sin(rolo), Math.cos(rolo), 0); cam.lookAt(alvo);
+}
+function deFrente(bon, dist, lado, cima, fov, t, a = 1, olhaY = 0, rolo = 0) {
+  const h = cabeca(bon); const n = frente(bon); const sd = V3(n.z, 0, -n.x);
+  mira(h.clone().addScaledVector(n, dist).addScaledVector(sd, lado).add(V3(0, cima, 0)), h.clone().add(V3(0, olhaY, 0)), fov, t, a, rolo);
+}
+function voa(s, d, a0, a1, l0, l1, fov, a = 1, rolo = 0) { const k = ease(clamp(s / d)); mira(V3(...a0).lerp(V3(...a1), k), V3(...l0).lerp(V3(...l1), k), fov, s, a, rolo); }
+function boca3(bon, t, f = 1) {
+  const v = ((env(t) + env(t - 1 / 30)) / 2) * f, sob = env(t) - env(t - 2 / 30);
+  boca(bon, v > 0.62 ? "grito" : v > 0.4 ? (sob > 0.08 ? "o" : "aberta") : v > 0.14 ? "meia" : "fechada");
+}
+const pisca = (t, fase = 0) => ((t + fase) % 2.9) < 0.11;
+function anima(bon, seq, t, extra = {}) { aplicaPose(bon, poseSeq(seq, t), extra); }
+// rosto low poly: expressão do roteiro + boca pela voz (quando é ele que fala)
+// careta exagerada (k > 1) pode extrapolar valores pra fora do possível (pupila negativa quebra o desenho): limita aqui
+function limpa(bon) { const S = bon.userData.RL.S; S.pup = Math.max(0.25, S.pup); S.ab = S.ab.map((v) => Math.max(0, v)); if (S.olhoEsc) S.olhoEsc = S.olhoEsc.map((v) => Math.max(0.3, v)); S.abre = Math.max(0, S.abre); S.larg = Math.max(0.3, S.larg); bon.userData.RL.sujo = true; }
+function cara(bon, nome, t, fala = false, k = 1) { expressao(bon, nome, t, k); if (fala) falar(bon, clamp(env(t) * 1.2)); limpa(bon); }
+
+// ---------- doutor (o MESMO de sempre) ----------
+const FALA = ["falando", "sim", "falando", "joinha", "falando", "nao"];
+function doutorFala(t, t0, lista = FALA, troca = 1.4) {
+  const seq = [[lista[0], t0, { desde: 0.2 }]]; for (let k = 1; t0 + k * troca <= t + 0.01; k++) seq.push([lista[k % lista.length], t0 + k * troca, { desde: 0.2 }]);
+  anima(DR, seq, t, { cabeca: [bate(t) * 0.7 - 0.05, Math.sin(t * 0.8) * 0.08, Math.sin(t * 0.6) * 0.06] });
+}
+function rostoDr(t, tipo = "fala") {
+  olhos(DR, tipo === "canta" ? (env(t) > 0.5 ? "fechado" : "meio") : pisca(t) ? "fechado" : env(t) > 0.85 ? "arregalado" : (t % 5) < 2.5 ? "meio" : "aberto");
+  boca3(DR, t, 1.25); fecharMao(DR, 0.35);
+}
+function apresenta(t, s, d0, d1, lado = 0.1, fov = 40, rolo = 0, desce = 0.3) {   // doutor CENTRALIZADO e de CORPO INTEIRO
+  DR.position.set(0, 0, 0); DR.rotation.set(0, 0, 0); rostoDr(t, D.modo);
+  DR.updateMatrixWorld(true); const h = DR.userData.J.cab.getWorldPosition(V3(0, 0, 0)); const d = lerp(d0, d1, ease(clamp(s / 2.5)));
+  mira(V3(h.x + lado, h.y - 0.05, h.z + d), V3(h.x, h.y - desce, h.z), fov, s, 1.2, rolo + Math.sin(t * 0.7) * 0.05);
+}
+const danca = (t, t0, clipe = "dancinha") => { D.modo = "canta"; anima(DR, [[clipe, t0]], t); };
+
+// ---------- Jurandir / vó no quintal ----------
+function ju(t, seq, x, z, rot, extra = {}) { JU.visible = true; JU.position.set(x, 0, z); JU.rotation.set(0, rot, 0); anima(JU, seq, t, extra); fecharMao(JU, 0.6); }
+function vo(t, seq, x, z, rot, extra = {}, B = VO) { B.visible = true; B.position.set(x, 0, z); B.rotation.set(0, rot, 0); anima(B, seq, t, extra); fecharMao(B, 0.7); }
+const P = Q.P;
+const NAMESA = V3(-1.05, 0, 0.62);                         // Jurandir em pé ao lado da mesinha xadrez, de frente pra câmera
+function copoNaMao(bon, lado = "d", inclina = 0) { segura(bon, lado, COPO, 0.045, inclina, -0.06); }
+function mangaNaMao(bon, lado = "e") { segura(bon, lado, MANGAm, 0.06, 0, -0.04); }
+function bracoBeber(bon, k) { const J = bon.userData.J; J.ombrod.rotation.set(-1.25 * k, 0, -0.35 * k); J.cotd.rotation.set(-1.9 * k, 0, 0); }
+function chineloErguido(bon, t) { const J = bon.userData.J; J.ombrod.rotation.set(-2.6, 0, -0.25 + Math.sin(t * 9) * 0.08); J.cotd.rotation.set(-0.5, 0, 0); segura(bon, "d", CHI, 0.03, 0, -0.02); CHI.rotation.set(0.3, 0, Math.sin(t * 9) * 0.2); }
+
+// leite espirrando (gotas) quando o chinelo bate no copo
+const GOTAS = Array.from({ length: 22 }, (_, i) => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.012 + (i % 4) * 0.004, 0), mat(null, 0xf6f1e2, { emissive: 0x403c34 })); m.userData.v = V3(Math.sin(i * 2.4) * 0.9, 1.2 + (i % 5) * 0.35, Math.cos(i * 1.7) * 0.9); Q.cena.add(m); return m; });
+function respingo(u, origem) { GOTAS.forEach((g) => { g.visible = u > 0 && u < 1.2; if (!g.visible) return; const v = g.userData.v; g.position.copy(origem).addScaledVector(v, u).add(V3(0, -4.9 * u * u * 0.6, 0)); }); }
+const CACH0 = Q.cachorro.position.clone(), CACHr = Q.cachorro.rotation.clone();
+// trajetória do chinelo voando (da mão da vó até o copo), girando
+const MAOVO = V3(P.porta.x - 0.2, 1.45, P.porta.z + 0.7);
+function chineloVoando(k, alvo, t) { CHI.visible = true; CHI.scale.setScalar(1.8); CHI.position.copy(MAOVO).lerp(alvo, k); CHI.position.y += Math.sin(Math.PI * k) * 0.6; CHI.rotation.set(t * 9, t * 4, t * 6); }
+
+const reset = () => { Q.ROUPAS.forEach((m) => (m.visible = true));
+  JU.visible = false; VO.visible = false; VOk.visible = false; MANGAm.visible = false; CHI.visible = false; CHI.scale.setScalar(1); GOTAS.forEach((g) => (g.visible = false));
+  COPO.visible = true; COPO.position.copy(COPO0); COPO.rotation.copy(COPOr); COPO.userData.nivel(0.8); COPO.userData.mostraCara(false);
+  MEGA.position.copy(MEGA0); MEGA.rotation.copy(MEGAr); MEGA.scale.setScalar(1); FONE.position.copy(FONE0); FONE.rotation.copy(FONEr);
+  Q.cachorro.position.copy(CACH0); Q.cachorro.rotation.copy(CACHr);
+  DR.scale.setScalar(1); D.modo = "fala";
+  corManga(pos, "quintal"); pos.fin.uniforms.vhs.value = 0.35;
+};
+const meme = (forte = 1) => { const u = pos.fin.uniforms; u.sat.value = 1.9; u.sharp.value = 1.4; u.ca.value = 8 * forte; u.barril.value = 0.18; u.psico.value = 0.5 * forte; };
+const sonho = (k = 1) => { const u = pos.fin.uniforms; u.onda.value = 0.3 * k; u.psico.value = Math.max(u.psico.value, 0.12 * k); };
+const pb = (k = 1) => { const u = pos.fin.uniforms; u.sat.value = lerp(u.sat.value, 0, k); u.luzCor.value.set(1, 1, 1); u.sombraCor.value.set(0.1, 0.1, 0.1); };
+
+const em = (k, f) => T[k][0] + (T[k][1] - T[k][0]) * f;
+const P0 = 0.32;                                   // "Dun!": crash zoom acompanhando o chinelo
+const S1B = em("s1", 0.4), S1C = em("s1", 0.62), S1D = S1C + 0.4;   // doutor | POV do copo | FLASH-FORWARD 0,4 s | doutor
+const N1A = em("n1", 0.4);
+const MIC = T.microfonia;
+const PLA = T.plaft - 0.12, PLB = T.plaft + 0.5;  // inserto: o chinelo bate no copo, o leite espirra (câmera lenta)
+const N2A = em("n2", 0.45);                        // drone chega no Jurandir (cartão)
+const N3A = em("n3", 0.3);                         // whip pan do galinheiro pro quintal aberto
+const N4A = em("n4", 0.55);                        // câmera lenta no Jurandir | vó de joelhos + caramelo
+const K2A = em("k2", 0.5);                         // abre um olho | os dois + pulo de alegria
+const N5A = em("n5", 0.3);                         // "Tá vivo." | "Nenhum estudo mostrou..."
+const RJ0 = Math.atan2(NAMESA.x - P.porta.x, NAMESA.z - P.porta.z);   // Jurandir de COSTAS pra porta (a vó aparece atrás dele)
+// copo encostado na boca (k=0 um pouco à frente, k=1 virando)
+function copoNaBoca(bon, k = 1) { const h = cabeca(bon); const n = frente(bon); const sd = V3(n.z, 0, -n.x);
+  COPO.position.copy(h).addScaledVector(n, 0.15 + 0.06 * (1 - k)).addScaledVector(sd, -0.02).add(V3(0, -0.2, 0)); COPO.rotation.set(0, 0, 0); COPO.rotateOnWorldAxis(sd.clone().normalize(), -(0.3 + 1.2 * k)); }
+let INCL = -1;   // sinal da inclinação do tronco pra trás (corpo novo)
+function varal(v) { Q.ROUPAS.forEach((m) => (m.visible = v)); }
+const pulinho = (t, f = 1) => Math.abs(Math.sin(t * 9)) * 0.07 * f;
+
+// PL: [início, fim, cena, função(t, s), exposição?]
+const PL = [
+  // ===== PLANO 0: começa NO MEIO da ação: o leite encostando no bigode e o CHINELO DA VÓ GIRANDO NO AR vindo pro copo =====
+  [0, T.s1[0], Q, (t, s) => { quadroQuintal(Q, t * 0.4, {});
+    ju(t, [["parado", 0]], NAMESA.x, NAMESA.z, RJ0, { cabeca: [0.25, 0, 0] }); const J = JU.userData.J; J.coluna.rotation.x += 0.22;   // pescoço de tartaruga indo pro copo
+    if (t > P0) { J.ombroe.rotation.z += 0.35; J.ombrod.rotation.z -= 0.35; }                                                    // ombros até a orelha
+    bracoBeber(JU, 1); copoNaMao(JU, "d", 0.35); copoNaBoca(JU, 0.5); MANGAm.visible = true; mangaNaMao(JU, "e");
+    if (t < P0) cara(JU, "alivio", t, false, 1.2); else cara(JU, "choque", t, false, 1.5);
+    vo(t, [["parado", 0]], P.porta.x, P.porta.z + 0.6, 0); const JV = VO.userData.J; JV.ombrod.rotation.set(-1.7, 0, -0.2); JV.cotd.rotation.set(-0.2, 0, 0); JV.coluna.rotation.x += 0.25; cara(VO, "bravo", t, false, 1.5);
+    const alvo = COPO.getWorldPosition(V3()); chineloVoando(0.3 + 0.5 * (t / T.s1[0]), alvo, t * 0.5);
+    if (t < P0) { const h = cabeca(JU); const n = frente(JU); const sd = V3(n.z, 0, -n.x); mira(h.clone().addScaledVector(n, 0.55).addScaledVector(sd, 0.32).add(V3(0, -0.1, 0)), h.clone().addScaledVector(n, 0.08).add(V3(0, -0.12, 0)), 44, s, 0.5); }
+    else { const k = ease(clamp((t - P0) / 0.12)); const c = CHI.position.clone(); const d = alvo.clone().sub(c).normalize(); const sd = V3(d.z, 0, -d.x).normalize();
+      mira(c.clone().addScaledVector(d, lerp(2.2, 1.5, k)).addScaledVector(sd, 0.3).add(V3(0, 0.1, 0)), c.clone().lerp(cabeca(VO), 0.1), 46, s, 5 * Math.exp(-(t - P0) * 4)); meme(0.4); } }],
+  // ===== s1 (CORAL): o doutor DANÇA bate-cabeça emo: "Manga com leite..." =====
+  [T.s1[0], S1B, D, (t, s) => { quadroSalaEmo(D, t); danca(t, T.s1[0]); apresenta(t, s, 3.6, 3.3, 0.15, 40, 0, 0.02); sonho(0.4); }],
+  // POV de DENTRO DO COPO: a boca amarela chegando (olho de peixe)
+  [S1B, S1C, Q, (t, s) => { quadroQuintal(Q, t, {}); ju(t, [["parado", 0]], NAMESA.x, NAMESA.z, RJ0, { cabeca: [0.2 + Math.sin(t * 9.6) * 0.1, 0, 0] }); bracoBeber(JU, 1); copoNaMao(JU, "d", 0.6); copoNaBoca(JU, 1); COPO.visible = false;
+    cara(JU, "careta_meme", t, false, 1.3); const h = cabeca(JU); mira(h.clone().addScaledVector(frente(JU), lerp(0.42, 0.3, s / (S1C - S1B))).add(V3(0, -0.07, 0)), h.clone().add(V3(0, -0.05, 0)), 64, s, 1.2); pos.fin.uniforms.barril.value = 0.5; sonho(0.5); }],
+  // FLASH-FORWARD (0,4 s, P&B): o Jurandir caído no chão do lado da mesa... (é o susto falso)
+  [S1C, S1D, Q, (t, s) => { quadroQuintal(Q, S1C, {}); ju(t, [["desmaiar", 0, { desde: 9, segure: true }]], NAMESA.x + 0.2, NAMESA.z + 0.3, -1.2); cara(JU, "sono", 0, false, 1);
+    COPO.position.set(NAMESA.x + 0.55, 0.03, NAMESA.z + 0.55); COPO.rotation.set(Math.PI / 2, 0, 0.5); COPO.userData.nivel(0);
+    mira(V3(NAMESA.x + 1.4, 1.9, NAMESA.z + 2.0), V3(NAMESA.x + 0.1, 0.2, NAMESA.z + 0.2), 50, s, 3); pb(1); pos.fin.uniforms.flash.value = Math.max(0, 1 - s * 8) * 0.8; pos.fin.uniforms.vhs.value = 1.3; }],
+  // "...MATAAA?" — o doutor dançando de novo, câmera girando
+  [S1D, T.n1[0], D, (t, s) => { quadroSalaEmo(D, t); danca(t, T.s1[0]); apresenta(t, s, 2.9, 2.6, -0.05, 40, -0.1, 0.0); pos.fin.uniforms.psico.value = 0.4; pos.bloom.strength = 0.6; }],
+  // ===== n1: "Não mente." (aponta pra câmera, desconfiado) / "Sua vó também jurava." =====
+  [T.n1[0], N1A, D, (t, s) => { quadroSalaEmo(D, t); anima(DR, [["apontar", T.n1[0] - 0.2]], t); apresenta(t, s, 2.2, 1.9, 0.1, 38, 0, 0.35); }],
+  [N1A, MIC, D, (t, s) => { quadroSalaEmo(D, t); doutorFala(t, N1A, ["sim", "falando"]); apresenta(t, s, 2.5, 2.3, -0.1, 38, 0, 0.35); }],
+  // ===== v1 MEGAFONE: a vó pega o megafone e GRITA pulando na ponta dos pés a cada palavra (folhas voando) =====
+  [MIC, PLA, Q, (t, s) => { quadroQuintal(Q, t, { vento: 1.6, corneta: 1 }); varal(false); vo(t, [["parado", 0]], P.porta.x, P.porta.z + 0.6, 0); const grita = t > T.v1[0];
+    VO.position.y = grita ? Math.max(0, env(t) - 0.3) * 0.16 : 0;
+    const J = VO.userData.J; J.ombroe.rotation.set(-1.45, 0, 0.35); J.cote.rotation.set(-0.9, 0, 0); segura(VO, "e", MEGA, 0.04, 0, 0); MEGA.lookAt(cabeca(VO).add(V3(-1.6, 0.15, 0.7))); MEGA.scale.setScalar(0.8);
+    J.ombrod.rotation.set(-2.7, 0, -0.3 + Math.sin(t * 12) * 0.15); J.cotd.rotation.set(-0.6, 0, 0);    // o outro braço sacudindo pro alto
+    cara(VO, grita ? "bravo" : "desconfiado", t, grita, 1.5);
+    const h = cabeca(VO); const u = t - T.v1[0];
+    if (!grita) mira(h.clone().add(V3(-0.4, -0.05, 1.05)), h.clone().add(V3(-0.06, 0.1, 0)), 46, s, 1);
+    else mira(h.clone().add(V3(-0.42, -0.05, lerp(1.05, 0.9, ease(clamp(u / 1.2))))), h.clone().add(V3(-0.06, 0.12, 0)), 44, s, 2 + 2 * env(t)); if (grita) meme(0.3 * env(t)); }],
+  // inserto: PLAFT! o chinelo bate no copo e o leite espirra em câmera lenta
+  [PLA, PLB, Q, (t, s) => { quadroQuintal(Q, t, { vento: 2 }); ju(t, [["parado", 0]], NAMESA.x, NAMESA.z, RJ0); bracoBeber(JU, 0.9); copoNaMao(JU, "d", 0.2 + (t > T.plaft ? 0.5 : 0)); cara(JU, "choque", t, false, 1.6);
+    const alvo = COPO.getWorldPosition(V3()); const k = clamp((t - PLA) / 0.12); chineloVoando(lerp(0.85, 1.0, k), alvo, t * 0.4);
+    const u = (t - T.plaft) * 0.35; respingo(u, alvo.clone().add(V3(0, 0.1, 0)));
+    const n = frente(JU), sd = V3(n.z, 0, -n.x); mira(alvo.clone().addScaledVector(n, 0.55).addScaledVector(sd, 0.2).add(V3(0, 0.08, 0)), alvo.clone().add(V3(0, 0.05, 0)), 44, s, t > T.plaft ? 4 * Math.exp(-(t - T.plaft) * 5) : 0.5);
+    pos.fin.uniforms.flash.value = Math.max(0, 1 - Math.abs(t - T.plaft) * 10) * 0.5; }],
+  [PLB, T.m1[0], Q, (t, s) => { quadroQuintal(Q, t, { vento: 1.6, corneta: 1 }); varal(false); vo(t, [["parado", 0]], P.porta.x, P.porta.z + 0.6, 0); VO.position.y = Math.max(0, env(t) - 0.3) * 0.16;
+    const J = VO.userData.J; J.ombroe.rotation.set(-1.45, 0, 0.35); J.cote.rotation.set(-0.9, 0, 0); segura(VO, "e", MEGA, 0.04, 0, 0); MEGA.lookAt(cabeca(VO).add(V3(-1.6, 0.15, 0.7))); MEGA.scale.setScalar(0.8);
+    J.ombrod.rotation.set(-2.7, 0, -0.3 + Math.sin(t * 12) * 0.15); J.cotd.rotation.set(-0.6, 0, 0); cara(VO, "bravo", t, true, 1.6);
+    const h = cabeca(VO); mira(h.clone().add(V3(-0.42, -0.08, 1.0)), h.clone().add(V3(-0.05, 0.1, 0)), 46, s, 3 + 2 * env(t)); meme(0.3 * env(t)); }],
+  // ===== m1: o VIRA-LATA CARAMELO pula de susto com as 4 patas no ar: "É o quê?!" =====
+  [T.m1[0], T.tututu, Q, (t, s) => { quadroQuintal(Q, t, { vento: 1.5 }); const C = Q.cachorro.userData; C.acorda(1); C.fala(clamp(env(t) * 1.3)); C.olhos("arregalado", t);
+    const pu = clamp(s / 0.55); Q.cachorro.position.y = Math.sin(Math.PI * pu) * 0.45; Q.cachorro.rotation.z = Math.sin(Math.PI * pu) * 0.25; C.rabo.rotation.set(0, 0, 0);
+    const c = CACH0.clone().add(V3(0, 0.3, 0)); mira(c.clone().add(V3(0.25, 0.15, lerp(3.0, 2.0, ease(clamp(s / 0.12))))), c.clone().add(V3(0, Q.cachorro.position.y * 0.7, 0)), 44, s, 6 * (1 - seg(s, 0.25, 0.9))); meme(); pos.fin.uniforms.onda.value = 0.6; }, 1.05],
+  // ===== v2 TELEFONE: a vó liga pro padre (cozinha, telefone de disco) — vista pela CÂMERA DE CELULAR =====
+  [T.tututu, T.n2[0], K, (t, s) => { quadroCozinhaVo(K, t, { disca: clamp((t - T.tututu) / 0.5) }); corManga(pos, "cozinha");
+    const p = K.P.voTelefone; vo(t, [["parado", 0]], p.pos.x, p.pos.z, -0.6, { cabeca: [0, Math.sin(t * 2) * 0.3, 0] }, VOk); VOk.position.y = pulinho(t, 0.4 * env(t));
+    const J = VOk.userData.J; J.ombrod.rotation.set(-0.4, 0, -1.9); J.cotd.rotation.set(-2.3, 0, 0); segura(VOk, "d", FONE, 0.03, 0, 0); FONE.lookAt(cabeca(VOk));
+    J.ombroe.rotation.set(-0.9, 0, 0.6 + Math.sin(t * 14) * 0.3); J.cote.rotation.set(-1.4, 0, 0);    // abanando com a mão (mão no peito no fim)
+    cara(VOk, t > T.v2[0] ? "chorando" : "culpado", t, t > T.v2[0], 1.4); olhar(VOk, 0, 0.9);
+    const z = 1 + 0.25 * Math.floor(clamp(s / 1.2) * 3) / 3;   // zoom digital em degraus
+    deFrente(VOk, lerp(1.9, 1.4, ease(clamp(s / 2))), 0.15, 0.0, 44 / z, t, 1.8, -0.15); pos.fin.uniforms.niveis.value = 14; }],
+  // ===== n2: DRONE do pé de manga até o Jurandir → frente; cartão; joinha com o braço todo esticado, barriga balançando =====
+  [T.n2[0], N2A, Q, (t, s) => { quadroQuintal(Q, t, {}); ju(t, [["joinha", T.n2[0] + 0.3]], NAMESA.x, NAMESA.z, 0.15); JU.position.y = pulinho(t, 0.3); cara(JU, "piscadinha", t, false, 1.5); MANGAm.visible = true; mangaNaMao(JU, "e");
+    const h = cabeca(JU); voa(s, N2A - T.n2[0], [-3.0, 4.6, 0.6], [h.x + 0.4, h.y - 0.2, h.z + 3.2], [h.x, h.y - 0.6, h.z], [h.x, h.y - 0.75, h.z], 50, 0.6); }],
+  [N2A, T.m2[0], Q, (t, s) => { quadroQuintal(Q, t, {}); ju(t, [["joinha", T.n2[0] + 0.3]], NAMESA.x, NAMESA.z, 0.15); JU.position.y = pulinho(t, 0.3); cara(JU, "piscadinha", t, false, 1.5); MANGAm.visible = true; mangaNaMao(JU, "e");
+    deFrente(JU, lerp(3.2, 2.9, ease(s / 1.5)), 0.2, -0.25, 42, t, 0.8, -0.7); }],
+  // ===== m2: a GALINHA: "Six seven!" — asas alternadas (gesto do 67), câmera na altura dela =====
+  [T.m2[0], T.n3[0], Q, (t, s) => { quadroQuintal(Q, t, { galinha: false, g67: 1 }); const G = Q.galinha; G.position.set(P.galinha67.x, 0, P.galinha67.z); G.rotation.set(0, 0, 0); G.userData.fala?.(clamp(env(t) * 1.4));
+    G.userData.cab.position.z = (G.userData.cab.position.z || 0) + Math.sin(t * 16) * 0.03;
+    const [a, b, f] = Q.CAMS.galinha; mira(a.clone().lerp(b, 0.25 * ease(clamp(s / 0.15))), b.clone().add(V3(0, 0.08, 0)), f, s, 2); meme(0.6); }],
+  // ===== n3: WHIP PAN do galinheiro pro quintal aberto: Jurandir (mãos tremendo) e a vó de braços cruzados na porta, OS DOIS INTEIROS =====
+  [T.n3[0], N3A, Q, (t, s) => { quadroQuintal(Q, t, {}); ju(t, [["tremer_frio", 0]], NAMESA.x, NAMESA.z, 0.3); copoNaMao(JU, "d"); cara(JU, "culpado", t, false, 1.4);
+    vo(t, [["bracos_cruzados", 0]], P.porta.x - 0.45, P.porta.z + 1.0, -0.3); cara(VO, "bravo", t, false, 1.4);
+    const k = ease(clamp(s / (N3A - T.n3[0]))); mira(V3(-0.3, 1.3, 4.8), V3(4.8, 0.7, 3.8).lerp(V3(-0.4, 0.8, -1.8), k), 50, s, 0.8, 0); pos.fin.uniforms.whip.value = Math.sin(Math.PI * k) * 0.8; }],
+  [N3A, T.k1[0], Q, (t, s) => { quadroQuintal(Q, t, {}); ju(t, [["tremer_frio", 0]], NAMESA.x, NAMESA.z, 0.3); copoNaMao(JU, "d"); cara(JU, "culpado", t, false, 1.4);
+    olhar(JU, Math.floor(s * 1.6) % 2 ? 0.9 : -0.6, Math.floor(s * 1.6) % 2 ? 0.1 : -0.5);
+    vo(t, [["bracos_cruzados", 0]], P.porta.x - 0.45, P.porta.z + 1.0, -0.3); cara(VO, "bravo", t, false, 1.4);
+    mira(V3(-0.3 + s * 0.06, 1.3, 4.8 - s * 0.12), V3(-0.4, 0.8, -1.8), 50, s, 0.6); }],
+  // ===== k1: "Hoje eu misturo. Pela ciência!" — sobe na cadeira de fio, ergue o copo como taça (contra-plongée épico) =====
+  [T.k1[0], T.n4[0], Q, (t, s) => { quadroQuintal(Q, t, {}); const p = P.emPeNaCadeira; ju(t, [["comemorar", T.k1[0] + 0.4]], p.x, p.z, P.assentoRot, {}); JU.position.y = p.y;
+    copoNaMao(JU, "d"); cara(JU, "bravo", t, true, 1.0); olhar(JU, 0, 0.6);
+    const h = cabeca(JU); mira(h.clone().add(V3(0.6, -1.7, 2.6)), h.clone().add(V3(0, -0.2, 0)), 56, s, 0.8); pos.bloom.strength = 1.0; }],
+  // ===== n4: "Neste verão..." DOLLY ZOOM na cara do Jurandir virando o copo, câmera lenta =====
+  [T.n4[0], N4A, Q, (t, s) => { quadroQuintal(Q, t * 0.3, {}); const k = ease(clamp(s / (N4A - T.n4[0])));
+    ju(t, [["parado", 0]], NAMESA.x, NAMESA.z, 0.15, { cabeca: [0.4 * k, 0, 0] }); JU.userData.J.coluna.rotation.x += INCL * 0.15 * k;     // inclina pra trás virando o copo
+    bracoBeber(JU, 1); copoNaMao(JU, "d", lerp(0.4, 1.6, k)); copoNaBoca(JU, k); COPO.userData.nivel(lerp(0.8, 0.1, k)); cara(JU, "fazendo_forca", t, false, 1.2);
+    const fov = lerp(30, 60, k);   // DOLLY ZOOM: abre o fov e aproxima a câmera na mesma proporção
+    const h = cabeca(JU); const n = frente(JU); mira(h.clone().addScaledVector(n, 1.4 * Math.tan(THREE.MathUtils.degToRad(15)) / Math.tan(THREE.MathUtils.degToRad(fov / 2))), h, fov, s, 0.3); sonho(0.4); }],
+  // a vó CAI DE JOELHOS em câmera lenta, braços pro céu; o caramelo esconde a cara
+  [N4A, T.silencio[0], Q, (t, s) => { quadroQuintal(Q, t * 0.3, {}); vo(t, [["agachado", N4A]], P.porta.x, P.porta.z + 0.8, 0); const J = VO.userData.J;
+    J.ombroe.rotation.set(-2.9, 0, 0.4); J.ombrod.rotation.set(-2.9, 0, -0.4); J.cote.rotation.set(0, 0, 0); J.cotd.rotation.set(0, 0, 0); cara(VO, "chorando", t, false, 1.6);
+    const C = Q.cachorro.userData; C.acorda(0.2); C.olhos("fechado", t);
+    const h = cabeca(VO); mira(h.clone().add(V3(-0.5, 0.1, 1.9)), h.clone().add(V3(0, -0.15, 0)), 48, s, 0.5); }],
+  // ===== silêncio: CÂMERA DE SEGURANÇA (P&B, de cima): Jurandir duro feito estátua, copo vazio. Nada acontece. =====
+  [T.silencio[0], T.k2[0], Q, (t, s) => { quadroQuintal(Q, t, {}); ju(t, [["parado", 0]], NAMESA.x, NAMESA.z, 0.15); copoNaMao(JU, "d"); COPO.userData.nivel(0); cara(JU, "dor_de_barriga", t, false, 1.2);
+    vo(t, [["agachado", 0]], P.porta.x, P.porta.z + 0.8, 0); cara(VO, "choque", t);
+    mira(V3(0.9, 3.2, 3.8), V3(-0.9, 0.7, 0.3), 52, 0, 0); pb(1); pos.fin.uniforms.niveis.value = 12; pos.fin.uniforms.vhs.value = 1.0; }],
+  // ===== k2: "Eu... tô vivo?" — abre um olho, depois o outro, apalpa a barriga e PULA DE ALEGRIA =====
+  [T.k2[0], T.n5[0], Q, (t, s) => { quadroQuintal(Q, t, {}); const pula = t > K2A + 0.25;
+    ju(t, pula ? [["pulo", K2A + 0.25]] : [["parado", 0]], NAMESA.x, NAMESA.z, 0.15); if (!pula) { copoNaMao(JU, "d"); COPO.userData.nivel(0); const J = JU.userData.J; J.ombroe.rotation.set(-0.5, 0, 0.3); J.cote.rotation.set(-1.3, 0, 0); }
+    if (t < K2A) cara(JU, "desconfiado", t, true, 1.4); else { transicao(JU, "choque", "riso", t, clamp((t - K2A) / 0.4)); falar(JU, clamp(env(t) * 1.2)); limpa(JU); }
+    deFrente(JU, lerp(1.3, 2.4, ease(clamp((t - K2A) / 0.3))), 0.08, -0.1, 40, t, 0.5, lerp(-0.05, -0.55, ease(clamp((t - K2A) / 0.3)))); }],
+  // ===== n5: "Tá vivo." / "Nenhum estudo mostrou que a mistura faz mal." — lousa + carimbo MITO =====
+  [T.n5[0], N5A, D, (t, s) => { quadroSalaEmo(D, t); doutorFala(t, T.n5[0], ["joinha", "falando"]); apresenta(t, s, 2.4, 2.2, 0.1, 38, 0, 0.35); }],
+  [N5A, T.fim + 1, D, (t, s) => { quadroSalaEmo(D, t); doutorFala(t, N5A, ["falando", "apontar"]); rostoDr(t); const q = D.quadro.position;
+    const k = ease(clamp((t - T.carimbo + 0.1) / 0.15)); mira(V3(lerp(-0.3, -0.6, k), 1.3, lerp(3.0, 2.3, k)), V3(lerp(-0.35, -0.7, k), 1.2, -1.5), 42, s, 0.4 + 3 * Math.max(0, 1 - Math.abs(t - T.carimbo) * 5)); }],
+];
+const INICIO = {};
+
+// ---------- sobreposições 2D (cada texto só vive DENTRO do seu plano) ----------
+const graos = [0, 1, 2, 3].map((sd) => { const c = document.createElement("canvas"); c.width = W / 3; c.height = H / 3; const g = c.getContext("2d"); const img = g.createImageData(c.width, c.height); const R = rng(sd + 1); for (let i = 0; i < img.data.length; i += 4) { const v = R() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 14; } g.putImageData(img, 0, 0); return c; });
+let PLANO = [0, 0];
+function sombraTxt(txt, x, y, px, esc, cor, d = 6) { textoPixel(ov, txt, x + d, y + d, px, esc, "#000"); textoPixel(ov, txt, x, y, px, esc, cor); }
+function onoma(txt, x, y, px, esc, cor, t0, t, dur = 0.9, rot = 0) {
+  if (t < t0 || t > t0 + dur || t0 < PLANO[0] - 0.05 || t >= PLANO[1]) return;
+  const k = clamp((t - t0) / 0.08); const sc = lerp(1.8, 1, ease(k)) * (1 + Math.sin((t - t0) * 40) * 0.03);
+  ov.save(); ov.translate(x, y); ov.rotate(rot); ov.scale(sc, sc); sombraTxt(txt, 0, 0, px, esc, cor); ov.restore();
+}
+function cartao(nome, sub, cor, t0, t, dur, y = 1440) {
+  if (t < t0 || t > t0 + dur) return; const k = ease(clamp((t - t0) / 0.18)) * (1 - ease(clamp((t - t0 - dur + 0.15) / 0.15)));
+  ov.save(); ov.translate(lerp(-W, 0, k), y); ov.rotate(-0.05);
+  ov.fillStyle = "#111"; ov.fillRect(40, -20, 980, 250); ov.fillStyle = cor; ov.fillRect(60, -40, 980, 220);
+  textoPixel(ov, nome, 540, -14, 14, 5.0, "#111"); if (sub) textoPixel(ov, sub, 540, 110, 12, 4.2, "#111"); ov.restore();
+}
+function palavraPorPalavra(pal, t, a, b, y, cores, esc = 6.4) {   // letreiro do canto: cada palavra entra no seu tempo
+  if (t < a || t > b + 0.2) return; const n = pal.length; const b0 = 1 + Math.max(0, Math.sin(t * 9.6)) ** 6 * 0.06;
+  pal.forEach((p, i) => { const ti = a + (b - a) * (i / n) * 0.85; if (t < ti) return; const k = ease(clamp((t - ti) / 0.08));
+    ov.save(); ov.translate(W / 2, y + i * 150); ov.scale(b0 * lerp(1.6, 1, k), b0 * lerp(1.6, 1, k)); sombraTxt(p, 0, 0, 18, esc, cores[i % cores.length]); ov.restore(); });
+}
+function celular(t) {   // moldura de vídeo de celular gravando (sem números na tela)
+  ov.strokeStyle = "#ffffff"; ov.lineWidth = 8; const m = 70, l = 120;
+  for (const [x, y, sx, sy] of [[m, m + 140, 1, 1], [W - m, m + 140, -1, 1], [m, H - m - 140, 1, -1], [W - m, H - m - 140, -1, -1]]) { ov.beginPath(); ov.moveTo(x, y + sy * l); ov.lineTo(x, y); ov.lineTo(x + sx * l, y); ov.stroke(); }
+  if (Math.floor(t * 2) % 2) { ov.fillStyle = "#ff2020"; ov.beginPath(); ov.arc(150, 300, 20, 0, 7); ov.fill(); }
+  textoPixel(ov, "REC", 190, 286, 10, 3.6, "#ffffff", "left");
+  ov.strokeStyle = "#fff"; ov.lineWidth = 5; ov.strokeRect(W - 250, 276, 110, 48); ov.fillStyle = "#fff"; ov.fillRect(W - 140, 288, 10, 24); ov.fillStyle = "#ff3030"; ov.fillRect(W - 244, 282, 14, 36);   // bateria acabando (só o desenho)
+}
+function cctv(t) {
+  ov.fillStyle = "rgba(0,0,0,0.25)"; for (let y = 0; y < H; y += 8) ov.fillRect(0, y, W, 3);
+  textoPixel(ov, "CÂMERA DO QUINTAL", 70, 250, 10, 3.6, "#ffffff", "left");
+  if (Math.floor(t * 2) % 2) { ov.fillStyle = "#ff2020"; ov.beginPath(); ov.arc(W - 220, 266, 18, 0, 7); ov.fill(); } textoPixel(ov, "REC", W - 190, 250, 10, 3.6, "#ffffff", "left");
+}
+function letterbox(k) { const h = 260 * k; ov.fillStyle = "#000"; ov.fillRect(0, 0, W, h); ov.fillRect(0, H - h, W, h); }
+function carimboMito(t, t0) {
+  if (t < t0 - 0.05) return; const k = clamp((t - t0 + 0.05) / 0.1); const sc = lerp(3, 1, ease(k));
+  ov.save(); ov.translate(W / 2, 1180); ov.rotate(-0.18); ov.scale(sc, sc); ov.globalAlpha = 0.92;
+  ov.strokeStyle = "#e01818"; ov.lineWidth = 22; ov.strokeRect(-330, -130, 660, 260); textoPixel(ov, "MITO", 0, -100, 30, 7.6, "#e01818"); ov.restore(); ov.globalAlpha = 1;
+}
+// barra de vida estilo jogo PS1: "JURANDIR HP" — ??? → 50% (n1) → 10% (plaft) → 100% (level up no "Tô vivo?")
+function barraHP(t) {
+  if (t > T.levelup + 1.6) return;
+  let v = 1, txt = "???", cor = "#ff3030";
+  if (t >= T.hp50) { v = lerp(1, 0.5, clamp((t - T.hp50) / 0.25)); txt = Math.round(v * 100) + "%"; }
+  if (t >= T.hp10) { v = lerp(0.5, 0.1, clamp((t - T.hp10) / 0.25)); txt = Math.round(v * 100) + "%"; }
+  if (t >= T.levelup) { v = lerp(0.1, 1, clamp((t - T.levelup) / 0.35)); txt = Math.round(v * 100) + "%"; cor = "#50e040"; }
+  const pisca = t < T.levelup && (t < T.hp50 || v < 0.2) && Math.floor(t * 6) % 2;
+  const x = 70, y = 150, w = 470, h = 44;
+  ov.fillStyle = "#000"; ov.fillRect(x - 8, y - 8, w + 16, h + 16); ov.fillStyle = "#3a1010"; ov.fillRect(x, y, w, h);
+  ov.fillStyle = pisca ? "#ffffff" : cor; ov.fillRect(x, y, w * (t < T.hp50 ? 1 : v), h); ov.fillStyle = "rgba(255,255,255,0.35)"; ov.fillRect(x, y + 4, w * (t < T.hp50 ? 1 : v), 8);
+  textoPixel(ov, "JURANDIR HP", x + 4, y + 60, 9, 3.4, "#000", "left"); textoPixel(ov, "JURANDIR HP", x, y + 56, 9, 3.4, "#ffffff", "left");
+  textoPixel(ov, txt, x + w + 24, y + 2, 10, 3.8, "#000", "left"); textoPixel(ov, txt, x + w + 20, y - 2, 10, 3.8, cor, "left");
+  if (t >= T.levelup && t < T.levelup + 1.2) onoma("HP 100%", W / 2, 1600, 14, 5.6, "#50e040", T.levelup, t, 1.2, 0.04);
+}
+function overlay(t) {
+  ov.clearRect(0, 0, W, H); ov.imageSmoothingEnabled = false;
+  ov.drawImage(graos[Math.floor(t * 24) % 4], 0, 0, W, H);
+  // gancho: MANGA + LEITE = ?
+  if (t < T.s1[0]) { const k = t < P0 ? 1 : 1 + Math.max(0, 1 - (t - P0) * 6) * 0.3; ov.save(); ov.translate(W / 2, 300); ov.scale(k, k); sombraTxt("MANGA + LEITE", 0, 0, 16, 6.2, "#ffc838"); sombraTxt("= ?", 0, 150, 22, 9, "#ffffff"); ov.restore(); }
+  palavraPorPalavra(["MANGA", "COM LEITE...", "MATA?"], t, T.s1[0], T.s1[1], 260, ["#ffc838", "#f6f1e2", "#ff4040"]);
+  onoma("NÃO MENTE.", W / 2, 1460, 18, 7.2, "#ffffff", T.n1[0] + 0.05, t, N1A - T.n1[0], -0.05);
+  onoma("SUA VÓ TAMBÉM JURAVA", W / 2, 330, 12, 4.4, "#ffc838", N1A + 0.1, t, MIC - N1A - 0.1, 0.03);
+  if (t > T.v1[0] && t < T.m1[0]) { const tr = Math.sin(t * 70) * 10 * env(t); sombraTxt("MANGA COM LEITE", W / 2 + tr, 300, 14, 5.2, "#ffffff"); sombraTxt("MATA!", W / 2 - tr, 440, 26, 10, "#ff3030"); }
+  onoma("É O QUÊ?!", W / 2, 1450, 18, 8, "#ffc838", T.m1[0], t, T.tututu - T.m1[0] + 0.2, -0.05);
+  if (t > T.tututu && t < T.n2[0]) { celular(t); onoma("LIGANDO PRO PADRE...", W / 2, 1520, 12, 4.4, "#ffffff", T.tututu + 0.1, t, T.n2[0] - T.tututu, 0.02);
+    if (t > T.v2[0] + 0.4) { const k = ease(clamp((t - T.v2[0] - 0.4) / 0.12)); ov.save(); ov.translate(W / 2, 430); ov.scale(lerp(1.6, 1, k), lerp(1.6, 1, k)); sombraTxt("ELE SOBREVIVE?", 0, 0, 13, 5.2, "#ffc838");
+      ov.font = "110px sans-serif"; ov.textAlign = "center"; ov.fillText("👀", 0, 230); ov.restore(); } }
+  if (t > S1C && t < S1D) { sombraTxt("???", W / 2, 1400, 26, 10, "#ffffff"); }
+  onoma("PLAFT!", W / 2, 1380, 22, 9, "#ffffff", T.plaft, t, PLB - T.plaft, -0.08);
+  cartao("SEU JURANDIR MANGUEIRA", "67 ANOS", "#ffc838", N2A + 0.05, t, T.m2[0] - N2A - 0.05);
+  if (t > T.m2[0] && t < T.n3[0]) { const b = Math.floor(t * 8) % 2; sombraTxt("6", W / 2 - 200, 320 + (b ? -30 : 30), 40, 14, "#ffc838", 10); sombraTxt("7", W / 2 + 200, 320 + (b ? 30 : -30), 40, 14, "#ff9a1a", 10); }
+  onoma("NUNCA MISTUROU", W / 2, 1480, 14, 5.6, "#ffffff", N3A + 0.2, t, T.k1[0] - N3A - 0.2, -0.04);
+  onoma("+1000 DE AURA", W / 2, 330, 16, 6.4, "#ffc838", T.k1[0] + 0.5, t, T.n4[0] - T.k1[0] - 0.5, 0.04);
+  if (t > T.n4[0] && t < T.silencio[0]) { letterbox(ease(clamp((t - T.n4[0]) / 0.3))); if (t < N4A + 0.6) textoPixel(ov, "NESTE VERÃO...", W / 2, 1720, 12, 4.4, "#f6f1e2"); }
+  if (t > T.silencio[0] && t < T.k2[0]) cctv(t);
+  onoma("TÔ VIVO?", W / 2, 1460, 22, 8.6, "#ffffff", K2A, t, T.n5[0] - K2A + 0.05, -0.05);
+  onoma("TÁ VIVO.", W / 2, 330, 18, 7, "#8ae040", T.n5[0] + 0.05, t, N5A - T.n5[0], 0.03);
+  if (t > N5A + 0.1 && t < T.fim + 1) { sombraTxt("NENHUM ESTUDO", W / 2, 260, 13, 5.0, "#ffffff"); sombraTxt("MOSTROU QUE", W / 2, 360, 13, 5.0, "#ffffff"); sombraTxt("FAZ MAL", W / 2, 470, 18, 7, "#ffc838"); }
+  if (T.carimbo && t >= T.carimbo - 0.05) carimboMito(t, T.carimbo);
+  barraHP(t);
+  const f = Math.max(clamp(1 - t / 0.1), clamp((t - (T.fim - 0.25)) / 0.25));
+  if (f > 0) { ov.fillStyle = `rgba(0,0,0,${f})`; ov.fillRect(0, 0, W, H); }
+}
+
+window.__seek = async (t) => {
+  const i = PL.findIndex((p) => t >= p[0] && t < p[1]); const pl = PL[i < 0 ? PL.length - 1 : i];
+  PLANO = [pl[0], pl[1]];
+  const Cn = pl[2];
+  reset(); SHOT = t - pl[0];
+  if (Cn === D) corManga(pos, "quintal");
+  pl[3](t, t - pl[0]);
+  for (const c of T.cortes) if (t >= c && t < c + 0.14) pos.fin.uniforms.whip.value = Math.max(pos.fin.uniforms.whip.value, 1 - (t - c) / 0.14);
+  pos.fin.uniforms.tempo.value = t;
+  Q.rostoL.position.copy(cam.position).add(V3(0.2, 0.3, 0)); K.rostoL.position.copy(cam.position).add(V3(0.2, 0.3, 0)); D.rostoL.position.copy(cam.position).add(V3(0.3, 0.3, 0));
+  r.toneMappingExposure = pl[4] ?? 1.0;
+  pos.render(Cn.cena, cam);
+  overlay(t);
+};
+document.getElementById("raiz").dataset.duration = DUR;
+window.__pronto = true;
