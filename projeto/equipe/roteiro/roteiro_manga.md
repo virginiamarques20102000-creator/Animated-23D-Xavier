@@ -1,6 +1,6 @@
 # ROTEIRO — "MANGA COM LEITE MATA?" (Ciência Emo)
 Agente Roteirista · FASE 2 · 2026-12-22 · segue `manual_retencao.md`
-Falas: `falas_manga.json` (23 falas, 135 palavras → estimado ~52–54 s com atempo 1.22 e os sons; revisado pela Larissa). Não gerei áudio.
+Falas: `falas_manga.json` (24 falas, 144 palavras → estimado ~53–55 s). **2ª metade reescrita com a VIRADA DA MAIONESE — ver seção no fim.** Não gerei áudio.
 
 ## REGRA DE VOZ DESTE VÍDEO (retorno do usuário)
 - **O efeito principal são as 4 partes CANTADAS com autotune WORLD + CORAL** (igual ao vídeo da ceia da Tia Neide / `canto.py`). Obrigatório.
@@ -43,17 +43,18 @@ Tempos estimados (os reais saem do `mix.py`). Cada linha = 1 plano em `PL`.
 | 22,8–24,0 | `k2` Jurandir · normal | Abre um olho, depois o outro, apalpa a barriga; a barra **HP volta a 100%** com som de "level up" | Close, soco de zoom | **TÔ VIVO?** → **HP 100%** | Level up 8-bit |
 | 24,0–26,8 | `n5` Doutor · normal | Lousa: manga + leite = coração; carimbo **MITO** | Frente → close no carimbo | **NENHUM ESTUDO MOSTROU QUE FAZ MAL** + **MITO** | Carimbo "TUM!" |
 | 26,8–29,0 | `s2` Doutor · **CANTADO coral** | Doutor dançando / Jurandir dançando em volta da vó de braços cruzados | Frente / giro 360° no quintal | **É MITO, VOVÓ!** | Batidinha |
-| 29,0–30,4 | `n6` Doutor · normal | Toma a pílula, **GLUP**, encolhe, **PLIM** | Close → afasta conforme encolhe | **GLUP!** / **PLIM!** | Gole + plim |
-| 30,4–34,4 | `n7` Doutor · normal | **Estômago**: doutorzinho deitado numa manga-boia, ondas de leite, ácido mexendo tudo; um feijão passa boiando de óculos | **POV miniatura** → **plongée** no redemoinho | **MANGA + LEITE + FEIJÃO = PAPA** | Bolhas, "liquidificador" |
-| 34,4–35,8 | `n8` Doutor · normal | Doutorzinho aponta pra cima | **Whip pan** estômago → cozinha de vó | — | Whoosh |
-| 35,8–38,0 | `s3` Doutor · **CANTADO coral** | Liquidificador na cozinha (azulejo de florzinha) batendo manga com leite, tampa voa; vó e Jurandir bebendo vitamina; a galinha bica o copo | Câmera girando + flashes | **VITAMINA DE MANGA!** | Batidinha + motor no ritmo |
-| 38,0–41,6 | `n9` Doutor · normal | No estômago, só a gota de **leite** vira vilã (olhinhos bravos); a manga inocente | Close na gota em **contra-plongée** | **E MAIS:** → **PIRIRI?** → **INTOLERÂNCIA À LACTOSE** → **COM OU SEM MANGA** | Barriga roncando grave |
-| 41,6–44,4 | `n10` Doutor · normal | **PRRT**: nuvem verde sai do Jurandir e **entra na narina da vó** | **Close extremo da narina** puxando a fumaça | Faixa **BOLETIM DO INTESTINO** + **PRRT!** | Pum sintetizado |
-| 44,4–45,4 | `v3` Vó · normal | Vó verde, olho lacrimejando, apontando a manga | Crash zoom | Comentável: **FOI O LEITE, VÓ 😭** | Pancada de meme |
-| 45,4–48,6 | `n11` Doutor · normal | Doutor joinha; corte: Jurandir de **camisa branca** chupando manga, mancha amarela gigante | Frente → **freeze frame** na mancha | **PODE MISTURAR.** → **SÓ NÃO DE CAMISA BRANCA** | Disco arranhando |
-| 48,6–49,6 | `m3` Copo americano · normal | O copo com olhinhos olha a mancha com desprezo | Crash zoom | **-1000 DE AURA** | Trombone triste curto |
-| 49,6–52,6 | `s4` Doutor · **CANTADO coral** | Doutor dançando / Jurandir, vó, galinha e caramelo sambando sob a mangueira; câmera sobe até a copa | Frente → **drone subindo** | **MANGA COM LEITE, JURANDIR!** + **SUA VÓ TAMBÉM JURAVA?** | Batidinha, batida final seca |
-| 52,6–53,2 | — | Volta ao 1º quadro: vó na porta com chinelo, contra-plongée | Igual ao plano 0 (loop) | **MANGA + LEITE = ?** | Mesmo "Dun!" |
+| 27,2–30,0 | `n21` Doutor · normal | A vó, emburrada, **vira a cabeça devagar** pra câmera; whip pan pra mesa da ceia no quintal, **sol a pino**, travessa de maionese suando | Close da vó → **whip pan** → travelling lento até a travessa | **O PERIGO DA CEIA É...** | Tic-tac + calor "zumbido" |
+| 30,0–32,2 | `s5` Doutor · **CANTADO coral** | A maionese low poly **ganha olhos e dentes**, sobe da travessa como vilã; corte: Doutor dançando | **Contra-plongée** na travessa (vilã gigante) → frente | **MAIONESE NO CALOR!** | Batidinha + acorde de vilão |
+| 32,2–33,0 | `v4` Vó · normal | A vó **pula** apontando o chinelo pra maionese | Crash zoom | **EU SABIA!** | Pancada de meme |
+| 33,0–35,8 | `n22` Doutor · normal | Bactérias verdes brotando na maionese; contador no canto **1 → 2 → 4 → 8...** | Close extremo na superfície da maionese (macro) | **BACTÉRIA: x2 A CADA 20 MIN** | "Pop pop pop" acelerando |
+| 35,8–38,6 | `n23` Doutor · normal | Relógio de parede derretendo (dreamcore) em cima da travessa; Jurandir correndo com a travessa pra geladeira antiga | Plano médio → câmera tremendo acompanhando a corrida | **MÁX. 2 H FORA · CALORZÃO: 1 H** | Relógio + passos |
+| 38,6–41,2 | `n24` Doutor · normal | Ovo cru com olhinhos maus rachando na tigela da maionese caseira | Close no ovo, plongée | **OVO CRU: RISCO DE SALMONELA** | Casca "créc" |
+| 41,2–44,4 | `n25` Doutor · normal | **GLUP** (0,4 s): doutor engole a pílula e encolhe → **barriga**: doutorzinho na manga-boia, de boa; uma gota de leite com cara de vilã passa | Close → **POV miniatura** na barriga | **PIRIRI? PODE SER LACTOSE** | Gole + plim + bolhas |
+| 44,4–46,6 | `n26` Doutor · normal | **PRRT**: Jurandir empina, nuvem verde entra na **narina da vó** | **Close extremo da narina** | **PRRT!** | Pum sintetizado + barriga roncando |
+| 46,6–47,6 | `v3` Vó · normal | Vó verde, olho lacrimejando, apontando a manga (teimosa) | Crash zoom | **FOI O LEITE, VÓ 😭** | Pancada de meme |
+| 47,6–50,4 | `n27` Doutor · normal | Jurandir guarda a maionese na geladeira antiga e fecha com o bumbum; serve vitamina de manga pra vó, que aceita desconfiada | Frente → leve dolly | **MAIONESE NO SOL: NÃO** | Porta de geladeira "tum" |
+| 50,4–53,2 | `s4` Doutor · **CANTADO coral** | Todos sambando sob a mangueira; câmera sobe | Drone subindo | **SUA VÓ TAMBÉM JURAVA?** | Batidinha, batida final seca |
+| 53,2–53,8 | — | Volta ao 1º quadro: o **chinelo da vó girando no ar** | Igual ao plano 0 (loop) | **MANGA + LEITE = ?** | Mesmo "Dun!" |
 
 ---
 
@@ -142,7 +143,7 @@ Roteiro aprovado com ajustes. A estrutura (gancho, meme aos ~7 s, viradas, loop)
 4. **Diretrizes, `k1`**: "Hoje eu bebo" é bordão de bebida alcoólica e o algoritmo pode ler como álcool. Ficou "Hoje eu **misturo**. Pela ciência!", que também combina mais com o mito.
 5. **Religião, `v2`**: a ligação pro padre continua, porque é piada com o exagero da vó e não com a fé. Tirei o sinal da cruz (a vó agora se abana com o pano de prato e põe a mão no peito) e o sino de igreja (agora é um violino dramático curtinho). Assim ninguém lê como deboche de gesto religioso.
 6. **Regra do doutor, `s3`**: tirei o "doutorzinho surfando no copo" na cozinha. Fora da sala ele só aparece dentro do estômago, depois da pílula, que é a mesma regra do vídeo do xixi. No lugar, a galinha bica o copo.
-7. **Duração e TTS**: o texto tinha 142 palavras, que davam ~56 s pela régua do vídeo anterior (169 palavras = 67 s), no limite. Agora tem **135 palavras (~53,5 s)**:
+7. **Duração e TTS**: o texto tinha 144 palavras, que davam ~56 s pela régua do vídeo anterior (169 palavras = 67 s), no limite. Agora tem **135 palavras (~53,5 s)**:
    - `v2`: "Alô, padre? O Jurandir vai misturar!" O plano já mostra o que ele vai misturar.
    - `n8`: "E o Brasil toma todo dia:"
    - `n2`: "Seu Jurandir Mangueira. Sessenta e sete anos..." O cartão na tela já apresenta o personagem.
@@ -192,3 +193,43 @@ Regra: antecipação → ação → exagero → volta (agacha antes de pular, qu
 | n11 | Jurandir | olha a mancha, **abre os braços em câmera lenta**, joelhos dobrando, boca "o" |
 | m3 | Copo americano | gira devagar pra encarar a mancha, inclina igual quem julga |
 | s4 | Todos | samba em fila embaixo da mangueira; o caramelo de pé nas patas de trás; a vó por fim ri e joga o chinelo pro alto |
+
+
+---
+
+## VIRADA DA MAIONESE — 2ª metade (2026-12-22, aprovada pelo Thiago; substitui tudo de `n6` em diante nas seções acima)
+1ª metade intocada (já gravada): `s1 n1 v1 m1 v2 n2 m2 n3 k1 n4 k2 n5 s2`. Falas novas: `n21 s5 v4 n22 n23 n24 n25 n26 n27`. Reaproveitadas (mesmo texto já gravado): `v3`, `s4`. Saíram: `n6–n11`, `s3`, `m3`.
+Total: 24 falas, 144 palavras → estimado ~53–55 s. Se passar de 56 s: cortar `v4` ("Eu sabia!") e encurtar `n21` para "Mas o perigo da ceia é...".
+Sem efeito de voz novo (megafone e telefone já usados). Tela limpa: **1 texto por plano**.
+
+### Melodia nova (formato `MELODIA` do `canto.py`, coral)
+```python
+"s5": [E3, G3, E3, G3, A3, G3, ("*", C4, 1.3, A3)],   # Ma-io-ne-se no ca-LOOOR! (sobe no fim = vilão chegando)
+# s2 e s4 continuam com as melodias de cima.
+```
+
+### Caretas + corpo (2ª metade)
+| Fala | Personagem | Rosto | Corpo |
+|---|---|---|---|
+| n21 | Vó | emburrada → olho estreito de "eu avisei" | vira a cabeça devagar, braços ainda cruzados, bate o pé |
+| s5 | Maionese | vilã: olhos vermelhos, sorriso de dentes pontudos | sobe da travessa se esticando, "braços" de maionese abrindo |
+| v4 | Vó | triunfo, boca escancarada | **pula** com os dois pés, aponta o chinelo como espada |
+| n22 | Bactérias | carinhas felizes de festa | se multiplicam pulando, chapéu de festa |
+| n23 | Jurandir | pânico, olhos saltando | **corre de joelhos altos** com a travessa, escorrega no cimento e salva no último segundo |
+| n24 | Ovo cru | olhinhos maus, sobrancelha em V | racha e "sorri" pela rachadura |
+| n25 | Doutorzinho | relaxado, piscadinha | deitado na manga-boia, perna cruzada; se assusta quando a gota de leite passa |
+| n26 | Jurandir / Vó | ele alívio; ela nojo máximo | ele **empina o bumbum, se abaixa e dá um tranco**; ela puxa a fumaça pela narina e **cambaleia** até o varal |
+| v3 | Vó | teimosa, um olho fechado, lágrima | aponta a manga com o braço tremendo, outra mão tapando o nariz |
+| n27 | Jurandir / Vó | ele orgulhoso; ela desconfiada → aceita | ele fecha a geladeira com o bumbum; ela cheira o copo e toma de canudinho |
+| s4 | Todos | felizes | samba em fila; a vó joga o chinelo pro alto (é o chinelo do loop) |
+
+### Checagem da ciência (fontes)
+- **Manga com leite não faz mal**: Prefeitura de SP e especialistas (ver `tendencias.md`/`buscas_brasil.md`). ✔
+- **Lactose**: desconforto/diarreia pode vir da intolerância à lactose, com ou sem manga. ✔ (dito como "pode ser").
+- **2 h fora da geladeira, 1 h acima de 32 °C (90 °F)**: USDA/FSIS — alimento perecível não deve ficar mais de 2 h na "zona de perigo" (4–60 °C) e 1 h quando passa de 32 °C; vale para pratos com maionese. ✔ [USDA](https://www.usda.gov/article/serve-summer-safe-food-safety-tips-usda) · [FSIS](https://www.fsis.usda.gov/news-events/news-press-releases/usda-urges-consumers-keep-clear-danger-zone-summer) · [FoodSafety.gov](https://www.foodsafety.gov/blog/keep-food-cool-summer-avoid-foodborne-illness)
+- **Bactérias dobram em até ~20 min** na zona de perigo: FSIS/USDA ("doubling in as little as 20 minutes"). ✔ Dito como "até", no texto da tela.
+- **Maionese caseira com ovo cru → risco de salmonela**: Ministério da Saúde cita molhos com ovo não pasteurizado em surtos de salmonelose; ovo pasteurizado reduz o risco. ✔ Dito como "pode trazer", sem marca, sem alarmismo. [gov.br/saude](https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/d/dtha/mitos-e-verdades/comer-massa-de-bolo-crua) · [Tua Saúde 20/12/2026](https://www.tuasaude.com/news/2026/12/20/maionese-fora-geladeira-carnes-alerta-intoxicacao-alimentar-festas/)
+- Não afirmamos que maionese industrializada é perigosa (geralmente usa ovo pasteurizado); o risco dela é ficar no sol, como qualquer prato perecível.
+
+### Checklist (2ª metade + vídeo inteiro)
+1–5 ✔ intocados (gancho, coral 1 s, É o quê, loops HP/"ele sobrevive?"). 6 ✔ virada a cada ~3 s na 2ª metade (vó → maionese vilã → bactérias → corrida → ovo → barriga → pum → moral). 7 ✔ caretas/corpo acima. 8 ✔ quintal + mesa da ceia no sol (paleta igual). 9 ✔ 3 cantadas em coral (s1, s2, s5) + s4 final = 4. 10 ✔ nenhum efeito novo; vilã maionese + vó como reação. 11 ✔ fontes acima. 12 ✔ falas ≤ 10 palavras. 13 ✔ comentáveis "FOI O LEITE, VÓ 😭" e "SUA VÓ TAMBÉM JURAVA?". 14 ✔ termina no chinelo girando = plano 0; ~54 s. 15 ✔ sem marca, sem alarmismo, sem drogas.

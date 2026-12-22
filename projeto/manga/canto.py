@@ -48,21 +48,26 @@ def trechos(f0, x):
 
 # notas por trecho com voz; ("*", nota, segundos, nota_final) estica aquele trecho
 MELODIA = {
-    "s1": [C3, E3, C3, E3, G3, A3, ("*", C4, 1.3, A3)],          # Man-ga com lei-te... ma-TAAA? (sobe = pergunta)
+    "s1": [C3, E3, C3, E3, G3, A3, ("*", C4, 1.05, A3)],          # Man-ga com lei-te... ma-TAAA? (sobe = pergunta)
     "s2": [E3, G3, E3, G3, ("*", A3, 1.3, G3)],                  # É mi-to, vo-VÓÓÓ!
     "s3": [C3, E3, G3, E3, G3, A3, ("*", A3, 1.2, G3)],          # Vi-ta-mi-na de man-GAAA!
     "s4": [C3, E3, C3, E3, G3, A3, G3, ("*", C4, 1.4, A3)],      # Man-ga com lei-te, Ju-ran-DIIIR!
 }
 
 
+# sílabas marcadas à mão (s) quando a separação automática erra; s1: Man|ga|com|lei|te... ma|TA?
+SILABAS = {"s1": [(0.09, 0.37), (0.37, 0.53), (0.55, 0.71), (0.72, 0.96), (0.97, 1.28), (1.62, 1.92), (1.95, 2.2)]}
+
+
 def canta(fid, x):
     f0, t = pw.harvest(x, SR, frame_period=FP, f0_floor=60, f0_ceil=400)
     sp = pw.cheaptrick(x, f0, t, SR); ap = pw.d4c(x, f0, t, SR)
     seg = trechos(f0, x); mel = MELODIA[fid]
+    if fid in SILABAS: seg = [[int(a * 1000 / FP), int(b * 1000 / FP)] for a, b in SILABAS[fid]]
     hop = int(SR * FP / 1000); forca_seg = lambda sg: np.sqrt(np.mean(x[sg[0] * hop:sg[1] * hop] ** 2))
     ref = np.median([forca_seg(sg) for sg in seg])
     # tira do fim restos curtos ou fracos (o 's', respiração) para esticar a última sílaba DE VERDADE
-    while len(seg) > 1 and ((seg[-1][1] - seg[-1][0]) < 20 or forca_seg(seg[-1]) < 0.5 * ref): seg = seg[:-1]
+    while fid not in SILABAS and len(seg) > 1 and ((seg[-1][1] - seg[-1][0]) < 20 or forca_seg(seg[-1]) < 0.5 * ref): seg = seg[:-1]
     # se o número de trechos não bater, distribui as notas proporcionalmente (a última sempre no último trecho)
     if len(seg) != len(mel):
         base = mel[:-1]; k = len(seg) - 1
@@ -75,7 +80,10 @@ def canta(fid, x):
             vv = [i for i in range(a, b) if f0[i] > 0]
             if len(vv) < 4:   # sílaba sem voz: usa o trecho com voz mais próximo antes dela
                 vv = [i for i in range(max(0, a - 60), b) if f0[i] > 0][-12:]
-            m0 = vv[len(vv) // 4]; m1 = max(m0 + 3, vv[-1 - len(vv) // 4])
+            # estica só o MIOLO forte da vogal (o rabo que já está sumindo soa como frase cortada)
+            ee = np.array([np.sqrt(np.mean(x[i * hop:(i + 1) * hop] ** 2)) for i in vv]); fortes = [i for i, e in zip(vv, ee) if e > 0.6 * ee.max()]
+            if len(fortes) >= 6: vv = fortes
+            m0 = vv[len(vv) // 5]; m1 = max(m0 + 3, vv[-1 - len(vv) // 5])
             n = int(dur * 1000 / FP)
             parte = list(range(a, m0)) + list(np.linspace(m0, m1, n).round().astype(int)) + list(range(m1, b))
             k_fim = int(0.25 * 1000 / FP); nts = [nota] * (len(parte) - k_fim) + [nf] * k_fim

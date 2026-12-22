@@ -252,6 +252,11 @@ def voz(k):
         x, d = apara(le(f"voz/{k}_fx.wav")); return nivela(x, 0.105), d
     if not os.path.exists(f"voz/{k}.mp3"): return None
     x, d = apara(le_mp3(f"voz/{k}.mp3", TEMPO_ID.get(k, TEMPO[f["voz"]]))); x = nivela(x)
+    if k == "m2":   # MEME 67: galinha de desenho (voz bem fina) + pitada de alienígena + eco curto
+        y = EFEITOS["desenho"](x); y = 0.8 * y + 0.35 * EFEITOS["alienigena"](y)
+        y, d = apara(y); e = np.zeros(len(y) + int(0.36 * SR)); e[:len(y)] += y
+        for at, g in ((0.12, 0.45), (0.24, 0.22), (0.36, 0.1)): i = int(at * SR); e[i:i + len(y)] += g * y
+        return nivela(e, ALVO * 1.05), d + 0.3
     if f["tipo"] in ("megafone", "telefone"):
         y = EFEITOS[f["tipo"]](x); y = nivela(y, ALVO * (1.0 if f["tipo"] == "megafone" else 1.1))   # [fiscal] megafone igualado, sem estourar
         return y, d + 0.1
@@ -286,7 +291,8 @@ fala("v2", 0.1, 0.95)                              # TELEFONE: "Alô, padre? Ele
 fx("violino", violino_drama(1.3), T.get("v2", [cur, cur])[1] - 0.55, 0.8); cur += 0.25
 fala("n2", 0.12)                                   # "Seu Jurandir Mangueira. Sessenta e sete anos..."
 fx("coco1", cacarejo(2), cur - 0.05, 0.6)
-fala("m2", 0.1, 1.0)                               # galinha: "Six seven!"
+fx("pop67", fiu(), cur - 0.08, 0.55)               # galinha surge do nada (pop)
+fala("m2", 0.1, 1.0)                               # galinha: "Six seven!" (efeito desenho + eco)
 fx("dun67", boom(), T.get("m2", [cur, cur])[1] - 0.25, 0.25); cur += 0.15
 fala("n3", 0.15)                                   # "Duas mangueiras no quintal... e nunca misturou."
 fx("epico", acorde_epico(), cur - 0.05, 0.22)
@@ -295,7 +301,7 @@ fx("whoom", whoom(), cur - 0.15, 0.35)
 fala("n4", 0.1)                                    # "Neste verão... um homem vai desafiar a vó."
 fx("coracao", coracao(3), T.get("n4", [cur, cur])[0] + 1.2, 0.35)
 fx("gole", gole(), cur - 0.6, 0.7); fx("gole2", gole(), cur - 0.3, 0.7)
-if not PARA: T["silencio"] = [round(cur, 2), round(cur + 0.95, 2)]; cur += 0.95   # silêncio: só os grilos (câmera de segurança)
+if not PARA: T["silencio"] = [round(cur, 2), round(cur + 0.8, 2)]; cur += 0.8   # silêncio: só os grilos (câmera de segurança)
 fala("k2", 0.12, 1.0)                              # "Eu... tô vivo?"
 if "k2" in T: fx("levelup", level_up(), T["k2"][1] - 0.15, 0.6)
 fala("n5", 0.25)                                   # "Tá vivo. Nenhum estudo mostrou que a mistura faz mal."

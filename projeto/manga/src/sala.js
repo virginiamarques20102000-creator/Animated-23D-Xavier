@@ -2,7 +2,7 @@
 // verde-manga + laranja (op.manga). O doutor (criaEmo) NÃO muda.
 import * as THREE from "three";
 import { mat, tex, noise, stains, rng, box, cyl, esfera } from "../../ps1b/src/motor.js";
-import { criaEmo } from "../../chiclete/src/emo.js";
+import { criaDoutorLowPoly } from "../../equipe/corpo/doutor.js";
 const pix = (t) => { t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; return t; };
 function xadrez(n = 8, a = "#f4f0f8", b = "#18121e", px = 8) {
   const t = tex(n * px, n * px, (g) => { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { g.fillStyle = (x + y) % 2 ? b : a; g.fillRect(x * px, y * px, px, px); } });
@@ -76,7 +76,7 @@ export function criaSalaEmo(op = {}) {
   const luzinhas = [];
   for (let i = 0; i < 22; i++) { const x = -2.8 + i * 0.27; const y = 3.15 - Math.sin((i / 21) * Math.PI) * 0.35; luzinhas.push(esfera(0.025, 6, 4, new THREE.MeshBasicMaterial({ color: [0xff6ac8, 0xb080ff, 0x80e0ff][i % 3] }), x, y, -2.12, cena)); }
   // o doutor (o MESMO de sempre)
-  const dr = criaEmo({ jaleco: true }); cena.add(dr); dr.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  const dr = criaDoutorLowPoly({ jaleco: true }); cena.add(dr); dr.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   return { cena, dr, quadro, rostoL, chamas, luzinhas, ecgC, ecgT, neonL, bolsa, letreiro, natal: !!N, xixi: !!X, manga: !!MG };
 }
 
