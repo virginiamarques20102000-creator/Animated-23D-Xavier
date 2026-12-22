@@ -31,3 +31,24 @@ Crédito de cortesia (opcional): "Animações: Quaternius, Kay Lousberg (KayKit)
 - CMU Motion Capture (licença própria, não é CC0/CC-BY; e o site é bloqueado aqui).
 - `KQ_Levanta_Chao` (KinemIQ "get up from the ground"): o GLB não tem pose de descanso, e o boneco ficava torto.
   Em vez dele use `levantar_do_chao` (= `kk:Lie_StandUp`).
+
+## Prova das licenças (conferido pelo agente FISCAL em 2026-12-22)
+| Arquivo | Prova encontrada na fonte |
+|---|---|
+| `UAL_Standard.glb` | `LICENSE` do repo J-Ponzo/gltf-universal-animation-library = texto integral "CC0 1.0 Universal"; README: "This pack is licensed under CC0 1.0 ... It was created by @Quaternius" (cópia do itch.io de 2025-06-10). |
+| `GSK_Humanoid.glb` | `LICENSE` do repo johnisking/free-3d-game-animations = "CC0 1.0 Universal"; README: "Public domain (CC0) ... Made by Jaehyun Cho (GameShipKit)". |
+| `KayKit_*.glb` (6) | README do espelho GeorgeQLe/assets-kaykit-3d-characters: "KayKit Character Animations 1.1 · CC0-1.0 · Source: Kay Lousberg". O espelho NÃO tem arquivo LICENSE dentro da pasta do pacote; a página oficial (kaylousberg.itch.io/kaykit-character-animations) está bloqueada nesta rede, mas a busca na web mostra a página oficial e o OpenGameArt listando o pacote como CC0 / "free for personal and commercial use, no attribution required". Prova um pouco mais fraca (espelho de terceiro), mas consistente: tudo da KayKit é CC0. |
+| `KQ_Bracos_Cruzados.glb` | `LICENSE` do repo Kinemiq/free-game-animations = "CC0 1.0 Universal"; README: "CC0 1.0 (public domain). The motion comes from the Universal Animation Library by Quaternius, CC0 1.0; the mesh is CC0 as well." |
+
+## Xbot / Michelle / Soldier (Mixamo) — o que o fiscal achou
+- No repositório do three.js (MIT só para o CÓDIGO) esses GLB não têm licença própria; os exemplos só dizem
+  "model from mixamo.com" (`webgl_animation_skinning_blending.html` = Soldier, `webgl_animation_skinning_additive_blending.html` = Xbot,
+  `webgpu_skinning.html` = Michelle "a model from Mixamo"). Ou seja: não são CC0 nem MIT; os direitos são da Adobe/Mixamo.
+- O FAQ da Mixamo (Adobe) diz que personagens e animações podem ser usados sem royalties em projetos pessoais, comerciais
+  e sem fins lucrativos, incluindo filmes e jogos; o que é proibido é redistribuir os arquivos crus. Mas esses termos valem para
+  quem baixou da Mixamo com conta Adobe — nós pegamos a cópia do three.js, então a "cadeia" de licença é fraca.
+- **ATENÇÃO:** o repositório deste projeto é PÚBLICO no GitHub e tem `Xbot.glb`, `Michelle.glb` e `Soldier.glb` commitados em
+  `projeto/ceia/cena/anim/`, `projeto/coco/cena/anim/` e `projeto/xixi/cena/anim/`. Isso É redistribuir os arquivos crus.
+- **Recomendação:** vídeos já publicados podem ficar (vídeo renderizado não entrega o arquivo; risco baixo). Nos vídeos NOVOS,
+  não usar mais clipes Xbot/Michelle/Soldier — usar os CC0 equivalentes. Coordenador: tirar esses 3 GLB do repositório público
+  (ou tornar o repo privado); lembrar que o histórico do git continua tendo os arquivos.

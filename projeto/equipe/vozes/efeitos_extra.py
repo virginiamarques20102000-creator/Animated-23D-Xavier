@@ -36,8 +36,11 @@ def le(path, sr=SR):
 
 
 def grava(y, path, sr=SR, pico=0.89):
-    """normaliza e grava wav 16 bit; se terminar em .mp3 converte com ffmpeg"""
-    y = np.asarray(y, np.float64); y = y / (np.abs(y).max() + 1e-9) * pico
+    """normaliza e grava wav 16 bit; se terminar em .mp3 converte com ffmpeg.
+    [fiscal] pico=None grava SEM normalizar (mantém o volume igualado à voz original)."""
+    y = np.asarray(y, np.float64)
+    if pico is not None: y = y / (np.abs(y).max() + 1e-9) * pico
+    y = np.clip(y, -1, 1)
     alvo = path if path.endswith(".wav") else path + ".tmp.wav"
     with wave.open(alvo, "wb") as o:
         o.setnchannels(1); o.setsampwidth(2); o.setframerate(sr)
@@ -60,6 +63,15 @@ def _banda(x, lo, hi, ordem=4):
 
 def _norm(y, ref):
     return y / (np.abs(y).max() + 1e-9) * (np.abs(ref).max() + 1e-9)
+
+
+def _iguala_rms(y, ref):
+    """[fiscal] iguala o volume médio (RMS) ao da voz original, sem passar do pico original.
+    Usado no megafone, que saía ~7 dB mais alto que a voz normal (medido em LUFS)."""
+    g = np.sqrt(np.mean(ref ** 2)) / (np.sqrt(np.mean(y ** 2)) + 1e-9)
+    y = y * g
+    pk = np.abs(y).max(); lim = np.abs(ref).max()
+    return y if pk <= lim else y / pk * lim
 
 
 def _cauda(x, seg):
@@ -98,7 +110,7 @@ def megafone(x):
                 pb.HighpassFilter(500), pb.LowpassFilter(4500),
                 pb.Delay(delay_seconds=0.09, feedback=0.15, mix=0.18),
                 pb.Reverb(room_size=0.35, wet_level=0.12, dry_level=0.9)])
-    return _norm(y, x)
+    return _iguala_rms(y, x)   # [fiscal] antes: _norm (pico) -> ficava ~7 dB mais alto que a voz normal
 
 
 def caverna(x):

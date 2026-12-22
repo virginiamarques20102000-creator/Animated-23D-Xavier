@@ -1,9 +1,9 @@
 // Teste do anima.js v2: o Seu Valdomiro faz cada clipe novo por 1,5 s, com o nome na tela.
 import * as THREE from "three";
-import { W, H, textoPixel, padraoLiso, mat } from "/home/user/Animated-23D-Xavier/projeto/ps1b/src/motor.js";
-import { fecharMao } from "/home/user/Animated-23D-Xavier/projeto/ps1b/src/boneco.js";
-import { criaValdomiro } from "/home/user/Animated-23D-Xavier/projeto/xixi/src/posto.js";
-import { carregaAnimacoes, poseClipe, aplicaPose, APELIDOS, duracao, _fonte } from "/home/user/Animated-23D-Xavier/projeto/equipe/anim/anima.js";
+import { W, H, textoPixel, padraoLiso, mat } from "../../ps1b/src/motor.js";
+import { fecharMao } from "../../ps1b/src/boneco.js";
+import { criaValdomiro } from "../../xixi/src/posto.js";
+import { carregaAnimacoes, poseClipe, aplicaPose, APELIDOS, duracao, _fonte } from "./anima.js";
 padraoLiso(true);
 const RW = W / 2, RH = H / 2;
 const r = new THREE.WebGLRenderer({ canvas: document.getElementById("gl"), antialias: false, preserveDrawingBuffer: true });
