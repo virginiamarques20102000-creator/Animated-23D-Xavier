@@ -3,7 +3,7 @@
 // mesma API (carregaAnimacoes, poseSeq, poseClipe, aplicaPose, misturaPoses) e os nomes antigos continuam valendo.
 //
 // FONTES (arquivos em cena/anim/; licenças em equipe/anim/LICENCAS.md):
-//   antigos  RobotExpressive.glb (CC0) · Xbot.glb, Michelle.glb (exemplos three.js/Mixamo, já usados) — nomes sem prefixo
+//   antigos  RobotExpressive.glb (CC0) — nomes antigos dos clipes Mixamo (removidos) viram apelidos CC0
 //   ual:  UAL_Standard.glb        Quaternius, Universal Animation Library (CC0)        46 clipes
 //   gsk:  GSK_Humanoid.glb        GameShipKit/Jaehyun Cho, Free 3D Game Animations (CC0) 40 clipes
 //   kk:   KayKit_*.glb            Kay Lousberg, KayKit Character Animations 1.1 (CC0)  ~90 clipes
@@ -44,7 +44,7 @@ const MAPA = {
 const KK = { bracos: 0.8, ik: true };   // ik: pernas por IK (o pé vai pro mesmo lugar, proporcional), pq a canela do chibi é curtinha
 // id: [arquivo, mapa, prefixo, ajustes] — prefixo "" = nome do clipe sem prefixo (fontes antigas, compatibilidade)
 const ARQ = {
-  robo: ["anim/RobotExpressive.glb", "robo", ""], xbot: ["anim/Xbot.glb", "mixamo", ""], samba: ["anim/Michelle.glb", "mixamo", ""],
+  robo: ["anim/RobotExpressive.glb", "robo", ""],   // Xbot/Michelle (Mixamo) removidos: licença não deixa redistribuir
   ual: ["anim/UAL_Standard.glb", "rigify", "ual"], gsk: ["anim/GSK_Humanoid.glb", "humanoid", "gsk"],
   // KayKit é chibi (corpo largo, perna curta): braço pendurado fica ~60° aberto (KK fecha 0,8 rad quando está pra baixo)
   // e a canela curta dobra muito (KK refaz as pernas por IK)
@@ -264,8 +264,10 @@ const MAO = {
 
 // apelidos em português → clipe (use direto em poseSeq: ["comemorar", t0])
 export const APELIDOS = {
+  // nomes antigos (clipes Mixamo removidos) → equivalentes CC0, para os filmes antigos continuarem funcionando
+  agree: "Yes", headShake: "No", idle: "ual:Idle_Loop", run: "ual:Jog_Fwd_Loop", sad_pose: "gsk:tired-loop", sneak_pose: "kk:Sneaking", walk: "ual:Walk_Loop", SambaDance: "ual:Dance_Loop",
   // dancinhas / meme
-  dancinha: "ual:Dance_Loop", dancinha2: "gsk:dance-loop", danca_robo: "Dance", samba: "SambaDance", provocar: "kk:Skeletons_Taunt", provocar_longo: "kk:Skeletons_Taunt_Longer",
+  dancinha: "ual:Dance_Loop", dancinha2: "gsk:dance-loop", danca_robo: "Dance", samba: "ual:Dance_Loop", provocar: "kk:Skeletons_Taunt", provocar_longo: "kk:Skeletons_Taunt_Longer",
   passinho: "mao:passinho", comemorar: "kk:Cheering", comemorar2: "gsk:cheer-loop", joinha: "ThumbsUp", tchau: "kk:Waving", reverencia: "gsk:bow-loop",
   // andar / correr
   malandro: "gsk:strut-loop", andar_chique: "ual:Walk_Formal_Loop", marchar: "gsk:march-loop", cansado: "gsk:tired-loop", zumbi: "gsk:zombie-loop",

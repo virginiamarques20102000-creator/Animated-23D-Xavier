@@ -117,7 +117,7 @@ function moldeCabeca(o) {
     const cen = vtx(M, new THREE.Vector3(ox + s * 0.07 * sz, oy, oz), uvDe(s * PI / 2, 0.0), 6);
     const fora = [], dentro = [];
     for (const [z, y] of contorno) {
-      const pf = new THREE.Vector3(ox + s * (0.13 + 0.05 * (o.orelhudo ? 1 : 0)) * sz, oy + y * sz, oz + z * sz - (o.orelhudo ? 0.04 : 0));
+      const pf = new THREE.Vector3(ox + s * (0.1 + 0.07 * (o.orelhudo ? 1 : 0)) * sz, oy + y * 0.9 * sz, oz + z * sz - (o.orelhudo ? 0.04 : 0));
       fora.push(vtx(M, pf, uvDe(s * (PI / 2) + Math.atan(-z * 1.2) * s * 0.6, oy + y * 0.9), 6));
       const pd = new THREE.Vector3(ox - s * 0.06, oy + y * 0.7 * sz, oz + z * 0.6 * sz);
       dentro.push(vtx(M, pd, uvDe(s * (PI / 2) + Math.atan(-z) * s * 0.5, oy + y * 0.7), 6));
@@ -187,7 +187,7 @@ function texCabelo(cor, seed, est) {
 function cascaCabelo(o, est) {
   const M = novoMolde(); const G = [];
   const c0 = new THREE.Vector3(0, 0.05, 0);
-  const grossura = est === "black" ? 0.42 : est === "cuia" ? 0.12 : est === "moicano" ? 0.3 : 0.075;
+  const grossura = o.bone ? 0.03 : est === "black" ? 0.36 : est === "cuia" ? 0.1 : est === "moicano" ? 0.3 : 0.06;
   for (let i = 0; i < ANEIS.length; i++) {
     G.push([]);
     for (let j = 0; j <= NT; j++) {
@@ -328,57 +328,68 @@ function granulado(seed) {
 
 // ------------------------------------------------------------------ estado das expressões
 const NEUTRO = () => ({
-  ab: [1, 1], inf: [0.1, 0.1], px: 0, py: 0, vesgo: 0, pup: 1, coracao: 0, espiral: 0,
+  ab: [1, 1], inf: [0.1, 0.1], olhoEsc: [1, 1], px: 0, py: 0, vesgo: 0, pup: 1, coracao: 0, espiral: 0, esprem: 0,
   sAlt: [0, 0], sAng: [0, 0], franze: 0,
   abre: 0, larg: 1, sorriso: 0, torto: 0, bico: 0, dentes: 0.7, dentesInf: 0.35, cerra: 0, lingua: 0, linguaLado: 0, labSup: 0, tremeLabio: 0,
-  infla: 0, funga: 0, enruga: 0, ranho: 0,
+  infla: 0, funga: 0, enruga: 0, ranho: 0, boch: 0,
   blush: 0, verde: 0, palido: 0, azul: 0, vermelho: 0, suor: 0, lagrima: 0, rugaTesta: 0, coracoes: 0,
-  rx: 0, ry: 0, rz: 0, dy: 0, esc: 1,
+  rx: 0, ry: 0, rz: 0, dy: 0, esc: 1, escX: 1,
 });
 const h1 = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 const sacada = (t, s = 0) => { const k = Math.floor(t * 1.4 + s); return [(h1(k) - 0.5) * 0.5, (h1(k + 9) - 0.5) * 0.3]; };
 const vozFake = (t) => clamp(0.55 + 0.45 * Math.sin(t * 13.1) * Math.sin(t * 4.3 + 1) + 0.2 * Math.sin(t * 29));
 const VOGAIS = ["A", "E", "O", "A", "I", "U", "E", "A", "O", "M"];
 
+const tr = (t, f, a) => a * Math.sin(t * f);                       // tremidinha
 export const EXPRESSOES = {
   neutro: (t) => { const [x, y] = sacada(t); return { px: x, py: y, rx: 0.02 * Math.sin(t * 1.3), ry: 0.04 * Math.sin(t * 0.7), sorriso: 0.05 }; },
   fala: (t) => { const e = vozFake(t); const [x, y] = sacada(t, 3);
-    return { px: x * 0.6, py: y * 0.5, sAlt: [0.35 * e, 0.3 * e], ...bocaVogal(VOGAIS[Math.floor(t * 7) % VOGAIS.length], e), rx: 0.05 * Math.sin(t * 5.5), ry: 0.06 * Math.sin(t * 1.7), rz: 0.03 * Math.sin(t * 2.3) }; },
-  nojo: (t) => ({ ab: [0.45, 0.8], inf: [0.65, 0.3], px: -0.5, py: -0.2, sAlt: [-0.45, 0.1], sAng: [-0.5, -0.2], franze: 0.8,
-    labSup: 1, torto: 0.45, sorriso: -0.7, abre: 0.22, larg: 1.05, dentes: 1, dentesInf: 0.2, lingua: 0.55, linguaLado: 0.3, enruga: 1, infla: 0.3,
-    verde: 0.85, rx: -0.12, ry: 0.3 + 0.03 * Math.sin(t * 9), rz: 0.1 }),
+    return { px: x * 0.6, py: y * 0.5, sAlt: [0.6 * e, 0.45 * e], ...bocaVogal(VOGAIS[Math.floor(t * 7) % VOGAIS.length], e), rx: 0.08 * Math.sin(t * 5.5), ry: 0.08 * Math.sin(t * 1.7), rz: 0.05 * Math.sin(t * 2.3), esc: 1 + 0.03 * e }; },
+  // NOJO: um olho quase fechado tremendo, nariz todo enrugado, narina aberta, beiço de cima lá em cima, língua pra fora, verde
+  nojo: (t) => ({ ab: [0.12 + tr(t, 43, 0.05), 0.55 + tr(t, 37, 0.06)], inf: [0.9, 0.55], px: -0.6, py: -0.3, sAlt: [-0.9, 0.35], sAng: [-0.9, -0.3], franze: 1,
+    labSup: 1.6, torto: 0.8, sorriso: -1, abre: 0.35, larg: 1.15, dentes: 1, dentesInf: 0.3, lingua: 0.9, linguaLado: 0.5, enruga: 1.4, infla: 0.9, funga: 0.4,
+    verde: 1, rx: -0.2, ry: 0.42 + tr(t, 9, 0.04), rz: 0.16, esc: 0.95, escX: 1.04 }),
+  // CHEIRANDO: fungadas fortes (nariz infla e sobe), olhos quase fechados tremendo, cabeça vai pra trás a cada fungada
   cheirando: (t) => { const f = Math.max(0, Math.sin(t * 13)) ** 2;
-    return { ab: [0.35, 0.35], inf: [0.35, 0.35], py: 0.55, sAlt: [0.35, 0.35], sAng: [0.25, 0.25], infla: 0.45 + 0.55 * f, funga: f, enruga: 0.3 * f,
-      abre: 0.06, bico: 0.25, sorriso: 0.15, labSup: 0.3 * f, rx: -0.28 - 0.05 * f, rz: 0.05 * Math.sin(t * 2), dy: 0.01 * f }; },
-  choque: (t) => ({ ab: [1.6, 1.6], inf: [0, 0], pup: 0.4, sAlt: [1, 1], sAng: [0.25, 0.25], abre: 1, larg: 0.8, bico: 0.45, dentes: 0.5, dentesInf: 0.3,
-    palido: 0.7, rugaTesta: 1, rx: -0.12, rz: 0.02 * Math.sin(t * 41), esc: 1.04 }),
+    return { ab: [0.14 + tr(t, 41, 0.05), 0.16 + tr(t, 47, 0.05)], inf: [0.7, 0.7], py: 0.8, sAlt: [0.7, 0.55], sAng: [0.4, 0.3], infla: 0.8 + 0.7 * f, funga: 1.3 * f, enruga: 0.6 + 0.8 * f,
+      abre: 0.1, bico: 0.2, sorriso: 0.1, labSup: 0.9 * f, lingua: 0.2 * f, rx: -0.36 - 0.12 * f, rz: 0.06 * Math.sin(t * 2), dy: 0.012 * f, esc: 1 + 0.05 * f }; },
+  // CHOQUE: olho SALTANDO, pupila mínima, sobrancelha no teto, queixo no chão, cabeça esticada e tremendo
+  choque: (t) => ({ ab: [1.8, 1.8], olhoEsc: [1.5, 1.5], inf: [0, 0], pup: 0.22, sAlt: [1.6, 1.6], sAng: [0.35, 0.35], abre: 1.15, larg: 0.85, bico: 0.4, dentes: 0.5, dentesInf: 0.3,
+    palido: 1, rugaTesta: 1.3, rx: -0.15, rz: tr(t, 61, 0.03), ry: tr(t, 53, 0.025), esc: 1.16, escX: 0.9 }),
+  // RISO: olhos ^ ^ espremidos, boca escancarada com ha-ha-ha, cabeça achatando e jogando pra trás
   riso: (t) => { const ha = Math.abs(Math.sin(t * 9));
-    return { ab: [0, 0], inf: [1, 1], sAlt: [0.55, 0.55], sAng: [0.35, 0.35], abre: 0.6 + 0.4 * ha, sorriso: 1, larg: 1.3, dentes: 1, dentesInf: 0.7, lingua: 0.12,
-      blush: 0.85, lagrima: 0.45, rx: -0.14 - 0.1 * ha, rz: 0.06 * Math.sin(t * 4.5), dy: 0.01 * ha }; },
-  culpado: (t) => ({ px: 0.85 * (Math.sin(t * 1.3) > -0.6 ? 1 : -1), py: -0.15, ab: [0.8, 0.8], inf: [0.25, 0.25], sAlt: [0.4, 0.4], sAng: [0.75, 0.75],
-    cerra: 1, abre: 0, larg: 1.25, sorriso: -0.15, torto: 0.3, suor: 1, blush: 0.35, rx: 0.1, ry: -0.18, rz: -0.05 }),
-  dor_de_barriga: (t) => ({ ab: [0.25, 0.12], inf: [0.65, 0.65], sAlt: [0.3, 0.2], sAng: [0.95, 0.95], franze: 0.9, cerra: 1, abre: 0.05 + 0.05 * Math.sin(t * 6), larg: 1.2,
-    sorriso: -0.75, torto: -0.25, verde: 0.55, palido: 0.3, suor: 1, enruga: 0.4, rugaTesta: 0.6, rx: 0.16, rz: 0.035 * Math.sin(t * 33), ry: 0.02 * Math.sin(t * 27) }),
-  alivio: (t) => ({ ab: [0, 0], inf: [0.25, 0.25], sAlt: [0.6, 0.6], sAng: [0.35, 0.35], abre: 0.38, larg: 0.9, sorriso: 0.55, bico: 0.2, blush: 0.55,
-    rx: -0.26 - 0.03 * Math.sin(t * 1.8), rz: 0.08 }),
-  frio_tremendo: (t) => ({ azul: 0.95, palido: 0.4, ab: [0.75, 0.75], inf: [0.2, 0.2], sAlt: [0.45, 0.45], sAng: [0.65, 0.65], cerra: 1,
-    abre: 0.1 * (Math.sin(t * 60) > 0 ? 1 : 0), larg: 1.15, sorriso: -0.45, ranho: 0.7, vermelho: 0.3,
-    rz: 0.04 * Math.sin(t * 47), ry: 0.035 * Math.sin(t * 53), dy: 0.006 * Math.sin(t * 71), rx: 0.06 }),
+    return { ab: [0, 0], inf: [1, 1], esprem: 0, sAlt: [0.9, 0.9], sAng: [0.5, 0.5], abre: 0.8 + 0.55 * ha, sorriso: 1.4, larg: 1.45, dentes: 1, dentesInf: 0.8, lingua: 0.25,
+      blush: 1, lagrima: 0.6, boch: 0.4, rx: -0.2 - 0.16 * ha, rz: 0.1 * Math.sin(t * 4.5), dy: 0.012 * ha, esc: 0.9 - 0.05 * ha, escX: 1.07 + 0.04 * ha }; },
+  culpado: (t) => ({ px: 1 * (Math.sin(t * 1.3) > -0.6 ? 1 : -1), py: -0.2, ab: [0.75, 0.75], inf: [0.3, 0.3], sAlt: [0.8, 0.8], sAng: [1.2, 1.2],
+    cerra: 1, abre: 0.05, larg: 1.5, sorriso: -0.25, torto: 0.5, suor: 1.2, blush: 0.6, rx: 0.14, ry: -0.25, rz: -0.08, esc: 0.96 }),
+  dor_de_barriga: (t) => ({ ab: [0.05, 0.05], inf: [0.9, 0.9], esprem: 1, sAlt: [0.6, 0.4], sAng: [1.4, 1.4], franze: 1.2, cerra: 1, abre: 0.12 + 0.1 * Math.sin(t * 6), larg: 1.45,
+    sorriso: -1.1, torto: -0.4, verde: 0.8, palido: 0.4, suor: 1.3, enruga: 0.8, rugaTesta: 1, rx: 0.2, rz: tr(t, 33, 0.06), ry: tr(t, 27, 0.04), esc: 0.94, escX: 1.03 }),
+  alivio: (t) => ({ ab: [0, 0], inf: [0.3, 0.3], sAlt: [1.0, 1.0], sAng: [0.5, 0.5], abre: 0.6, larg: 0.95, sorriso: 0.7, bico: 0.25, blush: 0.8,
+    rx: -0.36 - 0.05 * Math.sin(t * 1.8), rz: 0.12, esc: 1.04 }),
+  frio_tremendo: (t) => ({ azul: 1.1, palido: 0.5, ab: [0.9, 0.9], inf: [0.2, 0.2], sAlt: [0.9, 0.9], sAng: [1.0, 1.0], cerra: 1,
+    abre: 0.14 * (Math.sin(t * 60) > 0 ? 1 : 0), larg: 1.45, sorriso: -0.7, ranho: 1, vermelho: 0.4,
+    rz: tr(t, 47, 0.07), ry: tr(t, 53, 0.06), dy: tr(t, 71, 0.01), rx: 0.08, esc: 0.95 + tr(t, 57, 0.02), escX: 0.96 }),
   desconfiado: (t) => { const v = Math.sin(t * 2.2);
-    return { ab: [0.3, 0.85], inf: [0.6, 0.15], px: v > 0 ? 0.9 : -0.9, sAlt: [-0.7, 1.0], sAng: [-0.7, 0.1], torto: 0.65, sorriso: -0.25, larg: 0.85,
-      rz: 0.1, ry: 0.22 * v, rx: 0.05 }; },
-  apaixonado: (t) => ({ coracao: 1, coracoes: 1, ab: [1.1, 1.1], sAlt: [0.6, 0.6], sAng: [0.5, 0.5], sorriso: 0.85, abre: 0.12, blush: 1,
-    rz: 0.15 * Math.sin(t * 2.5), rx: -0.06, ry: 0.06 * Math.sin(t * 1.2) }),
+    return { ab: [0.2, 1.0], inf: [0.75, 0.1], px: v > 0 ? 1 : -1, sAlt: [-1.0, 1.4], sAng: [-0.9, 0.2], torto: 1, sorriso: -0.4, larg: 0.85, bico: 0.2,
+      rz: 0.16, ry: 0.3 * v, rx: 0.08, escX: 1.02 }; },
+  apaixonado: (t) => ({ coracao: 1, coracoes: 1, ab: [1.2, 1.2], olhoEsc: [1.2 + tr(t, 12, 0.12), 1.2 + tr(t, 12, 0.12)], sAlt: [1.0, 1.0], sAng: [0.7, 0.7], sorriso: 1.1, abre: 0.2, blush: 1.3, lingua: 0.15,
+    rz: 0.22 * Math.sin(t * 2.5), rx: -0.08, ry: 0.08 * Math.sin(t * 1.2), esc: 1 + 0.03 * Math.sin(t * 5) }),
   chorando: (t) => { const s = Math.abs(Math.sin(t * 8.5));
-    return { ab: [0.1, 0.1], inf: [0.55, 0.55], sAlt: [0.5, 0.5], sAng: [1, 1], franze: 0.5, abre: 0.5 + 0.35 * s, larg: 1.2, sorriso: -1, dentes: 0.35, dentesInf: 0.7,
-      tremeLabio: 1, lagrima: 1, blush: 0.5, vermelho: 0.4, ranho: 0.4, rugaTesta: 0.6, rx: 0.08 + 0.06 * s, rz: 0.03 * Math.sin(t * 17) }; },
-  careta_meme: (t) => ({ ab: [1.65, 0.22], inf: [0, 0.55], vesgo: 1, pup: 0.7, sAlt: [1.15, -0.6], sAng: [0.2, -0.7], abre: 0.45, torto: 1, sorriso: 0.35,
-    larg: 1.1, lingua: 1, linguaLado: 0.8, dentes: 1, rz: -0.22 + 0.04 * Math.sin(t * 6), ry: 0.15, esc: 1.03 }),
-  bravo: (t) => ({ ab: [0.65, 0.65], inf: [0.35, 0.35], pup: 0.7, sAlt: [-0.7, -0.7], sAng: [-1.2, -1.2], franze: 1, cerra: 1, abre: 0.08, larg: 1.15, sorriso: -0.55, labSup: 0.4,
-    enruga: 0.6, infla: 0.6, vermelho: 0.9, rx: 0.12, rz: 0.02 * Math.sin(t * 30) }),
-  piscadinha: (t) => ({ ab: [1.05, 0], inf: [0.1, 0.8], sAlt: [0.5, -0.2], sAng: [0, -0.2], sorriso: 0.75, torto: 0.35, cerra: 0.6, larg: 1.15, rz: 0.12, ry: -0.1, blush: 0.2 }),
+    return { ab: [0.06, 0.06], inf: [0.8, 0.8], esprem: 0, sAlt: [0.8, 0.8], sAng: [1.5, 1.5], franze: 0.8, abre: 0.75 + 0.45 * s, larg: 1.4, sorriso: -1.5, dentes: 0.4, dentesInf: 0.8,
+      tremeLabio: 1.5, lagrima: 1.3, blush: 0.8, vermelho: 0.6, ranho: 0.8, rugaTesta: 1, rx: 0.1 + 0.1 * s, rz: tr(t, 17, 0.05), esc: 0.95 + 0.04 * s }; },
+  careta_meme: (t) => ({ ab: [2.0, 0.12], olhoEsc: [1.6, 0.9], inf: [0, 0.8], vesgo: 1.2, pup: 0.6, sAlt: [1.8, -1.0], sAng: [0.3, -1.0], abre: 0.6, torto: 1.4, sorriso: 0.5,
+    larg: 1.3, lingua: 1.3, linguaLado: 1.1, dentes: 1, boch: 0.3, rz: -0.3 + 0.06 * Math.sin(t * 6), ry: 0.2, esc: 1.06, escX: 0.95 }),
+  bravo: (t) => ({ ab: [0.6, 0.6], inf: [0.5, 0.5], pup: 0.55, sAlt: [-1.1, -1.1], sAng: [-1.7, -1.7], franze: 1.4, cerra: 1, abre: 0.15, larg: 1.35, sorriso: -0.8, labSup: 0.8,
+    enruga: 0.9, infla: 1.1, vermelho: 1.4, rx: 0.16, rz: tr(t, 30, 0.04), esc: 0.95, escX: 1.05 }),
+  piscadinha: (t) => ({ ab: [1.1, 0], inf: [0.1, 1], esprem: 0, sAlt: [0.9, -0.5], sAng: [0, -0.4], sorriso: 1.1, torto: 0.6, cerra: 0.7, larg: 1.3, boch: 0.25, rz: 0.18, ry: -0.12, blush: 0.4 }),
   sono: (t) => { const b = 0.5 + 0.5 * Math.sin(t * 1.2);
-    return { ab: [0.18 * b + 0.05, 0.12 * b + 0.05], inf: [0.2, 0.2], sAlt: [0.2, 0.1], abre: 0.9 * clamp(Math.sin(t * 1.2 + 2) * 1.5 - 0.5), bico: 0.3, rx: 0.15 + 0.08 * b, rz: 0.12 * b }; },
+    return { ab: [0.18 * b + 0.04, 0.1 * b + 0.04], inf: [0.2, 0.2], sAlt: [0.4, 0.1], abre: 1.2 * clamp(Math.sin(t * 1.2 + 2) * 1.5 - 0.5), bico: 0.3, rx: 0.2 + 0.12 * b, rz: 0.18 * b, esc: 0.97 + 0.06 * clamp(Math.sin(t * 1.2 + 2)) }; },
+  // FAZENDO FORÇA (segurando/soltando o pum): olhos espremidos ><, bochechas infladas, rosto VERMELHO tremendo, cabeça afundando
+  fazendo_forca: (t) => ({ ab: [0, 0], inf: [1, 1], esprem: 1, sAlt: [-0.5, -0.4], sAng: [-0.4, -0.5], franze: 1.4, abre: 0, bico: 0.35, larg: 0.85, boch: 1 + tr(t, 23, 0.12),
+    vermelho: 1.6 + tr(t, 19, 0.2), suor: 1, enruga: 1, rugaTesta: 0.5, infla: 0.8, rx: 0.18, dy: -0.012, rz: tr(t, 39, 0.05), ry: tr(t, 31, 0.04), esc: 0.9 + tr(t, 27, 0.02), escX: 1.08 }),
+  // ALÍVIO PÓS-PUM: olhos revirados de prazer (só o branco), boca aberta "aaahhh", língua de lado, cabeça mole pra trás
+  alivio_pos_pum: (t) => ({ ab: [0.55, 0.5], inf: [0.15, 0.15], py: 2.0, px: 0.1, sAlt: [1.2, 1.0], sAng: [0.7, 0.7], abre: 0.75 + 0.1 * Math.sin(t * 2), larg: 1.0, sorriso: 0.6, bico: 0.1,
+    lingua: 0.6, linguaLado: -0.6, blush: 1, suor: 0.4, rx: -0.4 - 0.06 * Math.sin(t * 1.6), rz: -0.18 + 0.05 * Math.sin(t * 1.3), esc: 1.05, escX: 0.97 }),
 };
 
 function bocaVogal(v, e) {
@@ -407,7 +418,7 @@ function desenhaSobrancelha(g, RL, s, i, S) {
   const alt = S.sAlt[i], ang = S.sAng[i];
   const inX = ex - s * ew * 0.95 - s * (-S.franze * 4), outX = ex + s * ew * 1.3;
   const base = ey - 13 - 15 * o.olhos;
-  const inY = base - alt * 17 - ang * 14 + S.franze * 4, outY = base - alt * 14 + ang * 7 + 2;
+  const inY = base - alt * 24 - ang * 19 + S.franze * 6, outY = base - alt * 19 + ang * 10 + 2;
   const mX = (inX + outX) / 2 + s * 4, mY = Math.min(inY, outY) - 5 - alt * 2;
   const [hr, hg, hb] = o.corSobrancelha;
   const gross = 7 * o.sobrancelha;
@@ -431,7 +442,7 @@ function coracaoPath(g, x, y, r) {
 }
 
 function desenhaOlho(g, RL, s, i, S) {
-  const o = RL.o, k = RL.k, ex = X(s * OLHO_TH), ey = Y(OLHO_Y), ew = 22 * o.olhos, eh = 9 * o.olhos;
+  const o = RL.o, k = RL.k, ex = X(s * OLHO_TH), ey = Y(OLHO_Y), oe = S.olhoEsc[i], ew = 22 * o.olhos * (0.75 + 0.25 * oe), eh = 9 * o.olhos * oe;
   const ab = S.ab[i], inf = S.inf[i], ang = S.sAng[i];
   const inX = ex - s * ew, outX = ex + s * ew, inY = ey + 1, outY = ey - 1;
   const hu = eh * ab, hl = eh * 0.8 * (1 - 0.8 * inf);
@@ -439,6 +450,13 @@ function desenhaOlho(g, RL, s, i, S) {
   const upC = [ex + s * ew * pico, ey - 2 * hu], loC = [ex + s * ew * 0.1, ey + 2 * hl];
   // ruga/dobra da pálpebra
   if (ab > 0.2) linha(g, [[inX + s * 3, inY - 3], [upC[0], ey - 2 * hu - 9 - 4 * clamp(ab - 1)], [outX + s * 2, outY - 4]], k(0.58, 0.55), 2.5);
+  if (ab < 0.14 && S.esprem > 0.5) {   // olho ESPREMIDO ><
+    const px = ex - s * ew * 0.75, w = ew * 1.1;
+    g.lineCap = "round"; linha(g, [[px + s * w * 1.6, ey - 14], [px, ey], [px + s * w * 1.6, ey + 12]], "rgba(30,10,10,1)", 6);
+    for (let c = 0; c < 3; c++) linha(g, [[ex + s * (ew + 4), ey - 8 + c * 8], [ex + s * (ew + 14), ey - 12 + c * 12]], k(0.5, 0.75), 2.2);
+    linha(g, [[ex - ew, ey + 14], [ex, ey + 19], [ex + ew, ey + 14]], k(0.55, 0.7), 2.5);
+    return;
+  }
   if (ab < 0.14) {   // olho fechado: arco feliz (^) ou pálpebra fechada (u)
     const feliz = inf > 0.5;
     linha(g, [[inX, inY], [ex, ey + (feliz ? -12 : 6)], [outX, outY]], "rgba(40,18,18,0.95)", 3.5);
@@ -451,7 +469,7 @@ function desenhaOlho(g, RL, s, i, S) {
   g.fillStyle = gs; g.fillRect(ex - ew - 4, ey - 30, ew * 2 + 8, 60);
   blob(g, inX + s * 4, ey + 1, 6, 5, "rgba(220,110,110,1)", 0.6);
   blob(g, ex, ey + hl * 0.6, ew * 0.8, 4, "rgba(200,140,130,1)", 0.35);
-  let irX = ex + S.px * ew * 0.55 - s * S.vesgo * ew * 0.5, irY = ey - S.py * eh * 0.55 + 1;
+  let irX = ex + S.px * ew * 0.6 - s * S.vesgo * ew * 0.5, irY = ey - S.py * eh * 0.75 + 1 - Math.max(0, S.py - 1) * eh * 0.6;
   const ir = 8.5 * o.olhos;
   if (S.coracao <= 0.5) {
     const [ia, ib, ic] = o.iris;
@@ -481,8 +499,8 @@ function desenhaBoca(g, RL, S) {
   const cx = CX + S.torto * 9, my = Y(BOCA_Y);
   const w = 30 * S.larg * (1 - 0.42 * S.bico) * o.boca;
   const treme = S.tremeLabio * Math.sin(RL.t * 40) * 2;
-  const h = S.abre * 30 * (1 - 0.2 * S.bico) + S.cerra * 8;
-  const sm = S.sorriso * 8, tl = S.torto * 7;
+  const h = Math.min(34, S.abre * 36 * (1 - 0.2 * S.bico)) + S.cerra * 8;
+  const sm = S.sorriso * 11, tl = S.torto * 9;
   const L = [cx - w, my - sm + tl], R = [cx + w, my - sm - tl];
   const topo = my - h * 0.65 - S.labSup * 8 - (S.sorriso < 0 ? -S.sorriso * 5 : 0) + treme;
   const fundo = my + h * 1.25 + Math.max(0, S.sorriso) * 7 + (S.sorriso < 0 ? S.sorriso * 3 : 0) - treme;
@@ -608,20 +626,23 @@ function aplica(RL) {
       const yb = M.UV[id][1] * 2.2 - 1.1;      // altura "de descanso" (pela uv)
       // queixo/mandíbula desce com a boca
       const wj = sstep(-0.5, -0.8, yb) * (0.35 + 0.65 * fr);
-      p.y -= S.abre * 0.17 * wj * (1 - 0.3 * S.bico); p.z -= S.abre * 0.03 * wj;
+      p.y -= S.abre * 0.3 * wj * (1 - 0.3 * S.bico); p.z -= S.abre * 0.05 * wj;
       // bico pra frente
       p.z += 0.06 * S.bico * Math.exp(-((th / 0.35) ** 2 + ((yb + 0.62) / 0.12) ** 2));
       // maçãs sobem no sorriso / descem na tristeza
       const wm = Math.exp(-(((Math.abs(th) - 0.7) / 0.3) ** 2 + ((yb + 0.2) / 0.18) ** 2)) * fr;
-      p.y += 0.035 * S.sorriso * wm; p.z += 0.02 * Math.max(0, S.sorriso) * wm;
+      p.y += 0.05 * S.sorriso * wm; p.z += 0.03 * Math.max(0, S.sorriso) * wm;
+      // bochecha inflada (fazendo força / segurando o ar)
+      const wb = Math.exp(-(((Math.abs(th) - 0.62) / 0.38) ** 2 + ((yb + 0.5) / 0.22) ** 2)) * fr;
+      p.x += Math.sign(r.x) * 0.13 * S.boch * wb; p.z += 0.08 * S.boch * wb;
       // testa sobe junto com as sobrancelhas
       const ws = Math.exp(-(((yb - 0.28) / 0.1) ** 2)) * fr;
       const lado = r.x < 0 ? 0 : 1;
-      p.y += 0.035 * (S.sAlt[lado] + 0.3 * S.sAng[lado]) * ws - 0.02 * S.franze * ws;
+      p.y += 0.05 * (S.sAlt[lado] + 0.3 * S.sAng[lado]) * ws - 0.03 * S.franze * ws;
     } else if (tp === 3 || tp === 4) {
       const s = tp === 3 ? -1 : 1;
-      p.x += s * 0.055 * S.infla; p.y -= 0.012 * S.infla - 0.025 * S.funga; p.z -= 0.01 * S.infla;
-    } else if (tp === 2) { p.y += 0.03 * S.funga; p.z -= 0.025 * S.funga; }
+      p.x += s * 0.085 * S.infla; p.y -= 0.015 * S.infla - 0.035 * S.funga; p.z -= 0.015 * S.infla;
+    } else if (tp === 2) { p.y += 0.05 * S.funga; p.z -= 0.035 * S.funga; }
     else if (tp === 5) { p.y += 0.02 * S.funga; }
   }
   escreveGeo(RL.geo, M, RL.P);
@@ -630,10 +651,10 @@ function aplica(RL) {
   _c.lerp(new THREE.Color(0.72, 1.0, 0.55), S.verde * 0.75);
   _c.lerp(new THREE.Color(0.72, 0.86, 1.2), S.azul * 0.7);
   _c.lerp(new THREE.Color(1.12, 1.1, 1.12), S.palido * 0.6);
-  _c.lerp(new THREE.Color(1.15, 0.82, 0.78), S.vermelho * 0.45);
+  _c.lerp(new THREE.Color(1.2, 0.72, 0.66), clamp(S.vermelho * 0.4, 0, 0.75));
   RL.mat.color.copy(_c);
   // pose da cabeça (somada à pose do pescoço do boneco)
-  const H = RL.grupo; H.rotation.set(S.rx, S.ry, S.rz); H.position.y = RL.y0 + S.dy; H.scale.set(1, S.esc, 1);
+  const H = RL.grupo; H.rotation.set(S.rx, S.ry, S.rz); H.position.y = RL.y0 + S.dy; H.scale.set(S.escX, S.esc, S.escX);
   // língua 3D
   const L = RL.lingua; L.visible = S.lingua > 0.35;
   if (L.visible) { const kk = S.lingua; L.position.set(S.linguaLado * 0.12 + S.torto * 0.07, -0.7 - S.abre * 0.13, 0.7 + 0.08 * kk); L.rotation.set(1.1 + 0.3 * kk, 0, -S.linguaLado * 0.5); L.scale.set(1, 0.4 + 0.9 * kk, 1); }
@@ -668,9 +689,9 @@ export function criaRostoLowPoly(bon, op = {}) {
   o.corSobrancelha = o.sobrancelhaCor || (o.penteado === "careca" ? [70, 52, 40] : o.cabelo);
   // some com a cabeça antiga (fica invisível; J.cab continua servindo de alvo de câmera)
   J.cab.visible = false;
-  const pesc = J.pescoco.children[0];
+  const pesc = J.pescocoMalha || J.pescoco.children.find((c) => c.isMesh && c !== J.cab);
   if (pesc) { pesc.scale.set(o.pescoco ?? 1.45, 1, o.pescoco ?? 1.35); pesc.material = new THREE.MeshLambertMaterial({ color: new THREE.Color(o.pele[0] / 255, o.pele[1] / 255, o.pele[2] / 255).convertSRGBToLinear().multiplyScalar(0.78) }); }
-  J.pescoco.children.forEach((ch, i) => { if (i > 0 && ch !== J.cab) ch.visible = false; });
+  J.pescoco.children.forEach((ch) => { if (ch !== J.cab && ch !== (J.pescocoMalha || J.pescoco.children.find((c) => c.isMesh && c !== J.cab))) ch.visible = false; });
   if (bon.userData.RL) bon.userData.RL.grupo.removeFromParent();
   const R = rng(o.seed * 13 + 5);
   const M = moldeCabeca(o);
@@ -705,10 +726,10 @@ export function criaRostoLowPoly(bon, op = {}) {
   // boné
   if (o.bone) {
     const bm = new THREE.MeshLambertMaterial({ color: o.bone, flatShading: true });
-    const copa = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 5, 0, 2 * PI, 0, PI * 0.5), bm); copa.scale.set(0.98, 0.66, 1.05); copa.position.set(0, 0.44, -0.04); copa.rotation.x = -0.1; cabeca.add(copa);
-    const aba = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.06, 10, 1, false, -PI / 2, PI), bm); aba.position.set(0, 0.55, 0.62); aba.rotation.x = o.abaReta ? 0.02 : 0.18; cabeca.add(aba);
-    const bt = new THREE.Mesh(new THREE.SphereGeometry(0.07, 5, 3), bm); bt.position.set(0, 1.1, -0.06); cabeca.add(bt);
-    if (o.boneLogo) { const lg = new THREE.Mesh(new THREE.CircleGeometry(0.13, 6), new THREE.MeshBasicMaterial({ color: o.boneLogo })); lg.position.set(0, 0.78, 0.86); lg.rotation.x = -0.45; cabeca.add(lg); }
+    const copa = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 5, 0, 2 * PI, 0, PI * 0.5), bm); copa.scale.set(0.91, 0.62, 0.96); copa.position.set(0, 0.38, -0.05); copa.rotation.x = -0.12; cabeca.add(copa);
+    const aba = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.045, 10, 1, false, -PI / 2, PI), bm); aba.scale.set(1, 1, 0.85); aba.position.set(0, 0.46, 0.7); aba.rotation.x = o.abaReta ? 0.02 : 0.18; cabeca.add(aba);
+    const bt = new THREE.Mesh(new THREE.SphereGeometry(0.07, 5, 3), bm); bt.position.set(0, 0.99, -0.08); cabeca.add(bt);
+    if (o.boneLogo) { const lg = new THREE.Mesh(new THREE.CircleGeometry(0.1, 6), new THREE.MeshBasicMaterial({ color: o.boneLogo })); lg.position.set(0, 0.68, 0.79); lg.rotation.x = -0.5; cabeca.add(lg); }
   }
   // óculos
   if (o.oculos) {
@@ -716,11 +737,11 @@ export function criaRostoLowPoly(bon, op = {}) {
     const lm = new THREE.MeshBasicMaterial({ color: o.oculos === "escuro" ? 0x101018 : 0xc8e0ff, transparent: true, opacity: o.oculos === "escuro" ? 0.88 : 0.18, depthWrite: false });
     const redondo = o.oculos === "redondo";
     for (const s of [-1, 1]) {
-      const ar = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.025, 3, redondo ? 10 : 4), fm); ar.position.set(s * 0.4, 0.1, 0.84); if (!redondo) { ar.rotation.z = PI / 4; ar.scale.set(1.25, 0.85, 1); } cabeca.add(ar);
-      const le = new THREE.Mesh(new THREE.CircleGeometry(0.2, redondo ? 10 : 4), lm); le.position.copy(ar.position); le.position.z -= 0.005; le.rotation.z = ar.rotation.z; le.scale.copy(ar.scale); cabeca.add(le);
-      const haste = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.85), fm); haste.position.set(s * 0.8, 0.12, 0.42); haste.rotation.y = s * 0.12; cabeca.add(haste);
+      const ar = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.018, 3, redondo ? 10 : 4), fm); ar.position.set(s * 0.37, 0.1, 0.82); if (!redondo) { ar.rotation.z = PI / 4; ar.scale.set(1.2, 0.8, 1); } cabeca.add(ar);
+      const le = new THREE.Mesh(new THREE.CircleGeometry(0.17, redondo ? 10 : 4), lm); le.position.copy(ar.position); le.position.z -= 0.005; le.rotation.z = ar.rotation.z; le.scale.copy(ar.scale); cabeca.add(le);
+      const haste = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.022, 0.8), fm); haste.position.set(s * 0.8, 0.12, 0.4); haste.rotation.y = s * 0.12; cabeca.add(haste);
     }
-    const ponte = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.03, 0.03), fm); ponte.position.set(0, 0.16, 0.86); cabeca.add(ponte);
+    const ponte = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.022, 0.022), fm); ponte.position.set(0, 0.14, 0.84); cabeca.add(ponte);
   }
   // língua 3D, gotas, corações
   const lingua = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.16, 2, 6), new THREE.MeshLambertMaterial({ color: 0xd85566, flatShading: true }));
@@ -751,17 +772,17 @@ export function transicao(bon, a, b, t, k, op = {}) {
   if (!op.semPiscar) piscar(bon, t, 1, true);
   aplica(RL); return RL.S;
 }
-export function olhar(bon, x = 0, y = 0) { const RL = bon.userData.RL; RL.S.px = clamp(x, -1, 1); RL.S.py = clamp(y, -1, 1); RL.sujo = true; }
+export function olhar(bon, x = 0, y = 0) { const RL = bon.userData.RL; RL.S.px = clamp(x, -1, 1); RL.S.py = clamp(y, -1, 2); RL.sujo = true; }
 // piscada automática: a cada ~2,5–4 s, fecha em 0,07 s e abre em 0,1 s
 export function piscar(bon, t, forca = 1, interno = false) {
   const RL = bon.userData.RL, sd = RL.o.seed;
   let b = 0;
   for (const kk of [Math.floor(t / 3.1), Math.floor(t / 3.1) - 1]) {
     const t0 = kk * 3.1 + 0.4 + h1(kk + sd) * 2.2, d = t - t0;
-    if (d > 0 && d < 0.07) b = Math.max(b, d / 0.07); else if (d >= 0.07 && d < 0.17) b = Math.max(b, 1 - (d - 0.07) / 0.1);
+    if (d > 0 && d < 0.06) b = Math.max(b, d / 0.06); else if (d >= 0.06 && d < 0.14) b = 1; else if (d >= 0.14 && d < 0.24) b = Math.max(b, 1 - (d - 0.14) / 0.1);
   }
   b *= forca;
-  if (b > 0) for (const i of [0, 1]) if (RL.S.ab[i] > 0.15) RL.S.ab[i] *= 1 - b;
+  if (b > 0) for (const i of [0, 1]) if (RL.S.ab[i] > 0.15) { RL.S.ab[i] *= 1 - b; RL.S.inf[i] = Math.max(RL.S.inf[i], 0.6 * b); RL.S.sAlt[i] -= 0.25 * b; }
   if (!interno) RL.sujo = true;
   return b;
 }

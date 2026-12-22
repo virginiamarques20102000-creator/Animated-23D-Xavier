@@ -24,21 +24,23 @@ Nenhum estudo mostrou que a mistura faz mal; vitamina de manga é comum no Brasi
 ## TABELA
 Tempos estimados (os reais saem do `mix.py`). Cada linha = 1 plano em `PL`.
 
+**Revisão de retenção (retencao_avancada.md):** começa no meio da ação (chinelo voando), **barra HP do Jurandir** como contador que só fecha no "Tô vivo?" (HP 100%), flash-forward de 0,4 s aos 2 s, pergunta "ELE SOBREVIVE? 👀" na tela antes dos 10 s, `v2` encurtada ("Alô, padre? Ele vai misturar!"). Os planos de 9,8 s em diante deslocam ~1,8 s para trás (total estimado ~51–53 s).
+
 | Tempo | Fala (quem · efeito) | O que aparece | Câmera | Texto na tela | Som / meme |
 |---|---|---|---|---|---|
-| 0,0–1,0 | — | Quintal ao entardecer. Jurandir na mesinha xadrez leva o copo americano de leite à boca, manga na outra mão. A vó surge na porta da cozinha com o chinelo erguido. | Close no copo chegando na boca → **crash zoom** (0,12 s) pra vó em **contra-plongée** | **MANGA + LEITE = ?** | "Dun!" grave + galinha |
-| 1,0–3,4 | `s1` Doutor · **CANTADO coral** | Doutor dançando / no meio: **POV de dentro do copo** olhando a cara amarela do Jurandir | Frente com soco leve → POV do copo (olho de peixe leve) | **MANGA COM LEITE... MATA?** palavra por palavra | Batidinha entra 0,35 s antes, para seca |
-| 3,4–5,0 | `n1` Doutor · normal | Doutor aponta pra câmera, desconfiado | Frente, soco de zoom | **NÃO MENTE.** | — |
-| 5,0–7,4 | `v1` Vó · **MEGAFONE** | A vó pega um megafone de quermesse e grita; o chinelo tremendo na outra mão; as folhas da mangueira voam | **Close extremo** na boca + câmera tremendo | **"MANGA COM LEITE MATA!"** | Microfonia curta no começo |
-| 7,4–8,3 | `m1` Caramelo · normal (fininha) | O vira-lata caramelo arregala os olhos, orelha sobe | **Crash zoom** + tremor | **É O QUÊ?!** | Apito + trovão baixo (0,38) |
-| 8,3–11,6 | `v2` Vó · **TELEFONE** | A vó no telefone de disco da cozinha (fio enrolado), abanando-se com o pano de prato | **Câmera de celular** (moldura de vídeo gravando, REC, bateria 3%) com zoom digital pixelado na vó | **LIGANDO PRO PADRE...** | Tu-tu-tu + violino dramático curtinho |
+| 0,0–1,0 | — | **Começa NO MEIO da ação:** o leite já encostando no bigode amarelo do Jurandir e o **CHINELO DA VÓ GIRANDO NO AR** em câmera lenta vindo direto pro copo. No canto, **barra de vida estilo jogo PS1: "JURANDIR HP ???"** piscando vermelha. | Close no copo/bigode → **crash zoom** acompanhando o chinelo (0,12 s) | **MANGA + LEITE = ?** | Chinelo "fuuu" em slow + "Dun!" grave |
+| 1,0–3,2 | `s1` Doutor · **CANTADO coral** | Corte no meio da frase: Doutor dançando → **POV de dentro do copo** vendo a boca amarela chegando → **flash-forward de 0,4 s**: Jurandir caído de cara na mesa (é o susto falso do silêncio aos 21 s) | Frente com soco → POV copo (olho de peixe) → flash P&B | **MANGA COM LEITE... MATA?** palavra por palavra | Batidinha entra 0,35 s antes, para seca |
+| 3,2–4,6 | `n1` Doutor · normal | Doutor aponta pra câmera, desconfiado; a barra **HP** do Jurandir cai pra 50% com um "bip" | Frente, soco de zoom | **NÃO MENTE.** | Bip de jogo perdendo vida |
+| 4,6–6,8 | `v1` Vó · **MEGAFONE** | A vó grita no megafone de quermesse; o chinelo bate no copo, o leite espirra em câmera lenta; **HP cai pra 10%** | **Close extremo** na boca + câmera tremendo | **"MANGA COM LEITE MATA!"** | Microfonia + "PLAFT" do chinelo |
+| 6,8–7,7 | `m1` Caramelo · normal (fininha) | O vira-lata caramelo **pula de susto** com as 4 patas no ar, olhos saltando | **Crash zoom** + tremor | **É O QUÊ?!** | Apito + trovão baixo (0,38) |
+| 7,7–9,8 | `v2` Vó · **TELEFONE** | A vó no telefone de disco (fio enrolado), sinal da cruz, chinelo ainda na mão | **Câmera de celular** (moldura REC, bateria 3%) com zoom digital pixelado | **LIGANDO PRO PADRE...** + **ELE SOBREVIVE? 👀** | Tu-tu-tu + sino de igreja curtinho |
 | 11,6–13,8 | `n2` Doutor · normal | Jurandir faz joinha, sorriso amarelo, bigode pingando | **Drone** rápido do pé de manga até ele → frente | Cartão **SEU JURANDIR MANGUEIRA** / **67 anos** | Whoosh |
 | 13,8–14,6 | `m2` Galinha · normal | Galinha balança as asas alternadas (gesto do 67) | Frente, câmera na altura da galinha, soco de zoom | **6 7** gigante | "Cocó!" + pancada de meme |
 | 14,6–17,0 | `n3` Doutor · normal | Quintal aberto: 2 mangueiras, varal, caixa d'água, bicicleta, filtro de barro; Jurandir olha o copo com medo | **Whip pan** do galinheiro pro Jurandir | **NUNCA MISTUROU** | Grilos de fim de tarde |
 | 17,0–18,8 | `k1` Jurandir · normal | Ergue o copo como troféu, sobe na cadeira de fio | **Contra-plongée** épico, sol estourando no bloom | **+1000 DE AURA** | Acorde épico curto |
 | 18,8–21,6 | `n4` Doutor · normal (dramático, devagar) | Câmera lenta: leite entrando na boca; vó caindo de joelhos; caramelo tapa os olhos com a pata | **Dolly zoom** na cara do Jurandir (fov 30→60) → slow 0,3× | Letreiro de cinema **NESTE VERÃO...** | "Whoom" + coração batendo |
 | 21,6–22,8 | — silêncio | Jurandir parado, olhos fechados, copo vazio. Nada acontece. | **Câmera de segurança** (CAM 02 · 17:43 · REC), P&B | — | Grilos |
-| 22,8–24,0 | `k2` Jurandir · normal | Abre um olho, depois o outro, apalpa a barriga | Close, soco de zoom | **TÔ VIVO?** | Plim fofo |
+| 22,8–24,0 | `k2` Jurandir · normal | Abre um olho, depois o outro, apalpa a barriga; a barra **HP volta a 100%** com som de "level up" | Close, soco de zoom | **TÔ VIVO?** → **HP 100%** | Level up 8-bit |
 | 24,0–26,8 | `n5` Doutor · normal | Lousa: manga + leite = coração; carimbo **MITO** | Frente → close no carimbo | **NENHUM ESTUDO MOSTROU QUE FAZ MAL** + **MITO** | Carimbo "TUM!" |
 | 26,8–29,0 | `s2` Doutor · **CANTADO coral** | Doutor dançando / Jurandir dançando em volta da vó de braços cruzados | Frente / giro 360° no quintal | **É MITO, VOVÓ!** | Batidinha |
 | 29,0–30,4 | `n6` Doutor · normal | Toma a pílula, **GLUP**, encolhe, **PLIM** | Close → afasta conforme encolhe | **GLUP!** / **PLIM!** | Gole + plim |
@@ -157,3 +159,36 @@ Roteiro aprovado com ajustes. A estrutura (gancho, meme aos ~7 s, viradas, loop)
   - Prefeitura de SP e Tua Saúde (no `tendencias.md`)
   - [Guia da Semana](https://www.guiadasemana.com.br/bem-estar/noticia/mitos-e-verdades-sobre-o-leite): "não há comprovação científica"
   - [Vitat](https://vitat.com.br/leite-faz-mal/): intolerância vem da pouca lactase
+
+---
+
+## AÇÕES CORPORAIS EXAGERADAS POR FALA (para o agente de animação — "personagem mais vivo")
+Regra: antecipação → ação → exagero → volta (agacha antes de pular, quica depois de cair). Expressão no máximo.
+
+| Fala | Personagem | Ação do corpo |
+|---|---|---|
+| plano 0 | Jurandir | corpo inclinado pra frente, pescoço esticado igual tartaruga indo pro copo; quando vê o chinelo, **ombros sobem até a orelha** |
+| plano 0 | Vó | **arremesso de chinelo** com o corpo todo (pé de trás levanta, braço gira 2 voltas antes de soltar) |
+| s1 | Doutor | dança emo exagerada: bate cabeça, franja voando, aponta pra câmera no "MATA?" |
+| v1 | Vó | **pula na ponta dos pés** a cada palavra, megafone tremendo, coque balançando, dentadura escapando 1 cm |
+| m1 | Caramelo | **pulo de susto com as 4 patas no ar**, rabo reto, cai de costas |
+| v2 | Vó | anda em círculo com o fio do telefone se enrolando nela; sinal da cruz 3 vezes rápido |
+| n2 | Jurandir | joinha com o braço todo esticado, **barriga balançando**, pisca com o rosto inteiro apertado |
+| m2 | Galinha | asas alternando pra cima e pra baixo (gesto do 67), pescoço indo pra frente e pra trás |
+| n3 | Jurandir | **mãos tremendo** segurando o copo, joelhos batendo um no outro, olhar de canto pra vó |
+| k1 | Jurandir | **sobe na cadeira de fio** (ela entorta), ergue o copo como taça de Copa, peito estufado |
+| n4 | Jurandir / Vó | ele vira o copo inclinando o corpo pra trás até quase cair; ela **cai de joelhos** em câmera lenta, braços pro céu |
+| silêncio | Jurandir | **duro feito estátua**, olhos espremidos, só o bigode treme |
+| k2 | Jurandir | abre um olho, depois o outro, apalpa a barriga, **pula de alegria** e bate o calcanhar no ar |
+| n5 | Doutor | bate o carimbo MITO com o braço todo, o quadro treme |
+| s2 | Jurandir / Vó | ele samba em volta dela; ela de braço cruzado, batendo o pé e virando a cara a cada volta |
+| n6 | Doutor | engole a pílula jogando a cabeça pra trás, **encolhe girando** igual pião |
+| n7 | Doutorzinho | deitado na manga-boia, perna cruzada, depois quase cai quando o ácido faz onda |
+| s3 | Vó / Jurandir | os dois viram a vitamina juntos, **bigode de leite** no Jurandir, ela arrota sem querer e tampa a boca |
+| n9 | Gota de leite | se infla como vilão, braços cruzados, risada maligna sem som |
+| n10 | Jurandir | **empina o bumbum pra trás, se abaixa um pouco, solta o PRRT** (o corpo dá um tranco), cara de alívio |
+| n10 | Vó | narina puxando a fumaça verde, **cambaleia pra trás**, se apoia no varal |
+| v3 | Vó | aponta a manga com o braço tremendo, outro braço tampando o nariz, um olho fechado |
+| n11 | Jurandir | olha a mancha, **abre os braços em câmera lenta**, joelhos dobrando, boca "o" |
+| m3 | Copo americano | gira devagar pra encarar a mancha, inclina igual quem julga |
+| s4 | Todos | samba em fila embaixo da mangueira; o caramelo de pé nas patas de trás; a vó por fim ri e joga o chinelo pro alto |

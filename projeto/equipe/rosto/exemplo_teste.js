@@ -1,11 +1,11 @@
 // TESTE do rosto low poly: 3 personagens em close (3 faixas), passando por todas as expressões (1,2 s cada).
 import * as THREE from "three";
-import { W, H, textoPixel, padraoLiso, clamp } from "../../ps1b/src/motor.js";
-import { criaBoneco } from "../../ps1b/src/boneco.js";
-import { criaRostoLowPoly, expressao, transicao, nuvemNoNariz } from "./rostolowpoly.js";
+import { W, H, textoPixel, padraoLiso, clamp } from "/home/user/Animated-23D-Xavier/projeto/ps1b/src/motor.js";
+import { criaBoneco } from "/home/user/Animated-23D-Xavier/projeto/ps1b/src/boneco.js";
+import { criaRostoLowPoly, expressao, transicao, nuvemNoNariz } from "/home/user/Animated-23D-Xavier/projeto/equipe/rosto/rostolowpoly.js";
 
 padraoLiso(true);
-const LISTA = ["neutro", "fala", "nojo", "cheirando", "choque", "riso", "culpado", "dor_de_barriga", "alivio", "frio_tremendo", "desconfiado", "apaixonado", "chorando", "careta_meme", "bravo", "piscadinha", "sono"];
+const LISTA = ["neutro", "fala", "nojo", "cheirando", "choque", "riso", "culpado", "dor_de_barriga", "alivio", "frio_tremendo", "desconfiado", "apaixonado", "chorando", "careta_meme", "bravo", "piscadinha", "sono", "fazendo_forca", "alivio_pos_pum"];
 const D = 1.2, DUR = LISTA.length * D;
 const RW = W / 2, RH = H / 2, FH = RH / 3;
 const r = new THREE.WebGLRenderer({ canvas: document.getElementById("gl"), antialias: false, preserveDrawingBuffer: true });

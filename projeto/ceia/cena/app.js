@@ -38867,36 +38867,127 @@ var MAPA = {
     th_d: "mixamorig:RightUpLeg",
     sh_d: "mixamorig:RightLeg",
     ft_d: "mixamorig:RightFoot"
+  },
+  // Quaternius UAL (Rigify, ossos DEF-)
+  rigify: {
+    hips: "DEF-hips",
+    spine: "DEF-spine.003",
+    head: "DEF-head",
+    ua_e: "DEF-upper_arm.L",
+    fa_e: "DEF-forearm.L",
+    ha_e: "DEF-hand.L",
+    ua_d: "DEF-upper_arm.R",
+    fa_d: "DEF-forearm.R",
+    ha_d: "DEF-hand.R",
+    th_e: "DEF-thigh.L",
+    sh_e: "DEF-shin.L",
+    ft_e: "DEF-foot.L",
+    th_d: "DEF-thigh.R",
+    sh_d: "DEF-shin.R",
+    ft_d: "DEF-foot.R"
+  },
+  // GameShipKit (nomes "humanoid" do Godot/VRM)
+  humanoid: {
+    hips: "Hips",
+    spine: "Chest",
+    head: "Head",
+    ua_e: "LeftUpperArm",
+    fa_e: "LeftLowerArm",
+    ha_e: "LeftHand",
+    ua_d: "RightUpperArm",
+    fa_d: "RightLowerArm",
+    ha_d: "RightHand",
+    th_e: "LeftUpperLeg",
+    sh_e: "LeftLowerLeg",
+    ft_e: "LeftFoot",
+    th_d: "RightUpperLeg",
+    sh_d: "RightLowerLeg",
+    ft_d: "RightFoot"
+  },
+  // KayKit Rig_Medium
+  kaykit: {
+    hips: "hips",
+    spine: "chest",
+    head: "head",
+    ua_e: "upperarm.l",
+    fa_e: "lowerarm.l",
+    ha_e: "wrist.l",
+    ua_d: "upperarm.r",
+    fa_d: "lowerarm.r",
+    ha_d: "wrist.r",
+    th_e: "upperleg.l",
+    sh_e: "lowerleg.l",
+    ft_e: "foot.l",
+    th_d: "upperleg.r",
+    sh_d: "lowerleg.r",
+    ft_d: "foot.r"
+  },
+  // KinemIQ (esqueleto estilo Unreal)
+  unreal: {
+    hips: "pelvis",
+    spine: "spine_03",
+    head: "Head",
+    ua_e: "upperarm_l",
+    fa_e: "lowerarm_l",
+    ha_e: "hand_l",
+    ua_d: "upperarm_r",
+    fa_d: "lowerarm_r",
+    ha_d: "hand_r",
+    th_e: "thigh_l",
+    sh_e: "calf_l",
+    ft_e: "foot_l",
+    th_d: "thigh_r",
+    sh_d: "calf_r",
+    ft_d: "foot_r"
   }
 };
-var ARQ = { robo: "anim/RobotExpressive.glb", xbot: "anim/Xbot.glb", samba: "anim/Michelle.glb" };
-var TIPO = { robo: "robo", xbot: "mixamo", samba: "mixamo" };
+var KK = { bracos: 0.8, ik: true };
+var ARQ = {
+  robo: ["anim/RobotExpressive.glb", "robo", ""],
+  // Xbot/Michelle (Mixamo) removidos: licença não deixa redistribuir
+  ual: ["anim/UAL_Standard.glb", "rigify", "ual"],
+  gsk: ["anim/GSK_Humanoid.glb", "humanoid", "gsk"],
+  // KayKit é chibi (corpo largo, perna curta): braço pendurado fica ~60° aberto (KK fecha 0,8 rad quando está pra baixo)
+  // e a canela curta dobra muito (KK refaz as pernas por IK)
+  kk_geral: ["anim/KayKit_General.glb", "kaykit", "kk", KK],
+  kk_sim: ["anim/KayKit_Simulation.glb", "kaykit", "kk", KK],
+  kk_mov: ["anim/KayKit_MovementBasic.glb", "kaykit", "kk", KK],
+  kk_mov2: ["anim/KayKit_MovementAdvanced.glb", "kaykit", "kk", KK],
+  kk_esp: ["anim/KayKit_Special.glb", "kaykit", "kk", KK],
+  kk_ferr: ["anim/KayKit_Tools.glb", "kaykit", "kk", KK],
+  kq_bracos: ["anim/KQ_Bracos_Cruzados.glb", "unreal", "kq"]
+};
 var FONTES = {};
 var _v2 = new Vector3();
 var _w = new Vector3();
 var _q2 = new Quaternion();
 var _q22 = new Quaternion();
 var VIRA = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI);
-async function carregaAnimacoes() {
+async function carregaAnimacoes(opc = {}) {
   const ld = new GLTFLoader();
-  for (const [nome, arq] of Object.entries(ARQ)) {
-    const g = await ld.loadAsync(arq);
+  const ids = opc.so || Object.keys(ARQ);
+  await Promise.all(ids.map(async (nome) => {
+    const [arq, tipo, pre, aj = {}] = ARQ[nome];
+    let g;
+    try {
+      g = await ld.loadAsync(arq);
+    } catch (e) {
+      if (opc.estrito) throw e;
+      console.warn("anima: sem " + arq);
+      return;
+    }
     const root = g.scene;
     root.updateMatrixWorld(true);
     const ossos = {};
-    root.traverse((o) => {
-      if (!o.isBone) return;
+    for (const soOsso of [true, false]) root.traverse((o) => {
+      if (soOsso && !o.isBone) return;
       for (const n of [o.name, o.name.replace(/_\d+$/, "")]) if (!ossos[n]) ossos[n] = o;
     });
     const m = {};
-    for (const [k, n] of Object.entries(MAPA[TIPO[nome]])) {
+    for (const [k, n] of Object.entries(MAPA[tipo])) {
       m[k] = ossos[n] || ossos[PropertyBinding.sanitizeNodeName(n)];
       if (!m[k]) throw new Error(nome + ": osso " + n);
     }
-    let skel = null;
-    root.traverse((o) => {
-      if (o.isSkinnedMesh && !skel) skel = o.skeleton;
-    });
     root.updateMatrixWorld(true);
     const rest = {};
     for (const k of ["hips", "spine", "head"]) rest[k] = m[k].getWorldQuaternion(new Quaternion());
@@ -38904,16 +38995,37 @@ async function carregaAnimacoes() {
     const vira = m.ua_e.getWorldPosition(new Vector3()).x < 0;
     const mixer = new AnimationMixer(root);
     const acoes = {};
+    const f = {
+      nome,
+      root,
+      m,
+      rest,
+      alt: hipY - pe,
+      hipY,
+      pe,
+      vira,
+      mixer,
+      acoes,
+      pes: !!pre,
+      bracos: aj.bracos || 0,
+      perna: aj.ik ? m.th_e.getWorldPosition(new Vector3()).distanceTo(m.sh_e.getWorldPosition(new Vector3())) + m.sh_e.getWorldPosition(new Vector3()).distanceTo(m.ft_e.getWorldPosition(new Vector3())) : 0
+    };
     for (const c of g.animations) {
+      if (/^(T-Pose|A_TPose)$/.test(c.name)) continue;
       const a = mixer.clipAction(c);
-      acoes[c.name] = { a, dur: c.duration };
+      const nomes = pre ? [pre + ":" + c.name] : [c.name];
+      for (const n of nomes) {
+        acoes[n] = { a, dur: c.duration };
+        if (!FONTES[n]) FONTES[n] = f;
+      }
     }
-    const f = { nome, root, m, rest, alt: hipY - pe, hipY, vira, mixer, acoes };
-    for (const c of g.animations) if (!FONTES[c.name]) FONTES[c.name] = f;
-  }
-  return Object.keys(FONTES);
+  }));
+  return listaClipes();
 }
+var listaClipes = () => [...Object.keys(FONTES), ...Object.keys(MAO), ...Object.keys(APELIDOS)];
 function amostra(clipe, t, segure = false) {
+  clipe = APELIDOS[clipe] ?? clipe;
+  if (MAO[clipe]) return MAO[clipe].f(t, segure);
   const f = FONTES[clipe];
   if (!f) throw new Error("clipe? " + clipe);
   const { a, dur } = f.acoes[clipe];
@@ -38938,16 +39050,48 @@ function amostra(clipe, t, segure = false) {
   P.d.th_d = dir("th_d", "sh_d");
   P.d.sh_d = dir("sh_d", "ft_d");
   P.dy = (f.m.hips.getWorldPosition(_v2).y - f.hipY) / f.alt;
+  if (f.pes) {
+    P.pe = Math.max(0, (Math.min(f.m.ft_e.getWorldPosition(_v2).y, f.m.ft_d.getWorldPosition(_w).y) - f.pe) / f.alt);
+    P.hs = (f.m.hips.getWorldPosition(_v2).y - f.pe) / f.alt;
+  }
+  if (f.bracos) fechaBracos(P, f.bracos);
+  if (f.perna) for (const l of ["e", "d"]) ikPerna(P, l, f.m["ft_" + l].getWorldPosition(new Vector3()).sub(f.m["th_" + l].getWorldPosition(_v2)).divideScalar(f.perna));
   if (f.vira) {
     for (const k in P.q) P.q[k] = VIRA.clone().multiply(P.q[k]).multiply(VIRA.clone().invert());
     for (const k in P.d) P.d[k].applyQuaternion(VIRA);
   }
   return P;
 }
+var L1 = 0.45;
+var L2 = 0.445;
+function ikPerna(P, l, T2) {
+  const d = Math.max(0.15, Math.min(L1 + L2 - 2e-3, T2.length() * (L1 + L2)));
+  const t = T2.clone().normalize();
+  let n = P.d["th_" + l].clone().addScaledVector(t, -P.d["th_" + l].dot(t));
+  if (n.lengthSq() < 1e-4) n.set(0, 0, 1).addScaledVector(t, -t.z);
+  n.normalize();
+  const c = Math.max(-1, Math.min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d))), sn = Math.sqrt(1 - c * c);
+  const coxa = t.clone().multiplyScalar(c).addScaledVector(n, sn);
+  P.d["th_" + l] = coxa;
+  P.d["sh_" + l] = t.clone().multiplyScalar(d).addScaledVector(coxa, -L1).normalize();
+}
+function fechaBracos(P, ang) {
+  const qs = P.q.spine, qi = qs.clone().invert();
+  for (const [l, sx] of [["e", 1], ["d", -1]]) {
+    const u = P.d["ua_" + l].clone().applyQuaternion(qi);
+    const w = Math.max(0, Math.min(1, (-u.y + 0.3) / 0.6));
+    const r2 = new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), -sx * ang * w);
+    for (const k of ["ua_", "fa_"]) P.d[k + l] = P.d[k + l].clone().applyQuaternion(qi).applyQuaternion(r2).applyQuaternion(qs);
+  }
+}
 function mistura(A, B, k) {
   if (k <= 0) return A;
   if (k >= 1) return B;
   const P = { q: {}, d: {}, dy: A.dy + (B.dy - A.dy) * k };
+  if (A.pe != null && B.pe != null) {
+    P.pe = A.pe + (B.pe - A.pe) * k;
+    P.hs = A.hs == null || B.hs == null ? A.hs ?? B.hs : A.hs + (B.hs - A.hs) * k;
+  }
   for (const n in A.q) P.q[n] = A.q[n].clone().slerp(B.q[n], k);
   for (const n in A.d) P.d[n] = A.d[n].clone().lerp(B.d[n], k).normalize();
   return P;
@@ -38971,7 +39115,7 @@ function travaGiro(P, max) {
   const yaw = Math.atan2(f.x, f.z);
   const lim = Math.max(-max, Math.min(max, yaw));
   const q = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), lim - yaw);
-  const R = { q: {}, d: {}, dy: P.dy };
+  const R = { q: {}, d: {}, dy: P.dy, pe: P.pe, hs: P.hs };
   for (const k in P.q) R.q[k] = q.clone().multiply(P.q[k]);
   for (const k in P.d) R.d[k] = P.d[k].clone().applyQuaternion(q);
   return R;
@@ -38989,7 +39133,11 @@ function aplicaPose(bon, P, extra = {}) {
     if (ang > 0.45) J.pescoco.quaternion.slerp(new Quaternion(), 1 - 0.45 / ang);
   }
   if (extra.cabeca) J.pescoco.quaternion.multiply(_q2.setFromEuler(new Euler(...extra.cabeca)));
-  J.quadril.position.y = 0.95 + P.dy * 0.9 + (extra.dy ?? 0);
+  if (P.pe != null) {
+    const alc = (l) => 0.45 * -P.d["th_" + l].y + 0.445 * -P.d["sh_" + l].y;
+    const h = 0.055 + Math.max(alc("e"), alc("d")) + P.pe * 0.9;
+    J.quadril.position.y = Math.max(h, P.hs != null ? 0.12 + P.hs * 0.83 : 0) + (extra.dy ?? 0);
+  } else J.quadril.position.y = 0.95 + P.dy * 0.9 + (extra.dy ?? 0);
   const membro = (osso, pai, d) => {
     _v2.copy(d).applyQuaternion(_q22.copy(pai).invert());
     osso.quaternion.setFromUnitVectors(BAIXO, _v2);
@@ -39003,6 +39151,265 @@ function aplicaPose(bon, P, extra = {}) {
     membro(J["joelho" + l], qc, P.d["sh_" + l]);
   }
 }
+var Q = (x = 0, y = 0, z = 0) => new Quaternion().setFromEuler(new Euler(x, y, z, "YXZ"));
+var V = (x, y, z) => new Vector3(x, y, z).normalize();
+var ruido = (t, hz, s = 0) => {
+  const i = Math.floor(t * hz), fr = t * hz - i;
+  const h = (n) => {
+    const x = Math.sin((n + s * 37.1) * 127.1) * 43758.5;
+    return (x - Math.floor(x)) * 2 - 1;
+  };
+  return h(i) + (h(i + 1) - h(i)) * fr * fr * (3 - 2 * fr);
+};
+var sm = (a, b, t) => {
+  const k = Math.max(0, Math.min(1, (t - a) / (b - a)));
+  return k * k * (3 - 2 * k);
+};
+var PERNA_RETA = { th_e: V(0.04, -1, 0), sh_e: V(0.02, -1, -0.02), th_d: V(-0.04, -1, 0), sh_d: V(-0.02, -1, -0.02) };
+function monta(c) {
+  const qh = Q(...c.quadril || [0, 0, 0]);
+  const qs = qh.clone().multiply(Q(...c.peito || [0, 0, 0]));
+  const qhd = qs.clone().multiply(Q(...c.cabeca || [0, 0, 0]));
+  const P = { q: { hips: qh, spine: qs, head: qhd }, d: {}, dy: c.dy ?? 0, pe: Math.max(0, c.dy ?? 0) };
+  const br = { ua_e: V(0.25, -1, 0), fa_e: V(0.1, -1, 0.15), ua_d: V(-0.25, -1, 0), fa_d: V(-0.1, -1, 0.15), ...c.bracos || {} };
+  for (const k in br) P.d[k] = br[k].clone().normalize().applyQuaternion(qs);
+  const pe = { ...PERNA_RETA, ...c.pernas || {} };
+  for (const k in pe) P.d[k] = pe[k].clone().normalize();
+  return P;
+}
+function sobre(P, c) {
+  const R = { q: { ...P.q }, d: { ...P.d }, dy: P.dy, pe: P.pe, hs: P.hs };
+  if (c.peito) {
+    R.q.spine = P.q.spine.clone().multiply(Q(...c.peito));
+    R.q.head = R.q.spine.clone().multiply(P.q.spine.clone().invert().multiply(P.q.head));
+  }
+  if (c.cabeca) R.q.head = R.q.spine.clone().multiply(Q(...c.cabeca));
+  for (const k in c.bracos || {}) R.d[k] = c.bracos[k].clone().normalize().applyQuaternion(R.q.spine);
+  if (c.dy != null) R.dy += c.dy;
+  return R;
+}
+var MAO_BARRIGA = { ua_e: V(0.2, -0.85, 0.5), fa_e: V(-0.6, -0.3, 0.75), ua_d: V(-0.2, -0.85, 0.5), fa_d: V(0.6, -0.3, 0.75) };
+var ABRACA = { ua_e: V(0.15, -0.85, 0.5), fa_e: V(-0.9, 0.15, 0.4), ua_d: V(-0.15, -0.88, 0.45), fa_d: V(0.9, 0.22, 0.35) };
+var MAO = {
+  // tremendo de frio: se abraça, joelhos juntos, corpo encolhido, treme rápido (bom com "BRRRR", dente batendo)
+  "mao:tremer_frio": { dur: 2, f: (t) => {
+    const a = 0.05, s = (k) => ruido(t, 22, k) * a;
+    return monta({
+      quadril: [0.05 + s(1), s(2), s(3)],
+      peito: [0.25 + s(4), s(5) * 2, s(6)],
+      cabeca: [0.25 + s(7) * 1.5, s(8) * 2, 0],
+      dy: -0.04 + s(9) * 0.3,
+      bracos: { ua_e: ABRACA.ua_e.clone().add(new Vector3(s(10), s(11), 0)), fa_e: ABRACA.fa_e, ua_d: ABRACA.ua_d.clone().add(new Vector3(s(12), s(13), 0)), fa_d: ABRACA.fa_d },
+      pernas: { th_e: V(-0.06, -1, 0.06), sh_e: V(0.05, -1, -0.08), th_d: V(0.06, -1, 0.06), sh_d: V(-0.05, -1, -0.08) }
+    });
+  } },
+  // rindo de se acabar: mão na barriga, corpo vai pra trás e pra frente em soquinhos ("KKKKK")
+  "mao:rir": { dur: 1.6, f: (t) => {
+    const k = Math.abs(Math.sin(t * Math.PI * 5)) * 0.18, sw = Math.sin(t * Math.PI * 1.25);
+    return monta({
+      quadril: [0.05, 0, sw * 0.08],
+      peito: [-0.15 + sw * 0.45 + k, 0, sw * 0.05],
+      cabeca: [-0.35 + sw * 0.2 - k, 0, 0],
+      dy: -0.03 - k * 0.1,
+      bracos: MAO_BARRIGA,
+      pernas: { th_e: V(0.12, -1, 0.12), sh_e: V(0.05, -1, -0.1), th_d: V(-0.12, -1, 0.12), sh_d: V(-0.05, -1, -0.1) }
+    });
+  } },
+  // farejando: inclina pra frente, nariz pra cima, fungadas rápidas e vira a cabeça procurando o cheiro (pum!)
+  "mao:farejar": { dur: 2.4, f: (t) => {
+    const fung = Math.max(0, Math.sin(t * Math.PI * 7)) ** 3 * 0.12, proc = Math.sin(t * Math.PI * 0.8) * 0.45;
+    return monta({
+      quadril: [0.15, proc * 0.3, 0],
+      peito: [0.35, proc * 0.4, 0],
+      cabeca: [-0.55 - fung, proc * 0.6, proc * 0.15],
+      dy: -0.02,
+      bracos: { ua_e: V(0.25, -1, -0.35), fa_e: V(-0.3, -0.6, -0.4), ua_d: V(-0.25, -1, -0.35), fa_d: V(0.3, -0.6, -0.4) },
+      // mãos pra trás
+      pernas: { th_e: V(0.06, -1, 0.15), sh_e: V(0.02, -1, -0.1), th_d: V(-0.06, -1, 0.1), sh_d: V(-0.02, -1, -0.12) }
+    });
+  } },
+  // vomitando: curva o corpo, uma mão no joelho, outra na barriga, ânsia em ondas (bom com "BLEARGH")
+  "mao:vomitar": { dur: 1.8, f: (t) => {
+    const ans = Math.max(0, Math.sin(t * Math.PI * 2 / 0.9)) ** 2;
+    return monta({
+      quadril: [0.5 + ans * 0.15, 0, 0],
+      peito: [0.35 + ans * 0.3, 0, 0],
+      cabeca: [-0.35 - ans * 0.25, 0, 0],
+      dy: -0.08 - ans * 0.03,
+      bracos: { ua_e: V(0.25, -1, 0.75), fa_e: V(0.1, -1, 0.4), ua_d: MAO_BARRIGA.ua_d, fa_d: MAO_BARRIGA.fa_d },
+      pernas: { th_e: V(0.1, -1, 0.3), sh_e: V(0.03, -1, -0.15), th_d: V(-0.1, -1, 0.2), sh_d: V(-0.03, -1, -0.2) }
+    });
+  } },
+  // dor de barriga: as duas mãos na barriga, encolhido, joelhos dobrados, balança de um lado pro outro
+  "mao:barriga_doendo": { dur: 2, f: (t) => {
+    const sw = Math.sin(t * Math.PI), tr = ruido(t, 10, 3) * 0.03;
+    return monta({
+      quadril: [0.2, 0, sw * 0.08],
+      peito: [0.45 + tr, sw * 0.1, 0],
+      cabeca: [0.05, 0, -sw * 0.1],
+      dy: -0.1,
+      bracos: MAO_BARRIGA,
+      pernas: { th_e: V(0.05 + sw * 0.05, -1, 0.35), sh_e: V(0.02, -1, -0.3), th_d: V(-0.05 + sw * 0.05, -1, 0.35), sh_d: V(-0.02, -1, -0.3) }
+    });
+  } },
+  // apontando pra câmera (mão direita), outra mão na cintura; o braço dá um "tchan" no começo
+  "mao:apontar": { dur: 1.5, f: (t, seg2) => {
+    const k = sm(0, 0.25, t), bob = Math.sin(t * Math.PI * 2.5) * 0.04 * k;
+    const ua = V(-0.25, -1, 0).lerp(V(-0.02, 0.12 + bob, 1), k), fa = V(-0.1, -1, 0.15).lerp(V(0.06, 0.14 + bob, 1), k);
+    return monta({
+      quadril: [0, 0, 0],
+      peito: [-0.05 * k, -0.08 * k, 0],
+      cabeca: [0.05, 0.08 * k, 0.08 * k],
+      bracos: { ua_e: V(0.85, -0.6, -0.15), fa_e: V(-0.55, -0.5, 0.2), ua_d: ua, fa_d: fa },
+      pernas: { th_e: V(0.12, -1, 0), sh_e: V(0.05, -1, 0), th_d: V(-0.04, -1, 0.05), sh_d: V(-0.02, -1, -0.02) }
+    });
+  } },
+  // SUSTO: pulo pra cima com braços abertos e joelho dobrado, cai e fica travado em guarda tremendo
+  "mao:susto": { dur: 1.5, f: (t) => {
+    const sub = Math.sin(Math.min(1, t / 0.4) * Math.PI) * (t < 0.4 ? 1 : 0), k = sm(0, 0.08, t), tr = ruido(t, 18, 5) * 0.03 * sm(0.4, 0.6, t);
+    return monta({
+      quadril: [-0.1 * k, 0, tr],
+      peito: [-0.2 * k + tr, 0, 0],
+      cabeca: [-0.15 * k, 0, 0],
+      dy: sub * 0.35 - 0.06 * sm(0.35, 0.5, t),
+      bracos: { ua_e: V(0.25, -1, 0).lerp(V(0.9, 0.55, 0.15), k), fa_e: V(0.1, -1, 0.15).lerp(V(0.3, 1, 0.2), k), ua_d: V(-0.25, -1, 0).lerp(V(-0.9, 0.55, 0.15), k), fa_d: V(-0.1, -1, 0.15).lerp(V(-0.3, 1, 0.2), k) },
+      pernas: { th_e: V(0.2, -1, 0.3 * k), sh_e: V(0.1, -1, -0.5 * k), th_d: V(-0.2, -1, 0.1 * k), sh_d: V(-0.1, -1, -0.6 * k) }
+    });
+  } },
+  // correndo DESESPERADO: pernas do sprint + braços pro alto se debatendo
+  "mao:correr_desesperado": { dur: 0.67, f: (t) => {
+    const P = FONTES["ual:Sprint_Loop"] ? amostra("ual:Sprint_Loop", t) : amostra("Running", t);
+    const s = Math.sin(t * Math.PI * 2 / 0.335);
+    return sobre(P, { cabeca: [-0.25, 0, s * 0.15], bracos: { ua_e: V(0.7, 0.8 + s * 0.4, 0.2), fa_e: V(0.2 - s * 0.6, 1, 0.3), ua_d: V(-0.7, 0.8 - s * 0.4, 0.2), fa_d: V(-0.2 - s * 0.6, 1, 0.3) } });
+  } },
+  // fazendo força sentado (no vaso!): pose sentada + punhos fechados na frente, tremendo
+  "mao:fazer_forca": { dur: 2, f: (t) => {
+    const P = FONTES["kk:Sit_Chair_Idle"] ? amostra("kk:Sit_Chair_Idle", 0.5) : amostra("Sitting", 0.5, true);
+    const tr = ruido(t, 20, 7) * 0.05, aperta = 0.5 + 0.5 * Math.sin(t * Math.PI);
+    return sobre(P, { peito: [0.25 * aperta + tr, 0, tr], cabeca: [0.15 + tr * 2, 0, 0], bracos: { ua_e: V(0.35, -0.7, 0.6), fa_e: V(-0.2, 0.15, 1), ua_d: V(-0.35, -0.7, 0.6), fa_d: V(0.2, 0.15, 1) } });
+  } },
+  // passinho: pisadinha de lado com braço balançando (dancinha meme rápida)
+  "mao:passinho": { dur: 1, f: (t) => {
+    const s = Math.sin(t * Math.PI * 2), c = Math.cos(t * Math.PI * 2), b = Math.abs(Math.sin(t * Math.PI * 2));
+    return monta({
+      quadril: [0, s * 0.15, s * 0.1],
+      peito: [0.05, -s * 0.2, -s * 0.08],
+      cabeca: [0, s * 0.15, s * 0.12],
+      dy: -0.05 - b * 0.04,
+      bracos: { ua_e: V(0.5, -0.6, 0.4 + s * 0.4), fa_e: V(0.1, 0.6 + s * 0.3, 1), ua_d: V(-0.5, -0.6, 0.4 - s * 0.4), fa_d: V(-0.1, 0.6 - s * 0.3, 1) },
+      pernas: { th_e: V(0.25 + Math.max(0, s) * 0.35, -1, Math.max(0, s) * 0.3), sh_e: V(0.05, -1, -Math.max(0, s) * 0.6), th_d: V(-0.25 - Math.max(0, -s) * 0.35, -1, Math.max(0, -s) * 0.3), sh_d: V(-0.05, -1, -Math.max(0, -s) * 0.6) }
+    });
+  } },
+  // esfregando as mãos geladas / ansioso (as mãos se juntam na frente do peito)
+  "mao:esfregar_maos": { dur: 1, f: (t) => {
+    const s = Math.sin(t * Math.PI * 8) * 0.25;
+    return monta({ peito: [0.15, 0, 0], cabeca: [0.2, 0, 0], dy: -0.02, bracos: { ua_e: V(0.25, -1, 0.35), fa_e: V(-0.75, 0.35 + s, 0.75), ua_d: V(-0.25, -1, 0.35), fa_d: V(0.75, 0.35 - s, 0.75) } });
+  } }
+};
+var APELIDOS = {
+  // nomes antigos (clipes Mixamo removidos) → equivalentes CC0, para os filmes antigos continuarem funcionando
+  agree: "Yes",
+  headShake: "No",
+  idle: "ual:Idle_Loop",
+  run: "ual:Jog_Fwd_Loop",
+  sad_pose: "gsk:tired-loop",
+  sneak_pose: "kk:Sneaking",
+  walk: "ual:Walk_Loop",
+  SambaDance: "ual:Dance_Loop",
+  // dancinhas / meme
+  dancinha: "ual:Dance_Loop",
+  dancinha2: "gsk:dance-loop",
+  danca_robo: "Dance",
+  samba: "ual:Dance_Loop",
+  provocar: "kk:Skeletons_Taunt",
+  provocar_longo: "kk:Skeletons_Taunt_Longer",
+  passinho: "mao:passinho",
+  comemorar: "kk:Cheering",
+  comemorar2: "gsk:cheer-loop",
+  joinha: "ThumbsUp",
+  tchau: "kk:Waving",
+  reverencia: "gsk:bow-loop",
+  // andar / correr
+  malandro: "gsk:strut-loop",
+  andar_chique: "ual:Walk_Formal_Loop",
+  marchar: "gsk:march-loop",
+  cansado: "gsk:tired-loop",
+  zumbi: "gsk:zombie-loop",
+  sorrateiro: "kk:Sneaking",
+  sorrateiro2: "gsk:sneak-loop",
+  engatinhar: "kk:Crawling",
+  andar_de_re: "kk:Walking_Backwards",
+  correr: "ual:Sprint_Loop",
+  correr_desesperado: "mao:correr_desesperado",
+  nadar: "ual:Swim_Fwd_Loop",
+  boiar: "ual:Swim_Idle_Loop",
+  dirigir: "ual:Driving_Loop",
+  // susto / cair / desmaiar
+  susto: "mao:susto",
+  tomar_tapa: "ual:Hit_Head",
+  tomar_soco: "ual:Hit_Chest",
+  levar_hit: "kk:Hit_A",
+  pular_de_lado: "kk:Dodge_Left",
+  esquivar: "gsk:dodge-loop",
+  tonto: "gsk:dizzy-loop",
+  cair_pra_tras: "gsk:knockdown",
+  desmaiar: "kk:Death_A",
+  desmaiar_lento: "kk:Death_B",
+  morrer: "ual:Death01",
+  caindo: "gsk:fall-loop",
+  escorregar: "gsk:slide-loop",
+  rolar: "ual:Roll",
+  levantar_do_chao: "kk:Lie_StandUp",
+  deitar: "kk:Lie_Down",
+  deitado: "kk:Lie_Idle",
+  levantar_da_cama: "kk:Lie_StandUp",
+  ressuscitar: "kk:Skeletons_Death_Resurrect",
+  brotar_do_chao: "kk:Spawn_Ground",
+  // corpo / nojo / frio
+  tremer_frio: "mao:tremer_frio",
+  rir: "mao:rir",
+  farejar: "mao:farejar",
+  vomitar: "mao:vomitar",
+  barriga_doendo: "mao:barriga_doendo",
+  apontar: "mao:apontar",
+  esfregar_maos: "mao:esfregar_maos",
+  fazer_forca: "mao:fazer_forca",
+  // sentar
+  sentar: "kk:Sit_Chair_Down",
+  sentado: "kk:Sit_Chair_Idle",
+  levantar: "kk:Sit_Chair_StandUp",
+  sentar_chao: "kk:Sit_Floor_Down",
+  sentado_chao: "kk:Sit_Floor_Idle",
+  sentado_falando: "ual:Sitting_Talking_Loop",
+  // conversa / atitude
+  falando: "ual:Idle_Talking_Loop",
+  bracos_cruzados: "kq:Idle_arms_folded_waiting",
+  parado: "ual:Idle_Loop",
+  sim: "Yes",
+  nao: "No",
+  pensando: "kk:Idle_B",
+  // ações
+  pegar_do_chao: "kk:PickUp",
+  pegar_da_mesa: "ual:PickUp_Table",
+  jogar: "kk:Throw",
+  usar_item: "kk:Use_Item",
+  mexer: "ual:Interact",
+  empurrar: "ual:Push_Loop",
+  consertar: "ual:Fixing_Kneeling",
+  pulo: "kk:Jump_Full_Short",
+  pulo_longo: "kk:Jump_Full_Long",
+  agachado: "ual:Crouch_Idle_Loop",
+  flexao: "kk:Push_Ups",
+  abdominal: "kk:Sit_Ups",
+  soco: "ual:Punch_Cross",
+  chute: "gsk:kick-loop",
+  cavar: "kk:Digging",
+  martelar: "kk:Hammering",
+  serrar: "kk:Sawing",
+  pescar: "kk:Fishing_Idle",
+  peixe_puxando: "kk:Fishing_Struggling",
+  magia: "gsk:cast-loop"
+};
 
 // ../ceia/cena/dados.js
 var ENV = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.19, 1, 0.73, 0.8, 1, 1, 0.76, 0.83, 0.71, 0.72, 0.95, 1, 1, 0.86, 0.62, 0.83, 1, 1, 0.76, 0.23, 0.49, 0.99, 0.9, 0.71, 0.3, 0.42, 1, 1, 1, 1, 0.81, 0.72, 0.59, 0.5, 0.32, 0.11, 0.11, 0.14, 0.11, 0.09, 0.08, 0.06, 0.04, 0.03, 0.03, 0.03, 0.03, 0.26, 1, 1, 0.98, 0.63, 0.74, 0.83, 0.75, 0.64, 0.93, 0.94, 0.94, 0.97, 1, 0.98, 0.83, 0.96, 0.85, 0.76, 0.91, 0.9, 0.89, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.96, 1, 0.99, 0.89, 1, 0.95, 1, 1, 0.95, 0.88, 0.86, 0.72, 0.68, 0.67, 0.77, 0.78, 0.7, 0.66, 0.88, 0.88, 0.63, 0.55, 0.31, 0.1, 0.09, 0.08, 0.06, 0.06, 0.62, 1, 1, 1, 1, 0.92, 0.86, 0.99, 0.94, 0.79, 0.38, 0.01, 0.01, 0.01, 0.01, 0.01, 0, 0, 0, 0, 0.81, 1, 0.99, 0.94, 0.89, 0.93, 0.35, 0.67, 0.6, 0.85, 0.83, 1, 0.93, 0.72, 0.68, 0.43, 0.46, 0.15, 0, 0, 0, 0, 0, 0, 0, 0.74, 0.99, 1, 0.74, 1, 0.84, 1, 1, 0.98, 0.93, 0.97, 0.99, 0.77, 0.12, 0.01, 1, 0.91, 1, 0.77, 0.56, 0.57, 0.72, 0.69, 0.59, 0.26, 0.22, 0.01, 0, 0, 0, 0, 0, 0, 0.01, 0.83, 0.76, 0.78, 0.86, 0.88, 0.82, 0.84, 0.84, 0.49, 0.71, 0.96, 0.75, 0.78, 0.24, 0.01, 0.01, 0, 0.01, 0.49, 0.77, 0.78, 0.9, 0.95, 0.62, 0.57, 0.9, 0.87, 0.48, 0.54, 0.77, 0.93, 1, 0.88, 0.63, 0.59, 0.86, 0.86, 0.65, 0.61, 0.15, 0.58, 0.98, 0.75, 0.7, 0.54, 0.7, 0.83, 0.73, 0.56, 0.7, 0.5, 0.56, 0.55, 0.38, 0.34, 0.01, 0, 0, 0, 0, 0, 0.06, 0.81, 1, 1, 0.82, 0.09, 0.01, 0.36, 0.69, 1, 1, 1, 1, 1, 0.82, 0.25, 0.03, 0.01, 0.01, 0.01, 0.01, 0, 0, 0, 0.81, 0.76, 0.94, 0.93, 0.61, 0.66, 0.53, 0.64, 0.9, 0.72, 0.2, 0.65, 1, 0.89, 0.82, 0.62, 0.16, 0.03, 0.39, 0.55, 0.76, 0.94, 0.94, 0.76, 0.82, 1, 1, 0.98, 1, 0.79, 0.79, 0.5, 0.53, 0.61, 0.63, 0.51, 0.37, 0.07, 0.01, 0, 0, 0, 0, 0, 0, 0.09, 1, 0.96, 0.73, 0.56, 0.53, 0.52, 0.91, 1, 0.88, 1, 0.94, 0.83, 0.41, 0.02, 0.03, 0.01, 0.04, 0.08, 0.12, 0.11, 0.09, 0.79, 0.91, 0.72, 0.71, 0.21, 0.57, 0.83, 0.6, 0.79, 0.87, 0.88, 0.66, 0.44, 0.41, 0.36, 0.64, 0.86, 0.65, 0.49, 0.61, 0.72, 0.89, 0.83, 0.7, 0.73, 0.5, 0.37, 0.05, 0, 0, 0, 0.05, 0.28, 0.41, 0.82, 0.64, 0.56, 0.84, 0.84, 0.79, 0.51, 0.37, 0.36, 0.68, 0.68, 0.4, 0.25, 0.03, 0, 0, 0.1, 0.73, 0.54, 0.54, 0.46, 0.88, 0.87, 0.83, 0.59, 0.43, 0.24, 0.84, 0.74, 0.09, 0.81, 0.7, 0.69, 0.63, 0.57, 0.52, 0.46, 0.62, 0.44, 0.45, 0.44, 0.18, 0, 0, 0, 0, 0, 0, 0.86, 0.74, 0.17, 0.01, 0, 0.73, 0.71, 0.85, 0.84, 0.6, 0.54, 0.44, 0.22, 0, 0.71, 0.69, 0.67, 0.62, 0.28, 0.09, 0.88, 0.8, 0.61, 0.51, 0.94, 0.39, 0.81, 0.75, 0.53, 0.32, 0.47, 0.65, 0.58, 0.49, 0.18, 0.03, 0, 0, 0.25, 0.83, 0.44, 0.42, 0.51, 0.87, 0.55, 0.68, 0.92, 0.87, 0.95, 0.93, 0.71, 0.46, 0.01, 0, 0, 0, 0, 0, 0.18, 0.97, 0.81, 1, 1, 1, 0.92, 0.73, 0.7, 0.54, 0.57, 1, 0.99, 0.7, 0.15, 0.86, 0.88, 0.57, 0.32, 0.16, 0.02, 0, 0, 0, 0.53, 1, 0.62, 0.49, 0.58, 0.58, 1, 0.77, 0.11, 0.35, 0.88, 0.95, 0.88, 0.57, 0.24, 0.5, 0.95, 1, 1, 1, 0.96, 0.75, 0.51, 1, 0.74, 0.6, 0.61, 0.54, 0.7, 0.83, 0.79, 0.52, 0.77, 0.72, 0.66, 0.81, 0.64, 0.82, 0.8, 0.64, 0.89, 0.75, 0.6, 0.57, 0.38, 0.3, 0.06, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.17, 0.95, 0.67, 0.88, 0.43, 0.82, 0.92, 0.87, 0.81, 0.54, 0.57, 0.48, 0.67, 0.83, 0.96, 0.92, 0.78, 0.11, 0.81, 0.84, 0.86, 0.86, 0.76, 0.93, 0.95, 0.97, 0.95, 0.7, 0.68, 0.63, 0.33, 0.18, 0.02, 0.01, 0, 0, 0.53, 0.78, 0.45, 0.01, 0, 0.56, 0.91, 0.87, 0.82, 0.86, 0.94, 0.87, 0.6, 0.14, 0.72, 0.67, 0.46, 0.4, 0.33, 0.62, 0.96, 0.84, 0.92, 0.79, 0.89, 0.98, 0.97, 1, 0.76, 0.62, 0.6, 0.48, 0.67, 0.67, 0.47, 0.12, 0.01, 0, 0, 0, 0, 0, 0, 0.66, 0.94, 0.77, 0.86, 0.7, 0.71, 0.65, 0.57, 1, 0.9, 0.77, 0.67, 0.59, 0.56, 0.62, 0.76, 0.66, 0.27, 0.12, 0.01, 0, 0, 0, 0, 0, 0, 0, 0.3, 0.93, 0.64, 0.63, 0.86, 0.86, 0.85, 0.73, 0.1, 0.25, 0.71, 0.36, 0.01, 0.64, 0.7, 0.72, 0.57, 0.54, 0.48, 0.85, 0.8, 0.78, 1, 0.96, 0.75, 0.64, 0.6, 0.69, 0.46, 0.22, 0.01, 0, 0, 0, 0, 0, 0, 0, 0.78, 0.71, 0.68, 0.7, 0.6, 0.68, 0.6, 0.4, 0.32, 0.81, 0.67, 0.59, 0.19, 0.38, 0.39, 0.11, 0.11, 0.69, 1, 1, 0.86, 0.69, 0.58, 0.67, 0.64, 0.63, 0.67, 0.63, 0.62, 0.63, 0.62, 0.61, 0.62, 0.61, 0.6, 0.66, 0.62, 0.58, 0.65, 0.61, 0.6, 0.64, 0.6, 0.57, 0.59, 0.57, 0.56, 0.53, 0.52, 0.52, 0.52, 0.53, 0.52, 0.56, 0.59, 0.6, 0.59, 0.59, 0.66, 0.68, 0.68, 0.74, 0.79, 0.66, 0.69, 0.86, 0.45, 0.32, 0.65, 0.6, 0.52, 0.49, 0.2, 0.09, 0.08, 0.07, 0.06, 0.05, 0.04, 0.42, 0.62, 0.48, 1, 0.93, 0.71, 0.77, 0.99, 1, 0.98, 1, 0.84, 0.84, 0.85, 0.77, 0.65, 0.57, 1, 0.92, 0.75, 0.73, 0.73, 0.83, 0.84, 0.65, 0.5, 0.53, 0.49, 0.45, 0.11, 0.02, 0.01, 0, 0, 0, 0, 0, 0, 0.48, 0.98, 0.89, 0.91, 0.92, 0.5, 0.53, 0.18, 1, 1, 0.91, 0.88, 0.72, 0.91, 0.8, 0.74, 0.67, 0.38, 0.07, 0, 0.01, 1, 0.75, 0.37, 0.46, 0.79, 0.88, 0.77, 0.65, 0.51, 0.74, 0.81, 0.83, 0.59, 0.76, 0.75, 0.93, 0.72, 0.69, 0.69, 0.72, 0.71, 0.65, 0.79, 0.81, 0.63, 0.92, 0.97, 0.8, 0.84, 0.54, 0.06, 0.02, 0, 0, 0, 0.91, 0.87, 0.55, 0.57, 0.48, 0.47, 0.48, 0.79, 0.88, 0.81, 0.78, 0.52, 0.17, 0.87, 0.76, 0.71, 0.67, 0.7, 0.65, 0.8, 0.76, 0.72, 0.65, 0.58, 0.51, 0.34, 0.5, 0.44, 0.44, 0.3, 0.04, 0, 0, 0, 0, 0, 0, 0.01, 0.73, 1, 0.97, 0.9, 0.81, 0.7, 0.57, 0.33, 0.76, 0.61, 0.8, 0.71, 0.64, 0.53, 0.51, 0.44, 0.39, 0.51, 0.43, 0.34, 0.05, 0.01, 0, 0, 0.84, 1, 1, 0.93, 0.82, 1, 1, 0.8, 0.81, 0.83, 0.12, 0.44, 0.9, 0.68, 0.66, 0.77, 0.6, 0.65, 0.82, 0.35, 0.01, 0, 0, 0, 0.01, 0.04, 0.08, 0.04, 0.01, 0.01, 0, 0.01, 1, 0.88, 0.77, 0.94, 0.92, 0.73, 0.55, 0.68, 0.97, 0.9, 0.59, 1, 0.68, 0.06, 0.32, 0.98, 0.73, 0.64, 0.67, 0.52, 0.58, 0.32, 0.12, 0, 0, 0, 0, 0, 0, 0.01, 0.97, 0.95, 0.89, 0.92, 0.9, 0.83, 0.66, 0.6, 0.27, 0.76, 1, 0.76, 0.81, 0.97, 0.81, 0.66, 0.91, 0.34, 0.01, 0.82, 1, 0.91, 0.89, 0.75, 0.99, 0.67, 0.06, 0, 0, 1, 0.75, 0.78, 0.65, 0.79, 0.7, 0.7, 0.6, 0.65, 0.7, 0.5, 0.59, 0.46, 0.03, 0, 0, 0, 0, 0, 0, 0.59, 0.87, 0.97, 1, 1, 0.97, 1, 0.75, 0.69, 0.87, 0.89, 0.82, 0.7, 0.39, 0.19, 0.65, 0.43, 0.58, 0.29, 0.17, 0.03, 0.01, 0, 0, 0, 0, 0, 0, 0, 0.01, 0.47, 0.9, 1, 0.88, 0.68, 0.96, 0.83, 0.59, 0.85, 0.99, 0.83, 0.55, 0.94, 0.84, 0.72, 0.59, 0.57, 0.54, 0.45, 0.73, 0.62, 0.41, 0.2, 0.03, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.07, 0.82, 1, 1, 0.96, 0.45, 0.18, 0.11, 0.1, 0.09, 0.46, 0.84, 0.67, 0.44, 0.47, 0.66, 0.73, 0.85, 0.64, 0.62, 0.59, 0.31, 0.23, 0.07, 0.03, 0.01, 0.01, 0.01, 0, 0, 0, 0.01, 0.01, 0.04, 0.08, 0.59, 0.86, 0.69, 0.72, 0.58, 0.54, 0.46, 0.37, 0.39, 0.48, 0.54, 0.57, 0.4, 0.42, 0.23, 0.2, 0.47, 0.51, 0.25, 0.27, 0.16, 0.07, 0.01, 0, 0.15, 0.39, 0.6, 0.82, 1, 1, 1, 0.78, 0.77, 0.87, 0.97, 0.91, 0.68, 0.62, 0.44, 0.04, 0, 0, 0.06, 0.34, 0.72, 0.69, 0.21, 0.01, 0.07, 0.4, 0.58, 0.19, 0.02, 0.03, 0.03, 0.59, 0.86, 1, 0.97, 0.42, 0.28, 0.23, 0.61, 1, 1, 1, 1, 1, 1, 0.67, 0.38, 0.23, 0.07, 0.02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.43, 0.73, 0.85, 0.83, 1, 0.84, 0.9, 0.83, 0.69, 0.47, 0.53, 0.68, 0.65, 0.54, 0.45, 0.26, 0.54, 0.48, 0.52, 0.35, 0.05, 0.01, 0.01, 0.01, 0.01, 0.01, 0, 0, 0.01, 0.43, 1, 0.92, 0.81, 0.85, 0.64, 0.76, 0.71, 0.08, 0.01, 0.5, 1, 1, 0.76, 1, 0.91, 0.4, 0.08, 0.97, 0.94, 0.98, 0.94, 0.87, 0.83, 1, 0.9, 0.95, 0.91, 1, 0.89, 0.93, 0.91, 0.22, 0.67, 0.86, 0.84, 0.77, 0.63, 0.62, 0.84, 0.87, 0.83, 0.71, 0.56, 0.72, 0.44, 0.3, 0.1, 0.01, 0, 0, 0, 0, 0, 0.01, 0.75, 1, 0.6, 0.53, 0.52, 0.92, 0.67, 0.81, 1, 1, 1, 0.89, 0.73, 0.53, 0.3, 0.04, 0.01, 0.38, 0.87, 0.72, 0.94, 0.83, 0.88, 0.94, 0.64, 0.85, 0.84, 0.98, 0.66, 0.35, 0.43, 0.6, 0.9, 0.24, 0.02, 0.51, 1, 0.88, 0.97, 0.97, 1, 0.93, 0.82, 0.64, 0.87, 0.85, 0.91, 0.76, 0.63, 0.55, 0.94, 0.91, 0.71, 0.56, 0.34, 0.39, 0.8, 0.61, 0.42, 0.39, 0.11, 0.01, 0.01, 0, 0, 0, 0.01, 0.01, 0.43, 0.96, 0.26, 0.79, 0.74, 0.65, 0.49, 0.65, 0.64, 0.54, 1, 0.87, 0.8, 0.71, 0.8, 0.61, 0.61, 0.77, 0.73, 0.59, 0.66, 0.59, 0.38, 0.14, 0, 0, 0, 0, 0, 0, 0.49, 1, 1, 1, 1, 0.84, 0.49, 0.88, 0.9, 1, 0.54, 0.22, 0.16, 0.14, 0.55, 1, 1, 0.97, 0.78, 0.91, 0.55, 0.74, 0.56, 0.45, 0.51, 0.55, 0.61, 0.47, 0.58, 0.69, 0.51, 0.6, 0.73, 0.59, 0.67, 0.74, 0.64, 0.77, 0.82, 0.67, 0.85, 0.88, 0.7, 0.82, 0.81, 0.62, 0.83, 0.91, 0.62, 0.85, 0.92, 0.66, 0.7, 0.71, 0.56, 0.46, 0.46, 0.41, 0.46, 0.46, 0.43, 0.19, 0.08, 0.06, 0.05, 0.06, 0.05, 0.04, 0.04, 0.06, 1, 1, 0.91, 0.85, 0.63, 0.97, 0.83, 0.92, 0.87, 0.83, 0.79, 0.77, 0.79, 0.7, 0.71, 0.63, 0.56, 1, 0.81, 0.71, 0.51, 0.68, 0.61, 0.67, 0.51, 0.37, 0.01, 0, 0, 0, 0, 0, 0, 0.45, 0.54, 0.45, 0.97, 0.73, 0.87, 0.96, 0.91, 0.85, 0.75, 0.77, 0.74, 0.5, 0.65, 0.92, 1, 1, 0.91, 0.92, 0.9, 0.77, 0.56, 0.68, 0.7, 0.83, 0.9, 0.92, 0.91, 0.9, 0.82, 0.61, 0.14, 0.68, 0.72, 0.64, 0.56, 0.29, 0.24, 0.01, 0, 0, 0, 0, 0.83, 1, 1, 1, 0.82, 0.69, 0.81, 0.92, 1, 0.96, 0.82, 0.78, 0.84, 0.8, 0.74, 0.75, 0.74, 0.52, 0.59, 0.46, 0.71, 0.66, 0.55, 0.56, 0.67, 0.54, 0.59, 0.37, 0.14, 0.02, 0, 0, 0, 0, 0.59, 1, 0.96, 0.44, 0.91, 0.91, 0.9, 0.8, 0.71, 0.46, 0.02, 0.01, 0, 0, 0, 0.01, 0.71, 1, 0.98, 1, 0.93, 0.62, 0.49, 0.98, 0.87, 0.84, 0.35, 0.34, 0.99, 0.71, 0.74, 0.88, 0.85, 0.89, 0.71, 0.1, 0.01, 0.01, 0, 0, 0, 0, 0, 0, 0.86, 1, 0.88, 0.92, 0.83, 0.99, 0.87, 0.65, 0.81, 0.77, 0.53, 0.45, 0.37, 0.86, 0.81, 0.8, 0.67, 0.56, 0.65, 0.39, 0.36, 0.11, 0.01, 0.02, 0.5, 0.55, 0.84, 0.87, 0.76, 0.63, 0.76, 0.84, 0.59, 0.64, 0.72, 0.48, 0.6, 0.71, 0.59, 0.37, 0.32, 0.16, 0.01, 0, 0, 0, 0, 0, 0.4, 0.57, 0.63, 0.89, 0.75, 0.43, 0.48, 0.68, 0.8, 1, 0.88, 0.84, 0.87, 0.97, 0.73, 0.77, 0.97, 0.97, 0.6, 0.16, 0.61, 0.85, 0.72, 0.84, 1, 1, 1, 0.99, 0.87, 0.92, 0.87, 0.94, 0.97, 1, 1, 1, 0.97, 0.91, 0.92, 1, 1, 1, 1, 1, 1, 0.93, 0.98, 1, 1, 0.92, 0.9, 0.86, 0.78, 0.68, 0.64, 0.69, 0.69, 0.71, 0.75, 0.74, 0.68, 0.73, 0.74, 0.65, 0.68, 0.71, 0.71, 0.51, 0.46, 0.36, 0.2, 0.11, 0.09, 0.06, 0.06, 0.06, 0.04, 0.03, 0.02, 0.02, 0.02, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
