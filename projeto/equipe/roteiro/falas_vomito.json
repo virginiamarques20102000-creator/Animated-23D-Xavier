@@ -1,0 +1,140 @@
+[
+ {
+  "id": "s1",
+  "tipo": "cantado",
+  "voz": "PT",
+  "texto": "E se o Kevin vomitasse no mar?"
+ },
+ {
+  "id": "n1",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Esse é o Kevin. Comeu pastel de rodoviária."
+ },
+ {
+  "id": "k1",
+  "tipo": "normal",
+  "voz": "KEVIN",
+  "texto": "Blééé!"
+ },
+ {
+  "id": "m1",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "É o quê?!"
+ },
+ {
+  "id": "n2",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Cheiro de vômito: ácido butírico. O mesmo do parmesão."
+ },
+ {
+  "id": "x1",
+  "tipo": "normal",
+  "voz": "VALDO",
+  "texto": "Quem pediu macarronada?!"
+ },
+ {
+  "id": "n3",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Nos Sargaços, enguias nadam dez mil quilômetros pra namorar..."
+ },
+ {
+  "id": "x2",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "...e acham isso?!"
+ },
+ {
+  "id": "n4",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Suco de estômago: pH até um e meio. Mas o mar tem bicarbonato."
+ },
+ {
+  "id": "s2",
+  "tipo": "cantado",
+  "voz": "PT",
+  "texto": "O mar é antiácido!"
+ },
+ {
+  "id": "n5",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Neutraliza o ácido. A tartaruga nem sente."
+ },
+ {
+  "id": "x3",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "Suave na nave."
+ },
+ {
+  "id": "n6",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Pra encher o Atlântico: seiscentos quintilhões de vômitos."
+ },
+ {
+  "id": "n7",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Uma golfada por segundo: vinte trilhões de anos."
+ },
+ {
+  "id": "x4",
+  "tipo": "telefone",
+  "voz": "NEIDE",
+  "texto": "Kevin! Desce e vem jantar!"
+ },
+ {
+  "id": "k2",
+  "tipo": "normal",
+  "voz": "KEVIN",
+  "texto": "Tô sem fome."
+ },
+ {
+  "id": "n8",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "O ácido de verdade é o gás carbônico: o pH do mar caiu de 8,2 pra 8,1."
+ },
+ {
+  "id": "n9",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Parece pouco. Conchas e corais já sofrem."
+ },
+ {
+  "id": "n10",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "E a chuva? O vento traz a umidade do Atlântico pro Brasil."
+ },
+ {
+  "id": "x5",
+  "tipo": "normal",
+  "voz": "NEIDE",
+  "texto": "Vai chover vômito?!"
+ },
+ {
+  "id": "n11",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Na evaporação, quase só a água sobe. O vômito fica."
+ },
+ {
+  "id": "s3",
+  "tipo": "cantado",
+  "voz": "PT",
+  "texto": "Lava a boca, Kevin!"
+ },
+ {
+  "id": "n12",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "E aí: você nadava nesse mar?"
+ }
+]
