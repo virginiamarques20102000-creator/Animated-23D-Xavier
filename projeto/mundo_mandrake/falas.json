@@ -1,0 +1,116 @@
+[
+ {
+  "id": "s1",
+  "tipo": "cantado",
+  "voz": "PT",
+  "texto": "E se o mundo inteiro fosse mandrake?"
+ },
+ {
+  "id": "j1",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "Qual foi, menó? Brota no baile!"
+ },
+ {
+  "id": "n1",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Segunda-feira, sete da manhã: ninguém foi trabalhar. O baile acabou às seis."
+ },
+ {
+  "id": "j2",
+  "tipo": "telefone",
+  "voz": "CRIA",
+  "texto": "Marca um dez aí, patrão."
+ },
+ {
+  "id": "n2",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Barbearia lotada. Com oito bilhões cortando toda semana, precisaria de cem milhões de barbeiros."
+ },
+ {
+  "id": "j3",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "Só o disfarce, na régua!"
+ },
+ {
+  "id": "s2",
+  "tipo": "cantado",
+  "voz": "PT",
+  "texto": "Tá todo mundo na régua!"
+ },
+ {
+  "id": "n3",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Correntinha pra geral? Quatrocentas mil toneladas de ouro. Nem existe isso tudo."
+ },
+ {
+  "id": "n3b",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Ia ser tudo banhada."
+ },
+ {
+  "id": "n4",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Reunião da ONU."
+ },
+ {
+  "id": "v1",
+  "tipo": "normal",
+  "voz": "VALDO",
+  "texto": "Coé, família, pega a visão."
+ },
+ {
+  "id": "n4b",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Ninguém entendeu. Todo mundo concordou."
+ },
+ {
+  "id": "n5",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "No trânsito, só moto no grau. Até a vó."
+ },
+ {
+  "id": "x1",
+  "tipo": "normal",
+  "voz": "NEIDE",
+  "texto": "Segura o pão, menó!"
+ },
+ {
+  "id": "n6",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "E quando chove, geral fecha o guarda-chuva."
+ },
+ {
+  "id": "j4",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "Vai molhar, pô!"
+ },
+ {
+  "id": "n7",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Só que, se todo mundo é cria, ninguém é diferente. Aí aparece um cara de camisa social."
+ },
+ {
+  "id": "j5",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "Caraca, olha o estilo do menó!"
+ },
+ {
+  "id": "n8",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "No outro dia, geral de gravata. E você: mandrake ou playboy?"
+ }
+]
