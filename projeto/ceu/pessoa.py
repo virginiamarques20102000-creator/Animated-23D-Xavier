@@ -120,7 +120,8 @@ class Sobrevivente:
         zc = s.r.P["DEF-neck"][0].z
         q = s.r.P["DEF-hips"][0].z; xm = abs(s.r.P["DEF-hand.L"][0].x)
         pano(s.jaq, lambda c: 1.0 if c.z > zc + .02 else (.9 if abs(c.x) > xm - .035 else max(0, min(.6, (c.z - (zc - .13)) / .15 * .6)) if abs(c.x) < .22 else 0), .32, .35, -.045)
-        pano(s.calca, lambda c: 1 if c.z > q + .05 else max(0, min(.95, (.36 - c.z) / .12)), .30, .4, -.045)
+        fi = float(os.environ.get("FIRME", 0))   # pernas abertas: segura o tecido no corpo para o gancho não descer
+        pano(s.calca, lambda c: 1 if c.z > q + .05 else max(fi, min(.95, (.36 - c.z) / .12)), .30, .4, -.045)
         s.calca.modifiers.new("col", "COLLISION"); s.calca.collision.thickness_outer = .004; s.calca.collision.cloth_friction = 5
         if hasattr(s, "fim"):
             s.quadros = {"jaq": [], "calca": []}
