@@ -1,0 +1,83 @@
+{
+ "sexo": "male",
+ "idade": 0.38,
+ "peso": 0.3,
+ "musculo": 0.45,
+ "africano": 1.0,
+ "europeu": 0.0,
+ "peles": [
+  [
+   "middleage_darkskinned_male_diffuse.png",
+   1.0
+  ]
+ ],
+ "tom": [
+  0.72,
+  0.68,
+  0.66
+ ],
+ "olho_escuro": 0.5,
+ "barba": 0,
+ "cor_barba": [
+  120,
+  112,
+  104
+ ],
+ "partes": [
+  {
+   "arq": "male_casualsuit06",
+   "tipo": "roupa",
+   "pinta": "kevin",
+   "camiseta": [
+    245,
+    245,
+    245
+   ],
+   "dobras": 0.9,
+   "corta": {
+    "perna": 0.6
+   }
+  },
+  {
+   "arq": "short04",
+   "tipo": "cabelo",
+   "pinta": "cor",
+   "cor": [
+    255,
+    248,
+    215
+   ],
+   "ref": 60,
+   "prende": "head"
+  },
+  {
+   "arq": "eyebrow001",
+   "tipo": "rosto",
+   "pinta": "cor",
+   "cor": [
+    90,
+    80,
+    74
+   ],
+   "tex": 512,
+   "afasta": 0.035,
+   "alfa": 2.4
+  },
+  {
+   "arq": "eyelashes01",
+   "tipo": "rosto",
+   "tex": 512
+  },
+  {
+   "arq": "teeth_base",
+   "tipo": "rosto",
+   "tex": 512
+  },
+  {
+   "arq": "tongue01",
+   "tipo": "rosto",
+   "tex": 512
+  }
+ ],
+ "extras": {}
+}

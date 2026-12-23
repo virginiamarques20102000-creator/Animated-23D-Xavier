@@ -1,5 +1,6 @@
 # Licenças: "E se o Oceano Atlântico ficasse cheio de mandrake?"
 - Personagens: Juninho Bacalhau (cabeça, óculos, corrente e chinelo modelados por código neste projeto) sobre corpo MakeHuman CC0; banhista e Rosilene, MakeHuman CC0.
+- Kit mandrake (guarda-chuvas, bonés, buckets, correntes, estampas, moto, paredão, pipas): modelado por código em `src/acessorios.js`, sem marcas.
 - Texturas, mapa da Terra (NASA) e cenários: os mesmos de `../vomito/LICENCAS.md` (links em `cena/tex`).
 - Música (`musica_fundo.py`) e efeitos sonoros (`mix.py`): sintetizados por código, originais.
 - Vozes: Fish Audio (modelo gratuito); trechos cantados com autotune WORLD (`canto.py`).

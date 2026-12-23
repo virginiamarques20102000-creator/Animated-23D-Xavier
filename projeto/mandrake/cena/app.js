@@ -8924,8 +8924,8 @@ var Triangle = class _Triangle {
     if (d3 >= 0 && d4 <= d3) {
       return target.copy(b);
     }
-    const vc = d1 * d4 - d3 * d2;
-    if (vc <= 0 && d1 >= 0 && d3 <= 0 && d1 - d3 > 0) {
+    const vc2 = d1 * d4 - d3 * d2;
+    if (vc2 <= 0 && d1 >= 0 && d3 <= 0 && d1 - d3 > 0) {
       v = d1 / (d1 - d3);
       return target.copy(a).addScaledVector(_vab, v);
     }
@@ -8946,9 +8946,9 @@ var Triangle = class _Triangle {
       w = (d4 - d3) / (d4 - d3 + (d5 - d6));
       return target.copy(b).addScaledVector(_vbc, w);
     }
-    const denom = 1 / (va + vb + vc);
+    const denom = 1 / (va + vb + vc2);
     v = vb * denom;
-    w = vc * denom;
+    w = vc2 * denom;
     return target.copy(a).addScaledVector(_vab, v).addScaledVector(_vac, w);
   }
   /**
@@ -18008,6 +18008,119 @@ var TorusGeometry = class _TorusGeometry extends BufferGeometry {
    */
   static fromJSON(data) {
     return new _TorusGeometry(data.radius, data.tube, data.radialSegments, data.tubularSegments, data.arc, data.thetaStart, data.thetaLength);
+  }
+};
+var TubeGeometry = class _TubeGeometry extends BufferGeometry {
+  /**
+   * Constructs a new tube geometry.
+   *
+   * @param {Curve} [path=QuadraticBezierCurve3] - A 3D curve defining the path of the tube.
+   * @param {number} [tubularSegments=64] - The number of segments that make up the tube.
+   * @param {number} [radius=1] -The radius of the tube.
+   * @param {number} [radialSegments=8] - The number of segments that make up the cross-section.
+   * @param {boolean} [closed=false] - Whether the tube is closed or not.
+   */
+  constructor(path = new QuadraticBezierCurve3(new Vector3(-1, -1, 0), new Vector3(-1, 1, 0), new Vector3(1, 1, 0)), tubularSegments = 64, radius = 1, radialSegments = 8, closed = false) {
+    super();
+    this.type = "TubeGeometry";
+    this.parameters = {
+      path,
+      tubularSegments,
+      radius,
+      radialSegments,
+      closed
+    };
+    const frames = path.computeFrenetFrames(tubularSegments, closed);
+    this.tangents = frames.tangents;
+    this.normals = frames.normals;
+    this.binormals = frames.binormals;
+    const vertex2 = new Vector3();
+    const normal = new Vector3();
+    const uv = new Vector2();
+    let P2 = new Vector3();
+    const vertices = [];
+    const normals = [];
+    const uvs = [];
+    const indices = [];
+    generateBufferData();
+    this.setIndex(indices);
+    this.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+    this.setAttribute("normal", new Float32BufferAttribute(normals, 3));
+    this.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
+    function generateBufferData() {
+      for (let i = 0; i < tubularSegments; i++) {
+        generateSegment(i);
+      }
+      generateSegment(closed === false ? tubularSegments : 0);
+      generateUVs();
+      generateIndices();
+    }
+    function generateSegment(i) {
+      P2 = path.getPointAt(i / tubularSegments, P2);
+      const N = frames.normals[i];
+      const B = frames.binormals[i];
+      for (let j = 0; j <= radialSegments; j++) {
+        const v = j / radialSegments * Math.PI * 2;
+        const sin2 = Math.sin(v);
+        const cos2 = -Math.cos(v);
+        normal.x = cos2 * N.x + sin2 * B.x;
+        normal.y = cos2 * N.y + sin2 * B.y;
+        normal.z = cos2 * N.z + sin2 * B.z;
+        normal.normalize();
+        normals.push(normal.x, normal.y, normal.z);
+        vertex2.x = P2.x + radius * normal.x;
+        vertex2.y = P2.y + radius * normal.y;
+        vertex2.z = P2.z + radius * normal.z;
+        vertices.push(vertex2.x, vertex2.y, vertex2.z);
+      }
+    }
+    function generateIndices() {
+      for (let j = 1; j <= tubularSegments; j++) {
+        for (let i = 1; i <= radialSegments; i++) {
+          const a = (radialSegments + 1) * (j - 1) + (i - 1);
+          const b = (radialSegments + 1) * j + (i - 1);
+          const c = (radialSegments + 1) * j + i;
+          const d = (radialSegments + 1) * (j - 1) + i;
+          indices.push(a, b, d);
+          indices.push(b, c, d);
+        }
+      }
+    }
+    function generateUVs() {
+      for (let i = 0; i <= tubularSegments; i++) {
+        for (let j = 0; j <= radialSegments; j++) {
+          uv.x = i / tubularSegments;
+          uv.y = j / radialSegments;
+          uvs.push(uv.x, uv.y);
+        }
+      }
+    }
+  }
+  copy(source) {
+    super.copy(source);
+    this.parameters = Object.assign({}, source.parameters);
+    return this;
+  }
+  toJSON() {
+    const data = super.toJSON();
+    data.path = this.parameters.path.toJSON();
+    return data;
+  }
+  /**
+   * Factory method for creating an instance of this class from the given
+   * JSON object.
+   *
+   * @param {Object} data - A JSON object representing the serialized geometry.
+   * @return {TubeGeometry} A new instance.
+   */
+  static fromJSON(data) {
+    return new _TubeGeometry(
+      new Curves[data.path.type]().fromJSON(data.path),
+      data.tubularSegments,
+      data.radius,
+      data.radialSegments,
+      data.closed
+    );
   }
 };
 function cloneUniforms(src) {
@@ -33905,8 +34018,8 @@ var WebGLRenderer = class {
 };
 
 // ../mandrake/cena/dados.js
-var T = { "vira": 1.35, "onda": 2.3, "s1": [0, 4.24], "chega": 4.31, "j1": [4.36, 5.63], "n1": [5.78, 7.64], "pop0": 6.28, "pop1": 6.5, "pop2": 6.72, "pop3": 6.94, "pop4": 7.16, "pop5": 7.38, "n2": [7.74, 11.29], "j2": [11.39, 12.44], "n3": [12.62, 16.47], "sobe": 14.12, "glu": 16.22, "s2": [16.59, 19.13], "x1": [19.23, 20.63], "n4": [20.78, 24.83], "respira": 21.08, "engasgo": 24.73, "j3": [24.93, 26], "n5": [26.15, 29.03], "acende": 28.05, "n6": [29.13, 32.69], "brilho": 29.83, "n7": [32.79, 35.71], "lava": 33.79, "j4": [35.83, 36.55], "s3": [36.7, 39.02], "pinga": 37.9, "n8": [39.14, 40.94], "fim": 41.54, "cortes": [4.36, 5.78, 7.74, 12.62, 16.59, 20.78, 24.93, 26.15, 29.13, 32.79, 35.83, 36.7, 39.14] };
-var LIPS = { "s1": [[0, "B"], [0.37, "F"], [0.51, "B"], [0.79, "A"], [0.87, "E"], [0.95, "F"], [1.09, "B"], [1.72, "G"], [1.79, "C"], [1.86, "D"], [2.07, "F"], [2.21, "B"], [2.49, "F"], [2.77, "A"], [2.85, "E"], [2.9, "F"], [3.01, "B"], [3.08, "C"], [3.29, "B"], [3.85, "C"], [3.99, "B"], [4.27, "X"]], "j1": [[4.36, "B"], [4.4, "E"], [4.58, "G"], [4.72, "B"], [4.93, "G"], [5, "B"], [5.56, "X"]], "n1": [[5.785, "A"], [5.825, "C"], [5.875, "B"], [6.055, "A"], [6.135, "D"], [6.245, "A"], [6.325, "F"], [6.455, "B"], [6.665, "F"], [6.805, "C"], [6.875, "E"], [6.945, "B"], [7.015, "F"], [7.155, "A"], [7.245, "C"], [7.485, "B"], [7.695, "X"]], "n2": [[7.745, "B"], [7.865, "F"], [8.145, "B"], [8.285, "C"], [8.355, "E"], [8.425, "B"], [8.495, "C"], [8.635, "D"], [8.735, "C"], [8.775, "A"], [8.855, "B"], [8.955, "F"], [9.305, "E"], [9.375, "F"], [9.725, "X"], [9.875, "B"], [10.365, "A"], [10.535, "B"], [10.625, "E"], [10.695, "F"], [10.835, "G"], [10.975, "B"], [11.045, "E"], [11.115, "F"], [11.325, "B"], [11.395, "X"]], "j2": [[11.395, "B"], [11.485, "F"], [11.555, "E"], [11.695, "B"], [11.975, "F"], [12.255, "B"], [12.395, "X"]], "n3": [[12.62, "B"], [12.84, "A"], [12.92, "F"], [12.99, "B"], [13.48, "X"], [13.79, "B"], [13.84, "A"], [13.92, "D"], [14.02, "C"], [14.06, "G"], [14.13, "E"], [14.2, "A"], [14.28, "B"], [14.53, "C"], [14.6, "B"], [14.95, "A"], [15.03, "C"], [15.1, "B"], [15.45, "X"], [15.67, "B"], [15.72, "F"], [15.77, "B"], [15.98, "F"], [16.05, "B"], [16.19, "E"], [16.33, "C"], [16.47, "B"], [16.54, "X"]], "s2": [[16.59, "X"], [16.75, "B"], [16.8, "E"], [16.85, "F"], [16.92, "B"], [16.99, "A"], [17.07, "D"], [17.28, "H"], [17.35, "A"], [17.43, "F"], [17.5, "G"], [17.57, "F"], [17.85, "A"], [18.02, "B"], [18.08, "C"], [18.2, "E"], [18.27, "C"], [18.34, "B"], [18.41, "D"], [18.62, "B"], [18.69, "C"], [18.83, "B"], [19.18, "X"]], "x1": [[19.23, "B"], [19.45, "H"], [19.52, "C"], [19.73, "H"], [19.87, "C"], [19.94, "B"], [20.08, "A"], [20.16, "B"], [20.32, "C"], [20.6, "B"], [20.74, "X"]], "n4": [[20.78, "B"], [21, "A"], [21.12, "E"], [21.21, "B"], [21.49, "A"], [21.57, "B"], [21.93, "X"], [22.1, "B"], [22.34, "F"], [22.69, "C"], [22.83, "B"], [22.97, "X"], [23.1, "B"], [23.14, "D"], [23.18, "C"], [23.25, "D"], [23.32, "A"], [23.4, "C"], [23.52, "B"], [23.59, "A"], [23.67, "F"], [23.74, "B"], [24.15, "F"], [24.29, "B"], [24.92, "X"]], "j3": [[24.93, "B"], [24.98, "C"], [25.02, "A"], [25.1, "B"], [25.37, "E"], [25.44, "B"], [25.51, "C"], [25.79, "B"], [25.93, "X"]], "n5": [[26.15, "B"], [26.28, "C"], [26.35, "E"], [26.42, "B"], [26.79, "C"], [26.83, "A"], [26.91, "F"], [27.1, "A"], [27.2, "B"], [27.48, "C"], [27.55, "B"], [27.62, "F"], [27.69, "E"], [27.76, "A"], [27.84, "C"], [27.89, "H"], [28.01, "A"], [28.13, "B"], [28.18, "F"], [28.44, "B"], [28.65, "F"], [28.72, "C"], [28.86, "B"], [29.07, "X"]], "n6": [[29.13, "B"], [29.18, "E"], [29.22, "A"], [29.31, "G"], [29.44, "F"], [29.95, "A"], [30.03, "F"], [30.29, "C"], [30.36, "B"], [30.43, "A"], [30.51, "F"], [30.6, "G"], [30.74, "B"], [30.81, "F"], [31.02, "A"], [31.1, "E"], [31.24, "C"], [31.31, "A"], [31.39, "F"], [31.55, "B"], [31.69, "E"], [31.76, "B"], [32.18, "C"], [32.67, "B"], [32.74, "X"]], "n7": [[32.79, "B"], [32.82, "A"], [32.91, "C"], [32.96, "B"], [33.41, "F"], [33.48, "B"], [33.55, "A"], [33.63, "B"], [33.88, "C"], [34.09, "E"], [34.23, "B"], [34.37, "X"], [34.55, "B"], [34.59, "F"], [34.63, "B"], [34.77, "E"], [34.84, "A"], [34.92, "B"], [35.01, "G"], [35.15, "B"], [35.22, "E"], [35.36, "H"], [35.43, "D"], [35.5, "G"], [35.57, "E"], [35.64, "B"], [35.78, "X"]], "j4": [[35.83, "B"], [36.06, "E"], [36.13, "F"], [36.41, "X"]], "s3": [[36.7, "B"], [36.76, "C"], [37.1, "B"], [37.31, "F"], [37.45, "E"], [37.52, "H"], [37.73, "C"], [37.8, "A"], [37.98, "B"], [38.04, "C"], [38.3, "B"], [38.44, "C"], [38.58, "B"], [39.07, "X"]], "n8": [[39.14, "B"], [39.31, "A"], [39.39, "B"], [39.63, "C"], [39.67, "A"], [39.75, "F"], [39.91, "B"], [40.05, "A"], [40.18, "H"], [40.35, "D"], [40.42, "G"], [40.49, "A"], [40.57, "B"], [40.69, "A"], [40.77, "C"], [40.82, "B"], [41, "X"]] };
+var T = { "vira": 1.35, "onda": 2.3, "s1": [0, 4.24], "abre0": 1.36, "chega": 4.31, "j1": [4.36, 5.63], "n0": [5.78, 9.37], "kit0": 5.78, "kit1": 6.71, "kit2": 7.53, "kit3": 8.38, "n1": [9.47, 11.33], "pop0": 9.97, "pop1": 10.19, "pop2": 10.41, "pop3": 10.63, "pop4": 10.85, "pop5": 11.07, "n2": [11.43, 14.98], "j2": [15.08, 16.13], "moto": 16.26, "j5": [16.31, 18.01], "n3": [18.31, 22.16], "sobe": 19.81, "glu": 21.91, "s2": [22.28, 24.82], "x1": [24.92, 26.32], "n4": [26.47, 30.52], "respira": 26.77, "engasgo": 30.42, "j3": [30.62, 31.69], "n5": [31.84, 34.72], "acende": 33.74, "n6": [34.82, 38.38], "brilho": 35.52, "n7": [38.48, 41.4], "lava": 39.48, "j4": [41.52, 42.24], "s3": [42.39, 44.71], "pinga": 43.59, "n8": [44.83, 46.63], "fim": 47.23, "cortes": [4.36, 5.78, 9.47, 11.43, 16.31, 18.31, 22.28, 26.47, 30.62, 31.84, 34.82, 38.48, 41.52, 42.39, 44.83] };
+var LIPS = { "s1": [[0, "B"], [0.37, "F"], [0.51, "B"], [0.79, "A"], [0.87, "E"], [0.95, "F"], [1.09, "B"], [1.72, "G"], [1.79, "C"], [1.86, "D"], [2.07, "F"], [2.21, "B"], [2.49, "F"], [2.77, "A"], [2.85, "E"], [2.9, "F"], [3.01, "B"], [3.08, "C"], [3.29, "B"], [3.85, "C"], [3.99, "B"], [4.27, "X"]], "j1": [[4.36, "B"], [4.4, "E"], [4.58, "G"], [4.72, "B"], [4.93, "G"], [5, "B"], [5.56, "X"]], "n0": [[5.785, "B"], [5.845, "E"], [6.045, "B"], [6.255, "C"], [6.395, "E"], [6.465, "F"], [6.605, "X"], [6.735, "B"], [6.795, "F"], [6.855, "B"], [7.065, "C"], [7.205, "B"], [7.425, "A"], [7.545, "E"], [7.745, "B"], [7.815, "G"], [7.885, "B"], [8.025, "F"], [8.235, "B"], [8.725, "F"], [8.865, "G"], [8.935, "B"], [9.145, "E"], [9.215, "F"], [9.425, "X"]], "n1": [[9.475, "A"], [9.515, "C"], [9.565, "B"], [9.745, "A"], [9.825, "D"], [9.935, "A"], [10.015, "F"], [10.145, "B"], [10.355, "F"], [10.495, "C"], [10.565, "E"], [10.635, "B"], [10.705, "F"], [10.845, "A"], [10.935, "C"], [11.175, "B"], [11.385, "X"]], "n2": [[11.435, "B"], [11.555, "F"], [11.835, "B"], [11.975, "C"], [12.045, "E"], [12.115, "B"], [12.185, "C"], [12.325, "D"], [12.425, "C"], [12.465, "A"], [12.545, "B"], [12.645, "F"], [12.995, "E"], [13.065, "F"], [13.415, "X"], [13.565, "B"], [14.055, "A"], [14.225, "B"], [14.315, "E"], [14.385, "F"], [14.525, "G"], [14.665, "B"], [14.735, "E"], [14.805, "F"], [15.015, "B"], [15.085, "X"]], "j2": [[15.085, "B"], [15.175, "F"], [15.245, "E"], [15.385, "B"], [15.665, "F"], [15.945, "B"], [16.085, "X"]], "j5": [[16.31, "B"], [16.5, "F"], [16.57, "B"], [16.64, "F"], [16.92, "X"], [17.21, "B"], [17.38, "F"], [17.45, "B"], [17.59, "F"], [17.87, "X"]], "n3": [[18.31, "B"], [18.53, "A"], [18.61, "F"], [18.68, "B"], [19.17, "X"], [19.48, "B"], [19.53, "A"], [19.61, "D"], [19.71, "C"], [19.75, "G"], [19.82, "E"], [19.89, "A"], [19.97, "B"], [20.22, "C"], [20.29, "B"], [20.64, "A"], [20.72, "C"], [20.79, "B"], [21.14, "X"], [21.36, "B"], [21.41, "F"], [21.46, "B"], [21.67, "F"], [21.74, "B"], [21.88, "E"], [22.02, "C"], [22.16, "B"], [22.23, "X"]], "s2": [[22.28, "X"], [22.44, "B"], [22.49, "E"], [22.54, "F"], [22.61, "B"], [22.68, "A"], [22.76, "D"], [22.97, "H"], [23.04, "A"], [23.12, "F"], [23.19, "G"], [23.26, "F"], [23.54, "A"], [23.71, "B"], [23.77, "C"], [23.89, "E"], [23.96, "C"], [24.03, "B"], [24.1, "D"], [24.31, "B"], [24.38, "C"], [24.52, "B"], [24.87, "X"]], "x1": [[24.92, "B"], [25.14, "H"], [25.21, "C"], [25.42, "H"], [25.56, "C"], [25.63, "B"], [25.77, "A"], [25.85, "B"], [26.01, "C"], [26.29, "B"], [26.43, "X"]], "n4": [[26.47, "B"], [26.69, "A"], [26.81, "E"], [26.9, "B"], [27.18, "A"], [27.26, "B"], [27.62, "X"], [27.79, "B"], [28.03, "F"], [28.38, "C"], [28.52, "B"], [28.66, "X"], [28.79, "B"], [28.83, "D"], [28.87, "C"], [28.94, "D"], [29.01, "A"], [29.09, "C"], [29.21, "B"], [29.28, "A"], [29.36, "F"], [29.43, "B"], [29.84, "F"], [29.98, "B"], [30.61, "X"]], "j3": [[30.62, "B"], [30.67, "C"], [30.71, "A"], [30.79, "B"], [31.06, "E"], [31.13, "B"], [31.2, "C"], [31.48, "B"], [31.62, "X"]], "n5": [[31.84, "B"], [31.97, "C"], [32.04, "E"], [32.11, "B"], [32.48, "C"], [32.52, "A"], [32.6, "F"], [32.79, "A"], [32.89, "B"], [33.17, "C"], [33.24, "B"], [33.31, "F"], [33.38, "E"], [33.45, "A"], [33.53, "C"], [33.58, "H"], [33.7, "A"], [33.82, "B"], [33.87, "F"], [34.13, "B"], [34.34, "F"], [34.41, "C"], [34.55, "B"], [34.76, "X"]], "n6": [[34.82, "B"], [34.87, "E"], [34.91, "A"], [35, "G"], [35.13, "F"], [35.64, "A"], [35.72, "F"], [35.98, "C"], [36.05, "B"], [36.12, "A"], [36.2, "F"], [36.29, "G"], [36.43, "B"], [36.5, "F"], [36.71, "A"], [36.79, "E"], [36.93, "C"], [37, "A"], [37.08, "F"], [37.24, "B"], [37.38, "E"], [37.45, "B"], [37.87, "C"], [38.36, "B"], [38.43, "X"]], "n7": [[38.48, "B"], [38.51, "A"], [38.6, "C"], [38.65, "B"], [39.1, "F"], [39.17, "B"], [39.24, "A"], [39.32, "B"], [39.57, "C"], [39.78, "E"], [39.92, "B"], [40.06, "X"], [40.24, "B"], [40.28, "F"], [40.32, "B"], [40.46, "E"], [40.53, "A"], [40.61, "B"], [40.7, "G"], [40.84, "B"], [40.91, "E"], [41.05, "H"], [41.12, "D"], [41.19, "G"], [41.26, "E"], [41.33, "B"], [41.47, "X"]], "j4": [[41.52, "B"], [41.75, "E"], [41.82, "F"], [42.1, "X"]], "s3": [[42.39, "B"], [42.45, "C"], [42.79, "B"], [43, "F"], [43.14, "E"], [43.21, "H"], [43.42, "C"], [43.49, "A"], [43.67, "B"], [43.73, "C"], [43.99, "B"], [44.13, "C"], [44.27, "B"], [44.76, "X"]], "n8": [[44.83, "B"], [45, "A"], [45.08, "B"], [45.32, "C"], [45.36, "A"], [45.44, "F"], [45.6, "B"], [45.74, "A"], [45.87, "H"], [46.04, "D"], [46.11, "G"], [46.18, "A"], [46.26, "B"], [46.38, "A"], [46.46, "C"], [46.51, "B"], [46.69, "X"]] };
 
 // ../../../../../tmp/claude-0/s/130717451166/scratchpad/bld/node_modules/three/examples/jsm/utils/BufferGeometryUtils.js
 function mergeGeometries(geometries, useGroups = false) {
@@ -35231,8 +35344,8 @@ var GLTFCubicSplineInterpolant = class extends Interpolant {
       const p0 = values[offset0 + i + stride];
       const m0 = values[offset0 + i + stride2] * td;
       const p1 = values[offset1 + i + stride];
-      const m1 = values[offset1 + i] * td;
-      result[i] = s0 * p0 + s1 * m0 + s2 * p1 + s3 * m1;
+      const m12 = values[offset1 + i] * td;
+      result[i] = s0 * p0 + s1 * m0 + s2 * p1 + s3 * m12;
     }
     return result;
   }
@@ -37353,10 +37466,10 @@ function criaMar(TX2, op = {}) {
   cena.add(mar2);
   return { cena, U, mar: mar2, sol };
 }
-function criaFumo(cena, TX2, n, cor, op = 0.3) {
+function criaFumo(cena, TX2, n, cor2, op = 0.3) {
   const R = semente(77);
   return Array.from({ length: n }, () => {
-    const s = new Sprite(new SpriteMaterial({ map: TX2.fumo, color: cor, transparent: true, opacity: op, depthWrite: false, rotation: R() * 6.28 }));
+    const s = new Sprite(new SpriteMaterial({ map: TX2.fumo, color: cor2, transparent: true, opacity: op, depthWrite: false, rotation: R() * 6.28 }));
     s.userData = { a: R(), b: R(), c: R(), d: R() };
     s.visible = false;
     cena.add(s);
@@ -37374,7 +37487,7 @@ var rep = (t, x, y) => {
   c.needsUpdate = true;
   return c;
 };
-var L = (map, cor = 16777215, o = {}) => new MeshPhongMaterial({ map, color: cor, specular: 789514, shininess: 8, ...o });
+var L = (map, cor2 = 16777215, o = {}) => new MeshPhongMaterial({ map, color: cor2, specular: 789514, shininess: 8, ...o });
 var somb = (m) => {
   m.castShadow = m.receiveShadow = true;
   return m;
@@ -37388,10 +37501,10 @@ var malha = (V, F2, mat, uv) => {
   n.computeVertexNormals();
   return somb(new Mesh(n, mat));
 };
-function nuvem(TX2, n, sem2, cor = 16777215) {
+function nuvem(TX2, n, sem2, cor2 = 16777215) {
   const R = semente2(sem2), g = new Group();
   for (let i = 0; i < n; i++) {
-    const u = i / (n - 1) - 0.5, s = new Sprite(new SpriteMaterial({ map: TX2.fumo, color: new Color(cor).multiplyScalar(1.5), transparent: true, opacity: 0.95, depthWrite: false, fog: false, rotation: R() * 6 }));
+    const u = i / (n - 1) - 0.5, s = new Sprite(new SpriteMaterial({ map: TX2.fumo, color: new Color(cor2).multiplyScalar(1.5), transparent: true, opacity: 0.95, depthWrite: false, fog: false, rotation: R() * 6 }));
     s.position.set(u * 2.2 + (R() - 0.5) * 0.3, (0.25 - u * u) * 1.1 * R(), (R() - 0.5) * 0.3);
     s.scale.setScalar(0.75 + (0.25 - u * u) * 2.2);
     g.add(s);
@@ -39043,20 +39156,20 @@ async function criaJuninho(arq = "juninho.glb", camisa = ["#f4f4f4", "#ff2f8a", 
       m.material.color.set(10468526);
     }
   }
-  const osso = P2.ossos.spine_03 ?? P2.ossos.neck_01, cor = new Group(), ouro = F(null, 16762928, { emissive: 4861952, shininess: 120, specular: 16777215 });
+  const osso = P2.ossos.spine_03 ?? P2.ossos.neck_01, cor2 = new Group(), ouro = F(null, 16762928, { emissive: 4861952, shininess: 120, specular: 16777215 });
   for (let i = 0; i < 17; i++) {
     const a = i / 16 * PI4, e = new Mesh(new TorusGeometry(0.014, 65e-4, 4, 6), ouro);
     e.position.set(Math.cos(a) * 0.092, 1.43 - Math.sin(a) * 0.17, 0.085 + Math.sin(a) * 0.1);
     e.rotation.set(0, i % 2 ? 1.2 : 0, a);
-    cor.add(e);
+    cor2.add(e);
   }
   const pin = new Mesh(new ConeGeometry(0.026, 0.055, 4), ouro);
   pin.position.set(0, 1.225, 0.19);
   pin.rotation.z = PI4;
-  cor.add(pin);
+  cor2.add(pin);
   P2.grupo.updateMatrixWorld(true);
-  P2.grupo.add(cor);
-  osso.attach(cor);
+  P2.grupo.add(cor2);
+  osso.attach(cor2);
   for (const l of ["l", "r"]) {
     const f = P2.ossos["foot_" + l], w = P2.wp("foot_" + l), sl = new Group(), a = new Mesh(new BoxGeometry(0.095, 0.022, 0.27), F(null, 3111935)), b = new Mesh(new TorusGeometry(0.05, 9e-3, 4, 6, PI4), F(null, 16769072));
     b.position.set(0, 0.012, 0.045);
@@ -39091,36 +39204,242 @@ async function criaJuninho(arq = "juninho.glb", camisa = ["#f4f4f4", "#ff2f8a", 
   return P2;
 }
 
-// ../mandrake/src/multidao.js
+// ../mandrake/src/acessorios.js
 var V36 = (x, y, z) => new Vector3(x, y, z);
+var PI5 = Math.PI;
+var C = (c) => new Color(c);
+var vc = (o = {}) => new MeshPhongMaterial({ vertexColors: true, flatShading: true, side: DoubleSide, specular: 3355443, shininess: 30, ...o });
+var cor = (g0, c, p = [0, 0, 0], r2 = [0, 0, 0], s = [1, 1, 1]) => {
+  const g = g0.index ? g0.toNonIndexed() : g0;
+  g.applyMatrix4(new Matrix4().compose(V36(...p), new Quaternion().setFromEuler(new Euler(...r2)), V36(...s)));
+  for (const k of Object.keys(g.attributes)) if (k !== "position") g.deleteAttribute(k);
+  const n = g.attributes.position.count, a = new Float32Array(n * 3), q = C(c);
+  for (let i = 0; i < n; i++) a.set([q.r, q.g, q.b], i * 3);
+  g.setAttribute("color", new BufferAttribute(a, 3));
+  g.computeVertexNormals();
+  return g;
+};
+var tri = (P2, c) => {
+  const g = new BufferGeometry();
+  g.setAttribute("position", new Float32BufferAttribute(P2.flat(), 3));
+  return cor(g, c);
+};
+var GCORES = [[16719904, 16765952, 1617994, 2121983], [16727450, 16777215], [1624319, 16769072, 16734751], [9057791, 3203184]];
+function gGuarda(cs, simples) {
+  const L2 = [], n = 8, H = 0.62;
+  for (let i = 0; i < n; i++) {
+    const a = i / n * PI5 * 2, b = (i + 1) / n * PI5 * 2, c = cs[i % cs.length], p = (q, r2, y) => [Math.cos(q) * r2, H + y, Math.sin(q) * r2];
+    if (simples) L2.push(tri([p(a, 0, 0.27), p(b, 0.62, 0), p(a, 0.62, 0)], c));
+    else L2.push(tri([p(a, 0, 0.27), p(b, 0.36, 0.18), p(a, 0.36, 0.18), p(a, 0.36, 0.18), p(b, 0.36, 0.18), p(b, 0.62, 0), p(a, 0.36, 0.18), p(b, 0.62, 0), p(a, 0.62, 0), p(a, 0.62, 0), p(b, 0.62, 0), p((a + b) / 2, 0.6, 0.035)], c));
+  }
+  if (!simples) {
+    L2.push(cor(new CylinderGeometry(0.011, 0.011, 1, 4), 13158608, [0, H - 0.17, 0]), cor(new ConeGeometry(0.018, 0.09, 4), 2105376, [0, H + 0.31, 0]), cor(new TorusGeometry(0.045, 0.014, 4, 6, PI5), 2105376, [0.045, H - 0.67, 0], [PI5, 0, 0]));
+  }
+  return mergeGeometries(L2);
+}
+var gBone = (ty, r2, c, aba = 1052692) => mergeGeometries([cor(new SphereGeometry(r2 * 1.13, 8, 4, 0, PI5 * 2, 0, PI5 / 2), c, [0, ty - r2 * 0.95, 0], [0, 0, 0], [1, 1.02, 1.15]), cor(new BoxGeometry(r2 * 1.7, 0.012, r2 * 1.15), aba, [0, ty - r2 * 0.9, r2 * 1.55]), cor(new IcosahedronGeometry(0.012, 0), aba, [0, ty + r2 * 0.2, 0]), cor(new BoxGeometry(r2 * 0.7, r2 * 0.45, 0.01), 16769088, [0, ty - r2 * 0.5, r2 * 1.24], [-0.25, 0, 0])]);
+var gBucket = (ty, r2, c, c2) => mergeGeometries([cor(new CylinderGeometry(r2 * 0.95, r2 * 1.18, r2 * 1.1, 9), c, [0, ty - r2 * 0.35, 0], [0, 0, 0], [1, 1, 1.12]), cor(new CylinderGeometry(r2 * 1.19, r2 * 1.21, r2 * 0.25, 9, 1, true), c2, [0, ty - r2 * 0.8, 0], [0, 0, 0], [1, 1, 1.12]), cor(new CylinderGeometry(r2 * 1.2, r2 * 1.75, r2 * 0.45, 9, 1, true), c, [0, ty - r2 * 1.05, 0], [0, 0, 0], [1, 1, 1.12])]);
+var gNevou = (ty, r2, c) => {
+  const L2 = [cor(new SphereGeometry(r2 * 1.1, 9, 4, 0, PI5 * 2, 0, PI5 * 0.42), c, [0, ty - r2 * 1.03, -0.01], [-0.12, 0, 0], [1, 1, 1.15])];
+  for (let i = 0; i < 9; i++) {
+    const a = i * 2.4, q = r2 * 0.75 * Math.sqrt(i / 9);
+    L2.push(cor(new IcosahedronGeometry(r2 * 0.3, 0), c, [Math.cos(a) * q, ty + r2 * 0.02 - q * 0.45, Math.sin(a) * q - 0.01]));
+  }
+  return mergeGeometries(L2);
+};
+var gCorrente = (dz = 0) => {
+  const p = [];
+  for (let i = 0; i <= 10; i++) {
+    const a = i / 10 * PI5;
+    p.push(V36(Math.cos(a) * 0.092, 1.43 - Math.sin(a) * 0.17, 0.092 + dz + Math.sin(a) * 0.105));
+  }
+  return mergeGeometries([cor(new TubeGeometry(new CatmullRomCurve3(p), 10, 0.01, 3), 16762928), cor(new ConeGeometry(0.03, 0.06, 4), 16769136, [0, 1.225, 0.2 + dz], [PI5, 0, 0])]);
+};
+var tela2 = (w, h2, f) => {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h2;
+  f(c.getContext("2d"));
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  t.magFilter = NearestFilter;
+  return t;
+};
+var ESTAMPAS = [(x, a, b, c) => {
+  x.fillStyle = b;
+  for (let j = 0; j < 9; j++) x.fillRect(0, 8 + j * 9, 128, 4);
+}, (x, a, b, c) => {
+  x.fillStyle = b;
+  for (let i = 0; i < 9; i++) x.fillRect(i * 14, 0, 6, 96);
+}, (x, a, b, c) => {
+  x.fillStyle = b;
+  x.fillRect(0, 40, 128, 14);
+  x.fillStyle = c;
+  x.fillRect(0, 54, 128, 4);
+}, (x, a, b, c) => {
+  x.fillStyle = b;
+  x.fillRect(64, 0, 64, 96);
+  x.fillStyle = c;
+  x.fillRect(62, 0, 4, 96);
+}, (x, a, b, c) => {
+  for (let j = 0; j < 10; j++) for (let i = 0; i < 13; i++) if ((i + j) % 2) {
+    x.fillStyle = (i * 7 + j * 3) % 5 ? b : c;
+    x.fillRect(i * 10, j * 10, 10, 10);
+  }
+}, (x, a, b, c) => {
+  x.save();
+  x.translate(64, 48);
+  x.rotate(-0.6);
+  x.fillStyle = b;
+  x.fillRect(-100, -9, 200, 18);
+  x.fillStyle = c;
+  x.fillRect(-100, 9, 200, 4);
+  x.restore();
+}, () => {
+}];
+var texRoupa = (e, a, b, c, bermuda = "#15161c", risca = "#ffffff") => tela2(128, 256, (x) => {
+  x.fillStyle = a;
+  x.fillRect(0, 0, 128, 256);
+  ESTAMPAS[e](x, a, b, c);
+  x.fillStyle = bermuda;
+  x.fillRect(0, 95, 128, 161);
+  x.fillStyle = risca;
+  x.fillRect(29, 95, 3, 161);
+  x.fillRect(96, 95, 3, 161);
+});
+function vesteTex(P2, tex2) {
+  for (const m of P2.h.malhas) if (/roupa/.test(m.material.name)) {
+    const g = m.geometry = m.geometry.clone(), p = g.attributes.position, u = new Float32Array(p.count * 2);
+    for (let i = 0; i < p.count; i++) u.set([p.getX(i) / 0.8 + 0.5, p.getY(i) / 1.6], i * 2);
+    g.setAttribute("uv", new BufferAttribute(u, 2));
+    m.material.map = tex2;
+    m.material.needsUpdate = true;
+  }
+}
+var poe = (g, m = vc()) => {
+  const q = new Mesh(g, m);
+  q.castShadow = q.receiveShadow = true;
+  return q;
+};
+function daGuarda(P2, cs, l = "l") {
+  const g = new Group(), m = poe(gGuarda(cs));
+  g.add(m);
+  P2.grupo.add(g);
+  g.visible = false;
+  P2.guarda = { g, usa(t, o = {}) {
+    g.visible = true;
+    P2.grupo.updateMatrixWorld(true);
+    const h2 = P2.wp("hand_" + (o.l ?? l)).lerp(P2.ponta("middle_01_" + (o.l ?? l)), 0.8);
+    P2.grupo.worldToLocal(h2);
+    g.position.copy(h2);
+    g.rotation.set(o.x ?? 0.1, 0, o.z ?? 0);
+    m.rotation.y = (o.gira ?? 2.2) * t;
+    const a = o.abre ?? 1;
+    m.scale.set(0.12 + 0.88 * a, 1.25 - 0.25 * a, 0.12 + 0.88 * a);
+  }, some() {
+    g.visible = false;
+  } };
+  return P2;
+}
+function equipa(P2, b, o) {
+  const G = new Group(), H = P2.ossos.head;
+  const oc = o.oculos.clone();
+  oc.visible = true;
+  oc.position.set(0, b[1] + 0.056, b[2] + 0.012);
+  oc.rotation.set(0, 0, 0);
+  oc.scale.setScalar(0.98);
+  G.add(oc);
+  if (o.chapeu) {
+    const c = poe(o.chapeu);
+    c.position.set(0, b[1] + 0.195, b[2] - 0.145);
+    G.add(c);
+  }
+  for (const s of [-1, 1]) G.add(poe(cor(new ConeGeometry(45e-4, 0.042, 4), 1182730, [s * 0.018, b[1] + 0, b[2] + 4e-3], [0, s * 0.35, -s * (PI5 / 2 + 0.22)])));
+  P2.grupo.updateMatrixWorld(true);
+  P2.grupo.add(G);
+  H.attach(G);
+  P2.acess = G;
+  P2.oculos = oc;
+  const co = poe(gCorrente(o.dz ?? 0).translate(0, -1.43, -0.09), vc({ emissive: 3810816, shininess: 120, specular: 16777215 }));
+  co.position.set(0, 1.43 + (o.dy ?? 0), 0.09);
+  P2.grupo.add(co);
+  P2.grupo.updateMatrixWorld(true);
+  (P2.ossos.spine_03 ?? P2.ossos.neck_01).attach(co);
+  P2.corrente = co;
+  return P2;
+}
+function criaMoto() {
+  const R = new Group(), G = new Group();
+  R.add(G);
+  const rodas = [0, 1.32].map((z) => {
+    const w = new Group();
+    w.add(poe(cor(new TorusGeometry(0.27, 0.06, 6, 12), 1381658, [0, 0, 0], [0, PI5 / 2, 0])));
+    for (let i = 0; i < 5; i++) w.add(poe(cor(new BoxGeometry(0.03, 0.5, 0.035), 16764960, [0, 0, 0], [i / 5 * PI5, 0, 0])));
+    w.position.set(0, 0.33, z);
+    G.add(w);
+    return w;
+  });
+  G.add(poe(mergeGeometries([cor(new BoxGeometry(0.17, 0.3, 0.36), 3816004, [0, 0.47, 0.62]), cor(new BoxGeometry(0.26, 0.24, 0.5), 16723850, [0, 0.83, 0.78], [-0.12, 0, 0]), cor(new BoxGeometry(0.24, 0.1, 0.72), 1052692, [0, 0.83, 0.2], [0.08, 0, 0]), cor(new BoxGeometry(0.2, 0.12, 0.4), 16723850, [0, 0.84, -0.22], [0.35, 0, 0]), cor(new BoxGeometry(0.05, 0.06, 0.75), 5263450, [0.1, 0.45, 0.3], [0.2, 0, 0]), cor(new CylinderGeometry(0.05, 0.065, 0.85, 7), 14211296, [-0.16, 0.42, 0.1], [PI5 / 2 - 0.15, 0, 0]), cor(new BoxGeometry(0.04, 0.85, 0.05), 12632264, [0.09, 0.7, 1.2], [-0.32, 0, 0]), cor(new BoxGeometry(0.04, 0.85, 0.05), 12632264, [-0.09, 0.7, 1.2], [-0.32, 0, 0]), cor(new BoxGeometry(0.72, 0.035, 0.035), 2105382, [0, 1.1, 1.02]), cor(new BoxGeometry(0.16, 0.02, 0.4), 16723850, [0, 0.66, 1.34]), cor(new CylinderGeometry(0.1, 0.08, 0.1, 8), 16774320, [0, 0.95, 1.22], [PI5 / 2, 0, 0])])));
+  G.position.z = 0;
+  return { R, G, rodas };
+}
+function criaParedao() {
+  const G = new Group(), CO = [];
+  for (let c = 0; c < 2; c++) for (let l = 0; l < 3; l++) {
+    const x = (c - 0.5) * 1.12, y = 0.55 + l * 1.08;
+    G.add(poe(cor(new BoxGeometry(1.06, 1.02, 0.7), [1579038, 2105386][(c + l) % 2], [x, y, 0])));
+    for (const [dx, dy, r2] of l === 2 ? [[-0.25, 0.2, 0.2], [0.25, 0.2, 0.2], [0, -0.22, 0.24]] : [[0, 0, 0.42]]) {
+      const w = new Group();
+      w.add(poe(cor(new TorusGeometry(r2, 0.035, 4, 12), [16723850, 3203168, 16764960][(l + c) % 3])), poe(cor(new ConeGeometry(r2, r2 * 0.45, 12, 1, true), 5263452, [0, 0, -0.03], [-PI5 / 2, 0, 0])), poe(cor(new SphereGeometry(r2 * 0.36, 7, 4), 13158612, [0, 0, 0], [0, 0, 0], [1, 1, 0.5])));
+      w.position.set(x + dx, y + dy, 0.38);
+      G.add(w);
+      CO.push(w);
+    }
+  }
+  G.bate = (k) => CO.forEach((w) => {
+    w.scale.setScalar(1 + 0.14 * k);
+    w.position.z = 0.38 + 0.07 * k;
+  });
+  return G;
+}
+function criaPipa(c1, c2) {
+  const L2 = [tri([[0, 0.6, 0], [0.42, 0.1, 0], [0, 0.1, 0]], c1), tri([[0, 0.6, 0], [0, 0.1, 0], [-0.42, 0.1, 0]], c2), tri([[0, -0.6, 0], [0, 0.1, 0], [0.42, 0.1, 0]], c2), tri([[0, -0.6, 0], [-0.42, 0.1, 0], [0, 0.1, 0]], c1)];
+  for (let i = 0; i < 7; i++) L2.push(cor(new BoxGeometry(0.16, 0.05, 0.01), i % 2 ? c1 : c2, [Math.sin(i * 0.9) * 0.14, -0.72 - i * 0.17, 0], [0, 0, 0.5]));
+  return new Mesh(mergeGeometries(L2), new MeshBasicMaterial({ vertexColors: true, side: DoubleSide }));
+}
+
+// ../mandrake/src/multidao.js
+var V37 = (x, y, z) => new Vector3(x, y, z);
 var h = (i, k) => {
   const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
   return x - Math.floor(x);
 };
 var CORES = [16727444, 3528810, 4033535, 16761375, 16053492, 10636799, 16738858, 1624272].map((c) => new Color(c));
-function pinta(m, cor, ref) {
+function pinta(m, cor2, ref) {
   m.updateWorldMatrix(true, false);
   const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
   g.applyMatrix4(ref.clone().multiply(m.matrixWorld));
   for (const k of Object.keys(g.attributes)) if (k !== "position") g.deleteAttribute(k);
   const n = g.attributes.position.count, c = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) c.set([cor.r, cor.g, cor.b], i * 3);
+  for (let i = 0; i < n; i++) c.set([cor2.r, cor2.g, cor2.b], i * 3);
   g.setAttribute("color", new BufferAttribute(c, 3));
   g.computeVertexNormals();
   return g;
 }
-function assa(P2, pose, ymin = 0.62) {
+function assa(P2, pose, o = {}) {
+  const ymin = 0.62;
   P2.pose(pose);
   P2.grupo.updateMatrixWorld(true);
-  const inv = P2.grupo.matrixWorld.clone().invert(), A = { camisa: [[], []], resto: [[], []] };
-  const pele = new Color(10127986), short = new Color(1843248);
+  const inv = P2.grupo.matrixWorld.clone().invert(), A = { uv: [], camisa: [[], []], resto: [[], []] };
+  A.cab = [[], []];
+  const pele = new Color(o.gente ? 16777215 : 11051152), short = new Color(1843248);
   for (const m of P2.h.malhas) {
     if (/olho/.test(m.material.name)) continue;
     const roupa = /roupa/.test(m.material.name), ix = m.geometry.index, pos2 = m.geometry.attributes.position, n = ix ? ix.count : pos2.count, bp = m.geometry.attributes.position;
     const v = [];
     m.skeleton.update();
     for (let i = 0; i < pos2.count; i++) {
-      const p = V36().fromBufferAttribute(bp, i);
+      const p = V37().fromBufferAttribute(bp, i);
       m.applyBoneTransform(i, p);
       p.applyMatrix4(m.matrixWorld).applyMatrix4(inv);
       v.push(p);
@@ -39132,9 +39451,13 @@ function assa(P2, pose, ymin = 0.62) {
       }), y2 = (t[0].y + t[1].y + t[2].y) / 3;
       if (y2 < ymin) continue;
       const jj = [0, 1, 2].map((k) => ix ? ix.getX(i + k) : i + k), yb = jj.reduce((s, j) => s + bp.getY(j), 0) / 3;
-      const al = roupa && yb > 0.98 ? A.camisa : A.resto, c = roupa ? short : pele;
+      const al = roupa && yb > 0.98 ? A.camisa : o.gente && !roupa && yb > 1.52 ? A.cab : A.resto, c = roupa ? short : pele;
       for (const p of t) {
         al[0].push(p.x, p.y, p.z);
+        if (al === A.camisa) {
+          const j = jj[t.indexOf(p)];
+          A.uv.push(bp.getX(j) / 0.8 + 0.5, bp.getY(j) / 1.6);
+        }
         al[1].push(...al === A.camisa ? [1, 1, 1] : [c.r, c.g, c.b]);
       }
     }
@@ -39146,8 +39469,15 @@ function assa(P2, pose, ymin = 0.62) {
     g.computeVertexNormals();
     return g;
   };
-  const co = P2.cab, y = co.g.position.y;
-  return { camisa: faz(A.camisa), resto: faz(A.resto), yCab: y, zCab: co.g.position.z };
+  const y = P2.cab.g.position.y, z = P2.cab.g.position.z, camisa = faz(A.camisa);
+  camisa.setAttribute("uv", new Float32BufferAttribute(A.uv, 2));
+  const mao = P2.grupo.worldToLocal(P2.wp("hand_l").lerp(P2.ponta("middle_01_l"), 0.8));
+  let cab = null;
+  if (o.gente) {
+    cab = faz(A.cab);
+    cab.translate(0, -y, -z);
+  }
+  return { camisa, resto: faz(A.resto), cab, yCab: y, zCab: z, gente: !!o.gente, mao: o.guarda ? mao : null, tex: texRoupa(o.e ?? 6, "#ffffff", o.b ?? "#23232c", o.c ?? "#ffd840"), peso: o.peso ?? 1 };
 }
 function assaCabeca(cab) {
   cab.g.updateMatrixWorld(true);
@@ -39171,28 +39501,50 @@ function assaCabeca(cab) {
   });
   return { base: mergeGeometries(a), lente: mergeGeometries(b), cabelo: mergeGeometries(c), matLente: cab.oc.children[0].material };
 }
-function criaMultidao(cena, poses, cab, lugares, nPerto, o = {}) {
-  const N = lugares.length, nl = N - nPerto, np = poses.length, mt = () => new MeshPhongMaterial({ vertexColors: true, side: DoubleSide, specular: 1579032, shininess: 12, flatShading: true });
-  const matP = mt(), matC = mt(), matL = mt(), inst = (g, m, n, som) => {
-    const q = new InstancedMesh(g, m, Math.max(1, n));
-    q.count = n;
+var ESC_PEIXE = [[1, 1, 1], [0.7, 1, 1.35], [1.55, 0.85, 0.55], [1.35, 0.8, 1.05], [1.15, 1.25, 0.6], [0.85, 0.85, 1.5]];
+var ESC_GENTE = [5912612, 8014896, 10119236, 12092512, 13672572, 4730911].map((c) => new Color(c));
+function criaMultidao(cena, poses, cab, lugares, nPerto) {
+  const N = lugares.length, PC = [], T2 = poses.reduce((s, p) => s + p.peso, 0), mt = (o = {}) => new MeshPhongMaterial({ vertexColors: true, side: DoubleSide, specular: 1579032, shininess: 12, flatShading: true, ...o });
+  const matP = mt(), matC = mt(), matL = mt(), matG = mt({ side: DoubleSide }), camM = poses.map((p) => mt({ map: p.tex })), lente = cab.matLente.clone();
+  lente.emissive.set(4868682);
+  const qual = (i) => {
+    let v = h(i, 9) * T2;
+    for (let k = 0; k < poses.length; k++) if ((v -= poses[k].peso) < 0) return k;
+    return 0;
+  }, ps = lugares.map((_, i) => qual(i));
+  const peca = (g, m, ids, tipo, cor2, som) => {
+    if (!ids.length) return;
+    const q = new InstancedMesh(g, m, ids.length);
     q.frustumCulled = false;
     q.castShadow = !!som;
     q.receiveShadow = !!som;
+    q.userData = { ids, tipo };
+    ids.forEach((i, k) => q.setColorAt(k, cor2 ? cor2(i) : new Color(1, 1, 1)));
     cena.add(q);
-    return q;
+    PC.push(q);
   };
-  const G = poses.map((p) => ({ cam: inst(p.camisa, matP, 0, 1), res: inst(p.resto, matP, 0, 1), ids: [] }));
-  for (let i = 0; i < nPerto; i++) G[Math.floor(h(i, 9) * np)].ids.push(i);
-  G.forEach((g, k) => {
-    for (const n of ["cam", "res"]) {
-      g[n].dispose();
-      cena.remove(g[n]);
-    }
-    g.cam = inst(poses[k].camisa, matP, g.ids.length, 1);
-    g.res = inst(poses[k].resto, matP, g.ids.length, 1);
+  const perto = [...Array(nPerto).keys()], longe2 = [...Array(N - nPerto).keys()].map((i) => i + nPerto), gente2 = (i) => i < nPerto ? poses[ps[i]].gente : h(i, 21) < 0.45;
+  const camisa = (i) => CORES[Math.floor(h(i, 4) * CORES.length)], tom = (i) => gente2(i) ? ESC_GENTE[Math.floor(h(i, 5) * 6)].clone() : new Color(...ESC_PEIXE[Math.floor(h(i, 5) * 6)]), luz = (i) => new Color([16777215, 6347007, 7405440, 16777215, 16740544][Math.floor(h(i, 14) * 5)]);
+  poses.forEach((p, k) => {
+    const ids = perto.filter((i) => ps[i] === k);
+    peca(p.camisa, camM[k], ids, 0, camisa, 1);
+    peca(p.resto, matP, ids, 0, tom, 1);
+    if (p.gente) peca(p.cab, matC, ids, 1, tom, 1);
   });
-  const CB = inst(cab.base, matC, nPerto, 1), CL = inst(cab.lente, cab.matLente.clone(), nPerto), CH2 = inst(cab.cabelo, matC, nPerto, 1);
+  const px2 = perto.filter((i) => !gente2(i)), gt = perto.filter(gente2), topoG = 0.232;
+  peca(cab.base, matC, px2, 1, tom, 1);
+  peca(cab.lente, lente, px2, 1, luz);
+  const lg = cab.lente.clone().translate(0, -0.155, -0.168).scale(0.78, 0.8, 0.8).translate(0, 0.118, 0.142);
+  peca(lg, lente, gt, 1, luz);
+  const chap = (i) => Math.floor(h(i, 6) * 4), cc = [16777215], cz = (i) => new Color([16179834, 16774872, 16734888, 3854591, 16179834][Math.floor(h(i, 16) * 5)]);
+  for (const [L2, ty, r2, zz, sp] of [[px2, 0.285, 0.118, 0, 1], [gt, topoG, 0.08, 0.012, 0.72]]) {
+    const f = (k) => L2.filter((i) => chap(i) === k);
+    peca(sp === 1 ? cab.cabelo : cab.cabelo.clone().translate(0, -0.29, 0).scale(sp, sp, sp).translate(0, ty, zz), matC, f(0), 1, cz, 1);
+    peca(gBone(ty, r2, 16777215).translate(0, 0, zz), matC, f(1), 1, camisa, 1);
+    peca(gBucket(ty, r2, 16777215, 2105384).translate(0, 0, zz), matC, f(2), 1, camisa, 1);
+    peca(gNevou(ty, r2, 16777215).translate(0, 0, zz), matC, f(3), 1, cz, 1);
+  }
+  peca(gCorrente(0.01), mt({ emissive: 3810816, shininess: 100, specular: 16777215 }), perto.filter((i) => h(i, 17) < 0.65), 0);
   const cx = (w, H, d, x, y, z, c, rz = 0) => {
     const m = new Mesh(new BoxGeometry(w, H, d));
     m.position.set(x, y, z);
@@ -39200,7 +39552,7 @@ function criaMultidao(cena, poses, cab, lugares, nPerto, o = {}) {
     m.updateMatrixWorld();
     return pinta(m, new Color(c), new Matrix4());
   };
-  const lb = inst(mergeGeometries([cx(0.36, 0.6, 0.2, 0, 1.18, 0, 16777215), cx(0.11, 0.3, 0.12, -0.23, 1.3, 0, 16777215, -0.25), cx(0.11, 0.3, 0.12, 0.23, 1.3, 0, 16777215, 0.25)]), matL, nl);
+  peca(mergeGeometries([cx(0.36, 0.6, 0.2, 0, 1.18, 0, 16777215), cx(0.37, 0.1, 0.21, 0, 1.2, 0, 3355452), cx(0.11, 0.3, 0.12, -0.23, 1.3, 0, 16777215, -0.25), cx(0.11, 0.3, 0.12, 0.23, 1.3, 0, 16777215, 0.25)]), matL, longe2, 0, camisa);
   const ov = new Mesh(new IcosahedronGeometry(0.13, 0));
   ov.scale.set(0.9, 1.25, 1.05);
   ov.position.y = 0.1;
@@ -39208,55 +39560,69 @@ function criaMultidao(cena, poses, cab, lugares, nPerto, o = {}) {
   const mo = new Mesh(new ConeGeometry(0.06, 0.17, 4));
   mo.position.y = 0.3;
   mo.updateMatrixWorld();
-  const lc = inst(mergeGeometries([pinta(ov, new Color(9414298), new Matrix4()), cx(0.2, 0.065, 0.03, 0, 0.15, 0.13, 16730764), cx(0.09, 0.03, 0.03, 0, 0.03, 0.14, 9452096), cx(0.05, 0.1, 0.12, -0.13, 0.1, 0, 9414298), pinta(mo, new Color(16179834), new Matrix4())]), matL, nl);
-  const cor = (m, n, f) => {
-    for (let i = 0; i < n; i++) m.setColorAt(i, f(i));
-    if (n) m.instanceColor.needsUpdate = true;
-  };
-  const camisa = (i) => CORES[Math.floor(h(i, 4) * CORES.length)], tom = (i) => new Color().setScalar(0.72 + 0.5 * h(i, 5)), cabelo = (i) => new Color([16179834, 16179834, 2365974, 16734888, 3854591][Math.floor(h(i, 6) * 5)]);
-  G.forEach((g) => {
-    cor(g.cam, g.ids.length, (k) => camisa(g.ids[k]));
-    cor(g.res, g.ids.length, (k) => tom(g.ids[k]));
+  const M1 = new Matrix4(), ovo = (c) => pinta(ov, new Color(c), M1);
+  peca(mergeGeometries([ovo(9414298), cx(0.2, 0.065, 0.03, 0, 0.15, 0.13, 16730764), cx(0.09, 0.03, 0.03, 0, 0.03, 0.14, 9452096), cx(0.05, 0.1, 0.12, -0.13, 0.1, 0, 9414298), pinta(mo, new Color(16179834), M1)]), matL, longe2.filter((i) => !gente2(i)), 1, tom);
+  const GL_ = longe2.filter(gente2);
+  peca(ovo(16777215), matL, GL_, 1, tom);
+  peca(mergeGeometries([cx(0.21, 0.12, 0.24, 0, 0.23, 0, 16777215), cx(0.18, 0.02, 0.14, 0, 0.19, 0.18, 16777215)]), matL, GL_, 1, camisa);
+  peca(cx(0.2, 0.06, 0.03, 0, 0.13, 0.13, 16752688), matL, GL_, 1);
+  const gc = perto.filter((i) => poses[ps[i]].mao), gl = longe2.filter((i) => h(i, 23) < 0.09);
+  GCORES.forEach((c, k) => {
+    const q = (i) => Math.floor(h(i, 24) * 4) === k;
+    peca(gGuarda(c), matG, gc.filter(q), 2, null, 1);
+    peca(gGuarda(c, true), matG, gl.filter(q), 2);
   });
-  cor(CB, nPerto, tom);
-  cor(CH2, nPerto, cabelo);
-  cor(lb, nl, (i) => camisa(i + nPerto));
-  cor(lc, nl, (i) => tom(i + nPerto));
   const D = new Object3D(), E2 = new Object3D();
   D.rotation.order = E2.rotation.order = "YXZ";
-  const todos = [...G.flatMap((g) => [g.cam, g.res]), CB, CL, CH2, lb, lc];
-  return {
-    mats: { matP, matC, matL, lente: CL.material },
-    todos,
+  const MD = lugares.map(() => new Matrix4()), ME = lugares.map(() => new Matrix4()), MU = lugares.map(() => new Matrix4());
+  const usaG = /* @__PURE__ */ new Set([...gc, ...gl]);
+  const api = {
+    abre: 1,
+    t: 0,
+    todos: PC,
+    corpos: [matP, matC, matL, ...camM],
+    mats: { matP, matC, matL, matG, camM, lente },
     ver(v) {
-      todos.forEach((m) => m.visible = v);
+      PC.forEach((m) => m.visible = v);
     },
-    // f(x,z,i) -> { y, yaw, tomba, inc, esc, cy (giro da cabeça), cx }
+    // f(x,z,i) -> { y, yaw, tomba, inc, esc, cy, cx, cz }
     quadro(f) {
-      const poe = (i, corpo, k, cabs, kc, yC, zC) => {
-        const L2 = lugares[i], q = f(L2.x, L2.z, i), s = (0.92 + 0.16 * h(i, 7)) * (q.esc ?? 1);
+      for (let i = 0; i < N; i++) {
+        const L2 = lugares[i], q = f(L2.x, L2.z, i), p = poses[ps[i]], lj = i >= nPerto, s = (0.9 + 0.2 * h(i, 7)) * (q.esc ?? 1), gd = lj ? 1 : 0.94 + 0.16 * h(i, 27);
         D.position.set(q.x ?? L2.x, q.y, q.z ?? L2.z);
         D.rotation.set(q.inc ?? 0, q.yaw, q.tomba ?? 0);
-        D.scale.setScalar(s);
+        D.scale.set(s * gd, s, s * gd);
         D.updateMatrix();
-        corpo.forEach((m) => m.setMatrixAt(k, D.matrix));
-        E2.position.set(0, yC, zC);
+        MD[i].copy(D.matrix);
+        E2.position.set(0, lj ? 1.5 : p.yCab, lj ? 0 : p.zCab);
         E2.rotation.set(q.cx ?? 0, q.cy ?? 0, q.cz ?? 0);
         E2.scale.setScalar(1);
         E2.updateMatrix();
-        E2.matrix.premultiply(D.matrix);
-        cabs.forEach((m) => m.setMatrixAt(kc, E2.matrix));
-      };
-      G.forEach((g, p) => g.ids.forEach((i, k) => poe(i, [g.cam, g.res], k, [CB, CL, CH2], i, poses[p].yCab, poses[p].zCab)));
-      for (let j = 0; j < nl; j++) poe(j + nPerto, [lb], j, [lc], j, 1.5, 0);
-      todos.forEach((m) => m.instanceMatrix.needsUpdate = true);
+        ME[i].multiplyMatrices(D.matrix, E2.matrix);
+        if (usaG.has(i)) {
+          const a = api.abre, e = lj ? 1.15 : 1;
+          if (lj) E2.position.set(0.25, 1.55, 0.1);
+          else E2.position.copy(p.mao);
+          E2.rotation.set(0.12 * Math.sin(api.t * 3 + i), api.t * (h(i, 25) < 0.5 ? 2.6 : -2.6) + i, 0.14 * Math.sin(api.t * 2.3 + i * 2));
+          E2.scale.set(e * (0.1 + 0.9 * a), e * (1.2 - 0.2 * a), e * (0.1 + 0.9 * a));
+          E2.updateMatrix();
+          MU[i].multiplyMatrices(D.matrix, E2.matrix);
+        }
+      }
+      const FO = [MD, ME, MU];
+      for (const m of PC) {
+        const A = FO[m.userData.tipo];
+        m.userData.ids.forEach((i, k) => m.setMatrixAt(k, A[i]));
+        m.instanceMatrix.needsUpdate = true;
+      }
     }
   };
+  return api;
 }
 
 // ../mandrake/src/filme_mandrake.js
-var V37 = (x, y, z) => new Vector3(x, y, z);
-var PI5 = Math.PI;
+var V38 = (x, y, z) => new Vector3(x, y, z);
+var PI6 = Math.PI;
 var sin = Math.sin;
 var cos = Math.cos;
 var cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -39322,16 +39688,58 @@ var TG = (() => {
   t.magFilter = NearestFilter;
   return t;
 })();
+var OFF = 0;
+var OA = 0;
+var fala2 = (L2, id, t, g) => fala(L2, id, t + OA, g);
+var BT = 60 / 130;
+var bate = (t) => Math.exp(-((t + OA) / BT % 1) * 6);
+var pulo = (t, f = 0) => Math.abs(sin(PI6 * ((t + OA) / BT + f)));
 var PLANOS = [];
-var plano = (a, b, cena, f, luz) => PLANOS.push({ a, b, cena, f, luz });
+var plano = (a, b, cena, f, luz) => PLANOS.push({ a: a + OFF, b: b + OFF, cena, off: OFF, f, luz });
 var ju = await criaJuninho();
 var cru = await criaJuninho("multidao.glb");
 var banh = await criaPessoa("banhista.glb", { boca: [-4e-3, 1.612, 0.1685] });
+var m1 = await criaPessoa("mand1.glb", { boca: [0, 1.642, 0.1708], pele: 3812384, brilho: 24 });
+var m2 = await criaPessoa("mand2.glb", { boca: [-39e-4, 1.6058, 0.1684] });
 var rosi = await criaPessoa("rosilene.glb", { boca: [-25e-4, 1.4744, 0.1748] });
 var PE = { th_e: [0.16, -1, 0.05], th_d: [-0.16, -1, 0.03], sh_e: [0.06, -1, -0.1], sh_d: [-0.06, -1, -0.1] };
-var POSES = [assa(cru, { ...PE, ua_e: [0.3, -1, 0.05], fa_e: [0.1, -1, 0.25], ua_d: [-0.3, -1, 0.05], fa_d: [-0.1, -1, 0.25] }), assa(cru, { ...PE, ua_e: [0.5, 0.9, 0.2], fa_e: [0.05, 1, 0.1], ua_d: [-0.3, -1, 0.05], fa_d: [0.3, 0.1, 0.9] }), assa(cru, { ...PE, ua_e: [0.4, -1, 0], fa_e: [-0.4, 0.3, 0.7], ua_d: [-0.4, -1, 0], fa_d: [0.4, 0.3, 0.7] })];
+var BR0 = { ua_e: [0.3, -1, 0.05], fa_e: [0.1, -1, 0.25], ua_d: [-0.3, -1, 0.05], fa_d: [-0.1, -1, 0.25] };
+var BRG = { ua_e: [0.5, -0.5, 0.45], fa_e: [0.05, 1, 0.25], ua_d: [-0.35, -1, 0.05], fa_d: [-0.1, -0.9, 0.4] };
+var BRX = { ua_e: [0.35, -1, 0.25], fa_e: [-0.8, 0.15, 0.45], ua_d: [-0.35, -1, 0.25], fa_d: [0.8, 0.2, 0.5] };
+var BRD = { ua_e: [0.8, -0.2, 0.3], fa_e: [0.2, 1, 0.3], ua_d: [-0.8, -0.35, 0.3], fa_d: [-0.6, -0.5, 0.7] };
+var BRQ = { ua_e: [0.4, -1, 0], fa_e: [-0.4, 0.3, 0.7], ua_d: [-0.5, 0.8, 0.2], fa_d: [-0.1, 1, 0.1] };
+var POSES = [assa(cru, { ...PE, ...BR0 }, { e: 0 }), assa(cru, { ...PE, ...BRG }, { e: 1, guarda: 1, peso: 0.75 }), assa(cru, { ...PE, ...BRD }, { e: 4 }), assa(cru, { ...PE, ...BRQ }, { e: 5, b: "#2a50d8" }), assa(cru, { ...PE, ...BRX }, { e: 2, gente: 1 }), assa(cru, { ...PE, ...BRG }, { e: 3, gente: 1, guarda: 1, b: "#d02a3a", c: "#ffffff", peso: 0.75 }), assa(cru, { ...PE, ...BRD }, { e: 0, gente: 1, b: "#20945a" }), assa(cru, { ...PE, ...BRQ }, { e: 1, gente: 1, c: "#ffffff" })];
 cru.cab.boca(0.25);
 var CAB = assaCabeca(cru.cab);
+vesteTex(ju, texRoupa(1, "#ff2f8a", "#ffffff", "#ffd840", "#1c2a6a", "#ffd840"));
+vesteTex(m1, texRoupa(0, "#f8f8f8", "#1a8a50", "#ffd840", "#16161c", "#1a8a50"));
+vesteTex(m2, texRoupa(4, "#2a5ae8", "#1838a0", "#ffd840", "#d8d8e0", "#2a5ae8"));
+daGuarda(ju, GCORES[0]);
+daGuarda(m1, GCORES[2]);
+daGuarda(m2, GCORES[1], "r");
+equipa(m1, [0, 1.642, 0.1708], { oculos: ju.cab.oc, dy: 0.05, dz: 0.012 });
+equipa(m2, [0, 1.6058, 0.1684], { oculos: ju.cab.oc, chapeu: gBone(0, 0.088, 16764960, 1447452), dy: 0.02, dz: 0.03 });
+m1.rosto({ sorriso: 0.6 });
+m2.rosto({ sorriso: 0.6 });
+var poeP = (P_, cena, x, y, z, ry, s = 1) => {
+  if (P_.grupo.parent !== cena) cena.add(P_.grupo);
+  P_.grupo.visible = true;
+  P_.grupo.position.set(x, y, z);
+  P_.grupo.rotation.set(0, ry, 0);
+  P_.grupo.scale.setScalar(s);
+};
+var semM = () => {
+  for (const q of [m1, m2]) {
+    q.grupo.visible = false;
+    q.guarda.some();
+    q.corrente.rotation.z = 0;
+  }
+  ju.guarda.some();
+};
+var segura = (t, l = "l", o = {}) => {
+  const s = l === "l" ? 1 : -1, b = 0.1 * sin(t * 6.8);
+  return { ...PE, quadril: [0, 0, 0.05 * sin(t * 6.8)], peito: [-0.04, 0.12 * sin(t * 3.4), 0.06 * sin(t * 6.8)], cabeca: [0.05 * sin(t * 13.6), 0, 0.08 * sin(t * 6.8)], ["ua_" + (s > 0 ? "e" : "d")]: [s * 0.6, -0.55 + b, 0.45], ["fa_" + (s > 0 ? "e" : "d")]: [s * 0.12, 1, 0.25], ["ua_" + (s > 0 ? "d" : "e")]: [-s * 0.45, -0.9, 0.1], ["fa_" + (s > 0 ? "d" : "e")]: [-s * 0.1, -0.7, 0.6], ...o };
+};
 function fileiras(z0, z1, xc, meia, dx = 0.6, dz = 0.62) {
   const L2 = [];
   let k = 0;
@@ -39346,12 +39754,27 @@ P.coco.visible = false;
 P.espuma(0);
 P.cena.add(banh.grupo);
 var LP = fileiras(0.6, -92, 0.2, (d) => 6 + d * 0.42);
-var NP = LP.findIndex((q) => q.z < -10.5);
+var NP = LP.findIndex((q) => q.z < -10);
 var MP = criaMultidao(P.cena, POSES, CAB, LP, NP);
 var longe = new Mesh(new PlaneGeometry(1400, 800), new MeshBasicMaterial({ map: rep(TG, 60, 34), fog: true }));
-longe.rotation.x = -PI5 / 2;
+longe.rotation.x = -PI6 / 2;
 longe.position.set(0, 1.3, -488);
 P.cena.add(longe);
+var PIPAS = Array.from({ length: 7 }, (_, i) => {
+  const p = criaPipa(...[[16724032, 16777215], [3199072, 16769072], [3174655, 16777215], [16744480, 2105376]][i % 4]);
+  p.scale.setScalar(1.6 + 0.8 * h(i, 1));
+  P.cena.add(p);
+  return p;
+});
+var PRD = criaParedao();
+var PRD2 = criaParedao();
+P.cena.add(PRD, PRD2);
+PRD.position.set(-4.2, 0, 0.8);
+PRD.rotation.y = 0.35;
+PRD2.position.set(4.4, 0, 0.8);
+PRD2.rotation.y = -0.35;
+var MT = criaMoto();
+P.cena.add(MT.R);
 {
   const f = new DirectionalLight(16773856, 1.5);
   f.position.set(2, 4, 9);
@@ -39361,9 +39784,11 @@ var onda = (x, z, t) => 0.16 * sin(z * 0.55 + t * 2.6 + sin(x * 0.2)) + 0.1 * si
 function mar(t, o = {}) {
   P.U.onda.value.set(...o.big ? [o.big.a, o.big.z, 4.2] : [0, 999, 6], 0);
   const v = o.vira ?? 1, c = cam.position;
+  MP.t = t + OA;
+  MP.abre = o.abre ?? 1;
   MP.ver(true);
   MP.quadro((x, z, i) => {
-    const a = h(i, 11), yaw = (a - 0.5) * 0.5 + (1 - v) * PI5 * (a < 0.5 ? 0.75 : -0.75), alvo = Math.atan2(c.x - x, c.z - z);
+    const a = h(i, 11), yaw = (a - 0.5) * 0.5 + (1 - v) * PI6 * (a < 0.5 ? 0.75 : -0.75), alvo = Math.atan2(c.x - x, c.z - z);
     const lg = cl((-z - 4) / 14);
     let y = -1.02 + onda(x, z, t) + lg * (1 + 1.25 * sin(z * 0.2 + t * 1.5 + 0.25 * sin(x * 0.15)) + 0.35 * sin(x * 0.22 + t));
     if (o.big) y += o.big.a * Math.exp(-Math.pow((z - o.big.z - sin(x * 0.13) * 1.2) / 4.2, 2));
@@ -39374,15 +39799,26 @@ function mar(t, o = {}) {
       q.cx = -0.35 * s;
       q.inc = 0.12 * s;
     }
-    if (o.pula) q.y += Math.abs(sin(t * 7.25 + a * 1.2)) * 0.22 * o.pula;
+    q.y += pulo(t, a * 0.25) * (o.pula ?? 0.13);
+    q.cz = 0.12 * sin(PI6 * (t + OA) / BT + a * 2);
+    if (h(i, 13) < 0.3) q.yaw += 0.35 * sin(PI6 * (t + OA) / BT + i);
     return q;
   });
 }
 function gente(k) {
   const c = new Color(1, 1, 1).lerp(new Color(0.62, 0.42, 1), k);
-  for (const m of ["matP", "matC", "matL"]) MP.mats[m].color.copy(c);
+  MP.corpos.forEach((m) => m.color.copy(c));
 }
 function praiaBase(t) {
+  semM();
+  PRD.visible = PRD2.visible = false;
+  PRD.bate(bate(t));
+  PRD2.bate(bate(t));
+  MT.R.visible = false;
+  PIPAS.forEach((p, i) => {
+    p.position.set(-9 + i * 3.1 + 1.2 * sin(t * 0.9 + i), 7.5 + 2.5 * h(i, 2) + 0.7 * sin(t * 1.4 + i * 2), -11 - 5 * h(i, 3));
+    p.rotation.z = 0.45 * sin(t * 1.8 + i * 1.7);
+  });
   P.quadro(t, -300);
   P.espuma(0);
   P.sombra.visible = false;
@@ -39397,7 +39833,7 @@ function praiaBase(t) {
 }
 var camP = (t, u) => {
   cam.fov = 50;
-  cam.position.set(-0.25 + 0.1 * u, 2.9, 11.6 - 0.6 * u);
+  cam.position.set(-0.25 + 0.1 * u, 2.9, 11.6 - 1.5 * u * u);
   cam.lookAt(0.05, 1.55, 0);
 };
 var poeJu = (cena, x, y, z, ry, s = 1) => {
@@ -39408,7 +39844,7 @@ var poeJu = (cena, x, y, z, ry, s = 1) => {
   ju.grupo.scale.setScalar(s);
 };
 var falaJu = (id, t) => {
-  const l = fala(LIPS, id, t, 1.5);
+  const l = fala2(LIPS, id, t, 1.5);
   ju.cab.boca(cl(l.boca), l.boca_larga);
 };
 function banhista(t, x, z, ry, s) {
@@ -39433,8 +39869,8 @@ ARES.forEach((s) => s.visible = false);
 plano(0, 2.25, P.cena, (t) => {
   praiaBase(t);
   camP(t, lin(t, 0, 2.25));
-  mar(t, { vira: rampa(t, 1.3, 1.55) });
-  banhista(t, 0.75, 7.2, PI5 + 0.12, rampa(t, 1.5, 1.7));
+  mar(t, { vira: rampa(t, 1.3, 1.55), abre: rampa(t, 1.36, 1.5) * (1 + 0.18 * sin(cl((t - 1.45) / 0.3) * PI6)) });
+  banhista(t, 0.75, 7.2, PI6 + 0.12, rampa(t, 1.5, 1.7));
 });
 plano(2.25, 4.3, P.cena, (t) => {
   praiaBase(t);
@@ -39444,40 +39880,117 @@ plano(2.25, 4.3, P.cena, (t) => {
   cam.position.set(-2.2 + 0.5 * u, 1.35, 8.6);
   cam.lookAt(0.3, 3, -3);
   mar(t, { vira: 1, big: { z: bz, a } });
-  banhista(t, -0.9 + 0.9 * u, 3.6 + 1 * u, PI5 * mix(1, 0.1, rampa(t, 2.5, 2.9)), 1);
+  banhista(t, -0.9 + 0.9 * u, 3.6 + 1 * u, PI6 * mix(1, 0.1, rampa(t, 2.5, 2.9)), 1);
   const x = 0.4 + 0.7 * sin(t * 2), y = -1.2 + a + 1.78 + 1.35 * cl((-bz - 4) / 14);
   PRAN.visible = true;
   PRAN.scale.setScalar(1.5);
   PRAN.position.set(x, y, bz + 0.9);
   PRAN.rotation.set(0.28, 0.5, -0.12 * cos(t * 2));
   poeJu(P.cena, x, y + 0.04, bz + 0.9, 0.55, 1.5);
-  ju.pose({ quadril: [0.2, 0, -0.1 * cos(t * 2)], peito: [0.15, 0, 0], cabeca: [-0.1, -0.5, 0], th_e: [0.5, -0.8, 0.35], sh_e: [0.15, -1, -0.35], th_d: [-0.5, -0.8, 0.35], sh_d: [-0.15, -1, -0.35], ua_e: [1, 0.15 + 0.2 * sin(t * 6), 0], fa_e: [1, 0.35, 0.2], ua_d: [-1, 0.15 - 0.2 * sin(t * 6), 0], fa_d: [-1, 0.35, 0.2] });
-  ju.dedos(0.1);
+  ju.pose({ quadril: [0.2, 0, -0.1 * cos(t * 2)], peito: [0.15, 0, 0], cabeca: [-0.1, -0.5, 0], th_e: [0.5, -0.8, 0.35], sh_e: [0.15, -1, -0.35], th_d: [-0.5, -0.8, 0.35], sh_d: [-0.15, -1, -0.35], ua_e: [0.9, 0.2 + 0.1 * sin(t * 6), 0.1], fa_e: [0.25, 1, 0.15], ua_d: [-1, 0.15 - 0.2 * sin(t * 6), 0], fa_d: [-1, 0.35, 0.2] });
+  ju.dedos(0.6, "l");
+  ju.guarda.usa(t, { z: -0.35, gira: 5 });
   ju.cab.boca(0.6, 0.6);
   ju.cab.oculos(0);
 });
 plano(4.3, 5.72, P.cena, (t) => {
   praiaBase(t);
+  PRD.visible = PRD2.visible = true;
+  P.gs.visible = false;
   banh.grupo.visible = false;
-  const u = lin(t, 4.3, 5.72), k = rampa(t, 4.32, 4.6);
-  cam.fov = 40;
-  cam.position.set(0.25, 1.75, 9.3 - 0.3 * u);
-  cam.lookAt(0, 1.45, 5);
-  mar(t, { vira: 1 });
+  const u = lin(t, 4.3, 5.72);
+  cam.fov = 45;
+  cam.position.set(0.5 - 0.5 * u, 1.5, 9.5 - 0.5 * u);
+  cam.lookAt(0, 1.62, 5);
+  mar(t);
   poeJu(P.cena, 0, P.alt(0, 6) - 0.02, 6, 0.05);
-  ju.pose({ ...PE, quadril: [0, 0, 0.05 * sin(t * 7)], peito: [-0.08, 0.1, 0.04 * sin(t * 7)], cabeca: [-0.06 + 0.1 * Math.max(0, sin(t * 9)), 0, 0.12], ua_e: [0.8, mix(-0.9, -0.1, k), 0.2], fa_e: [0.5, mix(-1, 0.75, k), 0.45], ua_d: [-0.8, mix(-0.9, -0.1, k), 0.2], fa_d: [-0.5, mix(-1, 0.75, k), 0.45] });
+  ju.pose(segura(t, "l", { cabeca: [-0.06 + 0.1 * Math.max(0, sin(t * 9)), 0, 0.12], ua_d: [-0.8, -0.2, 0.2], fa_d: [-0.5, 0.75, 0.45] }));
   ju.dedos(0.08);
+  ju.dedos(0.7, "l");
+  ju.guarda.usa(t, { z: -0.12, gira: 4 });
   ju.cab.oculos(0);
   falaJu("j1", t);
+  for (const [q, x, l, f] of [[m1, -1.05, "r", 0.3], [m2, 1.1, "r", 0.6]]) {
+    poeP(q, P.cena, x, P.alt(x, 4.9) - 0.02, 4.9, -x * 0.2);
+    ginga(q, t, f);
+  }
 });
+var kitB = (t) => {
+  praiaBase(t);
+  P.gs.visible = false;
+  banh.grupo.visible = false;
+  PRD.visible = PRD2.visible = true;
+};
+var yA = (z) => P.alt(0, z) - 0.02;
+plano(5.72, 6.65, P.cena, (t) => {
+  kitB(t);
+  const u = lin(t, 5.72, 6.65);
+  cam.fov = 34;
+  cam.position.set(0.55 - 0.9 * u, 1.72, 8.3);
+  cam.lookAt(0, 1.62, 6);
+  mar(t);
+  poeJu(P.cena, 0, yA(6), 6, 0);
+  const k = 1 - rampa(t, 5.85, 6.1);
+  ju.pose({ ...PE, cabeca: [-0.05 - 0.15 * k, 0.25 * sin(t * 4), 0], ua_e: [0.6, mix(-0.75, -0.3, k), 0.4], fa_e: [mix(-0.1, -0.42, k), mix(-0.2, 0.9, k), 0.4], ua_d: [-0.4, -1, 0], fa_d: [-0.1, -1, 0.3] });
+  ju.dedos(0.4);
+  ju.cab.oculos(k);
+  ju.cab.boca(0.05, 0.7);
+});
+plano(6.65, 7.47, P.cena, (t) => {
+  kitB(t);
+  const u = lin(t, 6.65, 7.47);
+  cam.fov = 34;
+  cam.position.set(-0.5 + 0.7 * u, 1.55, 8.5);
+  cam.lookAt(0, 1.6, 6);
+  mar(t);
+  poeP(m1, P.cena, 0, yA(6), 6, 0.1);
+  ginga(m1, t, 0.2);
+  m1.corrente.rotation.z = 0.3 * sin(t * 13.6);
+  m1.rosto({ sorriso: 0.9, sobrancelha_sobe: 0.6 });
+});
+plano(7.47, 8.32, P.cena, (t) => {
+  kitB(t);
+  const u = lin(t, 7.47, 8.32), k = rampa(t, 7.5, 7.7);
+  cam.fov = 27 - 2 * u;
+  cam.position.set(0.25, 1.66, 8.1);
+  cam.lookAt(0, 1.6, 6);
+  mar(t);
+  poeP(m2, P.cena, 0, yA(6), 6, -0.05);
+  m2.pose({ ...PE, cabeca: [-0.06, 0.12 * sin(t * 5), 0.08], ua_d: [-0.6, -0.8, 0.45], fa_d: [mix(-0.1, 0.55, k), mix(-0.6, 0.85, k), 0.35] });
+  const b = m2.boca().add(V38(-0.05 - 0.02 * sin(t * 16), 0, 0.05));
+  m2.mao("r", b.clone().add(V38(-0.12, -0.12, 0.03)), V38(-0.8, -0.7, 0.2), V38(0.6, 0.75, 0).normalize(), V38(0.1, 0, -1).normalize(), k);
+  m2.dedos(0.5, "r");
+  m2.rosto({ sorriso: 0.5, sobrancelha_sobe: 0.7 });
+});
+plano(8.32, 9.41, P.cena, (t) => {
+  kitB(t);
+  const u = lin(t, 8.32, 9.41), k = rampa(t, 8.38, 8.52);
+  cam.fov = 50;
+  cam.position.set(0.6 - 1.2 * u, 0.95, 9.9 - 0.5 * u);
+  cam.lookAt(0, 1.75, 5.5);
+  mar(t);
+  poeJu(P.cena, 0, yA(6.2), 6.2, 0);
+  ju.pose(segura(t));
+  ju.dedos(0.7, "l");
+  ju.guarda.usa(t, { abre: k, gira: 6 });
+  ju.cab.oculos(0);
+  ju.cab.boca(0.5, 0.6);
+  for (const [q, x, l] of [[m1, -1.25, "l"], [m2, 1.3, "r"]]) {
+    poeP(q, P.cena, x, yA(5.3), 5.3, -x * 0.15);
+    q.pose(segura(t + 0.23, l));
+    q.dedos(0.7, l);
+    q.guarda.usa(t, { abre: rampa(t, 8.48, 8.62), gira: -5 });
+  }
+});
+OFF = 3.69;
 var E = criaTerra({ ...TX, vomito: TG });
 var ATM = E.cena.children[E.cena.children.indexOf(E.terra) + 1];
 {
-  const f = V37(0, 0.06, 1).normalize();
+  const f = V38(0, 0.06, 1).normalize();
   E.terra.quaternion.setFromUnitVectors(LL(-29, 4), f);
-  const n = V37(0, 1, 0).applyQuaternion(E.terra.quaternion);
+  const n = V38(0, 1, 0).applyQuaternion(E.terra.quaternion);
   n.addScaledVector(f, -n.dot(f)).normalize();
-  const up = V37(0, 1, 0).addScaledVector(f, -f.y).normalize(), a = Math.atan2(V37().crossVectors(n, up).dot(f), n.dot(up));
+  const up = V38(0, 1, 0).addScaledVector(f, -f.y).normalize(), a = Math.atan2(V38().crossVectors(n, up).dot(f), n.dot(up));
   E.terra.quaternion.premultiply(new Quaternion().setFromAxisAngle(f, a));
   E.terra.updateMatrixWorld(true);
 }
@@ -39492,7 +40005,7 @@ var LE = [[-45, 14], [-35, 14], [-20, 9], [0, 5], [4, -10], [15, -20], [30, -14]
 var GL = [];
 for (let i = 0; GL.length < 330 && i < 9e3; i++) {
   const la = -40 + h(i, 1) * 92, a = tab(OE, la), b = tab(LE, la);
-  if (h(i, 3) > cos(la * PI5 / 180)) continue;
+  if (h(i, 3) > cos(la * PI6 / 180)) continue;
   const v = LL(mix(a, b, h(i, 2)), la);
   if (GL.every((q) => q.v.distanceTo(v) > 0.062)) GL.push({ v, x: 0, z: 0 });
 }
@@ -39502,16 +40015,17 @@ E.terra.add(RG);
 var MG = criaMultidao(RG, POSES, CAB, GL, GL.length);
 {
   MG.global = (t, k, o = {}) => {
-    const M4 = new Matrix4(), Q2 = new Quaternion(), up = V37(0, 1, 0), inv = E.terra.quaternion.clone().invert(), cl_ = cam.position.clone().applyQuaternion(inv);
+    const M4 = new Matrix4(), Q2 = new Quaternion(), up = V38(0, 1, 0), inv = E.terra.quaternion.clone().invert(), cl_ = cam.position.clone().applyQuaternion(inv);
+    MG.t = t;
     MG.quadro((x, z, i) => ({ y: 0, yaw: 0, esc: 1, cy: 0.25 * sin(t * 3 + i), cx: -0.1 }));
     const n = GL.length;
     const base = GL.map((q, i) => {
-      const s = cl(k * (n + 40) - i, 0, 1), e = s < 1 ? s * (1 + 0.5 * sin(s * PI5)) : 1;
+      const s = cl(k * (n + 40) - i, 0, 1), e = s < 1 ? s * (1 + 0.5 * sin(s * PI6)) : 1;
       const N = q.v, F2 = cl_.clone().sub(N);
       F2.addScaledVector(N, -F2.dot(N)).normalize();
       if (F2.lengthSq() < 0.5) F2.set(0, 1, 0);
-      const X = V37().crossVectors(N, F2), pul = Math.abs(sin(t * 6.8 + h(i, 8) * 3)) * 0.012 * (o.pula ?? 1), S = Math.max(1e-4, e * 0.125);
-      return M4.clone().makeBasis(X, N, F2).scale(V37(S, S, S)).setPosition(N.clone().multiplyScalar(0.998 - 0.6 * S + pul));
+      const X = V38().crossVectors(N, F2), pul = Math.abs(sin(t * 6.8 + h(i, 8) * 3)) * 0.012 * (o.pula ?? 1), S = Math.max(1e-4, e * 0.125);
+      return M4.clone().makeBasis(X, N, F2).scale(V38(S, S, S)).setPosition(N.clone().multiplyScalar(0.998 - 0.6 * S + pul));
     });
     MG.todos.forEach((m) => {
       const ids = m.userData.ids;
@@ -39522,19 +40036,15 @@ var MG = criaMultidao(RG, POSES, CAB, GL, GL.length);
       }
     });
   };
-  let kk = 0;
-  const vis = [[], [], []];
-  for (let i = 0; i < GL.length; i++) vis[Math.floor(h(i, 9) * 3)].push(i);
-  MG.todos.slice(0, 6).forEach((m, j) => m.userData.ids = vis[Math.floor(j / 2)]);
 }
 var SOLZ = new Group();
 {
   const s = new Mesh(new IcosahedronGeometry(1, 1), new MeshBasicMaterial({ color: 16762936 }));
   SOLZ.add(s);
   for (let i = 0; i < 12; i++) {
-    const a = i / 12 * PI5 * 2, c = new Mesh(new ConeGeometry(0.17, 0.5, 4), new MeshBasicMaterial({ color: 16751136 }));
+    const a = i / 12 * PI6 * 2, c = new Mesh(new ConeGeometry(0.17, 0.5, 4), new MeshBasicMaterial({ color: 16751136 }));
     c.position.set(cos(a) * 1.3, sin(a) * 1.3, -0.1);
-    c.rotation.z = a - PI5 / 2;
+    c.rotation.z = a - PI6 / 2;
     SOLZ.add(c);
   }
   SOLZ.olhos = [-1, 1].map((q) => {
@@ -39545,7 +40055,7 @@ var SOLZ = new Group();
     SOLZ.add(o);
     return o;
   });
-  const b = new Mesh(new TorusGeometry(0.2, 0.05, 4, 8, PI5), new MeshBasicMaterial({ color: 5904392 }));
+  const b = new Mesh(new TorusGeometry(0.2, 0.05, 4, 8, PI6), new MeshBasicMaterial({ color: 5904392 }));
   b.position.set(0, -0.42, 0.93);
   SOLZ.add(b);
   SOLZ.suor = [0, 1, 2].map(() => {
@@ -39566,7 +40076,7 @@ var LAV = new Mesh(new SphereGeometry(1.004, 28, 18), LAVA());
 E.cena.add(LAV);
 LAV.quaternion.copy(E.terra.quaternion);
 var brilho = (k) => {
-  MG.mats.matP.emissive.setRGB(0.42 * k, 0.11 * k, 0.01 * k);
+  [MG.mats.matP, MG.mats.matG, ...MG.mats.camM].forEach((m) => m.emissive.setRGB(0.42 * k, 0.11 * k, 0.01 * k));
   MG.mats.matC.emissive.setRGB(0.5 * k, 0.17 * k, 0.02 * k);
 };
 function espaco(t, o = {}) {
@@ -39609,7 +40119,7 @@ var CASQ = new Group();
   tx.wrapS = tx.wrapT = RepeatWrapping;
   tx.repeat.set(4, 3);
   const co = new Mesh(new ConeGeometry(0.72, 1.9, 9, 1), L(tx, 16777215, { flatShading: true }));
-  co.rotation.x = PI5;
+  co.rotation.x = PI6;
   co.position.y = -1.5;
   CASQ.add(somb(co));
   CASQ.P = Array.from({ length: 13 }, (_, i) => {
@@ -39627,6 +40137,14 @@ plano(5.72, 7.69, E.cena, (t) => {
   cam.lookAt(0, 0.06, 0);
   espaco(t, { mancha: 0.12 + 0.85 * k, k: 0.08 + k });
 }, "E");
+var os2 = (t) => {
+  for (const [q, x, l] of [[m1, -0.95, "l"], [m2, 0.98, "r"]]) {
+    poeP(q, P.cena, x, P.alt(0, 2.7) - 0.02, 2.7, -x * 0.35);
+    q.pose(segura(t + x, l));
+    q.dedos(0.7, l);
+    q.guarda.usa(t, { z: x * 0.2 });
+  }
+};
 plano(7.69, 9.75, P.cena, (t) => {
   praiaBase(t);
   P.gs.visible = false;
@@ -39637,6 +40155,8 @@ plano(7.69, 9.75, P.cena, (t) => {
   mar(t, { vira: 1 });
   banhista(t, 0, 3, 0, 0);
   banh.rosto({ sorriso: 0.6, piscaE: pisca(t), piscaD: pisca(t) });
+  cam.fov = 48;
+  os2(t);
 });
 plano(9.75, 11.34, P.cena, (t) => {
   praiaBase(t);
@@ -39646,6 +40166,7 @@ plano(9.75, 11.34, P.cena, (t) => {
   cam.position.set(-0.4, 1.75, 6.1 - 0.15 * lin(t, 9.75, 11.34));
   cam.lookAt(0, 1.42, 1);
   mar(t, { vira: 1 });
+  os2(t);
   banhista(t, 0, 3, mix(0, -2.2, rampa(t, 9.85, 10.1)) * (1 - rampa(t, 10.45, 10.7)), s);
 });
 plano(11.34, 12.53, P.cena, (t) => {
@@ -39663,7 +40184,7 @@ plano(11.34, 12.53, P.cena, (t) => {
   ju.dedos(0.55, "l");
   FONE.visible = true;
   if (FONE.parent !== P.cena) P.cena.add(FONE);
-  FONE.position.copy(ju.ponta("middle_01_l")).add(V37(0, 0.05, 0.05));
+  FONE.position.copy(ju.ponta("middle_01_l")).add(V38(0, 0.05, 0.05));
   FONE.rotation.set(-0.2, 0.4, 0.1);
   falaJu("j2", t);
 });
@@ -39676,6 +40197,51 @@ var FONE = new Group();
   FONE.add(q);
   FONE.visible = false;
 }
+OFF = 0;
+plano(16.22, 18.22, P.cena, (t) => {
+  kitB(t);
+  const u = lin(t, 16.22, 18.22), x = mix(-3.6, 3, u), g = rampa(t, 16.45, 16.8) * (0.95 + 0.1 * sin(t * 7)), z = 5.2;
+  mar(t);
+  PRD.position.set(-2.4, 0, 0.9);
+  PRD2.position.set(2.6, 0, 0.9);
+  MT.R.visible = true;
+  MT.R.position.set(x, P.alt(x, z), z);
+  MT.R.rotation.set(0, PI6 / 2 - 0.25, 0);
+  MT.G.rotation.x = -0.78 * g;
+  MT.G.position.y = 0.33 - 0.33 * cos(0.78 * g) + 0.02 * sin(t * 40);
+  MT.rodas.forEach((w) => w.rotation.x = t * 16);
+  poeJu(MT.G, 0, -0.06, 0.2, 0);
+  ju.pose({ quadril: [0.12, 0, 0], peito: [0.32, 0, 0], cabeca: [0.1, -0.75, 0], th_e: [0.42, -0.38, 1], th_d: [-0.42, -0.38, 1], sh_e: [-0.05, -1, -0.45], sh_d: [0.05, -1, -0.45], ua_e: [0.4, -0.65, 0.9], fa_e: [0.1, -0.15, 1], ua_d: [-0.4, -0.65, 0.9], fa_d: [-0.1, -0.15, 1] });
+  MT.R.updateMatrixWorld(true);
+  for (const [q, sx] of [["l", 1], ["r", -1]]) ju.mao(q, MT.G.localToWorld(V38(sx * 0.31, 1.13, 0.95)), V38(0, -1, 0.3 * sx), V38(0.8, 0.5, 0).normalize(), V38(0.3, -0.9, 0).normalize());
+  ju.dedos(0.8);
+  ju.cab.oculos(0);
+  const l = fala2(LIPS, "j5", t, 1.6);
+  ju.cab.boca(cl(l.boca), l.boca_larga);
+  ARES.forEach((s, i) => {
+    const q = (t * 1.6 + h(i, 1)) % 1;
+    s.visible = i < 34;
+    s.position.set(x - 0.5 - q * 2.4, P.alt(x, z) + 0.1 + q * 0.9 * h(i, 2), z + (h(i, 3) - 0.5) * 0.7);
+    s.scale.setScalar(0.25 + q * 0.9);
+    s.material.color.set(12095584);
+    s.material.opacity = 0.5 * (1 - q);
+  });
+  if (t < 17.25) {
+    cam.fov = 48;
+    cam.position.set(x * 0.85 + 0.3, 1, 10.4);
+    cam.lookAt(x * 0.9 + 0.35, 1.35, z);
+  } else {
+    cam.fov = 42;
+    cam.position.set(x + 2.2, 0.8, z + 3.9);
+    cam.lookAt(x + 0.25, 1.4, z);
+  }
+});
+PLANOS[PLANOS.length - 1].fimQ = () => {
+  ARES.forEach((s) => s.material.color.setRGB(1.5, 1.6, 1.8));
+  PRD.position.x = -4.2;
+  PRD2.position.x = 4.4;
+};
+OFF = 5.69;
 var NO = criaMar(TX, {});
 NO.U.praia.value = -700;
 NO.U.jang.value.set(0, 0, 900);
@@ -39705,7 +40271,7 @@ NO.cena.add(PRED);
   }
 }
 var BOIA = new Mesh(new TorusGeometry(0.42, 0.14, 6, 12), L(null, 16723850, { flatShading: true, shininess: 60 }));
-BOIA.rotation.x = PI5 / 2;
+BOIA.rotation.x = PI6 / 2;
 NO.cena.add(BOIA);
 plano(12.53, 14.4, NO.cena, (t) => {
   const u = lin(t, 12.53, 14.4);
@@ -39732,8 +40298,12 @@ plano(14.4, 16.55, NO.cena, (t) => {
   BOIA.position.set(x, y + 0.08, 1.6);
   poeJu(NO.cena, x, y - 0.86, 1.6, 0.1 + 0.15 * sin(t));
   const k = rampa(t, 15.7, 15.95);
-  ju.pose({ peito: [0, 0, 0.05 * sin(t * 3)], cabeca: [0, 0.2 * sin(t * 2), 0.05], ua_e: [0.7, mix(-0.5, 0.8, k), 0.3], fa_e: [0.2, mix(-0.2, 1, k), 0.4], ua_d: [-0.7, -0.45, 0.3], fa_d: [-0.5, -0.3, 0.7] });
-  ju.dedos(0.1);
+  ju.pose({ peito: [0, 0, 0.05 * sin(t * 3)], cabeca: [0, 0.2 * sin(t * 2), 0.05], ua_e: [0.7, mix(-0.5, -0.1, k), 0.3], fa_e: [0.1, mix(-0.2, 1, k), 0.3], ua_d: [-0.7, -0.45, 0.3], fa_d: [-0.5, -0.3, 0.7] });
+  ju.guarda.some();
+  if (k > 0.05) {
+    ju.dedos(0.7, "l");
+    ju.guarda.usa(t, { abre: k, gira: 4 });
+  }
   ju.cab.boca(0.35 * k, 0.5);
   ju.cab.oculos(0);
 });
@@ -39753,7 +40323,7 @@ function laje(t, sobe) {
   MS.U.nivel.value = mix(-9, 0.75, sobe);
 }
 var ginga = (P_, t, f = 0) => {
-  const b = t * 2 * PI5 * 130 / 60 / 2 + f, s = sin(b);
+  const b = t * 2 * PI6 * 130 / 60 / 2 + f, s = sin(b);
   P_.pose({ quadril: [0, 0.2 * s, 0.1 * s], peito: [0.06, -0.25 * s, -0.12 * s], cabeca: [0.06 * cos(2 * b), 0.12 * s, 0.1 * s], th_e: [0.25 + 0.1 * s, -1, 0.25 + 0.25 * Math.max(0, s)], sh_e: [0.05, -1, -0.25 - 0.4 * Math.max(0, s)], th_d: [-0.25 + 0.1 * s, -1, 0.25 + 0.25 * Math.max(0, -s)], sh_d: [-0.05, -1, -0.25 - 0.4 * Math.max(0, -s)], ua_e: [0.8, -0.35 + 0.5 * s, 0.35], fa_e: [0.1, 0.8 * s + 0.35, 0.8], ua_d: [-0.8, -0.35 - 0.5 * s, 0.35], fa_d: [-0.1, -0.8 * s + 0.35, 0.8] });
   P_.dedos(0.15);
 };
@@ -39766,17 +40336,30 @@ plano(16.55, 19.18, LJ.cena, (t) => {
   rosi.rosto({ sorriso: 0.9, boca: 0.35, boca_larga: 0.3 });
   poeJu(LJ.cena, -0.6, 0, 0.1, 0.1);
   ginga(ju, t, 0);
-  const l = fala(LIPS, "s2", t, 1.4);
+  const l = fala2(LIPS, "s2", t, 1.4);
   ju.cab.boca(cl(l.boca), l.boca_larga);
   ju.cab.oculos(0);
   cam.fov = 46;
-  cam.position.set(0.5 - u, 2.45, 4.5 - 0.2 * u);
-  cam.lookAt(0, 1.55, 0);
+  semM();
+  for (const [q, x, l2] of [[m1, -1.75, "l"], [m2, 1.5, "r"]]) {
+    poeP(q, LJ.cena, x, 0, -1.15, -x * 0.1);
+    q.pose(segura(t, l2));
+    q.dedos(0.7, l2);
+    q.guarda.usa(t, { gira: 4 });
+  }
+  cam.position.set(0.5 - u, 2.45, 4.7 - 0.2 * u);
+  cam.lookAt(0, 1.6, 0);
+  if (t > 17.9) {
+    cam.fov = 42;
+    cam.position.set(1.1 - 0.8 * u, 1.05, 4);
+    cam.lookAt(-0.35, 1.5, -0.3);
+  }
 });
 plano(19.18, 20.72, LJ.cena, (t) => {
   laje(t, 1);
+  semM();
   ju.grupo.visible = false;
-  const s = rampa(t, 19.2, 19.4), l = fala(LIPS, "x1", t, 1.9);
+  const s = rampa(t, 19.2, 19.4), l = fala2(LIPS, "x1", t, 1.9);
   rosi.grupo.position.set(0, 0, 0);
   rosi.grupo.rotation.y = 0.1;
   rosi.pose({ ...PE, peito: [-0.06 * s, 0, 0], cabeca: [-0.08, 0.08 * sin(t * 6), 0.04], ua_e: [0.75, -0.55, 0.15], fa_e: [-0.5 * s, 0.9, 0.35], ua_d: [-0.75, -0.55, 0.15], fa_d: [0.5 * s, 0.9, 0.35] });
@@ -39793,14 +40376,19 @@ plano(20.72, 23.1, P.cena, (t) => {
   cam.fov = 50;
   cam.position.set(0.2, 2.9, 7.6 - 0.8 * u);
   cam.lookAt(0, 1.3, -1);
+  if (t > 21.95) {
+    cam.fov = 38;
+    cam.position.set(-0.7 + 0.4 * u, 1.9, 5.9);
+    cam.lookAt(0, 1.75, 1);
+  }
   mar(t, { vira: 1 });
   poeJu(P.cena, 0, P.alt(0, 2.4) - 0.02, 2.4, 0);
   ju.pose({ ...PE, peito: [-0.28 * k, 0, 0], cabeca: [-0.25 * k, 0, 0], ua_e: [0.8, -0.8, -0.25 * k], fa_e: [0.6, -0.6, 0.2], ua_d: [-0.8, -0.8, -0.25 * k], fa_d: [-0.6, -0.6, 0.2] });
   ju.cab.boca(0.9 * k);
   ju.cab.oculos(0);
-  const b = ju.cab.g.localToWorld(V37(0, 0.03, 0.2));
+  const b = ju.cab.g.localToWorld(V38(0, 0.03, 0.2));
   ARES.forEach((s, i) => {
-    const q = ((t - 20.7) * 0.75 + h(i, 1)) % 1, a = h(i, 2) * PI5 * 2, R_ = (1 - q) * (1 - q) * 4.4;
+    const q = ((t - 20.7) * 0.75 + h(i, 1)) % 1, a = h(i, 2) * PI6 * 2, R_ = (1 - q) * (1 - q) * 4.4;
     s.visible = t > 20.95;
     s.position.set(b.x + cos(a) * R_ * 0.75, b.y + 0.1 * R_ + Math.abs(sin(a)) * R_ * 0.8, b.z + 0.15 + R_ * 0.35 * h(i, 3));
     s.scale.setScalar(0.12 + (1 - q) * 0.6);
@@ -39837,6 +40425,7 @@ PLANOS[PLANOS.length - 1].fimQ = () => {
   ju.tinta(0);
   ju.cab.oculos(0);
 };
+var roupaJu = ju.h.malhas.map((m) => m.material).filter((m) => /roupa/.test(m.name));
 var peleJu = ju.h.malhas.map((m) => m.material).filter((m) => /^pele/.test(m.name));
 var NT = new Scene();
 NT.background = new Color(395288);
@@ -39855,13 +40444,17 @@ NT.add(PL);
 plano(26.08, 29.06, NT, (t) => {
   const u = lin(t, 26.08, 29.06), a1 = rampa(t, 26.95, 27.02), a2 = rampa(t, 28, 28.12);
   cam.fov = 44;
-  cam.position.set(0.2, mix(1.75, 3.6, rampa(t, 27.7, 28.7)), mix(7.6, 9.4, rampa(t, 27.7, 28.7)));
+  cam.position.set(0.2, mix(1.75, 3.9, rampa(t, 27.95, 28.2)), mix(7.6, 9.6, rampa(t, 27.95, 28.2)));
   cam.lookAt(0, mix(1.45, 1, u), 0);
-  MN.quadro((x, z, i) => ({ y: 0.06 * sin(t * 4.5 + i), yaw: (h(i, 11) - 0.5) * 0.5, cy: 0.1 * sin(t * 3 + i), tomba: 0.04 * sin(t * 4.5 + i) }));
+  MN.t = t;
+  MN.quadro((x, z, i) => ({ y: 0.12 * pulo(t, h(i, 11) * 0.25), yaw: (h(i, 11) - 0.5) * 0.5, cy: 0.1 * sin(t * 3 + i), tomba: 0.04 * sin(t * 4.5 + i) }));
   const f = a2 * (0.94 + 0.06 * sin(t * 40));
   MN.mats.matC.emissive.setRGB(0.42 * f, 0.22 * f, 0.03 * f);
   MN.mats.matL.emissive.setRGB(0.22 * f, 0.11 * f, 0.02 * f);
   MN.mats.matP.emissive.setRGB(0.07 * f, 0.035 * f, 0.01 * f);
+  MN.mats.camM.forEach((m) => m.emissive.setRGB(0.1 * f, 0.05 * f, 0.01 * f));
+  MN.mats.matG.emissive.setRGB(0.18 * f, 0.09 * f, 0.02 * f);
+  ju.guarda.some();
   poeJu(NT, 0, 0, 4.7, 0);
   ju.pose({ ...PE, peito: [-0.05, 0, 0.03 * sin(t * 4)], cabeca: [-0.05 * a1, 0.1 * sin(t * 3), 0], ua_e: [0.45, -1, 0.1], fa_e: [0.25, mix(-1, 0.4, a1), 0.8], ua_d: [-0.45, -1, 0.1], fa_d: [-0.25, mix(-1, 0.4, a1), 0.8] });
   ju.dedos(0.1);
@@ -39881,6 +40474,11 @@ plano(29.06, 32.74, E.cena, (t) => {
   cam.fov = 34;
   cam.position.set(0, 0.3, 6.6 + 0.7 * u);
   cam.lookAt(0, 0.35, 0);
+  if (t > 30.95) {
+    cam.fov = 25;
+    cam.position.set(-0.5 + 0.5 * u, 0.2, 6.9);
+    cam.lookAt(0.2, 1.05, 0);
+  }
   espaco(t, { brilho: 0.75 * k * (0.93 + 0.07 * sin(t * 12)), sol: true });
   SOLZ.position.set(mix(0.55, 0.74, m), mix(1.72, 1.85, m), 0.2);
   SOLZ.scale.setScalar(mix(0.42, 0.3, m));
@@ -39902,7 +40500,7 @@ plano(32.74, 34.35, E.cena, (t) => {
 var LVC = new Scene();
 LVC.background = new Color(3804166);
 LVC.fog = new Fog(5904392, 8, 70);
-var CH = new Mesh(new PlaneGeometry(220, 220).rotateX(-PI5 / 2), LAVA({ e: 0.12 }));
+var CH = new Mesh(new PlaneGeometry(220, 220).rotateX(-PI6 / 2), LAVA({ e: 0.12 }));
 CH.material.uniforms.k.value = 1;
 CH.material.uniforms.e.value = 0.16;
 LVC.add(CH);
@@ -39919,13 +40517,14 @@ var BR = criaFumo(LVC, TX, 46, new Color(1.6, 0.55, 0.15), 0.5);
 function lava(t) {
   CH.material.uniforms.t.value = t * 2;
   const s = rampa(t, 34.3, 36.6);
+  MV.t = t;
   MV.quadro((x, z, i) => ({ y: -0.35 - 0.55 * s * h(i, 12) + 0.05 * sin(t * 3 + i), yaw: (h(i, 11) - 0.5) * 0.6, cy: 0.2 * sin(t * 3 + i), tomba: 0.12 * sin(t * 5 + i * 2) }));
   BR.forEach((q, i) => {
     const k = (t * 0.35 + h(i, 1)) % 1;
     q.visible = true;
     q.position.set((h(i, 2) - 0.5) * 14, k * 5, -1 - h(i, 3) * 14);
     q.scale.setScalar(0.5 + k * 1.8);
-    q.material.opacity = 0.3 * sin(k * PI5);
+    q.material.opacity = 0.3 * sin(k * PI6);
   });
 }
 plano(34.35, 35.78, LVC, (t) => {
@@ -39950,10 +40549,12 @@ plano(35.78, 36.63, LVC, (t) => {
 }, "V");
 plano(36.63, 39.08, E.cena, (t) => {
   const u = lin(t, 36.63, 39.08);
+  ju.guarda.some();
   espaco(t, { gente: false, lava: 0.55, ju: true });
   CASQ.visible = true;
   ATM.visible = false;
   ju.cab.mat.loiro.color.set(11045432);
+  roupaJu.forEach((m3) => m3.color.set(9079434));
   const S = 0.54, m = rampa(t, 36.7, 39), px2 = 0.5, py2 = 0.22, pz2 = 1.3;
   for (const o of [E.terra, LAV]) {
     o.position.set(px2, py2, pz2);
@@ -39962,21 +40563,26 @@ plano(36.63, 39.08, E.cena, (t) => {
   CASQ.position.set(px2, py2 + 0.02, pz2);
   CASQ.scale.setScalar(S);
   CASQ.P.forEach((d, i) => {
-    const a = i / 13 * PI5 * 2, L_ = 0.4 + (0.6 + 1.1 * h(i, 3)) * m;
+    const a = i / 13 * PI6 * 2, L_ = 0.4 + (0.6 + 1.1 * h(i, 3)) * m;
     d.scale.set(1, L_, 1);
     d.position.set(cos(a) * 0.86, -0.32 - 0.34 * L_, sin(a) * 0.86);
   });
   const lam = 0.5 + 0.5 * sin((t - 36.63) * 5.2);
   poeJu(E.cena, -0.62, -3.7, 0, 0.42, 2.6);
   ju.pose({ ...PE, peito: [0.08, 0.1, -0.06], cabeca: [0.05 + 0.12 * lam, 0.35, -0.1], ua_e: [0.45, -0.75, 0.55], fa_e: [0.12, 0.15, 1], ua_d: [-0.4, -1, 0.1], fa_d: [-0.1, -1, 0.3] });
-  ju.mao("l", V37(px2 - 0.12, py2 - 0.95, pz2 + 0.3), V37(1, -0.7, 0.2), V37(1, 0.1, -0.25).normalize(), V37(0.2, 0, -1));
+  ju.mao("l", V38(px2 - 0.12, py2 - 0.95, pz2 + 0.3), V38(1, -0.7, 0.2), V38(1, 0.1, -0.25).normalize(), V38(0.2, 0, -1));
   ju.dedos(0.75, "l");
-  const l = fala(LIPS, "s3", t, 1.5);
+  const l = fala2(LIPS, "s3", t, 1.5);
   ju.cab.boca(cl(l.boca * 0.9 + 0.15 * lam), l.boca_larga);
   ju.cab.oculos(0);
   cam.fov = 40;
   cam.position.set(0.1, 0.35, 6.9 - 0.4 * u);
   cam.lookAt(0, 0.15, 0);
+  if (t > 37.85) {
+    cam.fov = 29;
+    cam.position.set(1 - 0.6 * u, 0.7, 6.9);
+    cam.lookAt(0.05, 0.42, 0);
+  }
 }, "E");
 PLANOS[PLANOS.length - 1].fimQ = () => {
   for (const o of [E.terra, LAV]) {
@@ -39987,29 +40593,40 @@ PLANOS[PLANOS.length - 1].fimQ = () => {
   CASQ.visible = false;
   ATM.visible = true;
   ju.cab.mat.loiro.color.set(16179834);
+  roupaJu.forEach((m) => m.color.set(16777215));
 };
 plano(39.08, 99, P.cena, (t) => {
-  const f = T.fim;
+  const f = T.fim - OA;
   praiaBase(t - f);
   camP(0, 0);
   const k = 1 - rampa(t, 39.1, f - 0.05);
   cam.position.z += 1 * k;
   cam.position.y += 0.5 * k;
   cam.lookAt(0.05, 1.55, 0);
-  mar(t - f, { vira: 0 });
-  banhista(t - f, 0.75, 7.2, PI5 + 0.12, 0);
+  mar(t - f, { vira: 0, abre: 0 });
+  banhista(t - f, 0.75, 7.2, PI6 + 0.12, 0);
 });
-var DESL = [5.72, 12.53, 20.72, 29.06, 34.35];
+var DESL = [9.41, 16.22, 18.22, 26.41, 34.75, 40.04];
 var MEIO = 0.125;
 var LUZ = { P: [0.82, 0, 1.14, 0.42, 0.3, 0.12], E: [0.9, -4e-3, 1.08, 0.4, 0.3, 0.22], N: [1, 0, 1.1, 0.4, 0.42, 0.3], V: [0.85, 0.02, 1.08, 0.4, 0.42, 0.18] };
 document.getElementById("raiz").dataset.duration = T.fim;
 window.__seek = async (t) => {
   const Q2 = PLANOS.find((p) => t >= p.a && t < p.b) ?? PLANOS[PLANOS.length - 1], u = pos.fin.uniforms;
   [r.toneMappingExposure, u.quente.value, u.sat.value, u.sharp.value, u.vin.value, pos.bloom.strength] = LUZ[Q2.luz ?? "P"];
-  Q2.f(t);
+  OA = Q2.off;
+  const tt = t - OA;
+  Q2.f(tt);
   cam.updateProjectionMatrix();
   cam.updateMatrixWorld();
-  Q2.f(t);
+  Q2.f(tt);
+  const ip = PLANOS.indexOf(Q2);
+  if (ip > 0 && ip < PLANOS.length - 1) {
+    const k = 1 - rampa(t, Q2.a, Q2.a + 0.28), z = DESL.some((c) => Math.abs(c - Q2.a) < 0.02) ? 0.05 : 0.2;
+    cam.fov *= 1 + z * k - 0.014 * Math.exp(-(t / BT % 1) * 6);
+    cam.rotateZ((ip % 2 ? 1 : -1) * 0.05 * k);
+  }
+  cam.updateProjectionMatrix();
+  cam.updateMatrixWorld();
   chic.enabled = false;
   for (const c of DESL) {
     const d = t - c;

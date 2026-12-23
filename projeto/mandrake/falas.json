@@ -12,6 +12,12 @@
   "texto": "Qual foi, família?!"
  },
  {
+  "id": "n0",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Óculos espelhado, correntinha, bigode fininho e guarda-chuva no sol."
+ },
+ {
   "id": "n1",
   "tipo": "normal",
   "voz": "PT",
@@ -28,6 +34,12 @@
   "tipo": "normal",
   "voz": "CRIA",
   "texto": "Tem wi-fi aí, tio?"
+ },
+ {
+  "id": "j5",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "Olha o grau, olha o grau!"
  },
  {
   "id": "n3",

@@ -328,10 +328,18 @@ def multidao(d, f0=170):         # coro de "eeei" de estadio
 def respira(d=1.6): n = int(d * SR); return hp(lp(rng.standard_normal(n), 2600), 500) * np.linspace(0, 1, n) ** 2 * np.clip((n - np.arange(n)) / 2000, 0, 1) * .6
 fx("vira", plim(), 1.35, .6); fx("onda", multidao(2.2), 2.3, .8)
 fala("s1", 0.12)
+def abre(): d = .28; n = int(d * SR); return (hp(lp(rng.standard_normal(n), 3500), 300) * np.exp(-np.arange(n) / SR * 16) + tom(130, 420, d) * .5 * np.exp(-np.arange(n) / SR * 12)) * .7
+def moto(d=1.9):
+    n = int(d * SR); t = np.arange(n) / SR; f = np.interp(t, [0, .5, .62, 1.1, 1.22, d], [70, 210, 130, 260, 170, 90]); ph = np.cumsum(f) / SR
+    x = np.tanh(3 * (2 * (ph % 1) - 1)) + .6 * np.sign(np.sin(2 * np.pi * ph * .5)); return lp(x + .3 * rng.standard_normal(n), 1800) * np.clip(np.minimum(t / .15, (d - t) / .4), 0, 1) * .45
+fx("abre0", abre(), 1.36, .9)
 fx("chega", boom(), cur - .05, .35); fala("j1", .15, 1.0)
+fala("n0", .1)
+for i, u in enumerate((0, .93, 1.75, 2.6)): fx(f"kit{i}", abre() if i == 3 else plim(), T["n0"][0] + u, .4)
 fala("n1", .1)
 for i in range(6): fx(f"pop{i}", plim(), T["n1"][0] + .5 + .22 * i, .22)
 fala("n2", .1); fala("j2", .18, 1.0)
+fx("moto", moto(2.0), cur - .05, .55); fala("j5", .3, 1.0)
 fala("n3", .12); fx("sobe", estrondo(2.2), T["n3"][0] + 1.5, .6); fx("glu", golfada(.6, .8), T["n3"][1] - .25, .5)
 fala("s2", .1); fala("x1", .15, 1.0)
 fala("n4", .1); fx("respira", respira(1.5), T["n4"][0] + .3, .8); fx("engasgo", arranhao(), T["n4"][1] - .1, .4)
@@ -358,7 +366,7 @@ for nome in CANTOS: musica *= 1 - 0.5 * janela(T[nome][0] - 0.05, T[nome][1] + 0
 for k in ("g1", "x4"):
     if k in T: musica *= 1 - 0.6 * janela(T[k][0] - 0.1, T[k][1] + 0.1, 0.05)
 if "n9" in T: musica *= 1 - 0.7 * janela(T["n9"][0] + 0.2, T["n9"][1] + 0.1, 0.4)   # "música para; só bolhas"
-CORTES = [T[k][0] for k in ("j1","n1","n2","n3","s2","n4","j3","n5","n6","n7","j4","s3","n8") if k in T]
+CORTES = [T[k][0] for k in ("j1","n0","n1","n2","j5","n3","s2","n4","j3","n5","n6","n7","j4","s3","n8") if k in T]
 T["cortes"] = sorted(round(c, 2) for c in CORTES)
 for c in T["cortes"]:
     i = int(max(0, c - 0.16) * SR); w = whoosh(); sfx[i:i + len(w)] += w[:max(0, N - i)] * 0.45
