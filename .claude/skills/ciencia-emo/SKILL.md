@@ -114,6 +114,15 @@ barril, onda de sonho, chiado/scanline. Planos e textos: `src/filme_dream.js` (~
 ## Efeitos na voz (`voz_efeitos.py`, campo `tipo` em `falas.json`)
 - `radio`: faixa 450–3000 Hz, saturação, chiado, estalos, 60 Hz, estática de sintonizar no começo.
 - `abafado`: passa-baixa 750 Hz + eco.
+- **EFEITO DE CANTO PADRÃO (aprovado pelo Thiago, "usar sempre"):** o de `projeto/unico_normal/canto.py` (fala `s2`, 33–39 s
+  do vídeo). Copiar esse arquivo e trocar só `MELODIA` e `SILABAS`. O que faz soar cantado:
+  1. Fala do Fish grátis, voz `PT`, velocidade 0,85, e sem acelerar na mixagem.
+  2. UMA nota por sílaba, com os tempos marcados à mão no espectrograma (nunca a divisão automática `--mostra`, que corta demais).
+  3. Notas da escala da música do vídeo; em mi menor: mi3–si3.
+  4. `coral_menor`: principal + terça + quinta + oitava abaixo, com a terça DENTRO do tom (o `coral` antigo usa sempre terça
+     maior e desafina com música menor; para outro tom, ajustar a lista de notas que pedem terça maior).
+  5. Sílaba tônica final esticada ~1,1 s; a frase começa em cima da batida (`cur = ceil(cur / BT_) * BT_` no mix.py).
+  Não abrir todo vídeo com pergunta cantada: ele achou os vídeos repetitivos. Usar o canto como refrão no meio ou no clímax.
 - `cantado` + `"efeito": "coral"`: **autotune WORLD aprovado** (pyworld harvest/cheaptrick/d4c): cada
   pedaço do texto vira uma nota fixa (dict `MELODIA`, pedaços que juntos formam o texto exato) e a vogal
   marcada com `(nota, segundos, nota_final)` é esticada repetindo os frames do meio. Depois
