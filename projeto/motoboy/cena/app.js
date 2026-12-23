@@ -40023,12 +40023,21 @@ var GOTAS = Array.from({ length: 14 }, (_, i) => {
   return q;
 });
 var gG = new Group();
-{
-  so.grupo.updateMatrixWorld(true);
-  const c = so.wp("head"), q = new Mesh(new SphereGeometry(0.1, 18, 10, 0, 2 * PI2, 0, PI2 * 0.5).scale(0.9, 1.08, 1.1).rotateX(-0.42), mat("pelo", { color: 2892832, rx: 2 }));
-  q.position.set(c.x, c.y + 0.054, c.z - 3e-3);
-  so.grupo.add(q);
-  so.ossos.head.attach(q);
+for (const P of [so, mt]) for (const m of P.h.malhas) if (/^pele/.test(m.material.name)) {
+  const p = m.geometry.attributes.position;
+  let top = -1e9, zt = 0;
+  for (let k = 0; k < p.count; k++) if (p.getY(k) > top) {
+    top = p.getY(k);
+    zt = p.getZ(k);
+  }
+  const c = new Float32Array(p.count * 3).fill(1);
+  for (let k = 0; k < p.count; k++) {
+    const y = top - p.getY(k), z = p.getZ(k) - zt;
+    if (y < 0.05 - 0.12 * Math.max(0, z - 0.04) || y < 0.12 && z < -0.02) c.set([0.09, 0.07, 0.06], k * 3);
+  }
+  m.geometry.setAttribute("color", new BufferAttribute(c, 3));
+  m.material.vertexColors = true;
+  m.material.needsUpdate = true;
 }
 gG.add(...GOTAS);
 prende(so, Bso, gG, 0, 0);
