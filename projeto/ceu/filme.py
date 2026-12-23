@@ -10,9 +10,9 @@ def tremor(t, s, k=1.0): return Vector([k * (.6 * math.sin(t * 1.9 * (1 + .13 * 
 class Filme:
     def __init__(f):
         bpy.ops.wm.open_mainfile(filepath=OUT0 + "/cidade.blend"); f.S = S = bpy.context.scene; carr = time.time()
-        f.s = s = Sobrevivente(sim=False); s.veste().materiais(); s.r.o.animation_data_clear(); s.corpo.hide_render = True
-        for k, o in (("jaq", s.jaq), ("calca", s.calca)): o.modifiers.remove(o.modifiers["arm"]); o.data.shape_keys and None
-        f.pano = {n: np.load(OUT0 + f"/pano_{n}.npz") for n in ("anda", "corre", "mira", "fim")}; f.pano = {n: {k: d[k] for k in ("jaq", "calca")} for n, d in f.pano.items()}
+        f.s = s = Sobrevivente(sim=False); s.calca_pernas(); s.veste().materiais(); s.r.o.animation_data_clear(); s.corpo.hide_render = True
+        s.jaq.modifiers.remove(s.jaq.modifiers["arm"])   # a jaqueta vem da simulação; a calça segue o esqueleto
+        f.pano = {n: np.load(OUT0 + f"/pano_{n}.npz") for n in ("anda", "corre", "mira", "fim")}; f.pano = {n: {k: d[k] for k in ("jaq",)} for n, d in f.pano.items()}
         f.passo = {c: s.r.passo(c) for c in ("Walk_Loop", "Sprint_Loop")}
         # pistola na mão direita: encaixa na pose de mira e fica presa ao osso
         s.r.o.location = (0, 0, 0); s.r.o.rotation_euler = (0, 0, 0); atuacao.mira(s, 0); bpy.context.view_layer.update(); f.gun = bpy.data.objects.new("arma", None); S.collection.objects.link(f.gun)
@@ -46,7 +46,7 @@ class Filme:
         S.view_settings.view_transform = "AgX"; S.view_settings.look = "AgX - Medium High Contrast"; S.view_settings.exposure = .8; S.render.threads_mode = "FIXED"; S.render.threads = int(os.environ.get("NT", 4)); S.render.use_persistent_data = True; print("T monta", time.time() - carr, flush=True)
     # --- ferramentas de cena
     def tecido(f, n, x):
-        for k, o in (("jaq", f.s.jaq), ("calca", f.s.calca)):
+        for k, o in (("jaq", f.s.jaq),):
             A = f.pano[n][k]; N_ = len(A)
             if n in ("anda", "corre"): q = (x % 1) * N_; i = int(q) % N_; j = (i + 1) % N_; w = q - int(q)
             else: q = min(max(x * 24, 0), N_ - 1.001); i = int(q); j = i + 1; w = q - i

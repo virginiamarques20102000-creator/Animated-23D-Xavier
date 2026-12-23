@@ -146,6 +146,7 @@ class Sobrevivente:
             topo = [q.co.y for q in v if q.co.z > .30]; ty = sum(topo) / len(topo); jo = P["DEF-shin." + k][0]
             for q in v:
                 z = q.co.z * sc; t = max(0, min(1, z / ap)); e = 1 + .22 * t; q.co = Vector(((q.co.x - cx) * sc * e + an.x + (jo.x - an.x) * t * .7, (q.co.y - ty) * sc * e + an.y + .005 + (jo.y - an.y) * t * .7, z))
+            print("BOTA", k, "alto", round(ap, 3), "boca", [round(max(getattr(q.co, x) for q in v if q.co.z > ap - .06) - min(getattr(q.co, x) for q in v if q.co.z > ap - .06), 3) for x in "xy"], "joelho", jo[:], "tornozelo", an[:])
             r.pele(o, [f"DEF-{b}.{k}" for b in ("shin", "foot", "toe")], 5); s.pecas.append(o)
         g = [o for o in importa("old_gas_mask") if o.type == "MESH"][0]; g.parent = None; g.data.transform(g.matrix_world); g.matrix_world = Matrix(); H = s.H
         for q in g.data.vertices:  # máscara na cabeça; filtro pendurado no peito com a mangueira em curva
@@ -206,6 +207,26 @@ class Sobrevivente:
             sm = o.modifiers.new("macio", "SMOOTH"); sm.factor = .5; sm.iterations = 14; ms = o.modifiers; ms.move(ms.find("cola"), ms.find("e")); ms.move(ms.find("macio"), ms.find("e")); s.pecas.append(o); s.alcas.append(o)
         for b, q, l in ant: b.rotation_quaternion, b.location = q, l
         C.scene.frame_set(fr); return s
+    def calca_pernas(s):
+        """Calça com duas pernas separadas, cada uma presa só à própria coxa e canela e entrando na bota (a peça única era puxada para o meio e a perna sumia)."""
+        import base as B; r = s.r; P = r.P; arq = []; qz = P["DEF-hips"][0].z
+        def dobras(o, k):
+            a, e, h = P["DEF-thigh." + k][0], P["DEF-shin." + k][0], P["DEF-shin." + k][1]; liso(o); nn = [v.normal.copy() for v in o.data.vertices]
+            for v, n in zip(o.data.vertices, nn):
+                z = v.co.z; ce = a.lerp(e, max(0, min(1, (a.z - z) / (a.z - e.z)))) if z > e.z else e.lerp(h, min(1, (e.z - z) / (e.z - h.z))); an = math.atan2(v.co.y - ce.y, v.co.x - ce.x)
+                w = .35 + .9 * math.exp(-((z - e.z) / .09) ** 2) + 1.1 * math.exp(-((z - .47) / .07) ** 2); q = Vector((math.cos(an) * 1.1 + (3 if k == "L" else 7), math.sin(an) * 1.1, z * 15 + .9 * math.sin(an + z * 9)))
+                v.co += n * (.0085 * w * (abs(noise.noise(q)) * 2 - .55) + .003 * noise.noise(q * 2.3))
+        for k in "LR":
+            a, b = P["DEF-thigh." + k]; e, h = P["DEF-shin." + k]; m = e.lerp(h, .30); p = [(a, a.lerp(b, .45), .078, .090), (a.lerp(b, .45), b, .090, .080), (e, m, .080, .070), (m, h, .062, .040)]
+            o = B.massa(p, "tmp", .0125, 5, name="perna" + k); dobras(o, k); boca = .41; bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < boca - .07], context="VERTS")   # dentro da bota não precisa de tecido
+            for v in bm.verts:
+                if v.co.z < boca + .02: ce = e.lerp(h, (e.z - v.co.z) / (e.z - h.z)); d = v.co - ce; d.z = 0; v.co -= d * .30 * min(1, (boca + .02 - v.co.z) / .05)
+            bm.to_mesh(o.data); bm.free(); r.pele(o, [f"DEF-{x}.{k}" for x in ("thigh", "shin")], 6); o.modifiers.clear(); o.parent = None; arq.append(o)
+        o = B.massa([((0, .008, qz + .02), (.135, .092, .10))], "tmp", .0125, 5, name="quadril"); r.pele(o, ["DEF-hips"], 5); o.modifiers.clear(); o.parent = None; arq.append(o)
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in arq: o.select_set(True)
+        bpy.context.view_layer.objects.active = arq[0]; bpy.ops.object.join(); o = arq[0]; o.name = "calca"; o.data.materials.clear(); liso(o); repouso(o); o.parent = r.o; o.modifiers.new("arm", "ARMATURE").object = r.o
+        bpy.data.objects.remove(s.calca); s.calca = o; return s
     def materiais(s, cor=(.70, .10, .012)):
         s.jaq.data.materials.append(mat_foto("jaqueta", "denim_fabric_06", 3.5, cor, rmin=.28, rmax=.62, sujo=.6, nor=.9)); s.calca.data.materials.append(mat_foto("jeans", "denim_fabric_04", 3, (.05, .062, .085), sujo=.7)); s.luva.data.materials.append(mat_foto("couro", "brown_leather", 5, (.10, .055, .03), sujo=.4))
         e = s.jaq.modifiers.new("esp", "SOLIDIFY"); e.thickness = .006; e.offset = -1
