@@ -8,3 +8,6 @@ Feito só por código: Blender (`pip install bpy numpy scipy`) + ffmpeg. Persona
 
 `base.py` materiais, escultura e esqueleto; `mundo.py` cenário; `gente.py` personagens; `cena.py` direção de cada corte (tempos em `CORTES`).
 Alvo de cor, medido na referência: luminância mediana 0,123 e p90 0,256; preto azulado levantado.
+
+## Trailer (terceira pessoa, ~40 s) — versão atual
+`trailer.py` (cenas; quadros 0-978), `voz_trailer.py` + `som_trailer.py` (som) e `montar_trailer.py QUADROS som.wav saida.mp4 FONTE.ttf` (cor nostálgica, título, grão). As cenas de lembrança são renderizadas a 12 quadros por segundo e repetidas na montagem.

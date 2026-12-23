@@ -23,7 +23,7 @@ def mat(name, build, fog=1.0):
         L(cam.outputs["View Distance"], mr.inputs[0])
         mu = N("ShaderNodeMath"); mu.operation = "MULTIPLY"
         L(mr.outputs[0], mu.inputs[0]); L(lp.outputs["Is Camera Ray"], mu.inputs[1])
-        em = N("ShaderNodeEmission"); em.inputs[0].default_value = (*FOG, 1)
+        em = N("ShaderNodeEmission"); em.name = "FOG"; em.inputs[0].default_value = (*FOG, 1)
         mx = N("ShaderNodeMixShader"); L(mu.outputs[0], mx.inputs[0]); L(sh, mx.inputs[1]); L(em.outputs[0], mx.inputs[2]); sh = mx.outputs[0]
     L(sh, out.inputs[0])
     return m

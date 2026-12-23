@@ -50,23 +50,32 @@ class Pavio:
         for i in range(12): a = i * math.pi / 6; P2.append(((.112 * math.cos(a), .112 * math.sin(a), s.h + .012 * math.sin(3 * a)), (.034, .034, .036)))
         # bochechas e nariz: rosto de criança moldado na cera
         P2 += [((.088, -.118, .105), (.042, .036, .042)), ((-.088, -.118, .105), (.042, .036, .042)), ((0, -.180, .128), (.014, .015, .013)), ((.036, -.158, .238), (.100, -.140, .212), .013, .010), ((-.036, -.158, .238), (-.100, -.140, .212), .013, .010)]
-        o = massa(P2, "cera", .0085, 3, .004, 12); o.location = H; s.cab = o
-        o.data.transform(Matrix.Translation(H)); o.location = (0, 0, 0)
-        o.shape_key_add(name="base"); k = o.shape_key_add(name="derrete")
-        for i, v in enumerate(o.data.vertices):
-            z = v.co.z - H.z
-            if z > .24: k.data[i].co.z = H.z + .24 + (z - .24) * .30
-            c = v.co - H; g = 1 + .10 * max(0, 1 - abs(z - .02) / .12); k.data[i].co.x = H.x + c.x * g; k.data[i].co.y = H.y + c.y * g
-        r.gruda(o, "DEF-head"); s.olhos = []
+        FEL = P2[:-2] + [((.036, -.160, .236), (.068, -.156, .250), .012, .011), ((.068, -.156, .250), (.100, -.140, .234), .011, .009), ((-.036, -.160, .236), (-.068, -.156, .250), .012, .011), ((-.068, -.156, .250), (-.100, -.140, .234), .011, .009)]
+        s.cabs = []
+        for P3 in (P2, FEL):
+            o = massa(P3, "cera", .0085, 3, .004, 12); o.location = H; s.cabs.append(o)
+            o.data.transform(Matrix.Translation(H)); o.location = (0, 0, 0)
+            o.shape_key_add(name="base"); k = o.shape_key_add(name="derrete")
+            for i, v in enumerate(o.data.vertices):
+                z = v.co.z - H.z
+                if z > .24: k.data[i].co.z = H.z + .24 + (z - .24) * .30
+                c = v.co - H; g = 1 + .10 * max(0, 1 - abs(z - .02) / .12); k.data[i].co.x = H.x + c.x * g; k.data[i].co.y = H.y + c.y * g
+            r.gruda(o, "DEF-head")
+        s.feliz(False); s.olhos = []
         for sx in (-1, 1):
             e = massa([((0, 0, 0), (.030, .017, .037))], "olho", .004, 2); g = massa([((0, 0, 0), (.0068,) * 3)], "brilho", .0025, 1); s.olhos.append((e, g, Vector((sx * .066, -.166, .168)) + H))
         b = massa([((-.020, 0, 0), (.020, 0, -.002), .0055, .0055)], "olho", .003, 1); s.boca = (b, Vector((0, -.178, .078)) + H)
+        b2 = massa([((-.040, .006, .014), (-.018, 0, -.002), .0055, .006), ((-.018, 0, -.002), (.018, 0, -.002), .006, .006), ((.018, 0, -.002), (.040, .006, .014), .006, .0055)], "olho", .003, 1)
+        s.bocas = [s.boca, (b2, Vector((0, -.189, .082)) + H)]; s.feliz(False)
         s.pav = massa([((0, 0, -.03), (.004, 0, .035), .009, .008), ((.004, 0, .035), (.016, 0, .062), .008, .006)], "preto", .004, 1)
         s.fogo = torno([(0, 0), (.020, .012), (.032, .035), (.035, .058), (.029, .092), (.018, .128), (.008, .160), (0, .185)], "chama", 24); s.fogo.visible_shadow = False
         l = bpy.data.lights.new("chama", "POINT"); l.color = (1, .50, .17); l.shadow_soft_size = .07; s.luz = bpy.data.objects.new("chama", l); C.collection.objects.link(s.luz)
         l = bpy.data.lights.new("enche", "SPOT"); l.shadow_soft_size = .5; l.spot_size = .75; l.spot_blend = 1; s.enche = bpy.data.objects.new("enche", l); C.collection.objects.link(s.enche)
         s.E = .74; s.r.o.scale = (s.E,) * 3; s.passos = {c: s.r.passo(c) * 1 for c in ("Crouch_Fwd_Loop", "Jog_Fwd_Loop", "Sprint_Loop", "Walk_Loop")}; print("passos", s.passos)
         s.ult = None
+    def feliz(s, sim):
+        s.cab = s.cabs[1 if sim else 0]; s.cabs[0].hide_render = bool(sim); s.cabs[1].hide_render = not sim
+        if hasattr(s, "bocas"): s.boca = s.bocas[1 if sim else 0]; s.bocas[0][0].hide_render = bool(sim); s.bocas[1][0].hide_render = not sim
     def poe(s, t, loc, rot, derrete, vida, pisca=1.0, vel=0.0, medo=0.0, brasa=0.0):
         """Depois da pose: chama, olhos, boca. vida 0..1 = força da chama; vel = m/s (a chama deita)."""
         s.r.o.location = loc; s.r.o.rotation_euler = (0, 0, rot); C.view_layer.update()

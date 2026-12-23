@@ -127,5 +127,7 @@ def principal():
     for i in q:
         f = f"{pasta}/{i:05d}.png"
         if os.path.exists(f): continue
-        t0 = time.time(); quadro(G, i / FPS); C.view_layer.update(); a = time.time(); S.render.filepath = f; bpy.ops.render.render(write_still=True); print("q", i, round(a - t0, 2), round(time.time() - a, 2), flush=True)
+        t0 = time.time(); 
+        if quadro(G, i / FPS) is False: continue
+        C.view_layer.update(); a = time.time(); S.render.filepath = f; bpy.ops.render.render(write_still=True); print("q", i, round(a - t0, 2), round(time.time() - a, 2), flush=True)
 if __name__ == "__main__": principal()
