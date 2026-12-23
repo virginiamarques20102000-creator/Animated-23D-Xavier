@@ -34337,8 +34337,8 @@ var WebGLRenderer = class {
 };
 
 // ../motoboy/cena/dados.js
-var T = { "buz0": 0, "moto0": 0, "a1": [0, 4.97], "volta": 5.02, "a2": [5.32, 8.74], "a3": [8.84, 10.75], "frita": 10.2, "s1": [11.54, 15.23], "b_s1": 11.54, "moto1": 15.35, "a4": [15.35, 19.18], "x1": [19.3, 21], "porta": 21.03, "a5": [21.25, 24.16], "capi": 22.51, "capi2": 24.16, "a6": [24.61, 26.65], "p1": [26.75, 29.77], "moto2": 29.89, "a7": [29.89, 32.09], "lomba": 32.24, "pum": 32.69, "p2": [34.09, 36.39], "a8": [36.64, 39.26], "perde": 39.26, "a9": [39.41, 42.53], "c1": [42.68, 44.93], "a10": [45.05, 47.12], "bate": 46.41, "a11": [47.29, 50.1], "buz1": 50.25, "s2": [50.31, 54.63], "b_s2": 50.31, "a12": [54.75, 58.33], "ped0": 55.09, "ped1": 55.39, "ped2": 55.69, "ped3": 55.99, "ped4": 56.29, "ped5": 56.59, "ped6": 56.89, "vid": 56.66, "vid2": 58.13, "buz2": 58.41, "s3": [58.62, 63.03], "b_s3": 58.62, "c2": [63.15, 65], "a13": [65.3, 67.85], "para": 66.38, "gri": 67.95, "p3": [69.05, 70.65], "a14": [70.85, 71.27], "moto3": 71.22, "fim": 71.99, "cortes": [5.32, 15.35, 21.25, 24.61, 39.41, 47.29, 50.31, 69.05] };
-var LIPS = { "a1": [[0, "B"], [0.06, "G"], [0.11, "B"], [0.25, "F"], [0.32, "B"], [0.39, "F"], [0.6, "X"], [0.76, "B"], [0.87, "E"], [0.94, "A"], [1.02, "B"], [1.64, "A"], [1.71, "F"], [1.78, "A"], [1.91, "E"], [2.09, "B"], [2.3, "D"], [2.37, "A"], [2.45, "E"], [2.62, "B"], [2.69, "C"], [2.76, "B"], [2.83, "A"], [2.91, "B"], [3.09, "C"], [3.16, "B"], [3.44, "X"], [3.57, "B"], [3.61, "H"], [3.65, "C"], [3.86, "H"], [3.93, "B"], [4.07, "A"], [4.2, "F"], [4.47, "A"], [4.54, "E"], [4.61, "A"], [4.69, "B"], [4.75, "F"], [5.02, "X"]], "a2": [[5.32, "F"], [5.54, "B"], [5.68, "F"], [5.82, "A"], [5.9, "B"], [6.08, "E"], [6.22, "A"], [6.3, "E"], [6.35, "F"], [6.4, "A"], [6.48, "C"], [6.53, "E"], [6.72, "C"], [6.87, "B"], [7.26, "F"], [7.33, "C"], [7.47, "B"], [7.61, "X"], [7.79, "B"], [8.11, "F"], [8.18, "B"], [8.32, "C"], [8.53, "E"], [8.6, "B"], [8.81, "X"]], "a3": [[8.84, "X"], [8.94, "B"], [9.1, "C"], [9.31, "A"], [9.39, "C"], [9.56, "B"], [9.84, "X"], [10.1, "B"], [10.25, "G"], [10.32, "C"], [10.53, "B"], [10.81, "X"]], "s1": [[11.538, "B"], [11.588, "C"], [11.988, "B"], [12.048, "C"], [12.298, "B"], [12.358, "D"], [12.448, "B"], [12.508, "D"], [12.908, "B"], [12.968, "E"], [13.068, "B"], [13.128, "F"], [13.488, "B"], [13.548, "B"], [13.628, "B"], [13.688, "D"], [13.788, "B"], [13.848, "C"], [15, "B"], [15.06, "F"], [15.23, "X"]], "a4": [[15.348, "B"], [15.468, "A"], [15.558, "B"], [15.648, "F"], [15.718, "B"], [16.208, "X"], [16.408, "B"], [16.468, "F"], [16.518, "A"], [16.668, "D"], [16.758, "B"], [16.898, "F"], [17.038, "B"], [17.528, "X"], [17.718, "B"], [17.778, "E"], [17.838, "B"], [18.048, "E"], [18.158, "A"], [18.178, "B"], [18.258, "A"], [18.338, "F"], [18.478, "D"], [18.618, "B"], [18.898, "F"], [19.248, "X"]], "x1": [[19.298, "B"], [19.358, "G"], [19.418, "C"], [19.488, "B"], [19.628, "C"], [19.768, "G"], [19.838, "A"], [19.918, "E"], [20.138, "B"], [20.278, "E"], [20.438, "B"], [20.508, "A"], [20.568, "B"], [21.068, "X"]], "a5": [[21.248, "B"], [21.288, "A"], [21.328, "C"], [21.438, "H"], [21.508, "E"], [21.588, "F"], [21.788, "B"], [22.038, "A"], [22.118, "C"], [22.178, "B"], [22.238, "C"], [22.308, "F"], [22.378, "A"], [22.448, "B"], [22.518, "A"], [22.578, "B"], [22.678, "G"], [22.748, "C"], [22.818, "B"], [23.028, "X"], [23.168, "B"], [23.228, "C"], [23.278, "H"], [23.348, "C"], [23.558, "B"], [23.628, "C"], [23.698, "B"], [24.048, "F"], [24.188, "B"], [24.258, "X"]], "a6": [[24.608, "B"], [24.658, "C"], [24.708, "B"], [24.778, "F"], [24.848, "A"], [24.928, "B"], [25.008, "F"], [25.078, "A"], [25.208, "B"], [25.248, "G"], [25.288, "B"], [25.358, "F"], [25.638, "B"], [25.858, "F"], [26.108, "C"], [26.178, "B"], [26.318, "G"], [26.388, "F"], [26.668, "B"], [26.738, "X"]], "p1": [[26.748, "X"], [26.848, "E"], [26.988, "B"], [27.058, "F"], [27.338, "C"], [27.478, "B"], [27.828, "C"], [28.038, "B"], [28.108, "C"], [28.178, "A"], [28.258, "B"], [28.408, "F"], [28.688, "E"], [28.758, "A"], [28.878, "F"], [29.048, "B"], [29.468, "E"], [29.608, "F"], [29.818, "X"]], "a7": [[29.888, "B"], [29.948, "F"], [30.078, "D"], [30.148, "B"], [30.358, "C"], [30.568, "B"], [30.638, "X"], [30.878, "B"], [31.218, "C"], [31.288, "E"], [31.358, "F"], [31.428, "B"], [31.568, "A"], [31.648, "C"], [31.728, "A"], [31.808, "E"], [32.018, "B"], [32.158, "X"]], "p2": [[34.088, "B"], [34.118, "A"], [34.198, "D"], [34.308, "E"], [34.378, "F"], [34.658, "B"], [34.728, "A"], [34.838, "C"], [34.898, "E"], [34.948, "A"], [35.068, "B"], [35.118, "C"], [35.158, "B"], [35.508, "C"], [35.578, "A"], [35.688, "C"], [35.768, "B"], [35.838, "E"], [36.048, "F"], [36.118, "B"], [36.468, "X"]], "a8": [[36.638, "B"], [36.688, "C"], [36.878, "B"], [37.018, "A"], [37.098, "C"], [37.218, "F"], [37.428, "A"], [37.508, "B"], [37.898, "G"], [38.038, "F"], [38.408, "B"], [38.698, "F"], [38.908, "B"], [39.328, "X"]], "a9": [[39.408, "X"], [39.508, "B"], [39.628, "G"], [39.768, "B"], [39.908, "F"], [40.048, "B"], [40.118, "C"], [40.328, "B"], [40.538, "X"], [40.708, "B"], [40.978, "C"], [41.048, "A"], [41.128, "E"], [41.258, "B"], [41.398, "C"], [41.468, "B"], [41.658, "A"], [41.738, "B"], [41.878, "F"], [41.978, "E"], [42.018, "H"], [42.228, "B"], [42.298, "F"], [42.508, "B"], [42.578, "X"]], "c1": [[42.678, "E"], [42.928, "C"], [42.998, "B"], [43.138, "E"], [43.278, "F"], [43.418, "B"], [43.478, "C"], [43.738, "F"], [43.878, "A"], [43.958, "C"], [44.028, "E"], [44.238, "C"], [44.308, "B"], [44.658, "A"], [44.748, "B"], [45.068, "X"]], "a10": [[45.048, "B"], [45.198, "H"], [45.408, "C"], [45.548, "B"], [45.918, "A"], [45.988, "C"], [46.098, "F"], [46.238, "A"], [46.318, "H"], [46.478, "B"], [46.548, "A"], [46.628, "B"], [46.698, "C"], [46.908, "B"], [47.188, "X"]], "a11": [[47.288, "X"], [47.418, "B"], [47.488, "H"], [47.688, "B"], [47.758, "F"], [47.898, "B"], [47.968, "E"], [48.038, "G"], [48.108, "E"], [48.178, "B"], [48.388, "A"], [48.468, "B"], [48.568, "X"], [48.818, "B"], [48.888, "A"], [48.948, "B"], [49.008, "A"], [49.068, "C"], [49.158, "B"], [49.228, "A"], [49.308, "B"], [49.388, "F"], [49.458, "C"], [49.528, "E"], [49.598, "B"], [49.738, "E"], [49.878, "F"], [50.088, "B"], [50.158, "X"]], "s2": [[50.308, "B"], [50.358, "D"], [50.468, "B"], [50.528, "C"], [50.638, "B"], [50.698, "F"], [50.848, "B"], [50.908, "E"], [51.088, "B"], [51.148, "B"], [51.248, "B"], [51.308, "F"], [51.458, "X"], [51.798, "B"], [51.858, "D"], [51.968, "B"], [52.028, "D"], [52.308, "B"], [52.368, "E"], [52.558, "B"], [52.618, "B"], [52.668, "B"], [52.728, "F"], [52.888, "X"], [53.108, "B"], [53.168, "E"], [54.3, "B"], [54.36, "D"], [54.63, "X"]], "a12": [[54.748, "C"], [54.818, "B"], [54.878, "F"], [55.088, "G"], [55.158, "F"], [55.228, "B"], [55.298, "A"], [55.378, "C"], [55.528, "B"], [55.598, "A"], [55.678, "F"], [55.728, "B"], [55.778, "C"], [56.038, "E"], [56.088, "F"], [56.268, "B"], [56.338, "X"], [56.458, "B"], [56.538, "A"], [56.638, "C"], [56.688, "B"], [56.738, "C"], [56.808, "B"], [56.878, "C"], [56.948, "E"], [57.088, "B"], [57.398, "C"], [57.458, "D"], [57.528, "C"], [57.738, "B"], [57.878, "C"], [57.948, "B"], [58.018, "A"], [58.098, "F"], [58.248, "B"], [58.388, "X"]], "s3": [[58.615, "B"], [58.665, "D"], [58.775, "B"], [58.835, "C"], [58.945, "B"], [59.005, "F"], [59.155, "B"], [59.215, "E"], [59.395, "B"], [59.455, "B"], [59.555, "B"], [59.615, "F"], [59.765, "X"], [60.105, "B"], [60.165, "D"], [60.275, "B"], [60.335, "D"], [60.615, "B"], [60.675, "E"], [60.865, "B"], [60.925, "B"], [60.975, "B"], [61.035, "F"], [61.195, "X"], [61.415, "B"], [61.475, "E"], [62.7, "B"], [62.76, "D"], [63.03, "X"]], "c2": [[63.145, "B"], [63.185, "A"], [63.215, "B"], [63.785, "C"], [63.925, "B"], [64.135, "E"], [64.275, "B"], [64.485, "D"], [64.555, "C"], [64.625, "F"], [64.765, "B"], [64.905, "F"], [65.045, "X"]], "a13": [[65.295, "B"], [65.425, "C"], [65.495, "B"], [65.565, "C"], [65.705, "B"], [65.845, "X"], [65.985, "B"], [66.245, "F"], [66.315, "C"], [66.385, "F"], [66.595, "B"], [66.665, "X"], [66.955, "B"], [67.005, "C"], [67.045, "D"], [67.395, "B"], [67.465, "A"], [67.565, "H"], [67.675, "E"], [67.745, "F"], [67.885, "B"], [67.955, "X"]], "p3": [[69.045, "B"], [69.075, "A"], [69.195, "D"], [69.375, "B"], [69.445, "F"], [69.725, "B"], [69.905, "C"], [70.025, "B"], [70.165, "D"], [70.415, "C"], [70.485, "B"], [70.725, "X"]], "a14": [[70.845, "B"], [71.025, "E"], [71.165, "F"], [71.305, "X"]] };
+var T = { "buz0": 0, "pi0": 0.25, "pi1": 0.67, "pi2": 1.09, "pi3": 1.51, "pi4": 1.93, "pi5": 2.35, "pi6": 2.77, "pi7": 3.19, "vi0": 2.9, "n1": [0.55, 2.49], "manha": 3.64, "m1": 3.54, "n2": [4.39, 6.38], "estoura": 6.53, "senta": 7.33, "frita": 7.73, "n3": [7.83, 11.31], "ovo": 11.46, "s1": [12, 15.69], "b_s1": 12, "gel": 15.96, "m2": 15.86, "n4": [16.41, 20.71], "abre": 21.01, "x1": [21.31, 23.01], "porta": 23.01, "n5": [23.46, 24.62], "capiv": 25.02, "n6": [25.77, 27.78], "capi": 27.93, "capi2": 28.78, "n7": [28.93, 29.7], "sobe": 30.1, "n8": [30.5, 31.99], "p1": [32.74, 35.76], "n9": [35.96, 36.98], "acel": 37.08, "m3": 36.98, "n10": [38.03, 39.42], "lomba": 38.78, "pum": 39.42, "p2": [41.07, 43.37], "coco": 43.72, "n11": [44.17, 46.77], "entrega": 47.27, "n12": [47.62, 51.58], "c1": [51.68, 53.98], "n13": [54.08, 55.82], "bate": 55.66, "n14": [56.87, 57.47], "audio": 57.97, "n15": [58.17, 61.51], "buz1": 61.61, "s2": [61.85, 66.17], "b_s2": 61.85, "pedras": 66.29, "ped0": 66.39, "ped1": 66.72, "ped2": 67.05, "ped3": 67.38, "ped4": 67.71, "ped5": 68.04, "ped6": 68.37, "ped7": 68.7, "ped8": 69.03, "ped9": 69.36, "ped10": 69.69, "ped11": 70.02, "ped12": 70.35, "ped13": 70.68, "ped14": 71.01, "n16": [66.64, 70.31], "vid": 68.23, "caixa": 69.38, "vid2": 69.88, "paz": 70.61, "c2": [70.76, 72.64], "fone2": 72.99, "n17": [72.99, 77.05], "para": 76.22, "vizinha": 77.2, "n18": [77.4, 80.07], "gri": 80.17, "volta_p": 81.52, "p3": [81.52, 83.12], "n19": [83.27, 83.71], "moto3": 83.66, "n20": [84.71, 85.41], "fim": 86.28, "cortes": [3.64, 15.96, 25.02, 30.1, 47.27, 81.52] };
+var LIPS = { "n1": [[0.55, "B"], [0.63, "C"], [0.84, "B"], [1.11, "G"], [1.32, "B"], [1.4, "A"], [1.53, "C"], [1.58, "B"], [1.62, "F"], [2.04, "B"], [2.11, "A"], [2.19, "C"], [2.35, "B"], [2.56, "X"]], "n2": [[4.39, "B"], [4.58, "C"], [4.65, "B"], [4.79, "C"], [4.86, "F"], [4.93, "B"], [5.21, "X"], [5.47, "B"], [5.53, "F"], [5.65, "B"], [5.72, "A"], [5.84, "B"], [6.01, "F"], [6.15, "D"], [6.22, "F"], [6.43, "B"], [6.5, "X"]], "n3": [[7.83, "B"], [8, "C"], [8.07, "B"], [8.21, "X"], [8.64, "B"], [8.7, "D"], [8.82, "B"], [9.17, "C"], [9.24, "B"], [9.31, "C"], [9.38, "B"], [9.45, "F"], [9.52, "C"], [9.59, "B"], [9.66, "C"], [9.73, "B"], [9.87, "X"], [10.13, "B"], [10.21, "A"], [10.29, "D"], [10.41, "C"], [10.48, "A"], [10.67, "B"], [10.77, "A"], [10.85, "E"], [10.91, "G"], [11.03, "E"], [11.1, "F"], [11.31, "B"], [11.45, "X"]], "s1": [[12, "B"], [12.05, "C"], [12.45, "B"], [12.51, "C"], [12.76, "B"], [12.82, "D"], [12.91, "B"], [12.97, "D"], [13.37, "B"], [13.43, "E"], [13.53, "B"], [13.59, "F"], [13.95, "B"], [14.01, "B"], [14.09, "B"], [14.15, "D"], [14.25, "B"], [14.31, "C"], [15.46, "B"], [15.52, "F"], [15.69, "X"]], "n4": [[16.41, "B"], [16.46, "A"], [16.5, "B"], [16.69, "H"], [16.76, "A"], [16.84, "B"], [17.32, "X"], [17.76, "C"], [17.89, "A"], [17.98, "E"], [18.07, "A"], [18.15, "F"], [18.27, "C"], [18.34, "X"], [18.67, "B"], [18.75, "A"], [18.82, "E"], [18.92, "F"], [18.99, "A"], [19.07, "F"], [19.14, "B"], [19.6, "A"], [19.68, "E"], [19.81, "B"], [20.09, "A"], [20.17, "E"], [20.28, "F"], [20.35, "A"], [20.43, "C"], [20.64, "B"], [20.78, "X"]], "x1": [[21.31, "B"], [21.37, "G"], [21.43, "C"], [21.5, "B"], [21.64, "C"], [21.78, "G"], [21.85, "A"], [21.93, "E"], [22.15, "B"], [22.29, "E"], [22.45, "B"], [22.52, "A"], [22.58, "B"], [23.08, "X"]], "n5": [[23.46, "A"], [23.49, "E"], [23.58, "F"], [23.65, "B"], [23.79, "A"], [23.87, "C"], [23.97, "B"], [24.11, "A"], [24.19, "D"], [24.23, "B"], [24.31, "A"], [24.33, "B"], [24.4, "A"], [24.47, "B"], [24.54, "C"], [24.61, "B"], [24.68, "X"]], "n6": [[25.77, "B"], [25.83, "F"], [25.88, "A"], [25.99, "B"], [26.25, "F"], [26.39, "B"], [26.46, "C"], [26.53, "B"], [26.6, "X"], [27.21, "B"], [27.33, "A"], [27.41, "C"], [27.63, "G"], [27.77, "B"], [27.91, "X"]], "n7": [[28.93, "B"], [28.96, "A"], [29.04, "C"], [29.14, "B"], [29.21, "F"], [29.28, "B"], [29.35, "C"], [29.56, "E"], [29.63, "G"], [29.7, "B"], [29.77, "X"]], "n8": [[30.5, "B"], [30.56, "F"], [30.61, "A"], [30.76, "B"], [30.89, "X"], [31.48, "B"], [31.6, "F"], [31.74, "A"], [31.82, "B"], [32.02, "C"], [32.09, "X"]], "p1": [[32.74, "X"], [32.84, "E"], [32.98, "B"], [33.05, "F"], [33.33, "C"], [33.47, "B"], [33.82, "C"], [34.03, "B"], [34.1, "C"], [34.17, "A"], [34.25, "B"], [34.4, "F"], [34.68, "E"], [34.75, "A"], [34.87, "F"], [35.04, "B"], [35.46, "E"], [35.6, "F"], [35.81, "X"]], "n9": [[35.96, "B"], [36, "A"], [36.03, "E"], [36.14, "F"], [36.42, "B"], [36.49, "G"], [36.63, "B"], [36.7, "C"], [36.98, "B"], [37.05, "X"]], "n10": [[38.03, "B"], [38.08, "F"], [38.12, "A"], [38.27, "B"], [38.69, "C"], [38.75, "A"], [38.83, "D"], [38.94, "A"], [39.02, "F"], [39.17, "A"], [39.25, "F"], [39.42, "B"], [39.56, "X"]], "p2": [[41.07, "B"], [41.1, "A"], [41.18, "D"], [41.29, "E"], [41.36, "F"], [41.64, "B"], [41.71, "A"], [41.82, "C"], [41.88, "E"], [41.93, "A"], [42.05, "B"], [42.1, "C"], [42.14, "B"], [42.49, "C"], [42.56, "A"], [42.67, "C"], [42.75, "B"], [42.82, "E"], [43.03, "F"], [43.1, "B"], [43.45, "X"]], "n11": [[44.17, "B"], [44.23, "C"], [44.35, "B"], [44.84, "G"], [44.91, "F"], [44.98, "A"], [45.06, "F"], [45.29, "B"], [45.76, "X"], [45.98, "B"], [46.04, "A"], [46.09, "B"], [46.15, "E"], [46.27, "F"], [46.34, "B"], [46.41, "E"], [46.48, "F"], [46.76, "B"], [46.97, "X"]], "n12": [[47.62, "B"], [47.87, "C"], [47.94, "B"], [48.22, "C"], [48.36, "X"], [48.85, "A"], [48.93, "H"], [49.07, "C"], [49.14, "B"], [49.21, "C"], [49.35, "B"], [49.42, "E"], [49.7, "B"], [49.91, "X"], [50.3, "B"], [50.37, "A"], [50.44, "B"], [50.53, "G"], [50.6, "A"], [50.68, "F"], [50.74, "H"], [50.94, "B"], [51.01, "A"], [51.18, "B"], [51.25, "G"], [51.45, "B"], [51.66, "X"]], "c1": [[51.68, "B"], [51.75, "E"], [51.95, "C"], [52.02, "B"], [52.16, "E"], [52.3, "F"], [52.44, "C"], [52.78, "B"], [52.85, "H"], [52.92, "C"], [53.06, "B"], [53.2, "F"], [53.27, "C"], [53.34, "B"], [53.48, "E"], [53.55, "B"], [53.69, "A"], [53.92, "B"], [54.12, "X"]], "n13": [[54.08, "B"], [54.14, "D"], [54.2, "F"], [54.41, "A"], [54.49, "B"], [54.68, "F"], [54.75, "E"], [55.03, "B"], [55.1, "F"], [55.8, "B"], [55.87, "X"]], "n14": [[56.87, "B"], [56.93, "G"], [56.98, "B"], [57.26, "A"], [57.38, "B"], [57.49, "X"]], "n15": [[58.17, "C"], [58.23, "A"], [58.28, "C"], [58.36, "B"], [58.5, "C"], [58.57, "B"], [58.85, "X"], [59.18, "B"], [59.24, "H"], [59.29, "D"], [59.36, "H"], [59.43, "B"], [59.5, "F"], [59.57, "C"], [59.64, "D"], [59.78, "F"], [59.92, "B"], [60.06, "C"], [60.27, "B"], [60.34, "F"], [60.55, "B"], [60.76, "A"], [60.84, "E"], [61.22, "B"], [61.29, "F"], [61.57, "X"]], "s2": [[61.846, "B"], [61.896, "D"], [62.006, "B"], [62.066, "C"], [62.176, "B"], [62.236, "F"], [62.386, "B"], [62.446, "E"], [62.626, "B"], [62.686, "B"], [62.786, "B"], [62.846, "F"], [62.996, "X"], [63.336, "B"], [63.396, "D"], [63.506, "B"], [63.566, "D"], [63.846, "B"], [63.906, "E"], [64.096, "B"], [64.156, "B"], [64.206, "B"], [64.266, "F"], [64.426, "X"], [64.646, "B"], [64.706, "E"], [65.84, "B"], [65.9, "D"], [66.17, "X"]], "n16": [[66.636, "B"], [67.096, "A"], [67.176, "C"], [67.276, "A"], [67.426, "F"], [67.476, "B"], [67.656, "C"], [67.936, "B"], [68.006, "C"], [68.216, "B"], [68.356, "C"], [68.566, "F"], [68.706, "B"], [68.846, "E"], [68.916, "F"], [69.126, "B"], [69.266, "C"], [69.336, "D"], [69.546, "B"], [69.616, "A"], [69.696, "C"], [69.876, "F"], [69.946, "B"], [70.086, "E"], [70.156, "F"], [70.296, "B"], [70.366, "C"], [70.506, "A"], [70.646, "X"]], "c2": [[70.756, "B"], [70.816, "A"], [70.866, "E"], [70.926, "F"], [70.976, "B"], [71.216, "C"], [71.286, "B"], [71.416, "C"], [71.626, "B"], [71.766, "E"], [71.906, "B"], [72.116, "D"], [72.186, "C"], [72.256, "F"], [72.396, "B"], [72.606, "F"], [72.676, "X"]], "n17": [[72.986, "B"], [73.116, "C"], [73.306, "E"], [73.356, "F"], [73.536, "B"], [73.626, "A"], [73.706, "F"], [73.906, "B"], [74.186, "F"], [74.326, "C"], [74.396, "F"], [74.606, "A"], [74.716, "B"], [75.066, "X"], [75.196, "B"], [75.296, "G"], [75.366, "X"], [75.616, "B"], [75.736, "C"], [76.016, "B"], [76.496, "F"], [76.696, "C"], [76.766, "G"], [76.836, "C"], [76.906, "F"], [77.116, "X"]], "n18": [[77.396, "B"], [77.686, "A"], [77.766, "C"], [77.936, "B"], [78.076, "G"], [78.286, "X"], [79.026, "B"], [79.096, "C"], [79.376, "B"], [79.446, "A"], [79.526, "H"], [79.716, "C"], [79.786, "A"], [79.866, "F"], [80.006, "B"], [80.216, "X"]], "p3": [[81.516, "B"], [81.546, "A"], [81.666, "D"], [81.846, "B"], [81.916, "F"], [82.196, "B"], [82.376, "C"], [82.496, "B"], [82.636, "D"], [82.886, "C"], [82.956, "B"], [83.196, "X"]], "n19": [[83.266, "X"], [83.276, "B"], [83.306, "A"], [83.386, "B"], [83.426, "E"], [83.536, "F"], [83.606, "C"], [83.746, "B"], [83.816, "X"]], "n20": [[84.706, "B"], [84.736, "A"], [84.826, "E"], [84.866, "B"], [84.906, "C"], [84.976, "B"], [85.116, "A"], [85.206, "C"], [85.316, "B"], [85.386, "G"], [85.596, "X"]] };
 
 // ../../../../../tmp/claude-0/s/130717451166/scratchpad/bld/node_modules/three/examples/jsm/utils/BufferGeometryUtils.js
 function mergeGeometries(geometries, useGroups = false) {
@@ -38844,16 +38844,19 @@ var cos = Math.cos;
 var D = new Object3D();
 var ld = new TextureLoader();
 var CT = {};
-var NOMES = "avenida rua calcadao areia mar morro ceu reboco_a reboco_b reboco_int tijolo concreto piso porta porta_v janela zinco limpo grunge plastico metal couro ferrugem tecido papel pelo azul tenis predio0 predio1 predio2 predio3 gente0 gente1 gente2 gente3 gente4 gente5".split(" ").concat(...[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => [`casa${i}`, `laje${i}`]));
+var NOMES = "avenida rua calcadao areia mar morro ceu reboco_a reboco_b reboco_int tijolo concreto piso porta porta_v janela zinco limpo grunge plastico metal couro ferrugem tecido papel pelo azul tenis predio0 predio1 predio2 predio3 grama loja gente0 gente1 gente2 gente3 gente4 gente5".split(" ").concat(...[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => [`casa${i}`, `laje${i}`]));
 var carrega = async (n) => {
   const t = await ld.loadAsync("real/" + n);
   t.colorSpace = SRGBColorSpace;
   t.wrapS = t.wrapT = RepeatWrapping;
-  t.anisotropy = 4;
+  t.anisotropy = 8;
+  if (!/ceu/.test(n)) t.magFilter = NearestFilter;
   return t;
 };
 await Promise.all(NOMES.map(async (n) => CT[n] = await carrega(n + ".jpg")));
 CT.folha = await carrega("folha.png");
+CT.copa = await carrega("copa.png");
+CT.reflexo = await carrega("reflexo.jpg");
 CT.fumo = await ld.loadAsync("tex/fumo.png");
 var ENV = CT.ceu.clone();
 ENV.mapping = EquirectangularReflectionMapping;
@@ -38910,8 +38913,8 @@ var brilho = (cor, op) => {
   const x = c.getContext("2d"), g = x.createRadialGradient(64, 64, 4, 64, 64, 64);
   g.addColorStop(0, "rgba(255,255,255,1)");
   g.addColorStop(0.16, "rgba(255,252,235,.95)");
-  g.addColorStop(0.3, "rgba(255,240,200,.45)");
-  g.addColorStop(1, "rgba(255,235,190,0)");
+  g.addColorStop(0.3, "rgba(248,248,242,.4)");
+  g.addColorStop(1, "rgba(240,244,246,0)");
   x.fillStyle = g;
   x.fillRect(0, 0, 128, 128);
   return new MeshBasicMaterial({ map: new CanvasTexture(c), transparent: true, opacity: op, color: cor, fog: false, depthWrite: false });
@@ -38921,10 +38924,10 @@ function luzes(C, o = {}) {
   ceu.rotation.y = o.giro ?? 0.4;
   ceu.position.y = -12;
   C.add(ceu);
-  C.fog = new Fog(14209728, o.perto ?? 14, o.longe ?? 210);
-  C.background = new Color(14209728);
-  C.add(new HemisphereLight(15134454, 12101260, 2));
-  const s = new DirectionalLight(16771264, 2.9);
+  C.fog = new Fog(12765904, o.perto ?? 14, o.longe ?? 210);
+  C.background = new Color(12765904);
+  C.add(new HemisphereLight(15265524, 11052702, 2.25));
+  const s = new DirectionalLight(16774890, 2.5);
   s.position.set(-5, 11, -7);
   s.castShadow = true;
   s.shadow.mapSize.set(1536, 1536);
@@ -38932,7 +38935,7 @@ function luzes(C, o = {}) {
   s.shadow.normalBias = 0.02;
   s.shadow.radius = 3;
   C.add(s, s.target);
-  const e = new DirectionalLight(16051424, 0.75);
+  const e = new DirectionalLight(15659252, 0.7);
   e.position.set(2, 3, 8);
   C.add(e);
   return { sol: s, foca(z) {
@@ -39009,6 +39012,15 @@ function carro(cor, bus) {
   }
   return g;
 }
+var sacoG = (r2) => {
+  const g = new SphereGeometry(r2, 14, 10), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i) / r2, y = p.getY(i) / r2, z = p.getZ(i) / r2, a = Math.atan2(z, x), k = 1 + 0.09 * sin(a * 5 + y * 3) + 0.06 * sin(a * 9 - y * 6), bico = y > 0.75 ? 0.45 : 1;
+    p.setXYZ(i, x * r2 * k * bico, Math.max(-0.75, y > 0.75 ? y * 1.15 : y) * r2 * 0.95, z * r2 * k * bico);
+  }
+  g.computeVertexNormals();
+  return g;
+};
 function criaOrla() {
   const C = new Scene(), luz = luzes(C, { perto: 12, longe: 230 }), ch = (w, x, y, m) => {
     const q = new Mesh(new PlaneGeometry(w, 264), m);
@@ -39049,7 +39061,37 @@ function criaOrla() {
   sol.position.set(-14, 112, 330);
   sol.rotation.y = PI;
   C.add(sol);
-  const NP = 28, PR = [0, 1, 2, 3].map((k) => IM(C, planar(new BoxGeometry(10, 26, 8.6), 0, 0, 0, 13), mat("predio" + k, { side: FrontSide }), NP / 4)), LP = 9.4 * NP, bs = IM(C, planar(new BoxGeometry(10.4, 0.5, 9), 0, 0, 0, 4), mat("concreto"), NP), tr = IM(C, planar(new BoxGeometry(10.3, 3.2, 8.7), 0, 0, 0, 3), mat("zinco", { color: 15789280 }), NP);
+  const NP = 28, PR = [0, 1, 2, 3].map((k) => IM(C, planar(new BoxGeometry(10, 26, 8.6), 0, 0, 0, 13), mat("predio" + k, { side: FrontSide }), NP / 4)), LP = 9.4 * NP, bs = IM(C, planar(new BoxGeometry(10.4, 0.5, 9), 0, 0, 0, 4), mat("concreto"), NP), tr = IM(C, (() => {
+    const g = new BoxGeometry(10.3, 3.3, 9.4), u = g.attributes.uv;
+    return g;
+  })(), mat("loja"), NP);
+  const NT = 20, VAO = 13.2, LT = NT * VAO, tron = IM(C, cil(0.13, 3.4, [0, 1.7, 0], void 0, 7, 0.2), mat("pelo", { rx: 1, ry: 3, color: 11052188 }), NT), copa = IM(C, junta(Array.from({ length: 11 }, (_, i) => new PlaneGeometry(2.9 + 0.9 * h(i, 1), 2.7 + 0.8 * h(i, 2)).rotateX((h(i, 3) - 0.5) * 1.1).rotateY(i * 0.95).translate(1 * sin(i * 2.4), 4.3 + 1.5 * h(i, 5), 1 * cos(i * 2.4)))), mat("copa", { alphaTest: 0.5, side: DoubleSide, color: 15264992 }), NT), cant = IM(C, planar(new BoxGeometry(1.5, 0.3, 4.4), 0, 0, 0, 1.1), mat("grama"), NT), moita = IM(C, junta([0, 1, 2, 3, 4].map((i) => new PlaneGeometry(1.2, 0.95).rotateY(i * 1.3).translate(0.25 * sin(i * 3), 0.55, (i - 2) * 0.85))), mat("copa", { alphaTest: 0.5, side: DoubleSide }), NT), post = IM(C, junta([cil(0.09, 8.2, [0, 4.1, 0], void 0, 8, 0.14), cxg(2.2, 0.08, 0.1, [1, 8.1, 0]), cxg(0.6, 0.12, 0.24, [2, 8.05, 0]), cxg(1.3, 0.09, 0.09, [0, 7.2, 0])]), mat("concreto", { rx: 1, ry: 3 }), NT), lixo = IM(C, junta([cil(0.27, 0.8, [0, 0.4, 0], void 0, 10, 0.22), cil(0.29, 0.06, [0, 0.82, 0], void 0, 10)]), mat("plastico", { color: 6061152 }), NT), sac = IM(C, sacoG(0.34).translate(0, 0.28, 0), mat("plastico", { color: 3816255, rx: 2 }), NT), remen = IM(C, new PlaneGeometry(1.7, 2.6).rotateX(-PI / 2), mat("rua", { color: 10658982, polygonOffset: true, polygonOffsetFactor: -2 }), NT), buei = IM(C, new CircleGeometry(0.36, 14).rotateX(-PI / 2), mat("metal", { color: 6053472, rx: 1.5, polygonOffset: true, polygonOffsetFactor: -3 }), NT), graD = new Mesh(new PlaneGeometry(1.5, 264).rotateX(-PI / 2), mat("grama", { rx: 1.4, ry: 220 }));
+  graD.position.set(11.2, 0.19, 90);
+  graD.receiveShadow = true;
+  C.add(graD);
+  const PK = [12106940, 2895924, 7089196, 4479084, 13948112, 6055e3, 9208952, 3422268].map((c) => {
+    const g = carro(c);
+    C.add(g);
+    return g;
+  }), KIO = [0, 1, 2].map((i) => {
+    const g = new Group();
+    cx(g, 2.4, 2.3, 2.4, 0, 1.15, 0, mat("porta_v"));
+    cx(g, 2.42, 0.8, 1.8, 0, 1.6, 0, 2895924);
+    const t_ = cx(g, 3.6, 0.1, 3.6, 0, 2.45, 0, mat("zinco", { color: [10268840, 12098700, 10266808][i] }));
+    t_.rotation.z = 0.08;
+    for (let q = 0; q < 6; q++) cx(g, 0.2, 0.3, 0.2, -1.35, 1.28, -0.8 + q * 0.32, [10255412, 5010500, 9190452][q % 3]);
+    C.add(g);
+    return g;
+  });
+  {
+    const p = [];
+    for (let q = 0; q < 4; q++) for (let k = 0; k < NT; k++) for (let i = 0; i < 8; i++) for (const u of [i / 8, (i + 1) / 8]) p.push(-6.4 + (q - 1.5) * 0.3, 7.25 - 0.7 * sin(u * PI) - q * 0.04, (k + u) * VAO);
+    const g = new BufferGeometry();
+    g.setAttribute("position", new Float32BufferAttribute(p, 3));
+    const fio = new LineSegments(g, new LineBasicMaterial({ color: 3948612 }));
+    C.add(fio);
+    C.userData.fio = fio;
+  }
   const NC = 22, T1 = IM(C, (() => {
     const g = new CylinderGeometry(0.1, 0.17, 6.4, 9, 6).translate(0, 3.2, 0), p = g.attributes.position;
     for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) + 0.35 * (p.getY(i) / 6.4) ** 2);
@@ -39100,9 +39142,26 @@ function criaOrla() {
       const z = mod(i * 9.4 - d, LP) - 60, sy = 0.62 + 0.55 * h(i, 3), x = -15 - 1.2 * h(i, 4);
       poe(PR[i % 4], Math.floor(i / 4), x, 3.2 + 13 * sy, z, 0, 1, sy, 1);
       poe(bs, i, x, 3.3 + 26 * sy, z);
-      poe(tr, i, x, 1.6, z);
+      poe(tr, i, x + 0.35, 1.65, z);
     }
     [...PR, bs, tr].forEach((p) => p.instanceMatrix.needsUpdate = true);
+    for (let i = 0; i < NT; i++) {
+      const z = mod(i * VAO - d, LT) - 44, s = 0.85 + 0.4 * h(i, 80), l = i % 3 ? 1 : 1e-4;
+      for (const q of [tron, copa]) poe(q, i, -7.6, 0.15, z + 4, i * 1.9, s * (q === copa ? 1 + 0.01 * sin(t * 2 + i) : 1));
+      for (const q of [cant, moita]) poe(q, i, -7.6, 0.12, z + 4, i % 2 ? PI : 0);
+      poe(post, i, -6.4, 0.1, z, 0);
+      poe(lixo, i, -7, 0.16, z - 2.2, i, l);
+      poe(sac, i, -6.5 - 0.5 * h(i, 81), 0.14, z + 1.2 + h(i, 82), i, h(i, 83) < 0.6 ? 0.7 + 0.5 * h(i, 84) : 1e-4);
+      poe(remen, i, (h(i, 85) - 0.5) * 7, 0.012, z + 5, 0.1 * h(i, 86), 0.7 + 0.8 * h(i, 87));
+      poe(buei, i, (h(i, 88) - 0.5) * 8, 0.016, z - 1, i);
+    }
+    for (const q of [tron, copa, cant, moita, post, lixo, sac, remen, buei]) q.instanceMatrix.needsUpdate = true;
+    C.userData.fio.position.z = -mod(d, VAO) - 44;
+    graD.material.map.offset.y = d / 264 * 220;
+    PK.forEach((g, i) => {
+      g.position.set(-4.75, 0, mod(i * 13.2 + 6.5 - d, 105.6) - 20);
+    });
+    KIO.forEach((g, i) => g.position.set(9.4, 0.16, mod(i * 44 + 20 - d, 132) - 24));
     for (let i = 0; i < NC; i++) {
       const z = mod(i * 11 - d, 11 * NC) - 50;
       for (const q of [T1, T2]) poe(q, i, 10.2, 0, z, i * 1.7 + 0.03 * sin(t * 2 + i), 1);
@@ -39112,10 +39171,12 @@ function criaOrla() {
     barr.instanceMatrix.needsUpdate = pau.instanceMatrix.needsUpdate = true;
     CR.forEach((c, i) => {
       c.g.visible = !o.vazio;
+      if (c.x < 0) c.x = Math.max(c.x, -2.3);
       c.g.position.set(c.x, 0.012 * sin(t * 30 + i), mod(c.z - d * 0.45, 100) - 14);
     });
     LB.visible = o.lomba !== void 0;
     LB.position.z = o.lomba ?? 0;
+    barr.visible = pau.visible = !o.semSol;
     sol.scale.setScalar(1 + 0.04 * sin(t * 5));
     bond.position.x = 24 + 5 * sin(t * 0.4);
     bond.position.y = 37 + 4 * sin(t * 0.4);
@@ -39247,6 +39308,63 @@ function criaRua() {
     cx(W, 5.6, 3.2, 3.4, 0, 4.9, 1.8, mat("laje8"), { inteira: 1 });
     cx(W, 5.8, 0.16, 3.7, 0, 3.3, 1.75, br);
   }
+  {
+    const cores = [12895940, 8687772, 10255476, 12103836, 7108724, 10791084], g = new PlaneGeometry(0.62, 0.8, 3, 3), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setZ(i, 0.05 * sin(p.getX(i) * 9 + p.getY(i) * 3));
+    g.computeVertexNormals();
+    for (const [x0, y0, z0, x1, z1, n2] of [[-5.6, 5.4, 9.5, 5.6, 8.6, 11], [-6, 5.9, -8, 6, -10, 12], [-9, 4.1, 11.7, -4, 11.7, 6], [4.2, 4.4, 11.7, 8.8, 11.7, 6]]) for (let i = 0; i < n2; i++) {
+      const u = (i + 0.5) / n2, m = somb(new Mesh(g, mat("tecido", { color: cores[(i * 5 + n2) % 6], side: DoubleSide, rx: 0.8 })));
+      m.position.set(x0 + (x1 - x0) * u, y0 - 0.45 - 0.35 * sin(PI * u), z0 + (z1 - z0) * u);
+      m.scale.set(0.8 + 0.6 * h(i, 90), 0.8 + 0.5 * h(i, 91), 1);
+      m.visible = !(z0 === 9.5);
+      C.add(m);
+    }
+    const vaso = (x, z, s) => {
+      const q = somb(new Mesh(cil(0.17, 0.3, [0, 0.15, 0], void 0, 10, 0.12), mat("tijolo", { color: 12626064 })));
+      q.position.set(x, 0, z);
+      q.scale.setScalar(s);
+      C.add(q);
+      for (let i = 0; i < 4; i++) {
+        const f = somb(new Mesh(new PlaneGeometry(0.62, 0.6), mat("copa", { alphaTest: 0.5, side: DoubleSide })));
+        f.position.set(x, 0.52 * s, z);
+        f.rotation.y = i * 0.8;
+        f.scale.setScalar(s);
+        C.add(f);
+      }
+    };
+    vaso(1.85, 11.6, 1.2);
+    vaso(2.4, 11.65, 0.9);
+    vaso(-3, 11.6, 1.1);
+    vaso(-4.4, 11.6, 1.3);
+    vaso(3, 11.6, 1.4);
+    const saco = mat("plastico", { color: 3816255, rx: 2 }), sg = sacoG(0.3);
+    for (let i = 0; i < 26; i++) {
+      const l = i % 2 ? 1 : -1, q = somb(new Mesh(sg, saco));
+      q.position.set(l * (5.3 + 0.7 * h(i, 92)), 0.24, 7 - i * 2.1);
+      q.scale.setScalar(0.7 + 0.6 * h(i, 94));
+      q.rotation.y = i;
+      C.add(q);
+    }
+    const tj = mat("tijolo");
+    for (let i = 0; i < 4; i++) cx(C, 1.1 - i * 0.12, 0.2, 0.6, 3.9, 0.1 + i * 0.2, 11.2, tj, { esc: 0.9 });
+    const bc = mat("plastico", { color: 10240056 });
+    cx(C, 0.42, 0.34, 0.42, -2.35, 0.17, 11.45, bc);
+    cx(C, 0.42, 0.34, 0.42, -2.3, 0.51, 11.45, mat("plastico", { color: 3955836 }));
+    const mt_ = mat("copa", { alphaTest: 0.5, side: DoubleSide });
+    for (let i = 0; i < 40; i++) {
+      const l = i % 2 ? 1 : -1, q = somb(new Mesh(new PlaneGeometry(1.5, 1.2), mt_));
+      q.position.set(l * (7 + 0.8 * h(i, 95)), i % 5 ? 0.45 : 3.6 + 2 * h(i, 97), 8 - i * 1.6);
+      q.rotation.y = h(i, 96) * 3;
+      q.scale.setScalar(0.6 + 0.9 * h(i, 98));
+      C.add(q);
+    }
+    for (const [x, z, c, r2] of [[5, 3.5, 10265768, 0], [-5.05, -8, 7091248, PI], [5, -19, 3424332, 0]]) {
+      const g_ = carro(c);
+      g_.position.set(x, 0, z);
+      g_.rotation.y = r2;
+      C.add(g_);
+    }
+  }
   const NS = 46, gp = new IcosahedronGeometry(0.11, 2);
   {
     const p = gp.attributes.position;
@@ -39347,7 +39465,7 @@ var PECA = (() => {
   const bau = junta([cxg(0.5, 0.46, 0.46, [0, 1.2, -0.42]), cxg(0.52, 0.05, 0.48, [0, 1.43, -0.42])]), fita = junta([cxg(0.505, 0.05, 0.465, [0, 1.33, -0.42]), ...E.map((s) => cxg(0.03, 0.47, 0.467, [s * 0.15, 1.2, -0.42]))]);
   return { roda, tinta, pret, plas, cromo, quadro, farol, verm, lar, placa, esp, bau, fita };
 })();
-var MTM = (cor) => ({ tinta: mat("limpo", { color: cor, env: 0.08, rx: 1.6 }), pret: mat("couro", { color: 9211024, rx: 2.5 }), plas: mat("plastico", { color: 3158582, rx: 2 }), cromo: mat("metal", { env: 0.4, rx: 2 }), quadro: mat("ferrugem", { color: 5920852 }), borr: mat("plastico", { color: 3816252, rx: 4, ry: 1 }), farol: mat("metal", { env: 0.45, color: 16776688, emissive: 3684400 }), verm: mat("plastico", { color: 11544608, env: 0.15, emissive: 2097152 }), lar: mat("plastico", { color: 13662248 }), placa: mat("grunge", { color: 13948112 }), esp: new MeshBasicMaterial({ map: CT.ceu, color: 13687004 }), bau: mat("tecido", { color: 2901096, rx: 2 }), fita: mat("tecido", { color: 13152336 }) });
+var MTM = (cor) => ({ tinta: mat("grunge", { color: cor, env: 0.05, rx: 1.3 }), pret: mat("couro", { color: 9211024, rx: 2.5 }), plas: mat("plastico", { color: 3158582, rx: 2 }), cromo: mat("metal", { env: 0.16, rx: 2, color: 10132896 }), quadro: mat("ferrugem", { color: 5920852 }), borr: mat("plastico", { color: 3816252, rx: 4, ry: 1 }), farol: mat("metal", { env: 0.3, color: 12106420 }), verm: mat("plastico", { color: 11544608, env: 0.15, emissive: 2097152 }), lar: mat("plastico", { color: 13662248 }), placa: mat("grunge", { color: 13948112 }), esp: new MeshBasicMaterial({ map: CT.reflexo, color: 14212316 }), bau: mat("tecido", { color: 2901096, rx: 2 }), fita: mat("tecido", { color: 13152336 }) });
 function criaMotoca(cor = 11020320) {
   const R = new Group(), G = new Group(), M = MTM(cor);
   R.add(G);
@@ -39375,7 +39493,76 @@ function criaMotoca(cor = 11020320) {
   add(PECA.bau, M.bau, bau);
   add(PECA.fita, M.fita, bau);
   G.add(bau);
-  return { R, G, rodas, bau };
+  const cel = new Group(), tl = document.createElement("canvas");
+  tl.width = 72;
+  tl.height = 128;
+  {
+    const x = tl.getContext("2d");
+    x.fillStyle = "#c4ccc4";
+    x.fillRect(0, 0, 72, 128);
+    x.fillStyle = "#a8b8a0";
+    x.fillRect(0, 60, 26, 30);
+    x.strokeStyle = "#eceeea";
+    for (const [a, b, c, d, w] of [[0, 30, 72, 46, 5], [0, 96, 72, 84, 5], [20, 0, 30, 128, 4], [54, 0, 48, 128, 6]]) {
+      x.lineWidth = w;
+      x.beginPath();
+      x.moveTo(a, b);
+      x.lineTo(c, d);
+      x.stroke();
+    }
+    x.strokeStyle = "#3468b8";
+    x.lineWidth = 6;
+    x.beginPath();
+    x.moveTo(50, 112);
+    x.lineTo(51, 88);
+    x.lineTo(25, 92);
+    x.lineTo(22, 36);
+    x.lineTo(23, 8);
+    x.stroke();
+    x.fillStyle = "#c04838";
+    x.beginPath();
+    x.arc(23, 12, 7, 0, 7);
+    x.fill();
+    x.fillStyle = "#3c4448";
+    x.fillRect(0, 116, 72, 12);
+  }
+  const tt = new CanvasTexture(tl);
+  tt.colorSpace = SRGBColorSpace;
+  tt.magFilter = NearestFilter;
+  cx(cel, 0.088, 0.168, 0.016, 0, 0, 0, 2105636);
+  const tq = new Mesh(new PlaneGeometry(0.076, 0.15), new MeshBasicMaterial({ map: tt }));
+  tq.position.z = 85e-4;
+  cel.add(tq);
+  cx(cel, 0.02, 0.1, 0.02, 0, -0.1, -0.012, 3158582);
+  cel.rotation.set(-0.95, PI, 0, "YXZ");
+  cel.position.set(-0.175, 1.215, 0.985);
+  G.add(cel);
+  const terco = new Group(), cta = mat("plastico", { color: 8146996, env: 0.1 }), bg = new SphereGeometry(75e-4, 6, 5);
+  for (let i = 0; i < 20; i++) {
+    const a = i / 20 * 2 * PI, q = new Mesh(bg, cta);
+    q.position.set(0.032 * sin(a), -0.075 + 0.075 * cos(a), 0.012 * sin(a * 2));
+    terco.add(q);
+  }
+  cx(terco, 8e-3, 0.055, 6e-3, 0, -0.19, 0, 9201728);
+  cx(terco, 0.034, 8e-3, 6e-3, 0, -0.18, 0, 9201728);
+  terco.position.set(0.27, 1.27, 0.985);
+  G.add(terco);
+  const fitas = [11027520, 12626e3, 5012636].map((c, i) => {
+    const g = new PlaneGeometry(0.012, 0.17, 1, 4).translate(0, -0.085, 0), q = new Mesh(g, mat("tecido", { color: c, side: DoubleSide }));
+    q.position.set(-0.262 - i * 8e-3, 1.22, 0.985);
+    G.add(q);
+    return q;
+  });
+  for (const [x, z, c, r2] of [[0.05, 0.6, 13157560, 0.3], [-0.06, 0.68, 3955836, -0.4], [0.03, 0.82, 12097600, 0.1]]) {
+    const q = new Mesh(new CircleGeometry(0.026, 10), mat("grunge", { color: c, polygonOffset: true, polygonOffsetFactor: -4 }));
+    q.rotation.set(-PI / 2 + 0.1, 0, r2);
+    q.position.set(x, 1.074, z);
+    G.add(q);
+  }
+  return { R, G, rodas, bau, balanca(t, k = 1) {
+    terco.rotation.set(-0.25 * k + 0.12 * sin(t * 5.1), 0, 0.2 * sin(t * 3.7));
+    fitas.forEach((f, i) => f.rotation.set(-0.9 * k + 0.35 * sin(t * 13 + i * 2), 0, 0.25 * sin(t * 9 + i)));
+  } };
 }
 function criaBonde(C, n) {
   const M = MTM(16777215), rod = (k) => junta([0, 1.32].map((z) => PECA.roda[k].clone().translate(0, 0.33, z))), L = [];
@@ -39398,7 +39585,7 @@ function criaBonde(C, n) {
   add(PECA.verm, M.verm);
   add(PECA.bau, mat("tecido", { rx: 2 }), (i) => [3428460, 9188400, 3948098, 10255416, 3957840][Math.floor(h(i, 43) * 5)]);
   add(PECA.fita, mat("tecido", { color: 12632248 }));
-  const MC = L.slice(), ca = capacete(16777215), gc = junta(ca.userData.casco), cap = add(gc, mat("limpo", { env: 0.06, side: DoubleSide }), (i) => [10499120, 2763566, 13684940, 3955848, 12098624, 7369848][Math.floor(h(i, 41) * 6)]), vis = add(ca.userData.visor, mat("plastico", { color: 1843752, env: 0.4, side: DoubleSide })), E = new Object3D(), Q2 = new Matrix4();
+  const MC = L.slice(), ca = capacete(16777215), gc = junta(ca.userData.casco), cap = add(gc, mat("grunge", { env: 0.03, side: DoubleSide }), (i) => [10499120, 2763566, 13684940, 3955848, 12098624, 7369848][Math.floor(h(i, 41) * 6)]), vis = add(ca.userData.visor, mat("plastico", { color: 1843752, env: 0.4, side: DoubleSide })), E = new Object3D(), Q2 = new Matrix4();
   return { ver(v) {
     L.forEach((q) => q.visible = v);
   }, poe(i, x, y, z, yaw, yc, zc, s, cy = 0) {
@@ -39424,7 +39611,7 @@ function capacete(cor, faixa, aberto) {
     casco.pop();
     casco[2] = casca(PI * 0.62, PI * 0.12, 1.12, 2 * PI - 2.24);
   }
-  G.add(new Mesh(junta(casco), mat("limpo", { color: cor, env: 0.05, side: DoubleSide, rx: 2 })));
+  G.add(new Mesh(junta(casco), mat("grunge", { color: cor, env: 0.02, side: DoubleSide, rx: 2 })));
   if (faixa !== void 0) {
     const f = new Mesh(new SphereGeometry(r2 * 1.005, 6, 14, PI / 2 - 0.16, 0.32, 0, PI * 0.34).scale(...esc), mat("limpo", { color: faixa, side: DoubleSide })), f2 = new Mesh(new SphereGeometry(r2 * 1.005, 6, 16, -PI / 2 - 0.16, 0.32, 0, PI * 0.7).scale(...esc), f.material);
     G.add(f, f2);
@@ -39556,7 +39743,7 @@ function criaGeladeira() {
     const m = cx(P, 0.08, 0.08, 0.015, -0.25 - 0.13 * i, 1.55 + 0.1 * (i % 2), 0.042, [10502200, 12623936, 5277784, 4483216][i]);
     m.rotation.z = i;
   }
-  const l = new PointLight(15003892, 0.8, 3);
+  const l = new PointLight(15003892, 0.3, 3);
   l.position.set(0, 1.7, 0.9);
   G.add(l);
   const N = 40, nv = IM(G, new IcosahedronGeometry(9e-3, 1), new MeshBasicMaterial({ color: 15791348 }), N);
@@ -39705,6 +39892,28 @@ async function vesteReal(P, nome) {
     else if (/sapato/.test(n)) await p\u00F5e("tenis.jpg");
   }
 }
+function criaVisor() {
+  const G = new Group(), f = new Shape(), b = new Path();
+  f.moveTo(-0.2, -0.2);
+  f.lineTo(0.2, -0.2);
+  f.lineTo(0.2, 0.2);
+  f.lineTo(-0.2, 0.2);
+  for (let i = 0; i <= 44; i++) {
+    const a = i / 44 * 2 * PI, c = cos(a), q = sin(a), e = 0.62, x = 0.052 * Math.sign(c) * Math.abs(c) ** e, y = 0.012 + (q > 0 ? 0.0655 : 0.11) * Math.sign(q) * Math.abs(q) ** e;
+    i ? b.lineTo(x, y) : b.moveTo(x, y);
+  }
+  f.holes.push(b);
+  const g = new ShapeGeometry(f), u = g.attributes.uv;
+  for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 14, u.getY(i) * 14);
+  const m = new Mesh(g, new MeshBasicMaterial({ map: CT.tecido, color: 2500394, fog: false, depthTest: false }));
+  m.position.z = -0.1;
+  m.renderOrder = 50;
+  const r2 = new Mesh(new TubeGeometry(new CatmullRomCurve3(b.getPoints().map((p) => V32(p.x, p.y, 0))), 60, 13e-4, 4), new MeshBasicMaterial({ color: 5000784, fog: false, depthTest: false }));
+  r2.position.z = -0.1;
+  r2.renderOrder = 51;
+  G.add(m, r2);
+  return G;
+}
 
 // ../motoboy/src/filme.js
 var V33 = (x, y, z) => new Vector3(x, y, z);
@@ -39731,9 +39940,9 @@ var pos = criaPos(r, RW, RH, { bloom: 0.22, limiar: 0.85 });
   const u = pos.fin.uniforms;
   u.ca.value = 0;
   u.barril.value = 0;
-  u.contraste.value = 1.08;
+  u.contraste.value = 1.06;
   u.grao.value = 0.012;
-  u.niveis.value = 64;
+  u.niveis.value = 40;
 }
 var chic = new ShaderPass({
   uniforms: { tDiffuse: { value: null }, dx: { value: 0 }, bl: { value: 0 } },
@@ -39814,6 +40023,13 @@ var GOTAS = Array.from({ length: 14 }, (_, i) => {
   return q;
 });
 var gG = new Group();
+{
+  so.grupo.updateMatrixWorld(true);
+  const c = so.wp("head"), q = new Mesh(new SphereGeometry(0.1, 18, 10, 0, 2 * PI2, 0, PI2 * 0.5).scale(0.9, 1.08, 1.1).rotateX(-0.42), mat("pelo", { color: 2892832, rx: 2 }));
+  q.position.set(c.x, c.y + 0.054, c.z - 3e-3);
+  so.grupo.add(q);
+  so.ossos.head.attach(q);
+}
 gG.add(...GOTAS);
 prende(so, Bso, gG, 0, 0);
 var suor = (t) => GOTAS.forEach((q, i) => {
@@ -39826,9 +40042,11 @@ var limpa = () => {
     q.grupo.visible = false;
     q.rosto({});
   }
+  VIS.on = false;
   mt.ossos.head.scale.setScalar(1);
   [TEL.G, BOLSA, OVO, LENCO, PAPEL].forEach((q) => q.visible = false);
 };
+var VIS = criaVisor();
 var TEL = criaTela();
 var BOLSA = new Group();
 var OVO = new Group();
@@ -39883,6 +40101,7 @@ var moto = (cena, x, z, ry = 0, o = {}) => {
   COCO.visible = !!o.coco;
   BAFO.m.visible = !!o.bafo;
   VAPOR.m.visible = !!o.vapor;
+  MT.balanca(o.t ?? 0, (o.roda ?? 16) > 4 ? 1 : 0);
   MT.R.updateMatrixWorld(true);
 };
 var senta = (q, o = {}) => {
@@ -39901,6 +40120,7 @@ var guia = (q, o = {}) => {
   q.dedos(0.8);
 };
 var pov = (o = {}) => {
+  VIS.on = true;
   if (mt.grupo.visible && Math.abs(o.yaw ?? 0) < 1.2) mt.ossos.head.scale.setScalar(1e-3);
   const y = o.yaw ?? 0, p = (o.pitch ?? -0.3) - 0.1;
   cam.fov = o.fov ?? 74;
@@ -39973,70 +40193,63 @@ var fonePOV = (t, modo, n, o = {}) => {
   mt.mao("r", naTela((o.x ?? 0) + 0.02, (o.y ?? -0.035) - 0.15, -0.355), V33(-0.6, -1, 0).applyQuaternion(cam.quaternion), V33(-0.25, 1, 0.05).normalize().applyQuaternion(cam.quaternion), V33(-0.5, 0, 0.85).normalize().applyQuaternion(cam.quaternion));
   mt.dedos(0.35, "r");
 };
-cena_(0, 1.9, RU.cena, "R", (t, u) => {
+var VEL = 13;
+cena_(0, 2.25, RU.cena, "R", (t, u) => {
   rua(t, { pedras: 1, marcas: 0.5, foco: 6 });
-  const dz = -5 + 6.2 * u;
-  bonde(t, { dz });
+  const dz = 2 * u;
+  bonde(t, { dz: 0 });
   janela(t);
   moto(RU.cena, 0, 1 + dz, 0, { t });
   guia(mt);
-  pov({ pitch: -0.13 + bal(t), yaw: bal(t * 1.3, 2), fov: 78 });
+  const g = rampa(t, 0.9, 1.35) * (1 - rampa(t, 1.75, 2.15));
+  pov({ pitch: -0.12 + bal(t), yaw: bal(t * 1.3, 2) + 0.75 * g, fov: 76 });
 });
-cena_(1.9, 3.35, RU.cena, "R", (t, u) => {
+cena_(2.25, T.manha, RU.cena, "R", (t, u) => {
   rua(t, { pedras: 1, marcas: 0.6, foco: 2 });
   bonde(t);
   moto(RU.cena, 0, 1, 0, { t });
   guia(mt);
-  mt.rosto({ boca: 0.5 });
   cam.fov = 58;
-  cam.position.set(1.8 - 1.6 * u, 6.2 + 1.2 * u, 11);
+  cam.position.set(1.6 - 0.8 * u, 5.6 + 0.8 * u, 10.6);
   cam.lookAt(0, 0.6, -8);
 });
-cena_(3.35, I("a2") - 0.2, RU.cena, "R", (t, u) => {
-  rua(t, { pedras: 1, marcas: 0.7, foco: 2 });
-  bonde(t, { olha: [0, 12] });
-  moto(RU.cena, 0, 1, 0, { t });
-  senta(mt, { pose: { ua_e: [0.35, -0.8, 0.6], fa_e: [-0.1, 0.1, 1] } });
-  pov({ pitch: -0.16, fov: 60, y: 0.05 });
-  fonePOV(t, "pede", 0, { y: -0.03 });
-});
-var VEL = 13;
-cena_(I("a2") - 0.2, em("a2", 0.5), OR.cena, "S", (t, u) => {
+cena_(T.manha, em("n2", 0.62), OR.cena, "S", (t, u) => {
   orla(t, t * VEL);
   moto(OR.cena, 0, 0, 0, { t });
   guia(mt);
-  pov({ pitch: 0.04 + bal(t), yaw: -0.05 + bal(t * 1.2, 2), fov: 76 });
+  pov({ pitch: -0.05 + bal(t), yaw: bal(t * 1.2, 2), fov: 76 });
 });
-cena_(em("a2", 0.5), I("a3") - 0.03, OR.cena, "S", (t, u) => {
+cena_(em("n2", 0.62), T.senta, OR.cena, "S", (t, u) => {
   orla(t, 30, { vazio: 1 });
-  const q = t - (O("a2") - 0.35);
+  const q = t - T.estoura;
   TER.G.visible = true;
-  TER.G.position.set(1, 0, 3);
-  TER.G.rotation.y = PI2 - 0.25;
-  TER.quadro(cl(u * 1.4) ** 2, q);
-  cam.fov = 50;
-  cam.position.set(0.6 - 0.5 * u, 1.3, -3.6 + 0.6 * u);
-  cam.lookAt(0.6, 2.3, 3);
-  moto(OR.cena, -1.1, 2.6, 0.5, { t, bau: 1, roda: 0 });
+  TER.G.position.set(1.25 + (q > 0 ? 0.03 * sin2(t * 70) * Math.exp(-q * 5) : 0), 0.1, 4.4);
+  TER.G.rotation.y = PI2 - 0.12;
+  TER.quadro(cl(lin(t, em("n2", 0.62), T.estoura) * 1.05) ** 1.6, q);
+  moto(OR.cena, 0, 0, 0, { t, roda: 0 });
   guia(mt);
-  mt.pose({ ...SENTA, cabeca: [-0.3, 0.8, 0] });
-  if (q > 0) TER.G.position.x += 0.03 * sin2(t * 70) * Math.exp(-q * 5);
+  pov({ pitch: 0.12 + 0.05 * rampa(u, 0.2, 0.7) + (q > 0 ? 0.06 * Math.exp(-q * 6) * sin2(t * 50) : 0) + bal(t, 0.6), yaw: 0.16, fov: 62 });
 });
-cena_(I("a3") - 0.03, T.frita + 0.05, OR.cena, "S", (t, u) => {
-  orla(t, 30, { vazio: 1 });
-  moto(OR.cena, 0, 1, 0.9, { t, roda: 0 });
-  const k = rampa(u, 0.1, 0.62), j = rampa(u, 0.66, 0.8);
+cena_(T.senta, O("n3") - 0.75, OR.cena, "S", (t, u) => {
+  orla(t, 34, { vazio: 1 });
+  moto(OR.cena, 0, 1, 0.9, { t, roda: 0, treme: 0 });
+  const a = I("n3"), k = rampa(t, T.senta, a - 0.1), j = rampa(t, a, a + 0.18), f = t > a + 0.75;
   MT.R.updateMatrixWorld(true);
-  senta(mt, { y: mix(0.55, 0, k) + 0.9 * j, pose: j > 0.1 ? { ua_e: [0.7, 0.7, 0], fa_e: [0.2, 1, 0], ua_d: [-0.7, 0.7, 0], fa_d: [-0.2, 1, 0] } : {} });
+  const grita = { ...fala(LIPS, "n3", t, 2), arregalado: 1.4, sobrancelha_sobe: 1.2, sobrancelha_preocupada: 1 };
+  if (!f) senta(mt, { y: mix(0.4, 0, k) + 0.7 * j * (1 - 0.5 * rampa(t, a + 0.4, a + 0.75)), pose: j > 0.1 ? { ua_e: [0.7, 0.5, 0.1], fa_e: [0.2, 1, 0], ua_d: [-0.7, 0.5, 0.1], fa_d: [-0.2, 1, 0] } : {} });
+  else {
+    poeP(mt, OR.cena, 0.14, 0.07 * pulo(t * 1.4), 2.45, 0.1 + 0.3 * sin2(t * 5));
+    anda(mt, t, 0, 2.2, { peito: [0.2, 0.1 * sin2(t * 9), 0], ua_e: [0.45, -0.8, -0.35], fa_e: [-0.2, -0.75, -0.5], ua_d: [-0.45, -0.8, -0.35], fa_d: [0.2, -0.75, -0.5] });
+  }
   VAPOR.m.visible = k > 0.95;
   VAPOR.m.position.set(0, 0.85, 0.1);
-  VAPOR.quadro(t, { vel: 1.6 });
-  mt.rosto(j > 0 ? { boca: 1, arregalado: 1.8, sobrancelha_sobe: 1.6 } : { sorriso: 0.5 });
+  VAPOR.quadro(t, { vel: 1.4 });
+  mt.rosto(t > a - 0.05 ? grita : {});
   cam.fov = 46;
-  cam.position.set(0.9, 1.4, 5.4);
-  cam.lookAt(0.2, 1.25 + 0.35 * j, 1.1);
+  cam.position.set(0.9, 1.45, 5.6);
+  cam.lookAt(0.35, 1.1, 1.1);
 });
-cena_(T.frita + 0.05, I("s1") - 0.05, OR.cena, "S", (t, u) => {
+cena_(O("n3") - 0.75, I("s1") - 0.05, OR.cena, "S", (t, u) => {
   orla(t, 30, { vazio: 1 });
   moto(OR.cena, 0, 1, 0, { t, roda: 0 });
   cam.fov = 44;
@@ -40070,8 +40283,8 @@ cena_(em("s1", 0.36), em("s1", 0.68), OR.cena, "S", (t, u) => {
   cam.position.set(3.4 + 0.8 * u, 1.5, -1.5 + 1.5 * u);
   cam.lookAt(11, 3.4, 26);
 });
-cena_(em("s1", 0.68), I("a4") - 0.04, OR.cena, "S", (t, u) => {
-  orla(t, t * VEL);
+cena_(em("s1", 0.68), T.gel, OR.cena, "S", (t, u) => {
+  orla(t, t * VEL, { semSol: 1 });
   moto(OR.cena, 0, 0, 0, { t, bau: 1, rola: 0.12 * sin2(t * 3.4) });
   guia(mt);
   mt.rosto(s1(t));
@@ -40090,7 +40303,7 @@ var sogra = (t, id) => {
   vo.rosto(id ? fala(LIPS, id, t, 1.8) : { sorriso: 1 });
   GEL.neve(t);
 };
-cena_(I("a4") - 0.04, em("a4", 0.52), OR.cena, "S", (t, u) => {
+cena_(T.gel, em("n4", 0.62), OR.cena, "S", (t, u) => {
   orla(t, t * VEL);
   OR.CR.forEach((c) => c.g.visible = c === OR.CR[1]);
   moto(OR.cena, 0, 0, 0, { t, gel: 1, rola: 0.08 * sin2(t * 4) });
@@ -40101,23 +40314,29 @@ cena_(I("a4") - 0.04, em("a4", 0.52), OR.cena, "S", (t, u) => {
   cam.position.set(3.9 - 0.7 * u, 1.5, 3.4 - 1.4 * u);
   cam.lookAt(0, 1.6, 0.1);
 });
-cena_(em("a4", 0.52), T.porta + 0.32, OR.cena, "S", (t, u) => {
+cena_(em("n4", 0.62), T.porta + 0.3, OR.cena, "S", (t, u) => {
   orla(t, t * VEL);
   OR.CR.forEach((c) => c.g.visible = false);
   moto(OR.cena, 0, 0, 0, { t, gel: 1, rola: 0.05 * sin2(t * 4) });
-  const ab = rampa(t, em("a4", 0.56), em("a4", 0.7)) * (1 - rampa(t, T.porta - 0.02, T.porta + 0.07));
+  const ab = rampa(t, T.abre - 0.1, T.abre + 0.3) * (1 - rampa(t, T.porta - 0.02, T.porta + 0.07));
   GEL.P.rotation.y = 1.9 * ab;
   sogra(t, t > I("x1") - 0.05 ? "x1" : null);
-  cam.fov = 56 - 8 * rampa(t, O("a4"), I("x1"));
+  cam.fov = 56 - 8 * rampa(t, O("n4"), I("x1"));
   cam.position.set(0.25, 2.05, 2.1);
   cam.lookAt(0.1, 2, -0.4);
 });
-cena_(T.porta + 0.32, T.capi + 0.1, OR.cena, "S", (t, u) => {
+cena_(T.porta + 0.3, T.capiv, OR.cena, "S", (t, u) => {
+  orla(t, t * VEL);
+  moto(OR.cena, 0, 0, 0, { t, gel: 1, rola: 0.05 * sin2(t * 4) });
+  guia(mt);
+  pov({ pitch: -0.1 + bal(t), yaw: 0.5 * (1 - rampa(u, 0.05, 0.35)) + bal(t, 2), fov: 74 });
+});
+cena_(T.capiv, T.capi + 0.1, OR.cena, "S", (t, u) => {
   const f = rampa(u, 0, 0.35);
   orla(t, 90 + 6 * f, { vazio: 1 });
   CAP.forEach((c, i) => {
     c.G.visible = true;
-    c.G.position.set(2.1 - 2.6 * u + (i ? 0.75 + i * 0.42 : 0), 0, 3.6 + i % 2 * 0.2);
+    c.G.position.set(2.6 - 3.1 * u + (i ? 0.75 + i * 0.42 : 0), 0, 3.6 + i % 2 * 0.2);
     c.G.rotation.y = -PI2 / 2;
     c.H.rotation.set(0, 0, 0);
     c.anda(t + i, 1);
@@ -40126,7 +40345,7 @@ cena_(T.porta + 0.32, T.capi + 0.1, OR.cena, "S", (t, u) => {
   guia(mt);
   pov({ pitch: -0.2 - 0.12 * Math.sin(PI2 * f), yaw: 0.04, fov: 68 });
 });
-cena_(T.capi + 0.1, I("a6") - 0.05, OR.cena, "S", (t, u) => {
+cena_(T.capi + 0.1, T.sobe, OR.cena, "S", (t, u) => {
   orla(t, 96, { vazio: 1 });
   CAP.forEach((c, i) => {
     c.G.visible = true;
@@ -40136,6 +40355,7 @@ cena_(T.capi + 0.1, I("a6") - 0.05, OR.cena, "S", (t, u) => {
     c.H.rotation.y = i ? 0 : -1.25 * rampa(u, 0, 0.18);
     c.H.rotation.x = i ? 0 : 0.06 * sin2(t * 14) * (u > 0.4 ? 1 : 0);
   });
+  VIS.on = true;
   cam.fov = 40 - 12 * rampa(u, 0.2, 0.9);
   cam.position.set(-0.2, 1.15, 0.7);
   cam.lookAt(-0.28, 0.8, 3.6);
@@ -40146,37 +40366,32 @@ var carona = (t, o = {}) => {
   suor(t);
 };
 var aperto = { triste: 0.8, sobrancelha_preocupada: 1.6, aperta: 0.8 };
-cena_(I("a6") - 0.05, I("p1") - 0.05, OR.cena, "S", (t, u) => {
+cena_(T.sobe, I("p1") - 0.05, OR.cena, "S", (t, u) => {
   orla(t, 130, { vazio: 1 });
-  moto(OR.cena, 0, 1, 0.75, { t, roda: 0 });
+  moto(OR.cena, 0, 0, 0, { t, roda: 0 });
   guia(mt);
-  mt.rosto({ sorriso: 0.4 });
-  const k = rampa(u, 0.35, 0.6);
-  if (k < 0.5) {
-    poeP(so, OR.cena, mix(3, 0.9, rampa(u, 0, 0.45)), 0, 0.6, -1.4);
-    anda(so, t, 0, 1.2, { ua_e: [0.35, -0.85, 0.35], fa_e: [-0.75, -0.25, 0.45], ua_d: [-0.35, -0.85, 0.35], fa_d: [0.75, -0.35, 0.45], peito: [0.35, 0, 0] });
-    suor(t);
-  } else carona(t);
+  poeP(so, OR.cena, mix(4.6, 1.25, rampa(u, 0, 0.72)), 0, 1.9 - 0.4 * u, -PI2 / 2 - 0.35);
+  anda(so, t, 0, u < 0.7 ? 1.25 : 0.25, { ua_e: [0.35, -0.85, 0.35], fa_e: [-0.75, -0.25, 0.45], ua_d: [-0.35, -0.85, 0.35], fa_d: [0.75, -0.35, 0.45], peito: [0.35, 0, 0], cabeca: [-0.2, 0, 0] });
+  suor(t);
   so.rosto(aperto);
-  cam.fov = 46;
-  cam.position.set(1.6, 1.5, 5.8 - 0.3 * u);
-  cam.lookAt(0.2, 1.2, 0.8);
+  pov({ pitch: -0.08 + bal(t, 0.6), yaw: 0.35 + 0.42 * rampa(u, 0, 0.3), fov: 62 });
 });
-cena_(I("p1") - 0.05, I("a7") - 0.05, OR.cena, "S", (t, u) => {
+cena_(I("p1") - 0.05, I("n9") - 0.1, OR.cena, "S", (t, u) => {
   orla(t, 130 + (t - I("p1")) * 9);
   OR.CR.forEach((c) => c.g.visible = false);
   moto(OR.cena, 0, 0, 0, { t });
   carona(t);
   so.rosto({ ...fala(LIPS, "p1", t, 1.5), triste: 0.7, sobrancelha_preocupada: 1.6, arregalado: 0.8 });
-  cam.fov = 48 - 8 * u;
+  VIS.on = true;
+  cam.fov = 52 - 8 * u;
   cam.position.set(0.25, 1.68, 1.35);
   cam.lookAt(so.wp("head").add(V33(0, -0.06, 0)));
 });
-var d0 = I("a7");
-var dist = (t) => 40 * (t - d0) + 6 * (t - d0) ** 2;
+var d0 = I("n9");
+var dist = (t) => 24 * (t - d0) + 6 * (t - d0) ** 2;
 var dL = dist(T.lomba);
 var SOLTA = T.pum;
-cena_(I("a7") - 0.05, T.lomba, OR.cena, "S", (t, u) => {
+cena_(I("n9") - 0.1, T.lomba, OR.cena, "S", (t, u) => {
   orla(t, 170 + dist(t), { lomba: 1.4 + (dL - dist(t)) * 0.62 });
   OR.CR.forEach((c, i) => c.g.visible = i % 2 === 0);
   moto(OR.cena, 0, 0, 0, { t, treme: 0.02, rola: 0.1 * sin2(t * 5) });
@@ -40211,7 +40426,7 @@ cena_(SOLTA + 0.05, I("p2") - 0.05, OR.cena, "S", (t, u) => {
   cam.position.set(2.7, 1.45, 4.3);
   cam.lookAt(0, 1.25, 0.5);
 });
-cena_(I("p2") - 0.05, I("a8") - 0.08, OR.cena, "S", (t, u) => {
+cena_(I("p2") - 0.05, T.coco, OR.cena, "S", (t, u) => {
   orla(t, 420 + (t - I("p2")) * 5);
   OR.CR.forEach((c) => c.g.visible = false);
   moto(OR.cena, 0, 0, 0, { t, bafo: 1 });
@@ -40220,14 +40435,29 @@ cena_(I("p2") - 0.05, I("a8") - 0.08, OR.cena, "S", (t, u) => {
   carona(t, { cabeca: [0.02, 0.05 * sin2(t * 2), 0.1], ua_e: [0.25, -1, 0.2], fa_e: [-0.1, -0.5, 0.8], ua_d: [-0.25, -1, 0.2], fa_d: [0.1, -0.5, 0.8] });
   gG.visible = false;
   so.rosto({ ...fala(LIPS, "p2", t, 1.3), sorriso: 0.7, piscaE: 0.35, piscaD: 0.35 });
-  cam.fov = 46 - 5 * u;
+  VIS.on = true;
+  cam.fov = 50 - 5 * u;
   cam.position.set(0.25, 1.68, 1.35);
   cam.lookAt(so.wp("head").add(V33(0, -0.02, 0)));
 });
 PLANOS.at(-1).fimQ = () => {
   gG.visible = true;
 };
-cena_(I("a8") - 0.08, I("a9") - 0.05, OR.cena, "S", (t, u) => {
+cena_(T.coco, em("n11", 0.42), OR.cena, "S", (t, u) => {
+  orla(t, 470, { vazio: 1 });
+  moto(OR.cena, 0, 1, 2.5, { t, roda: 0, coco: 1, bafo: 1, treme: 0 });
+  COCO.position.set(0, 0.895, -0.05);
+  COCO.scale.setScalar(1.15);
+  BAFO.m.position.set(0, 0.95, -0.05);
+  BAFO.quadro(t, { esp: 0.4, alt: 1.1, tam: 0.5, vel: 0.7 });
+  VIS.on = true;
+  const c = MT.G.localToWorld(V33(0, 0.98, -0.05));
+  cam.fov = 56 - 8 * u;
+  cam.position.copy(MT.R.localToWorld(V33(1 - 0.1 * u, 1.72, -0.5)));
+  cam.lookAt(c);
+  cam.rotateZ(0.04 * sin2(t * 3));
+});
+cena_(em("n11", 0.42), T.entrega, OR.cena, "S", (t, u) => {
   orla(t, 470, { vazio: 1 });
   moto(OR.cena, 0, 1, 2.5, { t, roda: 0, coco: 1, bafo: 1, treme: 0 });
   COCO.position.set(0, 0.895, -0.05);
@@ -40253,13 +40483,14 @@ var bracoBolsa = (t, k = 1) => {
   mt.dedos(0.85, "l");
 };
 var eu2 = (x, z, y = 1.68) => {
+  VIS.on = true;
   poeP(mt, RU.cena, x, 0, z - 0.16, 0);
   mt.pose({ ...PE });
   cam.position.set(x, y, z + 0.06);
 };
-cena_(I("a9") - 0.05, em("a9", 0.72), RU.cena, "R", (t, u) => {
+cena_(T.entrega, em("n12", 0.24), RU.cena, "R", (t, u) => {
   rua(t);
-  const z = 3 + 6.4 * u;
+  const z = 5.2 + 4.2 * u;
   eu2(0.6 + 0.3 * u, z, 1.7 + 0.035 * Math.abs(sin2(t * 7)));
   cam.fov = 66;
   cam.lookAt(0.9, 1.45, 12.5);
@@ -40270,19 +40501,19 @@ var poseCli = (t, o = {}) => {
   cli.pose({ ...PE, cabeca: [-0.05, 0.12 * sin2(t * 8), 0.1 * sin2(t * 5)], ua_e: [0.8, -0.6, 0.05], fa_e: [-0.7, -0.45, 0.25], ua_d: [-0.5, -0.6, 0.6], fa_d: [0.05, 0.75 + 0.2 * sin2(t * 11), 0.65], ...o });
   cli.dedos(0.2);
 };
-cena_(em("a9", 0.72), I("a10") - 0.04, RU.cena, "R", (t, u) => {
-  const ab = rampa(t, em("a9", 0.76), em("a9", 0.92));
+cena_(em("n12", 0.24), I("n13") + 0.25, RU.cena, "R", (t, u) => {
+  const ab = rampa(t, em("n12", 0.3), em("n12", 0.44));
   rua(t, { porta: 1.75 * ab });
   eu2(0.92, 9.95);
   cam.fov = 52 - 5 * u;
   cam.lookAt(0.98, 1.42, 12.2);
   poeP(cli, RU.cena, 1, 0, 12.25 - 0.35 * ab, PI2);
   poseCli(t);
-  cli.rosto({ ...fala(LIPS, "c1", t, 1.8), brava: 0.8, sobrancelha_desce: 0.9 });
+  cli.rosto({ ...fala(LIPS, "c1", t, 1.8), brava: t > I("c1") - 0.1 ? 0.8 : 0.2, arregalado: t > I("c1") ? 0.6 : 0, sobrancelha_desce: 0.9 });
   bracoBolsa(t, 0.9);
 });
-cena_(I("a10") - 0.04, T.bate + 0.55, RU.cena, "R", (t, u) => {
-  const g = rampa(t, I("a10") + 0.2, I("a10") + 0.45), v = rampa(t, I("a10") + 0.5, I("a10") + 0.85), f = rampa(t, T.bate - 0.1, T.bate + 0.02), q = t - T.bate;
+cena_(I("n13") + 0.25, T.bate + 0.55, RU.cena, "R", (t, u) => {
+  const g = rampa(t, I("n13") + 0.35, I("n13") + 0.6), v = rampa(t, I("n13") + 0.75, I("n13") + 1.15), f = rampa(t, T.bate - 0.1, T.bate + 0.02), q = t - T.bate;
   rua(t, { porta: 1.75 * (1 - f) });
   eu2(0.92, 9.95);
   cam.fov = 50;
@@ -40303,17 +40534,17 @@ cena_(I("a10") - 0.04, T.bate + 0.55, RU.cena, "R", (t, u) => {
   }
   BOLSA.visible = f < 1;
 });
-cena_(T.bate + 0.55, em("a11", 0.42), RU.cena, "R", (t, u) => {
+cena_(T.bate + 0.55, T.audio, RU.cena, "R", (t, u) => {
   rua(t);
   poeP(mt, RU.cena, 0.95, 0, 10.3, PI2);
   mt.pose({ ...PE, cabeca: [0.05, 0.1 * sin2(t * 5), 0], ua_e: [0.5, -0.9, 0.2], fa_e: [0.2, -0.9, 0.5], ua_d: [-0.5, -0.9, 0.2], fa_d: [-0.2, -0.9, 0.5] });
   mt.dedos(0.9);
-  mt.rosto({ arregalado: 0.9 + 0.5 * sin2(t * 24), brava: 0.8, sobrancelha_desce: 1, aperta: 0.8 });
+  mt.rosto({ ...fala(LIPS, "n14", t, 1.6), triste: 0.6, sobrancelha_preocupada: 0.9 });
   cam.fov = 38 - 8 * u;
   cam.position.set(0.6, 1.65, 7.3);
   cam.lookAt(0.95, 1.55, 10.3);
 });
-cena_(em("a11", 0.42), O("a11") - 0, RU.cena, "R", (t, u) => {
+cena_(T.audio, O("n15"), RU.cena, "R", (t, u) => {
   rua(t);
   eu2(0.4, 7.5);
   cam.fov = 56;
@@ -40326,7 +40557,7 @@ var heroi = (t, k, dz = 0) => {
   guia(mt, { solta: "r", pose: { ua_d: [-0.5, 0.7, 0.25], fa_d: [-0.05, 1, 0.2 + 0.4 * sin2(t * 13.6)], cabeca: [-0.08, 0.1 * sin2(t * 6.8), 0.1 * sin2(t * 6.8)] } });
   if (k) canta(mt, k, t);
 };
-cena_(O("a11"), em("s2", 0.33), RU.cena, "R", (t, u) => {
+cena_(O("n15"), em("s2", 0.33), RU.cena, "R", (t, u) => {
   rua(t, { foco: 0 });
   const dz = -17 + 15 * u;
   bonde(t, { dz });
@@ -40343,7 +40574,7 @@ cena_(em("s2", 0.33), em("s2", 0.68), RU.cena, "R", (t, u) => {
   cam.position.set(-0.9 + 1.3 * u, 1.45, 5.2);
   cam.lookAt(0, 1.45, 0.8);
 });
-cena_(em("s2", 0.68), I("a12") - 0.04, RU.cena, "R", (t, u) => {
+cena_(em("s2", 0.68), T.pedras, RU.cena, "R", (t, u) => {
   rua(t, { foco: 7 });
   bonde(t);
   janela(t);
@@ -40351,51 +40582,26 @@ cena_(em("s2", 0.68), I("a12") - 0.04, RU.cena, "R", (t, u) => {
   guia(mt);
   pov({ pitch: -0.05 + bal(t), yaw: bal(t * 1.3, 2), fov: 72 - 14 * u });
 });
-var p1_ = T.ped2 - 0.06;
-var p2_ = T.vid - 0.12;
-cena_(I("a12") - 0.04, p1_, RU.cena, "R", (t, u) => {
+cena_(T.pedras, T.vid - 0.35, RU.cena, "R", (t, u) => {
   rua(t, { pedras: 1, marcas: 0.3 * u, foco: 10 });
-  cam.fov = 46;
-  cam.position.set(1.5 - 0.6 * u, 2.6, 5.2);
-  cam.lookAt(-0.2, 4.3, 12);
+  moto(RU.cena, 0, 1.6, 0, { t, roda: 0 });
+  guia(mt);
+  pov({ pitch: -0.02 + 0.2 * rampa(u, 0, 0.5) + bal(t), yaw: 0.12 * sin2(t * 2), fov: 66 });
 });
-cena_(p1_, p2_ + 0.62, RU.cena, "R", (t, u) => {
+cena_(T.vid - 0.35, T.caixa, RU.cena, "R", (t, u) => {
   rua(t, { pedras: 1, marcas: 0.5, quebra: t > T.vid ? t - T.vid : -1, foco: 10 });
   janela(t);
   cam.fov = 34;
   cam.position.set(-1.2, 1.6, 8);
   cam.lookAt(-1.4, 1.55, 12);
 });
-cena_(p2_ + 0.62, O("a12") + 0.08, RU.cena, "R", (t, u) => {
+cena_(T.caixa, T.paz, RU.cena, "R", (t, u) => {
   rua(t, { pedras: 1, marcas: 0.7, quebra: 5, vaza: u > 0.2, foco: 10 });
   cam.fov = 46;
   cam.position.set(-3, 4.4, 6.2);
   cam.lookAt(-1.3, 6.4, 12.4);
 });
-cena_(O("a12") + 0.08, em("s3", 0.36), RU.cena, "R", (t, u) => {
-  rua(t, { pedras: 1, marcas: 0.8, quebra: 5, vaza: 1, foco: 1 });
-  bonde(t);
-  heroi(t, "s3");
-  cam.fov = 56;
-  cam.position.set(2.4 - 1 * u, 3.4 - 0.6 * u, 8);
-  cam.lookAt(0, 1.3, -3);
-});
-cena_(em("s3", 0.36), em("s3", 0.7), RU.cena, "R", (t, u) => {
-  rua(t, { pedras: 1, marcas: 0.9, quebra: 5, vaza: 1, foco: 9 });
-  janela(t, { cabeca: [0.1, 0.7 * sin2(t * 9), 0] });
-  cam.fov = 40 - 6 * u;
-  cam.position.set(-0.4 - 0.9 * u, 1.7, 7.4);
-  cam.lookAt(-1.4, 1.75, 12);
-});
-cena_(em("s3", 0.7), I("c2") - 0.05, RU.cena, "R", (t, u) => {
-  rua(t, { pedras: 1, marcas: 0.9, quebra: 5, vaza: 1, foco: 1 });
-  bonde(t);
-  heroi(t, "s3");
-  cam.fov = 38;
-  cam.position.set(0.7 - 0.9 * u, 1.35, 4.9);
-  cam.lookAt(0, 1.45, 0.8);
-});
-cena_(I("c2") - 0.05, I("a13") - 0.1, RU.cena, "R", (t, u) => {
+cena_(T.paz, T.fone2, RU.cena, "R", (t, u) => {
   rua(t, { marcas: 1, quebra: 5, vaza: 1, foco: 9 });
   poeP(cli, RU.cena, -1.6, 0, 12.3, PI2);
   cli.pose({ ...PE, cabeca: [0.02, 0.15 * sin2(t * 6), 0.05], ua_e: [0.6, -0.4, 0.5], fa_e: [-0.35, 0.9, 0.2], ua_d: [-0.45, 0.35, 0.8], fa_d: [0.15 + 0.35 * sin2(t * 9), 1, 0.35] });
@@ -40413,28 +40619,29 @@ cena_(I("c2") - 0.05, I("a13") - 0.1, RU.cena, "R", (t, u) => {
   cam.position.set(-1.1 - 0.3 * u, 1.7, 8.2);
   cam.lookAt(-1.45, 1.6, 12);
 });
-var erro = I("a13") + 0.75;
-cena_(I("a13") - 0.1, T.para - 0.02, RU.cena, "R", (t, u) => {
+var erro = em("n17", 0.62);
+cena_(T.fone2, T.vizinha, RU.cena, "R", (t, u) => {
   rua(t, { marcas: 1, quebra: 5, foco: 8 });
   eu2(0, 6.5);
   cam.fov = 54;
   cam.lookAt(0, 1.35, 12);
-  fonePOV(t, t > erro ? "erro" : "pede", t > erro ? 4 : Math.floor(lin(t, I("a13"), erro - 0.15) * 4.99));
+  fonePOV(t, t > erro ? "erro" : "pede", t > erro ? 4 : Math.floor(lin(t, I("n17"), em("n17", 0.52)) * 4.99));
 });
 var vizinha = (t) => {
   poeP(vo, RU.cena, -5.9, 0, 11, PI2 - 0.35);
   vo.pose({ ...PE, cabeca: [0.02, 0.05 * sin2(t * 2), 0.12], ua_e: [0.4, -0.9, 0.25], fa_e: [-0.85, 0.12, 0.5], ua_d: [-0.4, -0.9, 0.25], fa_d: [0.85, 0, 0.5], sh_d: [-0.06, -1, -0.1 + 0.12 * Math.max(0, sin2(t * 12))] });
   vo.rosto({ brava: 0.8, sobrancelha_desce: 0.8, bico: 0.4, piscaE: pisca(t), piscaD: pisca(t) });
 };
-cena_(T.para - 0.02, T.gri + 0.25, RU.cena, "R", (t, u) => {
+cena_(T.vizinha, T.gri + 0.25, RU.cena, "R", (t, u) => {
   rua(t, { marcas: 1, quebra: 5, vaza: 1, foco: 8 });
   vizinha(t);
   const k = rampa(u, 0.05, 0.45);
-  cam.fov = mix(56, 38, k);
+  VIS.on = true;
+  cam.fov = mix(60, 42, k);
   cam.position.set(mix(-0.5, -3.6, k), 1.65, 5.6);
   cam.lookAt(mix(-0.3, -5.8, k), mix(1.9, 1.3, k), 12);
 });
-cena_(T.gri + 0.25, I("p3") - 0.08, RU.cena, "R", (t, u) => {
+cena_(T.gri + 0.25, T.volta_p, RU.cena, "R", (t, u) => {
   rua(t, { marcas: 1, quebra: 5, foco: 1 });
   bonde(t, { anima: 0, olha: [0, 1.4] });
   moto(RU.cena, 0, 1, 0, { t, bau: 1, treme: 0, roda: 0 });
@@ -40445,7 +40652,7 @@ cena_(T.gri + 0.25, I("p3") - 0.08, RU.cena, "R", (t, u) => {
   cam.position.set(0.2, 2, 6 - 0.3 * u);
   cam.lookAt(0, 1.4, 0);
 });
-cena_(I("p3") - 0.08, I("a14") - 0.1, RU.cena, "R", (t, u) => {
+cena_(T.volta_p, I("n19") - 0.1, RU.cena, "R", (t, u) => {
   rua(t, { marcas: 1, quebra: 5, foco: 3 });
   moto(RU.cena, 0, 1, 0, { t, roda: 0 });
   const x = 2.6 - 1 * rampa(u, 0, 0.35);
@@ -40458,18 +40665,19 @@ cena_(I("p3") - 0.08, I("a14") - 0.1, RU.cena, "R", (t, u) => {
   PAPEL.rotation.set(PI2 / 2, 0, 0.4);
   guia(mt);
   mt.grupo.visible = false;
-  cam.fov = 46 - 6 * u;
+  VIS.on = true;
+  cam.fov = 52 - 6 * u;
   cam.position.set(0.1, 1.68, 1.4);
   cam.lookAt(so.wp("head").add(V33(0, -0.02, 0)));
 });
-cena_(I("a14") - 0.1, 99, RU.cena, "R", (t) => {
+cena_(I("n19") - 0.1, I("n20") - 0.3, RU.cena, "R", (t) => {
   rua(t, { marcas: 1, quebra: 5, foco: 1 });
-  const k = rampa(t, O("a14"), O("a14") + 0.6);
-  moto(RU.cena, 0, 1 + 6 * k * k, 0, { t, g: 0.6 * rampa(t, O("a14"), O("a14") + 0.25), roda: 30 });
+  const k = rampa(t, O("n19"), O("n19") + 0.6);
+  moto(RU.cena, 0, 1 + 3.2 * k * k, 0, { t, g: 0.6 * rampa(t, O("n19"), O("n19") + 0.25), roda: 30 });
   guia(mt);
-  mt.rosto({ ...fala(LIPS, "a14", t, 2), arregalado: 1.8, sobrancelha_sobe: 1.4, boca: t < O("a14") + 0.1 ? 0.9 : 0.6 });
+  mt.rosto({ ...fala(LIPS, "n19", t, 2), arregalado: 1.8, sobrancelha_sobe: 1.4, boca: t < O("n19") + 0.1 ? 0.9 : 0.6 });
   bonde(t, { anima: 0, olha: [0, 9] });
-  const w = Math.max(0, t - O("a14") - 0.12);
+  const w = Math.max(0, t - O("n19") - 0.12);
   poeP(so, RU.cena, 0.85 - 0.45 * cl(w * 2), 0, 1.3 + 3.4 * w, w > 0 ? -0.1 : -PI2 / 2);
   if (w > 0) anda(so, t, 0, 2.4, { ua_d: [-0.5, 0.7, 0.4], fa_d: [0, 1, 0.3] });
   else so.pose({ ...PE, ua_d: [-0.5, 0.6, 0.5], fa_d: [0, 1, 0.2] });
@@ -40480,9 +40688,15 @@ cena_(I("a14") - 0.1, 99, RU.cena, "R", (t) => {
   cam.position.set(-0.3, 1.45, 6);
   cam.lookAt(0.25, 1.35, 1);
 });
+cena_(I("n20") - 0.3, 99, OR.cena, "S", (t, u) => {
+  orla(t, t * VEL + 60);
+  moto(OR.cena, 0, 0, 0, { t, rola: 0.04 * sin2(t * 2) });
+  guia(mt);
+  pov({ pitch: -0.04 + bal(t), yaw: bal(t * 1.2, 2), fov: 74 });
+});
 var DESL = T.cortes.map((c) => c - 0.05);
 var MEIO = 0.125;
-var LUZ = { S: [0.96, 0.012, 1, 0.1, 0.1, 0.06], R: [0.96, 0.01, 0.98, 0.08, 0.1, 0.05] };
+var LUZ = { S: [0.98, 0, 0.94, 0.1, 0.06, 0.05], R: [0.98, 0, 0.94, 0.1, 0.06, 0.04] };
 document.getElementById("raiz").dataset.duration = T.fim;
 PLANOS.sort((a, b) => a.a - b.a);
 window.__seek = async (t) => {
@@ -40496,11 +40710,18 @@ window.__seek = async (t) => {
   const ip = PLANOS.indexOf(Q2);
   if (ip > 0) {
     const k = 1 - rampa(t, Q2.a, Q2.a + 0.28), z = DESL.some((c) => Math.abs(c - Q2.a) < 0.02) ? 0.05 : 0.12;
-    cam.fov *= 1 + z * k;
-    if (!TEL.G.visible) cam.rotateZ((ip % 2 ? 1 : -1) * 0.035 * k);
+    cam.fov *= 1 + z * 0.25 * k;
   }
   cam.updateProjectionMatrix();
   cam.updateMatrixWorld();
+  VIS.visible = VIS.on;
+  if (VIS.on) {
+    Q2.cena.add(VIS);
+    VIS.position.copy(cam.position);
+    VIS.quaternion.copy(cam.quaternion);
+    const e = Math.tan(cam.fov * PI2 / 360) / 0.7536;
+    VIS.scale.set(e, e, 1);
+  }
   chic.enabled = false;
   for (const c of DESL) {
     const d = t - c;

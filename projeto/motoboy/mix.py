@@ -240,7 +240,7 @@ def nivela(x, alvo=ALVO):
     fr = np.array([np.sqrt((x[j:j + 1323] ** 2).mean()) for j in range(0, len(x) - 1323, 1323)])   # RMS só das partes COM voz (pausas não contam)
     r = np.sqrt((fr[fr > fr.max() * 0.2] ** 2).mean()) + 1e-9; y = x * alvo / r; p = np.abs(y).max()
     return y * (0.95 / p) if p > 0.95 else y
-TEMPO = {"PT": 1.28, "CLIENTE": 1.08, "VALDO": 1.15, "NEIDE": 1.12, "CRIA": 1.27, "KEVIN": 1.24}
+TEMPO = {"PT": 1.28, "CLIENTE": 1.06, "CARIOCA": 1.04, "VALDO": 1.15, "NEIDE": 1.12, "CRIA": 1.27, "KEVIN": 1.24}
 TEMPO_ID = {}
 def golfada(d=0.9, forte=1.0):   # "BLURP" de vômito: gorgolejo grave (ruído com AM irregular) + tom caindo
     n = int(d * SR); t = np.arange(n) / SR
@@ -324,7 +324,7 @@ def pal(k, w):   # instante aproximado da palavra w na fala k (sílabas ponderad
     i = next(i for i, q in enumerate(ws) if q.startswith(w)); return a + np.searchsorted(ac, p[:i].sum() / p.sum()) * .01
 def fx(nome, x, t, g=1.0):
     if PARA: return
-    T.setdefault(nome, round(t, 2)); eventos.append((t, x, g, "sfx"))
+    T.setdefault(nome, round(float(t), 2)); eventos.append((t, x, g, "sfx"))
 PREVIA = "--previa" in sys.argv
 
 cur = 0.0
@@ -356,17 +356,23 @@ def batida_(): return np.concatenate([tom(300, 60, .3) * env_ad(int(.3 * SR), .0
 def canta_(k, g=.12):
     global cur
     cur = np.ceil(cur / BT_) * BT_; fala(k, g); fx("b_" + k, boom(), T[k][0], .3)
-fx("buz0", buzinas(5.2, 26), 0, .5); fx("moto0", moto(2.4), 0, .4); fala("a1", .1, 1.0); fx("volta", arranhao(), cur - .05, .5); cur += .25
-fala("a2", .1); fala("a3", .05); fx("frita", frita(), T["a3"][1] - .55, .7); cur += .35; canta_("s1")
-fx("moto1", moto(2.2), cur, .3); fala("a4", .12); fala("x1", .15, 1.0); fx("porta", batida_(), cur - .12, .8); cur += .1
-fala("a5", .1); fx("capi", capi(), pal("a5", "capivara"), .6); fx("capi2", capi(), cur - .1, .6); cur += .35
-fala("a6", .1); fala("p1", .12, 1.0); fx("moto2", moto(3.2), cur, .4); fala("a7", .05); fx("lomba", batida_(), cur + .1, 1.0); fx("pum", pum(1.25, 80, 1.2), cur + .55, 1.0); cur += 1.95
-fala("p2", .25, 1.0); fala("a8", .15); fx("perde", bip_perde(), cur - .15, .4)
-fala("a9", .15); fala("c1", .12, 1.0); fala("a10", .02); fx("bate", carimbo(), pal("a10", "porta") + .15, .8); cur += .15
-fala("a11", .15); fx("buz1", buzinas(5.0, 30), cur, .45); canta_("s2")
-fala("a12", .08); [fx("ped%d" % q, pedra(), pal("a12", "pedra") + q * .3, .7) for q in range(7)]; fx("vid", vidro(), pal("a12", "janela"), .7); fx("vid2", vidro(), T["a12"][1] - .2, .5); fx("buz2", buzinas(4.0, 24), cur, .4); canta_("s3")
-fala("c2", .3, 1.0); fala("a13", .1); fx("para", arranhao(), pal("a13", "Era") - .1, .5); fx("gri", grilos(1.2), cur, .9); cur += 1.1
-fala("p3", .2, 1.0); fala("a14", .05, 1.0); fx("moto3", moto(1.2), cur - .1, .6); cur += .55
+def motor(d, ini=95, fim=95, sobe=None):   # motor contínuo de moto pequena, com marcha lenta tremida
+    n = int(d * SR); t = np.arange(n) / SR; f = np.geomspace(ini, fim, n) if sobe is None else np.interp(t, *sobe); f = f * (1 + .02 * np.sin(2 * np.pi * 3.3 * t) + .015 * np.sin(2 * np.pi * 7.1 * t)); ph = np.cumsum(f) / SR
+    x = np.tanh(3 * (2 * (ph % 1) - 1)) + .7 * np.sign(np.sin(np.pi * ph)) + .35 * rng.standard_normal(n); return lp(x, 1100) * np.clip(np.minimum(t / .12, (d - t) / .2), 0, 1) * .32
+def marca(k): T[k] = round(cur, 2)
+# diário em POV: ele vive e reage; entre uma fala e outra a cena respira (motor, rua, mar)
+fx("buz0", buzinas(3.6, 20), 0, .5); [fx("pi%d" % q, pedra(), .25 + q * .42, .6) for q in range(8)]; fx("vi0", vidro(), 2.9, .5); cur = .55; fala("n1", 1.15, 1.0); marca("manha")
+fx("m1", motor(3.9, sobe=([0, .5, 1.6, 1.75, 3.9], [70, 120, 210, 150, 190])), cur - .1, .8); cur += .75; fala("n2", .2); fx("estoura", vidro(), cur - .05, .7); cur += .75
+marca("senta"); cur += .5; fx("frita", frita(1.8), cur - .1, .8); fala("n3", .15); marca("ovo"); cur += .35; canta_("s1"); cur += .15
+marca("gel"); fx("m2", motor(9.5, sobe=([0, 1, 3, 3.2, 9.5], [90, 150, 200, 150, 175])), cur - .1, .7); cur += .45; fala("n4", .3); marca("abre"); cur += .3; fala("x1", .1, 1.0); fx("porta", batida_(), cur - .1, .8); cur += .35; fala("n5", .4)
+marca("capiv"); cur += .75; fala("n6", .15); fx("capi", capi(), cur, .7); cur += 1.0; fx("capi2", capi(), cur - .15, .6); fala("n7", .4)
+marca("sobe"); cur += .4; fala("n8", .75); fala("p1", .2, 1.0); fala("n9", .1); marca("acel"); fx("m3", motor(1.75, sobe=([0, .4, .5, 1.0, 1.1, 1.75], [90, 230, 150, 270, 190, 330])), cur - .1, 1.0); cur += .95; fala("n10", .0)
+fx("lomba", batida_(), T["n10"][0] + .75, 1.0); cur = max(cur, T["lomba"] + .55); fx("pum", pum(1.25, 80, 1.2), cur, 1.0); cur += 1.65; fala("p2", .35, 1.0); marca("coco"); cur += .45; fala("n11", .5)
+marca("entrega"); cur += .35; fala("n12", .1); fala("c1", .1, 1.0); fala("n13", .0); fx("bate", carimbo(), cur - .16, 1.0); cur += 1.05; fala("n14", .5)
+marca("audio"); cur += .2; fala("n15", .1); fx("buz1", buzinas(4.6, 30), cur, .45); canta_("s2")
+marca("pedras"); [fx("ped%d" % q, pedra(), cur + .1 + q * .33, .7) for q in range(15)]; cur += .35; fala("n16", .3); fx("vid", vidro(), pal("n16", "janela") - .25, .8); T["caixa"] = round(pal("n16", "caixa") - .15, 2); fx("vid2", vidro(), T["caixa"] + .5, .4)
+marca("paz"); cur += .15; fala("c2", .35, 1.0); marca("fone2"); fala("n17", .15); fx("para", arranhao(), pal("n17", "deu") + .35, .45); marca("vizinha"); cur += .2; fala("n18", .1); fx("gri", grilos(1.3), cur, .9); cur += 1.35
+marca("volta_p"); fala("p3", .15, 1.0); fala("n19", .0, 1.0); fx("moto3", motor(3.4, sobe=([0, .5, .6, 1.3, 1.4, 3.4], [90, 260, 170, 280, 200, 240])), cur - .05, .9); cur += 1.0; fala("n20", .75)
 DUR = round(cur + 0.12, 2); T["fim"] = DUR       # termina seco no fim do refrão (emenda no começo: loop)
 N = int(DUR * SR)
 vozp = np.zeros(N); sfx = np.zeros(N)
@@ -383,7 +389,7 @@ for nome in CANTOS: musica *= 1 - 0.5 * janela(T[nome][0] - 0.05, T[nome][1] + 0
 for k in ("g1", "x4"):
     if k in T: musica *= 1 - 0.6 * janela(T[k][0] - 0.1, T[k][1] + 0.1, 0.05)
 if "n9" in T: musica *= 1 - 0.7 * janela(T["n9"][0] + 0.2, T["n9"][1] + 0.1, 0.4)   # "música para; só bolhas"
-CORTES = [T[k][0] for k in ('a2','a4','a5','a6','a9','a11','s2','p3') if k in T]
+CORTES = [T[k] for k in ('manha','gel','capiv','sobe','entrega','volta_p')]
 T["cortes"] = sorted(round(c, 2) for c in CORTES)
 for c in T["cortes"]:
     i = int(max(0, c - 0.16) * SR); w = whoosh(); sfx[i:i + len(w)] += w[:max(0, N - i)] * 0.45

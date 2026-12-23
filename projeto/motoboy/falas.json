@@ -1,21 +1,21 @@
 [
  {
-  "id": "a1",
+  "id": "n1",
   "tipo": "normal",
-  "voz": "PT",
-  "texto": "Tá vendo isso? São trezentos motoboys na porta de uma cliente. Por causa de quatro números."
+  "voz": "CARIOCA",
+  "texto": "É... mais um dia de trabalho."
  },
  {
-  "id": "a2",
+  "id": "n2",
   "tipo": "normal",
-  "voz": "PT",
-  "texto": "Meu dia começou normal. Seis da manhã, cinquenta graus."
+  "voz": "CARIOCA",
+  "texto": "Seis da manhã, e eu já tô suando."
  },
  {
-  "id": "a3",
+  "id": "n3",
   "tipo": "normal",
-  "voz": "PT",
-  "texto": "Sentei no banco, e fritei."
+  "voz": "CARIOCA",
+  "texto": "Ai! Ai, ai, ai! O banco tá pegando fogo!"
  },
  {
   "id": "s1",
@@ -24,10 +24,10 @@
   "texto": "Cinquenta graus no Rio de Janeiro!"
  },
  {
-  "id": "a4",
+  "id": "n4",
   "tipo": "normal",
-  "voz": "PT",
-  "texto": "Primeira corrida: uma geladeira. Com a sogra do cara dentro."
+  "voz": "CARIOCA",
+  "texto": "Uma geladeira... na moto. Tá bom, né. Boleto não espera."
  },
  {
   "id": "x1",
@@ -36,16 +36,28 @@
   "texto": "Fecha essa porta, menino!"
  },
  {
-  "id": "a5",
+  "id": "n5",
   "tipo": "normal",
-  "voz": "PT",
-  "texto": "Na Lagoa, parei pra uma capivara. Ela nem agradeceu."
+  "voz": "CARIOCA",
+  "texto": "Bom dia pra senhora também."
  },
  {
-  "id": "a6",
+  "id": "n6",
   "tipo": "normal",
-  "voz": "PT",
-  "texto": "Aí subiu um passageiro, suando frio."
+  "voz": "CARIOCA",
+  "texto": "Pode passar, chefe. Sem pressa."
+ },
+ {
+  "id": "n7",
+  "tipo": "normal",
+  "voz": "CARIOCA",
+  "texto": "Nem um obrigado."
+ },
+ {
+  "id": "n8",
+  "tipo": "normal",
+  "voz": "CARIOCA",
+  "texto": "Opa! Pode subir."
  },
  {
   "id": "p1",
@@ -54,10 +66,16 @@
   "texto": "Moço... acelera. Pelo amor de Deus."
  },
  {
-  "id": "a7",
+  "id": "n9",
   "tipo": "normal",
-  "voz": "PT",
-  "texto": "Eu acelerei. Só que tinha um quebra-mola."
+  "voz": "CARIOCA",
+  "texto": "Então segura firme aí."
+ },
+ {
+  "id": "n10",
+  "tipo": "normal",
+  "voz": "CARIOCA",
+  "texto": "Opa, opa, opa!"
  },
  {
   "id": "p2",
@@ -66,16 +84,16 @@
   "texto": "Moço... não precisa mais correr."
  },
  {
-  "id": "a8",
+  "id": "n11",
   "tipo": "normal",
-  "voz": "PT",
-  "texto": "Fiquei sem banco, sem olfato, e sem gorjeta."
+  "voz": "CARIOCA",
+  "texto": "Não... No meu banco, não..."
  },
  {
-  "id": "a9",
+  "id": "n12",
   "tipo": "normal",
-  "voz": "PT",
-  "texto": "Fui fazer uma entrega. Cheguei na porta, e pedi o código."
+  "voz": "CARIOCA",
+  "texto": "Entrega! Boa tarde, dona. Me fala o código, por favor?"
  },
  {
   "id": "c1",
@@ -84,16 +102,22 @@
   "texto": "Que código? Não vou dar código nenhum!"
  },
  {
-  "id": "a10",
+  "id": "n13",
   "tipo": "normal",
-  "voz": "PT",
-  "texto": "Pegou o lanche, e bateu a porta na minha cara."
+  "voz": "CARIOCA",
+  "texto": "Não, dona, mas sem o código eu não..."
  },
  {
-  "id": "a11",
+  "id": "n14",
   "tipo": "normal",
-  "voz": "PT",
-  "texto": "Sem código, eu não recebo. Mandei um áudio no grupo."
+  "voz": "CARIOCA",
+  "texto": "Recebo."
+ },
+ {
+  "id": "n15",
+  "tipo": "normal",
+  "voz": "CARIOCA",
+  "texto": "Rapaziada, cola aqui na rua. Ela não quer dar o código."
  },
  {
   "id": "s2",
@@ -102,16 +126,10 @@
   "texto": "Cadê o código? Passa o código, dona!"
  },
  {
-  "id": "a12",
+  "id": "n16",
   "tipo": "normal",
-  "voz": "PT",
-  "texto": "Aí voou pedra no telhado, na janela, na caixa d'água."
- },
- {
-  "id": "s3",
-  "tipo": "cantado",
-  "voz": "PT",
-  "texto": "Cadê o código? Passa o código, dona!"
+  "voz": "CARIOCA",
+  "texto": "Gente, era só pra buzinar! A janela não! A caixa d'água não!"
  },
  {
   "id": "c2",
@@ -120,10 +138,16 @@
   "texto": "Tá bom! É sete, dois, quatro, um!"
  },
  {
-  "id": "a13",
+  "id": "n17",
   "tipo": "normal",
-  "voz": "PT",
-  "texto": "Digitei, e deu errado. Era a casa do lado."
+  "voz": "CARIOCA",
+  "texto": "Sete, dois, quatro, um. Ué... deu errado?"
+ },
+ {
+  "id": "n18",
+  "tipo": "normal",
+  "voz": "CARIOCA",
+  "texto": "Ih, rapaz... é a casa do lado."
  },
  {
   "id": "p3",
@@ -132,9 +156,15 @@
   "texto": "Moço! Tá livre?"
  },
  {
-  "id": "a14",
+  "id": "n19",
   "tipo": "normal",
-  "voz": "PT",
+  "voz": "CARIOCA",
   "texto": "Não!"
+ },
+ {
+  "id": "n20",
+  "tipo": "normal",
+  "voz": "CARIOCA",
+  "texto": "Amanhã tem mais."
  }
 ]

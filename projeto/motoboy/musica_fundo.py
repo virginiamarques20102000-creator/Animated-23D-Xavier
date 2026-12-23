@@ -34,11 +34,11 @@ for c in range(int(N/SR/(4*B))+1):
         for k,n in RIFF: poe(marimba(n,.4),t0+k*B/2,.2); poe(flauta(n+12,.3*B),t0+k*B/2,.05)
 m=m[:N]; m/=np.sqrt((m**2).mean())
 s=open("cena/dados.js").read(); T=json.loads(re.search(r"export const T\s*=\s*(\{.*?\});?\n",s,re.S).group(1))
-T={k:v for k,v in T.items() if isinstance(v,list) and k!="cortes"}
+T={k:v for k,v in T.items() if isinstance(v,list) and k!="cortes"}   # fala conversada: música atrás, sem disputar
 R=lambda x:np.sqrt((x**2).mean())
 db=lambda x:20*np.log10(x)
 mono=base.mean(1); falas=[mono[int(a*SR):int(b*SR)] for a,b,*_ in T.values()]
-voz=np.median([R(x) for x in falas]); g=np.full(N,voz*10**(-7/20))
+voz=np.median([R(x) for x in falas]); g=np.full(N,voz*10**(-9/20))
 for k,(a,b,*_) in T.items():
     x=mono[int(a*SR):int(b*SR)]; alvo=R(x)*10**((-9 if k[0]=="s" else -12.5)/20)
     i,j=max(0,int((a-.08)*SR)),min(N,int((b+.12)*SR)); g[i:j]=np.minimum(g[i:j],alvo)
