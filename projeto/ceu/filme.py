@@ -106,7 +106,7 @@ class Filme:
         f.ator("fim", 0, (6.5, -8, 0)); e = t / D; bpy.context.view_layer.update(); H = z.r.o.matrix_world @ z.r.pb["DEF-head"].head; f.hz = H if t < .02 or not hasattr(f, "hz") else H; f.camera((H.x * .8 - .34, H.y - 1.42 + .45 * e, 1.34), (H.x * .8 + .02, H.y, H.z * .7 + .45), 40, (H.x, H.y - .12, H.z + .06), 2.4, .03, t * 1.6, 5); f.luz((-1.6, y - 2.0, 2.5), (.15, y, 1.5), 85)
     def c_mira(f, t, D, T, vw):
         f.ator("mira", t, (-.1, 1.0, 0), math.pi); tq = max([q for q in atuacao.TIROS if q <= t] or [-9]); f.disp = t - tq; k = max(0, 1 - f.disp / .18) if f.disp >= 0 else 0
-        e = t / D; f.camera((1.62 - .22 * e, 2.75 - .2 * e, 1.38), (-.10, 1.15, 1.40), 33, (-.1, 1.05, 1.5), 2.8, .016 + .07 * k, t * (1 + k), 6); f.luz((2.6, 2.6, 3.0), (-.1, 1, 1.3), 150)
+        e = t / D; f.camera((1.62 - .22 * e, 2.75 - .2 * e, 1.38), (-.10, 1.27, 1.57), 55 + 4 * e, (-.1, 1.05, 1.5), 3.2, .016 + .07 * k, t * (1 + k), 6); f.luz((2.6, 2.6, 3.0), (-.1, 1, 1.3), 150)
     def c_tiros(f, t, D, T, vw):
         t2 = t + 2.95; f.ator("mira", t2, (-.1, 1.0, 0), math.pi); tq = max([q for q in atuacao.TIROS if q <= t2] or [-9]); f.disp = t2 - tq if t2 - tq < 5 and tq >= 2.95 else -1; k = max(0, 1 - f.disp / .18) if f.disp >= 0 else 0
         for i, (z, x, y0, v, q) in enumerate(((f.Z[3], .55, 5.4, 1.0, atuacao.TIROS[2]), (f.Z[2], -.95, 6.9, 1.05, atuacao.TIROS[3]))):
