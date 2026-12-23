@@ -2269,12 +2269,12 @@ var Vector3 = class {
   applyQuaternion(q) {
     const vx = this.x, vy = this.y, vz = this.z;
     const qx = q.x, qy = q.y, qz = q.z, qw = q.w;
-    const tx = 2 * (qy * vz - qz * vy);
+    const tx2 = 2 * (qy * vz - qz * vy);
     const ty = 2 * (qz * vx - qx * vz);
     const tz = 2 * (qx * vy - qy * vx);
-    this.x = vx + qw * tx + qy * tz - qz * ty;
-    this.y = vy + qw * ty + qz * tx - qx * tz;
-    this.z = vz + qw * tz + qx * ty - qy * tx;
+    this.x = vx + qw * tx2 + qy * tz - qz * ty;
+    this.y = vy + qw * ty + qz * tx2 - qx * tz;
+    this.z = vz + qw * tz + qx * ty - qy * tx2;
     return this;
   }
   /**
@@ -3146,13 +3146,13 @@ var Matrix3 = class {
    * @param {number} cy - Center y of rotation
    * @return {Matrix3} A reference to this matrix.
    */
-  setUvTransform(tx, ty, sx, sy, rotation, cx2, cy) {
+  setUvTransform(tx2, ty, sx, sy, rotation, cx2, cy) {
     const c = Math.cos(rotation);
     const s = Math.sin(rotation);
     this.set(
       sx * c,
       sx * s,
-      -sx * (c * cx2 + s * cy) + cx2 + tx,
+      -sx * (c * cx2 + s * cy) + cx2 + tx2,
       -sy * s,
       sy * c,
       -sy * (-s * cx2 + c * cy) + cy + ty,
@@ -3195,9 +3195,9 @@ var Matrix3 = class {
    * @param {number} ty - The amount to translate in the Y axis.
    * @return {Matrix3} A reference to this matrix.
    */
-  translate(tx, ty) {
+  translate(tx2, ty) {
     warnOnce("Matrix3: .translate() is deprecated. Use .makeTranslation() instead.");
-    this.premultiply(_m3.makeTranslation(tx, ty));
+    this.premultiply(_m3.makeTranslation(tx2, ty));
     return this;
   }
   // for 2D Transforms
@@ -5836,17 +5836,17 @@ var Matrix4 = class _Matrix4 {
     const s = Math.sin(angle);
     const t = 1 - c;
     const x = axis.x, y = axis.y, z = axis.z;
-    const tx = t * x, ty = t * y;
+    const tx2 = t * x, ty = t * y;
     this.set(
-      tx * x + c,
-      tx * y - s * z,
-      tx * z + s * y,
+      tx2 * x + c,
+      tx2 * y - s * z,
+      tx2 * z + s * y,
       0,
-      tx * y + s * z,
+      tx2 * y + s * z,
       ty * y + c,
       ty * z - s * x,
       0,
-      tx * z - s * y,
+      tx2 * z - s * y,
       ty * z + s * x,
       t * z * z + c,
       0,
@@ -8924,8 +8924,8 @@ var Triangle = class _Triangle {
     if (d3 >= 0 && d4 <= d3) {
       return target.copy(b);
     }
-    const vc2 = d1 * d4 - d3 * d2;
-    if (vc2 <= 0 && d1 >= 0 && d3 <= 0 && d1 - d3 > 0) {
+    const vc = d1 * d4 - d3 * d2;
+    if (vc <= 0 && d1 >= 0 && d3 <= 0 && d1 - d3 > 0) {
       v = d1 / (d1 - d3);
       return target.copy(a).addScaledVector(_vab, v);
     }
@@ -8946,9 +8946,9 @@ var Triangle = class _Triangle {
       w = (d4 - d3) / (d4 - d3 + (d5 - d6));
       return target.copy(b).addScaledVector(_vbc, w);
     }
-    const denom = 1 / (va + vb + vc2);
+    const denom = 1 / (va + vb + vc);
     v = vb * denom;
-    w = vc2 * denom;
+    w = vc * denom;
     return target.copy(a).addScaledVector(_vab, v).addScaledVector(_vac, w);
   }
   /**
@@ -12396,6 +12396,180 @@ var Material = class extends EventDispatcher {
     if (value === true) this.version++;
   }
 };
+var SpriteMaterial = class extends Material {
+  /**
+   * Constructs a new sprite material.
+   *
+   * @param {Object} [parameters] - An object with one or more properties
+   * defining the material's appearance. Any property of the material
+   * (including any property from inherited materials) can be passed
+   * in here. Color values can be passed any type of value accepted
+   * by {@link Color#set}.
+   */
+  constructor(parameters) {
+    super();
+    this.isSpriteMaterial = true;
+    this.type = "SpriteMaterial";
+    this.color = new Color(16777215);
+    this.map = null;
+    this.alphaMap = null;
+    this.rotation = 0;
+    this.sizeAttenuation = true;
+    this.transparent = true;
+    this.fog = true;
+    this.setValues(parameters);
+  }
+  copy(source) {
+    super.copy(source);
+    this.color.copy(source.color);
+    this.map = source.map;
+    this.alphaMap = source.alphaMap;
+    this.rotation = source.rotation;
+    this.sizeAttenuation = source.sizeAttenuation;
+    this.fog = source.fog;
+    return this;
+  }
+};
+var _geometry;
+var _intersectPoint = /* @__PURE__ */ new Vector3();
+var _worldScale = /* @__PURE__ */ new Vector3();
+var _mvPosition = /* @__PURE__ */ new Vector3();
+var _alignedPosition = /* @__PURE__ */ new Vector2();
+var _rotatedPosition = /* @__PURE__ */ new Vector2();
+var _viewWorldMatrix = /* @__PURE__ */ new Matrix4();
+var _vA$1 = /* @__PURE__ */ new Vector3();
+var _vB$1 = /* @__PURE__ */ new Vector3();
+var _vC$1 = /* @__PURE__ */ new Vector3();
+var _uvA = /* @__PURE__ */ new Vector2();
+var _uvB = /* @__PURE__ */ new Vector2();
+var _uvC = /* @__PURE__ */ new Vector2();
+var Sprite = class extends Object3D {
+  /**
+   * Constructs a new sprite.
+   *
+   * @param {(SpriteMaterial|SpriteNodeMaterial)} [material] - The sprite material.
+   */
+  constructor(material = new SpriteMaterial()) {
+    super();
+    this.isSprite = true;
+    this.type = "Sprite";
+    if (_geometry === void 0) {
+      _geometry = new BufferGeometry();
+      const float32Array = new Float32Array([
+        -0.5,
+        -0.5,
+        0,
+        0,
+        0,
+        0.5,
+        -0.5,
+        0,
+        1,
+        0,
+        0.5,
+        0.5,
+        0,
+        1,
+        1,
+        -0.5,
+        0.5,
+        0,
+        0,
+        1
+      ]);
+      const interleavedBuffer = new InterleavedBuffer(float32Array, 5);
+      _geometry.setIndex([0, 1, 2, 0, 2, 3]);
+      _geometry.setAttribute("position", new InterleavedBufferAttribute(interleavedBuffer, 3, 0, false));
+      _geometry.setAttribute("uv", new InterleavedBufferAttribute(interleavedBuffer, 2, 3, false));
+    }
+    this.geometry = _geometry;
+    this.material = material;
+    this.center = new Vector2(0.5, 0.5);
+    this.count = 1;
+  }
+  /**
+   * Returns `true` if this sprite intersects the given frustum.
+   *
+   * @param {Frustum|FrustumArray} frustum - The frustum to test.
+   * @return {boolean} Whether this sprite intersects the given frustum or not.
+   */
+  intersectsFrustum(frustum) {
+    return frustum.intersectsSprite(this);
+  }
+  /**
+   * Computes intersection points between a casted ray and this sprite.
+   *
+   * @param {Raycaster} raycaster - The raycaster.
+   * @param {Array<Object>} intersects - The target array that holds the intersection points.
+   */
+  raycast(raycaster, intersects2) {
+    if (raycaster.camera === null) {
+      error('Sprite: "Raycaster.camera" needs to be set in order to raycast against sprites.');
+    }
+    _worldScale.setFromMatrixScale(this.matrixWorld);
+    _viewWorldMatrix.copy(raycaster.camera.matrixWorld);
+    this.modelViewMatrix.multiplyMatrices(raycaster.camera.matrixWorldInverse, this.matrixWorld);
+    _mvPosition.setFromMatrixPosition(this.modelViewMatrix);
+    if (raycaster.camera.isPerspectiveCamera && this.material.sizeAttenuation === false) {
+      _worldScale.multiplyScalar(-_mvPosition.z);
+    }
+    const rotation = this.material.rotation;
+    let sin3, cos3;
+    if (rotation !== 0) {
+      cos3 = Math.cos(rotation);
+      sin3 = Math.sin(rotation);
+    }
+    const center = this.center;
+    transformVertex(_vA$1.set(-0.5, -0.5, 0), _mvPosition, center, _worldScale, sin3, cos3);
+    transformVertex(_vB$1.set(0.5, -0.5, 0), _mvPosition, center, _worldScale, sin3, cos3);
+    transformVertex(_vC$1.set(0.5, 0.5, 0), _mvPosition, center, _worldScale, sin3, cos3);
+    _uvA.set(0, 0);
+    _uvB.set(1, 0);
+    _uvC.set(1, 1);
+    let intersect = raycaster.ray.intersectTriangle(_vA$1, _vB$1, _vC$1, false, _intersectPoint);
+    if (intersect === null) {
+      transformVertex(_vB$1.set(-0.5, 0.5, 0), _mvPosition, center, _worldScale, sin3, cos3);
+      _uvB.set(0, 1);
+      intersect = raycaster.ray.intersectTriangle(_vA$1, _vC$1, _vB$1, false, _intersectPoint);
+      if (intersect === null) {
+        return;
+      }
+    }
+    const distance = raycaster.ray.origin.distanceTo(_intersectPoint);
+    if (distance < raycaster.near || distance > raycaster.far) return;
+    intersects2.push({
+      distance,
+      point: _intersectPoint.clone(),
+      uv: Triangle.getInterpolation(_intersectPoint, _vA$1, _vB$1, _vC$1, _uvA, _uvB, _uvC, new Vector2()),
+      face: null,
+      object: this
+    });
+  }
+  copy(source, recursive) {
+    super.copy(source, recursive);
+    if (source.center !== void 0) this.center.copy(source.center);
+    this.material = source.material;
+    return this;
+  }
+  toJSON(meta) {
+    const data = super.toJSON(meta);
+    data.object.center = this.center.toArray();
+    return data;
+  }
+};
+function transformVertex(vertexPosition, mvPosition, center, scale, sin3, cos3) {
+  _alignedPosition.subVectors(vertexPosition, center).addScalar(0.5).multiply(scale);
+  if (sin3 !== void 0) {
+    _rotatedPosition.x = cos3 * _alignedPosition.x - sin3 * _alignedPosition.y;
+    _rotatedPosition.y = sin3 * _alignedPosition.x + cos3 * _alignedPosition.y;
+  } else {
+    _rotatedPosition.copy(_alignedPosition);
+  }
+  vertexPosition.copy(mvPosition);
+  vertexPosition.x += _rotatedPosition.x;
+  vertexPosition.y += _rotatedPosition.y;
+  vertexPosition.applyMatrix4(_viewWorldMatrix);
+}
 var _vector$7 = /* @__PURE__ */ new Vector3();
 var _segCenter = /* @__PURE__ */ new Vector3();
 var _segDir = /* @__PURE__ */ new Vector3();
@@ -15432,7 +15606,7 @@ var Curve = class {
     const normals = [];
     const binormals = [];
     const vec = new Vector3();
-    const mat = new Matrix4();
+    const mat2 = new Matrix4();
     for (let i = 0; i <= segments; i++) {
       const u = i / segments;
       tangents[i] = this.getTangentAt(u, new Vector3());
@@ -15440,11 +15614,11 @@ var Curve = class {
     normals[0] = new Vector3();
     binormals[0] = new Vector3();
     let min = Number.MAX_VALUE;
-    const tx = Math.abs(tangents[0].x);
+    const tx2 = Math.abs(tangents[0].x);
     const ty = Math.abs(tangents[0].y);
     const tz = Math.abs(tangents[0].z);
-    if (tx <= min) {
-      min = tx;
+    if (tx2 <= min) {
+      min = tx2;
       normal.set(1, 0, 0);
     }
     if (ty <= min) {
@@ -15464,7 +15638,7 @@ var Curve = class {
       if (vec.length() > Number.EPSILON) {
         vec.normalize();
         const theta = Math.acos(clamp(tangents[i - 1].dot(tangents[i]), -1, 1));
-        normals[i].applyMatrix4(mat.makeRotationAxis(vec, theta));
+        normals[i].applyMatrix4(mat2.makeRotationAxis(vec, theta));
       }
       binormals[i].crossVectors(tangents[i], normals[i]);
     }
@@ -15475,7 +15649,7 @@ var Curve = class {
         theta = -theta;
       }
       for (let i = 1; i <= segments; i++) {
-        normals[i].applyMatrix4(mat.makeRotationAxis(tangents[i], theta * i));
+        normals[i].applyMatrix4(mat2.makeRotationAxis(tangents[i], theta * i));
         binormals[i].crossVectors(tangents[i], normals[i]);
       }
     }
@@ -15594,10 +15768,10 @@ var EllipseCurve = class extends Curve {
     if (this.aRotation !== 0) {
       const cos3 = Math.cos(this.aRotation);
       const sin3 = Math.sin(this.aRotation);
-      const tx = x - this.aX;
+      const tx2 = x - this.aX;
       const ty = y - this.aY;
-      x = tx * cos3 - ty * sin3 + this.aX;
-      y = tx * sin3 + ty * cos3 + this.aY;
+      x = tx2 * cos3 - ty * sin3 + this.aX;
+      y = tx2 * sin3 + ty * cos3 + this.aY;
     }
     return point.set(x, y);
   }
@@ -17183,6 +17357,445 @@ function addContour(vertices, contour) {
     vertices.push(contour[i].x);
     vertices.push(contour[i].y);
   }
+}
+var ExtrudeGeometry = class _ExtrudeGeometry extends BufferGeometry {
+  /**
+   * Constructs a new extrude geometry.
+   *
+   * @param {Shape|Array<Shape>} [shapes] - A shape or an array of shapes.
+   * @param {ExtrudeGeometry~Options} [options] - The extrude settings.
+   */
+  constructor(shapes = new Shape([new Vector2(0.5, 0.5), new Vector2(-0.5, 0.5), new Vector2(-0.5, -0.5), new Vector2(0.5, -0.5)]), options = {}) {
+    super();
+    this.type = "ExtrudeGeometry";
+    this.parameters = {
+      shapes,
+      options
+    };
+    shapes = Array.isArray(shapes) ? shapes : [shapes];
+    const scope = this;
+    const verticesArray = [];
+    const uvArray = [];
+    for (let i = 0, l = shapes.length; i < l; i++) {
+      const shape = shapes[i];
+      addShape(shape);
+    }
+    this.setAttribute("position", new Float32BufferAttribute(verticesArray, 3));
+    this.setAttribute("uv", new Float32BufferAttribute(uvArray, 2));
+    this.computeVertexNormals();
+    function addShape(shape) {
+      const placeholder = [];
+      const curveSegments = options.curveSegments !== void 0 ? options.curveSegments : 12;
+      const steps = options.steps !== void 0 ? options.steps : 1;
+      const depth = options.depth !== void 0 ? options.depth : 1;
+      let bevelEnabled = options.bevelEnabled !== void 0 ? options.bevelEnabled : true;
+      let bevelThickness = options.bevelThickness !== void 0 ? options.bevelThickness : 0.2;
+      let bevelSize = options.bevelSize !== void 0 ? options.bevelSize : bevelThickness - 0.1;
+      let bevelOffset = options.bevelOffset !== void 0 ? options.bevelOffset : 0;
+      let bevelSegments = options.bevelSegments !== void 0 ? options.bevelSegments : 3;
+      const extrudePath = options.extrudePath;
+      const uvgen = options.UVGenerator !== void 0 ? options.UVGenerator : WorldUVGenerator;
+      let extrudePts, extrudeByPath = false;
+      let splineTube, binormal, normal, position2;
+      if (extrudePath) {
+        extrudePts = extrudePath.getSpacedPoints(steps);
+        extrudeByPath = true;
+        bevelEnabled = false;
+        const isClosed = extrudePath.isCatmullRomCurve3 ? extrudePath.closed : false;
+        splineTube = extrudePath.computeFrenetFrames(steps, isClosed);
+        binormal = new Vector3();
+        normal = new Vector3();
+        position2 = new Vector3();
+      }
+      if (!bevelEnabled) {
+        bevelSegments = 0;
+        bevelThickness = 0;
+        bevelSize = 0;
+        bevelOffset = 0;
+      }
+      const shapePoints = shape.extractPoints(curveSegments);
+      let vertices = shapePoints.shape;
+      const holes = shapePoints.holes;
+      const reverse = !ShapeUtils.isClockWise(vertices);
+      if (reverse) {
+        vertices = vertices.reverse();
+        for (let h2 = 0, hl = holes.length; h2 < hl; h2++) {
+          const ahole = holes[h2];
+          if (ShapeUtils.isClockWise(ahole)) {
+            holes[h2] = ahole.reverse();
+          }
+        }
+      }
+      function mergeOverlappingPoints(points) {
+        const THRESHOLD = 1e-10;
+        const THRESHOLD_SQ = THRESHOLD * THRESHOLD;
+        let prevPos = points[0];
+        for (let i = 1; i <= points.length; i++) {
+          const currentIndex = i % points.length;
+          const currentPos = points[currentIndex];
+          const dx = currentPos.x - prevPos.x;
+          const dy = currentPos.y - prevPos.y;
+          const distSq = dx * dx + dy * dy;
+          const scalingFactorSqrt = Math.max(
+            Math.abs(currentPos.x),
+            Math.abs(currentPos.y),
+            Math.abs(prevPos.x),
+            Math.abs(prevPos.y)
+          );
+          const thresholdSqScaled = THRESHOLD_SQ * scalingFactorSqrt * scalingFactorSqrt;
+          if (distSq <= thresholdSqScaled) {
+            points.splice(currentIndex, 1);
+            i--;
+            continue;
+          }
+          prevPos = currentPos;
+        }
+      }
+      mergeOverlappingPoints(vertices);
+      holes.forEach(mergeOverlappingPoints);
+      const numHoles = holes.length;
+      const contour = vertices;
+      for (let h2 = 0; h2 < numHoles; h2++) {
+        const ahole = holes[h2];
+        vertices = vertices.concat(ahole);
+      }
+      function scalePt2(pt, vec, size) {
+        if (!vec) error("ExtrudeGeometry: vec does not exist");
+        return pt.clone().addScaledVector(vec, size);
+      }
+      const vlen = vertices.length;
+      function getBevelVec(inPt, inPrev, inNext) {
+        let v_trans_x, v_trans_y, shrink_by;
+        const v_prev_x = inPt.x - inPrev.x, v_prev_y = inPt.y - inPrev.y;
+        const v_next_x = inNext.x - inPt.x, v_next_y = inNext.y - inPt.y;
+        const v_prev_lensq = v_prev_x * v_prev_x + v_prev_y * v_prev_y;
+        const collinear0 = v_prev_x * v_next_y - v_prev_y * v_next_x;
+        if (Math.abs(collinear0) > Number.EPSILON) {
+          const v_prev_len = Math.sqrt(v_prev_lensq);
+          const v_next_len = Math.sqrt(v_next_x * v_next_x + v_next_y * v_next_y);
+          const ptPrevShift_x = inPrev.x - v_prev_y / v_prev_len;
+          const ptPrevShift_y = inPrev.y + v_prev_x / v_prev_len;
+          const ptNextShift_x = inNext.x - v_next_y / v_next_len;
+          const ptNextShift_y = inNext.y + v_next_x / v_next_len;
+          const sf = ((ptNextShift_x - ptPrevShift_x) * v_next_y - (ptNextShift_y - ptPrevShift_y) * v_next_x) / (v_prev_x * v_next_y - v_prev_y * v_next_x);
+          v_trans_x = ptPrevShift_x + v_prev_x * sf - inPt.x;
+          v_trans_y = ptPrevShift_y + v_prev_y * sf - inPt.y;
+          const v_trans_lensq = v_trans_x * v_trans_x + v_trans_y * v_trans_y;
+          if (v_trans_lensq <= 2) {
+            return new Vector2(v_trans_x, v_trans_y);
+          } else {
+            shrink_by = Math.sqrt(v_trans_lensq / 2);
+          }
+        } else {
+          let direction_eq = false;
+          if (v_prev_x > Number.EPSILON) {
+            if (v_next_x > Number.EPSILON) {
+              direction_eq = true;
+            }
+          } else {
+            if (v_prev_x < -Number.EPSILON) {
+              if (v_next_x < -Number.EPSILON) {
+                direction_eq = true;
+              }
+            } else {
+              if (Math.sign(v_prev_y) === Math.sign(v_next_y)) {
+                direction_eq = true;
+              }
+            }
+          }
+          if (direction_eq) {
+            v_trans_x = -v_prev_y;
+            v_trans_y = v_prev_x;
+            shrink_by = Math.sqrt(v_prev_lensq);
+          } else {
+            v_trans_x = v_prev_x;
+            v_trans_y = v_prev_y;
+            shrink_by = Math.sqrt(v_prev_lensq / 2);
+          }
+        }
+        return new Vector2(v_trans_x / shrink_by, v_trans_y / shrink_by);
+      }
+      const contourMovements = [];
+      for (let i = 0, il = contour.length, j = il - 1, k = i + 1; i < il; i++, j++, k++) {
+        if (j === il) j = 0;
+        if (k === il) k = 0;
+        contourMovements[i] = getBevelVec(contour[i], contour[j], contour[k]);
+      }
+      const holesMovements = [];
+      let oneHoleMovements, verticesMovements = contourMovements.concat();
+      for (let h2 = 0, hl = numHoles; h2 < hl; h2++) {
+        const ahole = holes[h2];
+        oneHoleMovements = [];
+        for (let i = 0, il = ahole.length, j = il - 1, k = i + 1; i < il; i++, j++, k++) {
+          if (j === il) j = 0;
+          if (k === il) k = 0;
+          oneHoleMovements[i] = getBevelVec(ahole[i], ahole[j], ahole[k]);
+        }
+        holesMovements.push(oneHoleMovements);
+        verticesMovements = verticesMovements.concat(oneHoleMovements);
+      }
+      let faces;
+      if (bevelSegments === 0) {
+        faces = ShapeUtils.triangulateShape(contour, holes);
+      } else {
+        const contractedContourVertices = [];
+        const expandedHoleVertices = [];
+        for (let b = 0; b < bevelSegments; b++) {
+          const t = b / bevelSegments;
+          const z = bevelThickness * Math.cos(t * Math.PI / 2);
+          const bs2 = bevelSize * Math.sin(t * Math.PI / 2) + bevelOffset;
+          for (let i = 0, il = contour.length; i < il; i++) {
+            const vert = scalePt2(contour[i], contourMovements[i], bs2);
+            v(vert.x, vert.y, -z);
+            if (t === 0) contractedContourVertices.push(vert);
+          }
+          for (let h2 = 0, hl = numHoles; h2 < hl; h2++) {
+            const ahole = holes[h2];
+            oneHoleMovements = holesMovements[h2];
+            const oneHoleVertices = [];
+            for (let i = 0, il = ahole.length; i < il; i++) {
+              const vert = scalePt2(ahole[i], oneHoleMovements[i], bs2);
+              v(vert.x, vert.y, -z);
+              if (t === 0) oneHoleVertices.push(vert);
+            }
+            if (t === 0) expandedHoleVertices.push(oneHoleVertices);
+          }
+        }
+        faces = ShapeUtils.triangulateShape(contractedContourVertices, expandedHoleVertices);
+      }
+      const flen = faces.length;
+      const bs = bevelSize + bevelOffset;
+      for (let i = 0; i < vlen; i++) {
+        const vert = bevelEnabled ? scalePt2(vertices[i], verticesMovements[i], bs) : vertices[i];
+        if (!extrudeByPath) {
+          v(vert.x, vert.y, 0);
+        } else {
+          normal.copy(splineTube.normals[0]).multiplyScalar(vert.x);
+          binormal.copy(splineTube.binormals[0]).multiplyScalar(vert.y);
+          position2.copy(extrudePts[0]).add(normal).add(binormal);
+          v(position2.x, position2.y, position2.z);
+        }
+      }
+      for (let s = 1; s <= steps; s++) {
+        for (let i = 0; i < vlen; i++) {
+          const vert = bevelEnabled ? scalePt2(vertices[i], verticesMovements[i], bs) : vertices[i];
+          if (!extrudeByPath) {
+            v(vert.x, vert.y, depth / steps * s);
+          } else {
+            normal.copy(splineTube.normals[s]).multiplyScalar(vert.x);
+            binormal.copy(splineTube.binormals[s]).multiplyScalar(vert.y);
+            position2.copy(extrudePts[s]).add(normal).add(binormal);
+            v(position2.x, position2.y, position2.z);
+          }
+        }
+      }
+      for (let b = bevelSegments - 1; b >= 0; b--) {
+        const t = b / bevelSegments;
+        const z = bevelThickness * Math.cos(t * Math.PI / 2);
+        const bs2 = bevelSize * Math.sin(t * Math.PI / 2) + bevelOffset;
+        for (let i = 0, il = contour.length; i < il; i++) {
+          const vert = scalePt2(contour[i], contourMovements[i], bs2);
+          v(vert.x, vert.y, depth + z);
+        }
+        for (let h2 = 0, hl = holes.length; h2 < hl; h2++) {
+          const ahole = holes[h2];
+          oneHoleMovements = holesMovements[h2];
+          for (let i = 0, il = ahole.length; i < il; i++) {
+            const vert = scalePt2(ahole[i], oneHoleMovements[i], bs2);
+            if (!extrudeByPath) {
+              v(vert.x, vert.y, depth + z);
+            } else {
+              v(vert.x, vert.y + extrudePts[steps - 1].y, extrudePts[steps - 1].x + z);
+            }
+          }
+        }
+      }
+      buildLidFaces();
+      buildSideFaces();
+      function buildLidFaces() {
+        const start = verticesArray.length / 3;
+        if (bevelEnabled) {
+          let layer = 0;
+          let offset = vlen * layer;
+          for (let i = 0; i < flen; i++) {
+            const face = faces[i];
+            f3(face[2] + offset, face[1] + offset, face[0] + offset);
+          }
+          layer = steps + bevelSegments * 2;
+          offset = vlen * layer;
+          for (let i = 0; i < flen; i++) {
+            const face = faces[i];
+            f3(face[0] + offset, face[1] + offset, face[2] + offset);
+          }
+        } else {
+          for (let i = 0; i < flen; i++) {
+            const face = faces[i];
+            f3(face[2], face[1], face[0]);
+          }
+          for (let i = 0; i < flen; i++) {
+            const face = faces[i];
+            f3(face[0] + vlen * steps, face[1] + vlen * steps, face[2] + vlen * steps);
+          }
+        }
+        scope.addGroup(start, verticesArray.length / 3 - start, 0);
+      }
+      function buildSideFaces() {
+        const start = verticesArray.length / 3;
+        let layeroffset = 0;
+        sidewalls(contour, layeroffset);
+        layeroffset += contour.length;
+        for (let h2 = 0, hl = holes.length; h2 < hl; h2++) {
+          const ahole = holes[h2];
+          sidewalls(ahole, layeroffset);
+          layeroffset += ahole.length;
+        }
+        scope.addGroup(start, verticesArray.length / 3 - start, 1);
+      }
+      function sidewalls(contour2, layeroffset) {
+        let i = contour2.length;
+        while (--i >= 0) {
+          const j = i;
+          let k = i - 1;
+          if (k < 0) k = contour2.length - 1;
+          for (let s = 0, sl = steps + bevelSegments * 2; s < sl; s++) {
+            const slen1 = vlen * s;
+            const slen2 = vlen * (s + 1);
+            const a = layeroffset + j + slen1, b = layeroffset + k + slen1, c = layeroffset + k + slen2, d = layeroffset + j + slen2;
+            f4(a, b, c, d);
+          }
+        }
+      }
+      function v(x, y, z) {
+        placeholder.push(x);
+        placeholder.push(y);
+        placeholder.push(z);
+      }
+      function f3(a, b, c) {
+        addVertex(a);
+        addVertex(b);
+        addVertex(c);
+        const nextIndex = verticesArray.length / 3;
+        const uvs = uvgen.generateTopUV(scope, verticesArray, nextIndex - 3, nextIndex - 2, nextIndex - 1);
+        addUV(uvs[0]);
+        addUV(uvs[1]);
+        addUV(uvs[2]);
+      }
+      function f4(a, b, c, d) {
+        addVertex(a);
+        addVertex(b);
+        addVertex(d);
+        addVertex(b);
+        addVertex(c);
+        addVertex(d);
+        const nextIndex = verticesArray.length / 3;
+        const uvs = uvgen.generateSideWallUV(scope, verticesArray, nextIndex - 6, nextIndex - 3, nextIndex - 2, nextIndex - 1);
+        addUV(uvs[0]);
+        addUV(uvs[1]);
+        addUV(uvs[3]);
+        addUV(uvs[1]);
+        addUV(uvs[2]);
+        addUV(uvs[3]);
+      }
+      function addVertex(index) {
+        verticesArray.push(placeholder[index * 3 + 0]);
+        verticesArray.push(placeholder[index * 3 + 1]);
+        verticesArray.push(placeholder[index * 3 + 2]);
+      }
+      function addUV(vector2) {
+        uvArray.push(vector2.x);
+        uvArray.push(vector2.y);
+      }
+    }
+  }
+  copy(source) {
+    super.copy(source);
+    this.parameters = Object.assign({}, source.parameters);
+    return this;
+  }
+  toJSON() {
+    const data = super.toJSON();
+    const shapes = this.parameters.shapes;
+    const options = this.parameters.options;
+    return toJSON$1(shapes, options, data);
+  }
+  /**
+   * Factory method for creating an instance of this class from the given
+   * JSON object.
+   *
+   * @param {Object} data - A JSON object representing the serialized geometry.
+   * @param {Array<Shape>} shapes - An array of shapes.
+   * @return {ExtrudeGeometry} A new instance.
+   */
+  static fromJSON(data, shapes) {
+    const geometryShapes = [];
+    for (let j = 0, jl = data.shapes.length; j < jl; j++) {
+      const shape = shapes[data.shapes[j]];
+      geometryShapes.push(shape);
+    }
+    const extrudePath = data.options.extrudePath;
+    if (extrudePath !== void 0) {
+      data.options.extrudePath = new Curves[extrudePath.type]().fromJSON(extrudePath);
+    }
+    return new _ExtrudeGeometry(geometryShapes, data.options);
+  }
+};
+var WorldUVGenerator = {
+  generateTopUV: function(geometry, vertices, indexA, indexB, indexC) {
+    const a_x = vertices[indexA * 3];
+    const a_y = vertices[indexA * 3 + 1];
+    const b_x = vertices[indexB * 3];
+    const b_y = vertices[indexB * 3 + 1];
+    const c_x = vertices[indexC * 3];
+    const c_y = vertices[indexC * 3 + 1];
+    return [
+      new Vector2(a_x, a_y),
+      new Vector2(b_x, b_y),
+      new Vector2(c_x, c_y)
+    ];
+  },
+  generateSideWallUV: function(geometry, vertices, indexA, indexB, indexC, indexD) {
+    const a_x = vertices[indexA * 3];
+    const a_y = vertices[indexA * 3 + 1];
+    const a_z = vertices[indexA * 3 + 2];
+    const b_x = vertices[indexB * 3];
+    const b_y = vertices[indexB * 3 + 1];
+    const b_z = vertices[indexB * 3 + 2];
+    const c_x = vertices[indexC * 3];
+    const c_y = vertices[indexC * 3 + 1];
+    const c_z = vertices[indexC * 3 + 2];
+    const d_x = vertices[indexD * 3];
+    const d_y = vertices[indexD * 3 + 1];
+    const d_z = vertices[indexD * 3 + 2];
+    if (Math.abs(a_y - b_y) < Math.abs(a_x - b_x)) {
+      return [
+        new Vector2(a_x, 1 - a_z),
+        new Vector2(b_x, 1 - b_z),
+        new Vector2(c_x, 1 - c_z),
+        new Vector2(d_x, 1 - d_z)
+      ];
+    } else {
+      return [
+        new Vector2(a_y, 1 - a_z),
+        new Vector2(b_y, 1 - b_z),
+        new Vector2(c_y, 1 - c_z),
+        new Vector2(d_y, 1 - d_z)
+      ];
+    }
+  }
+};
+function toJSON$1(shapes, options, data) {
+  data.shapes = [];
+  if (Array.isArray(shapes)) {
+    for (let i = 0, l = shapes.length; i < l; i++) {
+      const shape = shapes[i];
+      data.shapes.push(shape.uuid);
+    }
+  } else {
+    data.shapes.push(shapes.uuid);
+  }
+  data.options = Object.assign({}, options);
+  if (options.extrudePath !== void 0) data.options.extrudePath = options.extrudePath.toJSON();
+  return data;
 }
 var IcosahedronGeometry = class _IcosahedronGeometry extends PolyhedronGeometry {
   /**
@@ -27905,7 +28518,7 @@ function WebGLShadowMap(renderer, objects, capabilities) {
       scene.traverse(function(object) {
         if (object.material) {
           if (Array.isArray(object.material)) {
-            object.material.forEach((mat) => mat.needsUpdate = true);
+            object.material.forEach((mat2) => mat2.needsUpdate = true);
           } else {
             object.material.needsUpdate = true;
           }
@@ -33940,6 +34553,113 @@ function toTrianglesDrawMode(geometry, drawMode) {
     return geometry;
   }
 }
+function toCreasedNormals(geometry, creaseAngle = Math.PI / 3) {
+  const resultGeometry = geometry.index ? geometry.toNonIndexed() : geometry;
+  const posAttr = resultGeometry.attributes.position;
+  const vertexCount = posAttr.count;
+  let positions;
+  if (posAttr.isBufferAttribute === true && posAttr.itemSize === 3 && posAttr.normalized === false) {
+    positions = posAttr.array;
+  } else {
+    positions = new Float64Array(vertexCount * 3);
+    for (let i = 0; i < vertexCount; i++) {
+      positions[3 * i + 0] = posAttr.getX(i);
+      positions[3 * i + 1] = posAttr.getY(i);
+      positions[3 * i + 2] = posAttr.getZ(i);
+    }
+  }
+  const creaseDot = Math.cos(creaseAngle);
+  const hashMultiplier = (1 + 1e-10) * 100;
+  const faceCount = vertexCount / 3;
+  const faceNormals = new Float64Array(faceCount * 3);
+  for (let f = 0; f < faceCount; f++) {
+    const f9 = 9 * f;
+    const ax = positions[f9 + 0], ay = positions[f9 + 1], az = positions[f9 + 2];
+    const bx = positions[f9 + 3], by = positions[f9 + 4], bz = positions[f9 + 5];
+    const cx2 = positions[f9 + 6], cy = positions[f9 + 7], cz = positions[f9 + 8];
+    const v1x = cx2 - bx, v1y = cy - by, v1z = cz - bz;
+    const v2x = ax - bx, v2y = ay - by, v2z = az - bz;
+    const nx = v1y * v2z - v1z * v2y;
+    const ny = v1z * v2x - v1x * v2z;
+    const nz = v1x * v2y - v1y * v2x;
+    const invLength = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1);
+    faceNormals[3 * f + 0] = nx * invLength;
+    faceNormals[3 * f + 1] = ny * invLength;
+    faceNormals[3 * f + 2] = nz * invLength;
+  }
+  const vertexIds = new Int32Array(vertexCount);
+  const quantized = new Float64Array(vertexCount * 3);
+  let tableSize = 1;
+  while (tableSize < vertexCount * 2) tableSize <<= 1;
+  const tableMask = tableSize - 1;
+  const table = new Int32Array(tableSize);
+  let uniqueCount = 0;
+  for (let i = 0; i < vertexCount; i++) {
+    const i3 = 3 * i;
+    const qx = Math.trunc(positions[i3 + 0] * hashMultiplier);
+    const qy = Math.trunc(positions[i3 + 1] * hashMultiplier);
+    const qz = Math.trunc(positions[i3 + 2] * hashMultiplier);
+    let slot = (Math.imul(qx, 73856093) ^ Math.imul(qy, 19349663) ^ Math.imul(qz, 83492791)) & tableMask;
+    while (true) {
+      const id = table[slot];
+      if (id === 0) {
+        const q32 = 3 * uniqueCount;
+        quantized[q32 + 0] = qx;
+        quantized[q32 + 1] = qy;
+        quantized[q32 + 2] = qz;
+        table[slot] = uniqueCount + 1;
+        vertexIds[i] = uniqueCount++;
+        break;
+      }
+      const q3 = 3 * (id - 1);
+      if (quantized[q3 + 0] === qx && quantized[q3 + 1] === qy && quantized[q3 + 2] === qz) {
+        vertexIds[i] = id - 1;
+        break;
+      }
+      slot = slot + 1 & tableMask;
+    }
+  }
+  const bucketOffsets = new Int32Array(uniqueCount + 1);
+  for (let i = 0; i < vertexCount; i++) bucketOffsets[vertexIds[i] + 1]++;
+  for (let i = 0; i < uniqueCount; i++) bucketOffsets[i + 1] += bucketOffsets[i];
+  const bucketFaces = new Int32Array(vertexCount);
+  const bucketCursors = bucketOffsets.slice(0, uniqueCount);
+  for (let f = 0; f < faceCount; f++) {
+    const f3 = 3 * f;
+    bucketFaces[bucketCursors[vertexIds[f3 + 0]]++] = f;
+    bucketFaces[bucketCursors[vertexIds[f3 + 1]]++] = f;
+    bucketFaces[bucketCursors[vertexIds[f3 + 2]]++] = f;
+  }
+  const normalArray = new Float32Array(vertexCount * 3);
+  for (let f = 0; f < faceCount; f++) {
+    const f3 = 3 * f;
+    const nx = faceNormals[f3 + 0];
+    const ny = faceNormals[f3 + 1];
+    const nz = faceNormals[f3 + 2];
+    for (let n = 0; n < 3; n++) {
+      const i = f3 + n;
+      const id = vertexIds[i];
+      let sumX = 0, sumY = 0, sumZ = 0;
+      for (let k = bucketOffsets[id], end = bucketOffsets[id + 1]; k < end; k++) {
+        const o3 = 3 * bucketFaces[k];
+        const ox = faceNormals[o3 + 0];
+        const oy = faceNormals[o3 + 1];
+        const oz = faceNormals[o3 + 2];
+        if (nx * ox + ny * oy + nz * oz > creaseDot) {
+          sumX += ox;
+          sumY += oy;
+          sumZ += oz;
+        }
+      }
+      const invLength = 1 / (Math.sqrt(sumX * sumX + sumY * sumY + sumZ * sumZ) || 1);
+      normalArray[3 * i + 0] = sumX * invLength;
+      normalArray[3 * i + 1] = sumY * invLength;
+      normalArray[3 * i + 2] = sumZ * invLength;
+    }
+  }
+  resultGeometry.setAttribute("normal", new BufferAttribute(normalArray, 3, false));
+  return resultGeometry;
+}
 
 // ../../../../../tmp/claude-0/s/130717451166/scratchpad/bld/node_modules/three/examples/jsm/utils/SkeletonUtils.js
 function clone(source) {
@@ -36156,11 +36876,11 @@ var GLTFParser = class {
         const jointNode = jointNodes[i];
         if (jointNode) {
           bones.push(jointNode);
-          const mat = new Matrix4();
+          const mat2 = new Matrix4();
           if (inverseBindMatrices !== null) {
-            mat.fromArray(inverseBindMatrices.array, i * 16);
+            mat2.fromArray(inverseBindMatrices.array, i * 16);
           }
-          boneInverses.push(mat);
+          boneInverses.push(mat2);
         } else {
           console.warn('THREE.GLTFLoader: Joint "%s" could not be found.', skinDef.joints[i]);
         }
@@ -36960,8 +37680,8 @@ function fala(LIPS2, id, t, ganho = 1) {
   }
   return { boca: s[0] * ganho, boca_larga: s[1], bico: s[2] * 0.35 };
 }
-function pisca(t, sem2 = 0) {
-  const per = 2.9, f = ((t + sem2) % per + per) % per, u = (f - 1.4) / 0.17;
+function pisca(t, sem = 0) {
+  const per = 2.9, f = ((t + sem) % per + per) % per, u = (f - 1.4) / 0.17;
   return u > 0 && u < 1 ? Math.sin(u * Math.PI) : 0;
 }
 
@@ -37058,7 +37778,7 @@ var FullscreenTriangleGeometry = class extends BufferGeometry {
     this.setAttribute("uv", new Float32BufferAttribute([0, 2, 0, 0, 2, 0], 2));
   }
 };
-var _geometry = new FullscreenTriangleGeometry();
+var _geometry2 = new FullscreenTriangleGeometry();
 var FullScreenQuad = class {
   /**
    * Constructs a new full screen quad.
@@ -37066,7 +37786,7 @@ var FullScreenQuad = class {
    * @param {?Material} material - The material to render te full screen quad with.
    */
   constructor(material) {
-    this._mesh = new Mesh(_geometry, material);
+    this._mesh = new Mesh(_geometry2, material);
   }
   /**
    * Frees the GPU-related resources allocated by this instance. Call this
@@ -38112,654 +38832,60 @@ function criaPos(r2, W, H, o = {}) {
   } };
 }
 
-// ../mandrake/src/juninho.js
-var PI = Math.PI;
-var tela = (w, h2, f) => {
-  const c = document.createElement("canvas");
-  c.width = w;
-  c.height = h2;
-  f(c.getContext("2d"));
-  const t = new CanvasTexture(c);
-  t.colorSpace = SRGBColorSpace;
-  t.magFilter = NearestFilter;
-  t.wrapS = t.wrapT = RepeatWrapping;
-  return t;
-};
-var sem = (s) => () => (s = s * 16807 % 2147483647) / 2147483647;
-var TEXPELE = tela(64, 64, (x) => {
-  const R = sem(5);
-  x.fillStyle = "#8fa89a";
-  x.fillRect(0, 0, 64, 64);
-  for (let j = 0; j < 11; j++) for (let i = -1; i < 11; i++) {
-    const v = 118 + R() * 46;
-    x.fillStyle = `rgb(${v * 0.92 | 0},${v * 1.12 | 0},${v | 0})`;
-    x.beginPath();
-    x.arc(i * 6.4 + j % 2 * 3.2, j * 6.4, 3.6, 0, PI);
-    x.fill();
-    x.strokeStyle = "rgba(30,60,60,.45)";
-    x.stroke();
-  }
-});
-var TEXLENTE = tela(32, 32, (x) => {
-  const g = x.createLinearGradient(0, 0, 8, 32);
-  g.addColorStop(0, "#5a2cff");
-  g.addColorStop(0.35, "#ff2f9a");
-  g.addColorStop(0.65, "#ff9a1f");
-  g.addColorStop(1, "#ffee58");
-  x.fillStyle = g;
-  x.fillRect(0, 0, 32, 32);
-  x.fillStyle = "rgba(255,255,255,.75)";
-  x.beginPath();
-  x.moveTo(5, 4);
-  x.lineTo(12, 4);
-  x.lineTo(5, 15);
-  x.fill();
-});
-var F = (map, color = 16777215, o = {}) => new MeshPhongMaterial({ map, color, flatShading: true, side: DoubleSide, specular: 2236962, shininess: 25, ...o });
-function loft(S, M, mat, uz = 5) {
-  const p = [], uv = [], ix = [];
-  S.forEach(([z, rx, ry, y]) => {
-    for (let j = 0; j <= M; j++) {
-      const a = j / M * PI * 2;
-      p.push(Math.sin(a) * rx, y + Math.cos(a) * ry, z);
-      uv.push(j / M * 2, z * uz);
-    }
-  });
-  for (let i = 0; i < S.length - 1; i++) for (let j = 0; j < M; j++) {
-    const a = i * (M + 1) + j, b = a + M + 1;
-    ix.push(a, a + 1, b, a + 1, b + 1, b);
-  }
-  const g = new BufferGeometry();
-  g.setAttribute("position", new Float32BufferAttribute(p, 3));
-  g.setAttribute("uv", new Float32BufferAttribute(uv, 2));
-  g.setIndex(ix);
-  g.computeVertexNormals();
-  return new Mesh(g, mat);
-}
-function cabecaPeixe() {
-  const G = new Group(), pele = F(TEXPELE), labio = F(null, 14715526, { shininess: 60, specular: 6702148 }), preto = F(null, 1312780), loiro = F(null, 16179834), mat = { pele, labio, loiro };
-  const cr = loft([[-0.15, 0.01, 0.01, 0.1], [-0.13, 0.07, 0.1, 0.09], [-0.06, 0.112, 0.165, 0.1], [0.03, 0.118, 0.17, 0.11], [0.1, 0.1, 0.135, 0.09], [0.155, 0.074, 0.085, 0.06], [0.175, 0.055, 0.055, 0.05]], 10, pele);
-  G.add(cr);
-  const pesc = loft([[0, 0.075, 0.075, 0], [0.16, 0.07, 0.08, 0]], 8, pele);
-  pesc.rotation.x = PI / 2;
-  pesc.position.set(0, 0.06, -0.03);
-  G.add(pesc);
-  const boca = new Group();
-  boca.position.set(0, 0.045, 0.178);
-  G.add(boca);
-  const fundo = new Mesh(new CircleGeometry(0.05, 8), preto);
-  fundo.position.z = 4e-3;
-  boca.add(fundo);
-  const LS = [];
-  for (let i = 0; i < 10; i++) {
-    const m = new Mesh(new IcosahedronGeometry(0.021, 0), labio);
-    boca.add(m);
-    LS.push(m);
-  }
-  const ling = new Mesh(new IcosahedronGeometry(0.026, 0), F(null, 14174810));
-  ling.scale.set(1.1, 0.5, 1);
-  boca.add(ling);
-  const dente = [-1, 1].map((s) => {
-    const d = new Mesh(new BoxGeometry(0.015, 0.02, 8e-3), F(null, s < 0 ? 16765498 : 16052448, { shininess: 90, specular: 16777215 }));
-    d.userData.s = s;
-    boca.add(d);
-    return d;
-  });
-  for (const s of [-1, 1]) for (let k = 0; k < 2; k++) {
-    const b = new Mesh(new ConeGeometry(0.011, 0.1, 4), F(null, 1840144));
-    b.position.set(s * (0.05 + 0.014 * k), 0.108 - k * 0.012, 0.192 - 0.012 * k);
-    b.rotation.z = -s * (PI / 2 + 0.25);
-    G.add(b);
-  }
-  for (const s of [-1, 1]) for (let k = 0; k < 3; k++) {
-    const b = new Mesh(new BoxGeometry(6e-3, 0.1 - k * 0.018, 0.012), F(null, 11553360));
-    b.position.set(s * (0.113 - k * 4e-3), 0.05, -0.02 - k * 0.028);
-    b.rotation.x = 0.35;
-    G.add(b);
-  }
-  for (const s of [-1, 1]) {
-    const f = new Mesh(new ConeGeometry(0.055, 0.12, 4), pele);
-    f.scale.z = 0.2;
-    f.position.set(s * 0.145, 0.085, -0.06);
-    f.rotation.set(0, s * 0.5, s * 1.9);
-    G.add(f);
-  }
-  const cab = new Group();
-  for (let i = 0; i < 8; i++) {
-    const c = new Mesh(new ConeGeometry(0.05, 0.15 + 0.04 * Math.sin(i * 0.5), 4), loiro);
-    const a = -0.75 + i * 0.27;
-    c.position.set((i % 2 - 0.5) * 0.02, 0.105 + Math.cos(a) * 0.185, 0 - Math.sin(a) * -0.115 * -1 * -1);
-    c.rotation.x = a * 0.75;
-    cab.add(c);
-  }
-  G.add(cab);
-  const olhos = [-1, 1].map((s) => {
-    const o = new Group(), b = new Mesh(new IcosahedronGeometry(0.04, 1), F(null, 16316138, { shininess: 80 })), p = new Mesh(new IcosahedronGeometry(0.016, 0), F(null, 526344));
-    p.position.z = 0.034;
-    o.add(b, p);
-    o.position.set(s * 0.062, 0.148, 0.095);
-    G.add(o);
-    return o;
-  });
-  const oc = new Group();
-  {
-    const arm = F(null, 2763312, { shininess: 90, specular: 8947848 });
-    for (const s of [-1, 1]) {
-      const sh = new Shape();
-      [[8e-3, 0.026], [0.05, 0.036], [0.085, 0.022], [0.08, -0.018], [0.045, -0.034], [0.012, -0.018]].forEach(([x, y], i) => i ? sh.lineTo(s * x, y) : sh.moveTo(s * x, y));
-      const g = new ShapeGeometry(sh), u = g.attributes.uv, p = g.attributes.position;
-      for (let i = 0; i < u.count; i++) u.setXY(i, Math.abs(p.getX(i)) / 0.09, p.getY(i) / 0.075 + 0.5);
-      const l = new Mesh(g, new MeshPhongMaterial({ map: TEXLENTE, emissiveMap: TEXLENTE, emissive: 9474192, specular: 16777215, shininess: 120, side: DoubleSide }));
-      l.rotation.y = s * 0.3;
-      oc.add(l);
-      const a2 = l.clone();
-      a2.material = arm;
-      a2.scale.set(1.13, 1.2, 1);
-      a2.position.z = -4e-3;
-      oc.add(a2);
-      const h2 = new Mesh(new BoxGeometry(6e-3, 0.012, 0.16), arm);
-      h2.position.set(s * 0.108, 6e-3, -0.09);
-      h2.rotation.y = -s * 0.12;
-      oc.add(h2);
-    }
-    oc.position.set(0, 0.155, 0.168);
-    G.add(oc);
-  }
-  G.traverse((m) => {
-    if (m.isMesh) m.castShadow = true;
-  });
-  const api = {
-    g: G,
-    mat,
-    oc,
-    cab,
-    boca(ab, larg = 0) {
-      const rx = 0.034 + 0.022 * larg + 8e-3 * ab, ry = 6e-3 + 0.05 * ab;
-      LS.forEach((m, i) => {
-        const a = i / 10 * PI * 2;
-        m.position.set(Math.cos(a) * rx, Math.sin(a) * ry - 0.018 * ab, 0.012 - 4e-3 * Math.abs(Math.cos(a)));
-      });
-      fundo.scale.set(rx / 0.05, ry / 0.05, 1);
-      fundo.position.y = -0.018 * ab;
-      ling.position.set(0, -0.018 * ab - ry * 0.65, 8e-3);
-      ling.visible = ab > 0.3;
-      dente.forEach((d) => {
-        d.visible = ab > 0.12;
-        d.position.set(d.userData.s * 0.011, ry - 0.018 * ab - 0.012, 0.012);
-      });
-    },
-    oculos(k) {
-      oc.scale.setScalar(1.35);
-      oc.position.set(0, 0.155 + 0.115 * k, 0.168 - 0.05 * k);
-      oc.rotation.x = -0.5 * k;
-      olhos.forEach((o) => o.scale.setScalar(0.8 + 0.45 * k));
-    },
-    olhos
-  };
-  api.boca(0);
-  api.oculos(0);
-  return api;
-}
-
-// ../mandrake/src/acessorios.js
-var V32 = (x, y, z) => new Vector3(x, y, z);
-var PI2 = Math.PI;
-var C = (c) => new Color(c);
-var vc = (o = {}) => new MeshPhongMaterial({ vertexColors: true, flatShading: true, side: DoubleSide, specular: 3355443, shininess: 30, ...o });
-var cor = (g0, c, p = [0, 0, 0], r2 = [0, 0, 0], s = [1, 1, 1]) => {
-  const g = g0.index ? g0.toNonIndexed() : g0;
-  g.applyMatrix4(new Matrix4().compose(V32(...p), new Quaternion().setFromEuler(new Euler(...r2)), V32(...s)));
-  for (const k of Object.keys(g.attributes)) if (k !== "position") g.deleteAttribute(k);
-  const n = g.attributes.position.count, a = new Float32Array(n * 3), q = C(c);
-  for (let i = 0; i < n; i++) a.set([q.r, q.g, q.b], i * 3);
-  g.setAttribute("color", new BufferAttribute(a, 3));
-  g.computeVertexNormals();
-  return g;
-};
-var tri = (P, c) => {
-  const g = new BufferGeometry();
-  g.setAttribute("position", new Float32BufferAttribute(P.flat(), 3));
-  return cor(g, c);
-};
-var GCORES = [[16719904, 16765952, 1617994, 2121983], [16727450, 16777215], [1624319, 16769072, 16734751], [9057791, 3203184]];
-function gGuarda(cs, simples) {
-  const L2 = [], n = 8, H = 0.62;
-  for (let i = 0; i < n; i++) {
-    const a = i / n * PI2 * 2, b = (i + 1) / n * PI2 * 2, c = cs[i % cs.length], p = (q, r2, y) => [Math.cos(q) * r2, H + y, Math.sin(q) * r2];
-    if (simples) L2.push(tri([p(a, 0, 0.27), p(b, 0.62, 0), p(a, 0.62, 0)], c));
-    else L2.push(tri([p(a, 0, 0.27), p(b, 0.36, 0.18), p(a, 0.36, 0.18), p(a, 0.36, 0.18), p(b, 0.36, 0.18), p(b, 0.62, 0), p(a, 0.36, 0.18), p(b, 0.62, 0), p(a, 0.62, 0), p(a, 0.62, 0), p(b, 0.62, 0), p((a + b) / 2, 0.6, 0.035)], c));
-  }
-  if (!simples) {
-    L2.push(cor(new CylinderGeometry(0.011, 0.011, 1, 4), 13158608, [0, H - 0.17, 0]), cor(new ConeGeometry(0.018, 0.09, 4), 2105376, [0, H + 0.31, 0]), cor(new TorusGeometry(0.045, 0.014, 4, 6, PI2), 2105376, [0.045, H - 0.67, 0], [PI2, 0, 0]));
-  }
-  return mergeGeometries(L2);
-}
-var gBone = (ty, r2, c, aba = 1052692) => mergeGeometries([cor(new SphereGeometry(r2 * 1.13, 8, 4, 0, PI2 * 2, 0, PI2 / 2), c, [0, ty - r2 * 0.95, 0], [0, 0, 0], [1, 1.02, 1.15]), cor(new BoxGeometry(r2 * 1.7, 0.012, r2 * 1.15), aba, [0, ty - r2 * 0.9, r2 * 1.55]), cor(new IcosahedronGeometry(0.012, 0), aba, [0, ty + r2 * 0.2, 0]), cor(new BoxGeometry(r2 * 0.7, r2 * 0.45, 0.01), 16769088, [0, ty - r2 * 0.5, r2 * 1.24], [-0.25, 0, 0])]);
-var gBucket = (ty, r2, c, c2) => mergeGeometries([cor(new CylinderGeometry(r2 * 0.95, r2 * 1.18, r2 * 1.1, 9), c, [0, ty - r2 * 0.35, 0], [0, 0, 0], [1, 1, 1.12]), cor(new CylinderGeometry(r2 * 1.19, r2 * 1.21, r2 * 0.25, 9, 1, true), c2, [0, ty - r2 * 0.8, 0], [0, 0, 0], [1, 1, 1.12]), cor(new CylinderGeometry(r2 * 1.2, r2 * 1.75, r2 * 0.45, 9, 1, true), c, [0, ty - r2 * 1.05, 0], [0, 0, 0], [1, 1, 1.12])]);
-var gNevou = (ty, r2, c) => {
-  const L2 = [cor(new SphereGeometry(r2 * 1.1, 9, 4, 0, PI2 * 2, 0, PI2 * 0.42), c, [0, ty - r2 * 1.03, -0.01], [-0.12, 0, 0], [1, 1, 1.15])];
-  for (let i = 0; i < 9; i++) {
-    const a = i * 2.4, q = r2 * 0.75 * Math.sqrt(i / 9);
-    L2.push(cor(new IcosahedronGeometry(r2 * 0.3, 0), c, [Math.cos(a) * q, ty + r2 * 0.02 - q * 0.45, Math.sin(a) * q - 0.01]));
-  }
-  return mergeGeometries(L2);
-};
-var gCorrente = (dz = 0) => {
-  const p = [];
-  for (let i = 0; i <= 10; i++) {
-    const a = i / 10 * PI2;
-    p.push(V32(Math.cos(a) * 0.092, 1.43 - Math.sin(a) * 0.17, 0.092 + dz + Math.sin(a) * 0.105));
-  }
-  return mergeGeometries([cor(new TubeGeometry(new CatmullRomCurve3(p), 10, 0.01, 3), 16762928), cor(new ConeGeometry(0.03, 0.06, 4), 16769136, [0, 1.225, 0.2 + dz], [PI2, 0, 0])]);
-};
-var tela2 = (w, h2, f) => {
-  const c = document.createElement("canvas");
-  c.width = w;
-  c.height = h2;
-  f(c.getContext("2d"));
-  const t = new CanvasTexture(c);
-  t.colorSpace = SRGBColorSpace;
-  t.magFilter = NearestFilter;
-  return t;
-};
-var ESTAMPAS = [(x, a, b, c) => {
-  x.fillStyle = b;
-  for (let j = 0; j < 9; j++) x.fillRect(0, 8 + j * 9, 128, 4);
-}, (x, a, b, c) => {
-  x.fillStyle = b;
-  for (let i = 0; i < 9; i++) x.fillRect(i * 14, 0, 6, 96);
-}, (x, a, b, c) => {
-  x.fillStyle = b;
-  x.fillRect(0, 40, 128, 14);
-  x.fillStyle = c;
-  x.fillRect(0, 54, 128, 4);
-}, (x, a, b, c) => {
-  x.fillStyle = b;
-  x.fillRect(64, 0, 64, 96);
-  x.fillStyle = c;
-  x.fillRect(62, 0, 4, 96);
-}, (x, a, b, c) => {
-  for (let j = 0; j < 10; j++) for (let i = 0; i < 13; i++) if ((i + j) % 2) {
-    x.fillStyle = (i * 7 + j * 3) % 5 ? b : c;
-    x.fillRect(i * 10, j * 10, 10, 10);
-  }
-}, (x, a, b, c) => {
-  x.save();
-  x.translate(64, 48);
-  x.rotate(-0.6);
-  x.fillStyle = b;
-  x.fillRect(-100, -9, 200, 18);
-  x.fillStyle = c;
-  x.fillRect(-100, 9, 200, 4);
-  x.restore();
-}, () => {
-}];
-var texRoupa = (e, a, b, c, bermuda = "#15161c", risca = "#ffffff") => tela2(128, 256, (x) => {
-  x.fillStyle = a;
-  x.fillRect(0, 0, 128, 256);
-  ESTAMPAS[e](x, a, b, c);
-  x.fillStyle = bermuda;
-  x.fillRect(0, 95, 128, 161);
-  x.fillStyle = risca;
-  x.fillRect(29, 95, 3, 161);
-  x.fillRect(96, 95, 3, 161);
-});
-function vesteTex(P, tex2) {
-  for (const m of P.h.malhas) if (/roupa/.test(m.material.name)) {
-    const g = m.geometry = m.geometry.clone(), p = g.attributes.position, u = new Float32Array(p.count * 2);
-    for (let i = 0; i < p.count; i++) u.set([p.getX(i) / 0.8 + 0.5, p.getY(i) / 1.6], i * 2);
-    g.setAttribute("uv", new BufferAttribute(u, 2));
-    m.material.map = tex2;
-    m.material.needsUpdate = true;
-  }
-}
-var poe = (g, m = vc()) => {
-  const q = new Mesh(g, m);
-  q.castShadow = q.receiveShadow = true;
-  return q;
-};
-function criaMoto() {
-  const R = new Group(), G = new Group();
-  R.add(G);
-  const rodas = [0, 1.32].map((z) => {
-    const w = new Group();
-    w.add(poe(cor(new TorusGeometry(0.27, 0.06, 6, 12), 1381658, [0, 0, 0], [0, PI2 / 2, 0])));
-    for (let i = 0; i < 5; i++) w.add(poe(cor(new BoxGeometry(0.03, 0.5, 0.035), 16764960, [0, 0, 0], [i / 5 * PI2, 0, 0])));
-    w.position.set(0, 0.33, z);
-    G.add(w);
-    return w;
-  });
-  G.add(poe(mergeGeometries([cor(new BoxGeometry(0.17, 0.3, 0.36), 3816004, [0, 0.47, 0.62]), cor(new BoxGeometry(0.26, 0.24, 0.5), 16723850, [0, 0.83, 0.78], [-0.12, 0, 0]), cor(new BoxGeometry(0.24, 0.1, 0.72), 1052692, [0, 0.83, 0.2], [0.08, 0, 0]), cor(new BoxGeometry(0.2, 0.12, 0.4), 16723850, [0, 0.84, -0.22], [0.35, 0, 0]), cor(new BoxGeometry(0.05, 0.06, 0.75), 5263450, [0.1, 0.45, 0.3], [0.2, 0, 0]), cor(new CylinderGeometry(0.05, 0.065, 0.85, 7), 14211296, [-0.16, 0.42, 0.1], [PI2 / 2 - 0.15, 0, 0]), cor(new BoxGeometry(0.04, 0.85, 0.05), 12632264, [0.09, 0.7, 1.2], [-0.32, 0, 0]), cor(new BoxGeometry(0.04, 0.85, 0.05), 12632264, [-0.09, 0.7, 1.2], [-0.32, 0, 0]), cor(new BoxGeometry(0.72, 0.035, 0.035), 2105382, [0, 1.1, 1.02]), cor(new BoxGeometry(0.16, 0.02, 0.4), 16723850, [0, 0.66, 1.34]), cor(new CylinderGeometry(0.1, 0.08, 0.1, 8), 16774320, [0, 0.95, 1.22], [PI2 / 2, 0, 0])])));
-  G.position.z = 0;
-  return { R, G, rodas };
-}
-
-// ../mundo_mandrake/src/multidao.js
-var V33 = (x, y, z) => new Vector3(x, y, z);
-var PI3 = Math.PI;
+// ../motoboy/src/real.js
 var h = (i, k) => {
   const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
   return x - Math.floor(x);
 };
-var CORES = [16727444, 3528810, 4033535, 16761375, 16053492, 10636799, 16738858, 1624272].map((c) => new Color(c));
-function pinta(m, cor2, ref) {
-  m.updateWorldMatrix(true, false);
-  const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
-  g.applyMatrix4(ref.clone().multiply(m.matrixWorld));
-  for (const k of Object.keys(g.attributes)) if (k !== "position") g.deleteAttribute(k);
-  const n = g.attributes.position.count, c = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) c.set([cor2.r, cor2.g, cor2.b], i * 3);
-  g.setAttribute("color", new BufferAttribute(c, 3));
-  g.computeVertexNormals();
-  return g;
-}
-function assa(P, pose, o = {}) {
-  const ymin = o.ymin ?? 0;
-  P.pose(pose);
-  P.grupo.updateMatrixWorld(true);
-  const inv = P.grupo.matrixWorld.clone().invert(), A = { uv: [], camisa: [[], []], resto: [[], []] };
-  A.cab = [[], []];
-  const pele = new Color(o.gente ? 16777215 : 11051152), short = new Color(o.short ?? 5926080).multiplyScalar(1.7);
-  for (const m of P.h.malhas) {
-    if (/olho/.test(m.material.name)) continue;
-    const roupa = /roupa/.test(m.material.name), ix = m.geometry.index, pos2 = m.geometry.attributes.position, n = ix ? ix.count : pos2.count, bp = m.geometry.attributes.position;
-    const v = [];
-    m.skeleton.update();
-    for (let i = 0; i < pos2.count; i++) {
-      const p = V33().fromBufferAttribute(bp, i);
-      m.applyBoneTransform(i, p);
-      p.applyMatrix4(m.matrixWorld).applyMatrix4(inv);
-      v.push(p);
-    }
-    for (let i = 0; i < n; i += 3) {
-      const t = [0, 1, 2].map((k) => {
-        const j = ix ? ix.getX(i + k) : i + k;
-        return v[j];
-      }), y2 = (t[0].y + t[1].y + t[2].y) / 3;
-      if (y2 < ymin) continue;
-      const jj = [0, 1, 2].map((k) => ix ? ix.getX(i + k) : i + k), yb = jj.reduce((s, j) => s + bp.getY(j), 0) / 3;
-      const al = roupa && yb > 0.98 ? A.camisa : o.gente && !roupa && yb > 1.52 ? A.cab : A.resto, c = roupa ? short : pele;
-      for (const p of t) {
-        al[0].push(p.x, p.y, p.z);
-        if (al === A.camisa) {
-          const j = jj[t.indexOf(p)];
-          A.uv.push(o.tex && bp.getZ(j) < 0.02 ? 0.04 : bp.getX(j) / 0.8 + 0.5, bp.getY(j) / 1.6);
-        }
-        al[1].push(...al === A.camisa ? [1, 1, 1] : [c.r, c.g, c.b]);
-      }
-    }
-  }
-  const faz = ([p, c]) => {
-    const g = new BufferGeometry();
-    g.setAttribute("position", new Float32BufferAttribute(p, 3));
-    g.setAttribute("color", new Float32BufferAttribute(c, 3));
-    g.computeVertexNormals();
-    return g;
-  };
-  const y = P.cab.g.position.y, z = P.cab.g.position.z, camisa = faz(A.camisa);
-  camisa.setAttribute("uv", new Float32BufferAttribute(A.uv, 2));
-  const mao = P.grupo.worldToLocal(P.wp("hand_l").lerp(P.ponta("middle_01_l"), 0.8));
-  let cab = null;
-  if (o.gente) {
-    cab = faz(A.cab);
-    cab.translate(0, -y, -z);
-  }
-  return { camisa, resto: faz(A.resto), cab, yCab: y, zCab: z, gente: !!o.gente, mao: o.guarda ? mao : null, branco: !!o.tex, longe: o.longe, tex: o.tex ?? texRoupa(o.e ?? 6, "#ffffff", o.b ?? "#23232c", o.c ?? "#ffd840"), peso: o.peso ?? 1 };
-}
-function assaCabeca(cab) {
-  cab.g.updateMatrixWorld(true);
-  const ref = cab.g.matrixWorld.clone().invert(), a = [], b = [], c = [], tem = (o, p) => {
-    while (o) {
-      if (o === p) return true;
-      o = o.parent;
-    }
-    return false;
-  };
-  cab.g.traverse((m) => {
-    if (!m.isMesh || !m.visible) return;
-    if (tem(m, cab.cab)) c.push(pinta(m, new Color(1, 1, 1), ref));
-    else if (tem(m, cab.oc) && m.material.map) {
-      const g = m.geometry.toNonIndexed();
-      g.applyMatrix4(ref.clone().multiply(m.matrixWorld));
-      g.computeVertexNormals();
-      b.push(g);
-    } else if (cab.olhos.some((o) => tem(m, o))) return;
-    else a.push(pinta(m, m.material.map ? new Color(9414298) : m.material.color, ref));
-  });
-  return { base: mergeGeometries(a), lente: mergeGeometries(b), cabelo: mergeGeometries(c), matLente: cab.oc.children[0].material };
-}
-var ESC_PEIXE = [[1, 1, 1], [0.7, 1, 1.35], [1.55, 0.85, 0.55], [1.35, 0.8, 1.05], [1.15, 1.25, 0.6], [0.85, 0.85, 1.5]];
-var ESC_GENTE = [5912612, 8014896, 10119236, 12092512, 13672572, 4730911].map((c) => new Color(c));
-var gCabelao = (ty, r2) => {
-  const m = (g, p, e) => {
-    const q = new Mesh(g);
-    q.position.set(...p);
-    q.scale.set(...e);
-    q.updateMatrixWorld();
-    return pinta(q, new Color(1, 1, 1), new Matrix4());
-  };
-  return mergeGeometries([m(new SphereGeometry(r2 * 1.12, 8, 4, 0, PI3 * 2, 0, PI3 * 0.45), [0, ty - r2 * 1.02, -0.012], [1, 1, 1.15]), m(new BoxGeometry(r2 * 1.7, r2 * 2.2, r2 * 0.6), [0, ty - r2 * 1.9, -r2 * 0.95], [1, 1, 1]), m(new ConeGeometry(r2 * 0.5, 0.34, 5).rotateX(PI3), [0, ty - r2 * 2.6, -r2 * 1.5], [1, 1, 1])]);
+var V32 = (x, y, z) => new Vector3(x, y, z);
+var PI = Math.PI;
+var sin = Math.sin;
+var cos = Math.cos;
+var D = new Object3D();
+var ld = new TextureLoader();
+var CT = {};
+var NOMES = "avenida rua calcadao areia mar morro ceu reboco_a reboco_b reboco_int tijolo concreto piso porta porta_v janela zinco limpo grunge plastico metal couro ferrugem tecido papel pelo azul tenis predio0 predio1 predio2 predio3 gente0 gente1 gente2 gente3 gente4 gente5".split(" ").concat(...[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => [`casa${i}`, `laje${i}`]));
+var carrega = async (n) => {
+  const t = await ld.loadAsync("real/" + n);
+  t.colorSpace = SRGBColorSpace;
+  t.wrapS = t.wrapT = RepeatWrapping;
+  t.anisotropy = 4;
+  return t;
 };
-function criaMultidao(cena, poses, cab, lugares, nPerto) {
-  const N = lugares.length, PC = [], T2 = poses.reduce((s, p) => s + p.peso, 0), mt2 = (o = {}) => new MeshPhongMaterial({ vertexColors: true, side: DoubleSide, specular: 1579032, shininess: 12, flatShading: true, ...o });
-  const matP = mt2(), matC = mt2(), matL = mt2(), matG = mt2({ side: DoubleSide }), camM = poses.map((p) => mt2({ map: p.tex })), lente = cab.matLente.clone();
-  lente.emissive.set(4868682);
-  const qual = (i) => {
-    let v = h(i, 9) * T2;
-    for (let k = 0; k < poses.length; k++) if ((v -= poses[k].peso) < 0) return k;
-    return 0;
-  }, ps = lugares.map((_, i) => qual(i));
-  const peca = (g, m, ids, tipo, cor2, som) => {
-    if (!ids.length) return;
-    const q = new InstancedMesh(g, m, ids.length);
-    q.frustumCulled = false;
-    q.castShadow = !!som;
-    q.receiveShadow = !!som;
-    q.userData = { ids, tipo };
-    ids.forEach((i, k) => q.setColorAt(k, cor2 ? cor2(i) : new Color(1, 1, 1)));
-    cena.add(q);
-    PC.push(q);
-  };
-  const perto = [...Array(nPerto).keys()], longe = [...Array(N - nPerto).keys()].map((i) => i + nPerto), gente = (i) => i < nPerto ? true : true;
-  const camisa = (i) => {
-    const c = poses[0].longe ?? CORES;
-    return c[Math.floor(h(i, 4) * c.length)];
-  }, tom = (i) => gente(i) ? ESC_GENTE[Math.floor(h(i, 5) * 6)].clone() : new Color(...ESC_PEIXE[Math.floor(h(i, 5) * 6)]), luz = (i) => new Color([16777215, 6347007, 7405440, 16777215, 16740544][Math.floor(h(i, 14) * 5)]);
-  poses.forEach((p, k) => {
-    const ids = perto.filter((i) => ps[i] === k);
-    peca(p.camisa, camM[k], ids, 0, p.branco ? null : camisa, 1);
-    peca(p.resto, matP, ids, 0, tom, 1);
-    if (p.gente) peca(p.cab, matC, ids, 1, tom, 1);
-  });
-  const px2 = perto.filter((i) => !gente(i)), gt = perto.filter(gente), topoG = 0.232;
-  peca(cab.base, matC, px2, 1, tom, 1);
-  peca(cab.lente, lente, px2, 1, luz);
-  const lg = cab.lente.clone().translate(0, -0.155, -0.168).scale(0.78, 0.8, 0.8).translate(0, 0.118, 0.142);
-  peca(lg, lente, gt, 1, luz);
-  const cb = (i) => new Color([1840146, 3809816, 14196816, 12595290, 1840146][Math.floor(h(i, 18) * 5)]), chap = (i) => Math.floor(h(i, 6) * 5), cc = [16777215], cz = (i) => new Color([16179834, 16774872, 16734888, 3854591, 16179834][Math.floor(h(i, 16) * 5)]);
-  for (const [L2, ty, r2, zz, sp] of [[px2, 0.285, 0.118, 0, 1], [gt, topoG, 0.08, 0.012, 0.72]]) {
-    const f = (k) => L2.filter((i) => chap(i) === k);
-    peca(sp === 1 ? cab.cabelo : cab.cabelo.clone().translate(0, -0.29, 0).scale(sp, sp, sp).translate(0, ty, zz), matC, f(0), 1, cz, 1);
-    peca(gBone(ty, r2, 16777215).translate(0, 0, zz), matC, f(1), 1, camisa, 1);
-    peca(gBucket(ty, r2, 16777215, 2105384).translate(0, 0, zz), matC, f(2), 1, camisa, 1);
-    peca(gNevou(ty, r2, 16777215).translate(0, 0, zz), matC, f(3), 1, cz, 1);
-    peca(gCabelao(ty, r2).translate(0, 0, zz), matC, f(4), 1, cb, 1);
-  }
-  peca(gCorrente(0.01), mt2({ emissive: 3810816, shininess: 100, specular: 16777215 }), perto.filter((i) => h(i, 17) < 0.65), 0);
-  const cx2 = (w, H, d, x, y, z, c, rz = 0) => {
-    const m = new Mesh(new BoxGeometry(w, H, d));
-    m.position.set(x, y, z);
-    m.rotation.z = rz;
-    m.updateMatrixWorld();
-    return pinta(m, new Color(c), new Matrix4());
-  };
-  peca(mergeGeometries([cx2(0.36, 0.6, 0.2, 0, 1.18, 0, 16777215), cx2(0.37, 0.1, 0.21, 0, 1.2, 0, 3355452), cx2(0.11, 0.3, 0.12, -0.23, 1.3, 0, 16777215, -0.25), cx2(0.11, 0.3, 0.12, 0.23, 1.3, 0, 16777215, 0.25)]), matL, longe, 0, camisa);
-  const ov = new Mesh(new IcosahedronGeometry(0.13, 0));
-  ov.scale.set(0.9, 1.25, 1.05);
-  ov.position.y = 0.1;
-  ov.updateMatrixWorld();
-  const mo = new Mesh(new ConeGeometry(0.06, 0.17, 4));
-  mo.position.y = 0.3;
-  mo.updateMatrixWorld();
-  const M1 = new Matrix4(), ovo = (c) => pinta(ov, new Color(c), M1);
-  peca(mergeGeometries([ovo(9414298), cx2(0.2, 0.065, 0.03, 0, 0.15, 0.13, 16730764), cx2(0.09, 0.03, 0.03, 0, 0.03, 0.14, 9452096), cx2(0.05, 0.1, 0.12, -0.13, 0.1, 0, 9414298), pinta(mo, new Color(16179834), M1)]), matL, longe.filter((i) => !gente(i)), 1, tom);
-  const GL_ = longe.filter(gente);
-  peca(ovo(16777215), matL, GL_, 1, tom);
-  peca(mergeGeometries([cx2(0.21, 0.12, 0.24, 0, 0.23, 0, 16777215), cx2(0.18, 0.02, 0.14, 0, 0.19, 0.18, 16777215)]), matL, GL_, 1, camisa);
-  peca(cx2(0.2, 0.06, 0.03, 0, 0.13, 0.13, 16752688), matL, GL_, 1);
-  const gc = perto.filter((i) => poses[ps[i]].mao), gl = longe.filter((i) => h(i, 23) < 0.09);
-  GCORES.forEach((c, k) => {
-    const q = (i) => Math.floor(h(i, 24) * 4) === k;
-    peca(gGuarda(c), matG, gc.filter(q), 2, null, 1);
-    peca(gGuarda(c, true), matG, gl.filter(q), 2);
-  });
-  const D2 = new Object3D(), E = new Object3D();
-  D2.rotation.order = E.rotation.order = "YXZ";
-  const MD = lugares.map(() => new Matrix4()), ME = lugares.map(() => new Matrix4()), MU = lugares.map(() => new Matrix4());
-  const usaG = /* @__PURE__ */ new Set([...gc, ...gl]);
-  const api = {
-    abre: 1,
-    t: 0,
-    todos: PC,
-    corpos: [matP, matC, matL, ...camM],
-    mats: { matP, matC, matL, matG, camM, lente },
-    ver(v) {
-      PC.forEach((m) => m.visible = v);
-    },
-    // f(x,z,i) -> { y, yaw, tomba, inc, esc, cy, cx, cz }
-    quadro(f) {
-      for (let i = 0; i < N; i++) {
-        const L2 = lugares[i], q = f(L2.x, L2.z, i), p = poses[ps[i]], lj = i >= nPerto, s = (0.9 + 0.2 * h(i, 7)) * (q.esc ?? 1), gd = lj ? 1 : 0.94 + 0.16 * h(i, 27);
-        D2.position.set(q.x ?? L2.x, q.y, q.z ?? L2.z);
-        D2.rotation.set(q.inc ?? 0, q.yaw, q.tomba ?? 0);
-        D2.scale.set(s * gd, s, s * gd);
-        D2.updateMatrix();
-        MD[i].copy(D2.matrix);
-        E.position.set(0, lj ? 1.5 : p.yCab, lj ? 0 : p.zCab);
-        E.rotation.set(q.cx ?? 0, q.cy ?? 0, q.cz ?? 0);
-        E.scale.setScalar(1);
-        E.updateMatrix();
-        ME[i].multiplyMatrices(D2.matrix, E.matrix);
-        if (usaG.has(i)) {
-          const a = api.abre, e = lj ? 1.15 : 1;
-          if (lj) E.position.set(0.25, 1.55, 0.1);
-          else E.position.copy(p.mao);
-          E.rotation.set(0.12 * Math.sin(api.t * 3 + i), api.t * (h(i, 25) < 0.5 ? 2.6 : -2.6) + i, 0.14 * Math.sin(api.t * 2.3 + i * 2));
-          E.scale.set(e * (0.1 + 0.9 * a), e * (1.2 - 0.2 * a), e * (0.1 + 0.9 * a));
-          E.updateMatrix();
-          MU[i].multiplyMatrices(D2.matrix, E.matrix);
-        }
-      }
-      const FO = [MD, ME, MU];
-      for (const m of PC) {
-        const A = FO[m.userData.tipo];
-        m.userData.ids.forEach((i, k) => m.setMatrixAt(k, A[i]));
-        m.instanceMatrix.needsUpdate = true;
-      }
-    }
-  };
-  return api;
-}
-
-// ../vomito/src/mar.js
-var V34 = (x, y, z) => new Vector3(x, y, z);
-var SOLM = V34(0.55, 0.5, 0.62).normalize();
-
-// ../vomito/src/terra.js
-var V35 = (x, y, z) => new Vector3(x, y, z);
-var SOL = V35(0.5, 0.5, 0.95).normalize();
-
-// ../vomito/src/cenas2.js
-var rep = (t, x, y) => {
-  const c = t.clone();
-  c.repeat.set(x, y);
-  c.needsUpdate = true;
-  return c;
+await Promise.all(NOMES.map(async (n) => CT[n] = await carrega(n + ".jpg")));
+CT.folha = await carrega("folha.png");
+CT.fumo = await ld.loadAsync("tex/fumo.png");
+var ENV = CT.ceu.clone();
+ENV.mapping = EquirectangularReflectionMapping;
+ENV.needsUpdate = true;
+var tx = (n, x = 1, y = x) => {
+  const t = CT[n].clone();
+  t.repeat.set(x, y);
+  t.needsUpdate = true;
+  return t;
 };
-var L = (map, cor2 = 16777215, o = {}) => new MeshPhongMaterial({ map, color: cor2, specular: 789514, shininess: 8, ...o });
+var mat = (n, o = {}) => {
+  const { rx, ry, env, ...p } = o;
+  return new MeshPhongMaterial({ map: rx ? tx(n, rx, ry ?? rx) : CT[n], specular: 657930, shininess: 10, ...env ? { envMap: ENV, combine: MixOperation, reflectivity: env, specular: 6710886, shininess: 70 } : {}, ...p });
+};
 var somb = (m) => {
   m.castShadow = m.receiveShadow = true;
   return m;
 };
-
-// ../mundo_mandrake/src/cenarios.js
-var tela3 = (w, hh, f) => {
-  const c = document.createElement("canvas");
-  c.width = w;
-  c.height = hh;
-  f(c.getContext("2d"));
-  const t = new CanvasTexture(c);
-  t.colorSpace = SRGBColorSpace;
-  t.magFilter = NearestFilter;
-  t.wrapS = t.wrapT = RepeatWrapping;
-  return t;
-};
-function fachada(n) {
-  const R = (k) => h(n * 31 + k, 5), J = [[14, 30], [72, 30]], acesa = [R(1) < 0.75, R(2) < 0.6];
-  const cor2 = tela3(128, 128, (x) => {
-    if (n % 5 < 2) {
-      x.fillStyle = "#a89078";
-      x.fillRect(0, 0, 128, 128);
-      for (let j = 0; j < 16; j++) for (let i = -1; i < 9; i++) {
-        x.fillStyle = ["#c0623a", "#cc6e42", "#b45632", "#c4683e"][Math.floor(h(n * 99 + j * 9 + i, 1) * 4)];
-        x.fillRect(i * 16 + j % 2 * 8 + 1, j * 8 + 1, 14, 6);
-      }
-      x.fillStyle = "#9a948a";
-      x.fillRect(0, 0, 128, 7);
-      x.fillRect(0, 0, 6, 128);
-      x.fillRect(122, 0, 6, 128);
-    } else {
-      x.fillStyle = ["#e8b84a", "#4aa8c8", "#e07898", "#7cc070"][n % 4];
-      x.fillRect(0, 0, 128, 128);
-      for (let i = 0; i < 90; i++) {
-        x.fillStyle = `rgba(60,40,30,${h(i + n * 50, 2) * 0.16})`;
-        x.fillRect(h(i, n + 3) * 128, h(i, n + 4) * 128, 10, 14);
-      }
-    }
-    for (const [a, b] of J) {
-      x.fillStyle = "#e8e4d8";
-      x.fillRect(a - 3, b - 3, 46, 36);
-      x.fillStyle = "#24303c";
-      x.fillRect(a, b, 40, 30);
-      x.fillStyle = "#c8ccd0";
-      for (let i = 0; i < 5; i++) x.fillRect(a + 3 + i * 8, b, 2, 30);
-    }
-    x.fillStyle = "#5a3a24";
-    x.fillRect(48, 76, 26, 52);
-  });
-  const luz = tela3(128, 128, (x) => {
-    x.fillStyle = "#000";
-    x.fillRect(0, 0, 128, 128);
-    J.forEach(([a, b], i) => {
-      if (!acesa[i]) return;
-      x.fillStyle = ["#ffb040", "#ffd070", "#60b0ff", "#ff70b0"][Math.floor(R(5 + i) * 4)];
-      x.fillRect(a, b, 40, 30);
-      x.fillStyle = "#201408";
-      for (let k = 0; k < 5; k++) x.fillRect(a + 3 + k * 8, b, 2, 30);
-    });
-  });
-  return [cor2, luz];
-}
-
-// ../motoboy/src/cenas.js
-var V36 = (x, y, z) => new Vector3(x, y, z);
-var PI4 = Math.PI;
-var sin = Math.sin;
-var cos = Math.cos;
-var D = new Object3D();
-var tela4 = (w, hh, f) => {
-  const c = document.createElement("canvas");
-  c.width = w;
-  c.height = hh;
-  f(c.getContext("2d"));
-  const t = new CanvasTexture(c);
-  t.colorSpace = SRGBColorSpace;
-  t.magFilter = NearestFilter;
-  t.wrapS = t.wrapT = RepeatWrapping;
-  return t;
+var planar = (g, x, y, z, s) => {
+  const p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) {
+    const X = p.getX(i) + x, Y = p.getY(i) + y, Z = p.getZ(i) + z, a = Math.abs(n.getX(i)), b = Math.abs(n.getY(i)), c = Math.abs(n.getZ(i));
+    if (b > a && b > c) u.setXY(i, X / s, Z / s);
+    else if (a > c) u.setXY(i, Z / s, Y / s);
+    else u.setXY(i, X / s, Y / s);
+  }
+  return g;
 };
 var cx = (G, w, H, d, x, y, z, m, o = {}) => {
-  const q = somb(new Mesh(new BoxGeometry(w, H, d), m.isMaterial ? m : new MeshPhongMaterial({ color: m, flatShading: true, ...o })));
+  const { esc, inteira, foto, ...p } = o, g = new BoxGeometry(w, H, d);
+  if (!inteira) planar(g, x + 0.31 * y, y, z, esc ?? (m.isMaterial ? 3.4 : 0.9));
+  const q = somb(new Mesh(g, m.isMaterial ? m : mat(foto ?? "limpo", { color: m, ...p })));
   q.position.set(x, y, z);
   G.add(q);
   return q;
@@ -38771,321 +38897,402 @@ var IM = (cena, g, m, n) => {
   cena.add(q);
   return q;
 };
-var poe2 = (q, i, x, y, z, ry = 0, s = 1, sy = s, sz = s) => {
+var poe = (q, i, x, y, z, ry = 0, s = 1, sy = s, sz = s) => {
   D.position.set(x, y, z);
   D.rotation.set(0, ry, 0);
   D.scale.set(s, sy, sz);
   D.updateMatrix();
   q.setMatrixAt(i, D.matrix);
 };
-function luzes(C2, TX2, o = {}) {
-  const ceu = new Mesh(new SphereGeometry(420, 24, 14), new MeshBasicMaterial({ map: tela4(8, 256, (x) => {
-    const g = x.createLinearGradient(0, 0, 0, 256);
-    g.addColorStop(0, "#1478d8");
-    g.addColorStop(0.36, "#48b0f0");
-    g.addColorStop(0.5, "#ffe8a8");
-    g.addColorStop(1, "#ffd890");
-    x.fillStyle = g;
-    x.fillRect(0, 0, 8, 256);
-  }), side: BackSide, fog: false, color: 16777215 }));
-  ceu.rotation.y = o.giro ?? 2.2;
-  ceu.position.y = -40;
-  C2.add(ceu);
-  C2.fog = new Fog(o.nevoa ?? 15781008, 45, 420);
-  C2.add(new HemisphereLight(16773336, 10518624, 1.35));
-  const s = new DirectionalLight(16773320, 3.1);
+var brilho = (cor, op) => {
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const x = c.getContext("2d"), g = x.createRadialGradient(64, 64, 4, 64, 64, 64);
+  g.addColorStop(0, "rgba(255,255,255,1)");
+  g.addColorStop(0.16, "rgba(255,252,235,.95)");
+  g.addColorStop(0.3, "rgba(255,240,200,.45)");
+  g.addColorStop(1, "rgba(255,235,190,0)");
+  x.fillStyle = g;
+  x.fillRect(0, 0, 128, 128);
+  return new MeshBasicMaterial({ map: new CanvasTexture(c), transparent: true, opacity: op, color: cor, fog: false, depthWrite: false });
+};
+function luzes(C, o = {}) {
+  const ceu = new Mesh(new SphereGeometry(520, 28, 18), new MeshBasicMaterial({ map: CT.ceu, side: BackSide, fog: false }));
+  ceu.rotation.y = o.giro ?? 0.4;
+  ceu.position.y = -12;
+  C.add(ceu);
+  C.fog = new Fog(14209728, o.perto ?? 14, o.longe ?? 210);
+  C.background = new Color(14209728);
+  C.add(new HemisphereLight(15134454, 12101260, 2));
+  const s = new DirectionalLight(16771264, 2.9);
   s.position.set(-5, 11, -7);
   s.castShadow = true;
   s.shadow.mapSize.set(1536, 1536);
   Object.assign(s.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 45 });
   s.shadow.normalBias = 0.02;
-  C2.add(s, s.target);
-  const e = new DirectionalLight(16771280, 1);
+  s.shadow.radius = 3;
+  C.add(s, s.target);
+  const e = new DirectionalLight(16051424, 0.75);
   e.position.set(2, 3, 8);
-  C2.add(e);
+  C.add(e);
   return { sol: s, foca(z) {
     s.position.z = z - 7;
     s.target.position.set(0, 0, z);
     s.target.updateMatrixWorld();
   } };
 }
-function criaOrla(TX2) {
-  const C2 = new Scene(), luz = luzes(C2, TX2), asf = rep(TX2.Ground010, 5, 60), ch = (w, x, y, m) => {
-    const q = new Mesh(new PlaneGeometry(w, 260), m);
-    q.rotation.x = -PI4 / 2;
+var perfil = (P, larg, o = {}) => {
+  const s = new Shape();
+  P.forEach(([z, y], i) => i ? s.lineTo(z, y) : s.moveTo(z, y));
+  const b = o.b ?? 0.02, g = new ExtrudeGeometry(o.curva ? new Shape(new CatmullRomCurve3(P.map(([z, y]) => V32(z, y, 0)), true, "catmullrom", o.curva).getPoints(o.n ?? 28).map((p) => new Vector2(p.x, p.y))) : s, { depth: larg - 2 * b, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: o.seg ?? 2 });
+  g.translate(0, 0, -larg / 2 + b);
+  g.rotateY(-PI / 2);
+  const u = g.attributes.uv;
+  for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * (o.uv ?? 1), u.getY(i) * (o.uv ?? 1));
+  return o.curva ? toCreasedNormals(g, 1) : g;
+};
+var tubo = (P, r2, n = 10, k = 6) => new TubeGeometry(new CatmullRomCurve3(P.map((p) => V32(...p))), n, r2, k);
+var cil = (r2, H, p, rot = [0, 0, 0], n = 10, r22 = r2) => {
+  const g = new CylinderGeometry(r2, r22, H, n);
+  g.rotateX(rot[0]);
+  g.rotateY(rot[1]);
+  g.rotateZ(rot[2]);
+  return g.translate(...p);
+};
+var cxg = (w, H, d, p, rot = [0, 0, 0]) => {
+  const g = new BoxGeometry(w, H, d);
+  g.rotateX(rot[0]);
+  g.rotateY(rot[1]);
+  g.rotateZ(rot[2]);
+  return g.translate(...p);
+};
+var junta = (L) => mergeGeometries(L.map((g) => {
+  const q = g.index ? g.toNonIndexed() : g;
+  for (const k of Object.keys(q.attributes)) if (!["position", "normal", "uv"].includes(k)) q.deleteAttribute(k);
+  return q;
+}));
+function carro(cor, bus) {
+  const g = new Group(), pin = mat("limpo", { color: cor, env: 0.12, rx: 1 }), vid = mat("plastico", { color: 2634298, env: 0.42 }), pre = mat("plastico", { color: 1842463 }), add = (q, m) => {
+    const e = somb(new Mesh(q, m));
+    g.add(e);
+    return e;
+  };
+  if (bus) {
+    cx(g, 2.45, 2.75, 9, 0, 1.75, 0, pin, { esc: 1.8 });
+    cx(g, 2.47, 0.5, 9.02, 0, 0.75, 0, mat("grunge", { color: 10132632 }));
+    cx(g, 2.5, 0.95, 8.5, 0, 2.3, 0, vid);
+    for (let i = 0; i < 7; i++) cx(g, 2.53, 1, 0.1, 0, 2.3, -4 + i * 1.33, pin);
+    cx(g, 2.1, 1, 9.06, 0, 2.3, 0, vid);
+    for (const s of [-1, 1]) cx(g, 0.35, 0.2, 0.06, s * 0.95, 1.05, -4.52, 10493984);
+    cx(g, 1.6, 0.35, 9.05, 0, 0.55, 0, pre);
+  } else {
+    add(perfil([[-1.95, 0.38], [-1.98, 0.78], [-1.8, 0.95], [-1.35, 0.98], [0.55, 0.98], [1.45, 0.86], [1.92, 0.68], [1.95, 0.36]], 1.68, { b: 0.07 }), pin);
+    add(perfil([[-1.7, 0.95], [-1.25, 1.42], [-0.1, 1.46], [0.75, 0.96]], 1.42, { b: 0.05 }), pin);
+    add(perfil([[-1.42, 0.98], [-1.13, 1.36], [-0.14, 1.39], [0.5, 0.98]], 1.47, { b: 0.01 }), vid);
+    {
+      const v = cxg(1.22, 0.44, 0.02, [0, 1.18, -1.52], [0.77, 0, 0]);
+      add(v, vid);
+    }
+    cx(g, 1.72, 0.2, 0.1, 0, 0.48, -1.99, pre);
+    cx(g, 0.42, 0.12, 0.02, 0, 0.7, -2, 14211284);
+    for (const s of [-1, 1]) {
+      cx(g, 0.22, 0.24, 0.08, s * 0.7, 0.78, -1.93, 11019296, { env: 0.2 });
+      cx(g, 0.02, 0.5, 0.012, s * 0.845, 0.72, -0.35, pre);
+      cx(g, 0.12, 0.1, 0.16, s * 0.85, 1.04, 0.5, pin);
+    }
+  }
+  for (const x of [-1, 1]) for (const z of bus ? [-2.9, 2.9] : [-1.22, 1.2]) {
+    const R = bus ? 0.48 : 0.31, w = new Group();
+    w.add(somb(new Mesh(cil(R, 0.22, [0, 0, 0], [0, 0, PI / 2], 16), mat("plastico", { color: 2500394 }))), new Mesh(cil(R * 0.62, 0.24, [0, 0, 0], [0, 0, PI / 2], 12), mat("metal", { color: 10527910 })));
+    w.position.set(x * (bus ? 1.12 : 0.76), R, z);
+    g.add(w);
+  }
+  return g;
+}
+function criaOrla() {
+  const C = new Scene(), luz = luzes(C, { perto: 12, longe: 230 }), ch = (w, x, y, m) => {
+    const q = new Mesh(new PlaneGeometry(w, 264), m);
+    q.rotation.x = -PI / 2;
     q.position.set(x, y, 90);
     q.receiveShadow = true;
-    C2.add(q);
-    return q;
-  };
-  const mAsf = L(asf, new Color(0.62, 0.72, 0.95));
-  ch(11, 0, 0, mAsf);
-  const pedra = tela4(64, 64, (x) => {
-    x.fillStyle = "#e8e4da";
-    x.fillRect(0, 0, 64, 64);
-    x.fillStyle = "#24242a";
-    for (let k = -1; k < 3; k++) {
-      x.beginPath();
-      for (let i = 0; i <= 64; i++) x.lineTo(i, k * 32 + 9 * sin(i / 64 * 2 * PI4));
-      for (let i = 64; i >= 0; i--) x.lineTo(i, k * 32 + 16 + 9 * sin(i / 64 * 2 * PI4));
-      x.fill();
-    }
-  });
-  pedra.repeat.set(2, 104);
-  ch(5, 8, 0.14, L(pedra));
-  const area2 = rep(TX2.Ground003, 6, 60);
-  ch(16, 18.5, 0.1, L(area2, 16771248));
-  const agua = rep(TX2.ondas, 24, 40);
-  ch(170, 111, 0.05, new MeshPhongMaterial({ map: agua, color: 4239568, shininess: 90, specular: 16777215 }));
-  const calD = rep(TX2.Ground003, 2, 90);
-  ch(4, -7.5, 0.14, L(calD, 13156528));
-  ch(80, -49, 0, L(null, 9079420));
-  const mt2 = L(rep(TX2.Rock026, 4, 4), 8166488, { flatShading: true }), morro = (x, z, r2, H) => {
-    const g = new SphereGeometry(1, 14, 9, 0, 2 * PI4, 0, PI4 / 2), p = g.attributes.position;
+    C.add(q);
+    return m.map;
+  }, faixa = (n, rx, ry, o) => mat(n, { map: tx(n, rx, ry), ...o });
+  const asf = ch(11, 0, 0, faixa("avenida", 1, 24)), pedra = ch(5, 8, 0.16, faixa("calcadao", 1, 52)), area2 = ch(18, 19.5, 0.12, faixa("areia", 5, 72)), agua = ch(190, 123, 0.05, faixa("mar", 9, 14, { env: 0.25 })), calD = ch(4, -7.5, 0.16, faixa("piso", 2, 132));
+  ch(80, -49, 0, faixa("concreto", 20, 60));
+  for (const x of [5.5, -5.5]) cx(C, 0.22, 0.2, 264, x, 0.08, 90, mat("concreto", { color: 15263972 }));
+  const mt2 = mat("morro", { rx: 3, ry: 2 }), morro = (x, z, r2, H, m = mt2) => {
+    const g = new SphereGeometry(1, 22, 14, 0, 2 * PI, 0, PI / 2), p = g.attributes.position;
     for (let i = 0; i < p.count; i++) {
-      const k = 1 + 0.12 * sin(p.getX(i) * 7 + p.getZ(i) * 5);
+      const k = 1 + 0.08 * sin(p.getX(i) * 7 + p.getZ(i) * 5) + 0.04 * sin(p.getY(i) * 15 + p.getX(i) * 13);
       p.setXYZ(i, p.getX(i) * k, Math.pow(p.getY(i), 0.72), p.getZ(i) * k);
     }
     g.computeVertexNormals();
-    const q = new Mesh(g, mt2);
+    const q = new Mesh(g, m);
     q.scale.set(r2, H, r2);
     q.position.set(x, -1, z);
-    C2.add(q);
+    C.add(q);
     return q;
   };
-  morro(46, 185, 22, 72);
-  morro(8, 200, 34, 34);
-  morro(-50, 215, 50, 48);
-  morro(100, 210, 30, 20);
-  const cabo = cx(C2, 0.3, 0.3, 58, 27, 52, 192, 2105376);
-  cabo.lookAt(46, 70, 185);
-  const bond = cx(C2, 4, 3, 3, 30, 52, 191, 15777824);
-  const sol = new Mesh(new CircleGeometry(26, 20), new MeshBasicMaterial({ color: 16756768, fog: false }));
-  sol.position.set(-8, 88, 300);
-  sol.rotation.y = PI4;
-  C2.add(sol);
-  const halo = new Mesh(new CircleGeometry(38, 20), new MeshBasicMaterial({ color: 16765024, transparent: true, opacity: 0.35, fog: false }));
-  halo.position.set(-8, 88, 302);
-  halo.rotation.y = PI4;
-  C2.add(halo);
-  const pm = [15261904, 14203024, 11059400, 14723216].map((c, k) => {
-    const t = tela4(64, 64, (x) => {
-      x.fillStyle = "#fff";
-      x.fillRect(0, 0, 64, 64);
-      for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
-        x.fillStyle = h(i + j * 4, k) < 0.3 ? "#5c7488" : "#38485c";
-        x.fillRect(i * 16 + 3, j * 16 + 4, 10, 8);
-        x.fillStyle = "#c0b8a8";
-        x.fillRect(i * 16 + 2, j * 16 + 12, 12, 2);
-      }
-    });
-    t.repeat.set(1, 3);
-    return L(t, c);
-  }), NP = 28, PR = pm.map((m) => IM(C2, new BoxGeometry(1, 1, 1), m, NP / 4)), LP = 9.4 * NP;
-  const pal = mergeGeometries([new CylinderGeometry(0.1, 0.17, 6, 6).translate(0, 3, 0)].concat([]).map((g) => g.toNonIndexed())), fo = mergeGeometries(Array.from({ length: 8 }, (_, i) => {
-    const g = new ConeGeometry(0.32, 2.4, 3);
-    g.scale(1, 1, 0.25);
-    g.translate(0, 1.2, 0);
-    g.rotateX(PI4 / 2 + 0.35);
-    g.rotateY(i * PI4 / 4);
-    g.translate(0, 6, 0);
-    return g.toNonIndexed();
-  })), NC = 22, T1 = IM(C2, pal, L(null, 10123344), NC), T2 = IM(C2, fo, L(null, 3971644, { side: DoubleSide, flatShading: true }), NC);
-  const FX = IM(C2, new BoxGeometry(0.16, 0.02, 2.2), L(null, 16052448), 40);
-  const NB = 26, barr = IM(C2, new ConeGeometry(1.3, 0.6, 8), L(null, 16777215, { flatShading: true }), NB);
-  for (let i = 0; i < NB; i++) barr.setColorAt(i, new Color([16724032, 16764960, 2138336, 15790320, 3190880][i % 5]));
-  const carro = (c, bus) => {
-    const g = new Group(), v = L(null, 2634816, { shininess: 90, specular: 16777215 });
-    if (bus) {
-      cx(g, 2.4, 2.6, 8.5, 0, 1.75, 0, c);
-      for (const s of [-1, 1]) cx(g, 0.06, 0.9, 7.6, s * 1.2, 2.3, 0, v);
-      cx(g, 2.1, 1, 0.06, 0, 2.3, -4.26, v);
-      cx(g, 2.44, 0.3, 8.54, 0, 1.2, 0, 15777824);
-    } else {
-      cx(g, 1.7, 0.6, 3.9, 0, 0.6, 0, c);
-      cx(g, 1.45, 0.55, 2, 0, 1.15, -0.2, v);
-      cx(g, 1.5, 0.08, 1.9, 0, 1.45, -0.2, c);
-      for (const s of [-1, 1]) cx(g, 0.3, 0.16, 0.05, s * 0.6, 0.7, -1.96, 16719904, { emissive: 8388608 });
-    }
-    for (const x of [-1, 1]) for (const z of bus ? [-2.8, 2.8] : [-1.2, 1.2]) {
-      const w = somb(new Mesh(new CylinderGeometry(bus ? 0.48 : 0.32, bus ? 0.48 : 0.32, 0.25, 9), L(null, 1315864)));
-      w.rotation.z = PI4 / 2;
-      w.position.set(x * (bus ? 1.1 : 0.8), bus ? 0.48 : 0.32, z);
-      g.add(w);
-    }
-    C2.add(g);
+  const pao = mat("morro", { rx: 2, ry: 1.2, color: 13157564 });
+  pao.fog = mt2.fog = true;
+  morro(42, 150, 17, 52, pao);
+  morro(12, 172, 30, 26);
+  morro(-46, 190, 48, 40);
+  morro(90, 180, 26, 15);
+  const bond = cx(C, 2.4, 2, 1.8, 22, 38, 150, 13152352);
+  {
+    const l = new Mesh(tubo([[12, 25, 165], [24, 38, 158], [42, 50, 150]], 0.09, 10, 4), new MeshBasicMaterial({ color: 5264472 }));
+    C.add(l);
+  }
+  const sol = new Mesh(new PlaneGeometry(150, 150), brilho(16774880, 1));
+  sol.position.set(-14, 112, 330);
+  sol.rotation.y = PI;
+  C.add(sol);
+  const NP = 28, PR = [0, 1, 2, 3].map((k) => IM(C, planar(new BoxGeometry(10, 26, 8.6), 0, 0, 0, 13), mat("predio" + k, { side: FrontSide }), NP / 4)), LP = 9.4 * NP, bs = IM(C, planar(new BoxGeometry(10.4, 0.5, 9), 0, 0, 0, 4), mat("concreto"), NP), tr = IM(C, planar(new BoxGeometry(10.3, 3.2, 8.7), 0, 0, 0, 3), mat("zinco", { color: 15789280 }), NP);
+  const NC = 22, T1 = IM(C, (() => {
+    const g = new CylinderGeometry(0.1, 0.17, 6.4, 9, 6).translate(0, 3.2, 0), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) + 0.35 * (p.getY(i) / 6.4) ** 2);
+    g.computeVertexNormals();
     return g;
-  };
-  const CR = [[15790320, -3.6, 14], [12593192, 3.6, 30], [3170496, -3.6, 44], [14721056, 3.6, 62], [5265504, -3.6, 78]].map(([c, x, z]) => ({ g: carro(c), x, z }));
-  const BUS = { g: carro(3116890, true), x: -3.7, z: 26 };
-  CR.push(BUS);
-  const LB = new Group();
-  for (let i = 0; i < 14; i++) cx(LB, 0.8, 0.2, 0.9, -5.2 + i * 0.8, 0.08, 0, i % 2 ? 16762896 : 1579036);
-  C2.add(LB);
-  const mod = (a, b) => (a % b + b) % b;
-  return { cena: C2, luz, sol, LB, CR, quadro(d, t, o = {}) {
-    luz.foca(2);
-    asf.offset.y = d / 260 * 60;
-    pedra.offset.y = d / 260 * 104;
-    area2.offset.y = d / 260 * 60;
-    calD.offset.y = d / 260 * 90;
-    agua.offset.set(t * 0.02, d / 260 * 40 * 0.3);
-    for (let i = 0; i < NP; i++) {
-      const z = mod(i * 9.4 - d, LP) - 60, H = 13 + 16 * h(i, 3);
-      poe2(PR[i % 4], Math.floor(i / 4), -15 - 1.5 * h(i, 4), H / 2, z, 0, 10, H, 8.4);
+  })(), mat("pelo", { rx: 1, ry: 5, color: 13683908 }), NC), T2 = IM(C, junta(Array.from({ length: 13 }, (_, i) => {
+    const g = new PlaneGeometry(1, 2.9, 2, 5).translate(0, 1.45, 0), p = g.attributes.position;
+    for (let j = 0; j < p.count; j++) {
+      const y = p.getY(j), x = p.getX(j);
+      p.setXYZ(j, x, y * 0.72 + 0.3 - 0.16 * y * y - Math.abs(x) * 0.3, y * 0.92);
     }
-    PR.forEach((p) => p.instanceMatrix.needsUpdate = true);
+    g.rotateY(i * 2.4);
+    g.translate(0.35, 6.3, 0);
+    g.computeVertexNormals();
+    return g;
+  })), mat("folha", { side: DoubleSide, alphaTest: 0.45, color: 14212296 }), NC);
+  const NB = 26, barr = IM(C, new ConeGeometry(1.3, 0.55, 10), mat("tecido", { rx: 3, side: DoubleSide }), NB), pau = IM(C, cil(0.025, 2, [0, -1, 0]), mat("metal"), NB);
+  for (let i = 0; i < NB; i++) barr.setColorAt(i, new Color([11552832, 13150288, 5012632, 14211280, 6065256][i % 5]));
+  const CR = [[14211284, -3.6, 14], [9188400, 3.6, 30], [3951712, -3.6, 44], [13150284, 3.6, 62], [5001300, -3.6, 78]].map(([c, x, z]) => {
+    const g = carro(c);
+    C.add(g);
+    return { g, x, z };
+  });
+  {
+    const g = carro(10267824, true);
+    C.add(g);
+    CR.push({ g, x: -3.7, z: 26 });
+  }
+  const LB = new Group();
+  {
+    const g = perfil([[-0.45, 0], [-0.2, 0.09], [0.2, 0.09], [0.45, 0]], 0.8, { b: 0.01 });
+    for (let i = 0; i < 14; i++) {
+      const q = somb(new Mesh(g, mat("grunge", { color: i % 2 ? 13148208 : 2894894 })));
+      q.position.set(-5.2 + i * 0.8, 0, 0);
+      LB.add(q);
+    }
+  }
+  C.add(LB);
+  const mod = (a, b) => (a % b + b) % b;
+  return { cena: C, luz, sol, LB, CR, quadro(d, t, o = {}) {
+    luz.foca(2);
+    asf.offset.y = d / 264 * 24;
+    pedra.offset.y = d / 264 * 52;
+    area2.offset.y = d / 264 * 72;
+    calD.offset.y = d / 264 * 132;
+    agua.offset.set(t * 0.012, d / 264 * 14);
+    for (let i = 0; i < NP; i++) {
+      const z = mod(i * 9.4 - d, LP) - 60, sy = 0.62 + 0.55 * h(i, 3), x = -15 - 1.2 * h(i, 4);
+      poe(PR[i % 4], Math.floor(i / 4), x, 3.2 + 13 * sy, z, 0, 1, sy, 1);
+      poe(bs, i, x, 3.3 + 26 * sy, z);
+      poe(tr, i, x, 1.6, z);
+    }
+    [...PR, bs, tr].forEach((p) => p.instanceMatrix.needsUpdate = true);
     for (let i = 0; i < NC; i++) {
       const z = mod(i * 11 - d, 11 * NC) - 50;
-      for (const q of [T1, T2]) poe2(q, i, 10.2, 0, z, i + 0.05 * sin(t * 2 + i), 1);
+      for (const q of [T1, T2]) poe(q, i, 10.2, 0, z, i * 1.7 + 0.03 * sin(t * 2 + i), 1);
     }
     T1.instanceMatrix.needsUpdate = T2.instanceMatrix.needsUpdate = true;
-    for (let i = 0; i < 40; i++) poe2(FX, i, 0, 0.02, mod(i * 6 - d, 240) - 40);
-    FX.instanceMatrix.needsUpdate = true;
-    for (let i = 0; i < NB; i++) poe2(barr, i, 15 + 9 * h(i, 5), 2.1, mod(i * 9 - d, 9 * NB) - 40, i);
-    barr.instanceMatrix.needsUpdate = true;
+    for (let i = 0; i < NB; i++) for (const q of [barr, pau]) poe(q, i, 15 + 9 * h(i, 5), 2.1, mod(i * 9 - d, 9 * NB) - 40, i);
+    barr.instanceMatrix.needsUpdate = pau.instanceMatrix.needsUpdate = true;
     CR.forEach((c, i) => {
       c.g.visible = !o.vazio;
-      c.g.position.set(c.x, 0.015 * sin(t * 30 + i), mod(c.z - d * 0.45, 100) - 14);
+      c.g.position.set(c.x, 0.012 * sin(t * 30 + i), mod(c.z - d * 0.45, 100) - 14);
     });
     LB.visible = o.lomba !== void 0;
     LB.position.z = o.lomba ?? 0;
-    halo.scale.setScalar(1 + 0.08 * sin(t * 5));
-    bond.position.x = 30 + 6 * sin(t * 0.4);
+    sol.scale.setScalar(1 + 0.04 * sin(t * 5));
+    bond.position.x = 24 + 5 * sin(t * 0.4);
+    bond.position.y = 37 + 4 * sin(t * 0.4);
   } };
 }
-function criaRua(TX2) {
-  const C2 = new Scene(), luz = luzes(C2, TX2, { nevoa: 15255704 }), ch = new Mesh(new PlaneGeometry(160, 200), L(rep(TX2.Ground010, 40, 50), new Color(0.8, 0.88, 1.08)));
-  ch.rotation.x = -PI4 / 2;
+function criaRua() {
+  const C = new Scene(), luz = luzes(C, { perto: 10, longe: 165, giro: 2.2 }), ch = new Mesh(new PlaneGeometry(160, 200), mat("rua", { rx: 17, ry: 22 }));
+  ch.rotation.x = -PI / 2;
   ch.position.z = -20;
   ch.receiveShadow = true;
-  C2.add(ch);
-  const F2 = Array.from({ length: 9 }, (_, i) => fachada(i)), mats = F2.map(([c]) => L(c)), casas = [];
+  C.add(ch);
+  for (const s of [-1, 1]) cx(C, 1.6, 0.17, 74, s * 6.2, 0.05, -29, mat("concreto"), { esc: 2.4 });
+  const mats = Array.from({ length: 18 }, (_, i) => mat((i < 9 ? "casa" : "laje") + i % 9)), casas = [];
   let n = 0;
-  const add = (x, y, z, w, H, d, ry) => casas.push({ x, y, z, w, H, d, ry, k: Math.floor(h(casas.length, 7) * 9) });
+  const add = (x, y, z, w, H, d, ry, chao) => {
+    let k = Math.floor(h(casas.length, 7) * 9);
+    if (h(casas.length, 8) < 0.3) k = [0, 5][casas.length % 2];
+    casas.push({ x, y, z, w, H, d, ry, k: chao ? k : k + 9 });
+  };
   for (const s of [-1, 1]) for (let z = 6; z > -62; z -= 4.3) for (let f = 0; f < 3; f++) {
     const a = 1 + Math.floor(h(n, 2) * 2.8);
-    for (let q = 0; q < a; q++) add(s * (8.4 + f * 5 + q * 0.15 + 0.6 * h(n, 1)), f * 1.8 + q * 3 + 1.2, z, 4.6, 3.4, 4.1, -s * (PI4 / 2 + (h(n, 4) - 0.5) * 0.12));
+    for (let q = 0; q < a; q++) add(s * (8.4 + f * 5 + q * 0.15 + 0.6 * h(n, 1)), f * 1.8 + q * 3 + 1.4, z, 4.6, 3.3, 4.1, -s * (PI / 2 + (h(n, 4) - 0.5) * 0.12), q + f === 0);
     n++;
   }
   for (const [z0, s] of [[21, 1], [-68, -1]]) for (let j = 0; j < 8; j++) for (let i = -7; i <= 7; i++) {
     n++;
-    add(i * 5.1 + j % 2 * 2.5 + h(n, 1), 2.2 + j * 3 + h(n, 2), z0 + s * j * 4.2, 4.8, 4 + h(n, 5) * 1.6, 4.4, (s > 0 ? PI4 : 0) + (h(n, 4) - 0.5) * 0.3);
+    add(i * 5.1 + j % 2 * 2.5 + h(n, 1), 2.2 + j * 3 + h(n, 2), z0 + s * j * 4.2, 4.8, 4 + h(n, 5) * 1.6, 4.4, (s > 0 ? PI : 0) + (h(n, 4) - 0.5) * 0.3, false);
   }
   mats.forEach((m, k) => {
-    const l = casas.filter((c) => c.k === k), q = IM(C2, new BoxGeometry(1, 1, 1), m, l.length);
-    l.forEach((c, i) => poe2(q, i, c.x, c.y, c.z, c.ry, c.w, c.H, c.d));
+    const l = casas.filter((c) => c.k === k);
+    if (!l.length) return;
+    const q = IM(C, new BoxGeometry(1, 1, 1), m, l.length);
+    l.forEach((c, i) => {
+      poe(q, i, c.x, c.y, c.z, c.ry, c.w, c.H, c.d);
+      q.setColorAt(i, new Color().setScalar(0.82 + 0.3 * h(i + k * 40, 6)));
+    });
   });
   {
-    const q = IM(C2, new BoxGeometry(1, 1, 1), L(null, 10130572), casas.length);
-    casas.forEach((c, i) => poe2(q, i, c.x, c.y + c.H / 2 + 0.06, c.z, c.ry, c.w + 0.25, 0.14, c.d + 0.25));
-    const w = IM(C2, new CylinderGeometry(0.62, 0.5, 0.85, 9), L(null, 2783432), casas.length);
-    casas.forEach((c, i) => poe2(w, i, c.x + 0.8, c.y + c.H / 2 + 0.52, c.z - 0.6, 0, h(i, 11) < 0.4 ? 1 : 1e-3));
+    const q = IM(C, planar(new BoxGeometry(5, 0.14, 4.7), 0, 0, 0, 3), mat("concreto"), casas.length), zi = IM(C, planar(new BoxGeometry(5.2, 0.05, 4.8), 0, 0, 0, 1.8), mat("zinco"), casas.length), w = IM(C, new CylinderGeometry(0.62, 0.5, 0.85, 12), mat("azul"), casas.length), an = IM(C, new SphereGeometry(0.42, 12, 4, 0, 2 * PI, 0, 0.9).rotateX(-1), mat("metal", { side: DoubleSide, color: 13684940 }), casas.length);
+    casas.forEach((c, i) => {
+      const z = h(i, 12) < 0.45;
+      poe(q, i, c.x, c.y + c.H / 2 + 0.06, c.z, c.ry);
+      D.position.set(c.x, c.y + c.H / 2 + 0.3, c.z);
+      D.rotation.set(0.1, c.ry, 0);
+      D.scale.setScalar(z ? 1 : 1e-4);
+      D.updateMatrix();
+      zi.setMatrixAt(i, D.matrix);
+      poe(w, i, c.x + 0.8, c.y + c.H / 2 + 0.52, c.z - 0.6, 0, !z && h(i, 11) < 0.5 ? 1 : 1e-4);
+      poe(an, i, c.x - 1.2, c.y + c.H / 2 + 0.55, c.z + 0.8, c.ry, h(i, 13) < 0.4 ? 1 : 1e-4);
+    });
   }
   {
-    const p = [];
-    for (let k = 0; k < 12; k++) for (let q = 0; q < 4; q++) for (let i = 0; i < 10; i++) for (const u of [i / 10, (i + 1) / 10]) p.push((u - 0.5) * 15, 6.4 + q * 0.18 - (1.1 + q * 0.2) * sin(u * PI4), 6 - k * 5 + (u - 0.5) * (k % 2 ? 4 : -4) + q * 0.2);
+    const p = [], fio = new LineBasicMaterial({ color: 2369066 });
+    for (let k = 0; k < 12; k++) for (let q = 0; q < 5; q++) for (let i = 0; i < 12; i++) for (const u of [i / 12, (i + 1) / 12]) p.push((u - 0.5) * 12, 6.6 + q * 0.16 - (0.9 + q * 0.22) * sin(u * PI), 6 - k * 5 + (u - 0.5) * (k % 2 ? 4 : -4) + q * 0.15);
     const g = new BufferGeometry();
     g.setAttribute("position", new Float32BufferAttribute(p, 3));
-    C2.add(new LineSegments(g, new LineBasicMaterial({ color: 1315864 })));
+    C.add(new LineSegments(g, fio));
+    const po = IM(C, junta([cil(0.11, 8, [0, 4, 0], void 0, 8, 0.15), cxg(1.4, 0.1, 0.1, [0, 7.2, 0]), cil(0.22, 0.7, [0.3, 6.3, 0.1])]), mat("concreto", { rx: 1, ry: 3 }), 14);
+    for (let i = 0; i < 14; i++) poe(po, i, (i % 2 ? 1 : -1) * 6.3, 0, 5 - Math.floor(i / 2) * 10 - i % 2 * 5, i % 2 * PI);
   }
   const K = new Group();
   K.position.z = 12;
-  C2.add(K);
-  const pa = L(null, 15775824), rod = 10111536, br = 16052454;
+  C.add(K);
+  const pa = mat("reboco_a"), rod = mat("tijolo", { color: 12099728 }), br = mat("concreto", { color: 16777215 });
   cx(K, 1.6, 3.4, 0.2, 2.3, 1.7, 0, pa);
   cx(K, 1, 1.25, 0.2, 1, 2.775, 0, pa);
   cx(K, 1, 3.4, 0.2, 0, 1.7, 0, pa);
   cx(K, 1.5, 1, 0.2, -1.25, 0.5, 0, pa);
   cx(K, 1.5, 1.2, 0.2, -1.25, 2.8, 0, pa);
   cx(K, 1.1, 3.4, 0.2, -2.55, 1.7, 0, pa);
-  cx(K, 6.24, 0.35, 0.24, 0, 0.17, 0, rod).scale.x = 1e-3;
-  for (const [w, x] of [[1.62, 2.31], [3.62, -1.3]]) cx(K, w, 0.4, 0.24, x, 0.2, 0, rod);
-  cx(K, 1.7, 0.1, 0.3, -1.25, 1, -0.04, br);
-  cx(K, 1.7, 0.1, 0.26, -1.25, 2.2, -0.02, br);
-  for (const x of [-2.03, -0.47]) cx(K, 0.08, 1.2, 0.26, x, 1.6, -0.02, br);
-  for (const x of [0.46, 1.54]) cx(K, 0.1, 2.2, 0.26, x, 1.1, -0.02, br);
-  cx(K, 1.2, 0.1, 0.26, 1, 2.2, -0.02, br);
-  cx(K, 6.2, 3.2, 0.1, 0, 1.6, 3.4, 6332552);
-  cx(K, 6.2, 0.05, 3.4, 0, 0.02, 1.7, 11037252);
-  cx(K, 0.9, 1.1, 0.05, -1.2, 1.9, 3.32, 14729344);
+  for (const [w, x] of [[1.62, 2.31], [3.62, -1.3]]) cx(K, w, 0.45, 0.24, x, 0.22, 0, rod, { esc: 1.6 });
+  const alu = mat("metal", { color: 15000800, env: 0.12 });
+  cx(K, 1.75, 0.09, 0.34, -1.25, 1, -0.05, br);
+  cx(K, 1.6, 0.07, 0.24, -1.25, 2.18, -0.02, alu);
+  for (const x of [-2, -0.5]) cx(K, 0.06, 1.2, 0.24, x, 1.6, -0.02, alu);
+  const mad = mat("pelo", { rx: 1, color: 13154472 });
+  for (const x of [0.46, 1.54]) cx(K, 0.1, 2.2, 0.26, x, 1.1, -0.02, mad);
+  cx(K, 1.2, 0.1, 0.26, 1, 2.2, -0.02, mad);
+  cx(K, 6.2, 3.2, 0.1, 0, 1.6, 3.4, mat("reboco_int"));
+  cx(K, 6.2, 0.05, 3.4, 0, 0.02, 1.7, mat("piso"), { esc: 1.5 });
+  cx(K, 0.8, 1, 0.05, -1.2, 1.9, 3.32, mat("janela"), { inteira: 1 });
+  cx(K, 1.6, 0.85, 0.7, -1.6, 0.42, 2.9, mat("tecido", { color: 9202784 }));
   {
-    const l = new PointLight(16769200, 9, 7, 1.4);
-    l.position.set(0, 2.3, 1.2);
+    const l = new PointLight(16770240, 7, 7, 1.4);
+    l.position.set(0, 2.3, 1);
     K.add(l);
   }
-  cx(K, 6.3, 0.2, 4, 0, 3.45, 1.9, 12103844);
-  const f2 = L(fachada(1)[0]);
-  cx(K, 6, 3, 3.6, 0, 5.05, 2, f2);
-  cx(K, 6.3, 0.16, 4, 0, 6.6, 1.95, 12103844);
-  const telha = tela4(32, 8, (x) => {
-    for (let i = 0; i < 8; i++) {
-      x.fillStyle = i % 2 ? "#b8c0c4" : "#80888c";
-      x.fillRect(i * 4, 0, 4, 8);
-    }
-  });
-  telha.repeat.set(3, 1);
-  const tz = cx(K, 6.3, 0.06, 1.3, 0, 3.55, -0.55, L(telha));
+  cx(K, 6.3, 0.2, 4, 0, 3.45, 1.9, br);
+  cx(K, 6, 3, 3.6, 0, 5.05, 2, mat("laje1"), { inteira: 1 });
+  cx(K, 6.3, 0.16, 4, 0, 6.6, 1.95, br);
+  const tz = cx(K, 6.4, 0.05, 1.4, 0, 3.55, -0.55, mat("zinco"), { esc: 1.5 });
   tz.rotation.x = -0.2;
-  const cxa = somb(new Mesh(new CylinderGeometry(0.95, 0.78, 1.3, 10), L(null, 2785488, { flatShading: true })));
+  const cxa = somb(new Mesh(new CylinderGeometry(0.95, 0.78, 1.25, 18), mat("azul", { rx: 2, ry: 1 })));
   cxa.position.set(-1.3, 7.35, 0.9);
   K.add(cxa);
+  const tp = somb(new Mesh(new SphereGeometry(1, 18, 4, 0, 2 * PI, 0, PI / 2).scale(1, 0.16, 1), mat("azul")));
+  tp.position.set(-1.3, 7.97, 0.9);
+  K.add(tp);
   const porta = new Group();
   porta.position.set(1.5, 0, 0.02);
   K.add(porta);
-  cx(porta, 1, 2.15, 0.07, -0.5, 1.075, 0, 3111512);
-  for (const y of [0.55, 1.5]) cx(porta, 0.66, 0.7, 0.09, -0.5, y, 0, 3969128);
-  const mac = somb(new Mesh(new IcosahedronGeometry(0.045, 1), L(null, 15253568)));
-  mac.position.set(-0.88, 1.05, -0.07);
+  cx(porta, 1, 2.15, 0.06, -0.5, 1.075, 0, mat("porta"), { inteira: 1 });
+  const mac = somb(new Mesh(cil(0.011, 0.11, [0, 0, 0], [0, 0, PI / 2]), mat("metal", { color: 9209976, env: 0.15 })));
+  mac.position.set(-0.86, 1.05, -0.07);
   porta.add(mac);
   const vid = [0, 1].map((i) => {
-    const q = new Mesh(new PlaneGeometry(0.72, 1.12), new MeshPhongMaterial({ color: 11066604, transparent: true, opacity: 0.45, shininess: 120, specular: 16777215, side: DoubleSide }));
+    const q = new Mesh(new PlaneGeometry(0.72, 1.12), mat("plastico", { transparent: true, opacity: 0.36, env: 0.5, color: 10530996, side: DoubleSide }));
     q.position.set(-1.63 + i * 0.76, 1.6, -0.03);
     K.add(q);
     return q;
   });
-  cx(K, 0.05, 1.12, 0.08, -1.25, 1.6, -0.03, br);
+  cx(K, 0.05, 1.12, 0.08, -1.25, 1.6, -0.03, alu);
   const Z = new Group();
   Z.position.set(-6.4, 0, 12);
-  C2.add(Z);
-  cx(Z, 5.6, 3.6, 3.4, 0, 1.8, 1.7, 5810392);
-  cx(Z, 5.62, 0.4, 3.42, 0, 0.2, 1.7, 2644616);
-  cx(Z, 1, 2.1, 0.08, 1, 1.05, -0.02, 16052454);
-  cx(Z, 1.5, 1.1, 0.08, -1, 1.7, -0.02, 2635848);
-  for (let i = 0; i < 7; i++) cx(Z, 0.04, 1.1, 0.04, -1.6 + i * 0.2, 1.7, -0.08, 16052454);
-  cx(Z, 5.9, 0.2, 3.8, 0, 3.65, 1.7, 12103844);
-  cx(Z, 5, 3, 3.2, 0, 5.2, 2, L(fachada(3)[0]));
+  C.add(Z);
+  cx(Z, 5.6, 3.6, 3.4, 0, 1.8, 1.7, mat("reboco_b"));
+  cx(Z, 5.62, 0.5, 3.42, 0, 0.24, 1.7, mat("concreto"));
+  cx(Z, 1, 2.1, 0.08, 1, 1.05, -0.02, mat("porta_v"), { inteira: 1 });
+  cx(Z, 1.24, 2.22, 0.06, 1, 1.1, -0, mad);
+  cx(Z, 1.5, 1.1, 0.08, -1, 1.7, -0.02, mat("janela"), { inteira: 1 });
+  cx(Z, 1.7, 0.09, 0.3, -1, 1.1, -0.06, br);
+  cx(Z, 5.9, 0.2, 3.8, 0, 3.65, 1.7, br);
+  cx(Z, 5, 3, 3.2, 0, 5.2, 2, mat("laje0"), { inteira: 1 });
   {
     const W = new Group();
     W.position.set(6.4, 0, 12);
-    C2.add(W);
-    cx(W, 5.6, 6.4, 3.4, 0, 3.2, 1.8, L(fachada(5)[0]));
+    C.add(W);
+    cx(W, 5.6, 3.3, 3.4, 0, 1.65, 1.8, mat("casa5"), { inteira: 1 });
+    cx(W, 5.6, 3.2, 3.4, 0, 4.9, 1.8, mat("laje8"), { inteira: 1 });
+    cx(W, 5.8, 0.16, 3.7, 0, 3.3, 1.75, br);
   }
-  const NS = 46, ped = IM(C2, new IcosahedronGeometry(0.11, 0), L(null, 9208954, { flatShading: true }), NS), NV = 40, cac = IM(C2, new TetrahedronGeometry(0.09), new MeshPhongMaterial({ color: 13168895, shininess: 120, specular: 16777215 }), NV), NM = 34, mar = IM(C2, new CylinderGeometry(0.1, 0.05, 0.03, 5).rotateX(PI4 / 2), L(null, 10118184), NM), JT = [0, 1, 2, 3].map((i) => {
-    const m = new Mesh(new TubeGeometry(new QuadraticBezierCurve3(V36(0, 0, 0), V36(0, 0.1, -1), V36(0, -5, -1.7 - i * 0.15)), 9, 0.05, 5), new MeshPhongMaterial({ color: 8442111, transparent: true, opacity: 0.8, shininess: 100 }));
+  const NS = 46, gp = new IcosahedronGeometry(0.11, 2);
+  {
+    const p = gp.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + 0.22 * sin(x * 40 + y * 23) * sin(z * 37 + 1);
+      p.setXYZ(i, x * k, y * k * 0.8, z * k);
+    }
+    gp.computeVertexNormals();
+  }
+  const ped = IM(C, gp, mat("concreto", { color: 13156532, rx: 0.6 }), NS), NV = 60, cac = IM(C, new TetrahedronGeometry(0.06).scale(1, 1, 0.15), mat("plastico", { color: 12112084, env: 0.6, transparent: true, opacity: 0.8 }), NV), NM = 34, mar = IM(C, (() => {
+    const s = new Shape();
+    for (let i = 0; i < 22; i++) {
+      const a = i / 22 * 2 * PI, k = 0.1 * (0.8 + 0.13 * sin(a * 3 + 1) + 0.07 * sin(a * 5) + 0.06 * h(i, 71));
+      i ? s.lineTo(cos(a) * k * 1.2, sin(a) * k) : s.moveTo(cos(a) * k * 1.2, sin(a) * k);
+    }
+    return new ShapeGeometry(s).rotateY(PI);
+  })(), mat("tijolo", { color: 15260880, emissive: 2891800, rx: 1.6, polygonOffset: true, polygonOffsetFactor: -2 }), NM), JT = [0, 1, 2, 3].map((i) => {
+    const m = new Mesh(new TubeGeometry(new QuadraticBezierCurve3(V32(0, 0, 0), V32(0, 0.1, -1), V32(0, -5, -1.7 - i * 0.15)), 14, 0.035, 6), mat("plastico", { color: 12900572, transparent: true, opacity: 0.55, env: 0.5 }));
     m.position.set(-1.9 + i * 0.42, 7.1 + 0.2 * (i % 2), 11.95 + 0.1 * (i % 2));
-    C2.add(m);
+    C.add(m);
     return m;
   });
-  return { cena: C2, luz, porta, quadro(t, o = {}) {
+  return { cena: C, luz, porta, quadro(t, o = {}) {
     luz.foca(o.foco ?? 8);
     porta.rotation.y = o.porta ?? 0;
     const q0 = o.quebra ?? -1, qb = q0 >= 0;
     vid.forEach((v) => v.visible = !qb);
     for (let i = 0; i < NV; i++) {
       const a = q0, x = -1.25 + (h(i, 1) - 0.5) * 1.5, y = 1.6 + (h(i, 2) - 0.5) * 1.1, vy = 1.5 * h(i, 3);
-      poe2(cac, i, x + (h(i, 4) - 0.5) * 1.6 * Math.min(a, 0.6), Math.max(0.04, y + vy * a - 5 * a * a), 11.8 - Math.min(a, 0.7) * 1.8 * h(i, 5), a * 9 + i, qb ? 1 : 1e-4);
+      D.position.set(x + (h(i, 4) - 0.5) * 1.6 * Math.min(a, 0.6), Math.max(0.03, y + vy * a - 5 * a * a), 11.8 - Math.min(a, 0.7) * 1.8 * h(i, 5));
+      D.rotation.set(Math.min(a, 0.8) * 9 + i, i * 2, Math.min(a, 0.8) * 7);
+      D.scale.setScalar(qb ? 0.6 + 1.2 * h(i, 6) : 1e-4);
+      D.updateMatrix();
+      cac.setMatrixAt(i, D.matrix);
     }
     cac.instanceMatrix.needsUpdate = true;
     const nm = Math.floor((o.marcas ?? 0) * NM);
     for (let i = 0; i < NM; i++) {
       let x = (h(i, 21) - 0.5) * 5.4, y = 0.6 + h(i, 22) * 5.4;
-      poe2(mar, i, x, y, y > 3.4 ? 12.19 : 11.89, 0, i < nm ? 1 : 1e-4);
+      const jn = x > -2.1 && x < -0.4 && y > 0.9 && y < 2.3;
+      poe(mar, i, x, y, y > 3.4 ? 12.19 : 11.89, 0, i < nm && !jn ? 0.6 + h(i, 23) : 1e-4);
     }
     mar.instanceMatrix.needsUpdate = true;
     for (let i = 0; i < NS; i++) {
       const on = o.pedras !== void 0 && i < NS * (o.forca ?? 1), u = ((t * 1.35 + h(i, 31)) % 1 + 1) % 1, a = [(h(i, 32) - 0.5) * 8, 1.8, 7 - 9 * h(i, 33)], alvo = [(h(i, 34) - 0.5) * 5, 1 + 6.2 * h(i, 35), 11.75], k = Math.min(1, u / 0.72), q = Math.max(0, u - 0.72);
-      poe2(ped, i, a[0] + (alvo[0] - a[0]) * k, Math.max(0.1, a[1] + (alvo[1] - a[1]) * k + 3 * sin(PI4 * k) * (1 - 0.35 * h(i, 36)) - 45 * q * q), a[2] + (alvo[2] - a[2]) * k - 4 * q, t * 9 + i, on ? 0.8 + 0.8 * h(i, 37) : 1e-4);
+      poe(ped, i, a[0] + (alvo[0] - a[0]) * k, Math.max(0.1, a[1] + (alvo[1] - a[1]) * k + 3 * sin(PI * k) * (1 - 0.35 * h(i, 36)) - 45 * q * q), a[2] + (alvo[2] - a[2]) * k - 4 * q, t * 9 + i, on ? 0.7 + 0.8 * h(i, 37) : 1e-4);
     }
     ped.instanceMatrix.needsUpdate = true;
     JT.forEach((j) => {
@@ -39094,245 +39301,381 @@ function criaRua(TX2) {
     });
   } };
 }
-var troca = (g, de, para) => {
-  const a = g.attributes.color, p = new Color(de), k = new Color(para);
-  for (let j = 0; j < a.count; j++) if (Math.abs(a.getX(j) - p.r) < 0.01 && Math.abs(a.getY(j) - p.g) < 0.01 && Math.abs(a.getZ(j) - p.b) < 0.01) a.setXYZ(j, k.r, k.g, k.b);
-};
-function criaMotoca(cor2 = 14688288) {
-  const m = criaMoto(), G = m.G;
-  troca(G.children[G.children.length - 1].geometry, 16723850, cor2);
-  for (const w of m.rodas) w.children.forEach((q, i) => i && troca(q.geometry, 16764960, 13158608));
-  for (const s of [-1, 1]) {
-    cx(G, 0.14, 0.05, 0.05, s * 0.31, 1.1, 1.02, 1052692);
-    const a = cx(G, 0.018, 0.2, 0.018, s * 0.27, 1.2, 1.05, 2105382);
-    a.rotation.z = -s * 0.5;
-    const e = cx(G, 0.15, 0.09, 0.02, s * 0.33, 1.3, 1.06, 1579036);
-    cx(G, 0.13, 0.072, 6e-3, s * 0.33, 1.3, 1.048, 12115184, { emissive: 4216936, shininess: 120, specular: 16777215 });
+var mostrador = (() => {
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const x = c.getContext("2d");
+  x.fillStyle = "#1c1d20";
+  x.fillRect(0, 0, 128, 128);
+  x.translate(64, 64);
+  x.strokeStyle = "#d8d8d0";
+  for (let i = 0; i < 25; i++) {
+    const a = 2.3 + i / 24 * 4.8;
+    x.lineWidth = i % 4 ? 2 : 4;
+    x.beginPath();
+    x.moveTo(cos(a) * 54, sin(a) * 54);
+    x.lineTo(cos(a) * (i % 4 ? 47 : 42), sin(a) * (i % 4 ? 47 : 42));
+    x.stroke();
   }
-  cx(G, 0.2, 0.09, 0.07, 0, 1.13, 1.08, 1579036);
+  x.strokeStyle = "#d04028";
+  x.lineWidth = 4;
+  x.beginPath();
+  x.moveTo(0, 0);
+  x.lineTo(cos(4) * 44, sin(4) * 44);
+  x.stroke();
+  x.fillStyle = "#404044";
+  x.beginPath();
+  x.arc(0, 0, 7, 0, 7);
+  x.fill();
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  return t;
+})();
+var PECA = (() => {
+  const E = [-1, 1], arco = (r2, w, z, y, a0, a1) => {
+    const g = new CylinderGeometry(r2, r2, w, 14, 1, true, a0, a1 - a0);
+    g.rotateZ(PI / 2);
+    return g.translate(0, y, z);
+  };
+  const roda = { borr: junta([new TorusGeometry(0.272, 0.052, 8, 24).rotateY(PI / 2), ...Array.from({ length: 24 }, (_, i) => cxg(0.09, 0.012, 0.03, [0, 0.322, 0]).rotateX(i / 24 * 2 * PI))]), cromo: junta([new TorusGeometry(0.228, 0.014, 5, 24).rotateY(PI / 2).scale(2.2, 1, 1), cil(0.045, 0.14, [0, 0, 0], [0, 0, PI / 2]), cil(0.1, 0.012, [0.07, 0, 0], [0, 0, PI / 2], 18), ...Array.from({ length: 20 }, (_, i) => cil(35e-4, 0.2, [(i % 2 ? 1 : -1) * 0.022, 0.13, 0], [0, 0, (i % 2 ? 1 : -1) * 0.12], 4).rotateX(i / 20 * 2 * PI))]) };
+  const tinta = junta([perfil([[0.5, 0.86], [0.56, 0.96], [0.72, 1], [0.9, 0.98], [1, 0.92], [0.98, 0.84], [0.82, 0.78], [0.58, 0.78]], 0.25, { b: 0.07, curva: 0.5, n: 30, seg: 5 }), ...E.map((s) => perfil([[0.2, 0.52], [0.42, 0.5], [0.5, 0.72], [0.22, 0.76]], 0.03, { b: 0.012, curva: 0.4 }).translate(s * 0.125, 0, 0)), perfil([[-0.42, 0.8], [-0.36, 0.72], [0.2, 0.72], [0.2, 0.8]], 0.2, { b: 0.03, curva: 0.2 }), arco(0.345, 0.12, 1.32, 0.33, -0.1, 1.75).rotateX(0)]);
+  const pret = junta([perfil([[-0.38, 0.86], [-0.34, 0.8], [0.5, 0.8], [0.56, 0.87], [0.4, 0.9], [0.1, 0.885], [-0.1, 0.92], [-0.34, 0.925]], 0.27, { b: 0.05, curva: 0.35, n: 40, seg: 4 })]);
+  const plas = junta([arco(0.36, 0.14, 0, 0.33, 0.7, 2.9), cxg(0.14, 0.2, 0.02, [0, 0.6, -0.42], [0.35, 0, 0]), cxg(0.2, 0.26, 0.26, [0, 0.43, 0.6]), ...E.flatMap((s) => [cil(0.016, 0.13, [s * 0.32, 1.13, 0.955], [0, 0, PI / 2]), cil(7e-3, 0.2, [s * 0.27, 1.22, 1], [-0.1, 0, -s * 0.35], 6), cxg(0.15, 0.095, 0.03, [s * 0.31, 1.33, 1], [0.1, 0, 0]), cil(0.05, 0.2, [s * 0.085, 0.8, 1.13], [-0.26, 0, 0], 10, 0.035)]), cil(0.062, 0.05, [-0.055, 1.115, 1.07], [-0.9, 0, 0], 16), cil(0.062, 0.05, [0.055, 1.115, 1.07], [-0.9, 0, 0], 16), cxg(0.22, 0.05, 0.05, [0, 1.06, 1.05]), cxg(0.05, 0.09, 0.62, [0.1, 0.36, 0.3])]);
+  const cromo = junta([...E.flatMap((s) => [cil(0.02, 0.5, [s * 0.085, 0.86, 1.115], [-0.26, 0, 0]), cil(0.03, 0.42, [s * 0.085, 0.5, 1.235], [-0.26, 0, 0]), cil(0.034, 0.34, [s * 0.14, 0.52, 0.02], [0.35, 0, 0], 12), ...[0, 1, 2, 3, 4, 5].map((i) => new TorusGeometry(0.036, 7e-3, 5, 10).rotateX(PI / 2 + 0.35).translate(s * 0.14, 0.42 + i * 0.038, -0.02 + i * 0.014)), tubo([[s * 0.32, 1.13, 0.955], [s * 0.2, 1.13, 1], [s * 0.1, 1.07, 1.06], [0, 1.06, 1.07]], 0.011, 10, 6), tubo([[s * 0.12, 0.88, -0.1], [s * 0.13, 0.93, -0.3], [s * 0.1, 0.93, -0.52]], 0.011, 8), cil(0.012, 0.1, [s * 0.19, 0.33, 0.5], [0, 0, PI / 2])]), ...[0, 1, 2].map((i) => cxg(0.24, 0.012, 0.02, [0, 0.93, -0.3 - i * 0.1])), ...Array.from({ length: 8 }, (_, i) => cxg(0.2, 0.011, 0.2, [0, 0.575 + i * 0.027, 0.7 + i * 6e-3], [0.2, 0, 0])), cil(0.095, 0.27, [0, 0.42, 0.6], [0, 0, PI / 2], 16), cil(0.07, 0.29, [0, 0.46, 0.44], [0, 0, PI / 2], 16), tubo([[-0.05, 0.6, 0.82], [-0.1, 0.5, 0.93], [-0.14, 0.3, 0.86], [-0.15, 0.27, 0.5], [-0.16, 0.32, 0.1]], 0.02, 16, 8), cil(0.05, 0.62, [-0.17, 0.4, -0.16], [PI / 2 - 0.2, 0, 0], 14, 0.045), cil(0.08, 0.06, [0, 0.95, 1.2], [PI / 2, 0, 0], 18)]);
+  const quadro = junta([tubo([[0, 0.98, 1.03], [0, 0.6, 0.93], [0, 0.26, 0.8], [0, 0.25, 0.35], [0, 0.5, 0.25], [0, 0.76, 0.1]], 0.02, 20), tubo([[0, 0.92, 1], [0, 0.8, 0.6], [0, 0.76, -0.3]], 0.022), ...E.map((s) => tubo([[s * 0.09, 0.34, 0], [s * 0.09, 0.36, 0.42]], 0.018, 4))]);
+  const farol = junta([new SphereGeometry(0.098, 14, 8, 0, PI).rotateX(0).scale(1, 1, 0.35).translate(0, 0.95, 1.225)]), verm = junta([cxg(0.13, 0.07, 0.05, [0, 0.78, -0.42])]), lar = junta(E.flatMap((s) => [new SphereGeometry(0.032, 8, 6).translate(s * 0.16, 0.92, 1.16), new SphereGeometry(0.032, 8, 6).translate(s * 0.16, 0.76, -0.38)])), placa = cxg(0.17, 0.12, 6e-3, [0, 0.62, -0.445], [0.35, 0, 0]), esp = junta(E.map((s) => new PlaneGeometry(0.135, 0.08).rotateY(PI).rotateX(0.1).translate(s * 0.31, 1.33, 0.984)));
+  const bau = junta([cxg(0.5, 0.46, 0.46, [0, 1.2, -0.42]), cxg(0.52, 0.05, 0.48, [0, 1.43, -0.42])]), fita = junta([cxg(0.505, 0.05, 0.465, [0, 1.33, -0.42]), ...E.map((s) => cxg(0.03, 0.47, 0.467, [s * 0.15, 1.2, -0.42]))]);
+  return { roda, tinta, pret, plas, cromo, quadro, farol, verm, lar, placa, esp, bau, fita };
+})();
+var MTM = (cor) => ({ tinta: mat("limpo", { color: cor, env: 0.08, rx: 1.6 }), pret: mat("couro", { color: 9211024, rx: 2.5 }), plas: mat("plastico", { color: 3158582, rx: 2 }), cromo: mat("metal", { env: 0.4, rx: 2 }), quadro: mat("ferrugem", { color: 5920852 }), borr: mat("plastico", { color: 3816252, rx: 4, ry: 1 }), farol: mat("metal", { env: 0.45, color: 16776688, emissive: 3684400 }), verm: mat("plastico", { color: 11544608, env: 0.15, emissive: 2097152 }), lar: mat("plastico", { color: 13662248 }), placa: mat("grunge", { color: 13948112 }), esp: new MeshBasicMaterial({ map: CT.ceu, color: 13687004 }), bau: mat("tecido", { color: 2901096, rx: 2 }), fita: mat("tecido", { color: 13152336 }) });
+function criaMotoca(cor = 11020320) {
+  const R = new Group(), G = new Group(), M = MTM(cor);
+  R.add(G);
+  const add = (g, m, a = G) => {
+    const q = somb(new Mesh(g, m));
+    a.add(q);
+    return q;
+  };
+  for (const k of ["tinta", "pret", "plas", "cromo", "quadro", "farol", "verm", "lar", "placa", "esp"]) add(PECA[k], M[k]);
+  const rodas = [0, 1.32].map((z) => {
+    const w = new Group();
+    add(PECA.roda.borr, M.borr, w);
+    add(PECA.roda.cromo, M.cromo, w);
+    w.position.set(0, 0.33, z);
+    G.add(w);
+    return w;
+  });
   for (const s of [-1, 1]) {
-    const d = new Mesh(new CircleGeometry(0.036, 12), new MeshBasicMaterial({ color: 15790320 }));
-    d.rotation.y = PI4;
-    d.position.set(s * 0.05, 1.14, 1.04);
+    const d = new Mesh(new CircleGeometry(0.054, 18), new MeshBasicMaterial({ map: mostrador }));
+    d.rotation.set(-0.9, PI, 0, "YXZ");
+    d.position.set(s * 0.055, 1.135, 1.05);
     G.add(d);
-    cx(G, 5e-3, 0.03, 4e-3, s * 0.05, 1.15, 1.036, 16719904);
   }
   const bau = new Group();
-  cx(bau, 0.52, 0.5, 0.46, 0, 0.27, 0, 2117840);
-  cx(bau, 0.53, 0.08, 0.47, 0, 0.42, 0, 16764960);
-  cx(bau, 0.54, 0.05, 0.48, 0, 0.535, 0, 1588380);
-  bau.position.set(0, 0.92, -0.28);
+  add(PECA.bau, M.bau, bau);
+  add(PECA.fita, M.fita, bau);
   G.add(bau);
-  return { ...m, bau };
+  return { R, G, rodas, bau };
 }
-function criaBonde(C2, n) {
-  const cores = [14688288, 1579036, 2121936, 15790320], V = cores.map((c) => {
-    const m = criaMotoca(c);
-    m.R.updateMatrixWorld(true);
-    const gs = [];
-    m.R.traverse((q) => {
-      if (!q.isMesh || q.geometry.type === "CircleGeometry") return;
-      let g = q.geometry.clone();
-      if (g.index) g = g.toNonIndexed();
-      g.applyMatrix4(q.matrixWorld);
-      const k = new Color(q.material.vertexColors ? 16777215 : q.material.color), a = g.attributes.color, N = g.attributes.position.count, o = new Float32Array(N * 3);
-      for (let i = 0; i < N; i++) {
-        o[i * 3] = a ? a.getX(i) : k.r;
-        o[i * 3 + 1] = a ? a.getY(i) : k.g;
-        o[i * 3 + 2] = a ? a.getZ(i) : k.b;
-      }
-      const s = new BufferGeometry();
-      s.setAttribute("position", g.attributes.position);
-      s.setAttribute("color", new BufferAttribute(o, 3));
-      s.computeVertexNormals();
-      gs.push(s);
-    });
-    return IM(C2, mergeGeometries(gs), new MeshPhongMaterial({ vertexColors: true, flatShading: true, side: DoubleSide, shininess: 40, specular: 4473924 }), Math.ceil(n / 4));
-  });
-  const cap = IM(C2, mergeGeometries([new SphereGeometry(0.165, 9, 7)]), new MeshPhongMaterial({ color: 16777215, shininess: 90, specular: 8947848, flatShading: true }), n), vis = IM(C2, new BoxGeometry(0.21, 0.09, 0.06), new MeshPhongMaterial({ color: 1054752, shininess: 120, specular: 16777215 }), n), kc = [14690344, 1579036, 16053492, 2648280, 15777824, 3186768];
-  for (let i = 0; i < n; i++) cap.setColorAt(i, new Color(kc[Math.floor(h(i, 41) * 6)]));
-  V.forEach((q) => {
-    for (let i = 0; i < q.count; i++) q.setMatrixAt(i, new Matrix4().makeScale(0, 0, 0));
-  });
-  const E = new Object3D(), M = new Matrix4();
+function criaBonde(C, n) {
+  const M = MTM(16777215), rod = (k) => junta([0, 1.32].map((z) => PECA.roda[k].clone().translate(0, 0.33, z))), L = [];
+  const add = (g, m, cor) => {
+    const q = IM(C, g, m, n);
+    for (let i = 0; i < n; i++) {
+      q.setMatrixAt(i, new Matrix4().makeScale(0, 0, 0));
+      if (cor) q.setColorAt(i, new Color(cor(i)));
+    }
+    L.push(q);
+    return q;
+  };
+  add(PECA.tinta, M.tinta, (i) => [10498088, 2895410, 3428476, 13158596, 8134696][Math.floor(h(i, 40) * 5)]);
+  add(PECA.pret, M.pret);
+  add(junta([PECA.plas, PECA.quadro]), M.plas);
+  add(junta([PECA.cromo, rod("cromo")]), M.cromo);
+  add(rod("borr"), M.borr);
+  add(PECA.farol, M.farol);
+  add(PECA.placa, M.placa);
+  add(PECA.verm, M.verm);
+  add(PECA.bau, mat("tecido", { rx: 2 }), (i) => [3428460, 9188400, 3948098, 10255416, 3957840][Math.floor(h(i, 43) * 5)]);
+  add(PECA.fita, mat("tecido", { color: 12632248 }));
+  const MC = L.slice(), ca = capacete(16777215), gc = junta(ca.userData.casco), cap = add(gc, mat("limpo", { env: 0.06, side: DoubleSide }), (i) => [10499120, 2763566, 13684940, 3955848, 12098624, 7369848][Math.floor(h(i, 41) * 6)]), vis = add(ca.userData.visor, mat("plastico", { color: 1843752, env: 0.4, side: DoubleSide })), E = new Object3D(), Q2 = new Matrix4();
   return { ver(v) {
-    [...V, cap, vis].forEach((q) => q.visible = v);
+    L.forEach((q) => q.visible = v);
   }, poe(i, x, y, z, yaw, yc, zc, s, cy = 0) {
     D.position.set(x, y, z);
     D.rotation.set(0, yaw, 0);
     D.scale.setScalar(1);
     D.updateMatrix();
-    V[i % 4].setMatrixAt(Math.floor(i / 4), D.matrix);
-    E.position.set(0, -0.06 + yc * s, 0.2 + zc * s);
+    MC.forEach((q) => q.setMatrixAt(i, D.matrix));
+    E.position.set(0, 0.14 + (yc + 0.075) * s, 0.2 + (zc + 0.03) * s);
     E.rotation.set(0, cy, 0);
     E.updateMatrix();
-    M.multiplyMatrices(D.matrix, E.matrix);
-    cap.setMatrixAt(i, M);
-    M.multiply(new Matrix4().makeTranslation(0, 0, 0.135));
-    vis.setMatrixAt(i, M);
+    Q2.multiplyMatrices(D.matrix, E.matrix);
+    cap.setMatrixAt(i, Q2);
+    vis.setMatrixAt(i, Q2);
   }, fim() {
-    [...V, cap, vis].forEach((q) => q.instanceMatrix.needsUpdate = true);
+    L.forEach((q) => q.instanceMatrix.needsUpdate = true);
   } };
 }
-function capacete(cor2, faixa) {
-  const G = new Group(), m = new MeshPhongMaterial({ color: cor2, shininess: 100, specular: 10066329, flatShading: true, side: DoubleSide }), r2 = 0.158, a = new Mesh(new SphereGeometry(r2, 14, 5, 0, 2 * PI4, 0, PI4 * 0.4), m), b = new Mesh(new SphereGeometry(r2, 12, 5, PI4 / 2 + 0.95, 2 * PI4 - 1.9, PI4 * 0.4, PI4 * 0.36), m);
-  G.add(a, b);
-  const f = new Mesh(new TorusGeometry(r2 * 0.99, 0.014, 4, 18, PI4), new MeshPhongMaterial({ color: faixa }));
-  f.rotation.y = PI4 / 2;
-  G.add(f);
-  const v = new Mesh(new SphereGeometry(r2 * 1.06, 10, 2, PI4 / 2 - 0.95, 1.9, PI4 * 0.22, PI4 * 0.16), new MeshPhongMaterial({ color: 1317928, shininess: 130, specular: 16777215, side: DoubleSide }));
+function capacete(cor, faixa, aberto) {
+  const G = new Group(), r2 = 0.148, esc = [0.92, 1.06, 1.1], casca = (a, b, l0, l1) => new SphereGeometry(r2, 26, 10, PI / 2 + l0, l1, a, b).scale(...esc), casco = [casca(0, PI * 0.36, 0, 2 * PI), casca(PI * 0.36, PI * 0.27, 1.02, 2 * PI - 2.04), casca(PI * 0.62, PI * 0.16, 0, 2 * PI), new TorusGeometry(r2 * 0.66, 0.012, 6, 22).rotateX(PI / 2).scale(esc[0], 1, esc[2]).translate(0, -r2 * 0.8, 0)], visor = new SphereGeometry(r2 * 1.03, 20, 5, PI / 2 - 1.05, 2.1, PI * 0.33, PI * 0.3).scale(...esc);
+  G.userData = { casco, visor };
+  if (aberto) {
+    casco.pop();
+    casco[2] = casca(PI * 0.62, PI * 0.12, 1.12, 2 * PI - 2.24);
+  }
+  G.add(new Mesh(junta(casco), mat("limpo", { color: cor, env: 0.05, side: DoubleSide, rx: 2 })));
+  if (faixa !== void 0) {
+    const f = new Mesh(new SphereGeometry(r2 * 1.005, 6, 14, PI / 2 - 0.16, 0.32, 0, PI * 0.34).scale(...esc), mat("limpo", { color: faixa, side: DoubleSide })), f2 = new Mesh(new SphereGeometry(r2 * 1.005, 6, 16, -PI / 2 - 0.16, 0.32, 0, PI * 0.7).scale(...esc), f.material);
+    G.add(f, f2);
+  }
+  const v = new Mesh(visor, mat("plastico", { color: 2896956, env: 0.45, side: DoubleSide }));
+  if (aberto) {
+    v.rotation.x = -0.95;
+    v.scale.setScalar(1.015);
+  }
   G.add(v);
-  G.traverse((q) => q.castShadow = true);
+  G.traverse((q) => q.isMesh && somb(q));
   return G;
 }
+function assaR(P, pose) {
+  P.pose(pose);
+  P.grupo.updateMatrixWorld(true);
+  const inv = P.grupo.matrixWorld.clone().invert(), o = {};
+  for (const m of P.h.malhas) {
+    const nome = /roupa/.test(m.material.name) ? "roupa" : /pele/.test(m.material.name) ? "pele" : /olho/.test(m.material.name) ? "olho" : null;
+    if (!nome) continue;
+    m.skeleton.update();
+    const p = m.geometry.attributes.position, v = new Float32Array(p.count * 3), q = V32();
+    for (let i = 0; i < p.count; i++) {
+      q.fromBufferAttribute(p, i);
+      m.applyBoneTransform(i, q);
+      q.applyMatrix4(m.matrixWorld).applyMatrix4(inv);
+      v.set([q.x, q.y, q.z], i * 3);
+    }
+    const g = new BufferGeometry();
+    g.setAttribute("position", new BufferAttribute(v, 3));
+    g.setAttribute("uv", m.geometry.attributes.uv.clone());
+    if (m.geometry.index) g.setIndex(m.geometry.index.clone());
+    g.computeVertexNormals();
+    o[nome] = g;
+    if (nome === "olho") o.mOlho = m.material.map;
+  }
+  const c = P.grupo.worldToLocal(P.wp("head"));
+  return { ...o, yCab: c.y, zCab: c.z };
+}
+function criaGente(C, AS, N, pele, o = {}) {
+  const T2 = ["gente0", "gente1", "gente2", "gente3", "gente4", "gente5"].map((n) => {
+    const t = tx(n);
+    t.flipY = false;
+    t.needsUpdate = true;
+    return mat(n, { map: t, side: DoubleSide });
+  }), mp = new MeshPhongMaterial({ map: pele, specular: 1578e3, shininess: 20 }), qp = (i) => i % AS.length, qt = (i) => Math.floor(h(i, 4) * 6), PC = [], ids = [...Array(N).keys()], TOM = [16777215, 14206136, 11572356, 9204840, 16049372], add = (g, m, l, cor) => {
+    if (!l.length) return;
+    const q = IM(C, g, m, l.length);
+    l.forEach((i, k) => cor && q.setColorAt(k, new Color(cor(i))));
+    q.userData.l = l;
+    PC.push(q);
+    return q;
+  };
+  AS.forEach((A, a) => {
+    const l = ids.filter((i) => qp(i) === a);
+    T2.forEach((m, t) => add(A.roupa, m, l.filter((i) => qt(i) === t)));
+    add(A.pele, mp, l, (i) => TOM[Math.floor(h(i, 5) * 5)]);
+    if (o.cabelo) {
+      add(A.olho, new MeshPhongMaterial({ map: A.mOlho }), l);
+      add(new SphereGeometry(0.105, 14, 8, 0, 2 * PI, 0, PI * 0.52).scale(0.92, 1.1, 1.12).rotateX(-0.35).translate(0, A.yCab + 0.115, A.zCab + 5e-3), mat("couro", { color: 6314064 }), l.filter((i) => h(i, 6) < 0.6));
+      add(junta([new SphereGeometry(0.112, 14, 7, 0, 2 * PI, 0, PI * 0.5).scale(0.92, 1, 1.1), cxg(0.15, 0.012, 0.12, [0, 0.015, 0.15], [0.15, 0, 0])]).rotateX(-0.1).translate(0, A.yCab + 0.13, A.zCab + 0.01), mat("tecido"), l.filter((i) => h(i, 6) >= 0.6), (i) => [9188400, 3158582, 12895420, 3953784][Math.floor(h(i, 7) * 4)]);
+    }
+  });
+  return { ver(v) {
+    PC.forEach((q) => q.visible = v);
+  }, quadro(f) {
+    for (const q of PC) {
+      q.userData.l.forEach((i, k) => {
+        const p = f(i);
+        D.position.set(p.x, p.y, p.z);
+        D.rotation.set(0, p.yaw, p.tomba ?? 0, "YXZ");
+        D.scale.setScalar(0.94 + 0.12 * h(i, 7));
+        D.updateMatrix();
+        q.setMatrixAt(k, D.matrix);
+      });
+      q.instanceMatrix.needsUpdate = true;
+    }
+    D.rotation.order = "XYZ";
+  } };
+}
 function criaCapivara() {
-  const G = new Group(), p = L(null, 10118712, { flatShading: true }), e = L(null, 6044192, { flatShading: true }), el = (rx, ry, rz, x, y, z, m = p) => {
-    const q = somb(new Mesh(new SphereGeometry(1, 9, 7), m));
+  const G = new Group(), p = mat("pelo", { rx: 2 }), e = mat("pelo", { color: 9206896 }), el = (rx, ry, rz, x, y, z, m = p) => {
+    const q = somb(new Mesh(new SphereGeometry(1, 20, 14).rotateX(PI / 2), m));
     q.scale.set(rx, ry, rz);
     q.position.set(x, y, z);
     return q;
   };
-  G.add(el(0.3, 0.32, 0.56, 0, 0.58, 0), el(0.26, 0.29, 0.3, 0, 0.62, -0.36));
+  G.add(el(0.29, 0.31, 0.58, 0, 0.6, -0.05), el(0.27, 0.3, 0.32, 0, 0.63, -0.38), el(0.24, 0.27, 0.3, 0, 0.68, 0.3));
   const H = new Group();
-  H.position.set(0, 0.82, 0.48);
+  H.position.set(0, 0.84, 0.48);
   G.add(H);
-  H.add(el(0.17, 0.18, 0.24, 0, 0.02, 0.05));
-  cx(H, 0.25, 0.24, 0.26, 0, -0.01, 0.24, p);
-  cx(H, 0.2, 0.08, 0.02, 0, 0.05, 0.375, e);
+  H.add(el(0.16, 0.17, 0.22, 0, 0.02, 0.02));
+  const fo = somb(new Mesh(perfil([[0.02, -0.13], [0.36, -0.12], [0.4, -0.02], [0.38, 0.07], [0.2, 0.13], [0, 0.16]], 0.24, { b: 0.07, curva: 0.4, n: 24, seg: 5, uv: 1.5 }), p));
+  H.add(fo);
   for (const s of [-1, 1]) {
-    H.add(el(0.045, 0.06, 0.03, s * 0.12, 0.19, -0.05, e));
-    H.add(el(0.028, 0.03, 0.028, s * 0.15, 0.1, 0.12, L(null, 788488, { shininess: 120, specular: 16777215 })));
-    cx(H, 0.09, 0.02, 0.05, s * 0.15, 0.135, 0.12, e);
+    H.add(el(0.022, 0.018, 0.012, s * 0.05, 0.03, 0.405, mat("couro", { color: 4209724 })));
+    H.add(el(0.04, 0.055, 0.025, s * 0.11, 0.18, -0.06, e));
+    H.add(el(0.022, 0.022, 0.026, s * 0.135, 0.1, 0.13, mat("couro", { color: 1577488, shininess: 140, specular: 8947848 })));
   }
+  H.add(el(0.07, 8e-3, 0.02, 0, -0.055, 0.395, mat("couro", { color: 5261380 })));
   const pe = [];
-  for (const x of [-1, 1]) for (const z of [-0.36, 0.3]) {
+  for (const x of [-1, 1]) for (const z of [-0.4, 0.3]) {
     const g = new Group();
-    g.position.set(x * 0.17, 0.38, z);
-    cx(g, 0.11, 0.38, 0.13, 0, -0.19, 0, e);
+    g.position.set(x * 0.16, 0.42, z);
+    const q = somb(new Mesh(cil(0.075, 0.4, [0, -0.2, 0], void 0, 10, 0.045), e));
+    g.add(q, el(0.055, 0.03, 0.08, 0, -0.4, 0.025, e));
     G.add(g);
     pe.push(g);
   }
   return { G, H, anda(t, v = 1) {
-    pe.forEach((q, i) => q.rotation.x = 0.4 * v * sin(t * 6 + (i === 0 || i === 3 ? 0 : PI4)));
+    pe.forEach((q, i) => q.rotation.x = 0.4 * v * sin(t * 6 + (i === 0 || i === 3 ? 0 : PI)));
   } };
 }
 function criaGeladeira() {
-  const G = new Group(), b = 11845832, w = 0.86, H = 1.95, d = 0.7;
-  cx(G, w, H, 0.05, 0, H / 2, -d / 2, b);
-  for (const s of [-1, 1]) cx(G, 0.05, H, d, s * w / 2, H / 2, 0, b);
-  cx(G, w, 0.05, d, 0, 0.02, 0, b);
-  cx(G, w + 0.05, 0.05, d, 0, H, 0, b);
-  cx(G, w - 0.08, H - 0.1, 0.02, 0, H / 2, -d / 2 + 0.05, 7911640, { emissive: 1060928 });
+  const G = new Group(), b = mat("limpo", { color: 15000280, env: 0.05 }), w = 0.86, H = 1.95, d = 0.7, C = (...a) => cx(...a, { esc: 1.4 });
+  C(G, w, H, 0.05, 0, H / 2, -d / 2, b);
+  for (const s of [-1, 1]) C(G, 0.05, H, d, s * w / 2, H / 2, 0, b);
+  C(G, w, 0.05, d, 0, 0.02, 0, b);
+  C(G, w + 0.03, 0.05, d, 0, H, 0, b);
+  C(G, w - 0.08, H - 0.1, 0.02, 0, H / 2, -d / 2 + 0.05, mat("plastico", { color: 13950172 }));
+  for (const y of [0.35, 0.62]) for (const s of [-1, 1]) cx(G, 0.03, 0.02, 0.5, s * 0.39, y + 0.8, 0, 12107968);
   const P = new Group();
   P.position.set(w / 2 + 0.02, 0, d / 2 + 0.02);
   G.add(P);
-  cx(P, w + 0.04, H, 0.07, -w / 2, H / 2, 0, b);
-  cx(P, 0.04, 0.6, 0.06, -w + 0.1, 1.1, 0.07, 9476252);
+  C(P, w + 0.04, H * 0.68, 0.07, -w / 2, H * 0.34, 0, b);
+  C(P, w + 0.04, H * 0.3, 0.07, -w / 2, H * 0.845, 0, b);
+  for (const [y, hh] of [[1.05, 0.4], [1.55, 0.25]]) cx(P, 0.035, hh, 0.05, -w + 0.1, y, 0.07, mat("metal", { env: 0.4 }));
   for (let i = 0; i < 4; i++) {
-    const m = cx(P, 0.09, 0.09, 0.02, -0.25 - 0.14 * i, 1.45 + 0.12 * (i % 2), 0.045, [16728128, 16764960, 4243552, 4227327][i]);
+    const m = cx(P, 0.08, 0.08, 0.015, -0.25 - 0.13 * i, 1.55 + 0.1 * (i % 2), 0.042, [10502200, 12623936, 5277784, 4483216][i]);
     m.rotation.z = i;
   }
-  const l = new PointLight(12643583, 0.9, 3);
+  const l = new PointLight(15003892, 0.8, 3);
   l.position.set(0, 1.7, 0.9);
   G.add(l);
-  const N = 40, nv = IM(G, new IcosahedronGeometry(0.02, 0), new MeshBasicMaterial({ color: 16777215 }), N);
+  const N = 40, nv = IM(G, new IcosahedronGeometry(9e-3, 1), new MeshBasicMaterial({ color: 15791348 }), N);
   return { G, P, neve(t) {
     for (let i = 0; i < N; i++) {
       const u = (t * 0.7 + h(i, 1)) % 1;
-      poe2(nv, i, (h(i, 2) - 0.5) * 0.8 + 0.1 * sin(t * 3 + i), 1.9 * (1 - u), -0.1 + u * 0.9 * h(i, 3), 0);
+      poe(nv, i, (h(i, 2) - 0.5) * 0.8 + 0.1 * sin(t * 3 + i), 1.9 * (1 - u), -0.1 + u * 0.9 * h(i, 3), 0);
     }
     nv.instanceMatrix.needsUpdate = true;
   } };
 }
 function criaTermometro() {
   const G = new Group();
-  cx(G, 0.9, 3.4, 0.12, 0, 2.1, 0, 16052192);
-  cx(G, 1, 0.1, 0.16, 0, 3.8, 0, 12591136);
-  for (let i = 0; i < 11; i++) cx(G, i % 5 ? 0.14 : 0.26, 0.025, 0.02, 0.28, 0.95 + i * 0.25, 0.07, 2105376);
-  const v = new Mesh(new CylinderGeometry(0.1, 0.1, 2.9, 9), new MeshPhongMaterial({ color: 16777215, transparent: true, opacity: 0.35, shininess: 120 }));
-  v.position.set(0, 2.15, 0.14);
+  cx(G, 0.9, 3.4, 0.12, 0, 2.1, 0, 14999764);
+  cx(G, 0.98, 0.08, 0.18, 0, 3.84, 0, mat("metal"));
+  for (const s of [-1, 1]) cx(G, 0.04, 3.4, 0.17, s * 0.46, 2.1, 0, mat("ferrugem"), { esc: 1 });
+  for (let i = 0; i < 26; i++) cx(G, i % 5 ? 0.12 : 0.24, 0.014, 0.01, 0.26, 0.95 + i * 0.1, 0.064, 3158064);
+  const v = new Mesh(new CylinderGeometry(0.085, 0.085, 2.95, 14), mat("plastico", { color: 16777215, transparent: true, opacity: 0.3, env: 0.5 }));
+  v.position.set(0, 2.15, 0.13);
   G.add(v);
-  const m = new MeshPhongMaterial({ color: 16717848, emissive: 8388608, shininess: 90 }), b = new Mesh(new SphereGeometry(0.22, 10, 8), m);
+  const m = mat("plastico", { color: 12065816, env: 0.16, emissive: 3145728 }), b = new Mesh(new SphereGeometry(0.19, 18, 14), m);
   b.position.set(0, 0.68, 0.14);
   G.add(b);
-  const c = new Mesh(new CylinderGeometry(0.07, 0.07, 1, 8).translate(0, 0.5, 0), m);
-  c.position.set(0, 0.7, 0.14);
+  const c = new Mesh(new CylinderGeometry(0.055, 0.055, 1, 12).translate(0, 0.5, 0), m);
+  c.position.set(0, 0.7, 0.13);
   G.add(c);
-  cx(G, 0.12, 0.6, 0.12, 0, 0.25, 0, 5263448);
-  const N = 40, g = IM(G, new IcosahedronGeometry(0.07, 1), m, N);
+  cx(G, 0.12, 0.6, 0.12, 0, 0.25, 0, mat("ferrugem"), { esc: 1 });
+  const N = 46, g = IM(G, new IcosahedronGeometry(0.045, 2), m, N);
   return { G, quadro(k, q) {
     c.scale.y = 0.4 + 2.5 * k;
     v.visible = q < 0;
     for (let i = 0; i < N; i++) {
-      const a = h(i, 1) * 2 * PI4, s = 1.5 + 2.5 * h(i, 2), u = Math.max(0, q);
-      poe2(g, i, cos(a) * s * u * 0.6, Math.max(0.05, 3.5 + s * 1.6 * u - 6 * u * u), 0.15 + sin(a) * s * u * 0.5 + 0.8 * u, 0, q >= 0 ? 0.5 + h(i, 3) : 1e-4);
+      const a = h(i, 1) * 2 * PI, s = 1.5 + 2.5 * h(i, 2), u = Math.max(0, q);
+      poe(g, i, cos(a) * s * u * 0.6, Math.max(0.05, 3.5 + s * 1.6 * u - 6 * u * u), 0.15 + sin(a) * s * u * 0.5 + 0.8 * u, 0, q >= 0 ? 0.4 + 1.1 * h(i, 3) : 1e-4);
     }
     g.instanceMatrix.needsUpdate = true;
   } };
 }
-function criaBafo(cor2, n = 26, op = 0.55) {
-  const m = new InstancedMesh(new IcosahedronGeometry(0.2, 0), new MeshLambertMaterial({ color: cor2, transparent: true, opacity: op, depthWrite: false, emissive: cor2, emissiveIntensity: 0.25 }), n);
-  m.frustumCulled = false;
+function criaBafo(cor, n = 26, op = 0.5) {
+  const m = new Group(), S = Array.from({ length: n }, (_, i) => {
+    const s = new Sprite(new SpriteMaterial({ map: CT.fumo, color: cor, transparent: true, depthWrite: false, rotation: i * 2.1 }));
+    m.add(s);
+    return s;
+  });
   return { m, quadro(t, o = {}) {
     const { esp = 0.6, alt = 1.4, tam = 1, vel = 0.8, tras = 0 } = o;
-    for (let i = 0; i < n; i++) {
+    S.forEach((s, i) => {
       const u = ((t * vel + h(i, 1)) % 1 + 1) % 1;
-      poe2(m, i, (h(i, 2) - 0.5) * esp * (0.4 + u) + 0.1 * sin(t * 4 + i), u * alt, (h(i, 3) - 0.5) * esp - tras * u, i, tam * (0.3 + u) * (1 - u) * 2.4 * (0.6 + 0.7 * h(i, 4)));
-    }
-    m.instanceMatrix.needsUpdate = true;
+      s.position.set((h(i, 2) - 0.5) * esp * (0.4 + u) + 0.1 * sin(t * 4 + i), u * alt, (h(i, 3) - 0.5) * esp - tras * u);
+      s.scale.setScalar(tam * (0.35 + 1.1 * u) * (0.6 + 0.6 * h(i, 4)));
+      s.material.opacity = op * Math.min(1, u * 6) * (1 - u) ** 0.8;
+      s.material.rotation = i * 2.1 + t * (h(i, 5) - 0.5);
+    });
   } };
 }
 function criaCoco() {
-  const G = new Group(), m = new MeshPhongMaterial({ color: 6963224, flatShading: true, shininess: 70, specular: 5588019 });
-  [[0.15, 0.06, 0.05], [0.1, 0.05, 0.13], [0.055, 0.04, 0.2]].forEach(([r2, k, y]) => {
-    const q = somb(new Mesh(new TorusGeometry(r2 * 0.62, k, 5, 10), m));
-    q.rotation.x = PI4 / 2;
+  const G = new Group(), m = mat("pelo", { color: 9203800, rx: 3, shininess: 40, specular: 3156e3 });
+  [[0.15, 0.06, 0.05], [0.1, 0.05, 0.13], [0.055, 0.04, 0.2]].forEach(([r2, k, y], j) => {
+    const g = new TorusGeometry(r2 * 0.62, k, 10, 22), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const q2 = 1 + 0.06 * sin(p.getX(i) * 70 + j) * sin(p.getY(i) * 60);
+      p.setXYZ(i, p.getX(i) * q2, p.getY(i) * q2, p.getZ(i) * q2);
+    }
+    g.computeVertexNormals();
+    const q = somb(new Mesh(g, m));
+    q.rotation.x = PI / 2 + 0.06 * j;
     q.position.y = y;
     G.add(q);
   });
-  const c = somb(new Mesh(new ConeGeometry(0.04, 0.1, 6), m));
-  c.position.y = 0.27;
+  const c = somb(new Mesh(new ConeGeometry(0.035, 0.09, 10), m));
+  c.position.y = 0.265;
   G.add(c);
-  const e = somb(new Mesh(new CylinderGeometry(0.2, 0.24, 0.02, 9), m));
-  G.add(e);
+  G.add(somb(new Mesh(new CylinderGeometry(0.17, 0.2, 0.018, 16), m)));
   return G;
 }
 function criaTela() {
-  const G = new Group();
-  cx(G, 0.078, 0.158, 0.012, 0, 0, 0, 1315866);
-  const f = cx(G, 0.07, 0.146, 2e-3, 0, 0, 7e-3, new MeshBasicMaterial({ color: 1583176 }));
+  const G = new Group(), cas = perfil([[-0.079, -0.039], [0.079, -0.039], [0.079, 0.039], [-0.079, 0.039]], 0.011, { b: 3e-3 });
+  G.add(new Mesh(new BoxGeometry(0.08, 0.162, 0.011), mat("plastico", { color: 2368808, env: 0.15 })));
+  const f = new Mesh(new PlaneGeometry(0.073, 0.15), new MeshBasicMaterial({ color: 1583176 }));
+  f.position.z = 61e-4;
+  G.add(f);
+  const vi = new Mesh(new PlaneGeometry(0.073, 0.15), new MeshBasicMaterial({ map: CT.ceu, transparent: true, opacity: 0.1, color: 16777215 }));
+  vi.position.z = 98e-4;
+  G.add(vi);
   const Q2 = [0, 1, 2, 3].map((i) => {
     const g = new Group();
-    g.position.set(-0.024 + i * 0.016, 0.012, 9e-3);
+    g.position.set(-0.0255 + i * 0.017, 0.014, 66e-4);
     const m = new MeshBasicMaterial({ color: 16777215 });
-    g.add(new Mesh(new PlaneGeometry(0.0135, 0.02), m));
-    const d = new Mesh(new CircleGeometry(42e-4, 8), new MeshBasicMaterial({ color: 1583176 }));
+    g.add(new Mesh(new PlaneGeometry(0.0145, 0.021), m));
+    const d = new Mesh(new CircleGeometry(35e-4, 14), new MeshBasicMaterial({ color: 1583176 }));
     d.position.z = 6e-4;
     g.add(d);
     G.add(g);
     return { m, d };
   });
+  const barra = new Mesh(new PlaneGeometry(0.073, 0.016), new MeshBasicMaterial({ color: 2902632 }));
+  barra.position.set(0, 0.062, 64e-4);
+  G.add(barra);
   const X = new Group();
   for (const s of [-1, 1]) {
-    const q = new Mesh(new PlaneGeometry(0.036, 8e-3), new MeshBasicMaterial({ color: 16719904 }));
-    q.rotation.z = s * PI4 / 4;
+    const q = new Mesh(new PlaneGeometry(0.036, 7e-3), new MeshBasicMaterial({ color: 13119528 }));
+    q.rotation.z = s * PI / 4;
     q.position.z = 4e-4 * s;
     X.add(q);
   }
-  X.position.set(0, -0.032, 9e-3);
+  X.position.set(0, -0.032, 75e-4);
   G.add(X);
-  const O2 = Array.from({ length: 11 }, (_, i) => {
-    const q = new Mesh(new PlaneGeometry(32e-4, 0.03), new MeshBasicMaterial({ color: 4259728 }));
-    q.position.set(-0.026 + i * 52e-4, 0, 85e-4);
+  const O2 = Array.from({ length: 17 }, (_, i) => {
+    const q = new Mesh(new PlaneGeometry(2e-3, 0.03), new MeshBasicMaterial({ color: 10279088 }));
+    q.position.set(-0.028 + i * 35e-4, 0, 72e-4);
     G.add(q);
     return q;
   });
   return { G, modo(m, t, n = 0) {
-    f.material.color.set(m === "erro" ? 5247e3 : 1583176);
+    f.material.color.set(m === "erro" ? 5253162 : 2502716);
     Q2.forEach((q, i) => {
       q.m.visible = m !== "audio";
       q.d.visible = m !== "audio" && i < n;
-      q.m.color.set(m === "erro" ? 16744576 : m === "pede" && Math.floor(t * 4) % 4 === i ? 16764992 : 16777215);
+      q.m.color.set(m === "erro" ? 14195864 : m === "pede" && Math.floor(t * 4) % 4 === i ? 14729328 : 14212316);
     });
     X.visible = m === "erro" && Math.floor(t * 7) % 3 > 0;
     O2.forEach((q, i) => {
@@ -39341,10 +39684,31 @@ function criaTela() {
     });
   } };
 }
+async function vesteReal(P, nome) {
+  for (const m of P.h.malhas) {
+    const a = m.material, n = a.name, p\u00F5e = async (f, o = {}) => {
+      const t = await carrega(f);
+      t.flipY = false;
+      t.needsUpdate = true;
+      a.map = t;
+      a.color.set(16777215);
+      Object.assign(a, o);
+      a.needsUpdate = true;
+    };
+    if (/^pele/.test(n)) {
+      await p\u00F5e(nome + "_pele.jpg", { shininess: 26 });
+      a.specular.set(2498588);
+    } else if (/roupa/.test(n)) await p\u00F5e(nome + "_roupa.jpg");
+    else if (/cabelo/.test(n)) await p\u00F5e(nome + "_cabelo.png");
+    else if (/olho/.test(n)) await p\u00F5e(nome + "_olho.jpg");
+    else if (/eyebrow/.test(n)) await p\u00F5e(nome + "_sobr.png");
+    else if (/sapato/.test(n)) await p\u00F5e("tenis.jpg");
+  }
+}
 
 // ../motoboy/src/filme.js
-var V37 = (x, y, z) => new Vector3(x, y, z);
-var PI5 = Math.PI;
+var V33 = (x, y, z) => new Vector3(x, y, z);
+var PI2 = Math.PI;
 var sin2 = Math.sin;
 var cos2 = Math.cos;
 var cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -39361,16 +39725,15 @@ r.setPixelRatio(1);
 r.setSize(RW, RH, false);
 r.shadowMap.enabled = true;
 r.shadowMap.type = PCFSoftShadowMap;
-r.toneMapping = ACESFilmicToneMapping;
+r.toneMapping = LinearToneMapping;
 var pos = criaPos(r, RW, RH, { bloom: 0.22, limiar: 0.85 });
 {
   const u = pos.fin.uniforms;
-  u.ca.value = 1.4;
-  u.sharp.value = 0.32;
-  u.vin.value = 0.4;
-  u.contraste.value = 1.18;
-  u.grao.value = 0.03;
-  u.niveis.value = 72;
+  u.ca.value = 0;
+  u.barril.value = 0;
+  u.contraste.value = 1.08;
+  u.grao.value = 0.012;
+  u.niveis.value = 64;
 }
 var chic = new ShaderPass({
   uniforms: { tDiffuse: { value: null }, dx: { value: 0 }, bl: { value: 0 } },
@@ -39382,9 +39745,9 @@ pos.comp.addPass(chic);
 pos.comp.insertPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: chic.material.vertexShader, fragmentShader: "uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); if (!(c.r >= 0. && c.g >= 0. && c.b >= 0. && c.r + c.g + c.b < 1e4)) c = vec4(.2, .2, .2, 1.); gl_FragColor = c; }" }), 1);
 var cam = new PerspectiveCamera(45, RW / RH, 0.03, 900);
 var TX = {};
-var ld = new TextureLoader();
+var ld2 = new TextureLoader();
 await Promise.all(["terra.jpg", "terra_masc.jpg", "ruido.png", "vomito.jpg", "ondas.png", "ceu.jpg", "fumo.png", "macarrao.png", ...["Planks005", "Planks002", "Bark002", "Rock026", "Ground010", "Ground003", "Fabric027", "Fabric019", "Fabric018", "Rock023"].map((x) => x + ".jpg")].map(async (n) => {
-  const t = await ld.loadAsync("tex/" + n), k = n.split(".")[0];
+  const t = await ld2.loadAsync("tex/" + n), k = n.split(".")[0];
   t.wrapS = t.wrapT = RepeatWrapping;
   t.anisotropy = 2;
   if (!/ruido|ondas|masc|fumo|ceu/.test(k)) t.magFilter = NearestFilter;
@@ -39392,7 +39755,7 @@ await Promise.all(["terra.jpg", "terra_masc.jpg", "ruido.png", "vomito.jpg", "on
   TX[k] = t;
 }));
 var BT = 60 / 130;
-var pulo = (t, f = 0) => Math.abs(sin2(PI5 * (t / BT + f)));
+var pulo = (t, f = 0) => Math.abs(sin2(PI2 * (t / BT + f)));
 var PLANOS = [];
 var plano = (a, b, cena, f, luz) => PLANOS.push({ a, b, cena, f, luz });
 var PE = { th_e: [0.16, -1, 0.05], th_d: [-0.16, -1, 0.03], sh_e: [0.06, -1, -0.1], sh_d: [-0.06, -1, -0.1] };
@@ -39403,7 +39766,7 @@ var poeP = (P_, cena, x, y, z, ry, s = 1) => {
   P_.grupo.rotation.set(0, ry, 0);
   P_.grupo.scale.setScalar(s);
 };
-var naMao = (g, P_, l, o = V37(0, 0, 0), k = 0.6) => {
+var naMao = (g, P_, l, o = V33(0, 0, 0), k = 0.6) => {
   const c = P_.grupo.parent;
   if (g.parent !== c) c.add(g);
   g.visible = true;
@@ -39423,14 +39786,9 @@ var Bmt = [-42e-4, 1.6213, 0.1686];
 var Bcl = [-12e-4, 1.4746, 0.1524];
 var Bvo = [-15e-4, 1.4619, 0.1907];
 var Bso = [-38e-4, 1.6027, 0.1684];
-var Bm2 = [0, 1.6058, 0.1684];
-var [mt, cli, vo, so, m2, cru] = await Promise.all([criaPessoa("motoboy.glb", { boca: Bmt }), criaPessoa("cliente.glb", { boca: Bcl }), criaPessoa("vovo.glb", { boca: Bvo }), criaPessoa("social.glb", { boca: Bso }), criaPessoa("mand2.glb", { boca: Bm2 }), criaPessoa("multidao.glb", { boca: [0, 1.593, 0.16] })]);
-cru.cab = { g: { get position() {
-  return cru.grupo.worldToLocal(cru.wp("head"));
-} } };
-var KIT = cabecaPeixe();
-KIT.g.updateMatrixWorld(true);
-var LENTE = assaCabeca(KIT);
+var [mt, cli, vo, so, cru] = await Promise.all([criaPessoa("motoboy.glb", { boca: Bmt }), criaPessoa("cliente.glb", { boca: Bcl }), criaPessoa("vovo.glb", { boca: Bvo }), criaPessoa("social.glb", { boca: Bso }), criaPessoa("multidao.glb", { boca: [0, 1.593, 0.16] })]);
+await Promise.all([vesteReal(mt, "motoboy"), vesteReal(cli, "cliente"), vesteReal(vo, "vovo"), vesteReal(so, "social")]);
+var PELE = mt.h.malhas.find((m) => /^pele/.test(m.material.name)).material.map;
 var prende = (P, b, m, y = 0.105, z = -0.1) => {
   P.grupo.updateMatrixWorld(true);
   m.position.set(0, b[1] + y, b[2] + z);
@@ -39438,26 +39796,20 @@ var prende = (P, b, m, y = 0.105, z = -0.1) => {
   P.ossos.head.attach(m);
   return m;
 };
-vesteTex(mt, texRoupa(3, "#2058d8", "#ffd020", "#ffffff", "#2c3040", "#ffd020"));
-vesteTex(m2, texRoupa(1, "#30a058", "#ffffff", "#ffd840", "#38445c", "#ffffff"));
-vesteTex(cli, texRoupa(1, "#b060d0", "#ffd0f0", "#ffffff", "#5c3a80", "#ffd0f0"));
-vesteTex(vo, texRoupa(0, "#ff7090", "#ffffff", "#ffd840", "#384078", "#ffffff"));
-vesteTex(so, texRoupa(6, "#c8d8a0", "#c8d8a0", "#c8d8a0", "#5c4a38", "#5c4a38"));
-prende(mt, Bmt, capacete(14690344, 16777215));
-prende(m2, Bm2, capacete(1613984, 16764960));
+prende(mt, Bmt, capacete(10234920, 13158592, true), 0.07, -0.085);
 {
   const b = new Group();
   for (let i = 0; i < 9; i++) {
     const a = (i % 3 - 1) * 0.6, k = Math.floor(i / 3) * 0.6;
-    const q = new Mesh(new CylinderGeometry(0.032, 0.032, 0.075, 8), new MeshPhongMaterial({ color: i % 2 ? 16736424 : 6347007, flatShading: true }));
-    q.rotation.z = PI5 / 2 + a * 0.6;
+    const q = new Mesh(new CylinderGeometry(0.032, 0.032, 0.075, 8), mat("plastico", { color: i % 2 ? 12614804 : 8955056 }));
+    q.rotation.z = PI2 / 2 + a * 0.6;
     q.position.set(sin2(a) * 0.105, cos2(a) * 0.105 * cos2(k), 0.04 - sin2(k) * 0.115);
     b.add(q);
   }
   prende(cli, Bcl, b, 0.1, -0.125);
 }
 var GOTAS = Array.from({ length: 14 }, (_, i) => {
-  const q = new Mesh(new SphereGeometry(55e-4, 6, 5), new MeshPhongMaterial({ color: 10543359, shininess: 150, specular: 16777215, emissive: 3168360 }));
+  const q = new Mesh(new SphereGeometry(36e-4, 8, 6), new MeshPhongMaterial({ color: 13682880, shininess: 160, specular: 16777215, transparent: true, opacity: 0.6 }));
   q.scale.y = 1.7;
   return q;
 });
@@ -39468,7 +39820,7 @@ var suor = (t) => GOTAS.forEach((q, i) => {
   const u = (t * 0.8 + h(i, 3)) % 1, a = (i / 13 - 0.5) * 2;
   q.position.set(sin2(a) * 0.082, 0.11 - 0.17 * u, -0.075 + cos2(a) * 0.088);
 });
-var TODOS = [mt, cli, vo, so, m2];
+var TODOS = [mt, cli, vo, so];
 var limpa = () => {
   for (const q of TODOS) {
     q.grupo.visible = false;
@@ -39480,18 +39832,26 @@ var limpa = () => {
 var TEL = criaTela();
 var BOLSA = new Group();
 var OVO = new Group();
-var LENCO = new Mesh(new PlaneGeometry(0.55, 0.4, 6, 2), new MeshPhongMaterial({ color: 16777215, side: DoubleSide, flatShading: true }));
-var PAPEL = new Mesh(new CylinderGeometry(0.06, 0.06, 0.11, 12), new MeshPhongMaterial({ color: 16777215, flatShading: true }));
-cx(BOLSA, 0.3, 0.36, 0.2, 0, -0.2, 0, 14198888);
-cx(BOLSA, 0.2, 0.2, 0.202, 0, -0.2, 0, 16764960);
+var LENCO = new Mesh(new PlaneGeometry(0.55, 0.4, 6, 2), mat("tecido", { side: DoubleSide }));
+var PAPEL = new Mesh(new CylinderGeometry(0.06, 0.06, 0.11, 22), mat("tecido"));
+cx(BOLSA, 0.3, 0.36, 0.2, 0, -0.2, 0, mat("papel"), { esc: 0.5 });
+cx(BOLSA, 0.12, 0.09, 0.202, 0, -0.17, 0, 13157560);
 for (const s of [-1, 1]) cx(BOLSA, 0.012, 0.09, 0.012, s * 0.06, 0.02, 0, 9069624);
 cx(BOLSA, 0.13, 0.012, 0.012, 0, 0.065, 0, 9069624);
 {
-  const c = new Mesh(new CylinderGeometry(0.1, 0.105, 8e-3, 11), new MeshPhongMaterial({ color: 13158592, flatShading: true })), g = new Mesh(new SphereGeometry(0.04, 9, 5, 0, 2 * PI5, 0, PI5 / 2), new MeshPhongMaterial({ color: 16756752, shininess: 120, specular: 16777215 }));
+  const c = new Mesh((() => {
+    const g2 = new CylinderGeometry(0.1, 0.105, 8e-3, 30), p = g2.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const a = Math.atan2(p.getZ(i), p.getX(i)), k = 1 + 0.12 * sin2(a * 3) + 0.07 * sin2(a * 7);
+      p.setX(i, p.getX(i) * k);
+      p.setZ(i, p.getZ(i) * k);
+    }
+    return g2;
+  })(), mat("tecido", { env: 0.08 })), g = new Mesh(new SphereGeometry(0.036, 20, 10, 0, 2 * PI2, 0, PI2 / 2), mat("plastico", { color: 14719016, env: 0.12 }));
   c.scale.z = 0.85;
   OVO.add(c, g);
 }
-var OR = criaOrla(TX);
+var OR = criaOrla();
 var MT = criaMotoca();
 var GEL = criaGeladeira();
 var CAP = [1, 0.42, 0.36, 0.4].map((s) => {
@@ -39502,14 +39862,14 @@ var CAP = [1, 0.42, 0.36, 0.4].map((s) => {
 });
 var TER = criaTermometro();
 var COCO = criaCoco();
-var BAFO = criaBafo(9482272);
-var VAPOR = criaBafo(16053492, 22, 0.4);
+var BAFO = criaBafo(9213e3, 30, 0.6);
+var VAPOR = criaBafo(15263972, 26, 0.4);
 OR.cena.add(MT.R, TER.G);
 MT.G.add(GEL.G, COCO, BAFO.m, VAPOR.m);
 GEL.G.position.set(0, 0.9, -0.42);
 var POV_ = { ...PE };
-var SENTA = { quadril: [0.06, 0, 0], peito: [0.14, 0, 0], cabeca: [-0.04, 0, 0], th_e: [0.42, -0.38, 1], th_d: [-0.42, -0.38, 1], sh_e: [-0.05, -1, -0.45], sh_d: [0.05, -1, -0.45], ua_e: [0.4, -0.65, 0.9], fa_e: [0.1, -0.15, 1], ua_d: [-0.4, -0.65, 0.9], fa_d: [-0.1, -0.15, 1] };
-var PRA = criaMultidao(OR.cena, [assa(cru, { ...PE, ...BR0 }, { gente: 1, e: 0, short: 5926080 }), assa(cru, { ...PE, ...BRG }, { gente: 1, e: 2, short: 12601432 }), assa(cru, { ...PE, ...BRX }, { gente: 1, e: 5, short: 4235376, b: "#2a50d8" })], LENTE, Array.from({ length: 60 }, (_, i) => ({ x: 6.4 + i % 4 * 0.95, z: Math.floor(i / 4) * 1.7 - 4 })), 60);
+var SENTA = { quadril: [0.06, 0, 0], peito: [0.14, 0, 0], cabeca: [-0.04, 0, 0], th_e: [0.42, -0.38, 1], th_d: [-0.42, -0.38, 1], sh_e: [-0.05, -1, -0.75], sh_d: [0.05, -1, -0.75], ua_e: [0.4, -0.75, 0.9], fa_e: [0.1, -0.15, 1], ua_d: [-0.4, -0.65, 0.9], fa_d: [-0.1, -0.15, 1] };
+var PRA = criaGente(OR.cena, [assaR(cru, { ...PE, ...BR0 }), assaR(cru, { ...PE, ...BRG }), assaR(cru, { ...PE, ...BRX })], 60, PELE, { cabelo: 1 });
 var moto = (cena, x, z, ry = 0, o = {}) => {
   if (MT.R.parent !== cena) cena.add(MT.R);
   MT.R.visible = true;
@@ -39528,7 +39888,7 @@ var moto = (cena, x, z, ry = 0, o = {}) => {
 var senta = (q, o = {}) => {
   if (q.grupo.parent !== MT.G) MT.G.add(q.grupo);
   q.grupo.visible = true;
-  q.grupo.position.set(0, (o.y ?? 0) - 0.06, o.z ?? 0.2);
+  q.grupo.position.set(0, (o.y ?? 0) + 0.14, o.z ?? 0.2);
   q.grupo.rotation.set(0, 0, 0);
   q.grupo.scale.setScalar(1);
   q.pose({ ...SENTA, ...o.pose });
@@ -39537,15 +39897,15 @@ var senta = (q, o = {}) => {
 var guia = (q, o = {}) => {
   senta(q, o);
   const R = MT.R.quaternion;
-  for (const [l, s] of [["l", 1], ["r", -1]]) if (o.solta !== l) q.mao(l, MT.G.localToWorld(V37(s * 0.31, 1.13, 0.96)), V37(s * 0.7, -0.6, 0).normalize().applyQuaternion(R), V37(s * 0.1, 0.35, 0.9).normalize().applyQuaternion(R), V37(0, -1, 0.35).normalize().applyQuaternion(R));
+  for (const [l, s] of [["l", 1], ["r", -1]]) if (o.solta !== l) q.mao(l, MT.G.localToWorld(V33(s * 0.31, 1.13, 0.96)), V33(s * 0.7, -0.6, 0).normalize().applyQuaternion(R), V33(s * 0.1, 0.35, 0.9).normalize().applyQuaternion(R), V33(0, -1, 0.35).normalize().applyQuaternion(R));
   q.dedos(0.8);
 };
 var pov = (o = {}) => {
   if (mt.grupo.visible && Math.abs(o.yaw ?? 0) < 1.2) mt.ossos.head.scale.setScalar(1e-3);
   const y = o.yaw ?? 0, p = (o.pitch ?? -0.3) - 0.1;
   cam.fov = o.fov ?? 74;
-  cam.position.copy(MT.R.localToWorld(V37(o.x ?? 0, 1.7 + (o.y ?? 0), o.z ?? 0.12)));
-  const d = V37(sin2(y) * cos2(p), sin2(p), cos2(y) * cos2(p)).applyQuaternion(MT.R.quaternion);
+  cam.position.copy(MT.R.localToWorld(V33(o.x ?? 0, 1.7 + (o.y ?? 0), o.z ?? 0.12)));
+  const d = V33(sin2(y) * cos2(p), sin2(p), cos2(y) * cos2(p)).applyQuaternion(MT.R.quaternion);
   cam.lookAt(cam.position.clone().add(d));
   if (o.rola) cam.rotateZ(o.rola);
 };
@@ -39562,27 +39922,26 @@ var I = (k) => T[k][0];
 var O = (k) => T[k][1];
 var em = (k, u) => mix(I(k), O(k), u);
 var bal = (t, a = 1) => a * (0.02 * sin2(t * 3.1) + 0.012 * sin2(t * 7.3));
-var RU = criaRua(TX);
+var RU = criaRua();
 var LG = [];
 for (let j = 0; j < 23; j++) for (let i = -3; i <= 3; i++) {
   const z = 5.2 - j * 2.35, x = i * 1.32 + (j % 2 ? 0.35 : -0.2) + (h(LG.length, 51) - 0.5) * 0.3;
   if (Math.abs(x) < 1.4 && z > -1.6 && z < 9) continue;
   LG.push({ x, z: z + (h(LG.length, 52) - 0.5) * 0.7 });
 }
-var PSE = [assa(cru, SENTA, { gente: 1, e: 0, short: 5926080 }), assa(cru, { ...SENTA, ua_d: [-0.55, 0.75, -0.1], fa_d: [-0.1, 1, 0.1] }, { gente: 1, e: 5, short: 4212824, b: "#ffd020" }), assa(cru, { ...SENTA, ua_e: [0.5, 0.2, 0.7], fa_e: [-0.1, 1, 0.2] }, { gente: 1, e: 3, short: 4235376, b: "#d02a3a" }), assa(cru, SENTA, { gente: 1, e: 6, short: 8413264 })];
+var PSE = [SENTA, { ...SENTA, ua_d: [-0.55, 0.75, -0.1], fa_d: [-0.1, 1, 0.1] }, { ...SENTA, ua_e: [0.5, 0.2, 0.7], fa_e: [-0.1, 1, 0.2] }, SENTA].map((p) => assaR(cru, p));
 var BON = criaBonde(RU.cena, LG.length);
-var PIL = criaMultidao(RU.cena, PSE, LENTE, LG, LG.length);
+var PIL = criaGente(RU.cena, PSE, LG.length, PELE);
 var yC = PSE[0].yCab;
 var zC = PSE[0].zCab;
 function bonde(t, o = {}) {
   const a = o.anima ?? 1, dz = o.dz ?? 0;
   BON.ver(true);
   PIL.ver(true);
-  PIL.t = t;
-  PIL.quadro((x, z, i) => {
-    const s = 0.9 + 0.2 * h(i, 7), y = a * 0.05 * pulo(t, h(i, 61)), Z = z + dz + a * 0.1 * sin2(t * 2 + i), cy = o.olha ? cl(Math.atan2(o.olha[0] - x, o.olha[1] - Z), -1.5, 1.5) : a * 0.4 * sin2(t * 2.2 + i);
-    BON.poe(i, x, y * 0.4, Z, 0, yC, zC, s, cy);
-    return { x, y: y * 0.4 - 0.06, z: Z + 0.2, yaw: 0, cy, tomba: a * 0.06 * sin2(PI5 * t / BT + i) };
+  PIL.quadro((i) => {
+    const { x, z } = LG[i], s = 0.94 + 0.12 * h(i, 7), y = a * 0.05 * pulo(t, h(i, 61)), Z = z + dz + a * 0.1 * sin2(t * 2 + i), cy = o.olha ? cl(Math.atan2(o.olha[0] - x, o.olha[1] - Z), -1.5, 1.5) : a * 0.4 * sin2(t * 2.2 + i);
+    BON.poe(i, x, y * 0.4, Z, 0, yC, zC, s, cl(cy, -0.7, 0.7));
+    return { x, y: y * 0.4 + 0.14, z: Z + 0.2, yaw: 0, cy, tomba: a * 0.06 * sin2(PI2 * t / BT + i) };
   });
   BON.fim();
 }
@@ -39594,14 +39953,14 @@ var rua = (t, o = {}) => {
   PIL.ver(false);
 };
 var janela = (t, o = {}) => {
-  poeP(cli, RU.cena, -1.63 + 0.04 * sin2(t * 9), 0, 12.45, PI5);
+  poeP(cli, RU.cena, -1.63 + 0.04 * sin2(t * 9), 0, 12.45, PI2);
   cli.pose({ ...PE, cabeca: [0.05, 0.5 * sin2(t * 4), 0], ua_e: [0.6, -0.3, 0.5], fa_e: [-0.45, 0.9, 0.1], ua_d: [-0.6, -0.3, 0.5], fa_d: [0.45, 0.9, 0.1], ...o });
   cli.dedos(0.15);
   cli.rosto({ boca: 0.8, arregalado: 1.8, sobrancelha_sobe: 1.6, sobrancelha_preocupada: 1.2 });
 };
 var naTela = (x, y, z) => {
   cam.updateMatrixWorld();
-  return cam.localToWorld(V37(x, y, z));
+  return cam.localToWorld(V33(x, y, z));
 };
 var fonePOV = (t, modo, n, o = {}) => {
   const p = naTela(o.x ?? 0, o.y ?? -0.035, -0.3);
@@ -39611,7 +39970,7 @@ var fonePOV = (t, modo, n, o = {}) => {
   TEL.G.quaternion.copy(cam.quaternion);
   TEL.G.rotateZ(0.05 * sin2(t * 3));
   TEL.modo(modo, t, n);
-  mt.mao("r", naTela((o.x ?? 0) + 0.02, (o.y ?? -0.035) - 0.15, -0.355), V37(-0.6, -1, 0).applyQuaternion(cam.quaternion), V37(-0.25, 1, 0.05).normalize().applyQuaternion(cam.quaternion), V37(-0.5, 0, 0.85).normalize().applyQuaternion(cam.quaternion));
+  mt.mao("r", naTela((o.x ?? 0) + 0.02, (o.y ?? -0.035) - 0.15, -0.355), V33(-0.6, -1, 0).applyQuaternion(cam.quaternion), V33(-0.25, 1, 0.05).normalize().applyQuaternion(cam.quaternion), V33(-0.5, 0, 0.85).normalize().applyQuaternion(cam.quaternion));
   mt.dedos(0.35, "r");
 };
 cena_(0, 1.9, RU.cena, "R", (t, u) => {
@@ -39653,7 +40012,7 @@ cena_(em("a2", 0.5), I("a3") - 0.03, OR.cena, "S", (t, u) => {
   const q = t - (O("a2") - 0.35);
   TER.G.visible = true;
   TER.G.position.set(1, 0, 3);
-  TER.G.rotation.y = PI5 - 0.25;
+  TER.G.rotation.y = PI2 - 0.25;
   TER.quadro(cl(u * 1.4) ** 2, q);
   cam.fov = 50;
   cam.position.set(0.6 - 0.5 * u, 1.3, -3.6 + 0.6 * u);
@@ -39685,11 +40044,11 @@ cena_(T.frita + 0.05, I("s1") - 0.05, OR.cena, "S", (t, u) => {
   cam.lookAt(0, 0.98, 1.72);
   OVO.visible = true;
   if (OVO.parent !== MT.G) MT.G.add(OVO);
-  OVO.position.set(0, 0.965, 0.78);
+  OVO.position.set(0, 1.075, 0.73);
   OVO.rotation.x = 0.12;
   OVO.scale.set(1 + 0.04 * sin2(t * 40), 1 + 0.2 * sin2(t * 33), 1 + 0.04 * cos2(t * 37));
   VAPOR.m.visible = true;
-  VAPOR.m.position.set(0, 1, 0.8);
+  VAPOR.m.position.set(0, 1.09, 0.73);
   VAPOR.quadro(t, { esp: 0.25, alt: 0.6, tam: 0.35, vel: 1.4 });
 });
 var s1 = (t) => ({ ...fala(LIPS, "s1", t, 1.6), sorriso: 0.3 });
@@ -39706,9 +40065,7 @@ cena_(I("s1") - 0.05, em("s1", 0.36), OR.cena, "S", (t, u) => {
 cena_(em("s1", 0.36), em("s1", 0.68), OR.cena, "S", (t, u) => {
   orla(t, 60, { vazio: 1 });
   PRA.ver(true);
-  PRA.t = t;
-  PRA.abre = 1;
-  PRA.quadro((x, z, i) => ({ x, z: z + 5, y: 0.14 + 0.16 * pulo(t, h(i, 2) * 0.2), yaw: PI5 + 0.6 + 0.4 * sin2(PI5 * t / BT + i), cz: 0.15 * sin2(PI5 * t / BT + i), tomba: 0.08 * sin2(PI5 * t / BT + i) }));
+  PRA.quadro((i) => ({ x: 6.4 + i % 4 * 0.95 + 0.3 * h(i, 51), z: Math.floor(i / 4) * 1.7 + 1 + h(i, 52), y: 0.14 + 0.16 * pulo(t, h(i, 2) * 0.2), yaw: PI2 + 0.6 + 0.4 * sin2(PI2 * t / BT + i), cz: 0.15 * sin2(PI2 * t / BT + i), tomba: 0.08 * sin2(PI2 * t / BT + i) }));
   cam.fov = 58;
   cam.position.set(3.4 + 0.8 * u, 1.5, -1.5 + 1.5 * u);
   cam.lookAt(11, 3.4, 26);
@@ -39761,20 +40118,20 @@ cena_(T.porta + 0.32, T.capi + 0.1, OR.cena, "S", (t, u) => {
   CAP.forEach((c, i) => {
     c.G.visible = true;
     c.G.position.set(2.1 - 2.6 * u + (i ? 0.75 + i * 0.42 : 0), 0, 3.6 + i % 2 * 0.2);
-    c.G.rotation.y = -PI5 / 2;
+    c.G.rotation.y = -PI2 / 2;
     c.H.rotation.set(0, 0, 0);
     c.anda(t + i, 1);
   });
   moto(OR.cena, 0, 0, 0, { t, treme: 4e-3, roda: 0 });
   guia(mt);
-  pov({ pitch: -0.2 - 0.12 * Math.sin(PI5 * f), yaw: 0.04, fov: 68 });
+  pov({ pitch: -0.2 - 0.12 * Math.sin(PI2 * f), yaw: 0.04, fov: 68 });
 });
 cena_(T.capi + 0.1, I("a6") - 0.05, OR.cena, "S", (t, u) => {
   orla(t, 96, { vazio: 1 });
   CAP.forEach((c, i) => {
     c.G.visible = true;
     c.G.position.set(0.1 + (i ? 0.75 + i * 0.42 : 0), 0, 3.6);
-    c.G.rotation.y = -PI5 / 2;
+    c.G.rotation.y = -PI2 / 2;
     c.anda(0, 0);
     c.H.rotation.y = i ? 0 : -1.25 * rampa(u, 0, 0.18);
     c.H.rotation.x = i ? 0 : 0.06 * sin2(t * 14) * (u > 0.4 ? 1 : 0);
@@ -39813,7 +40170,7 @@ cena_(I("p1") - 0.05, I("a7") - 0.05, OR.cena, "S", (t, u) => {
   so.rosto({ ...fala(LIPS, "p1", t, 1.5), triste: 0.7, sobrancelha_preocupada: 1.6, arregalado: 0.8 });
   cam.fov = 48 - 8 * u;
   cam.position.set(0.25, 1.68, 1.35);
-  cam.lookAt(so.wp("head").add(V37(0, -0.06, 0)));
+  cam.lookAt(so.wp("head").add(V33(0, -0.06, 0)));
 });
 var d0 = I("a7");
 var dist = (t) => 40 * (t - d0) + 6 * (t - d0) ** 2;
@@ -39829,12 +40186,12 @@ cena_(I("a7") - 0.05, T.lomba, OR.cena, "S", (t, u) => {
 cena_(T.lomba, SOLTA + 0.05, OR.cena, "S", (t, u) => {
   orla(t, 400 + 3 * u, { lomba: -1.2 });
   OR.CR.forEach((c) => c.g.visible = false);
-  const y = 1.5 * sin2(PI5 * cl(0.12 + u * 0.8));
+  const y = 1.5 * sin2(PI2 * cl(0.12 + u * 0.8));
   moto(OR.cena, 0, 1, 0, { t, y, g: 0.25 - 0.5 * u, treme: 0 });
   guia(mt);
   mt.rosto({ boca: 0.9, arregalado: 1.6 });
   carona(t, { ua_e: [0.9, 0.5, 0.2], fa_e: [0.4, 1, 0], ua_d: [-0.9, 0.5, 0.2], fa_d: [-0.4, 1, 0] });
-  so.grupo.position.y += 0.35 * sin2(PI5 * u);
+  so.grupo.position.y += 0.35 * sin2(PI2 * u);
   so.rosto({ boca: 1, arregalado: 2, sobrancelha_sobe: 1.8 });
   cam.fov = 50;
   cam.position.set(4.3 - 0.3 * u, 1.3, 2.6);
@@ -39865,7 +40222,7 @@ cena_(I("p2") - 0.05, I("a8") - 0.08, OR.cena, "S", (t, u) => {
   so.rosto({ ...fala(LIPS, "p2", t, 1.3), sorriso: 0.7, piscaE: 0.35, piscaD: 0.35 });
   cam.fov = 46 - 5 * u;
   cam.position.set(0.25, 1.68, 1.35);
-  cam.lookAt(so.wp("head").add(V37(0, -0.02, 0)));
+  cam.lookAt(so.wp("head").add(V33(0, -0.02, 0)));
 });
 PLANOS.at(-1).fimQ = () => {
   gG.visible = true;
@@ -39877,9 +40234,9 @@ cena_(I("a8") - 0.08, I("a9") - 0.05, OR.cena, "S", (t, u) => {
   COCO.scale.setScalar(1.15);
   BAFO.m.position.set(0, 0.95, -0.05);
   BAFO.quadro(t, { esp: 0.5, alt: 1.3, tam: 0.8, vel: 0.7 });
-  poeP(mt, OR.cena, -0.95, 0, 0.75, PI5 - 0.25);
+  poeP(mt, OR.cena, -0.95, 0, 0.75, PI2 - 0.25);
   mt.pose({ ...PE, peito: [-0.12, 0, 0], cabeca: [0.15, -0.5 + 0.1 * sin2(t * 4), 0.05 * sin2(t * 20)], ua_d: [-0.4, -0.9, 0.2], fa_d: [-0.1, -1, 0.3] });
-  mt.mao("l", mt.boca().add(V37(0, 0.03, -0.06)), V37(0.8, -1, 0), V37(-0.4, 0.9, 0).normalize(), V37(0, 0, 1));
+  mt.mao("l", mt.boca().add(V33(0, 0.03, -0.06)), V33(0.8, -1, 0), V33(-0.4, 0.9, 0).normalize(), V33(0, 0, 1));
   mt.dedos(0.4, "l");
   mt.rosto({ triste: 0.8, aperta: 0.5, sobrancelha_preocupada: 1.4 });
   cam.fov = 48;
@@ -39891,8 +40248,8 @@ var bracoBolsa = (t, k = 1) => {
   BOLSA.visible = true;
   if (BOLSA.parent !== RU.cena) RU.cena.add(BOLSA);
   BOLSA.position.copy(p);
-  BOLSA.rotation.set(0, PI5, 0.06 * sin2(t * 5));
-  mt.mao("l", p.clone().add(V37(0, 0.05, 0)), V37(0.6, -1, 0), V37(-0.2, 0, 1).normalize(), V37(0, -1, 0));
+  BOLSA.rotation.set(0, PI2, 0.06 * sin2(t * 5));
+  mt.mao("l", p.clone().add(V33(0, 0.05, 0)), V33(0.6, -1, 0), V33(-0.2, 0, 1).normalize(), V33(0, -1, 0));
   mt.dedos(0.85, "l");
 };
 var eu2 = (x, z, y = 1.68) => {
@@ -39919,7 +40276,7 @@ cena_(em("a9", 0.72), I("a10") - 0.04, RU.cena, "R", (t, u) => {
   eu2(0.92, 9.95);
   cam.fov = 52 - 5 * u;
   cam.lookAt(0.98, 1.42, 12.2);
-  poeP(cli, RU.cena, 1, 0, 12.25 - 0.35 * ab, PI5);
+  poeP(cli, RU.cena, 1, 0, 12.25 - 0.35 * ab, PI2);
   poseCli(t);
   cli.rosto({ ...fala(LIPS, "c1", t, 1.8), brava: 0.8, sobrancelha_desce: 0.9 });
   bracoBolsa(t, 0.9);
@@ -39934,21 +40291,21 @@ cena_(I("a10") - 0.04, T.bate + 0.55, RU.cena, "R", (t, u) => {
     cam.position.x += 0.05 * sin2(t * 80) * Math.exp(-q * 7);
     cam.position.z -= 0.12 * Math.exp(-q * 5);
   }
-  poeP(cli, RU.cena, 1, 0, 11.9 + 0.7 * v, PI5);
+  poeP(cli, RU.cena, 1, 0, 11.9 + 0.7 * v, PI2);
   poseCli(t, { ua_d: [-0.3, -0.35, 1], fa_d: [0.05, 0, 1] });
   cli.rosto({ sorriso: g, brava: 1 - g });
   if (g < 0.5) bracoBolsa(t, 0.9 + g);
   else {
     naMao(BOLSA, cli, "r");
     BOLSA.rotation.set(0, 0, 0.1 * sin2(t * 9));
-    mt.mao("l", naTela(-0.14, -0.2, -0.5), V37(0.6, -1, 0), V37(-0.2, 0.2, 1).normalize(), V37(0, -1, 0));
+    mt.mao("l", naTela(-0.14, -0.2, -0.5), V33(0.6, -1, 0), V33(-0.2, 0.2, 1).normalize(), V33(0, -1, 0));
     mt.dedos(0.1, "l");
   }
   BOLSA.visible = f < 1;
 });
 cena_(T.bate + 0.55, em("a11", 0.42), RU.cena, "R", (t, u) => {
   rua(t);
-  poeP(mt, RU.cena, 0.95, 0, 10.3, PI5);
+  poeP(mt, RU.cena, 0.95, 0, 10.3, PI2);
   mt.pose({ ...PE, cabeca: [0.05, 0.1 * sin2(t * 5), 0], ua_e: [0.5, -0.9, 0.2], fa_e: [0.2, -0.9, 0.5], ua_d: [-0.5, -0.9, 0.2], fa_d: [-0.2, -0.9, 0.5] });
   mt.dedos(0.9);
   mt.rosto({ arregalado: 0.9 + 0.5 * sin2(t * 24), brava: 0.8, sobrancelha_desce: 1, aperta: 0.8 });
@@ -40040,12 +40397,12 @@ cena_(em("s3", 0.7), I("c2") - 0.05, RU.cena, "R", (t, u) => {
 });
 cena_(I("c2") - 0.05, I("a13") - 0.1, RU.cena, "R", (t, u) => {
   rua(t, { marcas: 1, quebra: 5, vaza: 1, foco: 9 });
-  poeP(cli, RU.cena, -1.6, 0, 12.3, PI5);
+  poeP(cli, RU.cena, -1.6, 0, 12.3, PI2);
   cli.pose({ ...PE, cabeca: [0.02, 0.15 * sin2(t * 6), 0.05], ua_e: [0.6, -0.4, 0.5], fa_e: [-0.35, 0.9, 0.2], ua_d: [-0.45, 0.35, 0.8], fa_d: [0.15 + 0.35 * sin2(t * 9), 1, 0.35] });
   cli.dedos(0.6);
   cli.rosto({ ...fala(LIPS, "c2", t, 1.8), triste: 0.8, sobrancelha_preocupada: 1.5, arregalado: 0.6 });
-  naMao(LENCO, cli, "r", V37(0.27, 0.14, -0.1));
-  LENCO.rotation.set(0.1, PI5, 0.35 * sin2(t * 9));
+  naMao(LENCO, cli, "r", V33(0.27, 0.14, -0.1));
+  LENCO.rotation.set(0.1, PI2, 0.35 * sin2(t * 9));
   {
     const p = LENCO.geometry.attributes.position;
     for (let i = 0; i < p.count; i++) p.setZ(i, 0.05 * sin2(p.getX(i) * 14 + t * 14));
@@ -40065,7 +40422,7 @@ cena_(I("a13") - 0.1, T.para - 0.02, RU.cena, "R", (t, u) => {
   fonePOV(t, t > erro ? "erro" : "pede", t > erro ? 4 : Math.floor(lin(t, I("a13"), erro - 0.15) * 4.99));
 });
 var vizinha = (t) => {
-  poeP(vo, RU.cena, -5.9, 0, 11, PI5 - 0.35);
+  poeP(vo, RU.cena, -5.9, 0, 11, PI2 - 0.35);
   vo.pose({ ...PE, cabeca: [0.02, 0.05 * sin2(t * 2), 0.12], ua_e: [0.4, -0.9, 0.25], fa_e: [-0.85, 0.12, 0.5], ua_d: [-0.4, -0.9, 0.25], fa_d: [0.85, 0, 0.5], sh_d: [-0.06, -1, -0.1 + 0.12 * Math.max(0, sin2(t * 12))] });
   vo.rosto({ brava: 0.8, sobrancelha_desce: 0.8, bico: 0.4, piscaE: pisca(t), piscaD: pisca(t) });
 };
@@ -40092,18 +40449,18 @@ cena_(I("p3") - 0.08, I("a14") - 0.1, RU.cena, "R", (t, u) => {
   rua(t, { marcas: 1, quebra: 5, foco: 3 });
   moto(RU.cena, 0, 1, 0, { t, roda: 0 });
   const x = 2.6 - 1 * rampa(u, 0, 0.35);
-  poeP(so, RU.cena, x, 0, 2.9, -PI5 / 2 - 0.35);
+  poeP(so, RU.cena, x, 0, 2.9, -PI2 / 2 - 0.35);
   anda(so, t, 0, u < 0.35 ? 1.2 : 0, { peito: [0.25, 0, 0], ua_e: [0.4, -0.85, 0.3], fa_e: [-0.7, -0.3, 0.45], ua_d: [-0.5, 0.2, 0.8], fa_d: [-0.05, 1, 0.3] });
   so.dedos(0.6);
   suor(t);
   so.rosto({ ...fala(LIPS, "p3", t, 1.7), sobrancelha_preocupada: 1.6, arregalado: 0.8 });
-  naMao(PAPEL, so, "r", V37(0, 0.04, 0));
-  PAPEL.rotation.set(PI5 / 2, 0, 0.4);
+  naMao(PAPEL, so, "r", V33(0, 0.04, 0));
+  PAPEL.rotation.set(PI2 / 2, 0, 0.4);
   guia(mt);
   mt.grupo.visible = false;
   cam.fov = 46 - 6 * u;
   cam.position.set(0.1, 1.68, 1.4);
-  cam.lookAt(so.wp("head").add(V37(0, -0.02, 0)));
+  cam.lookAt(so.wp("head").add(V33(0, -0.02, 0)));
 });
 cena_(I("a14") - 0.1, 99, RU.cena, "R", (t) => {
   rua(t, { marcas: 1, quebra: 5, foco: 1 });
@@ -40113,10 +40470,10 @@ cena_(I("a14") - 0.1, 99, RU.cena, "R", (t) => {
   mt.rosto({ ...fala(LIPS, "a14", t, 2), arregalado: 1.8, sobrancelha_sobe: 1.4, boca: t < O("a14") + 0.1 ? 0.9 : 0.6 });
   bonde(t, { anima: 0, olha: [0, 9] });
   const w = Math.max(0, t - O("a14") - 0.12);
-  poeP(so, RU.cena, 0.85 - 0.45 * cl(w * 2), 0, 1.3 + 3.4 * w, w > 0 ? -0.1 : -PI5 / 2);
+  poeP(so, RU.cena, 0.85 - 0.45 * cl(w * 2), 0, 1.3 + 3.4 * w, w > 0 ? -0.1 : -PI2 / 2);
   if (w > 0) anda(so, t, 0, 2.4, { ua_d: [-0.5, 0.7, 0.4], fa_d: [0, 1, 0.3] });
   else so.pose({ ...PE, ua_d: [-0.5, 0.6, 0.5], fa_d: [0, 1, 0.2] });
-  naMao(PAPEL, so, "r", V37(0, 0.05, 0));
+  naMao(PAPEL, so, "r", V33(0, 0.05, 0));
   so.rosto({ boca: 0.6, triste: 1 });
   suor(t);
   cam.fov = 48;
@@ -40125,7 +40482,7 @@ cena_(I("a14") - 0.1, 99, RU.cena, "R", (t) => {
 });
 var DESL = T.cortes.map((c) => c - 0.05);
 var MEIO = 0.125;
-var LUZ = { S: [1.02, 0.03, 1.12, 0.42, 0.3, 0.16], R: [1, 0.03, 1.1, 0.42, 0.3, 0.13] };
+var LUZ = { S: [0.96, 0.012, 1, 0.1, 0.1, 0.06], R: [0.96, 0.01, 0.98, 0.08, 0.1, 0.05] };
 document.getElementById("raiz").dataset.duration = T.fim;
 PLANOS.sort((a, b) => a.a - b.a);
 window.__seek = async (t) => {
