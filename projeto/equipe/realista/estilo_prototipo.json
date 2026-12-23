@@ -1,0 +1,64 @@
+{
+ "imagem": {
+  "brilho": {
+   "mediana": 0.448,
+   "de": 0.405,
+   "ate": 0.483
+  },
+  "preto_p5": {
+   "mediana": 0.075,
+   "de": 0.053,
+   "ate": 0.096
+  },
+  "meio_p50": {
+   "mediana": 0.437,
+   "de": 0.363,
+   "ate": 0.518
+  },
+  "branco_p95": {
+   "mediana": 0.844,
+   "de": 0.794,
+   "ate": 0.862
+  },
+  "contraste": {
+   "mediana": 0.238,
+   "de": 0.226,
+   "ate": 0.259
+  },
+  "saturacao": {
+   "mediana": 0.526,
+   "de": 0.481,
+   "ate": 0.637
+  },
+  "area_escura": {
+   "mediana": 0.073,
+   "de": 0.05,
+   "ate": 0.095
+  },
+  "area_estourada": {
+   "mediana": 0.006,
+   "de": 0.0,
+   "ate": 0.012
+  },
+  "calor_luz": {
+   "mediana": 0.235,
+   "de": 0.22,
+   "ate": 0.304
+  },
+  "calor_sombra": {
+   "mediana": 0.156,
+   "de": 0.132,
+   "ate": 0.213
+  },
+  "cantos_sobre_centro": {
+   "mediana": 0.779,
+   "de": 0.567,
+   "ate": 0.953
+  },
+  "detalhe": {
+   "mediana": 21.869,
+   "de": 18.686,
+   "ate": 25.053
+  }
+ }
+}

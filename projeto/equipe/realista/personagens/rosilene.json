@@ -1,0 +1,75 @@
+{
+ "sexo": "female",
+ "idade": 0.84,
+ "peso": 0.8,
+ "musculo": 0.45,
+ "africano": 0.45,
+ "europeu": 0.55,
+ "peles": [
+  [
+   "old_lightskinned_female_diffuse.png",
+   0.62
+  ],
+  [
+   "middleage_darkskinned_female_diffuse.png",
+   0.38
+  ]
+ ],
+ "tom": [
+  1.0,
+  0.96,
+  0.9
+ ],
+ "olho_escuro": 0.6,
+ "partes": [
+  {
+   "arq": "female_elegantsuit01",
+   "tipo": "roupa",
+   "pinta": "floral",
+   "dobras": 0.6,
+   "corta": {
+    "manga": 0.62
+   }
+  },
+  {
+   "arq": "ponytail01",
+   "tipo": "cabelo",
+   "pinta": "cor",
+   "cor": [
+    88,
+    80,
+    78
+   ],
+   "ref": 80,
+   "prende": "head"
+  },
+  {
+   "arq": "eyebrow006",
+   "tipo": "rosto",
+   "pinta": "cor",
+   "cor": [
+    40,
+    30,
+    28
+   ],
+   "tex": 512,
+   "afasta": 0.035,
+   "alfa": 2.2
+  },
+  {
+   "arq": "eyelashes04",
+   "tipo": "rosto",
+   "tex": 512
+  },
+  {
+   "arq": "teeth_base",
+   "tipo": "rosto",
+   "tex": 512
+  },
+  {
+   "arq": "tongue01",
+   "tipo": "rosto",
+   "tex": 512
+  }
+ ]
+}

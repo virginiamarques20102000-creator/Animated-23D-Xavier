@@ -1,0 +1,89 @@
+{
+ "sexo": "male",
+ "idade": 0.5,
+ "peso": 0.42,
+ "musculo": 0.45,
+ "asiatico": 1.0,
+ "europeu": 0.0,
+ "extras": {
+  "eyes/l-eye-epicanthus-in": 0.35,
+  "eyes/r-eye-epicanthus-in": 0.35
+ },
+ "peles": [
+  [
+   "young_lightskinned_male_diffuse3.png",
+   1.0
+  ]
+ ],
+ "tom": [
+  1.0,
+  0.97,
+  0.92
+ ],
+ "olheira": 0.55,
+ "olho_escuro": 0.35,
+ "partes": [
+  {
+   "arq": "male_casualsuit06",
+   "tipo": "roupa",
+   "pinta": "kevin",
+   "dobras": 0.9
+  },
+  {
+   "arq": "shoes02",
+   "tipo": "sapato",
+   "pinta": "cor",
+   "cor": [
+    40,
+    38,
+    40
+   ],
+   "tex": 512
+  },
+  {
+   "arq": "bob01",
+   "tipo": "cabelo",
+   "pinta": "cor",
+   "cor": [
+    34,
+    32,
+    40
+   ],
+   "ref": 42,
+   "max": 3.0,
+   "prende": "head",
+   "franja": 0.75,
+   "chaves": {
+    "bochecha": 1.25
+   }
+  },
+  {
+   "arq": "eyebrow001",
+   "tipo": "rosto",
+   "pinta": "cor",
+   "cor": [
+    26,
+    22,
+    22
+   ],
+   "tex": 512,
+   "afasta": 0.035,
+   "alfa": 2.2
+  },
+  {
+   "arq": "eyelashes01",
+   "tipo": "rosto",
+   "tex": 512
+  },
+  {
+   "arq": "teeth_base",
+   "tipo": "rosto",
+   "tex": 512
+  },
+  {
+   "arq": "tongue01",
+   "tipo": "rosto",
+   "tex": 512
+  }
+ ]
+}
