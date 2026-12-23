@@ -1,0 +1,92 @@
+[
+ {
+  "id": "k1",
+  "tipo": "normal",
+  "voz": "KEVIN",
+  "texto": "Ué... por que tá todo mundo me olhando?"
+ },
+ {
+  "id": "j1",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "Caraca! Olha a roupa do menó!"
+ },
+ {
+  "id": "k2",
+  "tipo": "normal",
+  "voz": "KEVIN",
+  "texto": "Eu acordei, e o mundo inteiro tinha virado mandrake."
+ },
+ {
+  "id": "k3",
+  "tipo": "normal",
+  "voz": "KEVIN",
+  "texto": "Cheguei no trabalho: vazio. Liguei pro meu chefe."
+ },
+ {
+  "id": "p1",
+  "tipo": "telefone",
+  "voz": "VALDO",
+  "texto": "Hoje não dá, menó. Tô no baile!"
+ },
+ {
+  "id": "k4",
+  "tipo": "normal",
+  "voz": "KEVIN",
+  "texto": "Liguei a televisão. Reunião da ONU."
+ },
+ {
+  "id": "v1",
+  "tipo": "normal",
+  "voz": "VALDO",
+  "texto": "Coé, família, pega a visão."
+ },
+ {
+  "id": "k5",
+  "tipo": "normal",
+  "voz": "KEVIN",
+  "texto": "Corri pra minha vó. Ela não. Minha vó é normal!"
+ },
+ {
+  "id": "x1",
+  "tipo": "normal",
+  "voz": "NEIDE",
+  "texto": "Segura o pão, menó!"
+ },
+ {
+  "id": "k6",
+  "tipo": "normal",
+  "voz": "KEVIN",
+  "texto": "Aí choveu. E todo mundo fechou o guarda-chuva."
+ },
+ {
+  "id": "j4",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "Vai molhar, pô!"
+ },
+ {
+  "id": "k7",
+  "tipo": "normal",
+  "voz": "KEVIN",
+  "texto": "Beleza. Eu desisto."
+ },
+ {
+  "id": "j3",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "Só o disfarce, na régua!"
+ },
+ {
+  "id": "k8",
+  "tipo": "normal",
+  "voz": "KEVIN",
+  "texto": "Cortei o cabelo, botei a corrente, abri o guarda-chuva, e desci pro baile."
+ },
+ {
+  "id": "j5",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "Qual foi, menó? Hoje é traje social!"
+ }
+]
