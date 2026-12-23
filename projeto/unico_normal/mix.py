@@ -333,12 +333,12 @@ def moto(d=1.9):
 def maquina(d=1.4): n = int(d * SR); t = np.arange(n) / SR; return lp(np.sign(np.sin(2 * np.pi * 118 * t)) + .3 * rng.standard_normal(n), 2600) * np.clip(np.minimum(t / .05, (d - t) / .2), 0, 1) * .3
 def chuva(d): n = int(d * SR); return hp(lp(rng.standard_normal(n), 6000), 900) * np.clip(np.minimum(np.arange(n) / SR / .3, (n - np.arange(n)) / SR / .5), 0, 1) * .3
 fala("k1", .18, 1.0); fala("j1", .2, 1.0); fx("ri", multidao(1.3, 230), T["j1"][1] - .3, .6)
-fala("k2", .15); fala("k3", .12); fx("tut", tututu(1), cur, .35); cur += .3; fala("p1", .2, 1.0)
+BT_ = 60 / 130; fala("k2", .02); cur = np.ceil(cur / BT_) * BT_; fala("s1", .12); fx("canta1", boom(), T["s1"][0], .35); fala("k3", .12); fx("tut", tututu(1), cur, .35); cur += .3; fala("p1", .2, 1.0)
 fala("k4", .15); fala("v1", .2, 1.0); fx("palmas", multidao(1.0, 200), cur - .3, .5)
 fala("k5", .1); fx("moto", moto(2.2), cur - .3, .5); cur += .45; fala("x1", .3, 1.0)
 fx("trovao", trovao(1.6), cur - .45, .5); fx("chuva", chuva(4.0), cur, .28); fala("k6", .15); fx("fecha", abre(), T["k6"][1] - 1.0, .7); fala("j4", .3, 1.0)
 fala("k7", .15); fx("maq", maquina(1.6), T["k7"][1], .4); fala("j3", .15, 1.0)
-fala("k8", .05); fx("abre", abre(), T["k8"][1] - 1.5, .7); fx("para", arranhao(), cur, .7); cur += .95; fala("j5", .12, 1.0)
+cur = np.ceil(cur / BT_) * BT_; fala("s2", .05); fx("canta2", boom(), T["s2"][0], .35); fx("abre", abre(), T["s2"][1] - 1.5, .7); fx("para", arranhao(), cur, .7); cur += .95; fala("j5", .12, 1.0)
 DUR = round(cur + 0.12, 2); T["fim"] = DUR       # termina seco no fim do refrão (emenda no começo: loop)
 N = int(DUR * SR)
 vozp = np.zeros(N); sfx = np.zeros(N)
@@ -355,7 +355,7 @@ for nome in CANTOS: musica *= 1 - 0.5 * janela(T[nome][0] - 0.05, T[nome][1] + 0
 for k in ("g1", "x4"):
     if k in T: musica *= 1 - 0.6 * janela(T[k][0] - 0.1, T[k][1] + 0.1, 0.05)
 if "n9" in T: musica *= 1 - 0.7 * janela(T["n9"][0] + 0.2, T["n9"][1] + 0.1, 0.4)   # "música para; só bolhas"
-CORTES = [T[k][0] for k in ("k2","k3","k4","k5","k6","k7","k8") if k in T]
+CORTES = [T[k][0] for k in ("k2","k3","k4","k5","k6","k7","s2") if k in T]
 T["cortes"] = sorted(round(c, 2) for c in CORTES)
 for c in T["cortes"]:
     i = int(max(0, c - 0.16) * SR); w = whoosh(); sfx[i:i + len(w)] += w[:max(0, N - i)] * 0.45
@@ -405,7 +405,7 @@ for k, (t0, x) in CLIPES.items():
     LIPS[k] = [[round(t0 + c["start"], 3), c["value"]] for c in json.loads(r.stdout)["mouthCues"]]
 # falas CANTADAS: o Rhubarb se perde no coral/autotune → bocas pelas sílabas marcadas no canto.py (vogal esticada = boca aberta)
 from canto import SILABAS
-BOCA_SIL = {}
+BOCA_SIL = {"s1": [("E","E"),("A","F"),("B","F"),("B","C"),("B","E"),("G","B"),("B","E"),("A","C"),("B","D"),("B","B")], "s2": [("B","E"),("B","C"),("F","F"),("B","D"),("A","C"),("B","F"),("A","E"),("B","C"),("D","D"),("B","E"),("B","C"),("B","B"),("B","B"),("B","C"),("B","B"),("A","E"),("A","D"),("B","B")]}
 if "g1" in T:   # o Rhubarb não entende grito: biquinho no "uuu", escancarada no "aaa"
     a, b = T["g1"]; LIPS["g1"] = [[a, "F"], [round(a + 0.2, 2), "E"], [round(a + 0.3, 2), "D"], [round(b - 0.06, 2), "B"], [b, "X"]]
 for k in BOCA_SIL:
@@ -414,9 +414,9 @@ for k in BOCA_SIL:
     corte = np.where(ee > ee.max() * 0.06)[0][0] * 441 / SR          # o mesmo corte do apara()
     cues = []
     for i, ((a, b), (cons, vog)) in enumerate(zip(SILABAS[k], BOCA_SIL[k])):
-        a -= corte; b -= corte; cues += [[a, cons], [a + 0.06, vog]]
+        a -= corte; b -= corte; a, b = (T[k][1] - t0 - (b - a), T[k][1] - t0) if i == len(SILABAS[k]) - 1 else (a, b); cues += [[a, cons], [a + 0.06, vog]]
         prox = SILABAS[k][i + 1][0] - corte if i + 1 < len(SILABAS[k]) else None
-        if prox is not None and prox - b > 0.15: cues.append([b, "X"])     # pausa ("leite... mata")
+        if prox is not None and i < len(SILABAS[k]) - 2 and prox - b > 0.15: cues.append([b, "X"])     # pausa ("leite... mata")
     cues.append([T[k][1] - t0, "X"])
     LIPS[k] = [[round(t0 + max(0, c), 3), v] for c, v in cues]
 print("lip sync (Rhubarb):", {k: len(v) for k, v in LIPS.items()})

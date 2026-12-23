@@ -5,7 +5,7 @@ letra (Fish não dá): cada trecho com voz (núcleo de sílaba) recebe uma nota;
 """
 import sys, json, subprocess, wave, numpy as np, pyworld as pw
 sys.path.insert(0, "../chiclete")
-from efeitos_canto import aplica_efeito
+from efeitos_canto import aplica_efeito, sint
 SR = 44100; FP = 5.0
 G2, A2, B2, C3, D3, E3, F3, G3, A3, B3, C4 = 98.0, 110.0, 123.47, 130.81, 146.83, 164.81, 174.61, 196.0, 220.0, 246.94, 261.63
 
@@ -48,11 +48,20 @@ def trechos(f0, x):
 
 # notas por trecho com voz; ("*", nota, segundos, nota_final) estica aquele trecho
 MELODIA = {
-    "s1": [C3, E3, G3, A3, C4, A3, G3, A3, G3, E3, ("*", C4, 0.85, A3), A3],   # E|se|o|mun|doin|tei|ro|fos|se|man|DRA|ke
-    "s2": [G3, A3, G3, A3, G3, E3, ("*", C4, 0.8, A3), A3],     # Ta|to|do|mun|do|na|RE|gua
+    "s1": [E3, G3, A3, B3, A3, G3, A3, B3, ("*", B3, 0.9, G3), E3],   # O|mun|doin|tei|ro|vi|rou|man|DRA|ke
+    "s2": [E3, G3, G3, A3, B3, A3, E3, G3, G3, A3, B3, A3, G3, G3, A3, G3, ("*", B3, 1.1, G3), E3],   # cor|tei|o|ca|be|lo|bo|tei|a|cor|ren|te|e|des|ci|pro|BAI|le
 }
-SILABAS = {"s1": [(.21,.37),(.37,.62),(.62,.72),(.72,.96),(.96,1.19),(1.24,1.43),(1.43,1.54),(1.54,1.80),(1.81,2.02),(2.02,2.43),(2.44,2.62),(2.62,2.92)],
-           "s2": [(.18,.43),(.57,.76),(.76,.86),(.86,1.10),(1.10,1.34),(1.34,1.56),(1.57,1.84),(1.84,2.24)]}
+SILABAS = {"s1": [(.24,.35),(.35,.70),(.70,.93),(.97,1.21),(1.21,1.39),(1.40,1.64),(1.64,1.83),(1.84,2.17),(2.18,2.44),(2.50,2.82)],
+           "s2": [(.50,.69),(.76,.96),(.96,1.06),(1.08,1.20),(1.20,1.41),(1.41,1.62),(1.81,2.08),(2.18,2.37),(2.37,2.47),(2.49,2.61),(2.61,2.87),(2.87,3.07),(3.22,3.34),(3.34,3.70),(3.70,3.90),(4.0,4.16),(4.16,4.64),(4.64,4.96)]}
+
+
+def coral_menor(f, sp, ap):
+    """mesmo coral aprovado, mas com a terça DENTRO de mi menor (sol pede terça maior; mi, lá e si pedem menor)"""
+    pc = np.round(12 * np.log2(np.where(f > 0, f, 440) / 440) + 69).astype(int) % 12; ter = np.where(np.isin(pc, (7, 0, 2)), 4, 3)
+    vozes = [sint(f, sp, ap, SR, FP)]
+    for semi, det, atraso, g in [(ter, 1.004, .012, .55), (7, .996, .02, .55), (-12, 1.0, 0, .35)]:
+        y = sint(np.ascontiguousarray(f * 2 ** (semi / 12) * det), sp, ap, SR, FP); vozes.append(np.concatenate([np.zeros(int(atraso * SR)), y])[:len(vozes[0])] * g)
+    return sum(vozes)
 
 
 def canta(fid, x):
@@ -96,7 +105,7 @@ def canta(fid, x):
         a0, b0 = max(0, i - w), min(len(f), i + w + 1); m = v[a0:b0]; out[i] = lf[a0:b0][m].mean()
     f = np.where(v, np.exp(out), 0.0)
     ap2 = ap[idx].copy(); ap2[forca == 1] = np.minimum(ap2[forca == 1], np.median(ap[f0 > 0], axis=0) * 0.6)   # vogal esticada sempre "cantada"
-    y = aplica_efeito("coral", f, np.ascontiguousarray(sp[idx]), np.ascontiguousarray(ap2), forca, SR, FP)
+    y = coral_menor(f, np.ascontiguousarray(sp[idx]), np.ascontiguousarray(ap2))
     # volume CONSTANTE na vogal esticada (sem tremer/sumir): ganho suave puxando o envelope pra mediana
     h = np.where(forca == 1)[0]
     if len(h):

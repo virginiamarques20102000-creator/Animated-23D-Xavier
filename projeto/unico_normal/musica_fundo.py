@@ -40,7 +40,7 @@ db=lambda x:20*np.log10(x)
 mono=base.mean(1); falas=[mono[int(a*SR):int(b*SR)] for a,b,*_ in T.values()]
 voz=np.median([R(x) for x in falas]); g=np.full(N,voz*10**(-7/20))
 for k,(a,b,*_) in T.items():
-    x=mono[int(a*SR):int(b*SR)]; alvo=R(x)*10**((-12 if k[0]=="s" else -12.5)/20)
+    x=mono[int(a*SR):int(b*SR)]; alvo=R(x)*10**((-9 if k[0]=="s" else -12.5)/20)
     i,j=max(0,int((a-.08)*SR)),min(N,int((b+.12)*SR)); g[i:j]=np.minimum(g[i:j],alvo)
 K=int(.12*SR); g=np.convolve(np.pad(g,K,mode="edge"),np.ones(K)/K,"same")[K:-K]
 fim=np.minimum(1,(N-np.arange(N))/SR/.25); Tc=json.loads(re.search(r'export const T\s*=\s*(\{.*?\});?\n',s,re.S).group(1)); x_=np.arange(N)/SR; mus=m*g*fim*np.where((x_>Tc['para']+.1)&(x_<Tc['j5'][0]),0.02,1)

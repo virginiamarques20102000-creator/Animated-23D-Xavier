@@ -15,7 +15,13 @@
   "id": "k2",
   "tipo": "normal",
   "voz": "KEVIN",
-  "texto": "Eu acordei, e o mundo inteiro tinha virado mandrake."
+  "texto": "Eu acordei, e..."
+ },
+ {
+  "id": "s1",
+  "tipo": "cantado",
+  "voz": "PT",
+  "texto": "O mundo inteiro virou mandrake!"
  },
  {
   "id": "k3",
@@ -78,10 +84,10 @@
   "texto": "Só o disfarce, na régua!"
  },
  {
-  "id": "k8",
-  "tipo": "normal",
-  "voz": "KEVIN",
-  "texto": "Cortei o cabelo, botei a corrente, abri o guarda-chuva, e desci pro baile."
+  "id": "s2",
+  "tipo": "cantado",
+  "voz": "PT",
+  "texto": "Cortei o cabelo, botei a corrente, e desci pro baile!"
  },
  {
   "id": "j5",
