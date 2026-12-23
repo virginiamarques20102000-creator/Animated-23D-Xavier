@@ -39415,7 +39415,7 @@ await Promise.all(["terra.jpg", "terra_masc.jpg", "ruido.png", "vomito.jpg", "on
   TX[k] = t;
 }));
 var BT = 60 / 130;
-var bate = (t) => Math.exp(-(t / BT % 1) * 6);
+var bate = (t) => Math.exp(-((t / BT % 1 + 1) % 1) * 6);
 var pulo = (t, f = 0) => Math.abs(sin(PI5 * (t / BT + f)));
 var PLANOS = [];
 var plano = (a, b, cena, f, luz) => PLANOS.push({ a, b, cena, f, luz });
