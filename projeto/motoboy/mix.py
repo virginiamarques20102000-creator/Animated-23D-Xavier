@@ -240,7 +240,7 @@ def nivela(x, alvo=ALVO):
     fr = np.array([np.sqrt((x[j:j + 1323] ** 2).mean()) for j in range(0, len(x) - 1323, 1323)])   # RMS só das partes COM voz (pausas não contam)
     r = np.sqrt((fr[fr > fr.max() * 0.2] ** 2).mean()) + 1e-9; y = x * alvo / r; p = np.abs(y).max()
     return y * (0.95 / p) if p > 0.95 else y
-TEMPO = {"PT": 1.36, "VALDO": 1.15, "NEIDE": 1.12, "CRIA": 1.27, "KEVIN": 1.24}
+TEMPO = {"PT": 1.28, "CLIENTE": 1.08, "VALDO": 1.15, "NEIDE": 1.12, "CRIA": 1.27, "KEVIN": 1.24}
 TEMPO_ID = {}
 def golfada(d=0.9, forte=1.0):   # "BLURP" de vômito: gorgolejo grave (ruído com AM irregular) + tom caindo
     n = int(d * SR); t = np.arange(n) / SR
@@ -303,7 +303,7 @@ def voz(k):
         if not os.path.exists(f"voz/{k}_fx.wav"): return None
         x, d = apara(le(f"voz/{k}_fx.wav")); return nivela(x, 0.105), d
     if not os.path.exists(f"voz/{k}.mp3"): return None
-    x, d = apara(agudo(k) if k[0] == "c" else le_mp3(f"voz/{k}.mp3", TEMPO_ID.get(k, TEMPO[f["voz"]]))); x = nivela(x)
+    x, d = apara(le_mp3(f"voz/{k}.mp3", TEMPO_ID.get(k, TEMPO[f["voz"]]))); x = nivela(x)
     if k[0] == "j": y = nivela(EFEITOS["desenho"](x), ALVO * 1.1); return y, len(y) / SR
     if f["tipo"] == "telefone":
         y = EFEITOS["telefone"](x); y = nivela(y, ALVO * 1.1); return y, d + 0.1
@@ -317,6 +317,11 @@ def fala(k, gap=0.15, g=0.9):
     v = voz(k)
     if v is None: PARA = True; print("parou antes de", k, "(sem voz/" + k + ")"); return False
     x, d = v; T[k] = [round(cur, 2), round(cur + d, 2)]; eventos.append((cur, x, g, "voz")); CLIPES[k] = (cur, x); cur += d + gap; return True
+def pal(k, w):   # instante aproximado da palavra w na fala k (sílabas ponderadas, descontando as pausas)
+    import re as _r
+    a, b = T[k]; x = CLIPES[k][1][:int((b - a) * SR)]; ws = FALAS[k]["texto"].split(); fr = np.array([np.sqrt((x[j:j + 441] ** 2).mean()) for j in range(0, len(x) - 441, 441)])
+    on = fr > fr.max() * .08; ac = np.cumsum(on) / on.sum(); p = np.array([max(1, len(_r.findall(r"[aeiouáéíóúâêôãõy]+", q.lower()))) for q in ws], float)
+    i = next(i for i, q in enumerate(ws) if q.startswith(w)); return a + np.searchsorted(ac, p[:i].sum() / p.sum()) * .01
 def fx(nome, x, t, g=1.0):
     if PARA: return
     T.setdefault(nome, round(t, 2)); eventos.append((t, x, g, "sfx"))
@@ -354,13 +359,13 @@ def canta_(k, g=.12):
 fx("buz0", buzinas(5.2, 26), 0, .5); fx("moto0", moto(2.4), 0, .4); fala("a1", .1, 1.0); fx("volta", arranhao(), cur - .05, .5); cur += .25
 fala("a2", .1); fala("a3", .05); fx("frita", frita(), T["a3"][1] - .55, .7); cur += .35; canta_("s1")
 fx("moto1", moto(2.2), cur, .3); fala("a4", .12); fala("x1", .15, 1.0); fx("porta", batida_(), cur - .12, .8); cur += .1
-fala("a5", .1); fx("capi", capi(), T["a5"][0] + 1.55, .6); fx("capi2", capi(), cur - .1, .6); cur += .35
+fala("a5", .1); fx("capi", capi(), pal("a5", "capivara"), .6); fx("capi2", capi(), cur - .1, .6); cur += .35
 fala("a6", .1); fala("p1", .12, 1.0); fx("moto2", moto(3.2), cur, .4); fala("a7", .05); fx("lomba", batida_(), cur + .1, 1.0); fx("pum", pum(1.25, 80, 1.2), cur + .55, 1.0); cur += 1.95
 fala("p2", .25, 1.0); fala("a8", .15); fx("perde", bip_perde(), cur - .15, .4)
-fala("a9", .15); fala("c1", .12, 1.0); fala("a10", .02); fx("bate", carimbo(), T["a10"][1] - .75, .8); cur += .15
+fala("a9", .15); fala("c1", .12, 1.0); fala("a10", .02); fx("bate", carimbo(), pal("a10", "porta") + .15, .8); cur += .15
 fala("a11", .15); fx("buz1", buzinas(5.0, 30), cur, .45); canta_("s2")
-fala("a12", .08); [fx("ped%d" % q, pedra(), T["a12"][0] + .35 + q * .3, .7) for q in range(7)]; fx("vid", vidro(), T["a12"][0] + 1.55, .7); fx("vid2", vidro(), T["a12"][1] - .2, .5); fx("buz2", buzinas(4.0, 24), cur, .4); canta_("s3")
-fala("c2", .3, 1.0); fala("a13", .1); fx("para", arranhao(), T["a13"][0] + 1.25, .5); fx("gri", grilos(1.2), cur, .9); cur += 1.1
+fala("a12", .08); [fx("ped%d" % q, pedra(), pal("a12", "pedra") + q * .3, .7) for q in range(7)]; fx("vid", vidro(), pal("a12", "janela"), .7); fx("vid2", vidro(), T["a12"][1] - .2, .5); fx("buz2", buzinas(4.0, 24), cur, .4); canta_("s3")
+fala("c2", .3, 1.0); fala("a13", .1); fx("para", arranhao(), pal("a13", "Era") - .1, .5); fx("gri", grilos(1.2), cur, .9); cur += 1.1
 fala("p3", .2, 1.0); fala("a14", .05, 1.0); fx("moto3", moto(1.2), cur - .1, .6); cur += .55
 DUR = round(cur + 0.12, 2); T["fim"] = DUR       # termina seco no fim do refrão (emenda no começo: loop)
 N = int(DUR * SR)
