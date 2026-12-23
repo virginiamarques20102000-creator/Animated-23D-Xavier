@@ -1,0 +1,98 @@
+[
+ {
+  "id": "s1",
+  "tipo": "cantado",
+  "voz": "PT",
+  "texto": "E se o Oceano Atlântico ficasse cheio de mandrake?"
+ },
+ {
+  "id": "j1",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "Qual foi, família?!"
+ },
+ {
+  "id": "n1",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Caberiam quatro quintilhões de mandrakes."
+ },
+ {
+  "id": "n2",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Quinhentos milhões pra cada pessoa do mundo. Esses aí são os seus."
+ },
+ {
+  "id": "j2",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "Tem wi-fi aí, tio?"
+ },
+ {
+  "id": "n3",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "E a água que tava lá? O mar sobe setecentos metros. O Rio some."
+ },
+ {
+  "id": "s2",
+  "tipo": "cantado",
+  "voz": "PT",
+  "texto": "São Paulo virou praia!"
+ },
+ {
+  "id": "x1",
+  "tipo": "normal",
+  "voz": "NEIDE",
+  "texto": "Meu aluguel vai triplicar!"
+ },
+ {
+  "id": "n4",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Só que mandrake respira. Em oito horas, acaba o oxigênio do planeta."
+ },
+ {
+  "id": "j3",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "Abre a janela aí!"
+ },
+ {
+  "id": "n5",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "E piora: cada corpo esquenta igual uma lâmpada de cem watts."
+ },
+ {
+  "id": "n6",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Todos juntos: duas mil vezes o calor do Sol que chega aqui."
+ },
+ {
+  "id": "n7",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "Mais de mil e quinhentos graus. O chão vira lava."
+ },
+ {
+  "id": "j4",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "Tá suave."
+ },
+ {
+  "id": "s3",
+  "tipo": "cantado",
+  "voz": "PT",
+  "texto": "Derreteu o planeta!"
+ },
+ {
+  "id": "n8",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "E aí: você pulava nesse mar?"
+ }
+]

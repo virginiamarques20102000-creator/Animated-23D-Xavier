@@ -1,0 +1,48 @@
+{
+ "sexo": "male",
+ "idade": 0.4,
+ "peso": 0.12,
+ "musculo": 0.45,
+ "africano": 0.4,
+ "europeu": 0.4,
+ "peles": [
+  [
+   "old_lightskinned_male_diffuse.png",
+   0.35
+  ],
+  [
+   "middleage_darkskinned_male_diffuse.png",
+   0.65
+  ]
+ ],
+ "tom": [
+  1.2,
+  1.2,
+  1.18
+ ],
+ "olho_escuro": 0.5,
+ "barba": 0,
+ "cor_barba": [
+  120,
+  112,
+  104
+ ],
+ "partes": [
+  {
+   "arq": "male_casualsuit06",
+   "tipo": "roupa",
+   "pinta": "kevin",
+   "camiseta": [
+    255,
+    60,
+    150
+   ],
+   "dobras": 0.9,
+   "corta": {
+    "perna": 0.55
+   }
+  }
+ ],
+ "extras": {},
+ "asiatico": 0.2
+}
