@@ -1,0 +1,5 @@
+{ "sexo": "male", "idade": 0.6, "peso": 0.62, "africano": 0.45, "europeu": 0.55,
+  "pele": "middleage_lightskinned_male_diffuse.png", "pele2": "middleage_darkskinned_male_diffuse.png", "mistura_pele": 0.35,
+  "barba": 0.8, "sobrancelha": 0.9, "olho": [70, 42, 24],
+  "blusa": { "cor": [128, 130, 134], "mancha": [120, 82, 40] },
+  "bermuda": { "cor": [38, 52, 92] }, "chinelo": { "cor": [30, 70, 160] } }
