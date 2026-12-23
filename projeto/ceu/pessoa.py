@@ -55,7 +55,7 @@ def recorta(corpo, cond, nome, infla, sub=1):
     bm.to_mesh(o.data); bm.free(); o.data.materials.clear(); liso(o); return o
 
 class Sobrevivente:
-    def __init__(s, clip="Walk_Loop", fase=.12, sim=True, cor=(.62, .075, .02)):
+    def __init__(s, clip="Walk_Loop", fase=.12, sim=True, cor=(.62, .075, .02), atua=None, nq=0):
         import base; from base import Rig; R0 = Rig
         antes = set(bpy.data.objects); s.r = r = Rig("sobrev", lambda n: 1.0)
         # Rig apaga as malhas; reimporta o manequim e prende neste esqueleto
@@ -99,6 +99,10 @@ class Sobrevivente:
         for o in (corpo, jaq, calca, luva): o.parent = r.o; m = o.modifiers.new("arm", "ARMATURE"); m.object = r.o
         # pose: T -> andar
         r.pose(("A_TPose", 0, 1)); s.chave(1); r.pose((clip, fase, 1)); s.postura(); s.chave(26); s.chave(48)
+        if atua:  # atuação inteira: 24 quadros para chegar na pose, 6 parado, depois n quadros
+            s.r.o.animation_data_clear(); r.pose(("A_TPose", 0, 1)); s.chave(1)
+            for f in range(nq + 1): atua(s, f / 24); s.chave(30 + f) if f else (s.chave(24), s.chave(30))
+            s.fim = 30 + nq; s.simula(); return
         if sim: s.simula()
         C.scene.frame_set(46); C.view_layer.update()
     def postura(s):
@@ -112,12 +116,20 @@ class Sobrevivente:
         def pano(o, pin, massa, dobra, encolhe):
             g = o.vertex_groups.new(name="pino")
             for v in o.data.vertices: w = pin(v.co); (g.add([v.index], w, "REPLACE") if w > 0 else None)
-            m = o.modifiers.new("pano", "CLOTH"); c = m.settings; c.quality = 8; c.mass = massa; c.tension_stiffness = c.compression_stiffness = 22; c.shear_stiffness = 10; c.bending_stiffness = dobra; c.tension_damping = 8; c.air_damping = 2; c.vertex_group_mass = "pino"; c.shrink_min = encolhe; m.collision_settings.distance_min = .004; m.collision_settings.collision_quality = 4; m.point_cache.frame_start = 1; m.point_cache.frame_end = 48
+            m = o.modifiers.new("pano", "CLOTH"); c = m.settings; c.quality = 8; c.mass = massa; c.tension_stiffness = c.compression_stiffness = 22; c.shear_stiffness = 10; c.bending_stiffness = dobra; c.tension_damping = 8; c.air_damping = 2; c.vertex_group_mass = "pino"; c.shrink_min = encolhe; m.collision_settings.distance_min = .004; m.collision_settings.collision_quality = 4; m.point_cache.frame_start = 1; m.point_cache.frame_end = getattr(s, "fim", 48)
         zc = s.r.P["DEF-neck"][0].z
         q = s.r.P["DEF-hips"][0].z; xm = abs(s.r.P["DEF-hand.L"][0].x)
         pano(s.jaq, lambda c: 1.0 if c.z > zc + .02 else (.9 if abs(c.x) > xm - .035 else max(0, min(.6, (c.z - (zc - .13)) / .15 * .6)) if abs(c.x) < .22 else 0), .32, .35, -.045)
         pano(s.calca, lambda c: 1 if c.z > q + .05 else max(0, min(.95, (.36 - c.z) / .12)), .30, .4, -.045)
         s.calca.modifiers.new("col", "COLLISION"); s.calca.collision.thickness_outer = .004; s.calca.collision.cloth_friction = 5
+        if hasattr(s, "fim"):
+            s.quadros = {"jaq": [], "calca": []}
+            for f in range(1, s.fim + 1):
+                C.scene.frame_set(f)
+                if f < 30: continue
+                dg = C.evaluated_depsgraph_get()
+                for k, o in (("jaq", s.jaq), ("calca", s.calca)): m = o.evaluated_get(dg).data; v = np.empty(len(m.vertices) * 3, np.float32); m.vertices.foreach_get("co", v); s.quadros[k].append(v)
+            return
         for f in range(1, 47): C.scene.frame_set(f)
 
     def veste(s):

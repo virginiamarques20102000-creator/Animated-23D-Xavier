@@ -71,7 +71,11 @@ def chao():
     b = N("ShaderNodeBump"); b.inputs["Distance"].default_value = .06; L(M("ADD", h, M("MULTIPLY", T("worn_asphalt", "Displacement", .9), .45)), b.inputs["Height"]); L(M("SUBTRACT", 1.0, agua), b.inputs["Strength"])
     # ondinhas bem leves na água
     o4 = N("ShaderNodeTexNoise"); o4.noise_dimensions = "4D"; o4.inputs["Scale"].default_value = 3.2; o4.inputs["Detail"].default_value = 2; L(g, o4.inputs["Vector"]); o4.inputs["W"].default_value = 1; o4.name = "onda"
-    b2 = N("ShaderNodeBump"); b2.inputs["Distance"].default_value = .004; L(o4.outputs[0], b2.inputs["Height"]); L(M("MULTIPLY", agua, .22), b2.inputs["Strength"]); L(b.outputs[0], b2.inputs["Normal"]); L(b2.outputs[0], p.inputs["Normal"])
+    b2 = N("ShaderNodeBump"); b2.inputs["Distance"].default_value = .004; 
+    # anéis de quem pisa na água
+    pt = N("ShaderNodeCombineXYZ"); pt.name = "pisada"; vm = N("ShaderNodeVectorMath"); vm.operation = "DISTANCE"; L(g, vm.inputs[0]); L(pt.outputs[0], vm.inputs[1]); dd = vm.outputs["Value"]; tq = N("ShaderNodeValue"); tq.name = "pisada_t"; aq = N("ShaderNodeValue"); aq.name = "pisada_f"; aq.outputs[0].default_value = 0
+    an = M("MULTIPLY", M("MULTIPLY", M("SINE", M("SUBTRACT", M("MULTIPLY", dd, 42.0), M("MULTIPLY", tq.outputs[0], 34.0))), M("EXPONENT", M("MULTIPLY", dd, -2.2))), M("MULTIPLY", aq.outputs[0], R(M("SUBTRACT", M("MULTIPLY", tq.outputs[0], .81), dd), 0, .12)))
+    L(M("ADD", o4.outputs[0], an), b2.inputs["Height"]); L(M("MULTIPLY", agua, .22), b2.inputs["Strength"]); L(b.outputs[0], b2.inputs["Normal"]); L(b2.outputs[0], p.inputs["Normal"])
     o.modifiers.clear(); return o
 
 def molhado(m, k=.55, cor=.8):
@@ -173,6 +177,8 @@ def ceu(forca=1.5, giro=.80 + math.pi, lampadas=True):
     for q, c_ in ((.12, (1.9, .55, .75, 1)), (.33, (1.75, .42, 1.15, 1)), (.62, (1.05, .28, 1.35, 1))): x = cr.elements.new(q); x.color = c_
     L(s.outputs[2], r.inputs[0]); h = N("ShaderNodeHueSaturation"); h.inputs["Saturation"].default_value = 2.1; L(e.outputs[0], h.inputs["Color"]); m = N("ShaderNodeMix"); m.data_type = "RGBA"; m.blend_type = "MULTIPLY"; m.inputs[0].default_value = 1; L(h.outputs[0], m.inputs[6]); L(r.outputs[0], m.inputs[7])
     bw = N("ShaderNodeRGBToBW"); L(e.outputs[0], bw.inputs[0]); m2 = N("ShaderNodeMix"); m2.data_type = "RGBA"; m2.blend_type = "MULTIPLY"; m2.inputs[0].default_value = 1; L(bw.outputs[0], m2.inputs[6]); L(r.outputs[0], m2.inputs[7]); m3 = N("ShaderNodeMix"); m3.data_type = "RGBA"; m3.inputs[0].default_value = .6; L(m.outputs[2], m3.inputs[6]); L(m2.outputs[2], m3.inputs[7]); m = m3
+    # segura o branco do horizonte: o céu fica rosa em vez de estourar
+    k1 = N("ShaderNodeMath"); k1.operation = "MULTIPLY_ADD"; k1.inputs[1].default_value = .95; k1.inputs[2].default_value = 1; L(bw.outputs[0], k1.inputs[0]); k2 = N("ShaderNodeMath"); k2.operation = "DIVIDE"; k2.inputs[0].default_value = 1.32; L(k1.outputs[0], k2.inputs[1]); m4 = N("ShaderNodeMix"); m4.data_type = "RGBA"; m4.blend_type = "MULTIPLY"; m4.inputs[0].default_value = 1; L(m3.outputs[2], m4.inputs[6]); L(k2.outputs[0], m4.inputs[7]); m = m4
     lp = N("ShaderNodeLightPath"); h2 = N("ShaderNodeHueSaturation"); h2.inputs["Saturation"].default_value = .75; h2.inputs["Value"].default_value = 1.75; L(e.outputs[0], h2.inputs["Color"]); v = N("ShaderNodeMath"); v.operation = "MAXIMUM"; L(lp.outputs["Is Camera Ray"], v.inputs[0]); L(lp.outputs["Is Glossy Ray"], v.inputs[1]); q = N("ShaderNodeMix"); q.data_type = "RGBA"; L(v.outputs[0], q.inputs[0]); L(h2.outputs[0], q.inputs[6]); L(m.outputs[2], q.inputs[7]); L(q.outputs[2], bg.inputs[0]); bg.inputs[1].default_value = forca
     if lampadas:  # as luzes do céu: bonitas e erradas
         G = random.Random(4); bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=10); b = C.object; b.name = "luz_base"; liso(b); ms = []

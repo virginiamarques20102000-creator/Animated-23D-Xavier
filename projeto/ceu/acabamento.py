@@ -1,6 +1,6 @@
 """acabamento.py ENTRADA SAIDA — brilho das luzes, cor viva, nitidez, vinheta e grão leve."""
 import sys, cv2, numpy as np
-def acaba(a, sem=0, graos=.010):
+def acaba(a, sem=0, graos=.009):
     a = a.astype(np.float32) / 255; H, W = a.shape[:2]; k = W / 1080; l = a ** 2.2
     br = np.clip(l - .55, 0, None) * 1.6; b = sum(cv2.GaussianBlur(br, (0, 0), s * k) * w for s, w in ((6, .40), (22, .34), (70, .30))); l = l + b
     a = np.clip(l / (1 + np.clip(l - .8, 0, None) * .5), 0, 1) ** (1 / 2.2)
