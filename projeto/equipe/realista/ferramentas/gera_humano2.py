@@ -116,7 +116,7 @@ def pinta(nome, im, p):
     azul = np.clip((rgb[..., 2:3] - rgb[..., 0:1]) / 40, 0, 1)
     if modo == "kevin":     # camiseta preta lisa + jeans preto
         topo = np.zeros((T, T, 1)); topo[: int(T * 0.435)] = 1
-        rgb = np.where(topo > 0, np.array([46, 45, 50], np.float32) * trama, np.array([34, 35, 42], np.float32) * np.clip(lum / 120, 0.3, 1.7) * trama)
+        rgb = np.where(topo > 0, np.array(p.get("camiseta", [46, 45, 50]), np.float32) * trama, np.array([34, 35, 42], np.float32) * np.clip(lum / 120, 0.3, 1.7) * trama)
     elif modo == "pescador":  # camisa listrada azul/creme desbotada + calça cáqui
         ver = np.clip((rgb[..., 0:1] - rgb[..., 2:3]) / 45, 0, 1)
         camisa = (np.array([176, 192, 190]) * (1 - ver) + np.array([140, 168, 176]) * ver) * np.clip(0.85 + lum / 500, 0, 1.2) * trama
@@ -138,6 +138,21 @@ def poe(*a): partes.append(a)   # (material, vértices, uvs, faces, pesos, keys,
 for P_ in C["partes"]:
     nome = P_["arq"]; _, vt, fs = le_obj(os.path.join(MH2, nome + ".obj")); I, W, D, dele = le_mhclo(nome); lim = P_.get("corta", {})
     p = (X[I] * W[..., None]).sum(1) + D; pesos = (WM[I] * W[..., None]).sum(1); dom = [OSSOS[i] for i in pesos.argmax(1)]
+    if P_.get("tortos"):   # dentes tortos (cada dente é um pedaço solto da malha) e um da frente faltando
+        pai = list(range(len(p)))
+        def raiz(i):
+            while pai[i] != i: pai[i] = pai[pai[i]]; i = pai[i]
+            return i
+        for f in fs:
+            for i in f[0][1:]: pai[raiz(i)] = raiz(f[0][0])
+        gr_ = {}; rd = np.random.default_rng(P_["tortos"])
+        for i in range(len(p)): gr_.setdefault(raiz(i), []).append(i)
+        de = [np.array(g) for g in gr_.values() if len(g) < 200 and np.ptp(p[g][:, 0]) < 0.16]; meio_y = np.median([p[g][:, 1].mean() for g in de]); print("dentes", len(de), [len(g) for g in gr_.values()][:6])
+        zf = max(p[g][:, 2].mean() for g in de)
+        for g in de:
+            c = p[g].mean(0); a, b = rd.normal(0, 0.20), rd.normal(0, 0.16); q = p[g] - c; R1 = np.array([[np.cos(a), -np.sin(a), 0], [np.sin(a), np.cos(a), 0], [0, 0, 1]]); R2 = np.array([[np.cos(b), 0, np.sin(b)], [0, 1, 0], [-np.sin(b), 0, np.cos(b)]])
+            p[g] = q @ R1.T @ R2.T * rd.uniform(0.86, 1.12) + c + rd.normal(0, 0.008, 3)
+        alvo = min((g for g in de if p[g][:, 1].mean() > meio_y and p[g][:, 0].mean() > 0.01), key=lambda g: abs(p[g][:, 0].mean() - 0.05)); fal = set(alvo.tolist()); fs = [f for f in fs if f[0][0] not in fal]
     fora = np.array([bool(corta(lim, a, b)) for a, b in zip(p, dom)])
     if P_.get("tipo") in ("roupa", "sapato"): APAGA |= {i for i in dele if not corta({k: v + (-0.16 if k == "manga" else 0.35) for k, v in lim.items()}, X[i], DOM[i])}
     if P_.get("franja"):   # abre a franja: gira a cortina da frente em volta da cabeça, mais quanto mais baixo
@@ -182,6 +197,63 @@ if C["olheira"]:
 if C["barba"]:
     m = uvmasc([LAB + np.array([x, -0.33 - 0.05 * abs(x), -0.3 - abs(x) * 0.5]) for x in np.linspace(-0.6, 0.6, 9)] + [LAB + np.array([x, 0.17, -0.1]) for x in (-0.25, 0, 0.25)], np.array([0.34, 0.3, 0.5]), 12)
     m = m * C["barba"] * (0.35 + 0.55 * (np.random.default_rng(3).random((TX, TX, 1)) < 0.55)); pele = pele * (1 - m) + np.array(C.get("cor_barba", [70, 62, 58])) * m
+olE, olD = centro("joint-l-eye"), centro("joint-r-eye"); OLHO = (olE + olD) / 2; CAB = X[DOM == "head"].mean(0); rk = np.random.default_rng(12)
+CORPO_CAB = [f for f in CORPO if DOM[f[0][0]] in ("head", "neck_01")]; VC = np.array(sorted({v for f in CORPO_CAB for v in f[0]}))
+if C.get("monocelha"):   # pelinhos ralos entre as sobrancelhas
+    m = uvmasc([np.array([x, OLHO[1] + 0.13, LAB[2] - 0.12]) for x in (-0.08, 0, 0.08)], np.array([0.14, 0.09, 0.4]), 4); r_ = np.asarray(Image.fromarray((rk.random((TX // 3, TX // 9)) * 255).astype(np.uint8)).resize((TX, TX), Image.BICUBIC), np.float32)[..., None] / 255
+    m = np.clip(m * 1.6, 0, 1) * np.clip((r_ - 0.42) * 4, 0, 1) * C["monocelha"]; pele = pele * (1 - m) + np.array([24, 17, 14]) * m
+if C.get("careca"):      # topo liso (sem a sombra de cabelo raspado da foto) e brilho de óleo
+    q = uvmasc([np.array([x, CAB[1] + 0.95, CAB[2] + z]) for x in (-0.45, 0, 0.45) for z in (-0.6, -0.1, 0.4, 0.8)], np.array([0.75, 0.8, 0.75]), 26); q = np.clip(q * 2, 0, 1)
+    testa = uvmasc([np.array([0, OLHO[1] + 0.45, LAB[2] - 0.2])], np.array([0.3, 0.2, 0.5]), 8); cor = (pele * testa).sum((0, 1)) / testa.sum(); det = pele - np.asarray(Image.fromarray(pele.clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(14)), np.float32)
+    pele = pele * (1 - q) + (cor * 1.08 + det * 0.6) * q
+def mechas(pts_l, raio, mat, cor, pesos_v, chaves={}):   # fios soltos: tubinhos triangulares
+    vv, ff, tt = [], [], [[0.5, 0.5]]
+    for pts in pts_l:
+        b0 = len(vv)
+        for i, c in enumerate(pts):
+            e = raio * (1 - 0.75 * i / (len(pts) - 1))
+            for k in range(3): vv.append(c + e * np.array([np.cos(k * 2.094), 0.2 * np.sin(k * 2.094), np.sin(k * 2.094)]))
+        for i in range(len(pts) - 1):
+            for k in range(3): a, b = b0 + i * 3 + k, b0 + i * 3 + (k + 1) % 3; ff.append(([a, b, b + 3, a + 3], [0, 0, 0, 0], "f"))
+    n = len(vv); W_ = np.zeros((n, len(OSSOS))); W_[:] = pesos_v; poe(mat, np.array(vv), np.array(tt), ff, W_, {k: np.tile(d, (n, 1)) for k, d in chaves.items()}, Image.new("RGB", (8, 8), tuple(cor)))
+PH = np.zeros(len(OSSOS)); PH[io_["head"]] = 1
+if C.get("careca"):      # faixa rala de cabelo crespo dos lados e atrás: 6 cascas com fios em caracol
+    orelha = np.linalg.norm(target("ears/l-ear-scale-incr"), axis=1) + np.linalg.norm(target("ears/r-ear-scale-incr"), axis=1) > 1e-4; NC = 6; LX, LY = 1536, 384
+    y0, y1 = OLHO[1] - 0.95, OLHO[1] + 0.85; az = np.arctan2(X[:, 0] - CAB[0], -(X[:, 2] - CAB[2] - 0.0)); u_ = (az + np.pi) / (2 * np.pi); v_ = (X[:, 1] - y0) / (y1 - y0)
+    fc = [f for f in CORPO_CAB if all(-0.02 < v_[i] < 1.02 and abs(az[i]) < 1.95 and not orelha[i] for i in f[0])]
+    im = Image.new("L", (LX, LY * NC), 0); dr = ImageDraw.Draw(im); nf = 0
+    while nf < 20000:
+        a, b = rk.uniform(-1.9, 1.9), rk.random(); lado = min(1, abs(a) / 1.25); topo_ = 0.70 + 0.16 * lado - 0.05 * np.sin(a * 5); base_ = 0.10 + 0.30 * np.clip((abs(a) - 1.15) / 0.5, 0, 1)
+        d_ = min((topo_ - b) / 0.22, (b - base_) / 0.10, (1.86 - abs(a)) / 0.16); 
+        if rk.random() > np.clip(d_, 0, 1): continue
+        nf += 1; x = (a + np.pi) / (2 * np.pi) * LX; y = (1 - b) * LY; g0 = rk.random() * 6.28; gr_ = rk.uniform(2.5, 5); al = rk.uniform(0.45, 1.0)
+        for c in range(NC):
+            if c / NC > al: break
+            an = g0 + c * 1.1; xx = x + np.cos(an) * gr_ * c / 3; yy = y + np.sin(an) * gr_ * c / 3; dr.arc([xx - gr_, yy - gr_ + LY * c, xx + gr_, yy + gr_ + LY * c], np.degrees(an), np.degrees(an) + 200, fill=255, width=3 if c < 3 else 2)
+    A = np.asarray(im); cor = np.zeros(A.shape + (4,), np.uint8); cl_ = (0.75 + 0.35 * np.repeat(np.arange(NC), LY)[:, None] / NC); cor[..., :3] = (np.array([44, 36, 33])[None, None] * cl_[..., None]).clip(0, 255); cor[..., 3] = A
+    NC2, NA_, NB_ = 3, 18, 5; vs_, ts_, fs_ = [], [], []; cab_ = np.array([i for i in VC if not orelha[i]]); az_ = az[cab_]; y_ = X[cab_][:, 1]; hr = np.hypot(X[cab_][:, 0] - CAB[0], X[cab_][:, 2] - CAB[2])
+    for c in range(NC2):
+        cam_ = [0, 2, 5][c]
+        for i in range(NA_):
+            for j in range(NB_):
+                a = -1.9 + 3.8 * i / (NA_ - 1); y = y0 + (y1 - y0) * (0.03 + 0.94 * j / (NB_ - 1)); d2 = (az_ - a) ** 2 * 2 + (y_ - y) ** 2; w = np.exp(-d2 / 0.02) + 1e-9; rr = (hr * w).sum() / w.sum() + 0.03 + c * 0.075 * (0.8 + 0.4 * rk.random())
+                vs_.append([CAB[0] + np.sin(a) * rr, y, CAB[2] - np.cos(a) * rr]); ts_.append([(a + np.pi) / (2 * np.pi), (NC - 1 - cam_ + 0.03 + 0.94 * j / (NB_ - 1)) / NC])
+        for i in range(NA_ - 1):
+            for j in range(NB_ - 1): q = c * NA_ * NB_ + i * NB_ + j; f = [q, q + 1, q + NB_ + 1, q + NB_]; fs_.append((f, f, "c"))
+    poe("crespo", np.array(vs_), np.array(ts_), fs_, np.tile(PH, (len(vs_), 1)), {}, Image.fromarray(cor))
+    topo = [i for i in VC if X[i][1] > OLHO[1] + 0.9]; fios = []
+    for k in range(9):
+        i = min(topo, key=lambda q: abs(X[q][0] - rk.uniform(-0.45, 0.45)) + abs(X[q][2] - CAB[2] - rk.uniform(-0.4, 0.5))); c = X[i].copy(); w = rk.uniform(0.18, 0.42); g0 = rk.random() * 6.28; h_ = np.array([rk.uniform(-0.6, 0.6), 0, rk.uniform(-0.4, 0.4)])
+        fios.append([c + N[i] * w * q + h_ * q * q * w + 0.035 * np.array([np.cos(g0 + q * 9), 0, np.sin(g0 + q * 9)]) * q for q in np.linspace(0, 1, 6)])
+    mechas(fios, 0.018, "fios", [30, 24, 22], PH)
+if C.get("verruga"):     # verruga com 2 pelos na bochecha, grudada na pele (mexe junto com a cara)
+    al = LAB + np.array(C["verruga"]); i = min(VC, key=lambda q: np.linalg.norm((X[q] - al) * [1, 1, 0.4])); c = X[i] + N[i] * 0.012; vv, ff = [], []; r0 = 0.062
+    for a in range(7):
+        for b in range(12): vv.append(c + r0 * (1 + 0.12 * np.sin(b * 2.5 + a)) * np.array([np.sin(a / 6 * np.pi) * np.cos(b / 12 * 6.283), np.cos(a / 6 * np.pi), np.sin(a / 6 * np.pi) * np.sin(b / 12 * 6.283)]))
+    for a in range(6):
+        for b in range(12): ff.append(([a * 12 + b, a * 12 + (b + 1) % 12, (a + 1) * 12 + (b + 1) % 12, (a + 1) * 12 + b], [0] * 4, "v"))
+    dk = {k: d[i] for k, d in KEYS.items()}; poe("verruga", np.array(vv), np.array([[0.5, 0.5]]), [(f[0][::-1], f[1], f[2]) for f in ff], np.tile(WM[i], (len(vv), 1)), {k: np.tile(d, (len(vv), 1)) for k, d in dk.items()}, Image.new("RGB", (8, 8), (150, 92, 78)))
+    mechas([[c + N[i] * 0.03 + (N[i] * 0.16 + np.array([s * 0.05, -0.03, 0])) * q + np.array([0, -0.07 * q * q, 0]) for q in np.linspace(0, 1, 7)] for s in (1, -0.6)], 0.006, "pelo", [20, 15, 14], WM[i], dk)
 poe("pele", X, VT, [f for f in CORPO if not any(i in APAGA for i in f[0])], WM, KEYS, Image.fromarray(pele.clip(0, 255).astype(np.uint8)).resize((C["tex"],) * 2, Image.LANCZOS))
 
 # ---- monta no Blender e exporta

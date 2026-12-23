@@ -270,15 +270,37 @@ def ondas(d):                    # mar
 def drone_espaco(d):             # zumbido do espaço
     n = int(d * SR); t = np.arange(n) / SR
     return (np.sin(2 * np.pi * 55 * t) + 0.5 * np.sin(2 * np.pi * 82.4 * t + np.sin(t))) * 0.012
+def grito_nojo(x, dur=0.98):     # [Thiago] no lugar do "É o quê?!": "uuuuAAAAi" grave que sobe, desafina e quebra em bode (nojo/dor de barriga)
+    import pyworld as pw
+    x = np.ascontiguousarray(x[int(0.05 * SR):int(0.62 * SR)]); f0, t = pw.harvest(x, SR, frame_period=5.0); sp = pw.cheaptrick(x, f0, t, SR); ap = pw.d4c(x, f0, t, SR)
+    n = int(dur / 0.005); u = np.arange(n) / n; tt_ = u * dur
+    src = np.interp(u, [0, 0.22, 0.86, 1], [2, 30, 84, len(f0) - 3]); i = src.astype(int)
+    alvo = np.interp(u, [0, 0.18, 0.42, 0.56, 0.58, 0.80, 0.82, 1.0], [112, 135, 255, 330, 505, 560, 390, 210])
+    trem = np.clip((u - 0.5) / 0.12, 0, 1); alvo = alvo * (1 + 0.055 * trem * np.sin(2 * np.pi * 9.5 * tt_)) * (1 + 0.012 * np.sin(2 * np.pi * 23 * tt_))
+    k = 1.06; S = sp[i]; j = np.arange(S.shape[1]); S = np.array([np.interp(j / k, j, r) for r in S]); A = np.clip(ap[i] + 0.10 * trem[:, None], 0, 1)
+    y = pw.synthesize(np.ascontiguousarray(alvo), np.ascontiguousarray(S), np.ascontiguousarray(A), SR, 5.0); m = len(y); v = np.arange(m) / m
+    e = np.sqrt(np.convolve(y ** 2, np.ones(2646) / 2646, "same")) + 1e-3; y = y / e                       # volume parelho
+    y *= np.interp(v, [0, 0.05, 0.3, 0.6, 0.88, 1], [0, 0.45, 0.8, 1, 0.9, 0]) * (1 - 0.35 * np.interp(v, u, trem) * (0.5 + 0.5 * np.sin(2 * np.pi * 9.5 * v * dur)))
+    return np.tanh(y / np.abs(y).max() * 1.6) * 0.8
+def ronco_barriga(d=1.5):        # barriga de gigante: graves borbulhando
+    n = int(d * SR); t = np.arange(n) / SR; f = 46 + 16 * np.sin(2 * np.pi * 1.7 * t) + 9 * np.sin(2 * np.pi * 5.3 * t + 1); x = np.tanh(np.sin(2 * np.pi * np.cumsum(f) / SR) * 2.2)
+    x = x * (0.45 + 0.55 * np.abs(np.sin(2 * np.pi * (3.1 + 1.4 * np.sin(2 * np.pi * 0.8 * t)) * t))) + lp(rng.standard_normal(n), 260) * 0.7
+    return reverb(x * np.clip(t / 0.03, 0, 1) * np.clip((d - t) / 0.4, 0, 1) * 0.7, 1.4, 0.35)
+def estrondo(d=1.6):             # coluna de vômito batendo no mar
+    n = int(d * SR); t = np.arange(n) / SR; x = tom(95, 30, d) * env_ad(n, 0.004, 0.5) * 1.2 + lp(rng.standard_normal(n), 900) * env_ad(n, 0.02, 0.55) * 0.9 + hp(lp(rng.standard_normal(n), 5000), 1200) * env_ad(n, 0.08, 0.5) * 0.25
+    return reverb(np.tanh(x * 1.8) * 0.9, 1.4, 0.3)
+def jorro(d=2.8):                # vômito contínuo (um só), sem pulsos separados
+    n = int(d * SR); t = np.arange(n) / SR; g = lp(hp(rng.standard_normal(n), 150), 1100) * (0.65 + 0.35 * np.sin(2 * np.pi * 11 * t + 3 * np.sin(2 * np.pi * 2.3 * t)))
+    return g * np.clip(t / 0.08, 0, 1) * np.clip((d - t) / 0.3, 0, 1) * 0.6
 def voz(k):
+    if k == "g1":
+        y = nivela(grito_nojo(le_mp3("voz/g1.mp3")), ALVO * 1.15); return y, len(y) / SR
     f = FALAS.get(k)
     if f["tipo"] == "cantado":
         if not os.path.exists(f"voz/{k}_fx.wav"): return None
         x, d = apara(le(f"voz/{k}_fx.wav")); return nivela(x, 0.105), d
     if not os.path.exists(f"voz/{k}.mp3"): return None
     x, d = apara(le_mp3(f"voz/{k}.mp3", TEMPO_ID.get(k, TEMPO[f["voz"]]))); x = nivela(x)
-    if k == "m1":   # [Thiago] "É o quê?!" com voz FINA e engraçada de desenho (sem eco nem distorção)
-        y, d = apara(EFEITOS["desenho"](x)); return nivela(y, ALVO * 1.05), d
     if f["tipo"] == "telefone":
         y = EFEITOS["telefone"](x); y = nivela(y, ALVO * 1.1); return y, d + 0.1
     return x, d
@@ -298,25 +320,27 @@ PREVIA = "--previa" in sys.argv
 
 # ===== ABERTURA: Kevin no sofá-Lua vomitando no Atlântico, pergunta CANTADA no 0,0 s =====
 cur = 0.0
-fx("blurp0", golfada(1.1, 1.2), 0.0, 0.8)
-fala("s1", 0.12)                                   # "E se o Kevin vomitasse no mar?" (coral)
-fala("n1", 0.1)                                    # "Esse é o Kevin. Comeu pastel de rodoviária."
-fx("golfada2", golfada(0.9), cur - 0.05, 0.9); fx("whoosh_k1", whoom(0.8), cur - 0.1, 0.25)
-fala("k1", 0.12, 1.0)                              # "Blééé!"
-fx("trovao", trovao(), cur - 0.08, 0.38); fx("fiu", fiu(), cur - 0.05, 0.4)
-fala("m1", 0.15, 1.0)                              # pescador: "É o quê?!" (voz fina)
+fx("ronco", ronco_barriga(1.5), 0.0, 1.0)
+fx("jorro", jorro(2.8), 1.42, 0.6); fx("estrondo", estrondo(), 3.02, 0.9)
+fala("s1", 0.2)                                    # "E se o Kevin vomitasse no Oceano Atlântico?" (coral): UM vômito só
+fala("g1", 0.12, 1.0)                              # pescador: grito-gemido de nojo
+fx("splash_peixe", estrondo(0.6), cur - 0.12, 0.5)
+fala("n0", 0.12)                                   # "O mar ia sobreviver. O seu nariz, não."
 fala("n2", 0.1)                                    # ácido butírico / parmesão
 fx("boom_x1", boom(), cur - 0.05, 0.35)
 fala("x1", 0.15, 1.0)                              # "Quem pediu macarronada?!"
+fx("queijo", estrondo(1.0), T["n2"][0] + 2.59, 0.7); fx("gaivota", fiu()[::-1], T["n2"][0] + 0.58, 0.5); fx("gaivota_agua", estrondo(0.5), T["n2"][0] + 1.38, 0.3)
 fala("n3", 0.1)                                    # enguias 10 mil km
 fx("arranhao", arranhao(), cur - 0.08, 0.5)
 fala("x2", 0.15, 1.0)                              # "...e acham isso?!"
 fala("n4", 0.1)                                    # pH 1,5 / bicarbonato
 if "n4" in T: fx("efervescente", efervescente(2.0), T["n4"][1] - 2.2, 0.6)
 fala("s2", 0.12)                                   # "O mar é antiácido!" (coral)
+for i, q in enumerate((0.9, 1.5, 2.1, 2.6)): fx(f"golfinho{i}", estrondo(0.45), T["s2"][0] + q, 0.22)
 fala("n5", 0.15)                                   # tartaruga nem sente
 if "n5" in T: fx("plim", plim(), T["n5"][1] - 0.3, 0.4)
 fala("n6", 0.1)                                    # 600 quintilhões
+for i in range(5): fx(f"kevins{i}", golfada(0.35, 0.8), T["n6"][0] + 0.95 + 0.22 * i, 0.35)
 fala("n7", 0.1)                                    # 20 trilhões de anos
 if "n7" in T: fx("relogio", relogio(T["n7"][1] - T["n7"][0]), T["n7"][0], 0.5)
 fx("toque", toque_flip(1), cur - 0.1, 0.55); cur += 0.6
@@ -324,6 +348,7 @@ fala("x4", 0.12, 1.0)                              # TELEFONE: "Kevin! Desce e v
 fala("k2", 0.15, 1.0)                              # "Tô sem fome."
 if "k2" in T: fx("trombone", trombone_triste(), T["k2"][1] - 0.2, 0.35)
 fala("n8", 0.1)                                    # CO2: 8,2 -> 8,1
+for i, q in enumerate((37.2, 38.3)): fx(f"arroto{i}", golfada(0.7, 1.0), q, 0.45)
 fala("n9", 0.15)                                   # conchas e corais
 fala("n10", 0.1)                                   # vento traz umidade
 fx("boom_x5", boom(), cur - 0.05, 0.35)
@@ -347,10 +372,10 @@ tt = np.arange(N) / SR
 def janela(a, b, r=0.25): return np.clip(np.minimum((tt - a) / r, (b - tt) / r), 0, 1)
 musica = m.copy()
 for nome in CANTOS: musica *= 1 - 0.5 * janela(T[nome][0] - 0.05, T[nome][1] + 0.3, 0.06)   # no canto a trilha baixa (batidinha + coral na frente)
-for k in ("m1", "x4"):
+for k in ("g1", "x4"):
     if k in T: musica *= 1 - 0.6 * janela(T[k][0] - 0.1, T[k][1] + 0.1, 0.05)
 if "n9" in T: musica *= 1 - 0.7 * janela(T["n9"][0] + 0.2, T["n9"][1] + 0.1, 0.4)   # "música para; só bolhas"
-CORTES = [T[k][0] for k in ("n1", "k1", "m1", "n2", "x1", "n3", "x2", "n4", "s2", "n5", "n6", "n7", "x4", "k2", "n8", "n9", "n10", "x5", "n11", "s3", "n12") if k in T]
+CORTES = [T[k][0] for k in ("g1", "n0", "n2", "x1", "n3", "x2", "n4", "s2", "n5", "n6", "n7", "x4", "k2", "n8", "n9", "n10", "x5", "n11", "s3", "n12") if k in T]
 T["cortes"] = sorted(round(c, 2) for c in CORTES)
 for c in T["cortes"]:
     i = int(max(0, c - 0.16) * SR); w = whoosh(); sfx[i:i + len(w)] += w[:max(0, N - i)] * 0.45
@@ -358,7 +383,7 @@ env = np.sqrt(np.convolve(vozp ** 2, np.ones(2205) / 2205, "same"))
 duck = np.convolve(1 - 0.55 * np.clip(env / 0.05, 0, 1), np.ones(4410) / 4410, "same")
 musica *= 0.035 / (np.sqrt((m ** 2).mean()) + 1e-9)   # [Thiago] trilha AUDÍVEL o vídeo todo; debaixo da fala o sidechain abaixo segura ≥14 dB
 # ambiente: zumbido do espaço nos planos da Lua/estação, mar nos planos de mar
-ESP = [("s1", "m1"), ("n6", "n8"), ("s3", None)]
+ESP = [("n6", "n8"), ("s3", None)]
 mar = ondas(DUR)[:N]; esp = drone_espaco(DUR)[:N]
 we = np.zeros(N)
 for a, b in ESP:
@@ -407,6 +432,8 @@ BOCA_SIL_VELHO = {"s1": [("A", "D"), ("B", "D"), ("B", "E"), ("H", "C"), ("B", "
             "s2": [("X", "C"), ("A", "B"), ("B", "E"), ("G", "E"), ("G", "E")],                           # É|mi|to vo|VÓ
             "s5": [("A", "D"), ("B", "E"), ("B", "C"), ("B", "C"), ("B", "E"), ("B", "D"), ("H", "E")],   # Ma|io|ne|se|no|ca|LOR
             "s4": [("A", "D"), ("B", "D"), ("B", "E"), ("H", "C"), ("B", "C"), ("B", "F"), ("H", "D"), ("B", "C")]}   # Man|ga|com|lei|te Ju|ran|DIR
+if "g1" in T:   # o Rhubarb não entende grito: biquinho no "uuu", escancarada no "aaa"
+    a, b = T["g1"]; LIPS["g1"] = [[a, "F"], [round(a + 0.2, 2), "E"], [round(a + 0.3, 2), "D"], [round(b - 0.06, 2), "B"], [b, "X"]]
 for k in BOCA_SIL:
     if k not in CLIPES or k not in SILABAS: continue
     t0, x = CLIPES[k]; y = le(f"voz/{k}_fx.wav"); ee = np.array([np.sqrt((y[j:j + 441] ** 2).mean()) for j in range(0, len(y), 441)])

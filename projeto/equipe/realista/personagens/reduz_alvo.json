@@ -1,0 +1,26 @@
+{
+ "tris": {
+  "pele": 3400,
+  "casualsuit": 1300,
+  "elegantsuit": 620,
+  "shoes": 160,
+  "teeth": 2200,
+  "tongue": 40,
+  "short04": 260,
+  "ponytail": 1500,
+  "eyebrow": 60,
+  "eyelash": 60,
+  "olho": 120
+ },
+ "tex": {
+  "pele": 512,
+  "crespo": 512,
+  "casualsuit": 128,
+  "elegantsuit": 128,
+  "short04": 128,
+  "ponytail": 128,
+  "olho": 64,
+  "teeth": 64
+ },
+ "rosto": 0.05
+}

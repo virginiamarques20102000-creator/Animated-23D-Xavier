@@ -7,10 +7,11 @@ const eu = (x, y = 0, z = 0) => Q().setFromEuler(new THREE.Euler(x, y, z, "YXZ")
 export async function criaPessoa(arquivo, op = {}) {
   const h = await criaHumano({ arquivo, lambert: false, mao: op.mao ?? 0.25 });
   for (const m of h.malhas) {
-    const a = m.material, cab = /cabelo/.test(a.name), fio = /eyebrow|eyelash/.test(a.name), pele = /^pele/.test(a.name);
+    const a = m.material, cab = /cabelo|crespo/.test(a.name), fio = /eyebrow|eyelash/.test(a.name), pele = /^pele/.test(a.name);
     const n = new THREE.MeshPhongMaterial({ map: a.map, color: 0xffffff, name: a.name, side: cab || fio || /roupa/.test(a.name) ? THREE.DoubleSide : THREE.FrontSide,
-      specular: cab ? 0x3a3a48 : /olho/.test(a.name) ? 0x3a3a3a : pele ? 0x1c1610 : 0x080808, shininess: cab ? 26 : /olho/.test(a.name) ? 160 : pele ? 14 : 8 });
+      specular: cab ? 0x3a3a48 : /olho/.test(a.name) ? 0x3a3a3a : pele ? (op.pele ?? 0x1c1610) : 0x080808, shininess: cab ? 26 : /olho/.test(a.name) ? 160 : pele ? (op.brilho ?? 14) : 8 });
     if (cab) n.alphaTest = 0.42; if (fio) { n.transparent = true; n.alphaTest = 0.08; n.depthWrite = false; }
+    if (n.map) { n.map.magFilter = pele || /olho/.test(a.name) ? THREE.LinearFilter : THREE.NearestFilter; n.map.anisotropy = 1; n.map.needsUpdate = true; }
     m.material = n; m.castShadow = !/olho|teeth|tongue|eyebrow|eyelash/.test(a.name); m.receiveShadow = !/olho|eyelash/.test(a.name);
   }
   const O = h.ossos, G = h.grupo; G.updateMatrixWorld(true);
@@ -44,6 +45,14 @@ export async function criaPessoa(arquivo, op = {}) {
       const cot = s.clone().addScaledVector(d, a).addScaledVector(pv, hh); aponta(A, B, cot.clone().sub(s).normalize()); aponta(B, H, s.clone().addScaledVector(d, D).sub(cot).normalize());
       if (dedos) { const qa = O[H].getWorldQuaternion(Q()), q = qBase(dedos, palma).multiply(qBase(base[l].d, base[l].n).invert()); setMundo(H, qa.slerp(q, k)); }
     },
+    // pinça de verdade: polegar e indicador fechados em volta de um ponto (nariz), os outros 3 dobrados
+    pinca(l, ponto, polo, dedos, palma, k = 1) {
+      const gira = (n, a) => { const b = O[n + "_" + l]; if (b) b.quaternion.multiply(Q().setFromAxisAngle(V3(1, 0, 0), a)); };
+      h.mao(0.62, l); for (const [n, a] of [["index_01", -0.05], ["index_02", 0.0], ["index_03", -0.35]]) gira(n, a * k);
+      let alvo = ponto.clone(); for (let i = 0; i < 3; i++) { P.mao(l, alvo, polo, dedos, palma, 1); const m = P.ponta("index_03_" + l).lerp(P.ponta("thumb_03_" + l), 0.5); alvo.add(ponto.clone().sub(m)); }
+      P.mao(l, alvo, polo, dedos, palma, 1); return alvo;
+    },
+    ponta(n) { return O[n].localToWorld(O[n].position.clone().multiplyScalar(0.8)); },
     dentes(v) { for (const m of h.malhas) if (/teeth|tongue/.test(m.material.name)) m.visible = v; },
     dedos: (k, l) => h.mao(k, l),
     rosto(o) { for (const m of h.malhas) { const d = m.morphTargetDictionary; if (!d) continue; for (const k in d) m.morphTargetInfluences[d[k]] = o[k] ?? 0; } },
@@ -55,6 +64,6 @@ const FORMA = { X: [0.0, 0, 0], A: [0, 0, 0.1], B: [0.16, 0.25, 0], C: [0.42, 0.
 export function fala(LIPS, id, t, ganho = 1) {   // -> { boca, boca_larga, bico } já suavizado
   const l = LIPS[id]; const em = (x) => { if (x < l[0][0]) return FORMA.X; let r = "X"; for (const [a, c] of l) if (a <= x) r = c; return FORMA[r]; };
   const s = [0, 0, 0]; const n = 5; for (let i = 0; i < n; i++) { const f = em(t + 0.03 + (i - 2) * 0.022); for (let k = 0; k < 3; k++) s[k] += f[k] / n; }
-  return { boca: s[0] * ganho, boca_larga: s[1], bico: s[2] };
+  return { boca: s[0] * ganho, boca_larga: s[1], bico: s[2] * 0.35 };
 }
 export function pisca(t, sem = 0) { const per = 2.9, f = ((t + sem) % per + per) % per, u = (f - 1.4) / 0.17; return u > 0 && u < 1 ? Math.sin(u * Math.PI) : 0; }

@@ -1,32 +1,77 @@
 {
  "sexo": "male",
- "idade": 0.5,
- "peso": 0.42,
- "musculo": 0.45,
- "asiatico": 1.0,
+ "idade": 0.66,
+ "peso": 0.66,
+ "musculo": 0.4,
+ "africano": 0.36,
  "europeu": 0.0,
+ "asiatico": 0.64,
  "extras": {
-  "eyes/l-eye-epicanthus-in": 0.35,
-  "eyes/r-eye-epicanthus-in": 0.35
+  "eyes/l-eye-epicanthus-in": 1.0,
+  "eyes/r-eye-epicanthus-in": 1.0,
+  "ears/l-ear-wing-incr": 1.0,
+  "ears/r-ear-wing-incr": 1.0,
+  "ears/l-ear-scale-incr": 1.0,
+  "ears/r-ear-scale-incr": 0.8,
+  "asym/asym-ear-1-l": 0.6,
+  "asym/asym-eye-3-l": 0.7,
+  "asym/asym-jaw-1-l": 0.8,
+  "asym/asym-mouth-1-r": 0.2,
+  "asym/asym-nose-1-l": 0.6,
+  "asym/asym-brown-1-l": 0.7,
+  "chin/chin-prognathism-decr": 0.5,
+  "chin/chin-height-decr": 0.4,
+  "chin/chin-prominent-decr": 0.6,
+  "eyes/l-eye-bag-incr": 1.0,
+  "eyes/r-eye-bag-incr": 1.0,
+  "eyes/l-eye-bag-out": 0.8,
+  "eyes/r-eye-bag-out": 0.6,
+  "neck/neck-double-incr": 1.0,
+  "head/head-scale-vert-incr": 0.3,
+  "nose/nose-hump-incr": 0.6,
+  "eyes/l-eye-height2-decr": 0.45,
+  "eyes/r-eye-height2-decr": 0.45,
+  "cheek/l-cheek-volume-incr": 0.45,
+  "eyes/l-eye-corner2-up": 0.3,
+  "cheek/r-cheek-volume-incr": 0.45,
+  "eyes/r-eye-corner2-up": 0.3
  },
  "peles": [
   [
-   "young_lightskinned_male_diffuse3.png",
+   "middleage_darkskinned_male_diffuse.png",
    1.0
   ]
  ],
  "tom": [
-  1.0,
-  0.97,
-  0.92
+  1.12,
+  1.24,
+  1.36
  ],
- "olheira": 0.55,
+ "olheira": 0.85,
  "olho_escuro": 0.35,
+ "barba": 0.8,
+ "cor_barba": [
+  26,
+  20,
+  18
+ ],
+ "monocelha": 1.0,
+ "careca": 1,
+ "verruga": [
+  0.4,
+  0.25,
+  -0.2
+ ],
  "partes": [
   {
    "arq": "male_casualsuit06",
    "tipo": "roupa",
    "pinta": "kevin",
+   "camiseta": [
+    60,
+    140,
+    150
+   ],
    "dobras": 0.9
   },
   {
@@ -41,34 +86,17 @@
    "tex": 512
   },
   {
-   "arq": "bob01",
-   "tipo": "cabelo",
-   "pinta": "cor",
-   "cor": [
-    34,
-    32,
-    40
-   ],
-   "ref": 42,
-   "max": 3.0,
-   "prende": "head",
-   "franja": 0.75,
-   "chaves": {
-    "bochecha": 1.25
-   }
-  },
-  {
    "arq": "eyebrow001",
    "tipo": "rosto",
    "pinta": "cor",
    "cor": [
-    26,
     22,
-    22
+    17,
+    16
    ],
    "tex": 512,
    "afasta": 0.035,
-   "alfa": 2.2
+   "alfa": 2.6
   },
   {
    "arq": "eyelashes01",
@@ -78,7 +106,8 @@
   {
    "arq": "teeth_base",
    "tipo": "rosto",
-   "tex": 512
+   "tex": 512,
+   "tortos": 5
   },
   {
    "arq": "tongue01",

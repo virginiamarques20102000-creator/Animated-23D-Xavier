@@ -6,22 +6,16 @@
   "texto": "E se o Kevin vomitasse no Oceano Atlântico?"
  },
  {
-  "id": "n1",
-  "tipo": "normal",
-  "voz": "PT",
-  "texto": "Esse é o Kevin. Comeu pastel de rodoviária."
- },
- {
-  "id": "k1",
-  "tipo": "normal",
-  "voz": "KEVIN",
-  "texto": "Blééé!"
- },
- {
-  "id": "m1",
+  "id": "g1",
   "tipo": "normal",
   "voz": "CRIA",
-  "texto": "É o quê?!"
+  "texto": "Uuuuuuaaaaaaaaaaaaai!"
+ },
+ {
+  "id": "n0",
+  "tipo": "normal",
+  "voz": "PT",
+  "texto": "O mar ia sobreviver. O seu nariz, não."
  },
  {
   "id": "n2",
