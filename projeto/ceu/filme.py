@@ -134,4 +134,5 @@ if __name__ == "__main__":
     for q in qs:
         p = f"{pasta}/{q:05d}.png"
         if os.path.exists(p): continue
-        t = time.time(); F.poe(q / FPS); S.cycles.seed = q; S.render.filepath = p[:-4] + f"_t{os.getpid()}.png"; bpy.ops.render.render(write_still=True); os.replace(S.render.filepath, p); print("Q", q, round(time.time() - t, 1), flush=True)
+        t = time.time(); F.poe(q / FPS); S.cycles.seed = q; S.cycles.samples = SP + (2 if 447 <= q < 800 else 0);   # ação: vizinhos ajudam menos no acúmulo
+        S.render.filepath = p[:-4] + f"_t{os.getpid()}.png"; bpy.ops.render.render(write_still=True); os.replace(S.render.filepath, p); print("Q", q, round(time.time() - t, 1), flush=True)

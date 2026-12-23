@@ -8,7 +8,7 @@ def le(q): return cv2.imread(f"{d}/{q:05d}.png")
 def cena(q): return max(i for i, c in enumerate(CORTES[:-1]) if c <= q)
 _c = {}
 def limpo(q):
-    if q not in _c: k = cena(q); v = lambda j: le(j) if 0 <= j < TOT and cena(j) == k else None; _c[q] = taa(v(q - 1), le(q), v(q + 1)).astype(np.uint8); [_c.pop(j) for j in list(_c) if j < q - 1]
+    if q not in _c: k = cena(q); v = lambda j: le(j) if 0 <= j < TOT and cena(j) == k else None; _c[q] = taa(le(q), *(v(q + j) for j in (-1, 1, -2, 2))).astype(np.uint8); [_c.pop(j) for j in list(_c) if j < q - 1]
     return _c[q]
 def meio(A, B, fab, fba, s):
     """Quadro no instante s entre A e B: leva os dois lados até lá e escolhe o que é consistente."""
@@ -20,7 +20,7 @@ p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt
 for q in range(a, b):
     A = limpo(q); ult = q + 1 >= TOT or cena(q + 1) != cena(q)
     if not ult: B = limpo(q + 1); fab, fba = fluxo(A, B), fluxo(B, A); Af, Bf = A.astype(np.float32), B.astype(np.float32)
-    elif q > 0: ZA = limpo(q - 1) if q - 1 >= a else taa(None, le(q - 1), le(q)).astype(np.uint8); fz = fluxo(A, ZA)   # último do plano: continua o movimento
+    elif q > 0: ZA = limpo(q - 1) if q - 1 >= a else taa(le(q - 1), le(q)).astype(np.uint8); fz = fluxo(A, ZA)   # último do plano: continua o movimento
     for k in range(5):
         s = k / 5
         if k == 0: m = A
