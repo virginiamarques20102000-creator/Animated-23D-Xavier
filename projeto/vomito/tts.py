@@ -6,6 +6,6 @@ so = [a for a in sys.argv[1:] if not a.startswith("--")]
 for f in json.load(open("falas.json")):
     if so and f["id"] not in so: continue
     if os.path.exists(f"voz/{f['id']}.mp3") and "--forca" not in sys.argv: print(f["id"], "já existe"); continue
-    r = urllib.request.Request("https://api.fish.audio/v1/tts", data=json.dumps({"text": f["texto"], "reference_id": VOZES[f["voz"]], "format": "mp3"}).encode(),
+    r = urllib.request.Request("https://api.fish.audio/v1/tts", data=json.dumps({"text": f["texto"], "reference_id": VOZES[f["voz"]], "format": "mp3", **({"prosody": {"speed": 0.85}} if f["tipo"] == "cantado" else {})}).encode(),
         headers={"Content-Type": "application/json", "Authorization": "Bearer x", "model": "s2.1-pro-free"})
     open(f"voz/{f['id']}.mp3", "wb").write(urllib.request.urlopen(r, timeout=180).read()); print(f["id"], "ok", flush=True)

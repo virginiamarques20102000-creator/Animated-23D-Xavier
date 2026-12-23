@@ -52,9 +52,9 @@ export function criaKevin() {
   // espinhas + oleosidade pintadas na base do rosto
   { const g = RL.base.getContext("2d"), HW = RL.base.width, HH = RL.base.height;
     const X = (th) => HW * (th / (2 * PI) + 0.5), Y = (y) => HH * (1 - (y + 1.1) / 2.2); const R = rng(1717);
-    const L = [[-0.25, 0.42], [0.18, 0.5], [0.3, 0.38], [-0.5, -0.2], [-0.42, -0.32], [0.5, -0.15], [0.44, -0.3], [0.36, -0.45], [-0.2, -0.82], [0.12, -0.86], [-0.6, -0.05], [0.62, -0.02], [0.05, 0.6], [-0.1, 0.34]];
+    const L = [[0.18, 0.5], [-0.45, -0.25], [0.48, -0.2], [0.12, -0.86], [-0.1, 0.38]];   // só algumas espinhas
     for (const [th, y] of L) { const x = X(th), yy = Y(y), r = (2 + R() * 2) * HW / 256;
-      const gr = g.createRadialGradient(x, yy, 0, x, yy, r * 2.4); gr.addColorStop(0, "rgba(210,40,40,0.95)"); gr.addColorStop(0.5, "rgba(200,70,60,0.5)"); gr.addColorStop(1, "rgba(200,70,60,0)");
+      const gr = g.createRadialGradient(x, yy, 0, x, yy, r * 2.4); gr.addColorStop(0, "rgba(210,60,50,0.75)"); gr.addColorStop(0.5, "rgba(200,70,60,0.5)"); gr.addColorStop(1, "rgba(200,70,60,0)");
       g.fillStyle = gr; g.beginPath(); g.arc(x, yy, r * 2.4, 0, 7); g.fill();
       if (R() < 0.6) { g.fillStyle = "rgba(255,250,220,0.95)"; g.beginPath(); g.arc(x, yy - r * 0.2, r * 0.45, 0, 7); g.fill(); } }
     g.fillStyle = "rgba(255,255,235,0.16)"; g.beginPath(); g.ellipse(X(0), Y(0.55), HW * 0.06, HH * 0.02, 0, 0, 7); g.fill();

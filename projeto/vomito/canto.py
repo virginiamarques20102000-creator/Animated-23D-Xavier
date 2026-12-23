@@ -48,14 +48,15 @@ def trechos(f0, x):
 
 # notas por trecho com voz; ("*", nota, segundos, nota_final) estica aquele trecho
 MELODIA = {
-    "s1": [C3, E3, G3, E3, G3, A3, G3, A3, ("*", C4, 0.9, A3)],      # E-se-o | Ke | vin | vo | mi | tas | se | no | MAAAR? (sobe = pergunta)
+    "s1": [C3, E3, G3, E3, G3, A3, G3, E3, G3, A3, C4, A3, G3, E3, G3, A3, G3, ("*", C4, 1.0, A3)],   # E|se|o|Ke|vin|vo|mi|tas|se|no|O|ce|a|no|A|tlân|ti|COOO
     "s2": [E3, G3, A3, G3, E3, G3, A3, ("*", C4, 0.8, A3)],          # O | mar | é | an | ti | á | ci | DOOO!
     "s3": [C3, E3, G3, E3, G3, ("*", C4, 0.9, A3)],                  # La | va-a | bo | ca | Ke | VIIIN!
 }
 
 
 # sílabas marcadas à mão (s) quando a separação automática erra; s1: Man|ga|com|lei|te... ma|TA?
-SILABAS = {"s1": [(0.06, 0.31), (0.36, 0.52), (0.52, 0.78), (0.78, 0.91), (0.91, 1.04), (1.12, 1.34), (1.34, 1.48), (1.48, 1.6), (1.6, 1.95)],
+SILABAS = {"s1": [(0.16, 0.28), (0.28, 0.48), (0.48, 0.68), (0.78, 0.98), (0.98, 1.18), (1.18, 1.32), (1.32, 1.47), (1.5, 1.86), (1.86, 1.96), (1.96, 2.1),
+                  (2.1, 2.22), (2.22, 2.38), (2.38, 2.52), (2.52, 2.72), (2.82, 2.93), (2.93, 3.07), (3.07, 3.2), (3.2, 3.46)],   # "E se o Kevin vomitasse no Oceano Atlântico?" (Fish, 2ª gravação)
            "s2": [(0.08, 0.2), (0.2, 0.5), (0.5, 0.8), (1.02, 1.22), (1.26, 1.5), (1.52, 1.98), (1.98, 2.1), (2.1, 2.32)],
            "s3": [(0.06, 0.28), (0.3, 0.44), (0.44, 0.64), (0.7, 0.82), (0.84, 1.01), (1.02, 1.28)]}
 
@@ -79,8 +80,8 @@ def canta(fid, x):
         if isinstance(nt, tuple):
             _, nota, dur, nf = nt
             vv = [i for i in range(a, b) if f0[i] > 0]
-            if len(vv) < 4:   # sílaba sem voz: usa o trecho com voz mais próximo antes dela
-                vv = [i for i in range(max(0, a - 60), b) if f0[i] > 0][-12:]
+            if len(vv) < 12:  # sílaba sussurrada (o Fish solta o "co" final sem voz): usa o núcleo de energia da PRÓPRIA sílaba e força voz nela
+                ee0 = np.array([np.sqrt(np.mean(x[i * hop:(i + 1) * hop] ** 2)) for i in range(a, b)]); vv = [a + i for i in range(b - a) if ee0[i] > 0.4 * ee0.max()]
             # estica só o MIOLO forte da vogal (o rabo que já está sumindo soa como frase cortada)
             ee = np.array([np.sqrt(np.mean(x[i * hop:(i + 1) * hop] ** 2)) for i in vv]); fortes = [i for i, e in zip(vv, ee) if e > 0.6 * ee.max()]
             if len(fortes) >= 6: vv = fortes
@@ -95,8 +96,20 @@ def canta(fid, x):
     idx += list(range(ant, len(f0))); notas += [0.0] * (len(f0) - ant); forca += [0] * (len(f0) - ant)
     idx = np.array(idx); notas = np.array(notas); forca = np.array(forca)
     f = np.where((f0[idx] > 0) | (forca == 1), notas, 0.0); f = np.where(notas > 0, f, 0.0)
-    ap2 = ap[idx].copy(); ap2[forca == 1] = np.minimum(ap2[forca == 1], np.median(ap[f0 > 0], axis=0))   # vogal esticada sempre "cantada"
+    # portamento: troca de nota suave (35 ms) dentro de cada trecho com voz — sem degrau/estalo entre notas
+    v = f > 0; lf = np.log(np.where(v, f, 1.0)); w = 7; out = lf.copy()
+    for i in np.where(v)[0]:
+        a0, b0 = max(0, i - w), min(len(f), i + w + 1); m = v[a0:b0]; out[i] = lf[a0:b0][m].mean()
+    f = np.where(v, np.exp(out), 0.0)
+    ap2 = ap[idx].copy(); ap2[forca == 1] = np.minimum(ap2[forca == 1], np.median(ap[f0 > 0], axis=0) * 0.6)   # vogal esticada sempre "cantada"
     y = aplica_efeito("coral", f, np.ascontiguousarray(sp[idx]), np.ascontiguousarray(ap2), forca, SR, FP)
+    # volume CONSTANTE na vogal esticada (sem tremer/sumir): ganho suave puxando o envelope pra mediana
+    h = np.where(forca == 1)[0]
+    if len(h):
+        a0, b0 = int(h[0] * FP / 1000 * SR), min(len(y), int((h[-1] + 1) * FP / 1000 * SR))
+        from scipy.ndimage import uniform_filter1d
+        env = np.sqrt(uniform_filter1d(y ** 2, int(0.05 * SR)) + 1e-9); alvo = np.median(env[a0:b0])
+        g = np.ones(len(y)); g[a0:b0] = np.clip(alvo / env[a0:b0], 0.6, 2.5); g = uniform_filter1d(g, int(0.06 * SR)); y = y * g
     return y, len(seg)
 
 
