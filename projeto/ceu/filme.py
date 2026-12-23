@@ -42,7 +42,7 @@ class Filme:
         c = f.cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); S.collection.objects.link(c); S.camera = c; c.data.sensor_fit = "HORIZONTAL"; c.data.sensor_width = 24; c.data.dof.use_dof = True; c.data.clip_end = 800; c.data.clip_start = .03
         al = f.reb = bpy.data.objects.new("rebate", bpy.data.lights.new("rebate", "AREA")); al.data.size = 3.5; al.data.color = (1, .80, .88); al.visible_glossy = False; S.collection.objects.link(al)
         chao_ = bpy.data.materials["asfalto"].node_tree.nodes; f.onda = chao_["onda"]; f.agua = next(l.from_node for l in bpy.data.materials["asfalto"].node_tree.links if l.to_socket.name == "IOR").inputs[3]; f.pis = (chao_["pisada"], chao_["pisada_t"], chao_["pisada_f"])
-        S.render.engine = "CYCLES"; y = S.cycles; y.use_adaptive_sampling = False; y.use_denoising = True; y.max_bounces = 5; y.diffuse_bounces = 2; y.glossy_bounces = 3; y.transparent_max_bounces = 10; y.sample_clamp_indirect = 5; y.caustics_reflective = False; y.use_light_tree = False
+        S.render.engine = "CYCLES"; y = S.cycles; y.use_adaptive_sampling = False; y.use_denoising = True; y.denoising_prefilter = "NONE"; y.max_bounces = 5; y.diffuse_bounces = 2; y.glossy_bounces = 3; y.transparent_max_bounces = 10; y.sample_clamp_indirect = 5; y.caustics_reflective = False; y.use_light_tree = False
         S.view_settings.view_transform = "AgX"; S.view_settings.look = "AgX - Medium High Contrast"; S.view_settings.exposure = .8; S.render.threads_mode = "FIXED"; S.render.threads = int(os.environ.get("NT", 4)); S.render.use_persistent_data = True; print("T monta", time.time() - carr, flush=True)
     # --- ferramentas de cena
     def tecido(f, n, x):
@@ -125,7 +125,7 @@ class Filme:
             x = (-1.7, 1.2, -.4, 2.0, -2.4, .6, -1.2, 1.6, 0, 2.6, -2)[i]; yz = 22.4 + (0, .5, 1.6, 2, 2.4, 3.2, 3.6, 4.4, 5, 5.6, 6)[i] - v * .93 * t; ph = v * .93 * t / f.passo["Sprint_Loop"] + G.random(); f.zumbi(z, (x, yz, 0), .05 * math.sin(i), "Sprint_Loop", ph, (-.25, .1 * math.sin(i), .25 * (-1) ** i), (("Zombie_Walk_Fwd_Loop", ph, .55),))
         f.camera((.35, y - 3.0, 1.05), (-.25, y + 1.2, 1.12), 27, (-.35, y, 1.2), 4, .045, t * 2.2, 9); f.luz((-2.2, y - 3.4, 3.2), (-.3, y, 1.1), 230)
     def c_fim(f, t, D, T, vw):
-        f.ator("fim", t, (.42, .45, 0), .03); tz = t - 1.2; z = f.Z[0]; an = max(0, min(tz, 2.6)); y = 4.2 - .98 * an - .55 * sv(5.15, 5.7, t); f.zumbi(z, (-.33, y, 0), .10, "Zombie_Walk_Fwd_Loop", .98 * an / f.passo_z + .3 + .02 * math.sin(t), (.10 - .25 * sv(3.9, 4.6, t), .15 * sv(3.9, 4.6, t), .30 * sv(3.7, 4.3, t)), (("Zombie_Idle_Loop", t * .5, 6 * sv(2.4, 2.8, tz)), ("Zombie_Scratch", min(.6, max(0, t - 5.0) * 24 / 43), 40 * sv(5.0, 5.25, t))))
+        f.ator("fim", t, (.42, .45, 0), .03); tz = t - 1.2; z = f.Z[0]; an = max(0, min(tz, 3.2)); y = 4.2 - .98 * an - .42 * sv(5.2, 5.6, t); f.zumbi(z, (-.33, y, 0), .10, "Zombie_Walk_Fwd_Loop", .98 * an / f.passo_z + .3 + .02 * math.sin(t), (.05 + .42 * sv(3.9, 4.6, t), .10 * sv(3.9, 4.6, t), .34 * sv(3.9, 4.5, t)), (("Zombie_Idle_Loop", t * .5, 2.2 * sv(3.0, 3.4, tz) * (1 - .8 * sv(5.1, 5.4, t))),))
         e = sv(0, 2.4, t); f.pisada((-.33, .2), t - 3.35, .55 * math.exp(-max(0, t - 3.35) * .7)); e2 = sv(2.0, 4.9, t); f.agua.default_value = 2.05; f.camera((-.10, -3.95 + .40 * e, 1.62), (.12 - .07 * e2, -1.30 - .62 * e + .26 * e2, .02), 25 + 5 * e + 17 * e2, 5.6, 5.6, .012, t, 10, math.pi * sv(2.2, 4.5, t)); f.luz((-2.6, -3.8, 3.4), (.0, .8, 1.2), 620)
 
 if __name__ == "__main__":
