@@ -1,0 +1,140 @@
+[
+ {
+  "id": "a1",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "Tá vendo isso? São trezentos motoboys na porta de uma cliente. Por causa de quatro números."
+ },
+ {
+  "id": "a2",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "Meu dia começou normal. Seis da manhã, cinquenta graus."
+ },
+ {
+  "id": "a3",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "Sentei no banco, e fritei."
+ },
+ {
+  "id": "s1",
+  "tipo": "cantado",
+  "voz": "PT",
+  "texto": "Cinquenta graus no Rio de Janeiro!"
+ },
+ {
+  "id": "a4",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "Primeira corrida: uma geladeira. Com a sogra do cara dentro."
+ },
+ {
+  "id": "x1",
+  "tipo": "normal",
+  "voz": "NEIDE",
+  "texto": "Fecha essa porta, menino!"
+ },
+ {
+  "id": "a5",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "Na Lagoa, parei pra uma capivara. Ela nem agradeceu."
+ },
+ {
+  "id": "a6",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "Aí subiu um passageiro, suando frio."
+ },
+ {
+  "id": "p1",
+  "tipo": "normal",
+  "voz": "VALDO",
+  "texto": "Moço... acelera. Pelo amor de Deus."
+ },
+ {
+  "id": "a7",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "Eu acelerei. Só que tinha um quebra-mola."
+ },
+ {
+  "id": "p2",
+  "tipo": "normal",
+  "voz": "VALDO",
+  "texto": "Moço... não precisa mais correr."
+ },
+ {
+  "id": "a8",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "Fiquei sem banco, sem olfato, e sem gorjeta."
+ },
+ {
+  "id": "a9",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "Fui fazer uma entrega. Cheguei na porta, e pedi o código."
+ },
+ {
+  "id": "c1",
+  "tipo": "normal",
+  "voz": "NEIDE",
+  "texto": "Que código? Não vou dar código nenhum!"
+ },
+ {
+  "id": "a10",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "Pegou o lanche, e bateu a porta na minha cara."
+ },
+ {
+  "id": "a11",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "Sem código, eu não recebo. Mandei um áudio no grupo."
+ },
+ {
+  "id": "s2",
+  "tipo": "cantado",
+  "voz": "PT",
+  "texto": "Cadê o código? Passa o código, dona!"
+ },
+ {
+  "id": "a12",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "Aí voou pedra no telhado, na janela, na caixa d'água."
+ },
+ {
+  "id": "s3",
+  "tipo": "cantado",
+  "voz": "PT",
+  "texto": "Cadê o código? Passa o código, dona!"
+ },
+ {
+  "id": "c2",
+  "tipo": "normal",
+  "voz": "NEIDE",
+  "texto": "Tá bom! É sete, dois, quatro, um!"
+ },
+ {
+  "id": "a13",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "Digitei, e deu errado. Era a casa do lado."
+ },
+ {
+  "id": "p3",
+  "tipo": "normal",
+  "voz": "VALDO",
+  "texto": "Moço! Tá livre?"
+ },
+ {
+  "id": "a14",
+  "tipo": "normal",
+  "voz": "CRIA",
+  "texto": "Não!"
+ }
+]
