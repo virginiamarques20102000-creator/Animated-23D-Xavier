@@ -25,7 +25,7 @@ class Corpo(Boneco):
     def desenha(s,W,H,x,y,e,giro=0.,solo=None): s.p['cabeca'].esc=e;return Boneco.desenha(s,W,H,x,y,e,giro)
 def _im(n): return cv2.imread(A6+n+'.png')
 def homem():
-    im=_im('corpo_h2');al=recorta(im,[(10,10),(750,10),(10,1000),(750,1000),(384,1200),(384,1000)],14);AX=757;S=lambda P:[(AX-x,y) for x,y in P];cam_=tuple(int(v) for v in im[580,300]);cal=tuple(int(v) for v in im[1000,250]);pele=tuple(int(v) for v in im[600,60])
+    im=_im('corpo_h2');cl=cv2.GaussianBlur(np.clip((im.min(2).astype(np.float32)-165)/25,0,1),(0,0),1)[...,None];al0=im;im=np.clip(im*(1-cl)+im*np.array([.80,.83,.85])*cl,0,255).astype(np.uint8);al=recorta(al0,[(10,10),(750,10),(10,1000),(750,1000),(384,1200),(384,1000)],14);AX=757;S=lambda P:[(AX-x,y) for x,y in P];cam_=tuple(int(v) for v in im[580,300]);cal=tuple(int(v) for v in im[1000,250]);pele=tuple(int(v) for v in im[600,60])
     # tronco: camisa sem os braços
     t=im.copy();poli(t,[(250,120),(510,120),(470,250),(384,350),(290,250)],pele);lado=[(256,150),(196,178),(168,240),(162,330),(158,420),(130,500),(121,560),(122,610),(140,662)];b=[(140,662),(190,696),(260,712),(384,722)];L=curva(lado+b[1:]);R=np.array(S(L));f=np.zeros(al.shape,np.uint8);poli(f,np.vstack([L,R[::-1],[(470,128),(290,128)]]),(255,))
     poli(t,[(150,200),(200,190),(196,470),(120,520),(120,430)],cam_);poli(t,S([(150,200),(200,190),(196,470),(120,520),(120,430)]),cam_)
@@ -43,7 +43,7 @@ def homem():
     b=Corpo(im,al,J,P,abre=.12,barriga=((384,600),170,120),fonte={'tronco':(t,fl(f)),'braco.R':(bi,ba),'braco.L':(mira(bi,AX),mira(ba,AX)),'perna.R':(pi,pa),'perna.L':(pi,pa)},larg=60)
     b.p['cabeca']=Cabeca('homem',[(1536,0),(0,0),(0,880),(300,880),(330,1330),(330,1560),(370,1760),(470,1960),(660,2060),(860,2130),(1040,2110),(1210,2010),(1390,1960),(1440,1800),(1500,1500),(1536,1100)],(900,1700),(384,228),.158);return b
 def exu():
-    im=_im('corpo_e1');al=recorta(im,[(10,10),(750,10),(20,900),(750,900),(20,1330),(750,1330),(382,1090)],14);AX=800;S=lambda P:[(AX-x,y) for x,y in P];cas=tuple(int(v) for v in im[760,250]);cas2=tuple(int(v) for v in im[420,300]);cal=(44,38,40)
+    im=_im('corpo_e1');al=recorta(im,[(10,10),(750,10),(20,900),(750,900),(20,1330),(750,1330),(382,1090)],14);AX=800;S=lambda P:[(AX-x,y) for x,y in P];cas=tuple(int(v) for v in im[760,250]);cas2=tuple(int(v) for v in im[420,300]);cal=(30,25,28)
     t=im.copy();f=np.zeros(al.shape,np.uint8)
     poli(t,[(446,470),(520,440),(560,440),(560,640),(456,640),(440,560)],cas);poli(t,[(430,480),(446,470),(446,560),(420,556)],tuple(int(v) for v in im[450,400]));poli(t,[(340,540),(456,540),(456,640),(340,640)],cal);poli(t,[(350,500),(446,500),(440,552),(420,556),(400,528),(386,564),(352,552)],tuple(int(v) for v in im[450,400]));linha(t,[(350,552),(386,564),(400,530),(420,556),(442,550)],5)
     e_=curva([(262,262),(280,300),(280,420),(278,520),(276,640)]);d_=curva([(520,262),(508,300),(508,420),(514,520),(520,640)]);poli(t,np.vstack([d_,[(620,640),(620,240),(520,250)]]),cas2);linha(t,curva([(446,300),(444,420),(452,520),(460,640)]),6);linha(t,curva([(348,300),(352,420),(344,520),(340,640)]),6)
@@ -56,7 +56,7 @@ def exu():
     # forro escuro atrás
     c1=np.zeros_like(im);c1[:]=(40,24,40);ca=np.zeros_like(f);V=curva([(290,540),(262,800),(250,960)]).tolist()+[(540,950)]+curva([(540,950),(530,800),(506,540)]).tolist();poli(ca,V,(255,));linha(c1,V,8)
     # pernas
-    pi=im.copy();poli(pi,[(322,540),(396,540),(390,900),(300,900)],cal);poli(pi,[(388,540),(474,540),(470,900),(388,900)],(22,18,20));m1=np.zeros_like(f);m2=np.zeros_like(f)
+    pi=im.copy();poli(pi,[(322,540),(396,540),(390,900),(300,900)],cal);poli(pi,[(388,540),(474,540),(470,900),(388,900)],(24,20,23));esc_=((im.max(2)<96)&(np.mgrid[0:1344,0:768][0]>600)).astype(np.float32);esc_=cv2.GaussianBlur(esc_,(0,0),1)[...,None];pi=np.ascontiguousarray((pi*(1-esc_)+im*esc_).astype(np.uint8));m1=np.zeros_like(f);m2=np.zeros_like(f)
     LR=curva([(322,560),(306,760),(296,900),(290,1040),(284,1140),(278,1200)]).tolist()+[(282,1240),(228,1290),(232,1316),(322,1312),(334,1286),(356,1280)]+curva([(356,1280),(358,1180),(370,1020),(384,880),(392,740),(396,560)]).tolist();LL=curva([(476,560),(472,760),(470,900),(462,1050),(454,1160)]).tolist()+[(452,1200),(470,1230),(518,1262),(516,1286),(440,1286),(372,1270)]+curva([(372,1270),(372,1180),(384,1050),(392,900),(388,740),(384,560)]).tolist()
     for M_,Q in((m1,LR),(m2,LL)): poli(M_,Q,(255,));linha(pi,Q,6)
     BR=curva([(286,240),(248,262),(222,340),(216,390),(180,460),(174,560),(168,660),(172,680),(134,760),(116,830),(140,858),(176,830),(192,770),(238,772),(236,740),(222,680),(228,640),(238,560),(252,510),(282,430),(290,330)]).tolist();bi=im.copy();ba=np.zeros_like(f);poli(ba,BR,(255,));poli(bi,[(172,765),(196,752),(196,860),(170,860)],tuple(int(v) for v in im[720,190]));linha(bi,curva([(284,300),(280,430),(254,506),(238,560),(228,640)]),6);ba=fl(ba)*np.maximum(al,(np.mgrid[0:1344,0:768][0]<660)*1.)
