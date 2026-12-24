@@ -74,22 +74,34 @@ def mat_img(nome, dif, nor=None, tipo="roupa", sangue=.6, tom=(1, 1, 1), brilho=
         ro = R(no(14, 4, .5, 2), .35, .7, .28, .6)
     elif tipo == "roupa":
         c = X(1.0, c, tom, "MULTIPLY"); c = X(R(no(5), .42, .72, 0, .85), c, (.035, .028, .022)); c = X(R(no(3.4, 9, .72, 7), .62 - .1 * sangue, .74 - .1 * sangue, 0, .93), c, (.075, .006, .006)); ro = .72
+    elif tipo == "viva":
+        c = X(1.0, c, tom, "MULTIPLY"); c = X(R(no(3.5), .5, .8, 0, .18), c, (.55, .16, .12)); ro = .46; h = no(140, 5, .6); p.inputs["Subsurface Weight"].default_value = .12; p.inputs["Subsurface Radius"].default_value = (.01, .004, .002)
+    elif tipo == "limpa": c = X(1.0, c, tom, "MULTIPLY"); ro = .7
     if tipo == "cabelo": c = X(1.0, c, tom, "MULTIPLY"); ro = .42
     L(c, p.inputs["Base Color"]); (L(ro, p.inputs["Roughness"]) if not isinstance(ro, (int, float)) else setattr(p.inputs["Roughness"], "default_value", ro))
-    if tipo in ("roupa", "cabelo"): al = N("ShaderNodeMath"); al.operation = "GREATER_THAN"; al.inputs[1].default_value = .4; L(t.outputs[1], al.inputs[0]); L((al if tipo == "roupa" else t).outputs[0 if tipo == "roupa" else 1], p.inputs["Alpha"])
+    if tipo in ("roupa", "limpa", "cabelo"): al = N("ShaderNodeMath"); al.operation = "GREATER_THAN"; al.inputs[1].default_value = .4; L(t.outputs[1], al.inputs[0]); L((al if tipo != "cabelo" else t).outputs[0 if tipo != "cabelo" else 1], p.inputs["Alpha"])
     if nor: tn = N("ShaderNodeTexImage"); tn.image = img(nor, True); nm = N("ShaderNodeNormalMap"); nm.inputs[0].default_value = 1.6; L(tn.outputs[0], nm.inputs[1]); L(nm.outputs[0], p.inputs["Normal"])
     if h is not None: b = N("ShaderNodeBump"); b.inputs["Strength"].default_value = .35; b.inputs["Distance"].default_value = .004; L(h, b.inputs["Height"]); L(b.outputs[0], p.inputs["Normal"])
     return m
 
+def mat_olho(nome, cor):
+    """Olho de verdade; o nó 'acende' leva do normal ao brilho do céu."""
+    m = bpy.data.materials.new("olho_" + nome); m.use_nodes = True; nt = m.node_tree; N = nt.nodes.new; L = nt.links.new; p = nt.nodes["Principled BSDF"]; t = N("ShaderNodeTexImage"); t.image = img(MHD + f"proxies/eyes/HighPolyEyes/textures/{cor}_eye.png"); L(t.outputs[0], p.inputs["Base Color"]); p.inputs["Roughness"].default_value = .08; p.inputs["Emission Color"].default_value = (1, .16, .62, 1)
+    v = N("ShaderNodeValue"); v.name = "acende"; v.outputs[0].default_value = 0; L(v.outputs[0], p.inputs["Emission Strength"]); al = N("ShaderNodeMath"); al.operation = "GREATER_THAN"; al.inputs[1].default_value = .4; L(t.outputs[1], al.inputs[0]); L(al.outputs[0], p.inputs["Alpha"]); return m
+
 class Zumbi:
-    def __init__(s, nome, genero="male", idade="young", etnia="caucasian", pele=None, roupas=(), cabelo=None, tom=(.80, .88, .74), tomr=(1, 1, 1), magro=.7, altura=1.0, sangue=.6, boca=.75):
-        s.r = Rig(nome, lambda n: altura if n != "DEF-head" else 1.0); s.nome = nome; s.obs = []; P = s.r.P
+    def __init__(s, nome, genero="male", idade="young", etnia="caucasian", pele=None, roupas=(), cabelo=None, tom=(.80, .88, .74), tomr=(1, 1, 1), magro=.7, altura=1.0, sangue=.6, boca=.75, vivo=False, olho="brown", sobr="eyebrow010"):
+        s.vivo = vivo; s.r = Rig(nome, lambda n: altura if n != "DEF-head" else 1.0); s.nome = nome; s.obs = []; P = s.r.P
         B = J("models/human_full_size.json"); V = np.array(B["vertices"], float).reshape(-1, 3); j = B["metadata"]["joint_pos_idxs"]
         alvo(V, f"macrodetails/{etnia}-{genero}-{idade}", 1); u = f"macrodetails/universal-{genero}-{idade}-averagemuscle-"; alvo(V, u + "averageweight", 1 - magro); alvo(V, u + "minweight", magro)
         ex = f"expression/units/{etnia}/"
-        for n, k in (("cheek/l-cheek-volume-decr", .9), ("cheek/r-cheek-volume-decr", .9), ("cheek/l-cheek-bones-incr", .6), ("cheek/r-cheek-bones-incr", .6), (ex + "mouth-open", boca), (ex + "eyebrows-left-down", .7), (ex + "eyebrows-right-down", .6), (ex + "eye-left-opened-up", .5), (ex + "eye-right-opened-up", .3), (ex + "nose-left-elevation", .6), (ex + "mouth-retraction", .5)):
+        for n, k in () if vivo else (("cheek/l-cheek-volume-decr", .9), ("cheek/r-cheek-volume-decr", .9), ("cheek/l-cheek-bones-incr", .6), ("cheek/r-cheek-bones-incr", .6), (ex + "mouth-open", boca), (ex + "eyebrows-left-down", .7), (ex + "eyebrows-right-down", .6), (ex + "eye-left-opened-up", .5), (ex + "eye-right-opened-up", .3), (ex + "nose-left-elevation", .6), (ex + "mouth-retraction", .5)):
             try: alvo(V, n, k)
             except KeyError: print("sem alvo", n)
+        s.alt = {}
+        if vivo:   # expressões que ligam e desligam durante a cena
+            for q, L_ in dict(sorriso=(("mouth-corner-puller", 1.25), ("mouth-retraction", .55), ("mouth-parling", .55), ("mouth-upward-retraction", .35), ("eye-left-opened-up", .9), ("eye-right-opened-up", .9)), espanto=(("mouth-open", .28), ("eye-left-opened-up", .9), ("eye-right-opened-up", .9), ("eyebrows-left-up", .7), ("eyebrows-right-up", .7), ("eyebrows-left-inner-up", .5), ("eyebrows-right-inner-up", .5)), pisca=(("eye-left-closure", 1), ("eye-right-closure", 1))).items():
+                s.alt[q] = V.copy(); [alvo(s.alt[q], ex + n, k) for n, k in L_]
         PT = {k: V[i].mean(0) for k, i in j.items()}; bn = [osso(b["name"]) for b in B["bones"]]
         # transforma cada osso: junta de lá -> junta de cá
         G = lambda q: np.array((q[0], -q[2], q[1])) * .1; X = {}
@@ -112,20 +124,26 @@ class Zumbi:
         U /= np.maximum(U.sum(1, keepdims=True), 1e-6); s.X = X; s.U = U; s.V = V
         Q = np.stack([V[:, 0], -V[:, 2], V[:, 1]], 1) * .1; O = np.zeros_like(Q)
         for q, b in enumerate(nomes): M_, a, h = X[b]; O += U[:, q:q + 1] * ((Q - a) @ M_.T + h)
+        def leva_(V_):
+            Q_ = np.stack([V_[:, 0], -V_[:, 2], V_[:, 1]], 1) * .1; O_ = np.zeros_like(Q_)
+            for q, b in enumerate(nomes): M_, a, h = X[b]; O_ += U[:, q:q + 1] * ((Q_ - a) @ M_.T + h)
+            return O_
         s.O = O; F = faces(B); some = np.zeros(len(V), bool); vest = []
         for r_ in roupas:
             D = J(f"proxies/clothes/{r_}/{r_}.json"); vest.append((r_, D)); dv = np.array(D["metadata"]["deleteVerts"], bool); some[:len(dv)] |= dv
         corpo = [f for f in F if f[2] == 0 and not all(some[v] for v in f[0])]; uv = np.array(B["uvs"][0]).reshape(-1, 2)
-        o = s.malha("corpo", O, U, corpo, uv); hd = Vector(P["DEF-head"][0])
+        o = s.malha("corpo", O, U, corpo, uv, {q: leva_(v) for q, v in s.alt.items()}); hd = Vector(P["DEF-head"][0])
         bo = PT["oris05____head"] if "oris05____head" in PT else PT["jaw____tail"]; Mb = X["DEF-head"]; bo = (G(bo) - Mb[1]) @ Mb[0].T + Mb[2]; ol = [(G(PT[f"eye.{l}____head"]) - Mb[1]) @ Mb[0].T + Mb[2] for l in "LR"]; co = s.co
         s.boca = bo; s.olhos = ol
         for n, w in (("boca", np.clip(1.25 - np.linalg.norm((co - bo) * (1, .8, .62), axis=1) / .048, 0, 1)), ("olho", np.clip(1.2 - np.minimum(*[np.linalg.norm(co - e, axis=1) for e in ol]) / .030, 0, 1))): o.data.attributes.new(n, "FLOAT", "POINT").data.foreach_set("value", w.astype(np.float32))
         pele = pele or f"{'young' if idade == 'young' else 'old'}_{etnia}_{genero}"; import glob; dif = [f for f in sorted(glob.glob(MHD + f"skins/{pele}/textures/*diffuse*.png"))][0]
-        o.data.materials.append(mat_img("pele_" + nome, dif, tipo="pele", tom=tom)); m = o.modifiers.new("sub", "SUBSURF"); m.levels = m.render_levels = 1
+        o.data.materials.append(mat_img("pele_" + nome, dif, tipo="viva" if vivo else "pele", tom=tom)); m = o.modifiers.new("sub", "SUBSURF"); m.levels = m.render_levels = 1
         for r_, D in vest:
-            d = MHD + f"proxies/clothes/{r_}/"; mt = D["materials"][0]; s.prox(r_, D, mat_img(r_ + "_" + nome, d + mt["mapDiffuse"], d + mt["mapNormal"] if mt.get("mapNormal") else None, tom=tomr if "suit" in r_ else (.6, .6, .6), sangue=sangue))
+            d = MHD + f"proxies/clothes/{r_}/"; mt = D["materials"][0]; s.prox(r_, D, mat_img(r_ + "_" + nome, d + mt["mapDiffuse"], d + mt["mapNormal"] if mt.get("mapNormal") else None, tom=tomr if "suit" in r_ else (.6, .6, .6), sangue=sangue, tipo="limpa" if vivo else "roupa"))
         if cabelo: D = J(f"proxies/hair/{cabelo}/{cabelo}.json"); s.prox("cabelo", D, mat_img("cab_" + nome, MHD + f"proxies/hair/{cabelo}/" + D["materials"][0]["mapDiffuse"], tipo="cabelo", tom=(.55, .5, .45)))
-        me = bpy.data.materials.get("olho_z")
+        if vivo:
+            for pasta, n in (("eyebrows", sobr), ("eyelashes", "Eyelashes01")): D = J(f"proxies/{pasta}/{n}/{n}.json"); s.prox(n, D, mat_img(n + nome, MHD + f"proxies/{pasta}/{n}/" + D["materials"][0]["mapDiffuse"], tipo="cabelo", tom=(.35, .25, .2)))
+        me = bpy.data.materials.get("olho_z") if not vivo else mat_olho(nome, olho)
         if not me:  # olhos com a luz do céu dentro
             me = bpy.data.materials.new("olho_z"); me.use_nodes = True; p = me.node_tree.nodes["Principled BSDF"]; p.inputs["Base Color"].default_value = (.35, .10, .25, 1); p.inputs["Roughness"].default_value = .12; p.inputs["Emission Color"].default_value = (1, .16, .62, 1); p.inputs["Emission Strength"].default_value = 7
         s.prox("olhos", J("proxies/eyes/HighPolyEyes/HighPolyEyes.json"), me)
@@ -133,19 +151,28 @@ class Zumbi:
         if not md: md = bpy.data.materials.new("dente_z"); md.use_nodes = True; p = md.node_tree.nodes["Principled BSDF"]; p.inputs["Base Color"].default_value = (.42, .30, .16, 1); p.inputs["Roughness"].default_value = .25
         try: s.prox("dentes", J("proxies/teeth/Teeth_Base/Teeth_Base.json"), md)
         except FileNotFoundError as e: print("sem dentes", e)
-    def malha(s, n, O, U, F, uv):
+    def malha(s, n, O, U, F, uv, alt={}):
         us = sorted({v for f in F for v in f[0]}); mp = {v: i for i, v in enumerate(us)}; me = bpy.data.meshes.new(n); s.co = co = O[us]; me.from_pydata(co.tolist(), [], [[mp[v] for v in f[0]] for f in F]); l = me.uv_layers.new(name="uv"); l.data.foreach_set("uv", np.array([uv[i] for f in F for i in f[1]], np.float32).ravel()); o = bpy.data.objects.new(f"{s.nome}_{n}", me); C.collection.objects.link(o); liso(o); repouso(o); W = U[us]
         for q, b in enumerate(s.nomes):
             g = o.vertex_groups.new(name=b)
             for i in np.nonzero(W[:, q] > .01)[0]: g.add([int(i)], float(W[i, q]), "REPLACE")
+        for q, O_ in alt.items():
+            if not o.data.shape_keys: o.shape_key_add(name="Basis")
+            kb = o.shape_key_add(name=q, from_mix=False); kb.data.foreach_set("co", O_[us].astype(np.float32).ravel()); kb.value = 0
         o.parent = s.r.o; m = o.modifiers.new("arm", "ARMATURE"); m.object = s.r.o; s.obs.append(o); return o
+    def cara(s, **k):
+        for o in s.obs:
+            if o.data.shape_keys:
+                for n, v in k.items(): o.data.shape_keys.key_blocks[n].value = v
     def prox(s, n, D, mat):
         r_ = np.array(D["ref_vIdxs"]); w = np.array(D["weights"], float); of = np.array(D["offsets"], float)
         if n in ("olhos", "dentes"): R_ = np.zeros((len(r_), len(s.nomes))); R_[:, s.nomes.index("DEF-head")] = 1
         else: R_ = (s.U[r_] * w[..., None]).sum(1); R_ = np.clip(R_, 0, None); R_ /= R_.sum(1, keepdims=True)
-        p = (s.V[r_] * w[..., None]).sum(1) + of; Q = np.stack([p[:, 0], -p[:, 2], p[:, 1]], 1) * .1; O = np.zeros_like(Q)
-        for q, b in enumerate(s.nomes): M_, a, h = s.X[b]; O += R_[:, q:q + 1] * ((Q - a) @ M_.T + h)
-        o = s.malha(n, O, R_, faces(D), np.array(D["uvs"][0]).reshape(-1, 2)); o.data.materials.append(mat); return o
+        def pos(V_):
+            p = (V_[r_] * w[..., None]).sum(1) + of; Q = np.stack([p[:, 0], -p[:, 2], p[:, 1]], 1) * .1; O = np.zeros_like(Q)
+            for q, b in enumerate(s.nomes): M_, a, h = s.X[b]; O += R_[:, q:q + 1] * ((Q - a) @ M_.T + h)
+            return O
+        O = pos(s.V); o = s.malha(n, O, R_, faces(D), np.array(D["uvs"][0]).reshape(-1, 2), {q: pos(v) for q, v in s.alt.items()} if n[:4].lower() == "eyel" or n[:4].lower() == "eyeb" else {}); o.data.materials.append(mat); return o
 
 def _copia(z, sub=False):
     """Outro zumbi igual, com esqueleto próprio."""
@@ -162,3 +189,28 @@ ELENCO = [dict(nome="z1", genero="male", idade="old", roupas=("male_elegantsuit0
           dict(nome="z2", genero="female", idade="young", roupas=("female_casualsuit02", "shoes02"), cabelo="bob02", tomr=(.95, .55, .25), tom=(.86, .84, .86), magro=.6, sangue=.7),
           dict(nome="z3", genero="male", idade="young", etnia="african", roupas=("male_casualsuit05", "shoes04"), cabelo="short01", tomr=(.9, .85, .55), tom=(.95, 1.0, .90), magro=.5),
           dict(nome="z4", genero="male", idade="young", etnia="asian", roupas=("male_casualsuit06", "shoes06"), cabelo="short03", tomr=(.75, .72, .62), tom=(.80, .92, .85), magro=.8, sangue=1.0)]
+
+VIVOS = [dict(nome="irma", genero="female", idade="young", roupas=("female_casualsuit01", "shoes02"), cabelo="ponytail01", tomr=(.8, .8, .9), tom=(1, .96, .92), magro=.35, vivo=True, olho="brown"),
+         dict(nome="ele", genero="male", idade="young", roupas=("male_casualsuit05", "shoes04"), cabelo="short01", tomr=(.6, .62, .7), tom=(.95, .88, .82), magro=.3, vivo=True),
+         dict(nome="v1", genero="male", idade="old", roupas=("male_elegantsuit01", "shoes03"), cabelo="short04", tomr=(.75, .78, .95), magro=.2, vivo=True, olho="grey"),
+         dict(nome="v2", genero="female", idade="young", etnia="african", roupas=("female_elegantsuit01", "shoes02"), cabelo="afro01", tomr=(.95, .45, .40), magro=.3, vivo=True),
+         dict(nome="v3", genero="male", idade="young", etnia="african", roupas=("male_worksuit01", "shoes06"), cabelo="short01", tomr=(.45, .75, .95), magro=.2, vivo=True),
+         dict(nome="v4", genero="female", idade="young", etnia="asian", roupas=("female_casualsuit02", "shoes02"), cabelo="ponytail01", tomr=(.95, .95, .55), magro=.4, vivo=True),
+         dict(nome="v5", genero="male", idade="young", etnia="asian", roupas=("male_casualsuit06", "shoes06"), cabelo="short03", tomr=(.95, .9, .85), magro=.3, vivo=True, olho="brownlight")]
+CAPA = {"irma": (.86, .50, .018), "ele": (.70, .10, .012)}
+def veste_capa(z, jaq):
+    """Capa de chuva com capuz (a mesma malha do sobrevivente) na cor da pessoa, presa ao esqueleto dela."""
+    o = jaq.copy(); o.data = jaq.data.copy(); C.collection.objects.link(o); o.name = z.nome + "_capa"; o.data.materials.clear(); o.data.materials.append(mat_foto("capa_" + z.nome, "denim_fabric_06", 3.5, CAPA[z.nome], rmin=.28, rmax=.62, sujo=.25, nor=.9))
+    for m in list(o.modifiers):
+        if m.type == "ARMATURE" or m.type == "CLOTH": o.modifiers.remove(m)
+    o.parent = z.r.o; m = o.modifiers.new("arm", "ARMATURE"); m.object = z.r.o; o.modifiers.move(len(o.modifiers) - 1, 0)
+    P = z.r.P; qz, zn, xh = P["DEF-hips"][0].z, P["DEF-neck"][0].z, abs(P["DEF-hand.L"][0].x)   # o que fica debaixo da capa não precisa existir
+    for q in z.obs:
+        if any(k in q.name for k in ("olhos", "dentes", "cabelo", "eye", "Eye", "shoes")): continue
+        bm = bmesh.new(); bm.from_mesh(q.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if qz - .19 < v.co.z < (zn - .05 if "corpo" in q.name else 9) and abs(v.co.x) < xh - .035], context="VERTS"); bm.to_mesh(q.data); bm.free()
+    z.obs.append(o); z.capa = o; return o
+
+def em_pe(z, x, pes=.13, bracos=.16, clip="Idle_Loop"):
+    """Pessoa parada de um jeito natural: pés mais juntos e braços soltos ao lado do corpo."""
+    z.r.pose((clip, x, 1))
+    for k, q in (("L", 1), ("R", -1)): z.r.gira("DEF-thigh." + k, (0, 1, 0), pes * q); z.r.gira("DEF-foot." + k, (0, 1, 0), -pes * q); z.r.gira("DEF-upper_arm." + k, (0, 1, 0), bracos * q)

@@ -33,7 +33,7 @@ class Filme:
         mg = bpy.data.materials.new("gota"); mg.use_nodes = True; p = mg.node_tree.nodes["Principled BSDF"]; p.inputs["Base Color"].default_value = (.10, .004, .006, 1); p.inputs["Roughness"].default_value = .1; bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2); g0 = bpy.context.object; g0.data.materials.append(mg); liso(g0); g0.hide_render = True; f.gotas = []
         for i in range(90): o = bpy.data.objects.new("gota", g0.data); S.collection.objects.link(o); f.gotas.append(o)
         # elenco
-        f.Z = [Zumbi(**e) for e in ELENCO]; carrega_ual2(); f.X = [f.Z[i % 4].copia() for i in range(10)]; f.passo_z = f.Z[0].r.passo("Zombie_Walk_Fwd_Loop"); print("passos", f.passo, f.passo_z)
+        f.elenco()
         with bpy.data.libraries.load(OUT0 + "/flut.blend") as (a, b2): b2.objects = list(a.objects)
         f.flut = []; G = random.Random(3)
         for d, el, az in ((13, 37, -.17), (19, 33, -.10), (26, 41, -.20), (34, 36, -.05), (44, 31, -.16), (52, 43, -.10), (60, 38, -.24), (30, 28.5, -.215)):
@@ -44,6 +44,7 @@ class Filme:
         chao_ = bpy.data.materials["asfalto"].node_tree.nodes; f.onda = chao_["onda"]; f.agua = next(l.from_node for l in bpy.data.materials["asfalto"].node_tree.links if l.to_socket.name == "IOR").inputs[3]; f.pis = (chao_["pisada"], chao_["pisada_t"], chao_["pisada_f"])
         S.render.engine = "CYCLES"; y = S.cycles; y.use_adaptive_sampling = False; y.use_denoising = True; y.denoising_prefilter = "NONE"; y.max_bounces = 5; y.diffuse_bounces = 2; y.glossy_bounces = 3; y.transparent_max_bounces = 10; y.sample_clamp_indirect = 5; y.caustics_reflective = False; y.use_light_tree = False
         S.view_settings.view_transform = "AgX"; S.view_settings.look = "AgX - Medium High Contrast"; S.view_settings.exposure = .8; S.render.threads_mode = "FIXED"; S.render.threads = int(os.environ.get("NT", 4)); S.render.use_persistent_data = True; print("T monta", time.time() - carr, flush=True)
+    def elenco(f): f.Z = [Zumbi(**e) for e in ELENCO]; carrega_ual2(); f.X = [f.Z[i % 4].copia() for i in range(10)]; f.passo_z = f.Z[0].r.passo("Zombie_Walk_Fwd_Loop"); print("passos", f.passo, f.passo_z)
     # --- ferramentas de cena
     def tecido(f, n, x):
         for k, o in (("jaq", f.s.jaq),):
