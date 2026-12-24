@@ -62,6 +62,9 @@ def sobrancelha(f,d,cx=730,cy=555,rx=330,ry=70):
     yy,xx=np.mgrid[:f.shape[0],:f.shape[1]].astype(np.float32);return cv2.remap(f,xx,yy+d*np.exp(-(((xx-cx)/rx)**4+((yy-cy)/ry)**2)),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
 def respira_(f,t,cy,amp=.012,v=2.2):
     yy,xx=np.mgrid[:f.shape[0],:f.shape[1]].astype(np.float32);k=amp*math.sin(t*v)*np.clip((yy-cy)/600,0,1);return cv2.remap(f,xx+(xx-f.shape[1]/2)*-k,yy+k*340,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+def vira(i,a,yaw,pit,c=(745,640),r=(330,640),nariz=(770,900),k=62):
+    """gira a cabeça desenhada com volume: o nariz anda mais que a orelha"""
+    yy,xx=np.mgrid[:i.shape[0],:i.shape[1]].astype(np.float32);d=np.sqrt(np.clip(1-((xx-c[0])/r[0])**2-((yy-c[1])/r[1])**2,0,1));d=d+.55*np.exp(-(((xx-nariz[0])/85)**2+((yy-nariz[1])/150)**2));d=cv2.GaussianBlur(d,(0,0),9);mx,my=(xx-yaw*k*d).astype(np.float32),(yy-pit*k*d).astype(np.float32);return cv2.remap(i,mx,my,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE),(cv2.remap(a,mx,my,cv2.INTER_LINEAR) if a is not None else None)
 def cabeca(i,a,ang,dx,dy,py,h=300):
     """gira a cabeça no pescoço (py) sem mexer o corpo"""
     yy,xx=np.mgrid[:i.shape[0],:i.shape[1]].astype(np.float32);w=1-np.clip((yy-(py-h))/h,0,1);w=w*w*(3-2*w);c,s=math.cos(ang),math.sin(ang);px=i.shape[1]/2;X=(xx-px-dx)*c+(yy-py-dy)*s+px;Y=-(xx-px-dx)*s+(yy-py-dy)*c+py;mx,my=(xx*(1-w)+X*w).astype(np.float32),(yy*(1-w)+Y*w).astype(np.float32);return cv2.remap(i,mx,my,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE),cv2.remap(a,mx,my,cv2.INTER_LINEAR)
@@ -73,7 +76,7 @@ def c_corredor(t,D,T):
     x=min(1,t/D);d=2.05*x**1.3;h=tremor(t,5);o=avanca(arte('corredor'),d,vp=(.53,.60),fundo=(.13,.23,.17),rot=.035*math.sin(t*1.1),desl=(h[0],h[1]+18*math.sin(t*7)*(1-x)),zoom=1.04)
     o=luzes(o,(1.12,.92,.80),(.86,.98,1.12),.6)*vela(T);o=raios(o,t,ROSA,.55,(-.12,-.1),1.0);o=raios(o,t+4,OURO,.40,(1.1,-.05),2.2);o=nevoa(o,t,(150,96,70),.55,.55,1.05);return poeira(o,t,(150,205,255),.7,50)
 def c_rei(t,D,T):
-    e=S(-.3,D,t);i=respira_(arte('rei'),t,1500,.014,2.3);h=tremor(t,3);o=tela(i,.505+.02*(1-e)+h[0]/1500,.20+.17*e+h[1]/2600,1.30-.36*e,-.045*(1-e))
+    e=S(-.3,D,t);i=respira_(arte('rei'),t,1500,.014,2.3);i=vira(i,None,.55*math.sin(t*.9+.5),.35*math.sin(t*2.3),c=(800,980),r=(420,780),nariz=(840,1200),k=58)[0];h=tremor(t,3);o=tela(i,.505+.02*(1-e)+h[0]/1500,.20+.17*e+h[1]/2600,1.30-.36*e,-.045*(1-e))
     o=luzes(o,(1.18,.80,.66),(.70,.88,1.10),.35,.45,.8)*vela(T,.06);o=raios(o,t,AZ,.62,(-.15,-.12),.98);return poeira(nevoa(o,t,(120,70,60),.35,.6,1.1),t,(170,205,255),.6)
 @lru_cache(None)
 def _vila():
@@ -85,17 +88,17 @@ def c_porta(t,D,T):
     e=S(-.25,D+.2,t);h=tremor(t,4);o=avanca(arte('costas'),.62*e,vp=(.5,.52),fundo=(.27,.36,.42),rot=.03*(1-e),desl=(h[0]+36*(1-e),h[1]),zoom=1.05);o=luzes(o,(1.10,.86,.78),(.74,.84,1.04),.9,.45,.8)*vela(T,.05);o=raios(o,t,OURO,.55,(.5,-.2),1.57,.6);o=nevoa(o,t,(110,60,70),.5,.55,1.05);return poeira(o,t,(150,200,255),.7)
 def c_pes(t,D,T):
     e=S(-.3,D+.3,t);o=tela(arte('pes'),.44+.12*e,E_['pes_y']-.02*e,E_['pes_e']*(1+.10*e),.05-.06*e);o=luzes(o,(1.12,.82,.66),(.62,.72,.92),.5,.5,.9)*vela(T,.05);o=raios(o,t,AZ,.6,(-.1,-.2),1.05);o=nevoa(o,t,(130,84,60),.55,.55,1.05);return poeira(o,t,(200,215,255),.6)
-def rosto(t,T,ab=0.,gx=0.,gy=0.,sob=0.,ang=0.,dy=0.,pis=0.,suor=False):
+def rosto(t,T,ab=0.,gx=0.,gy=0.,sob=0.,ang=0.,dy=0.,pis=0.,suor=False,yaw=0.,pit=0.):
     b=bon('samurai');i=olhos_sam(b.i,ab,gx,gy)
     if sob: i=sobrancelha(i,sob)
     if pis>.02:
         for P in(((548,640),(580,612),(640,622),(680,662),(640,688),(575,682)),((775,668),(812,622),(868,598),(912,600),(900,650),(830,690))): i=palpebra(i,P,pis,(120,132,232),6)
-    return cabeca(i,b.a,ang,0,dy,1330)
+    i,a=vira(i,b.a,yaw,pit);return cabeca(i,a,ang,0,dy,1330)
 def cena_rosto(o,t,T,i,a,x,y,e,rot=0.,q=(-1,-1),kb=1.):
     o=coloca(o,i,a,x,y,e,rot,.47,.30,luz=((.96,.84,.80),1.,1.05),borda=((120,190,255),1.05*kb,(26,-10)));return coloca_luz(o,t,T)
 def coloca_luz(o,t,T): return o
 def c_rosto(t,D,T):
-    e=S(-.25,1.25,t);e2=S(0,D,t);o=avanca(arte('corredor'),.5+.25*e2,vp=(.53,.60),fundo=(.13,.23,.17),foco=11,zoom=1.15,desl=(60-90*e2,0));o=luzes(o,(1.1,.84,.74),(.8,.9,1.05),.3);i,a=rosto(t,T,.30,-.5+1.1*S(.95,1.12,t)-1.0*S(1.9,2.05,t),0,4*bump(1.2,.3,t),.018*math.sin(t*1.2),6*math.sin(t*2.2),max(bump(.9,.05,t),bump(1.86,.05,t)));h=tremor(t,4)
+    e=S(-.25,1.25,t);e2=S(0,D,t);o=avanca(arte('corredor'),.5+.25*e2,vp=(.53,.60),fundo=(.13,.23,.17),foco=11,zoom=1.15,desl=(60-90*e2,0));o=luzes(o,(1.1,.84,.74),(.8,.9,1.05),.3);i,a=rosto(t,T,.30,-.5+1.1*S(.95,1.12,t)-1.0*S(1.9,2.05,t),0,4*bump(1.2,.3,t),.018*math.sin(t*1.2),6*math.sin(t*2.2),max(bump(.9,.05,t),bump(1.86,.05,t)),yaw=-.75+1.55*S(.88,1.25,t)-.9*S(1.8,2.15,t),pit=.25*(1-S(.2,.9,t))+.06*math.sin(t*2.2));h=tremor(t,4)
     o=coloca(o,i,a,W*.52+h[0]-30*e2,H*(.36-.25*(1-e))+h[1],.92+.13*e2,.03*(1-e2),.475,.29,luz=((1.0,.86,.80),1.,1.03),borda=((110,190,255),1.05,(28,-8)));o=luzes(o,(1.12,.90,.82),(.90,1.0,1.10),0)*vela(T,.04);o=raios(o,t,OURO,.45,(1.12,-.12),2.15);return poeira(nevoa(o,t,(110,70,60),.35,.6,1.1),t,(150,205,255),.7)
 def telha(o,y0,inc=0.,cor=(34,22,17)):
     """beiral do telhado em primeiro plano"""
@@ -157,7 +160,7 @@ def c_lua(t,D,T):
     if 0<v<.06: o=o*.4+140
     return chuva(o,T*.35,.8)
 def c_mira(t,D,T):
-    e=S(-.1,D,t);h=tremor(t,5);o=sala(.3,14,(-30+60*e,0),1.2);i,a=rosto(t,T,.22,.55,.1,-10,.02,4,0);o=coloca(o,i,a,W*.50+h[0]-26*e,H*.47+h[1],1.55+.20*e,-.03+.03*e,.475,.245,luz=((.98,.82,.78),1.,1.05),borda=((255,205,165),1.0,(-30,6)));o=luzes(o,(1.30,1.0,.90),(.66,.66,.78),0,.45,.6)
+    e=S(-.1,D,t);h=tremor(t,5);o=sala(.3,14,(-30+60*e,0),1.2);i,a=rosto(t,T,.22,.55-.9*S(.55,.68,t),.1,-10,.02,4,bump(.52,.05,t),yaw=.7-1.3*S(.5,.80,t),pit=.15);o=coloca(o,i,a,W*.50+h[0]-26*e,H*.47+h[1],1.55+.20*e,-.03+.03*e,.475,.245,luz=((.98,.82,.78),1.,1.05),borda=((255,205,165),1.0,(-30,6)));o=luzes(o,(1.30,1.0,.90),(.66,.66,.78),0,.45,.6)
     u=(t-.25)/.45
     if 0<u<1: yy=H*(-.1+1.2*u);o+=(np.exp(-((GY-yy+(GX-W/2)*.4)/46)**2)*.75)[...,None]*np.array([255,232,205],np.float32)
     return poeira(o,t,(190,210,255),.6)
@@ -174,7 +177,9 @@ def c_queda(t,D,T):
 def c_espada(t,D,T):
     # câmera lenta acompanhando a espada até quase o chão
     x=t/D;q=x**1.35;h=tremor(t,3);o=avanca(arte('chao'),.10+.25*x,vp=(.5,.47),fundo=(.22,.2,.17),foco=7-3*x,desl=(30*math.sin(t),260*(1-q)),zoom=1.22);o=luzes(o,(1.16,.86,.72),(.84,.88,1.0),.3)*vela(T,.04);an=math.pi/2-5.2*(1-q)**1.15;yy=H*(.10+.27*q)+h[1];L=930+60*x;rx=W*.5+h[0]-math.cos(an)*L*.32;ry=yy+(1-math.sin(an))*120
-    o=o*(1-.45*np.exp(-(((GX-W*.5)/(60+300*(1-q)))**2+((GY-H*.90)/(16+50*(1-q)))**2))[...,None]);o=lamina(o,rx,ry,an,L,True,.036,(t*.62)%1.0,0,1.0);o=raios(o,t,AZ,.55,(-.12,-.1),1.0);return poeira(o,t*.35,(180,210,255),.95,60,1.)
+    o=o*(1-.45*np.exp(-(((GX-W*.5)/(60+300*(1-q)))**2+((GY-H*.90)/(16+50*(1-q)))**2))[...,None]);o=lamina(o,rx,ry,an,L,True,.036,(t*.62)%1.0,0,1.0);u=(t-(D-.30))/.30
+    if u>0: b=bon('punho');px,py,pe_=E_['punho_p'];q=S(0,1,u)**1.6;o=chicote(coloca(o,b.i,b.a,W*(1.75-1.20*q),H*(.18+.22*q),pe_*1.05,E_.get('punho_r',0)+.5*(1-q),px,py,foco=3*(1-q),luz=((1.0,.84,.78),1.,1.04),borda=((130,195,255),.95,(18,-10))),26*(1-q)+4,.35)
+    o=raios(o,t,AZ,.55,(-.12,-.1),1.0);return poeira(o,t*.35,(180,210,255),.95,60,1.)
 def c_mao_lamina(t,D,T): return MAO(t,D,T)
 def MAO(t,D,T):
     e=S(-.05,D,t);im=max(0,1-t/.30);sx=16*im*math.sin(t*95);z=1+.10*e;o=avanca(arte('chao'),.38+.12*e,vp=(.5,.47),fundo=(.22,.2,.17),foco=5,desl=(sx,-10),zoom=1.22);o=luzes(o,(1.16,.86,.72),(.80,.84,.98),.3);b=bon('punho');yp=H*.40;ch=H*.895;pt=ch-34;x=W*.5+sx;o=o*(1-.6*np.exp(-(((GX-x)/70)**2+((GY-ch-6)/12)**2))[...,None])
@@ -189,21 +194,21 @@ def MAO(t,D,T):
     # câmera desce da mão para a ponta
     M=np.float32([[z*(1+.45*S(.9,2.6,t)),0,0],[0,z*(1+.45*S(.9,2.6,t)),0]]);cy=H*(.45+.27*S(.8,2.5,t));k=M[0,0];M[0,2]=W*.5-k*W*.5;M[1,2]=min(0,max(H-k*H,H*.52-k*cy));o=cv2.warpAffine(o,M,(W,H),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE);o=raios(o,t,AZ,.42,(-.12,-.1),1.0);return poeira(o,t*.4,(180,210,255),.8,50)
 def c_alivio(t,D,T):
-    e=S(-.2,D,t);h=tremor(t,4);o=sala(.25,12,(40-60*e,0),1.15);i,a=rosto(t,T,.35*(1-S(.1,.5,t)),0,.4,8*S(.1,.6,t),-.01,16*S(.2,.9,t)-8*(1-S(-.2,.2,t)),max(S(.15,.45,t)*(1-S(1.1,1.25,t)),0));o=coloca(o,i,a,W*.5+h[0],H*.40+h[1]+10*e,1.10-.06*e,.02,.475,.27,luz=((1.0,.86,.80),1.,1.03),borda=((255,205,170),1.0,(-26,6)));o=luzes(o,(1.22,.98,.88),(.86,.90,1.0),0)
+    e=S(-.2,D,t);h=tremor(t,4);o=sala(.25,12,(40-60*e,0),1.15);i,a=rosto(t,T,.35*(1-S(.1,.5,t)),0,.4,8*S(.1,.6,t),-.01,16*S(.2,.9,t)-8*(1-S(-.2,.2,t)),max(S(.15,.45,t)*(1-S(1.1,1.25,t)),0),yaw=.35-.5*S(.2,1.0,t)+.9*S(1.12,1.45,t),pit=-.35*(1-S(.3,.8,t))+.75*S(.35,1.1,t)-.5*S(1.1,1.4,t));o=coloca(o,i,a,W*.5+h[0],H*.40+h[1]+10*e,1.10-.06*e,.02,.475,.27,luz=((1.0,.86,.80),1.,1.03),borda=((255,205,170),1.0,(-26,6)));o=luzes(o,(1.22,.98,.88),(.86,.90,1.0),0)
     u=(t-.35)/1.1
     if 0<u<1: q=_N[0]*.6+.4*np.roll(_N[1],int(t*160),0);g=np.exp(-(((GX-W*(.50-.16*u))/(70+260*u))**2+((GY-H*(.60+.03*u))/(40+130*u))**2))*(1-u)*min(1,u*6)*(.6+1.1*q);o=o+(255-np.clip(o,0,255))*(g*.62)[...,None]*np.array([1,.94,.90],np.float32)
     return poeira(raios(o,t,AZ,.42,(-.1,-.1),1.02),t,(180,205,255),.6)
 def c_cama(t,D,T):
-    e=S(-.2,D+.2,t);h=tremor(t,4);i=respira_(arte('rei'),t,1500,.013,2.4);o=tela(i,.5+h[0]/1600,.40+.0*e+h[1]/2600,.72+.24*e,.03*(1-e),3.5*(1-S(.3,1.1,t)));o=luzes(o,(1.18,.80,.66),(.70,.84,1.08),.4,.45,.8)*vela(T,.06);o=raios(o,t,AZ,.62,(-.15,-.12),1.0);b=bon('samurai');f=6+7*S(.3,1.1,t);o=coloca(o,escuro(b.i,(.30,.22,.19),.86),b.a,W*(.16-.20*e),H*(.78+.05*e),.98+.12*e,.04,.475,.30,foco=f,borda=((130,195,255),1.0,(20,-10)),ch=(-1,1));return poeira(nevoa(o,t,(120,70,70),.4,.6,1.1),t,(170,205,255),.7)
+    e=S(-.2,D+.2,t);h=tremor(t,4);i=respira_(arte('rei'),t,1500,.013,2.4);i=vira(i,None,-.5+.5*t/D,.35*math.sin(t*2.4),c=(800,980),r=(420,780),nariz=(840,1200),k=58)[0];o=tela(i,.5+h[0]/1600,.40+.0*e+h[1]/2600,.72+.24*e,.03*(1-e),3.5*(1-S(.3,1.1,t)));o=luzes(o,(1.18,.80,.66),(.70,.84,1.08),.4,.45,.8)*vela(T,.06);o=raios(o,t,AZ,.62,(-.15,-.12),1.0);b=bon('samurai');f=6+7*S(.3,1.1,t);o=coloca(o,escuro(b.i,(.30,.22,.19),.86),b.a,W*(.16-.20*e),H*(.78+.05*e),.98+.12*e,.04,.475,.30,foco=f,borda=((130,195,255),1.0,(20,-10)),ch=(-1,1));return poeira(nevoa(o,t,(120,70,70),.4,.6,1.1),t,(170,205,255),.7)
 def c_fala(t,D,T):
     k=int(round((T-48.5)*FPS));v=VR[k] if 0<=k<len(VR) else 0;e=S(-.2,D+.2,t);i=respira_(arte('rei'),t,1700,.010,2.3);ab=v*62;yy,xx=np.mgrid[:i.shape[0],:i.shape[1]].astype(np.float32);w=np.exp(-((xx-785)/170)**4);sh=ab*np.clip((yy-1452)/14,0,1)*np.clip((2250-yy)/500,0,1)*w;i=cv2.remap(i,xx,(yy-sh).astype(np.float32),cv2.INTER_LINEAR)
     if ab>5:
         u=np.clip(i,0,255).astype(np.uint8);a=np.linspace(0,2*np.pi,60);cx,cy=790,1447+ab*.5;P=np.stack([cx+np.cos(a)*(74-ab*.16),cy+np.sin(a)*(ab*.52+5)],1);q=lambda Z:np.round(Z*16).astype(np.int32);cv2.fillPoly(u,[q(P)],(24,14,30),cv2.LINE_AA,4)
         if ab>22: cv2.ellipse(u,(cx,int(cy+ab*.42)),(40,int(ab*.20)),0,180,360,(96,84,190),-1,cv2.LINE_AA);cv2.fillPoly(u,[np.array([[cx-44,cy-ab*.40],[cx+44,cy-ab*.40],[cx+38,cy-ab*.40+13],[cx-38,cy-ab*.40+13]]).astype(np.int32)],(170,205,222),cv2.LINE_AA)
         i=u.astype(np.float32)
-    h=tremor(t,3);o=tela(i,.505+h[0]/1500,.47+.035*e+h[1]/2600,1.12+.30*e,.03-.05*e);o=luzes(o,(1.20,.80,.66),(.68,.80,1.05),.35,.45,.8)*vela(T,.06);return poeira(raios(o,t,AZ,.5,(-.15,-.12),.98),t,(170,205,255),.6)
+    i=vira(i,None,.45*math.sin(t*1.7)-.2,-.35*v+.25*math.sin(t*1.3),c=(800,980),r=(420,780),nariz=(840,1200),k=58)[0];h=tremor(t,3);o=tela(i,.505+h[0]/1500,.47+.035*e+h[1]/2600,1.12+.30*e,.03-.05*e);o=luzes(o,(1.20,.80,.66),(.68,.80,1.05),.35,.45,.8)*vela(T,.06);return poeira(raios(o,t,AZ,.5,(-.15,-.12),.98),t,(170,205,255),.6)
 def c_susto(t,D,T):
-    a_=S(.12,.42,t);e=S(-.1,D,t);h=tremor(t,4);o=sala(.2+.35*e,12,(0,0),1.25-.20*e);i,a=rosto(t,T,.28+.72*a_,.0,0,22*a_,.012*math.sin(t*3),-10*a_,bump(.08,.05,t));o=coloca(o,i,a,W*.5+h[0]+1.6*math.sin(t*44)*a_,H*.44+h[1],1.12+.42*e,.0,.475,.262,luz=((1.0,.86,.82),1.,1.03),borda=((255,205,170),1.05,(-28,6)))
+    a_=S(.12,.42,t);e=S(-.1,D,t);h=tremor(t,4);o=sala(.2+.35*e,12,(0,0),1.25-.20*e);i,a=rosto(t,T,.28+.72*a_,.0,0,22*a_,.012*math.sin(t*3),-10*a_,bump(.08,.05,t),yaw=.6-.75*a_+.05*math.sin(t*9),pit=.35-.65*a_);o=coloca(o,i,a,W*.5+h[0]+1.6*math.sin(t*44)*a_,H*.44+h[1],1.12+.42*e,.0,.475,.262,luz=((1.0,.86,.82),1.,1.03),borda=((255,205,170),1.05,(-28,6)))
     q=(t-.55)/1.2
     if q>0: X,Y=W*.5+(560-730)*1.12*1.2,0
     o=luzes(o,(1.26,.96,.86),(.74,.76,.90),0,.5,.7);return poeira(o,t,(180,205,255),.6)
@@ -211,8 +216,8 @@ _G=np.random.RandomState(9);_Q=np.stack([_G.rand(2600),_G.rand(2600),_G.rand(260
 @lru_cache(None)
 def _fino(h,w): n=sum(k*cv2.resize(np.random.RandomState(s).rand(a,b).astype(np.float32),(w,h),interpolation=cv2.INTER_CUBIC) for s,a,b,k in((3,26,15,.6),(5,70,40,.4)));return np.clip((n-n.min())/(n.max()-n.min()),0,1)
 def c_some(t,D,T):
-    e=S(-.2,D,t);h=tremor(t,4);z=S(2.2,2.7,t);o=sala(.15+.2*e,11,(-40+60*e,0),1.15);b=bon('mao');hh,ww=b.a.shape;yy,xx=np.mgrid[:hh,:ww].astype(np.float32);nz_=cv2.resize(_N[0],(ww,hh));lim=.42*(yy/hh)+.22*nz_+.46*_fino(hh,ww);f=(t-2.35)/1.8;fr=-.05+1.12*max(0,f);viva=np.clip((lim-fr)/.012,0,1);bor=np.exp(-((lim-fr)/.030)**2)*(f>0)*b.a;i=b.i*(1+.0*z)+(bor*1.5)[...,None]*np.array([150,215,255],np.float32);k=E_['mao_e']*(1+.12*e);x,y=W*.5+h[0]+2*math.sin(t*24)*z,H*(.60+.35*(1-S(-.2,.6,t)))+h[1];rot=-.06+.10*S(.8,1.7,t)
-    o=coloca(o,i,b.a*viva,x,y,k,rot,.5,.55,luz=((.80,.74,.76),1.,1.05),borda=((110,170,235),.55,(20,-10)))
+    e=S(-.2,D,t);h=tremor(t,4);z=S(2.2,2.7,t);o=sala(.15+.2*e,11,(-40+60*e,0),1.15);b=bon('mao');hh,ww=b.a.shape;yy,xx=np.mgrid[:hh,:ww].astype(np.float32);nz_=cv2.resize(_N[0],(ww,hh));lim=.42*(yy/hh)+.22*nz_+.46*_fino(hh,ww);f=(t-2.35)/1.8;fr=-.05+1.12*max(0,f);viva=np.clip((lim-fr)/.012,0,1);pw=np.clip((1250-yy)/900,0,1)**1.3;mx=(xx+pw*(16*np.sin(t*2.6+xx*.006)+7*np.sin(t*23+xx*.01)*z)).astype(np.float32);my=(yy-pw*(34*(.5+.5*np.sin(t*1.9+xx*.004))*(1-.0*z))).astype(np.float32);bi=cv2.remap(b.i,mx,my,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE);ba=cv2.remap(b.a,mx,my,cv2.INTER_LINEAR);bor=np.exp(-((lim-fr)/.030)**2)*(f>0)*ba;i=bi+(bor*1.5)[...,None]*np.array([150,215,255],np.float32);k=E_['mao_e']*(1+.12*e);x,y=W*.5+h[0]+2*math.sin(t*24)*z,H*(.60+.35*(1-S(-.2,.6,t)))+h[1];rot=-.06+.10*S(.8,1.7,t)
+    o=coloca(o,i,ba*viva,x,y,k,rot,.5,.55,luz=((.80,.74,.76),1.,1.05),borda=((110,170,235),.55,(20,-10)))
     if f>0:
         c,s=math.cos(rot)*k,math.sin(rot)*k;px,py=(_Q[:,0]*ww).astype(int),(_Q[:,1]*hh).astype(int);ok=b.a[py,px]>.5;l0=lim[py,px];t0=2.35+1.8*(l0+.05)/1.12;u=t-t0;vv=ok&(u>0)&(u<1.5);m=np.zeros((H,W,3),np.float32)
         for q in np.where(vv)[0]:
