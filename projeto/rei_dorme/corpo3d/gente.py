@@ -77,8 +77,8 @@ class Gente:
         V,F=tubo(A)
         if abre: F=[f for f in F if not(f[0]%k==k-1)]
         L=ss(-.09,.09,V[:,0]);h=ss(z0-.02,z0-.26,V[:,2]);kn=s.P['DEF-shin.L'][0][2];c=ss(kn+.10,kn-.10,V[:,2])*perna;U=s.uni(V,{'hips':1-h,'thigh.L':h*L*(1-c),'thigh.R':h*(1-L)*(1-c),'shin.L':h*L*c,'shin.R':h*(1-L)*c});p=s.poe(n,V,F,U,m,mole=ss(z0-.05,z1,V[:,2])*mole,colide=True,grav=.3,esp=esp);p['o'].data.attributes.new('tinta','FLOAT','POINT').data.foreach_set('value',np.concatenate(TI).astype(np.float32));return p
-    def manga(s,l,m,x1=.93,r0=.076,r1=(.080,.160),cai=.055,nome='manga'):
-        e=1 if l=='L' else -1;a=s.P['DEF-upper_arm.'+l][0];c=s.P['DEF-forearm.'+l][0];h=s.P['DEF-hand.'+l][0];xa=abs(a[0])-.035;xb=abs(c[0])+(abs(h[0])-abs(c[0]))*x1;A=[]
+    def manga(s,l,m,x1=.93,r0=.076,r1=(.080,.160),cai=.055,nome='manga',ini=-.035):
+        e=1 if l=='L' else -1;a=s.P['DEF-upper_arm.'+l][0];c=s.P['DEF-forearm.'+l][0];h=s.P['DEF-hand.'+l][0];xa=abs(a[0])+ini;xb=abs(c[0])+(abs(h[0])-abs(c[0]))*x1;A=[]
         for i in range(16):
             q=i/15;x=xa+(xb-xa)*q;th=np.linspace(0,2*np.pi,28,endpoint=False);ry=r0+(r1[0]-r0)*q;rz=r0+(r1[1]-r0)*q**1.3;w_=1+.03*np.sin(th*5+q*4)*q;A.append(np.stack([np.full(28,e*x),a[1]+np.sin(th)*ry*w_,a[2]-cai*q-np.cos(th)*rz*w_],1))
         V,F=tubo(A);x=np.abs(V[:,0]);k=ss(abs(c[0])-.07,abs(c[0])+.07,x);sh=1-ss(xa,xa+.07,x);U=s.uni(V,{'shoulder.'+l:sh*.7,'spine.003':sh*.3,'upper_arm.'+l:(1-sh)*(1-k),'forearm.'+l:(1-sh)*k});return s.poe(nome+l,V,F if e>0 else [f[::-1] for f in F],U,m,mole=ss(xa+.1,xb,x)*(.35+.65*ss(a[2]+.02,a[2]-cai-r1[1],V[:,2])),grav=.8,esp=.006)

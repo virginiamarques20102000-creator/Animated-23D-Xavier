@@ -100,7 +100,7 @@ class Zumbi:
             except KeyError: print("sem alvo", n)
         s.alt = {}
         if vivo:   # expressões que ligam e desligam durante a cena
-            for q, L_ in dict(sorriso=(("mouth-corner-puller", 1.25), ("mouth-retraction", .55), ("mouth-parling", .55), ("mouth-upward-retraction", .35), ("eye-left-opened-up", .9), ("eye-right-opened-up", .9)), espanto=(("mouth-open", .28), ("eye-left-opened-up", .9), ("eye-right-opened-up", .9), ("eyebrows-left-up", .7), ("eyebrows-right-up", .7), ("eyebrows-left-inner-up", .5), ("eyebrows-right-inner-up", .5)), pisca=(("eye-left-closure", 1), ("eye-right-closure", 1))).items():
+            for q, L_ in dict(sorriso=(("mouth-corner-puller", 1.25), ("mouth-retraction", .55), ("mouth-parling", .55), ("mouth-upward-retraction", .35), ("eye-left-opened-up", .9), ("eye-right-opened-up", .9)), espanto=(("mouth-open", .28), ("eye-left-opened-up", .9), ("eye-right-opened-up", .9), ("eyebrows-left-up", .7), ("eyebrows-right-up", .7), ("eyebrows-left-inner-up", .5), ("eyebrows-right-inner-up", .5)), pisca=(("eye-left-closure", 1), ("eye-right-closure", 1)), fala=(("mouth-open", .5),)).items():
                 s.alt[q] = V.copy(); [alvo(s.alt[q], ex + n, k) for n, k in L_]
         PT = {k: V[i].mean(0) for k, i in j.items()}; bn = [osso(b["name"]) for b in B["bones"]]
         # transforma cada osso: junta de lá -> junta de cá
