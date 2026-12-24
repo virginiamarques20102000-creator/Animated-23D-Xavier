@@ -32,7 +32,7 @@ def quadro(i):
 if __name__=='__main__':
     cv2.setNumThreads(1);a,b=(int(float(x)*F) for x in(sys.argv[2:4] if len(sys.argv)>3 else (0,FIM)));vf='eq=gamma=1.20:contrast=1.10:saturation=1.06,unsharp=5:5:0.45:3:3:0'
     ff=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(F),'-i','-','-ss',str(a/F),'-i',f'{B}/som.wav','-vf',vf,'-c:v','libx264','-preset','veryfast','-crf','17','-pix_fmt','yuv420p','-c:a','aac','-b:a','256k','-shortest','-movflags','+faststart',sys.argv[1]],stdin=subprocess.PIPE)
-    with ThreadPoolExecutor(3) as ex:
+    with ThreadPoolExecutor(4) as ex:
         for k in range(a,b,24):
             for o in ex.map(quadro,range(k,min(b,k+24))): ff.stdin.write(o.tobytes())
     ff.stdin.close();sys.exit(ff.wait())
