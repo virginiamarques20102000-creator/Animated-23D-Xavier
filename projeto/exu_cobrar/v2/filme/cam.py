@@ -29,8 +29,8 @@ def quadro(i):
     for u in np.linspace(-.5,0,n): s+=cv2.warpAffine(o,matriz([x+(x-y)*u for x,y in zip(p,q)]),(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
     return np.clip(s/n+.5,0,255).astype(np.uint8)
 if __name__=='__main__':
-    cv2.setNumThreads(1);a,b=(int(float(x)*F) for x in(sys.argv[2:4] if len(sys.argv)>3 else (0,FIM)));vf='eq=gamma=1.20:contrast=1.10:saturation=1.06,unsharp=5:5:0.45:3:3:0'
-    ff=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(F),'-i','-','-ss',str(a/F),'-i',f'{B}/som.wav','-vf',vf,'-c:v','libx264','-preset','veryfast','-crf','17','-pix_fmt','yuv420p','-c:a','aac','-b:a','256k','-shortest','-movflags','+faststart',sys.argv[1]],stdin=subprocess.PIPE)
+    cv2.setNumThreads(1);a,b=(int(float(x)*F) for x in(sys.argv[2:4] if len(sys.argv)>3 else (0,FIM)));vf='eq=gamma=1.28:contrast=1.05:saturation=1.0,unsharp=5:5:0.45:3:3:0'
+    ff=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(F),'-i','-','-ss',str(a/F),'-i',f'{B}/som.wav','-vf',vf,'-c:v','libx264','-preset','fast','-crf','20','-pix_fmt','yuv420p','-af','volume=2.0dB,alimiter=limit=0.82:level=0','-c:a','aac','-b:a','256k','-shortest','-movflags','+faststart',sys.argv[1]],stdin=subprocess.PIPE)
     with ThreadPoolExecutor(4) as ex:
         for k in range(a,b,24):
             for o in ex.map(quadro,range(k,min(b,k+24))): ff.stdin.write(o.tobytes())
