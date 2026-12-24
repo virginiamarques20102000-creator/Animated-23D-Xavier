@@ -86,6 +86,9 @@ class Heroi(Gente):
         if s.tipo=='rei':
             nt=bpy.data.materials['cab_rei'].node_tree;h_=nt.nodes['Principled BSDF'].inputs['Base Color'];[nt.links.remove(l) for l in list(h_.links)];h_.default_value=(*cor('#c3c8ce'),1)
         p=s.nat[0];hz=s.P['DEF-head'][0][2];w=np.clip((p['V0'][:,2]-hz)/.03,0,1)[:,None]*(p['V0'][:,2]>hz)[:,None];c_=ol+np.array([0,.07,-.02]);p['V0']=p['V0']*(1-w)+(c_+(p['V0']-c_)*.16)*w;s.olho=ol+np.array([0,.055,0])
+    def arregaca(s,l,f=1.):
+        """manga escorrega para o cotovelo (f<1) e mostra a mão"""
+        p=next(p for p in s.pecas if p['o'].name.split('.')[0]==s.nome+'manga'+l);p.setdefault('Vm',p['V'].copy());V=p['Vm'].copy();xe=abs(s.P['DEF-forearm.'+l][0][0])-.03;x=np.abs(V[:,0]);V[:,0]=np.sign(V[:,0])*np.where(x>xe,xe+(x-xe)*f,x);p['V']=V
     def cara(s,**k):
         for p in s.nat:
             if p['alt']: p['V']=p['V0']+sum((p['alt'][n]*v for n,v in k.items() if n in p['alt'] and v),np.zeros_like(p['V0']))
@@ -98,6 +101,7 @@ class Heroi(Gente):
             Y1=W_[:,1].copy()
             for i in np.nonzero(f_)[0]: q=(W_[:,0]-W_[i,0])**2+(W_[:,2]-W_[i,2])**2<.03**2;q&=W_[:,1]<0;W_[i,1]=Y1[q].mean()
         bl=(1-ss(.10,.17,np.abs(W_[:,0])))*(1-ss(zg-.09,zg-.03,W_[:,2]));W_[:,1]=np.where(f_,Y0+(np.minimum(W_[:,1],Y0)-Y0)*bl,W_[:,1])
+        ax=P['DEF-upper_arm.L'][0];q_=1-.34*ss(.165,.27,np.abs(W_[:,0]));W_[:,1]=ax[1]+(W_[:,1]-ax[1])*q_;W_[:,2]=np.where(np.abs(W_[:,0])>.165,ax[2]+(W_[:,2]-ax[2])*q_,W_[:,2]);g._M['tun'+n].pass_index=g._M['dentro'+n].pass_index=m.pass_index   # ombro entra na manga sem rasgo
         tp['o'].data.vertices.foreach_set('co',W_.astype(np.float32).ravel());pt_=W_[W_[:,1]<.03]
         for sx,inf in((-1,.010),(1,.017)):
             A=[];N=26

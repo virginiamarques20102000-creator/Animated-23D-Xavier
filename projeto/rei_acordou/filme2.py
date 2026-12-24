@@ -69,9 +69,9 @@ def pes(c,y,p=(0,0,0)):
     """desce ou sobe o quadro até o ponto do chão p cair na altura y da tela"""
     d=y-c.proj(p)[1]/H;T3.cam.data.shift_y+=d;c.hor+=d;return c
 class Cena:
-    quem=();vento=(1,0,0);lant=False;costas=False;tomc=(.90,.86,.88);lado=1;inv=()
+    quem=();vento=(1,0,0);lant=False;costas=False;mangas={};tomc=(.90,.86,.88);lado=1;inv=()
     def est(s,n,t): return (0.,0.,0.,0.) if n=='moca' else (1.,0.,0.,.6)
-    def __init__(s,D,ini): s.D=D;s.ini=ini;s.g={n:heroi(n) for n in s.quem};[g.reinicia() for g in s.g.values()]
+    def __init__(s,D,ini): s.D=D;s.ini=ini;s.g={n:heroi(n) for n in s.quem};[g.reinicia() for g in s.g.values()];[g.arregaca(l,s.mangas.get(n+l,1.)) for n,g in s.g.items() for l in 'LR']
     def poses(s,t): return {}
     def rosto(s,t): return {}
     def ajusta(s,n,g,t): pass
@@ -79,7 +79,7 @@ class Cena:
     def passo(s,t,dt=1/24):
         R=s.rosto(t)
         for g in s.g.values(): g.des=0.
-        for n,(m,seq) in s.poses(t).items(): g=s.g[n];atua(g,t,seq,.25);s.ajusta(n,g,t);g.cara(**R.get(n,{}));g.pousa(m,dt,s.vento)
+        for n,(m,seq) in s.poses(t).items(): g=s.g[n];[setattr(b_,'matrix_basis',Matrix.Identity(4)) for b_ in g.r.o.pose.bones];atua(g,t,seq,.25);s.ajusta(n,g,t);g.cara(**R.get(n,{}));g.pousa(m,dt,s.vento)
         s.junta(t)
     def mostra(s):
         for n,g in _E.items():
@@ -190,6 +190,7 @@ def aperta(g,h,l1,l2):
     """desloca h para a mão dele encontrar a de g"""
     a=g.ponto('hand.'+l1,g.P['DEF-hand.'+l1][1]);b=h.ponto('hand.'+l2,h.P['DEF-hand.'+l2][1]);return a-b
 class maos(Moca):
+    mangas={'reiL':.70,'mocaR':.75}
     def est(s,n,t): return (0.,0.,0.,0.) if n=='moca' else (1.-bump(1.9,.07,t),-.8+.3*S(1.,1.6,t),0.,.5)
     quem=('rei','moca');vento=(3,0,0)
     def poses(s,t):
@@ -197,13 +198,13 @@ class maos(Moca):
     def rosto(s,t): return {}
     def ajusta(s,n,g,t):
         k=S(.25,1.2,t);q=S(.95,1.7,t)
-        if n=='moca': s.braco(g,'L',.28);k>.02 and mira(g,'R',(.12*k-.25*(1-k),-1.*k,-.42-.9*(1-k)))
-        else: q>.02 and mira(g,'L',(-.12*q+.25*(1-q),-1.*q,-.42-.9*(1-q)));g.r.gira('DEF-head',(1,0,0),.25*S(.5,1.2,t)-.15*S(1.7,2.4,t))
+        if n=='moca': s.braco(g,'L',.28);k>.02 and (mira(g,'R',(.12*k-.25*(1-k),-1.*k,-.42-.9*(1-k))),palma(g,'R',(0,0,1),k),fecha(g,'R',.10+.45*S(1.6,2.,t)))
+        else: q>.02 and (mira(g,'L',(-.12*q+.25*(1-q),-1.*q,-.42-.9*(1-q))),palma(g,'L',(0,0,-1),q),fecha(g,'L',.10+.55*S(1.6,2.,t)));g.r.gira('DEF-head',(1,0,0),.25*S(.5,1.2,t)-.15*S(1.7,2.4,t))
     def junta(s,t):
         Moca.junta(s,t);a,b=s.g['moca'],s.g['rei'];q=S(.95,1.7,t)
         if q>0:
-            d=aperta(a,b,'R','L').astype(np.float32)*q;b.des=d*(1,1,0)
-            for p in b.pecas: n=len(p['V']);X=np.empty(n*3,np.float32);p['o'].data.vertices.foreach_get('co',X);p['o'].data.vertices.foreach_set('co',(X.reshape(-1,3)+d*(1,1,0)).astype(np.float32).ravel());p['o'].data.update()
+            d=(aperta(a,b,'R','L')+np.array([0,0,.035])).astype(np.float32)*q;b.des=d
+            for p in b.pecas: n=len(p['V']);X=np.empty(n*3,np.float32);p['o'].data.vertices.foreach_get('co',X);p['o'].data.vertices.foreach_set('co',(X.reshape(-1,3)+d).astype(np.float32).ravel());p['o'].data.update()
     def pinta(s,t,T):
         s.T=T;e=S(-.2,s.D+.2,t);q=S(.95,1.7,t);a=s.g['moca'];h=a.ponto('hand.R',a.P['DEF-hand.R'][1]);hx,hz=.02+(h[0]-.02)*q*.6,1.0+(h[2]-1.0)*q*.8;w=S(.75,2.3,t);c=Cam((hx-.10+.2*e)*w-.2*(1-w),-3.0+1.35*w,1.36*(1-w)+(hz+.05)*w,(hx*w,0),48,.42+.05*w,.05-.07*e);o=avanca(desfaz(arte2('rua'),.30+.1*e,7),.5+.1*e,vp=(.62,.56),fundo=(.07,.15,.05),desl=(40-60*e,60),zoom=1.35,foco=7);luz(LUA(.9),CONTRA(1.7,(.1,1,.6)),CHEIA(.8),FOGO(LT[0].c+np.array([.05,-.25,.15]),.45,T));o=atores(o,1.2,.45);o=s.luzl(o,c,.40,420);return brasas(fumo(o,t,k=.3),T,.9,240,.10,.05)
 class corre1(Moca):
@@ -215,7 +216,7 @@ class corre1(Moca):
     def rosto(s,t): return dict(moca=dict(pisca=1.),rei=dict(espanto=.95))
     def ajusta(s,n,g,t):
         if n=='rei': g.r.gira('DEF-head',(0,0,1),.9*bump(1.6,.42,t))
-        else: s.braco(g,'L',.35)
+        else: s.braco(g,'L',.35);g.r.gira('DEF-upper_arm.R',(1,0,0),.35);g.r.gira('DEF-forearm.R',(1,0,0),1.25)
     def pinta(s,t,T):
         s.T=T;e=t/s.D;h=tremor(t*5,9);c=pes(Cam(-.35+.6*e+h[0]/300,-3.7+.35*e,.62+h[1]/500,(0,0),34,.60,.03*math.sin(t*2.1)),.88+h[1]/900);V=np.exp(-(((np.mgrid[:2688,:1536][1]-768)/900.)**2+((np.mgrid[:2688,:1536][0]-1340)/1300.)**2)).astype(np.float32);o=avanca(desfaz(arte2('corredor'),.12+.62*e,12,vies=1-V),1.9*(1-e)**1.0+.15,vp=(.5,.63),fundo=(.17,.24,.10),desl=(h[0]*2,h[1]*2),zoom=1.12);o=zoomb(o,.10);luz(LUA(.7,(-.5,-.8,.6)),CONTRA(2.0,(.1,1,.5),(1.,.60,.30)),CHEIA(.85),FOGO(LT[0].c+np.array([0,-.2,.1]),1.0,T));o=sombra(o,c,s.g.values(),.55,(.0,-.8));o=atores(o,1.,.4);o=s.luzl(o,c,.42,300);o=halo(o,W*.5,H*.5,900,.35);return brasas(o,T*1.0,1.4,420,.35,.02)
 class corre2(Moca):
@@ -242,20 +243,33 @@ class cai(Cena):
         e=S(q,s.D,t);c=Cam(.35-.4*e,-3.4-.5*e,1.05-.95*e,(0,0),38,.5,.10-.22*e);o=tela(vz(),.5+.03*math.sin(t),.30+.36*(t-q)/(s.D-q),.98,.05-.1*e);o=chicote(o,46,1.57);luz(LUA(1.4,(-.4,-.4,1.)),CONTRA(1.8),CHEIA(.9));o=atores(o,1.,.4);o=raios(o,t,FRIO,.55,(.4,-.2),1.5);return brasas(o,T,1.2,420,.75,.0)
 class segura(Cena):
     """a mão do samurai agarra a do rei"""
-    quem=('rei','sam');vento=(2,0,2)
+    quem=('rei','sam');vento=(2,0,2);mangas={'reiR':.35,'samR':.55}
     def est(s,n,t): return (1.,0.,.3*(1-S(.4,1.,t)),1.) if n=='rei' else (1.,0.,0.,0.)
     def poses(s,t):
         u=.12*bump(.0,.16,t)+.02*math.sin(t*2.2);return dict(sam=(mundo(0,.05,-.40,1.62),[(-1,'Crouch_Idle_Loop',.2,.7,1)]),rei=(mundo(0,0,.35+.12*math.sin(t*1.9)),[(-1,'Jump_Loop',.1,.3,1)]))
     def rosto(s,t): return dict(rei=dict(espanto=.95-.4*S(1.2,2.,t)),sam=dict(espanto=.1))
     def ajusta(s,n,g,t):
-        if n=='sam': g.r.gira('DEF-spine.001',(1,0,0),.30);g.r.gira('DEF-head',(1,0,0),-.22);mira(g,'R',(.12,-.45,-1.))
-        else: mira(g,'R',(.10,.05,1.));g.r.gira('DEF-head',(1,0,0),-.08)
+        if n=='sam': g.r.gira('DEF-spine.001',(1,0,0),.30);g.r.gira('DEF-head',(1,0,0),-.22);mira(g,'R',(.12,-.45,-1.));palma(g,'R',(1,0,0));fecha(g,'R',.85)
+        else: mira(g,'R',(.10,.05,1.));palma(g,'R',(-1,0,0));fecha(g,'R',.85);g.r.gira('DEF-head',(1,0,0),-.08)
     def passo(s,t,dt=1/24):
-        Cena.passo(s,t,dt);a,b=s.g['sam'],s.g['rei'];d=aperta(a,b,'R','R')-np.array([.0,.02,.03]);b.des=d
+        Cena.passo(s,t,dt);a,b=s.g['sam'],s.g['rei'];d=aperta(a,b,'R','R')+np.array([.045,-.01,-.02]);b.des=d
         for p in b.pecas: n=len(p['V']);X=np.empty(n*3,np.float32);p['o'].data.vertices.foreach_get('co',X);X=(X.reshape(-1,3)+d.astype(np.float32));p['o'].data.vertices.foreach_set('co',X.ravel());p['o'].data.update()
         s.m=a.ponto('hand.R',a.P['DEF-hand.R'][1])
     def pinta(s,t,T):
         e=S(0,s.D+.2,t);h=(np.random.RandomState(int(T*24)).rand(2)-.5)*max(0,1-t/.35)*.10;m=s.m;c=Cam(m[0]+.55-.5*e+h[0],m[1]-2.35-.75*e,m[2]+.02+h[1],(m[0]+.08,m[1]),40,.5,-.08+.08*e);o=tela(vz(),.5+.03*e,.42-.06*e,.90-.06*e,.03,3);luz(LUA(1.5,(-.6,-.5,.8)),CONTRA(2.0,(.4,1,.6),(1.,.75,.5)),CHEIA(.85));[setattr(p['o'],'hide_render',True) for p in s.g['sam'].pecas if p['o'].name in('samlam','samcabo','samguarda')];tab=TAB();tab.hide_render=False;tab.location=(0,.05,1.60);o=atores(o,1.1,.45);tab.hide_render=True;o=raios(o,t,(150,205,255),.6,(.8,-.15),2.0);o=o+200*max(0,1-t/.09);return brasas(o,T,1.1,300,.25-.1*e,.03)
+def palma_(g,l): pb=g.r.o.pose.bones['DEF-hand.'+l];return (np.array(pb.matrix)@g.R0['DEF-hand.'+l])[:3,:3]@np.array([0,0,-1.])
+def gira_osso(g,b,eixo,ang): q=g.r.o.pose.bones[b];M=q.matrix.copy();h=q.head.copy();q.matrix=Matrix.Translation(h)@Matrix.Rotation(ang,4,Vector(eixo))@Matrix.Translation(-h)@M;bpy.context.view_layer.update()
+def palma(g,l,alvo,k=1.):
+    """torce antebraço e mão até a palma olhar para o alvo"""
+    bpy.context.view_layer.update();b=g.r.o.pose.bones['DEF-hand.'+l];e=np.array((b.tail-b.head).normalized());f=lambda v:(lambda w:w/max(np.linalg.norm(w),1e-6))(v-e*(v@e));p,a=f(palma_(g,l)),f(np.array(alvo,float));an=math.atan2(np.cross(p,a)@e,p@a)*k;gira_osso(g,'DEF-forearm.'+l,e,an*.5);gira_osso(g,'DEF-hand.'+l,e,an*.5)
+def fecha(g,l,k=1.):
+    """dobra os dedos para a palma, junta por junta"""
+    bpy.context.view_layer.update();p=palma_(g,l)
+    for d in('index','middle','ring','pinky'):
+        for j,a in((1,.55),(2,.85),(3,.6)):
+            b=f'DEF-f_{d}.0{j}.{l}';q=g.r.o.pose.bones[b];e=np.array((q.tail-q.head).normalized());gira_osso(g,b,np.cross(e,p),a*k)
+            if j==1: ax=np.cross(e,p)
+    for j in(2,3): gira_osso(g,f'DEF-thumb.0{j}.{l}',ax,.45*k)
 def mira(g,l,d):
     """aponta o braço (ombro->mão) na direção d do boneco"""
     pb=g.r.o.pose.bones;bpy.context.view_layer.update();d=Vector(d).normalized()
@@ -352,7 +366,7 @@ class olhos(F_):
         a_=S(2.12,2.30,t);e=S(-.2,s.D,t);h=tremor(t,2);o=tela(vz(),.5,.4,1.1,0,12);z=1.75+.40*e;i,a=ator_moca(t*.6,a_,0,a_,yaw=-.15,pit=.25*(1-S(1.8,2.3,t)));X,Y=W*.5+h[0],H*.47+h[1];cx,cy=910/1536.,500/2688.;o=fecho(o,i,a,X,Y,z,.02-.03*e,cx,cy,(1.02*(1-.25*a_),.93*(1-.3*a_),.90*(1-.35*a_)),(1.,.8,.4),-1,(W*.8,H*1.0,700,.6*(1-.5*a_)),T)
         if a_>0:
             for x,y in DS.OLM: o=halo(o,X+(x-910)*z,Y+(y-506)*z,360,.62*a_,(60,170,255))
-            o=o+130*max(0,1-abs(t-2.2)/.08)
+            o=o+34*max(0,1-abs(t-2.2)/.08)
         return brasas(o,T,.5+.8*a_,140+int(200*a_),.06+.2*a_,.03)
 class some_(F_):
     def pinta(s,t,T):

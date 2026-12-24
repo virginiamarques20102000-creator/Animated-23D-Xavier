@@ -14,7 +14,7 @@ def poe(B,x,em,g=1.,pan=0.,rev=0.):
     if rev: RV[i:i+n]+=y*rev
 env=lambda *p:np.interp(t,[a for a,_ in p],[b for _,b in p]);nz=lambda x:x/(abs(x).max()+1e-9)
 # --- voz: some de cada uma o silêncio inicial não é mexido (os cortes da imagem usam estes tempos)
-for n,a in VOZ: poe(V,le(f'p2/v/{n}.mp3'),a,1.05 if n[3]=="6" else .88,0,.05)
+for n,a in VOZ: poe(V,le(f'p2/v/{n}.mp3'),a,1.22 if n[3]=="6" else 1.0 if n[3]=="9" else .88,0,.05)
 poe(V,le(f'p2/v/{REI[0]}.mp3'),REI[1],.85,0,.12);r=le(f'p2/v/{MO[0]}.mp3');poe(V,r,MO[1],.78,0,.30);k=np.interp(np.arange(0,len(r)-1,1.06),np.arange(len(r)),r);poe(V,f(k,[1200,7000]),MO[1]+.05,.10,-.5,.7)
 fala=np.zeros(N)
 for n,a in VOZ+[REI,MO]: x=le(f'p2/v/{n}.mp3');i=int(a*SR);fala[i:i+len(x)]=1
@@ -86,8 +86,13 @@ b=taiko(44,3.0)+.8*taiko(80,3.0);poe(E,b,53.95,.72,0,.6);poe(E,corda(no(38),2.0,
 corte=env((0,1),(36.9,1),(37.3,.12),(38.25,.12),(38.33,1),(41.2,1),(46.9,.9),(47.6,.45),(50.9,.45),(51.6,0),(53.9,0),(53.95,1),(55.55,.6),(55.6,0),(58,0));M*=corte[:,None]
 ir=np.stack([ru(2.0)*np.exp(-q_(2.0)*3.1) for _ in(0,1)],1);ir=np.stack([f(ir[:,k],[220,5200]) for k in(0,1)],1);ir/=np.sqrt((ir**2).sum(0));sec=env((0,1),(58,1))
 R=np.stack([fftconvolve(RV[:,k],ir[:,k])[:N] for k in(0,1)],1)*.55*sec[:,None]
-fu=(1-.60*fala)[:,None];mix=V+(M*1.0*fu+E*(1-.45*fala)[:,None]+R*(1-.25*fala)[:,None]);mix*=np.minimum(1,(D-t)/.5)[:,None]
+co=env((0,0),(29.0,0),(29.2,1),(34.9,1),(35.1,0),(58,0));fu=(1-(.60+.17*co)*fala)[:,None];mix=V+(M*1.0*fu+E*(1-(.45+.25*co)*fala)[:,None]+R*(1-.25*fala)[:,None]);mix*=np.minimum(1,(D-t)/.5)[:,None]
 mix=np.stack([f(mix[:,k],32,'highpass') for k in(0,1)],1);mix=np.tanh(mix*1.12);mix=mix/abs(mix).max()*.93;wavfile.write('p2/som.wav',SR,(mix*32767).astype(np.int16))
 db=lambda x:round(20*np.log10(np.sqrt((x**2).mean())+1e-9),1)
 for n,a,b_ in(("quarto",0,4),("vila",4.5,11),("salao",11.2,17),("rua",17.5,23),("mao",24,28),("corrida",29,35),("ponte",35,41),("vazio",41.5,47),("moca",47.8,51.5),("olhos",52,55.5)):
     s=slice(int(a*SR),int(b_*SR));ag=[f(z_[s].mean(1),400,'highpass') for z_ in(V,(M*fu+E+R))];print(n,'voz',db(V[s]),'resto',db((M*fu+E+R)[s]),'| no celular: voz',db(ag[0]),'resto',db(ag[1]))
+
+# SOFALA: relação voz/resto só enquanto alguém fala
+_r=(M*fu+E*(1-(.45+.25*co)*fala)[:,None]+R*(1-.25*fala)[:,None])
+for n,a in VOZ+[REI,MO]:
+    x=np.abs(V[int(a*SR):int((a+7)*SR)]).mean(1);k=np.convolve(x,np.ones(2400)/2400,'same')>.012;s_=slice(int(a*SR),int(a*SR)+len(k));print('fala',n,'voz',db(V[s_][k]),'resto',db(_r[s_][k]))
