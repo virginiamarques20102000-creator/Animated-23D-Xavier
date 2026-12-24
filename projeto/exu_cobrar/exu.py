@@ -44,6 +44,7 @@ def brasas(o,t,k=1.,n=160,v=.13,dx=.04,cor=(70,150,255)):
         if z>.93: cv2.circle(f,(int(x/4),int(y/4)),int(4+7*q),int(150*l),-1,cv2.LINE_AA)
         else: cv2.line(m,(int(x-vx*.6),int(y-vy*.6)),(int(x+vx*.6),int(y+vy*.6)),int(255*l),r,cv2.LINE_AA)
     m=m.astype(np.float32)/255;g=cv2.resize(cv2.GaussianBlur(cv2.resize(m,(W//4,H//4),interpolation=cv2.INTER_AREA),(0,0),3.2),(W,H))*2.2;F=cv2.resize(cv2.GaussianBlur(f,(0,0),2.2),(W,H)).astype(np.float32)/255;return o+((m*1.1+g+F*.30)*k)[...,None]*np.array(cor,np.float32)
+HL=[1.]   # força do clarão das velas
 def fumaca(o,t,x,y,k=.6,cor=(190,180,190),dx=.10,al=1.,n=64,r0=1.):
     """fumaça do charuto: sobe, enrola e abre"""
     m=np.zeros((H//4,W//4),np.float32)
@@ -76,7 +77,7 @@ def velinha(o,x,y,h,cor,t,s=0,ap=1.,foco=0.):
         o=u.astype(np.float32)
     elif foco<=1: o=fumaca(o,t+s,x,T_-h*.1,.55,al=.45,n=12,r0=.35)
     if foco>1: d=int(foco*3);Y0,Y1,X0,X1=max(0,y0-d),min(H,y1+d),max(0,x0-d),min(W,x1+d);o=o0.copy() if 0 else o;D_=(o-o0)[Y0:Y1,X0:X1];o=o0;o[Y0:Y1,X0:X1]+=borra(D_,foco)
-    if ap>.03: o=halo(o,x,T_-h*.2,h*1.5,.42*ap*vela(t,.12,s),(40,120,255))
+    if ap>.03: o=halo(o,x,T_-h*.2,h*1.5,.42*HL[0]*ap*vela(t,.12,s),(40,120,255))
     return o
 def noite_(o,k=1.): return luzes(o,(1.05,.72,.62),(.92,.66,.60),.9)*k
 def escuro_(o,k): return o*(1-k)+np.array([20,12,12],np.float32)*k
@@ -151,7 +152,7 @@ def maos(t,T,D):
     """o aperto de mão fecha o pacto e as velas morrem uma a uma"""
     u=t-.55;b=math.exp(-max(0,u)*2.2)*math.sin(max(0,u)*15)*26;ent=S(0,.5,t);im,a=maos_();e=.98+.16*S(.5,D,t)+.05*bump(.6,.10,t);o=cruz_(.5,10,1.35);ap=[1-S(1.55+.24*j,1.62+.24*j,t) for j in(6,0,4,3,5,2,1)];luz=.42+.58*np.mean(ap);o=o*luz
     o=coloca(o,im,a,W*.5,H*.43+b,e*.86,.02*math.sin(t*2)+b*.0006,.5,.5,luz=((.95*luz,.86*luz,.92*luz),1.,1.04),borda=((60,120,255),.8,(0,14)))
-    o=calor(o,W*.5,H*.95,800,.7*luz*vela(T,.12));o=velas_(o,T,0,1.05,ap,0,V=VE2);ex=1-S(2.72,3.0,t);o=o*(.05+.95*ex) if t>2.72 else o
+    o=calor(o,W*.5,H*.95,800,.38*luz*vela(T,.12));HL[0]=.36;o=velas_(o,T,0,1.05,ap,0,V=VE2);HL[0]=1.;ex=1-S(2.72,3.0,t);o=o*(.05+.95*ex) if t>2.72 else o
     if u>0: o=halo(o,W*.5,H*.47,300,.55*math.exp(-u*3),(40,70,255))
     o=nevoa(o,t,(80,60,60),.4,.5,1.05,50)
     if t>2.6:   # no escuro ficam só os olhos dele
@@ -220,7 +221,7 @@ GL=[.244,.762,.210,.788]   # vidro do espelho (x0,x1,y0,y1 na imagem) — ajusta
 def reflexo(t,T,ex,hk,z,des,rot=0.):
     e=art('espelho_1');h,w=e.shape[:2];x0,x1,y0,y1=[v*q for v,q in zip(GL,(w,w,h,h))];r=np.full((H,W,3),0,np.float32)+np.array([30,20,22],np.float32);r=avanca(art('corredor_1'),.3,vp=(.5,.55),fundo=(.12,.18,.10),foco=6,zoom=1.0)*.34
     if ex>0: r=exu_(r,t,T,W*.655,H*.275,.92,0,.12+.70*ex,ex,-1,1.2,yaw=-.35,pit=.2)
-    i,a=homem(t,**hk);r=fecho(r,i,a,W*.40,H*.80,.78,0,.52,.37,(.74,.62,.64),(.35,.40,.9),1);r=r*np.array([1.0,.92,.90],np.float32)
+    i,a=homem(t,**hk);r=fecho(r,i,a,W*(.40 if ex>0 else .47),H*(.80 if ex>0 else .52),.78,0,.52,.37,(.74,.62,.64),(.35,.40,.9),1);r=r*np.array([1.0,.92,.90],np.float32)
     M=np.float32([[ (x1-x0)/W*1.02,0,x0-8],[0,(x1-x0)/W*1.02,y0-(((x1-x0)/W*1.02*H)-(y1-y0))/2]]);R_=cv2.warpAffine(r,M,(w,h),flags=cv2.INTER_AREA,borderMode=cv2.BORDER_REPLICATE);m=np.zeros((h,w),np.uint8);cv2.ellipse(m,(int((x0+x1)/2),int((y0+y1)/2)),(int((x1-x0)/2),int((y1-y0)/2)),0,0,360,255,-1,cv2.LINE_AA) if VID[0]=='o' else cv2.rectangle(m,(int(x0),int(y0)),(int(x1),int(y1)),255,-1);yy,xx=grade((h,w));m=(cv2.GaussianBlur(m,(0,0),2).astype(np.float32)/255)[...,None];br=np.exp(-(((xx-yy*.35)-w*.18)/60)**2)[...,None]*14+np.exp(-(((xx-yy*.35)-w*.27)/24)**2)[...,None]*9;q=e*.62*(1-m)+(R_+br)*m;return tela(q,.5+des[0],.47+des[1],z,rot)
 VID=['r']
 def espelho(t,T,D):
