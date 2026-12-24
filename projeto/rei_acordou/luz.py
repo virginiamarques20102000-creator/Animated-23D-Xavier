@@ -28,23 +28,29 @@ def recorta(mar=.02):
         if (z<.05).any(): lo[:]=0;hi[:]=1;break
         u=np.stack([.5+(Q[:,0]/z*f*H_/W_),.5+Q[:,1]/z*f-c.data.shift_y],1);u[:,0]-=c.data.shift_x*H_/W_;lo=np.minimum(lo,u.min(0));hi=np.maximum(hi,u.max(0))
     lo=np.clip(lo-mar,0,.98);hi=np.clip(hi+mar,lo+.02,1);R_=S.render;R_.use_border=True;R_.use_crop_to_border=False;R_.border_min_x,R_.border_min_y=map(float,lo);R_.border_max_x,R_.border_max_y=map(float,hi)
-def quadro3(arq,linha=.55,k=1.):
+ZM=[None]
+def quadro3(arq,linha=1.,k=1.):
     """devolve (BGR 0..255+, alfa) com contorno fino de tinta"""
     T3.fo.directory=os.path.dirname(arq);T3.fo.file_name=os.path.basename(arq)[:-4];recorta();bpy.ops.render.render();import glob,OpenEXR
     p=sorted(glob.glob(arq[:-4]+'*.exr'),key=os.path.getmtime)[-1]
     with OpenEXR.File(p,separate_channels=True) as f:
         ch={f'{(q.header.get("name") or "")}|{n}':x for q in f.parts for n,x in q.channels.items()};G=lambda *ps:next(c.pixels.astype(np.float32) for n,c in ch.items() for q in ps if n.endswith(q))
-        im=np.dstack([G('Image.'+q) for q in 'BGR']);a=np.clip(G('Image.A'),0,1);z=G('Depth.V','Depth');nm=np.dstack([G('Normal.'+q) for q in 'XYZ'])
+        im=np.dstack([G('Image.'+q) for q in 'BGR']);a=np.clip(G('Image.A'),0,1);z=G('Depth.V','Depth');nm=np.dstack([G('Normal.'+q) for q in 'XYZ']);mi=G('Material Index.V','Material Index')
         al=np.dstack([G('Diffuse Color.'+q) for q in 'BGR'])
+    ZM[0]=np.where(a>.5,z,99.)
     A=np.maximum(a,1e-3)[...,None];im=np.maximum(im/A,0);al=np.clip(al/A,0,1);nm=nm/A;nm/=np.maximum(np.linalg.norm(nm,axis=2,keepdims=True),1e-3)
-    d_=al+.03;ir=np.minimum(im/d_,40).astype(np.float32);L_=np.log1p(ir);m_=cv2.medianBlur(L_,5);b_=cv2.bilateralFilter(m_,7,.35,2.6);im=np.expm1(b_)*d_   # limpa só a luz; a textura fica intacta
-    vd=np.array(T3.cam.matrix_world.to_3x3()@Vector((0,0,1)),np.float32);fr=np.clip(1-nm@vd,0,1)
-    for (dr,co,f),rim in DEF:
-        l=np.array(Vector(dr).normalized(),np.float32);nl=nm@l
-        w=np.clip(nl,0,1)*(np.clip((fr-.25)/.5,0,1) if rim else 1) if rim else np.clip(nl*.6+.4,0,1);cor_=np.array(co[::-1],np.float32)*f/math.pi;im=im+(al*w[...,None]+(.10*np.clip(nl,0,1)*fr**3)[...,None]*rim)*cor_
-    im=im.astype(np.float32);im=np.where(im<=.6,im,.6+.4*(1-np.exp(-(im-.6)/.55)));im=np.clip(im,0,1.2)**(1/2.2)*255   # ombro suave nos claros
+    # --- vira desenho: cor chapada, luz em degraus duros, tinta preta
+    d_=al+.03;ir=np.minimum(im/d_,30).astype(np.float32);ir=np.expm1(cv2.GaussianBlur(cv2.medianBlur(np.log1p(ir),5),(0,0),1.6));vd=np.array(T3.cam.matrix_world.to_3x3()@Vector((0,0,1)),np.float32);fr=np.clip(1-nm@vd,0,1);rim=0.
+    for (dr,co,f),ri in DEF:
+        l=np.array(Vector(dr).normalized(),np.float32);nl=nm@l;cor_=np.array(co[::-1],np.float32)
+        if ri: rim=(np.clip((np.clip(nl,0,1)*np.clip((fr-.45)/.35,0,1)-.30)/.06,0,1)*min(1.,f/5))[...,None]*cor_
+        else: ir=ir+cor_*f/math.pi*.75
+    lu=ir.mean(2);de=lambda a_,b_:np.clip((lu-a_)/(b_-a_),0,1);nv=.56+.26*de(.40,.46)+.18*de(.85,.93)+.12*de(2.0,2.15);cr=ir/np.maximum(lu,1e-3)[...,None];cr=1+(cr-1)*.80
+    ch=cv2.bilateralFilter(np.clip(al,0,1)**(1/2.2),9,.13,4.);ch=(np.round(ch*9)/9*.55+ch*.45)      # tira textura de foto, fica cor de tinta
+    im=np.clip(ch*nv[...,None]*cr+rim*.55,0,1.15)*255
     if linha:
         z=np.where(a>.5,z,50.);dz=np.zeros_like(z)
         for dy,dx in((0,1),(1,0),(1,1),(1,-1)): q=np.roll(z,(dy,dx),(0,1));dz=np.maximum(dz,np.abs(z-q)/np.minimum(z,q))
-        dz[:2]=0;dz[:,:2]=0;dz[-2:]=0;dz[:,-2:]=0;e=np.clip((dz-.02)/.04,0,1);e=np.clip(cv2.GaussianBlur(e,(0,0),.9*k)*1.8,0,1)[...,None]*linha;im=im*(1-e)+np.array([26,16,18],np.float32)*e
+        G2=lambda e,s,gn:np.clip(cv2.GaussianBlur(e.astype(np.float32),(0,0),s*k)*gn,0,1);e1=np.maximum(np.clip((dz-.012)/.02,0,1),T3.borda(mi,.2,.6)*(a>.5));e2=T3.borda(cv2.GaussianBlur(nm,(0,0),.8),.42,.80);ext=T3.borda((a>.5).astype(np.float32),.2,.8);lin=np.maximum(np.maximum(G2(e1,1.15,2.6),G2(e2,.8,1.7)),G2(ext,1.8,3.5));lin[:3]=lin[-3:]=0;lin[:,:3]=lin[:,-3:]=0;lin=lin[...,None]*min(1,linha)
+        im=im*(1-lin)+np.array([24,17,21],np.float32)*lin;a=np.maximum(a,G2(ext,1.8,3.5))
     return im.astype(np.float32),a
