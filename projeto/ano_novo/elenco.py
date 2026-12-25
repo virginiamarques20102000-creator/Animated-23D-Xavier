@@ -5,7 +5,7 @@ _P=(('#c08660','#7a4636','#40202a','#dca47c'),('#6e4430','#40241f','#22121a','#8
 # pele, cabelo, estilo, roupa, bigode, largura
 EST=[(0,'#1c1418',0,'#cfcbd0',1,.94),(1,'#120d12',3,'#d2d2da',0,1.),(2,'#5a2e1c',2,'#d8d2d0',0,.92),(3,'#17100f',1,'#c8ccd8',2,1.04),(1,'#0e0a10',2,'#d6d0cc',0,.93),(2,'#8a8688',1,'#cacad2',1,1.),(0,'#2a1812',3,'#d6d4d2',0,.96),(3,'#120c0e',4,'#ced0d8',0,.95)]
 def cabecaG(c,t,k,yaw=0.,pit=0.,boca=0.,ab=.9,ox=0.,oy=0.,medo=0.,grito=0.,sorri=0.,suor=0.,emi=0.,refl=None,luaolho=0.):
-    pl,cb,est,ro,big,lg=EST[k];A,S,E,Z=_P[pl];mul=est in(2,4);h=lambda P,d=30:[(x*lg,y) for x,y in vira(P,yaw,pit,d)];jw=boca*28+grito*86;K1='#150a10';CS=mistura(cb,'#000000',.55);CZ=mistura(cb,'#9aa4d0',.28);v=6*math.sin(t*1.9)
+    pl,cb,est,ro,big,lg=EST[k];A,S,E,Z=_P[pl];mul=est in(2,4);h=lambda P,d=30:[(x*lg,y) for x,y in vira(P,yaw,pit,d)];jw=boca*28+grito*86;K1='#150a10';CS=mistura(cb,'#000000',.55);CZ=mistura(cb,'#9aa4d0',.28);v=11*math.sin(t*2.3)+4*math.sin(t*5.1)
     if est==2: forma(c,cur([(0,-262),(150,-214),(206,-60),(214+v,120),(236+v*2,330),(150+v,372),(0,300),(-150+v,372),(-236+v*2,330),(-214+v,120),(-206,-60),(-150,-214)]),CS,(),1,4,0)
     if est==3:
         o=skia.OpBuilder();[o.add(oval(yaw*8+math.cos(a)*(150+8*math.sin(i*5)),-96+math.sin(a)*(140+8*math.cos(i*7)),72,70),skia.PathOp.kUnion_PathOp) for i,a in enumerate(np.linspace(0,6.283,15)[:-1])];o.add(oval(0,-90,160,150),skia.PathOp.kUnion_PathOp);forma(c,o.resolve(),cb,[(oval(110,-20,200,220),CS)],1,4,0)
@@ -44,7 +44,7 @@ def cabecaG(c,t,k,yaw=0.,pit=0.,boca=0.,ab=.9,ox=0.,oy=0.,medo=0.,grito=0.,sorri
         for x,y,f in((-112,-100,0),(98,-90,.4),(-130,30,.7),(118,46,.2)): uu=(t*.42+f)%1;X,Y=h([(x,y+130*uu*uu)],36)[0];traco(c,[(X,Y-34*uu),(X,Y)],mistura(Z,'#ffffff',.3),4);emite(c,lambda c,X=X,Y=Y,uu=uu:(c.drawPath(cur([(X,Y-13),(X+7,Y+3),(X,Y+10),(X-7,Y+3)]),_t('#dfeaf5',a=.7*(1-uu))),c.drawPath(oval(X-2,Y,2,2.6),_t('#ffffff',a=.9*(1-uu)))),(X-8,Y-14,X+8,Y+12))
 def pessoa(c,t,k=0,yaw=0.,pit=0.,boca=0.,ab=.9,ox=0.,oy=0.,medo=0.,grito=0.,sorri=0.,gira=0.,resp=0.,maos=None,tipo=('aberta','aberta'),pernas=None,suor=0.,emi=0.,refl=None,obj=None,luaolho=0.,treme=1.):
     """(0,0) = olhos; sola em y=1500; pernas=-1 parado, >=0 fase do passo"""
-    pl,cb,est,ro,big,lg=EST[k];A,S,E,Z=_P[pl];mul=est in(2,4);b=9*resp;RS=mistura(ro,'#4a5490',.62);RE=mistura(ro,'#242a5a',.8);tr=medo*2.2*treme;c.save();c.translate(tr*math.sin(t*43),tr*.7*math.sin(t*37));CA=ro if mul or k%3 else '#cfc4b0'
+    pl,cb,est,ro,big,lg=EST[k];A,S,E,Z=_P[pl];mul=est in(2,4);b=13*resp;RS=mistura(ro,'#4a5490',.62);RE=mistura(ro,'#242a5a',.8);tr=medo*2.2*treme;c.save();c.translate(tr*math.sin(t*43),tr*.7*math.sin(t*37));c.translate(0,1500);c.rotate(1.3*math.sin(t*2.1+k)+.5*math.sin(t*3.7));c.translate(0,-1500);CA=ro if mul or k%3 else '#cfc4b0'
     if pernas is not None:
         for s in(-1,1):
             f=2*math.pi*pernas+(0 if s>0 else math.pi);up=max(0,math.sin(f)) if pernas>=0 else 0;Y=1440-250*up;kx=s*(84+26*up);membro(c,[(s*78,860),(kx,1140-130*up),(s*80,Y)],[180,136,104],CA,mistura(CA,'#3a4078',.62),'pano',.9);forma(c,cur([(s*80-46,Y-26),(s*80+46,Y-26),(s*80+58,Y+36),(s*80+52+s*10,Y+66),(s*80-52+s*10,Y+66),(s*80-58,Y+36)]),A if mul else '#3a2620',(),1,3,0)
@@ -87,6 +87,7 @@ def lua_olho(c,t,ab=1.,iris=1.,px=0.,py=0.,fen=.3,R=200,brilho=1.,palp=True):
         if ab<.99 and palp:
             for s in(-1,1): h=R*(1-ab)*1.02;c.drawPath(cur([(-R*1.1,s*R*1.3),(-R*1.1,s*(R-h)*.7),(0,s*(R-h)*1.),(R*1.1,s*(R-h)*.7),(R*1.1,s*R*1.3)]),_t('#1a1226'));c.drawPath(cur([(-R*1.05,s*(R-h)*.7),(0,s*(R-h)),(R*1.05,s*(R-h)*.7)],False),_t('#4a3a5e',R*.03))
         c.restore()
+    if not M.aux and brilho>0: P=c.getTotalMatrix().mapXY(0,0);P2=c.getTotalMatrix().mapXY(R,0);M.sol=(P.x(),P.y(),(.55 if iris<.5 else 1.)*brilho*ab,math.hypot(P2.x()-P.x(),P2.y()-P.y()))
     emite(c,f,(-R*4.2,-R*4.2,R*4.2,R*4.2))
 CV,CVS,CVE,CVZ='#33283f','#191022','#0a0612','#5c4e74'
 def virada(c,t,ab=1.,px=0.,py=0.,fen=.17,boca=.2,gira=0.,maos=None,iris=1.,brilho=1.,corpo=True,yaw=0.,brasa=1.,sil=0.,engole=None):

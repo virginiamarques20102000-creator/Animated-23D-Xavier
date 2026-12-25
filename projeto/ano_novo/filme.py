@@ -17,13 +17,13 @@ QT,AZL,LUZ='#ffb060','#5a80ff','#ff6a24';CORES=('#ff3a4a','#ffc83a','#3ae08a','#
 def fogo(c,t,cor,R,s,vaso=0):
     """explosão no (0,0): faíscas com freio e queda, rastro e miolo"""
     if not 0<=t<2.4: return
-    r=random.Random(s);n=72;u=1-math.exp(-t*3.1);u0=1-math.exp(-max(0,t-.17)*3.1);a=max(0,1-t/2.3)**.8;P=skia.Path();P2=skia.Path();c2=CORES[(s*3+1)%6]
-    if t<.3: _r(c,0,0,R*1.1,cor,.7*(1-t/.3));_r(c,0,0,R*.22,'#ffffff',1-t/.3)
+    r=random.Random(s);n=84;w=s%3==0;at=.34 if w else .17;ca=2.4 if w else 3.1;u=1-math.exp(-t*ca);u0=1-math.exp(-max(0,t-at)*ca);cor='#ffcf6a' if w else cor;a=max(0,1-t/2.3)**.8;P=skia.Path();P2=skia.Path();P3=skia.Path();c2=CORES[(s*3+1)%6]
+    if t<.3: _r(c,0,0,R*.95,cor,.5*(1-t/.3));_r(c,0,0,R*.16,'#ffffff',.9*(1-t/.3))
     _r(c,0,120*t*t,R*1.1,cor,.30*a)
     for i in range(n):
-        an=6.283*i/n+r.uniform(-.04,.04);v=R*(1 if i%2 else .62)*r.uniform(.9,1.06);co,si=math.cos(an),math.sin(an);x,y=co*v*u,si*v*u+130*t*t;x0,y0=co*v*u0,si*v*u0+130*max(0,t-.17)**2;Z=P if i%2 else P2;Z.moveTo(x0,y0);Z.lineTo(x,y)
-        if t>.9 and math.sin(t*40+i*7)>.3: c.drawPath(oval(x,y,R*.012,R*.012),_t('#ffffff',a=a))
-    e=R*.021*(1-.45*t/2.4);c.drawPath(P,_t(cor,e*2.4,a=a*.35));c.drawPath(P2,_t(c2,e*2.,a=a*.35));c.drawPath(P,_t(mistura(cor,'#ffffff',.45*a),e,a=a));c.drawPath(P2,_t(mistura(c2,'#ffffff',.5*a),e*.9,a=a))
+        an=6.283*i/n+r.uniform(-.04,.04);v=R*(1 if i%2 else .62)*r.uniform(.9,1.06);co,si=math.cos(an),math.sin(an);x,y=co*v*u,si*v*u+130*t*t;x0,y0=co*v*u0,si*v*u0+130*max(0,t-at)**2;Z=P if i%2 else P2;Z.moveTo(x0,y0);Z.lineTo(x,y)
+        if t>.7 and math.sin(t*34+i*7)>.35: q=R*(.016+.014*(i%3));P3.moveTo(x-q,y);P3.lineTo(x+q,y);P3.moveTo(x,y-q);P3.lineTo(x,y+q)
+    e=R*.021*(1-.45*t/2.4);c.drawPath(P,_t(cor,e*2.4,a=a*.35));c.drawPath(P2,_t(c2,e*2.,a=a*.35));c.drawPath(P,_t(mistura(cor,'#ffffff',.45*a),e,a=a));c.drawPath(P2,_t(mistura(c2,'#ffffff',.5*a),e*.9,a=a));c.drawPath(P3,_t('#fff6dc',R*.007,a=min(1,a*1.3)))
 def sobe(c,t,H_,cor='#ffd890'):
     """rastro subindo até (0,0) em t=0; começa em t=-.8"""
     if -.8<t<0: u=1-((-t)/.8)**1.6;y=H_*(1-u);c.drawPath(pol(tubo(cat([(0,y),(8*math.sin(t*30),y+H_*.10),(0,y+H_*.2*(1-u)+40)],5),[16,9,1])),_t(cor,a=.9));_r(c,0,y,160,cor,.8)
@@ -35,6 +35,7 @@ def show(q,t,z=8200,g=1.,luz=1.):
         if -.8<u<2.4: q.bb(x,y,z,1,lambda c,u=u,cor=cor,R=R,s=s,y=y:emite(c,lambda c:(sobe(c,u,-y),fogo(c,u,cor,R*g,s)),(-R*1.55,-R*1.55,R*1.55,max(R*2.2,-y if u<0 else 0))))
 def luzes(q,t,k=1.):
     f=sorted([(math.exp(-(t-a[0])*1.8),a) for a in FX if 0<=t-a[0]<1.8],key=lambda x:-x[0])[:3]
+    if f: M.fil=mistura('#7f9cff',f[0][1][3],min(1,f[0][0]*1.3))
     for i,(v,a) in enumerate(f): q.lz((q.cam.o[0]+a[1]*.35,-3200,q.cam.o[2]-150),a[3],1.7*v*k,6000)
 def refs(t): return [(a[3],math.exp(-(t-a[0])*1.6),min(1,(t-a[0])*2.4)) for a in FX if 0<=t-a[0]<1.5][:3]
 # ---------- cidade
@@ -71,7 +72,7 @@ def povo(q,t,anim=1.,quem=GT,**k):
     """multidão de branco; anim=0 = congelada"""
     for x,z,i,f in quem:
         a=t*anim+f*3;p=dict(k=i,t=a,pernas=-1,yaw=.3*math.sin(a*1.2),pit=-.35,gira=5*math.sin(a*1.7),oy=-.5,sorri=.9,boca=.35*(math.sin(a*3)>.3),ab=.92 if not anim else pis(a%2.7,1.3),resp=math.sin(a*3),maos=(((-330,-40-90*math.sin(a*4),-10),(330,-40+90*math.sin(a*4),10)) if int(f*10)%2 else ((-330,740,None),(330,-90-60*math.sin(a*4),12))));p.update({n:(v(i,a) if callable(v) else v) for n,v in k.items()});q.bb(x,-1500-26*anim*abs(math.sin(a*4.4)),z,1.,pessoa,**p)
-def noite(q,k=1.): q.ceu=k;q.amb=(.10*k,.115*k,.23*k);q.neb=('#0e1436',9000.)
+def noite(q,k=1.): q.molha=.62;M.fil='#7f9cff';q.ceu=k;q.amb=(.10*k,.115*k,.23*k);q.neb=('#0e1436',9000.)
 def chuva(q,t,n=170,v=1.,s=0,cor='#eaf2ff',Z=3200,g0=5.,alonga=1.1,gira=False):
     def f(c):
         r=np.random.default_rng(s);P=r.random((n,3));o=q.cam.o
@@ -85,13 +86,31 @@ def po(q,t,n=50,cor='#ffd8a0',a=.4):
         r=np.random.default_rng(3);P=r.random((n,3));o=q.cam.o
         for u,b,z in P: x=o[0]+((u+.02*math.sin(t+b*9))%1-.5)*2200;y=o[1]+((b+t*.012)%1-.5)*2400;X,Y,Z=q.cam.p((x,y,o[2]+150+z*1800));_r(c,X,Y,7*q.cam.f/Z,cor,a*(.4+.6*math.sin(t*2+u*40)**2))
     q.fx.append(f)
+def brasas(q,t,n=70,cor=('#ff7a2a','#ffb040','#ff4a1a'),v=1.):
+    """brasas subindo e rodando no vento"""
+    def f(c):
+        r=np.random.default_rng(8);P=r.random((n,4))
+        for j,(a,b,z,w) in enumerate(P): y=1980-((b+t*v*(.10+.16*w))%1)*2050;x=(a*1300+t*60*(w-.3)+46*math.sin(t*1.9+j)+26*math.sin(t*4.3+j*2))%1200-60;e=(1.6+4.2*z**2);l=.55+.45*math.sin(t*9+j*3);_r(c,x,y,e*7,cor[j%3],.5*l);c.drawPath(oval(x,y,e*.8,e*1.3),_t('#ffe0a0',a=l))
+    q.fx.append(f)
+def papeis(q,t,n=13):
+    """folhas de calendário queimadas voando"""
+    def f(c):
+        for j in range(n):
+            z=.35+.9*((j*37)%n)/n;u=(t*(.16+.10*z)+j*.219)%1;x=-160+1400*u;y=(j*431)%1700+150+130*math.sin(t*1.7+j*2)-240*u;c.save();c.translate(x,y);c.rotate(j*50+t*110*(-1)**j);c.scale(.55*z*(.25+.75*abs(math.cos(t*2.6+j))),.55*z);p=pol([(-70,-60),(74,-52),(70,66),(30,92),(10,64),(-30,98),(-66,70)]);c.drawPath(p,_t('#0a0610',9));c.drawPath(p,_t('#a08c6c'));c.drawPath(pol([(-66,46),(-20,30),(30,52),(72,28),(70,66),(30,92),(10,64),(-30,98),(-66,70)]),_t('#2a1410'));[c.drawRect(skia.Rect.MakeXYWH(-50+k*27,-40+l*22,17,13),_t('#4a3430',a=.8)) for k in range(4) for l in range(3)];_r(c,0,80,46,'#ff6a20',.5+.3*math.sin(t*12+j));c.restore()
+    q.fx.append(f)
+def feixe(q,x0,x1,X0,X1,y1=1700,cor='#8ab0ff',a=.10):
+    """facho de luz com poeira"""
+    q.fx.append(lambda c:[c.drawPath(pol([(x0+k*18,-40),(x1-k*18,-40),(X1-k*46,y1),(X0+k*46,y1)]),skia.Paint(AntiAlias=True,BlendMode=KP,Shader=skia.GradientShader.MakeLinear([(0,0),(0,y1)],[C(cor,a),C(cor,0.)]))) for k in range(3)])
 def fumo(q,t,y=1600,cor='#4a4a8a',a=.18,n=12,R=440):
     def f(c):
-        r=random.Random(5)
-        for i in range(n): _r(c,(r.random()*1500+t*46*(1+r.random()))%1700-300,y+r.uniform(-160,260),R*r.uniform(.6,1.2),cor,a*(.6+.4*math.sin(t+i)),skia.BlendMode.kScreen)
+        s=skia.Surface(W//6,H//6);k=s.getCanvas();k.clear(0);k.scale(1/6,1/6);r=random.Random(5)
+        for i in range(n): _r(k,(r.random()*1500+t*46*(1+r.random()))%1700-300,y+r.uniform(-160,260),R*r.uniform(.6,1.2),cor,a*(.6+.4*math.sin(t+i)),skia.BlendMode.kScreen)
+        p=skia.Paint();p.setBlendMode(skia.BlendMode.kScreen);c.drawImageRect(s.makeImageSnapshot(),skia.Rect.MakeWH(W,H),skia.SamplingOptions(skia.FilterMode.kLinear),p)
     q.fx.append(f)
 # ---------- depósito
 def galpao(q,t,buraco=0.,porta=0.):
+    q.molha=.22;q.ceu=.8 if buraco else 0.
+    if not M.aux and not getattr(q,'fx_g',0) and q.c is not None: q.fx_g=1;M.fil='#86a8ff' if not buraco else '#a070ff'
     n=4200;q.plano('piso',(-1700,0,-900),(1,0,0),(0,0,1),3400,n,1.4)
     for x in(-1700,1700): q.plano('tijolo',(x,-3000,-900),(0,0,1),(0,1,0),n,3000,1.3)
     q.plano('tijolo',(-1700,-3000,3300),(1,0,0),(0,1,0),3400,3000,1.3)
@@ -122,7 +141,7 @@ def a2(t,d,T):
     def m(q): show(q,T);cidade(q,t);povo(q,T)
     chuva(q,T,110,1.3,2,CORES,2400,8,gira=True);return q,m,{}
 def fundoC(T,luz=lambda i,z:1.,**k): return lambda q:cidade(q,T,luz,**k)
-def a3(t,d,T): q,m,p=heroi(t,d,T,(130,-1500,80,3,0,6),(30,-1512,420,0,0,-3),fundoC(T),lambda q:luzes(q,T,.75),medo=.55,suor=.5,ox=-.2+.6*sm(.5,.8,t),oy=-.6,pit=-.25,refl=refs(T),ab=pis(t,.35));chuva(q,T,40,1.3,2,CORES,900,6,gira=True);return q,m,p
+def a3(t,d,T): q,m,p=heroi(t,d,T,(130,-1500,80,3,0,6),(30,-1512,420,0,0,-3),fundoC(T),lambda q:luzes(q,T,.42),medo=.55,suor=.5,ox=-.2+.6*sm(.5,.8,t),oy=-.6,pit=-.25,refl=refs(T),ab=pis(t,.35));chuva(q,T,40,1.3,2,CORES,900,6,gira=True);return q,m,p
 def a4(t,d,T):
     e=WT('n0_0',14)-T+t;v=sm(e-.12,e+.12,t);cl=max([pul(t,x,3.2) for x in(.1,.85,1.5,2.1)]);q=Q(cam(t,(-200,-900,-600,-2,-24,4),(100,-1100,700,1,-26,-3),d,trem=.5*pul(t,e,3)));noite(q,.9);q.cam.dof=0;luzes(q,T,.8);q.lz((-900,-4500,5200),'#ff6a4a',2.4*cl,7000)
     def m(q): show(q,T,8600,.9);q.bb(150,-3900+400*(1-sm(0,d,t)),6000,1.45,virada,t=t,sil=.55,iris=v,ab=1.,py=.8*v,boca=.05+.25*v,brasa=v,brilho=.7+.6*v,maos=((-1250,700,-14,1.4,1.),(1250,500,14,1.4,1.)));cidade(q,t,estrela=False);povo(q,T,quem=GT[:5])
@@ -238,14 +257,14 @@ def f3(t,d,T):
     e=WT('n5_0',12)-T+t;v=sm(e-.1,e+.1,t);q=Q(cam(t,(0,-1500,0,0,0,-4),(0,-1500,500+700*v,0,0,4),d,vai=.1,trem=.9*pul(t,e,2.6)));q.cam.dof=0;noite(q,.6);q.neb=('#0a0e28',9000.);q.lz((-600,-2600,300),AZL,1.2,5000)
     def m(q): q.bb(0,-1500,2800,2.5,virada,t=t,iris=v,ab=1-.9*max(0,1-abs(t-e+.14)/.10),px=.9*math.sin(t*9)*v*(t<e+.5),py=.8*sm(e+.45,e+.6,t),fen=.30-.18*sm(e,e+.3,t),sil=1-.45*v,corpo=False,boca=.02,brasa=0.,brilho=.8+.5*v)
     return q,m,dict(cromo=.9*pul(t,e,2.4),flash=.25*pul(t,e,9))
-LV=lambda q,t,g=1.:(q.lz((-900,-900,q.cam.o[2]+300),LUZ,1.5*g*fg(t),5200),q.lz((1100,-3600,q.cam.o[2]+100),AZL,1.7*g,7000))
+LV=lambda q,t,g=1.:(setattr(M,'fil','#ff6a3a'),brasas(q,t),papeis(q,t),q.lz((-900,-900,q.cam.o[2]+300),LUZ,1.5*g*fg(t),5200),q.lz((1100,-3600,q.cam.o[2]+100),AZL,1.7*g,7000))
 def erguer(q,t,u,x=0,z=6000,e=1.6,**k): q.bb(x,-1100-3750*u,z,e,virada,t=t,**k)
 def g1(t,d,T):
     u=1-(1-min(1,t/1.5))**2.4;q=Q(cam(t,(-500,-700,-900,-7,-14,6),(200,-900,-300,2,-24,-4),d,trem=.7*pul(t,.1,1.3)));q.cam.dof=0;noite(q,.8);q.neb=('#141a44',12000.);q.lz((-2600,-1200,4600),LUZ,3.2,8000);q.lz((2400,-7000,4000),AZL,3.,9000)
     def m(q):
         erguer(q,t,u,boca=.1+.75*sm(1.2,1.6,t),gira=-9+12*u+2*math.sin(t*7)*sm(1.2,1.5,t),py=.7,maos=((-1000,900-500*u,-22,1.5,1.),(1000,1000-500*u,22,1.5,1.)));cidade(q,t,lambda i,z:.25*(math.sin(t*31+i*5)>0),estrela=False);povo(q,3.,anim=0,quem=GT[:5],sorri=0.);q.bb(60,-1500,1700,1,costas,t=t*3,k=0)
         for i in range(24): f=(t*.9+i*.13)%1.4;q.bb(-2600+i*230,-1800-900*math.sin(i)+3000*f*f,4850,1,lambda c,i=i:forma(c,pol([(-50,-40),(40,-60),(66,30),(-20,56)]),'#2a2446',(),1,4,3),rot=i*40+t*200)
-    fumo(q,t,1700,'#6a4a7a',.2);return q,m,dict(cromo=.4*pul(t,1.3,2))
+    fumo(q,t,1700,'#6a4a7a',.2);brasas(q,t);papeis(q,t);M.fil='#ff7a4a';return q,m,dict(cromo=.4*pul(t,1.3,2))
 def dem(t,d,T,a,b,fundo=None,z=1500,e=1.,x=0,trem=0.,y=-1500,extra=None,g=1.,**k):
     q=Q(cam(t,a,b,d,trem=trem));q.cam.dof=0;noite(q,.6);q.neb=('#0e1438',9000.);LV(q,t,g);A=dict(gira=5*noi(t*.9,2)+4*(noi(t*6,8)>.7),yaw=.3*noi(t*1.1,1),px=.6*noi(t*1.7,4),boca=.15);A.update(k)
     def m(q): (fundo or (lambda q:cidade(q,t,apagado)))(q);q.bb(x,y,z,e,virada,t=t,**A);extra and extra(q)
@@ -260,7 +279,7 @@ def g3(t,d,T):
     def m(q):
         erguer(q,t,.80,z=5600,e=1.6,boca=.3,py=.9,px=-.9+.9*w,gira=-14+12*w,maos=((-900,700,-10,1.4,1.),(900,900,14,1.4,1.)));cidade(q,t,apagado,estrela=False);povo(q,3.,anim=0,sorri=0.,quem=[g for g in GELO if g[1]>2000])
         q.bb(20,-1500,1600,1,pessoa,t=t,k=0,medo=1.,suor=1.,pernas=-1,grito=.25*w,yaw=.2,oy=-.7,resp=math.sin(t*8),maos=((-220,330,10),(220,330,-10)))
-    return q,m,{}
+    M.fil='#ff7a4a';brasas(q,t,60);papeis(q,t,9);return q,m,{}
 def k1(t,d,T): b=BL(T,'k');q,m,p=dem(t,d,T,(120,-1300,-250,3,-1,6),(-30,-1260,260,0,-1,-5),z=1500,boca=.10+.5*b,py=.55,px=.25*math.sin(t*1.7),ab=1-.9*max(0,1-abs(t-1.15)/.11),gira=4*math.sin(t*1.9)+3*b,yaw=.3*math.sin(t*1.2),maos=((-620,880,-14,.62,1.),(640,820,18,.62,1.)));return q,m,dict(cromo=.12*b)
 def rua(q,t,desl,luz=lambda z:1.,n=8,fim=8200):
     """rua entre prédios que passa correndo"""
@@ -273,7 +292,7 @@ CORRE=lambda t,k=2.9:dict(pernas=t*k,gira=7*math.sin(t*k*6.28),resp=math.sin(t*1
 def h1(t,d,T):
     fr=7600-6800*sm(.1,1.6,t);q=Q(cam(t,(-300,-1000,-500,-8,-4,-6),(260,-1150,-350,6,-6,5),d,vai=.3,trem=.35));q.cam.dof=.5;noite(q,.8);q.neb=('#141a44',15000.);q.lz((-300,-1900,-200),'#ffb860',1.5,2800);q.lz((0,-2600,3600),LUZ,3.2,6500)
     def m(q): rua(q,t,-t*2600,lambda z:1.*(z<fr));q.bb(0,-4500,6700,1.9,virada,t=t,boca=.5+.2*math.sin(t*9),py=.8,gira=8*math.sin(t*5),maos=((-900,1000,-20,1.3,1.),(900,900,20,1.3,1.)));q.bb(30*math.sin(t*9),-1500-70*abs(math.sin(t*18.2)),1350,1,pessoa,t=t,k=0,grito=.5,ox=.6*math.sin(t*5),yaw=.4*math.sin(t*3),**CORRE(t))
-    return q,m,{}
+    M.fil='#ff8a4a';brasas(q,t,60);papeis(q,t,9);return q,m,{}
 def h2(t,d,T):
     u=sm(.25,.62,t);q=Q(cam(t,(-200,-1700,-900,-5,3,5),(200,-1500,-600,4,0,-6),d,trem=.3+1.2*pul(t,.62,4)));q.cam.dof=.4;noite(q,.8);q.lz((400,-2600,-300),'#8aa8ff',1.6,4200);q.lz((-900,-900,600),LUZ,1.3,2600)
     def m(q):
@@ -298,7 +317,7 @@ def i1(t,d,T):
     g=sm(.55,.85,t);q=Q(cam(t,(600,-1200,-250,16,2,-6),(-60,-1100,150,-2,2,3),d));noite(q,.45);q.lz((-500,-2200,300),'#8aa8ff',1.7,3000);q.lz((100,-900,500),'#ffb060',1.0*g,1500)
     def m(q):
         galpao(q,t);pilha(q,1,-1100,2300,9);pilha(q,2,1150,2200,9);y=-1500+150*(1-g);q.bb(0,y,1100,1,pessoa,t=t,k=0,pernas=-1,medo=1.,suor=1.,pit=.35*(1-g),oy=.7-1.1*g,ab=pis(t,.7),resp=math.sin(t*9),maos=((-160+40*math.sin(t*15)*(1-g),560-240*g,20),(170,600-250*g-40*math.sin(t*15)*(1-g),-20)),tipo=('punho','punho'));g>.05 and q.bb(0,y+660-190*g,1040,.75,rojao,t=t,rot=12*math.sin(t*5));q.bb(0,40,1000,1.5,caixaF,cheia=False)
-    po(q,t,70,'#9ab0ff');return q,m,{}
+    feixe(q,40,260,300,900,1800);po(q,t,70,'#9ab0ff');return q,m,{}
 def fosforo(c,t,fogo_=0.,x=0,y=0): forma(c,pol(tubo(cat([(x,y),(x-60,y-190)],3),[16,14])),'#d8b078',(),1,3,2);forma(c,oval(x-64,y-200,17,22),'#a01c1c',(),1,3,0);fogo_>.02 and emite(c,lambda c:(_r(c,x-64,y-250,480*fogo_,'#ff9030',.75),c.drawPath(cur([(x-64,y-250-130*fogo_*fg(t)),(x-34,y-240),(x-44,y-196),(x-84,y-196),(x-96,y-240)]),_t('#ffb040',a=fogo_)),c.drawPath(cur([(x-64,y-250-50*fogo_),(x-52,y-226),(x-64,y-200),(x-78,y-226)]),_t('#fff8e0',a=fogo_))))
 def maosF(q,t,l,risca,z=760,y=-900,pav=1.,ac=False):
     PM=elenco._P[0][:2]+('#1d0e14',)
@@ -317,13 +336,13 @@ def i4(t,d,T):
 def bur(q,t):
     q.bb(0,-3080,1450,1.,lambda c:None)
 def j1(t,d,T):
-    u=sm(.0,.22,t);q=Q(cam(t,(-200,-1000,-500,-4,-17,-7),(150,-1100,-250,2,-15,6),d,trem=1.4*pul(t,.05,2.2)+.2));q.cam.dof=0;noite(q,.6);q.lz((-900,-2300,300),LUZ,2.4,4600);q.lz((700,-3400,300),AZL,2.4,5200)
+    u=sm(.0,.22,t);q=Q(cam(t,(-200,-1000,-500,-4,-17,-7),(150,-1100,-250,2,-15,6),d,trem=1.4*pul(t,.05,2.2)+.2));q.cam.dof=0;noite(q,.6);q.lz((-900,-2300,300),LUZ,1.5,4600);q.lz((700,-3400,300),AZL,1.5,5200)
     def m(q):
         luaT(q,t,-1500,-9000,8500,1.,iris=0,ab=0.,brilho=0.) if False else None;q.bb(-150,-5300+900*(1-u),3500,1.3,virada,t=t,boca=.25+.6*u,py=.9,gira=6*math.sin(t*7));galpao(q,t,1.);pilha(q,1,-1100,2500,9)
         q.bb(260,-3300+1500*u,1500,1.,lambda c:(membro(c,[(420,-2400),(330,-1100),(0,100)],[230,200,170],CV,CVS),garra(c,0,40,176+7*math.sin(t*6),3.4,1.15,t,'#43345a','#1c1228',.25,1)))
         for i in range(26): f=t*1.2+.02*i;q.bb(-1000+i*83,-2950+2600*f*f*(.7+.3*math.sin(i*4)),900+(i*211)%1500,1,lambda c,i=i:forma(c,pol([(-130,-20),(120,-34),(136,16),(-110,34)]),('#6a4630','#4a3040')[i%2],(),1,4,2),rot=i*47+t*260*(-1)**i)
         q.bb(-190,-1440,1250,1,pessoa,t=t,k=0,grito=.9*sm(.15,.35,t),medo=1.,oy=-.9,pit=-.3,maos=((-330,60,-20),(330,30,20)),pernas=-1)
-    fumo(q,t,1300,'#8a7aa0',.35*pul(t,.05,1.));return q,m,dict(flash=.7*pul(t,0,10),cromo=1.*pul(t,0,2))
+    feixe(q,300,820,60,1050,1900,'#a8b8ff',.13);brasas(q,t,40);fumo(q,t,1300,'#8a7aa0',.35*pul(t,.05,1.));return q,m,dict(flash=.7*pul(t,0,10),cromo=1.*pul(t,0,2))
 def j2(t,d,T):
     u=(t/d)**1.5;q,m,p=heroi(t,d,T,(0,-1500,150,0,0,10),(0,-1480,420,0,0,-6),lambda q:(galpao(q,t,1.),pilha(q,2,900,2300,9)),lambda q:(q.lz((-500,-900,250),LUZ,1.5,2000),q.lz((500,-2100,400),AZL,1.7,2300)),trem=.9,grito=1.,oy=-.3,ox=0.,extra=lambda q:[q.bb(s*(520-230*u),-1500+90*s,740,1,lambda c,s=s:garra(c,0,0,-s*(96-14*math.sin(t*5)),1.9,1.1-.25*u,t,'#43345a','#1c1228',.35*u,s)) for s in(-1,1)]);p['cromo']=.5*u;return q,m,p
 def j3(t,d,T):
@@ -339,7 +358,7 @@ def j5(t,d,T):
     def m(q):
         q.bb(260*v,-4100+300*v+1500*sm(1.0,d,t),5700,1.5,virada,t=t,boca=.95,ab=max(.08,1-1.3*v),py=-.5,gira=10+16*v+3*math.sin(t*17),maos=((-560,-60+200*v,30,1.4,1.1),(760,60,-24,1.4,1.1)),brilho=.7);cidade(q,t,apagado,estrela=False);povo(q,3.,anim=0,quem=GT[:9],sorri=0.)
         for i,(dx,dy,dt,R,co) in enumerate(((0,0,0,2100,'#ff2a2a'),(-1500,-700,.28,1400,'#ff5a30'),(1500,-500,.42,1500,'#ff2a4a'),(-300,-1500,.7,1500,'#ffb030'))): q.bb(dx*.9,-4300+dy,5600,.92,lambda c,i=i,dt=dt,R=R,co=co:emite(c,lambda c:fogo(c,u-dt,co,R,i*7+3) if t>e else None))
-    fumo(q,t,1700,'#b03a3a',.3);return q,m,dict(flash=.95*pul(t,e,5)*(t>e),cromo=1.*pul(t,e,1.8))
+    fumo(q,t,1700,'#b03a3a',.3);brasas(q,t,110,('#ff3a2a','#ffc040','#ff7a3a'),1.4);M.fil='#ff4a3a';return q,m,dict(flash=.95*pul(t,e,5)*(t>e),cromo=1.*pul(t,e,1.8))
 def l1(t,d,T):
     e=WT('n9_1',2)-T+t;v=sm(e,e+.09,t);q=Q(cam(t,(0,-1500,420,0,0,4),(0,-1500,150,0,0,-2),d,trem=.4*pul(t,e,5)));noite(q);q.cam.dof=0;q.lz((-500,-2000,200),QT,.8+.4*v,2600)
     def m(q): q.plano('tijolo',(-3000,-4000,1500),(1,0,0),(0,1,0),6000,6000,1.4);q.bb(0,-1500,1250,1.35,lambda c:relogio(c,359.5+.5*v,354+6*v,354+6*v,3*math.sin(t*50)*pul(t,e+.05,7)+2*math.sin(t*40)*(t<e)))
@@ -354,7 +373,7 @@ def l2(t,d,T):
         povo(q,T,quem=[g for g in GT if g[1]>3200 and abs(g[0])>500])
     chuva(q,T,150,1.4,2,CORES,2600,9,gira=True);return q,m,{}
 def l3(t,d,T):
-    q=Q(cam(t,(-500,-1450,-350,-13,-2,4),(120,-1500,100,3,-1,-3),d,vai=.3));noite(q);luzes(q,T-60,.45);q.lz((0,-1700,-300),QT,.4,3600);al=.62-.25*sm(.8,2.2,t)
+    q=Q(cam(t,(-500,-1450,-350,-13,-2,4),(120,-1500,100,3,-1,-3),d,vai=.3));noite(q);luzes(q,T-60,.36);q.lz((0,-1700,-300),QT,.4,3600);al=.62-.25*sm(.8,2.2,t)
     def fan(c):
         if M.aux: return pessoa(c,t,**P)
         c.saveLayerAlpha(None,int(255*al));pessoa(c,t,**P);c.restore();emite(c,lambda c:_r(c,0,200,760,'#6a90ff',.22))
@@ -370,7 +389,7 @@ def m1(t,d,T):
 def m2(t,d,T):
     e=WT('n10_0',9)-T+t;v=sm(e-.05,e+.2,t);q=Q(cam(t,(0,-800,-900,0,-14,3),(0,-1000,-300,0,-20,-3),d,trem=.6*pul(t,e,3)));q.cam.dof=0;noite(q,.7);q.neb=('#0c1030',12000.);q.lz((-2000,-1500,4000),LUZ,2.6*v,8000);q.lz((0,-3500,-700),'#8aa8ff',1.2,7000)
     def m(q): q.bb(0,-4100,5900,1.9,virada,t=t,iris=v,ab=1-.95*max(0,1-abs(t-e+.05)/.14),sil=.8-.5*v,py=.95*v,boca=.03+.35*sm(e+.2,e+.8,t),brasa=v,maos=((-1000,1000-300*v,-12,1.5,1.),(1000,900-300*v,12,1.5,1.)));cidade(q,t,apagado,estrela=False);q.bb(0,-1500,1700,1,costas,t=t*.5,k=0)
-    fumo(q,t,1700,'#4a3a6a',.2);return q,m,dict(cromo=.6*pul(t,e,2.5))
+    fumo(q,t,1700,'#4a3a6a',.2);papeis(q,t,9);brasas(q,t,int(60*v));return q,m,dict(cromo=.6*pul(t,e,2.5))
 LO=lambda q,t:(q.lz((-480,-1150,330),'#ffb050',1.0*fg(t),1700),q.lz((560,-2000,450),AZL,1.4,2000))
 def o1(t,d,T): q,m,p=heroi(t,d,T,(-160,-1440,-100,-6,-2,-6),(0,-1490,280,0,0,3),lambda q:cidade(q,t,apagado,relo=MEIA),lambda q:LO(q,t),boca=BL(T,'s'),medo=.25,suor=0.,ox=0.,oy=0.,yaw=.08*math.sin(t),gira=-8+6*sm(0,d,t),pit=.08,ab=.8*pis(t,1.5),luaolho=.0+.5*sm(1.,2.4,t),treme=0.);return q,m,p
 def o2(t,d,T):
@@ -386,8 +405,10 @@ def p2(t,d,T): u=min(1,t/(d-.05));q,m,p=dem(t,d,T,(0,-1350,-200,0,0,-12),(0,-122
 def fimP(t,d,T): return Q(Cam3(0,0,0)),lambda q:None,dict(fade=1.)
 CENAS=[(0,a1),(1.7,a2),(3.35,a3),(4.7,a4),(7.5,b1),(9.6,b2),(11.45,b3),(12.85,b4),(15.2,c1),(16.65,c2),(17.7,c3),(18.7,c4),(19.45,d1),(21.2,d2),(23.3,d3),(24.8,e1),(26.95,e2),(28.0,e3),(29.6,e4),(32.45,f1),(34.7,f2),(35.9,f3),(38.0,g1),(40.4,g2),(42.2,g3),(44.7,k1),(48.2,h1),(49.9,h2),(51.2,h3),(52.4,h4),(54.3,i1),(56.1,i2),(57.7,i3),(59.2,i4),(60.55,j1),(62.0,j2),(63.2,j3),(64.7,j4),(65.55,j5),(68.1,l1),(69.7,l2),(71.9,l3),(74.5,m1),(76.7,m2),(78.8,o1),(81.6,o2),(82.75,o3),(84.5,p1),(85.95,p2),(86.85,fimP)]
 CHIC={'a2','b1','b3','c1','c3','d1','e4','g1','h1','h2','h3','h4','i1','j4','l2','l3'}
+TETO=dict(b2=.6,h3=.6,h4=.42,i1=.42)
 def quadro(T,k=0):
-    i=max(j for j,s in enumerate(CENAS) if s[0]<=T+1e-6);a,fn=CENAS[i];d=(CENAS[i+1][0] if i+1<len(CENAS) else FIM)-a;t=T-a;q,m,p=fn(t,d,T)
+    M.T=T;M.sol=None;M.fil='#7f9cff'
+    i=max(j for j,s in enumerate(CENAS) if s[0]<=T+1e-6);a,fn=CENAS[i];d=(CENAS[i+1][0] if i+1<len(CENAS) else FIM)-a;t=T-a;q,m,p=fn(t,d,T);q.teto=TETO.get(fn.__name__,0.)
     if fn is fimP or p.get('fade',0)>=1: return np.zeros((H,W,3),np.uint8)
     I=revela(q,m,k)
     if fn.__name__ in CHIC: p['chic']=max(p.get('chic',0),max(0,1-t/.13)**1.5*.8)
@@ -402,7 +423,7 @@ if __name__=='__main__':
         cv2.imwrite(B+f'k27/{sys.argv[2]}.jpg',np.hstack(r))
     else:
         for i in range(int(sys.argv[1]),int(sys.argv[4]),int(sys.argv[2])):
-            o=B+f'k27/f120/{i:05d}.jpg'
+            o=B+f'k27/g120/{i:05d}.jpg'
             if i<int(sys.argv[3]) or os.path.exists(o): continue
             try: cv2.imwrite(o[:-4]+'.tmp.jpg',quadro(i/FPS,i),[1,94]);os.rename(o[:-4]+'.tmp.jpg',o)
             except Exception: print(i,traceback.format_exc()[-300:],flush=True)

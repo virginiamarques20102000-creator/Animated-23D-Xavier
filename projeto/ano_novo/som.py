@@ -106,6 +106,29 @@ poe(E,s(A1+'explosion.ogg',.8),65.67,.95,0,.5);baque(65.67,1.,40);[estouro(65.67
 M[int(68.0*SR):int(69.0*SR)]*=.3;[tique(68.15+i*.22,.24,.9) for i in range(4)];tique(69.08,.45);sino(69.1,.42,.9);festa(69.6,74.4,.045);[estouro(a+60,.20,((i*337)%100/50-1)*.7,.3+.5*(i%2)) for a,i in FX if 9.6<=a<14.2];[passo(72.+i*.4,.10,i) for i in range(5)]
 baque(74.5,.7,36);poe(E,s(A1+'slam_01.ogg',.5),74.5,.35,0,.7);cora(75.0,85.0,58,72,.34);wet(77.62,.20,0,.55);poe(E,s('16-monster-growls/monster.12.ogg',.5),77.7,.30,0,.6);baque(77.68,.6,34)
 [tique(78.9+i*.5,.12,.8) for i in range(12)];chia(81.6,82.05,.14);poe(E,s(A1+'plop_01.ogg',.7),82.05,.20,0,.3);wet(85.2,.20,0,.55);M[int(85.3*SR):int(85.93*SR)]*=.08;susto(85.97,1.25)
+# ---- ambientes (estéreo, sempre em movimento)
+def amb(a,b,c1,c2,g,vel=.4,fi=.5,fo=.5,prof=.4):
+    """vento, mar e ar: dois canais independentes que respiram"""
+    q=q_(b-a);e=np.minimum(1,q/fi)*np.minimum(1,(b-a-q)/fo)
+    for p in(-.8,.8): z=f(G.normal(0,1,len(q)),[c1,c2]);poe(E,z/z.std()*.55*e*(1-prof+prof*np.sin(q*vel*2+p*3)*np.sin(q*vel*.7+p)),a,g,p,.05)
+def zumbe(a,b,g,p=0): q=q_(b-a);poe(E,(np.sin(2*np.pi*120*q)+.5*np.sin(2*np.pi*240*q)+.25*np.sin(2*np.pi*600*q))*(.7+.3*np.sign(np.sin(q*23)+np.sin(q*7.7)+1.1))*np.minimum(1,q/.2)*np.minimum(1,(b-a-q)/.2),a,g,p,.1)
+def papel(a,g=.07,p=0): poe(E,s(A1+f'paper_0{1+int(a*7)%4}.ogg',.8+.3*((a*3.7)%1)),a,g,p,.2)
+def grilo(a,b,g=.02):
+    q=q_(b-a);poe(E,np.sin(2*np.pi*4300*q)*(np.sin(2*np.pi*28*q)>0)*(np.sin(2*np.pi*1.3*q)>.2)*np.minimum(1,q/.3)*np.minimum(1,(b-a-q)/.3),a,g,.6,.3)
+amb(0,7.5,90,420,.045,1.1);amb(0,7.5,1500,5200,.010,2.);amb(7.5,11.4,120,500,.030);zumbe(7.5,11.4,.010,.5);amb(11.4,15.2,80,260,.030);zumbe(11.4,15.2,.012,-.5)
+amb(15.2,21.0,120,600,.040,1.3);amb(21.0,33.6,140,480,.034,.25,1.5,.1,.6);amb(24.8,33.6,2600,3400,.0045,.2,2.)
+amb(33.9,38,60,190,.050,.5);amb(38,48.2,90,520,.075,.9,.3,.3,.5);amb(48.2,53.4,240,1500,.055,2.6,.1,.1,.5)
+amb(53.5,60.5,70,230,.045,.4);zumbe(53.6,60.4,.007,.6)
+for i,a in enumerate((54.9,56.0,57.6,59.0,60.0)): q=q_(.22);poe(E,np.sin(2*np.pi*(1050*q+300*q**2*4))*np.exp(-q*28),a,.045,.6*(-1)**i,.9)
+for a,p in((55.4,-.6),(57.45,.7),(59.4,-.2)): ranger(a,.07,1+int(a)%2,p,.55)
+amb(60.55,65.6,120,900,.085,1.7,.05,.1,.5);amb(65.7,68.1,60,340,.09,.8,.05,1.2);amb(69.2,74.5,90,420,.040,1.1);amb(74.5,86,120,420,.040,.22,.4,.15,.7)
+for i in range(16): papel(38.4+i*.62,.055,.8*np.sin(i*2.1))
+for i in range(6): papel(48.6+i*.7,.05,.8*np.sin(i*1.7))
+for i in range(5): papel(76.8+i*.45,.05,.8*np.sin(i*2.7))
+q=q_(9.8);cr=G.normal(0,1,len(q))*(G.random(len(q))<.0007)*22;poe(E,f(np.convolve(cr,np.exp(-np.arange(160)/28),'same'),[900,7000]),38.3,.05,.3,.15);q=q_(2.3);cr=G.normal(0,1,len(q))*(G.random(len(q))<.002)*20;poe(E,f(np.convolve(cr,np.exp(-np.arange(160)/28),'same'),[900,9000])*np.exp(-q*.8),65.9,.10,-.3,.3)
+[poe(E,s(A1+f'glass_0{1+i%5}.ogg',1.25),a,.06,p,.4) for i,(a,p) in enumerate(((2.1,.7),(4.0,-.7),(70.4,.6),(71.6,-.6)))]
+[estouro(a,.07,p,1.) for a,p in((8.4,-.8),(10.1,.8))]
+for i in range(4): poe(E,s(A1+'gong_01.ogg',.5),38.3+i*2.6,.07,.3*(-1)**i,.8)
 # ---- mistura
 ir=G.normal(0,1,(int(2.4*SR),2))*np.exp(-q_(2.4)*2.6)[:,None];ir=f(f(ir,5200,'lowpass'),160,'highpass');ir/=np.sqrt((ir**2).sum(0));RV=np.stack([fftconvolve(R[:,c],ir[:,c])[:N] for c in(0,1)],1)
 du=(1-.50*fala)[:,None];de=(1-.30*fala)[:,None];sw=(1-.28*np.interp(t,[0,24.7,24.9,29.4,29.6,56.1,56.2,60.4,60.6,78.9,79,84.5,85.8],[0,0,1,1,0,0,1,1,0,0,1,1,0]))[:,None]
