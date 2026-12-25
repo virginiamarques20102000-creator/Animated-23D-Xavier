@@ -114,7 +114,7 @@ def rostoK(t,d,T,a,b,lz=None,z=900,trem=0.,x=0,y=-1500,fundo=None,rot=0.,extra=N
     po(q,t,30,'#ff9a5a');return q,m,{}
 def a5(t,d,T): return rostoK(t,d,T,(0,-1540,330,0,0,-6),(20,-1520,540,0,0,5),olho=sm(.12,.25,t)*(1-(abs(t-.45)<.05)),boca=.08+.3*sm(.5,.9,t))
 def salto(t,d,z0,z1,y=-800,fundo=None,**k):
-    u=(t/d)**1.7;cm=cam(t,(0,-950,-900,0,0,-5),(0,-900,-860,0,0,6),d,trem=.5+.8*u);cm.dof=.4;q=Q(cm);q.amb=(.02,.03,.06);q.lz((-500,-1500,-500),LR,2.8,3000,True);q.lz((300,-2200,1500),AZL,2.4,2800);z=z0+(z1-z0)*u
+    u=(t/d)**1.7;cm=cam(t,(0,-950,-900,0,0,-5),(0,-900,-860,0,0,6),d,trem=.5+.8*u);cm.dof=.4;q=Q(cm);q.amb=(.02,.03,.06);q.lz((-500,-1500,-500),LR,2.8,3000,True);q.lz((300,-2200,1500),AZL,2.4,2800);z=z0+(z1-z0)*u;q.lz((-250,-1500,z-650),LR,1.5,1900)
     def m(q): (fundo or (lambda q:sala(q,t)))(q);q.bb(60*math.sin(t*9),y+90*math.sin(t*22),z,1,krampus4,t=t,f=t*3.1,boca=.35+.65*u,**k)
     return q,m,dict(cromo=.9*u,chic=.10*u)
 def a6(t,d,T): q,m,p=salto(t,d-.12,2300,-690);p['fade']=float(t>d-.13);return q,m,p
@@ -224,7 +224,7 @@ def pegs(q,n,par=0):
         if i<n and q.cam.v((x,-4,z))[2]>200: p=lambda c,i=i:pegadaT(c,(-1)**i*8);X,Y,Z=q.cam.p((x,-4,z));M.z=Z-14;M.lift=0;M.esc=1;f=q.cam.f/Z;c=q.c;c.save();c.translate(X,Y);k=max(.12,abs((q.cam.o[1])/Z)*.95);c.scale(f*1.5,f*1.5*k);p(c);c.restore()
     for i in range(par): q.bb(120+(-1)**i*170,-330-i*330,2975,1.25,pegadaT,g=(-1)**i*9)
 def d4(t,d,T):
-    u=t/d;q=Q(cam(t,(-120,-1250,-500,-3,30,-4),(60,-1300,500,2,20,4),d,mao=2.,vai=.2));q.amb=(.016,.022,.045);lanterna(q,(60*math.sin(t*3),0,500+1700*u),7.,.94)
+    u=t/d;q=Q(cam(t,(-120,-1250,-500,-3,30,-4),(60,-1300,500,2,20,4),d,mao=2.,vai=.2));q.amb=(.016,.022,.045);lanterna(q,(60*math.sin(t*3),0,700+1500*u),2.6,.93)
     def m(q): sala(q,t) if False else (caixa(q));pegs(q,1+int(t/.26))
     po(q,t,60);return q,m,{}
 def d5(t,d,T):
@@ -329,7 +329,7 @@ def h1b(t,d,T): return rostoK(t,d,T,(120,-1520,380,3,0,7),(0,-1470,560,0,1,-4),l
 def h2(t,d,T): return olhoM(t,d,T,lambda q:LK(q,t),emi=.8*sm(.4,.9,t),neg=.3+.25*t/d,ox=.1)
 def h3(t,d,T): u=sm(.05,d,t);q,m,p=rostoK(t,d,T,(0,-1420,380,0,2,0),(0,-1200,640,0,3,8),lambda q:LK(q,t),fundo=BZ,trem=.8,boca=.2+1.1*u,lingua=1.,gira=0.,maos=((-330,240-200*u,-10,1.5,1.2),(330,240-200*u,10,1.5,1.2)));p['cromo']=.6*u;return q,m,p
 def h4(t,d,T):
-    u=t/d;z=700+2600*u**1.4;q=Q(cam(t,(0,-420,-200,0,-3,-8),(60,-480,100,0,0,9),d,mao=2.,trem=.4));q.cam.dof=.4;q.amb=(.03,.04,.07);q.lz((-200,-1100,200),'#ffc080',2.2,2600);q.lz((0,-1300,3800),LR,3.4,2600);s=math.sin(t*13)
+    u=t/d;z=700+2600*u**1.4;q=Q(cam(t,(0,-420,-200,0,-3,-8),(60,-480,100,0,0,9),d,mao=2.,trem=.4));q.cam.dof=.4;q.amb=(.03,.04,.07);q.lz((-300,-1200,z-650),'#ffc080',1.7,2200);q.lz((0,-1300,3800),LR,3.4,2600);s=math.sin(t*13)
     def m(q): corredor(q,t,0,n=7,lamp=.6);q.bb(0,-1200,z+700,1.25,krampus,t=t,boca=.6,pit=.2,maos=((-260,620,150,1.1,1.),(260,620,-150,1.1,1.)));q.bb(20*s,-430,z,.92,valdir,t=t,grito=.9*(.6+.4*BL(T,'g')),medo=1.,neg=.45,gira=9*s,pit=-.2,maos=((-330+40*s,-60-60*s,-20),(330+40*s,-60+60*s,20)))
     return q,m,dict(chic=.03,cromo=.3)
 def h5(t,d,T):
