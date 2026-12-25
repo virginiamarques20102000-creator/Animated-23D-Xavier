@@ -36,9 +36,14 @@ def traco(c,P,cor,e=6,reta=False):
 def tubo(P,w):
     """membro/dedo: tira com largura variável ao longo dos pontos"""
     P=np.array(P,float);d=np.gradient(P,axis=0);d/=np.maximum(np.linalg.norm(d,axis=1),1e-6)[:,None];n=np.stack([-d[:,1],d[:,0]],1);w=np.interp(np.linspace(0,1,len(P)),np.linspace(0,1,len(w)),w)[:,None]/2;return [tuple(x) for x in np.vstack([P+n*w,(P-n*w)[::-1]])]
-def grupo(c,luar='#a9c4ff',e=3.2,lado=(3,-3),quad=None):
+L=dict(luar='#a9c4ff',lado=(3,-3),luz=[],esc=0.,e=3.2)      # luz da cena sobre os personagens
+def fecha(c):
+    for x,y,r,cor,a in L['luz']: rad(c,x,y,r,cor,a,skia.BlendMode.kSrcATop)
+    if L['esc']>0: c.drawPaint(tin('#07050f',a=L['esc'],mode=skia.BlendMode.kSrcATop))
+    c.restore()
+def grupo(c,luar=None,e=None,lado=None,quad=None):
     """abre camada com contorno claro em volta da silhueta"""
-    F=skia.ImageFilters;cf=skia.ColorFilters.Blend(C(luar),skia.BlendMode.kSrcIn);d=F.Dilate(e,e,None);r=F.ColorFilter(cf,F.Offset(lado[0],lado[1],d));p=skia.Paint();p.setImageFilter(F.Merge([r,None]));c.saveLayer(quad,p)
+    luar=luar or L['luar'];lado=lado or L['lado'];e=e or L['e'];F=skia.ImageFilters;cf=skia.ColorFilters.Blend(C(luar),skia.BlendMode.kSrcIn);d=F.Dilate(e,e,None);r=F.ColorFilter(cf,F.Offset(lado[0],lado[1],d));p=skia.Paint();p.setImageFilter(F.Merge([r,None]));c.saveLayer(quad,p)
 def brilho(c,p,cor,r,a=1.): c.drawPath(p,tin(cor,blur=r,a=a,mode=skia.BlendMode.kPlus))
 def rad(c,x,y,r,cor,a=1.,mode=skia.BlendMode.kPlus,ex=1.):
     p=skia.Paint(AntiAlias=True,Shader=skia.GradientShader.MakeRadial((0,0),r,[C(cor,a),C(cor,a*.35),C(cor,0)],[0,.4,1]));p.setBlendMode(mode);c.save();c.translate(x,y);c.scale(1,ex);c.drawRect(skia.Rect.MakeLTRB(-r,-r,r,r),p);c.restore()

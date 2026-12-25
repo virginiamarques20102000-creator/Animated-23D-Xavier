@@ -31,7 +31,7 @@ def exu(c,t,yaw=0.,pit=0.,boca=0.,ab=.72,ox=0.,oy=0.,braco=0.,gira=0.,sobr=0.,re
         P=[(s*60,320),(s*128,250),(s*190,130-b),(s*262+gv,-6-b),(s*330+gv*1.5,-84-b),(s*338+gv,40-b),(s*372,190-b),(s*420,330-b),(s*300,450)];forma(c,cur(P),R1,[(cur([(s*60,320),(s*170,200),(s*318+gv,-60),(s*262,130),(s*270,300),(s*250,450)]),R2)],K1,5)
         for z in(.3,.6): traco(c,[(s*(120+120*z),330),(s*(180+90*z),190),(s*(250+50*z)+gv,50)],R2,6)
     # corpo: capa preta, colete vermelho, camisa
-    forma(c,pol([(-190,250-b),(190,250-b),(250,420),(270,1100),(-270,1100),(-250,420)]),'#c9cfe6',[(pol([(20,250),(260,250),(280,1100),(90,1100)]),'#98a2c8')],K1)
+    forma(c,pol([(-138,262-b),(138,262-b),(240,420),(270,1100),(-270,1100),(-250,420)]),'#c9cfe6',[(pol([(20,250),(260,250),(280,1100),(90,1100)]),'#98a2c8')],K1)
     for i in range(4): traco(c,[(-70,330+i*52),(-10,352+i*52),(60,330+i*52)],'#7e88b3',6)
     for s in(-1,1): forma(c,pol([(s*70,300),(s*150,270),(s*260,420),(s*280,1100),(s*-9*(s>0),1100),(s*-9*(s>0),560)]),R,[(pol([(s*150,270),(s*290,420),(s*290,1100),(s*(95 if s<0 else 60),1100),(s*150,600)]),R1),(pol([(s*215,380),(s*300,420),(s*300,1100),(s*190,1100)]),R2)],K1)
     for i in range(4): c.drawPath(oval(0,690+i*92,15,15),tin('#5c3a12'));c.drawPath(oval(-2,687+i*92,12,12),tin('#e0a838'));c.drawPath(oval(-5,683+i*92,4,4),tin('#fff0b0'))
@@ -98,8 +98,8 @@ def exu(c,t,yaw=0.,pit=0.,boca=0.,ab=.72,ox=0.,oy=0.,braco=0.,gira=0.,sobr=0.,re
         if cigarro: c.save();c.translate(-6,-150);c.rotate(-72);forma(c,pol([(-18,-14),(96,-12),(96,12),(-18,14)]),'#6b3b22',[(pol([(-20,2),(100,2),(100,20),(-20,20)]),'#442018')],K1,4,3);c.drawPath(pol([(30,-14),(46,-14),(46,14),(30,14)]),tin('#e0a838'));forma(c,pol([(96,-12),(112,-9),(116,0),(112,9),(96,12)]),'#ff7a2a',canto=3);rad(c,108,0,62,'#ff6a1a',.65+.2*math.sin(t*6));c.restore()
         dd([(-10,-62),(-14,-118),(-22+g*.4,-172),(-16+g,-206)]);dd([(-32,-56),(-52,-110),(-60+g*.6,-160),(-54+g,-194)],36)
         forma(c,pol([(-50,30),(44,30),(56,-20),(46,-66),(4,-76),(-40,-68),(-58,-24)]),PELE,[(pol([(6,40),(70,40),(70,-80),(24,-80),(30,-20)]),PEL1)],PEL2,5,12);dd([(-46,-6),(-84,-34),(-72,-80),(-44,-100)],38);traco(c,[(-22,-50),(-14,-24),(-20,6)],PEL2,5);traco(c,[(8,-54),(12,-30),(8,0)],PEL2,5)
-        c.restore();c.restore();an=math.atan2(q[0],-q[1]);v=np.array([-6+108*math.cos(math.radians(-72)),-150+108*math.sin(math.radians(-72))]);fx=mx+v[0]*math.cos(an)-v[1]*math.sin(an);fy=my+v[0]*math.sin(an)+v[1]*math.cos(an);cigarro and fumaca(c,fx,fy,t)
-    else: c.restore()
+        c.restore();fecha(c);an=math.atan2(q[0],-q[1]);v=np.array([-6+108*math.cos(math.radians(-72)),-150+108*math.sin(math.radians(-72))]);fx=mx+v[0]*math.cos(an)-v[1]*math.sin(an);fy=my+v[0]*math.sin(an)+v[1]*math.cos(an);cigarro and fumaca(c,fx,fy,t)
+    else: fecha(c)
 TP,T1,T2,T3='#7d4a38','#58303a','#371e2e','#a56a4c'
 def tiao(c,t,yaw=0.,pit=0.,boca=0.,ab=1.,ox=0.,oy=0.,medo=0.,gira=0.,resp=0.,sono=0.,garr=0.):
     """busto do Tião de antes do pacto: gordo, barbudo, camisa suja, olho arregalado"""
@@ -136,7 +136,7 @@ def tiao(c,t,yaw=0.,pit=0.,boca=0.,ab=1.,ox=0.,oy=0.,medo=0.,gira=0.,resp=0.,son
     for s in(-1,1): c.drawPath(oval(*h([(s*28,82)],72)[0],13,7),tin('#1a0d16'))
     for i,(x,y0,fs) in enumerate(((-118,-120,0),(104,-90,.45),(-150,10,.7),(134,30,.25))):    # suor
         if medo>.2: u=(t*.55+fs)%1;X,Y=h([(x,y0+110*u*u)],40)[0];a=min(1,u*6)*(1-u)**.4;c.drawPath(cur([(X,Y-18),(X+9,Y+4),(X,Y+13),(X-9,Y+4)]),tin('#bfe0ff',a=a));c.drawPath(oval(X-3,Y+4,2.6,4),tin('#ffffff',a=a))
-    c.restore();c.restore();c.restore()
+    c.restore();fecha(c);c.restore()
 
 import sys as _s;_s.path[:0]=['/tmp/claude-0/s/651813703852/scratchpad/p7']
 def pernas(c,f,passo,cor,som,sap,hx=80,hy=900,chao=1330,w=(150,112,96),parado=False,pele=None):
