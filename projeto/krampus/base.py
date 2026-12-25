@@ -131,10 +131,13 @@ def krampusP(c,t,f=None,**k):
 def kbraco(c,S,M,lado,tipo='aberta',t=0.,**k): braco(c,S,M,190,(PELO,PEL_1),lado,tipo,t=t,e=1.35,esp=lado,**{**gar(),**k})
 VR=lambda n=0.:(mistura('#d8262e','#2a2340',n),mistura('#8f1430','#171128',n))
 def vbraco(c,S,M,lado,tipo='aberta',t=0.,neg=0.,**k): braco(c,S,M,166,VR(neg),lado,tipo,t=t,punho=mistura('#e9edf8','#4a4468',neg),pl=('#d2946c','#a0644f','#5f3840') if neg<.5 else ('#8f93b8','#5c5c88','#33305a'),esp=lado,e=1.05,**k)
-def valdirP(c,t,f=None,neg=0.,**k):
+def valdirP(c,t,f=None,neg=0.,br='medo',**k):
     grupo(c);A,S=VR(neg)
     for s in(-1,1): up=0. if f is None else max(0,math.sin(2*math.pi*f+(0 if s>0 else math.pi)));Y=1500-up*80;forma(c,pol(tubo([(s*180,1040),(s*190,1230-up*30),(s*170,Y-120)],[270,190,150])),A,[(pol(tubo([(s*180+60,1040),(s*190+50,1230-up*30),(s*170+40,Y-120)],[140,100,80])),S)],'#07050d',6,10);forma(c,pol([(s*170-86,Y-170),(s*170+86,Y-170),(s*170+84,Y-60),(s*170+100+s*22,Y+10),(s*170-100+s*22,Y+10),(s*170-84,Y-60)]),'#2a2030',[(pol([(s*170+10,Y-180),(s*170+160,Y-180),(s*170+160,Y+20),(s*170+30,Y+20)]),'#120c18')],'#07050d',6,10)
-    fecha(c);c.save();c.translate(0,0 if f is None else -11*abs(math.sin(2*math.pi*f)));valdir(c,t,neg=neg,**k);c.restore()
+    fecha(c);c.save();c.translate(0,0 if f is None else -11*abs(math.sin(2*math.pi*f)));valdir(c,t,neg=neg,**k)
+    if br=='medo': u=10*math.sin(t*15);vbraco(c,(-390,455),(-210,430+u),-1,'punho',t,neg,giro=16);vbraco(c,(390,455),(330,190-u),1,'aberta',t,neg,giro=14)
+    if br=='solto': u=10*math.sin(t*2);[vbraco(c,(s*400,460),(s*(470+u),960),s,'punho',t,neg,giro=180-s*4) for s in(-1,1)]
+    c.restore()
 def _x_():pass
 def casinhas(c,t,Y=1480,n=7,dia=0.,s=21):
     vila(t)(c)
