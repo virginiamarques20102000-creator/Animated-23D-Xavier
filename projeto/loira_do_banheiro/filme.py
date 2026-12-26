@@ -171,7 +171,7 @@ def b4(t,d,T):   # cabelo subindo pelo ralo da pia
     def m(q): q.plano('lparede',(-1800,-3400,1100),(1,0,0),(0,1,0),3600,3600,.76);q.bb(0,-1130,800,1,ralo,t=t)
     return q,m,{}
 def c1(t,d,T):   # entra decidido
-    q=livre(t,d,(-260,-420,150,-7,-9,-8,900),(120,-520,420,3,-8,5,980),T,foco=1300,luz=.9,teto=.62);q.lz((300,-1200,900),AMB,.8,1700);z=1900-330*t
+    q=livre(t,d,(-260,-420,150,-7,-9,-8,900),(120,-520,420,3,-8,5,980),T,foco=1300,luz=.9,teto=.62);q.lz((300,-1200,900),AMB,.8,1700);z=2550-270*t
     def m(q): sala_(q,T,0);q.bb(0,-2,z,1,chao);q.bb(0,-1500,z,1,pessoa,t=T,k=8,medo=.0,suor=.1,sorri=.12,boca=BL(T,'n2')*.8,pernas=t*1.25,ab=.8*pis(t,1.),yaw=.1*math.sin(t*3),maos=((-330,800+70*math.sin(t*7.85),10),(330,760-70*math.sin(t*7.85),-10)),refl=OL(T))
     return q,m,{}
 def moldura(q,T,z=560,baf=0.,rach=0.):
