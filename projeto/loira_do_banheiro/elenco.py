@@ -67,9 +67,7 @@ def pessoa(c,t,k=0,yaw=0.,pit=0.,boca=0.,ab=.9,ox=0.,oy=0.,medo=0.,grito=0.,sorr
         for i,s in enumerate((-1,1)):
             if maos[i] is None: continue
             mx,my,g=maos[i];mx+=15*noi(t*1.5,k*2+i+80);my+=17*noi(t*1.8,k*2+i+90);g=g+5*noi(t*2.,i+k+99) if g is not None else g;O=np.array([s*(L_-34.),376.-b]);Mn=np.array([mx,my],float);d=Mn-O;L=max(1,np.linalg.norm(d));n=np.array([-d[1],d[0]])/L;hh=math.sqrt(max(0,max(262,L*.53)**2-L*L/4));J=max([O+d/2+n*hh*z for z in(1,-1)],key=lambda p:p[1]+.55*s*p[0]);a=Mn-J;a=a/np.linalg.norm(a);co,cs=(A,S) if mul else (ro,RS)
-            forma(c,capsula(O,J,66,52),ro,[(capsula(O+[22,18],J+[22,18],46,36),RS)],1,4,0);forma(c,capsula(J,Mn-a*26,50 if not mul else 46,34),A,[(capsula(J+[17,14],Mn-a*26+[13,10],32,22),S)],1,4,0)
-            if not mul: forma(c,capsula(O*.25+J*.75,J+a*34,56,56),ro,[(capsula(J+[20,16],J+a*34+[20,16],38,38),RS)],1,4,0)
-            palco._mao0(c,Mn[0],Mn[1],g if g is not None else math.degrees(math.atan2(a[0],-a[1])),tipo[i],(A,S,'#1d0e14'),.86,t,obj if i else None,s,'#e8b49c')
+            corpo_=__import__('corpo');gg=math.radians(g or 0);dm=a*.45+np.array([math.sin(gg),-math.cos(gg)])*.55;corpo_.mao(c,Mn,dm/np.linalg.norm(dm),1.,A,S,s,0.,1.);k_,p_=corpo_.tubos([J-a*30,(J+Mn)/2,Mn+a*6],[46,43,30]);forma(c,p_,A,[(pol(tubo(k_+np.array([16,5]),[26]*len(k_))),S)],1,4,2);k_,p_=corpo_.tubos([O,(O+J)/2,J,J+a*44],[66,60,56,58]);forma(c,corpo_.une(p_,oval(O[0],O[1]+4,54,50)),ro,[(pol(tubo(k_+np.array([30,6]),[42]*len(k_))),RS)],1,4,3)
     c.restore()
 # ---------- a Virada
 def ponteiro(p0,p1,w):

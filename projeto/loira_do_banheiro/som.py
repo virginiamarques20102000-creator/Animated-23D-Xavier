@@ -114,7 +114,7 @@ while x<PULA-.2:
 for a,d in Fm.QUEDA: piscaL(a);piscaL(a+d,.06)
 [zum(a,.075,.3,.4*(-1)**i) for i,(a,fn) in enumerate(CENAS) if 0<i<len(CENAS)-1]
 # gancho
-[bate(b,.85+.12*i,.66-.04*i) for i,b in enumerate(BAT)];chia(.1,1.4,.035);baque(1.55,.4,40);poe(E,s('horror-breathing/horrorbreathing.wav',1.1,2.),1.55,.09,0,.1);cora(1.7,6.8,88,112,.30);[ranger(C_['a3']+.25+i*.7,.12,i+1,.2,.5) for i in range(2)];[passo(C_['a4']+.1+i*.435,.13,i) for i in range(5)];sobe(4.6,C_['a5'],.09);baque(C_['a5'],.55,36);poe(E,s(H2,.8),C_['a5'],.10,0,.5)
+[bate(b,.85+.12*i,.66-.04*i) for i,b in enumerate(BAT)];chia(.1,1.4,.035);baque(1.55,.4,40);poe(E,s('horror-breathing/horrorbreathing.wav',1.1,2.),1.55,.09,0,.1);cora(1.7,6.8,88,112,.30);[ranger(C_['a3']+.25+i*.7,.12,i+1,.2,.5) for i in range(2)];[passo(C_['a4']+x,.17,i) for i,x in enumerate(corpo.pisadas('08_04',20,200,.86)) if x<2.];[passo(C_['e1']+x,.10,i) for i,x in enumerate(corpo.pisadas('17_03',520,199)) if x<2.4];sobe(4.6,C_['a5'],.09);baque(C_['a5'],.55,36);poe(E,s(H2,.8),C_['a5'],.10,0,.5)
 # dois meses
 t0=C_['b2'];poe(E,s(A1+'toilet_01.ogg',.9),t0+.05,.34,0,.4);poe(E,s(A1+'switch_02.ogg',.7),t0+.02,.25,0,.4);agua(t0+.1,C_['b3']+.3,.05);amb(C_['b3'],C_['b4'],300,900,.03,2.);poe(E,s('ghost-breath/'+os.listdir(S+'ghost-breath')[0],.8,1.4),C_['b3']+.3,.12,.5,.7);wet(C_['b4']+.1,.17,0,.6);wet(C_['b4']+.75,.14,1,.6);cano(C_['b4'],.14,.4)
 [passo(C_['c1']+x,.24,i) for i,x in enumerate(PASSOS)];baque(C_['c2'],.3,40)

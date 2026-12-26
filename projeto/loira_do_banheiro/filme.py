@@ -84,8 +84,26 @@ def H_(t,d,T,a,b,mundo=None,z=900,x=0,trem=0.,extra=None,antes=None,lant=0.,port
     """vigia de frente, com o corredor atrás dele"""
     cm=cam(t,a,b,d,trem=trem);cm.foco=z-cm.o[2];cm.dof=dof;q=Q(cm);q.teto=.62;A=dict(k=k,medo=.7,suor=.8,resp=math.sin(t*4.4),yaw=.12*noi(t*1.2,2)+.05*sac(t,3),pit=.05*noi(t*1.1,5),gira=2.4*noi(t*.9,4),ab=pis(t,.62,.80,2.4),ox=.45*sac(t,7),oy=.16*sac(t,9),refl=OL(T,porta,lant));A.update(o)
     luzS(q,T,luz,lant,porta,z,x);(T<APAGA or T>VOLTA) and q.lz((x-420,-1750,z-520),'#ffd8b0',.42*luz,1500)
-    def m(q): (mundo or (lambda q:sala_(q,T,ang)))(q);antes and antes(q);q.bb(x,-2,z,1,chao);q.bb(x,-1500,z,1,pessoa,t=T,**A);extra and extra(q)
+    at=vig(q,t,T,x,z,**A)
+    def m(q): (mundo or (lambda q:sala_(q,T,ang)))(q);antes and antes(q);q.bb(x,-2,z,1,chao);at();extra and extra(q)
     po(q,T,34,'#bfffe6',.22);return q,m,{}
+def vig(q,t,T,x,z,k=8,clip=None,maos=None,mov=.55,y=-1500,resp=0,tipo=(0,0),obj=None,gira=0.,pernas=None,medo=0.,vel=1.,zm=None,abre=(1,1),cot=(.55,.9,-.1),**A):
+    """o vigia com corpo de captura real; clip=(arquivo, quadro inicial); maos = alvos relativos aos olhos"""
+    arq,a0=clip or (('40_10',2420) if k==9 else ('79_73',150) if medo>.55 else ('40_10',300));n=min(300,len(np.load(B+f'cmu/{arq}.npz')['P'])-a0-2);at=corpo.Ator(q,arq,a0,n,x,z,k=k).pose(t*vel+.02);at.fixa(x,y,z-70,mov).treme(T,medo*.7);at.cg=1.;at.gc=gira
+    for i,s in enumerate((-1,1)):
+        if maos and maos[i] is not None: mx,my,_g=maos[i];at.alcanca(s,(at.P[corpo.HD][0]+mx+12*noi(T*1.3,i+80),y+my+14*noi(T*1.6,i+90),z-(zm[i] if zm else 170)),sm(-.12,.10,t),cot);at.abre[i]=abre[i]
+        if obj and i: at.obj[1]=obj;at.abre[1]=0
+    at.achata(.35);cb=lambda c:elenco.cabecaG(c,T,k,medo=medo,**A)
+    return lambda:at.desenha(cb)
+def cst(q,t,T,x,z,clip,k=8,alvos=None,vel=1.,vaivem=0.,gira=0.,medo=0.,Ls=None,abre=1,obj=None,y0=0.,andar=False,cot=(.9,.6,-.2)):
+    """o vigia de costas, em pé no piso; alvos = pontos do mundo onde as mãos encostam"""
+    arq,a0,n=clip;at=corpo.Ator(q,arq,a0,n,x,z,gira=gira,k=k,vira=True).pose(t*vel,vaivem)
+    if not andar: m=at.C[:,corpo.HP]@at.R.T;at.P=at.P-[m[:,0].mean(),0,m[:,2].mean()]
+    at.treme(T,medo)
+    for i,s in enumerate((-1,1)):
+        if alvos and alvos[i] is not None: at.alcanca(s,(alvos[i][0],max(alvos[i][1],at.P[corpo.HD][1]+alvos[i][1]+1500),alvos[i][2]),1.,cot);at.abre[i]=abre
+    if obj: at.obj[1]=obj;at.abre[1]=0
+    return at,lambda:at.cena(lambda c:corpo.nuca(c,T,k),Ls or LP(z),costas=True)
 def L_(t,d,T,a,b,z=900,x=0,trem=0.,mundo=None,porta=0.,ang=0.,luz=1.,extra=None,antes=None,dof=1.,teto=.62,**o):
     cm=cam(t,a,b,d,trem=trem);cm.foco=z-cm.o[2];cm.dof=dof;q=Q(cm);q.teto=teto;A=dict(yaw=.1*noi(t*1.1,2),pit=.04*noi(t,5),gira=2.5*noi(t*.8,3),ab=.86*pis(t,1.1),ox=.3*sac(t,5),oy=.1*sac(t,6));A.update(o);luzS(q,T,luz,0.,porta,z,x)
     def m(q): (mundo or (lambda q:sala_(q,T,ang)))(q);antes and antes(q);q.bb(x,-2,z,1,chao);q.bb(x,-1500,z,1,loira,t=T,**A);extra and extra(q)
@@ -120,7 +138,7 @@ def a1(t,d,T):   # a porta apanha por dentro
                 for i in range(26): x=540+r.uniform(-330,330)+r.uniform(-120,120)*u;y=640+r.uniform(-420,300)+900*u*u;e=r.uniform(3,9)*(1-u);c.drawPath(pol([(x-e,y),(x,y-e),(x+e*1.3,y+e*.4)]),_t('#c8a898',a=.8*(1-u)))
     q.fx.append(pof);return q,m,dict(cromo=.7*k,flash=.10*pul(T,.10,16))
 def a2(t,d,T):   # ele vira o rosto no susto
-    g=mola(t,.03,8,6);return H_(t,d,T,(120,-1490,250,3,0,8),(-10,-1500,470,0,0,-4),lant=.8,yaw=.95-1.05*g,gira=9-9*g,medo=.95,ab=1.,ox=.8-1.*g,oy=-.1,boca=.18*pul(t,.2,2),trem=.12,maos=(None,(300,420,8)),tipo=('aberta','segura'),obj=lanterna)
+    g=mola(t,.03,8,6);return H_(t,d,T,(120,-1490,250,3,0,8),(-10,-1500,470,0,0,-4),lant=.8,yaw=.95-1.05*g,gira=9-9*g,medo=.95,ab=1.,ox=.8-1.*g,oy=-.1,boca=.18*pul(t,.2,2),trem=.12,maos=(None,(300,430,8)),zm=(170,260),obj=lanterna,clip=('79_73',300))
 def a3(t,d,T):   # fresta de baixo, sombra de pés do lado de dentro
     q=livre(t,d,(-420,-150,2900,9,2,-6,1000),(180,-130,3350,-4,1,5,1200),T,foco=1300,luz=.45);q.lz((0,-60,4300),VERM,2.8,2300);u=sm(.15,d,t)
     def f(c):
@@ -136,15 +154,16 @@ def a3(t,d,T):   # fresta de baixo, sombra de pés do lado de dentro
         q.bb(0,-26,4540,1,f)
     return q,m,{}
 def a4(t,d,T):   # ele sozinho no corredor com a lanterna
-    q=livre(t,d,(260,-1900,-1000,-5,5,6,980),(-60,-1350,-250,0,1,-3,1080),T,foco=1700,luz=.85);x=60;q.lz((x+260,-1200,1500),AMB,2.0,3200);q.lz((0,-1200,4000),VERM,1.1,1700)
+    q=livre(t,d,(300,-1700,-250,-6,4,6,980),(-60,-1380,1350,1,1,-3,1080),T,foco=1700,luz=.95,vai=.1)
+    at,des=cst(q,t,T,30,1250,('08_04',20,200),vel=.86,obj=lanterna,andar=True);h=at.P[corpo.HD];at.alcanca(1,(h[0]+300,-1040+16*math.sin(t*9),h[2]+330),1.,(1.,.7,-.3));q.cam.foco=float(h[2]-q.cam.o[2]);z=float(h[2]);q.lz((250,-1250,z+700),AMB,1.9,2300);q.lz((h[0]-300,-1900,z-500),'#cfe8dc',.55,1900);q.lz((0,-1200,4000),VERM,1.1,1700);k0=corpo.RH if at.P[corpo.RA][0]>at.P[corpo.LA][0] else corpo.LH;Pm=at.P[k0]
     def feixeL(c): emite(c,lambda c:[c.drawPath(pol([(-10,0),(14,0),(330+k*70,-470),(560-k*50,-210)]),skia.Paint(AntiAlias=True,BlendMode=KP,Shader=skia.GradientShader.MakeRadial((0,0),620,[C('#ffd890',.30),C('#ffd890',0.)]))) for k in range(3)],(-60,-640,640,60))
     def m(q):
         sala_(q,T,1.5)
         if L(T,0)<.3 or w('n0',18)+.10<T<w('n0',18)+.2: q.bb(0,-1500,4300,1.,loira,t=T,costas=1,maos=[(-240,-60,0),(240,-60,0)],sil=.35)
-        q.bb(x,-2,1500,1,chao);q.bb(x+240,-1090,1540,1,feixeL);q.bb(x,-1500,1500,1,costasV,t=T,maos=(None,(300,330,10)),luzm=1.,anda=t*1.15)
+        q.bb(Pm[0],Pm[1]-160,Pm[2]+40,1,feixeL);des()
     return q,m,{}
 def a5(t,d,T): return H_(t,d,T,(70,-1506,545,1,0,-6,1500),(62,-1508,600,0,0,3,2050),porta=.7,lant=.5,medo=1.,ox=.1*sac(t,2,.3),oy=-.05,ab=pis(t,.35),pit=0.,gira=0.)
-def b1(t,d,T): return H_(t,d,T,(-190,-1430,80,-7,-2,-6),(60,-1470,330,2,-1,4),boca=BL(T,'n1'),medo=.15,suor=.1,lant=.5,yaw=-.2+.35*sm(.2,1.6,t),maos=((-330,620,24),(250,470+20*math.sin(t*5),-20)),tipo=('aberta','aberta'))
+def b1(t,d,T): return H_(t,d,T,(-190,-1430,80,-7,-2,-6),(60,-1470,330,2,-1,4),boca=BL(T,'n1'),medo=.15,suor=.1,lant=.5,yaw=-.2+.35*sm(.2,1.6,t),clip=('18_08',668))
 def vaso(c,t,u):
     forma(c,cur([(-190,-520),(190,-520),(180,-150),(-180,-150)]),'#b4c8c4',[(pol([(50,-540),(230,-540),(230,-120),(80,-120)]),'#50686e')],1,5,0);forma(c,pol([(-210,-560),(210,-560),(210,-512),(-210,-512)]),'#c6d8d2',(),1,4,6);forma(c,pol([(-158,-470),(-90,-470),(-90,-446+34*u),(-158,-446+34*u)]),'#d0a848',(),1,3,5)
     forma(c,cur([(-250,-120),(0,-180),(250,-120),(256,-40),(180,120),(110,330),(-110,330),(-180,120),(-256,-40)]),'#b9cec8',[(cur([(60,-190),(300,-140),(300,340),(40,340),(130,120)]),'#4e676e')],1,5,0);forma(c,oval(0,-86,222,78),'#dfece6',(),1,4,0);forma(c,oval(0,-80,178,56),'#16323a',(),1,3,0)
@@ -161,7 +180,7 @@ def b3(t,d,T):   # ele dá de ombros; atrás passa alguém
     u=(t-.35)/1.5
     def an(q):
         if 0<u<1: q.bb(900-1900*u,-1500,3300,1.,loira,t=T,anda=t*1.6,sil=.45,yaw=-.6,ab=.9)
-    return H_(t,d,T,(170,-1500,130,7,0,6),(10,-1500,330,0,0,-4),boca=BL(T,'n1'),medo=.0,suor=.0,sorri=.25,antes=an,dof=.5,yaw=.15*math.sin(t*2.2),gira=4*math.sin(t*2.5),ab=.66*pis(t,.9),lant=.4)
+    return H_(t,d,T,(170,-1500,130,7,0,6),(10,-1500,330,0,0,-4),boca=BL(T,'n1'),medo=.0,suor=.0,sorri=.25,antes=an,dof=.5,yaw=.15*math.sin(t*2.2),gira=4*math.sin(t*2.5),ab=.66*pis(t,.9),lant=.4,clip=('18_08',690))
 def ralo(c,t):
     forma(c,cur([(-600,-160),(600,-160),(560,260),(300,520),(-300,520),(-560,260)]),'#b9cec8',[(cur([(120,-190),(660,-190),(640,540),(160,540),(330,200)]),'#4e676e')],1,6,0);forma(c,oval(0,70,420,190),'#8fa8a4',[(oval(80,110,380,170),'#40585e')],1,4,0);forma(c,oval(0,110,120,56),'#0a1216',(),1,5,0)
     u=min(1,t/1.0)
@@ -195,13 +214,13 @@ def esp(t,d,T,a,b,baf=0.,antes=None,k=8,ombro=True,**o):
         moldura(q,T,560,baf)
         if ombro: q.bb(-330,-1330,330,1,costasV,t=T,k=k)
     q,m,p=H_(t,d,T,a,b,z=1050,extra=ex,antes=antes,k=k,dof=.55,**o);q.cam.foco=900;return q,m,p
-def c2(t,d,T): return esp(t,d,T,(170,-1470,-560,5,0,6),(50,-1480,-300,1,0,-3),boca=BL(T,'n2'),medo=.0,suor=.15,ab=.86*pis(t,.7),yaw=.1*math.sin(t*2),lant=.4)
+def c2(t,d,T): return esp(t,d,T,(170,-1470,-560,5,0,6),(50,-1480,-300,1,0,-3),boca=BL(T,'n2'),medo=.0,suor=.15,ab=.86*pis(t,.7),yaw=.1*math.sin(t*2),lant=.4,clip=('40_10',310))
 def c3(t,d,T):   # provoca; no fim ela já está atrás
     u=sm(w('s4',4),w('s4',4)+.1,T);v=sm(w('s4',4)-.2,w('s4',4)+1.,T)
-    return esp(t,d,T,(-120,-1480,-420,-4,0,-6),(20,-1490,-60,0,0,4),boca=BL(T,'s4')*1.2,baf=.9*pul(T,w('s4',2),1.2),medo=.35*u,suor=.1,sorri=.9*(1-u),ab=(.62+.3*u)*pis(t,.5),ox=.15-.6*u,yaw=-.12+.05*math.sin(t*3),gira=-5+4*math.sin(t*2.4),ombro=False,antes=lambda q:v>0 and q.bb(560-190*v,-1540,2900,1.,loira,t=T,sil=.30,ab=.95,yaw=-.2),lant=.3)
+    return esp(t,d,T,(-120,-1480,-420,-4,0,-6),(20,-1490,-60,0,0,4),boca=BL(T,'s4')*1.2,baf=.3*pul(T,w('s4',2),1.2),medo=.35*u,suor=.1,sorri=.9*(1-u),ab=(.62+.3*u)*pis(t,.5),ox=.15-.6*u,yaw=-.12+.05*math.sin(t*3),gira=-5+4*math.sin(t*2.4),ombro=False,antes=lambda q:v>0 and q.bb(560-190*v,-1540,2900,1.,loira,t=T,sil=.30,ab=.95,yaw=-.2),lant=.3,clip=('18_08',596))
 def d0(t,d,T):   # a lâmpada estoura
     k=1. if T<APAGA else 0.;q=livre(t,d,(150,-1500,300,4,-17,8,1000),(-40,-1700,700,0,-15,-6,1150),T,trem=.5*pul(T,APAGA,3),foco=1500,luz=1.)
-    q,m,p=q,(lambda q:(sala_(q,T,0),q.bb(0,-1500,1500,1,pessoa,t=T,k=8,medo=.8*(1-k)+.2,pit=-.5,oy=-.8,suor=.4,ab=.92,refl=OL(T)))),dict(flash=.5*pul(T,APAGA,14))
+    q,m,p=q,(lambda q:(sala_(q,T,0),vig(q,t,T,0,1500,k=8,medo=.8*(1-k)+.2,pit=-.5,oy=-.8,suor=.4,ab=.92,refl=OL(T),clip=('79_73',40))())),dict(flash=.5*pul(T,APAGA,14))
     def f(c):
         u=T-APAGA
         if 0<u<1.2:
@@ -212,17 +231,18 @@ def d0(t,d,T):   # a lâmpada estoura
 def porta_mae(q,T,z=4330,**k): q.bb(0,-2,z,1,chao);q.bb(0,-1500,z,1.,loira,**(dict(t=T,costas=1,maos=[(-250,-80,-4),(250,-80,4)],medo=1.3)|k))
 def d1(t,d,T):   # acende: a mulher de costas no fundo
     q=livre(t,d,(-140,-1520,-300,-2,0,-6,1050),(20,-1500,1100,0,0,2,1250),T,foco=3000,dof=.5);q.lz((0,-1300,4300),VERM,1.4,1500);k=.5+.5*math.sin(T*23)*math.sin(T*3)
-    def m(q): sala_(q,T,1.5+1.8*k);porta_mae(q,T);q.bb(-420,-1480,700,1,costasV,t=T)
+    def m(q): sala_(q,T,1.5+1.8*k);porta_mae(q,T);cst(q,t,T,-400,760,('79_73',60,200),Ls=LP(700))[1]()
     return q,m,dict(flash=.18*pul(t,.02,12))
 def d2(t,d,T):   # chegando nela
     k=max(0,math.sin(T*9))**6;q=livre(t,d,(260,-1150,2500,7,2,7,1000),(-60,-1500,3300,-2,0,-4,1100),T,foco=1300,trem=.25*k);q.lz((0,-700,4200),VERM,1.7,1700);return q,lambda q:(sala_(q,T,1.+4*k),porta_mae(q,T,vento=.4)),{}
 def d3(t,d,T):   # as mãos dela na porta que treme
     k=max(0,math.sin(T*9))**6;q=livre(t,d,(-420,-1700,3250,7,3,-9,1150),(-300,-1620,3480,1,2,5,1250),T,foco=900,trem=.35*k);q.lz((-500,-1500,4150),VERM,1.1,1400);q.lz((300,-2300,3700),VERD,1.4,1900);return q,lambda q:(sala_(q,T,1.+4*k),porta_mae(q,T,medo=2.)),{}
-def d4(t,d,T): return H_(t,d,T,(160,-1460,120,6,-1,7),(-20,-1490,400,0,0,-4),boca=BL(T,'s0')*1.1,medo=1.,ab=pis(t,.4,.55,1.5,2.3),ox=.7*sac(t,3,.4),maos=((-150,330,26),(150,350,-26)),porta=.25,trem=.05,gira=5*math.sin(t*3.1))
+def d4(t,d,T): return H_(t,d,T,(160,-1460,120,6,-1,7),(-20,-1490,400,0,0,-4),boca=BL(T,'s0')*1.1,medo=1.,ab=pis(t,.4,.55,1.5,2.3),ox=.7*sac(t,3,.4),clip=('79_73',215),porta=.25,trem=.05,gira=5*math.sin(t*3.1))
 def d5(t,d,T): return H_(t,d,T,(-64,-1504,520,-1,0,7,1350),(-58,-1508,575,0,0,-3,1850),boca=BL(T,'s0'),medo=1.,porta=.6,ab=pis(t,.3,.45,1.2),ox=.12*sac(t,3,.3),oy=0.,pit=0.,gira=0.)
 def e1(t,d,T):   # mão estendida, chegando por trás dela
     u=sm(0,d,t);q=livre(t,d,(300,-1650,1500,6,2,-6,1050),(120,-1560,2300,2,0,3,1150),T,foco=1900);q.lz((0,-900,4300),VERM,1.3,1600)
-    def m(q): sala_(q,T,1.5);porta_mae(q,T,medo=.8);q.bb(-330,-1480,2750+250*u,1,costasV,t=T,anda=t*.8,maos=(None,(330,60-40*u,14)))
+    at,des=cst(q,t,T,-240,2560,('17_03',520,199),andar=True);h=at.P[corpo.HD];u2=sm(.2,1.1,t);at.alcanca(1,(h[0]+330,-1330-90*u2,h[2]+440),.35+.65*u2,(.9,.8,-.2));at.abre[1]=1;q.lz((h[0]-200,-2000,h[2]-600),'#cfe8dc',.7,2100)
+    def m(q): sala_(q,T,1.5);porta_mae(q,T,medo=.8);des()
     return q,m,{}
 def e2(t,d,T):   # a cabeça dela vira
     v=w('n4',7);u=T-v;g=mola(T,v,7,7);tr=1 if u>0 else 0
@@ -249,14 +269,17 @@ def mons(t,d,T,a,b,z=1700,trem=.1,ang=88,y=-1850,**k):
     return q,m,{}
 def g1(t,d,T): return mons(t,d,T,(-180,-1650,-200,-5,-2,-9),(20,-1780,330,0,0,4),boca=.06+.42*BL(T,'k0'),olhos=.5)
 def g2(t,d,T): return mons(t,d,T,(60,-1730,700,1,-3,7,1150),(0,-1660,930,0,-1,-4,1250),boca=.30+.45*BL(T,'k0')+.4*sm(d-.5,d,t),olhos=1.,gira=2*math.sin(t*3),maos=None)
-def g3(t,d,T): u=sm(0,.15,t);q,m,p=H_(t,d,T,(120,-1440,250,5,-2,-10),(-20,-1470,420,0,0,6),porta=.9,grito=u,medo=1.,ab=1.,ox=0,oy=-.2,trem=.5,maos=((-330,60,-30),(330,40,30)));return q,m,dict(cromo=.4)
-def par(q,T,ang,forca=1.): 
-    q.bb(330,-2,4180,1,chao);q.bb(-330,-1480,4230,1.,loira,t=T,costas=1,maos=[(-200,-120,-6),(230,-160,6)],medo=2.,vento=.7);q.bb(300,-1440,4130,1.,costasV,t=T,maos=((-190,-60,-6),(260,-90,8)),forca=forca)
+def g3(t,d,T): u=sm(0,.15,t);q,m,p=H_(t,d,T,(120,-1440,250,5,-2,-10),(-20,-1470,420,0,0,6),porta=.9,grito=u,medo=1.,ab=1.,ox=0,oy=-.2,trem=.5,maos=((-300,40,-30),(310,20,30)),zm=(260,240),clip=('79_73',230));return q,m,dict(cromo=.4)
+def par(q,T,ang,forca=1.,t0=0.):
+    """os dois com as mãos encostadas na folha da porta, onde ela estiver"""
+    tg=math.tan(math.radians(min(ang,40)));f=lambda x:4588-(x+575)*tg-26;x=300;zz=f(x)-420
+    at,des=cst(q,T-t0,T,x,zz,('81_05',90,200),vel=.75,vaivem=1.5,alvos=((x-265,-1480,f(x-265)),(x+265,-1430,f(x+265))),medo=.8*forca)
+    q.bb(-330,-1480,min(4230,f(-330)-110),1.,loira,t=T,costas=1,maos=[(-200,-120,-6),(230,-160,6)],medo=2.,vento=.7);des()
 def bracoM(q,T,ang,u):
     a=math.radians(ang);x=-575+1150*math.cos(a);z=4600-1150*math.sin(a);q.bb(x,-1900,z-30,1.,lambda c:(membro(c,[(60,60),(110,-230*u),(-120*u,-160+60*math.sin(T*6))],[120,96,70],CA_,CSo),garra(c,-150*u,-120+60*math.sin(T*6),-120+20*math.sin(T*7),2.5,1.,T,CA_,CSo,.12)))
 def h1(t,d,T):   # os dois empurram
     k=.5+.5*math.sin(T*11);ang=26-10*sm(0,d,t)+5*k;q=livre(t,d,(-420,-1900,1900,8,4,-9,1000),(180,-1560,2700,-3,1,5,1100),T,foco=1700,trem=.45);q.lz((500,-1400,3700),VERM,1.6,1900);return q,lambda q:(sala_(q,T,ang),bracoM(q,T,ang,1),par(q,T,ang)),dict(cromo=.2)
-def h2(t,d,T): return H_(t,d,T,(150,-1440,260,6,-2,9),(0,-1470,470,0,0,-5),boca=BL(T,'s1')*1.3,medo=1.,ab=.45+.45*(BL(T,'s1')>.2),trem=.35,porta=.9,gira=7*math.sin(t*9),yaw=.3,maos=((-300,-60,-10),(300,-90,10)),pit=.1)
+def h2(t,d,T): return H_(t,d,T,(150,-1440,260,6,-2,9),(0,-1470,470,0,0,-5),boca=BL(T,'s1')*1.3,medo=1.,ab=.45+.45*(BL(T,'s1')>.2),trem=.35,porta=.9,gira=7*math.sin(t*9),yaw=.3,clip=('79_73',235),pit=.1)
 def h3(t,d,T):   # a cara dela espremida na fresta
     k=.5+.5*math.sin(T*11);q=livre(t,d,(330,-1700,3000,0,0,8,1150),(300,-1650,3350,0,0,-4,1250),T,foco=1150,trem=.4,luz=.8);q.lz((500,-1800,3700),VERD,1.6,1400);q.lz((600,-1200,4300),VERM,1.6,1400)
     def m(q): sala_(q,T,34,dentro=lambda q:q.bb(420,-1760,4540,1.,coisa,t=T,boca=.25+.5*k,gira=16+6*math.sin(t*8),olhos=1.));dedosP(q,T,34,9)
@@ -268,7 +291,7 @@ def h5(t,d,T):   # fecha
         v=T-BATE
         if 0<v<1.: r=random.Random(7);[c.drawPath(oval(540+r.uniform(-420,420)*(1+v),r.uniform(300,1500)+500*v*v,r.uniform(3,10)*(1-v),r.uniform(3,8)*(1-v)),_t('#c8c0b0',a=.7*(1-v))) for _ in range(70)]
     q.fx.append(f);return q,lambda q:(sala_(q,T,ang),u<.8 and bracoM(q,T,max(ang,3),1-u),par(q,T,ang,1-.6*u)),dict(flash=.45*pul(T,BATE,12),cromo=.6*k)
-def i1(t,d,T): return H_(t,d,T,(-170,-1450,150,-6,-1,-6),(30,-1480,390,1,0,3),boca=BL(T,'n6'),medo=.45,suor=1.,ab=.7*pis(t,.8),resp=1.3*math.sin(t*8),pit=.12,maos=((-260,300,20),None),porta=.15)
+def i1(t,d,T): return H_(t,d,T,(-170,-1450,150,-6,-1,-6),(30,-1480,390,1,0,3),boca=BL(T,'n6'),medo=.45,suor=1.,ab=.7*pis(t,.8),resp=1.3*math.sin(t*8),pit=.12,clip=('40_10',1200),mov=.8,porta=.15)
 def i2(t,d,T): return L_(t,d,T,(170,-1470,200,6,-1,6),(20,-1490,420,0,0,-3),boca=.35*BL(T,'n6'),medo=.3,ab=.62*pis(t,.7),pit=.08,yaw=.25,ox=-.4,hum=.12)
 def aula(q,T):
     q.molha=.0;q.amb=(.22,.18,.13);q.neb=('#3a2a1c',12000.);M.fil='#ffe0a0';q.plano('piso',(-2000,0,-900),(1,0,0),(0,0,1),4000,4000,1.4);q.plano(None,(-2000,-3200,2300),(1,0,0),(0,1,0),4000,3200,1,'#c89a60');q.plano('madeira',(-1250,-2450,2290),(1,0,0),(0,1,0),2500,1350,1.);q.plano(None,(-1180,-2380,2284),(1,0,0),(0,1,0),2360,1210,1,'#1f5a44')
@@ -293,24 +316,30 @@ def j3(t,d,T): return L_(t,d,T,(66,-1500,560,1,0,-6,1350),(58,-1502,600,0,0,3,17
 def j4(t,d,T): q,m,p=L_(t,d,T,(-130,-1460,250,-4,-1,5),(0,-1480,450,0,0,-3),hum=1.,medo=.35,boca=BL(T,'l1')*1.1,ab=.78*pis(t,.5,2.2),choro=1.,gira=3*math.sin(t*2.6),maos=((-120,470,34),(120,480,-34)));q.lz((300,-1700,500),'#ffd8a0',.45,1600);q.teto=.48;return q,m,p
 def k1(t,d,T):   # ela vai embora pela luz
     u=sm(.2,d+.3,t);q=livre(t,d,(260,-1560,250,5,1,-6,1050),(-40,-1520,520,-1,0,3,1150),T,foco=2300,luz=.7)
+    at,des=cst(q,t,T,-330,1130,('79_73',200,200));h=at.P[corpo.HD];at.alcanca(1,(h[0]+330,-1330-100*u,h[2]+430),sm(0,.6,t),(.9,.8,-.2));at.abre[1]=1
     def m(q):
         sala_(q,T,0,porta=False);q.plano(None,(-420,-2300,4590),(1,0,0),(0,1,0),840,2300,1,'#ffe8c0');q.bb(0,-1150,4570,1,lambda c:emite(c,lambda c:(_r(c,0,0,1700,'#ffdca0',.62),c.drawPath(pol([(-420,-1150),(420,-1150),(420,1150),(-420,1150)]),_t('#fff2d8',a=.85)),[c.drawPath(pol([(-420+k*60,-1150),(420-k*60,-1150),(1100-k*120,1500),(-1100+k*120,1500)]),_t('#ffdca0',a=.05)) for k in range(3)]),(-1700,-1700,1700,1700)))
-        q.bb(0,-1500,2700+1300*u,1.,loira,t=T,costas=1,hum=1.,anda=t*1.1,medo=0.);q.bb(-360,-1450,1050,1,costasV,t=T,maos=(None,(300,130-60*u,20)))
+        q.bb(0,-1500,2700+1300*u,1.,loira,t=T,costas=1,hum=1.,anda=t*1.1,medo=0.);des()
     q.lz((0,-1300,4100),'#ffd8a0',2.6,3600);return q,m,dict(bloom=1.25)
-def k2(t,d,T): return H_(t,d,T,(140,-1450,170,6,-1,-8),(-10,-1480,430,0,0,5),boca=BL(T,'s3')*1.35,medo=1.,ab=pis(t,.7,1.9),trem=.12,maos=((-330,250,-14),(320,200+30*math.sin(t*6),14)),gira=6*math.sin(t*4.1),luz=.8)
+def k2(t,d,T): return H_(t,d,T,(140,-1450,170,6,-1,-8),(-10,-1480,430,0,0,5),boca=BL(T,'s3')*1.35,medo=1.,ab=pis(t,.7,1.9),trem=.12,maos=(None,(270,150+30*math.sin(t*6),14)),zm=(170,300),clip=('79_73',200),gira=6*math.sin(t*4.1),luz=.8)
+def prensa(q,t,T,k,**A):   # costas coladas na porta, braços abertos segurando a folha
+    at=corpo.Ator(q,'79_73',160,200,0,4390,k=8).pose(t);m=(at.C[:,corpo.HP]@at.R.T).mean(0);at.P=at.P-[m[0],0,m[2]+90*k];at.treme(T,.9);h=at.P[corpo.HD]
+    for i,s_ in enumerate((-1,1)): at.alcanca(s_,(s_*440,-1010+40*s_,4545-90*k),1.,(.5,1.,-.4));at.abre[i]=1
+    at.gc=5*math.sin(t*6);at.cena(lambda c:elenco.cabecaG(c,T,8,**A),LP(3900))
 def k3(t,d,T):   # a porta empurra as costas dele
-    k=max(0,math.sin(t*10))**4;q=livre(t,d,(-300,-1250,2300,-6,-1,8,1000),(40,-1420,2900,0,0,-4,1100),T,foco=1300,trem=.25+.6*k);q.lz((0,-1300,3700),VERM,1.6+1.5*k,1900);q.lz((-300,-2300,3300),VERD,1.4,1900);return q,lambda q:(sala_(q,T,2+7*k),q.bb(0,-1440,4150,1.,pessoa,t=T,k=8,medo=1.,grito=.35*BL(T,'s3'),boca=BL(T,'s3'),suor=1.,ab=1.,ox=.5*sac(t,2,.3),maos=((-420,300,-60),(420,300,60)),pernas=-1,refl=OL(T,.5))),dict(cromo=.3*k)
+    k=max(0,math.sin(t*10))**4;q=livre(t,d,(-300,-1250,2300,-6,-1,8,1000),(40,-1420,2900,0,0,-4,1100),T,foco=1300,trem=.25+.6*k);q.lz((0,-1300,3700),VERM,.7+.9*k,1900);q.lz((200,-1500,3500),'#d8f0e4',.7,1500);q.lz((-300,-2300,3300),VERD,1.4,1900);return q,lambda q:(sala_(q,T,2+7*k),prensa(q,t,T,k,medo=1.,grito=.35*BL(T,'s3'),boca=BL(T,'s3'),suor=1.,ab=1.,ox=.5*sac(t,2,.3),refl=OL(T,.5))),dict(cromo=.3*k)
+def segura(q,t,T,k): cst(q,t+(1.2 if k==9 else 0),T,0,4140,('81_05',90,200),k=k,vel=.6 if k==8 else .4,vaivem=1.6,alvos=((-265,-1480,4570),(265,-1430,4570)),medo=.35)[1]()
 def l1(t,d,T):   # tempo passando, ele de costas na porta
-    s=.5+.5*math.sin(t*15);q=livre(t,d,(60,-1600,2900,0,1,5,1100),(-40,-1750,300,0,2,-3,950),T,foco=2800,dof=.4,luz=.35+.7*s);q.lz((-1000,-2500,3000),'#ffd8a0' if s>.5 else '#4a70ff',2.,3400);q.lz((0,-900,4300),VERM,1.2,1500);return q,lambda q:(sala_(q,T,1.5+s),q.bb(0,-1470,4180,1.,costasV,t=T,k=8 if t<d*.5 else 9,maos=((-230,-70,-5),(230,-80,5)),forca=.7)),{}
-def l2(t,d,T): return H_(t,d,T,(-120,-1470,260,-4,-1,-6),(20,-1485,460,0,0,3),k=9,boca=BL(T,'n8'),medo=.1,suor=.0,ab=.52*pis(t,.8,1.7),oy=.25,pit=.12,porta=.2,luz=.85)
-def l3(t,d,T): k=max(0,math.sin(T*8))**6;q=livre(t,d,(-420,-1700,3150,5,2,8,1100),(-290,-1620,3400,0,1,-4,1250),T,foco=900,trem=.3*k);q.lz((-500,-1500,4100),VERM,1.3,1400);q.lz((300,-2300,3700),VERD,1.4,1900);return q,lambda q:(sala_(q,T,1.+4*k),q.bb(0,-1500,4250,1.,costasV,t=T,k=9,maos=((-230,-70,-5),(230,-80,5)),forca=.8)),{}
-def m1(t,d,T): return H_(t,d,T,(130,-1490,280,4,0,5),(0,-1495,520,0,0,-3),k=9,boca=BL(T,'n9'),medo=.15,suor=0.,ab=.6*pis(t,.9),ox=0.,oy=0.,yaw=.05*math.sin(t*1.4),gira=2*math.sin(t*1.6),porta=.15)
+    s=.5+.5*math.sin(t*15);q=livre(t,d,(60,-1600,2900,0,1,5,1100),(-40,-1750,300,0,2,-3,950),T,foco=2800,dof=.4,luz=.35+.7*s);q.lz((-1000,-2500,3000),'#ffd8a0' if s>.5 else '#4a70ff',2.,3400);q.lz((0,-900,4300),VERM,1.2,1500);return q,lambda q:(sala_(q,T,1.5+s),segura(q,t,T,8 if t<d*.5 else 9)),{}
+def l2(t,d,T): return H_(t,d,T,(-120,-1470,260,-4,-1,-6),(20,-1485,460,0,0,3),k=9,boca=BL(T,'n8'),medo=.1,suor=.0,ab=.52*pis(t,.8,1.7),oy=.25,pit=.12,porta=.2,luz=.85,clip=('40_10',2420))
+def l3(t,d,T): k=max(0,math.sin(T*8))**6;q=livre(t,d,(-420,-1560,2750,5,2,8,1100),(-200,-1430,3050,0,1,-4,1250),T,foco=1200,trem=.3*k);q.lz((-500,-1500,4100),VERM,.9,1400);q.lz((300,-2300,3700),VERD,1.4,1900);return q,lambda q:(sala_(q,T,1.+4*k),segura(q,t,T,9)),{}
+def m1(t,d,T): return H_(t,d,T,(130,-1490,280,4,0,5),(0,-1495,520,0,0,-3),k=9,boca=BL(T,'n9'),medo=.15,suor=0.,ab=.6*pis(t,.9),ox=0.,oy=0.,yaw=.05*math.sin(t*1.4),gira=2*math.sin(t*1.6),porta=.15,clip=('40_10',2860),mov=.9)
 def casa(q,T):
     q.molha=0.;q.amb=(.16,.13,.16);q.neb=('#241a30',9000.);M.fil='#ffc8a0';q.plano('azulejo',(-1500,-3000,2400),(1,0,0),(0,1,0),3000,3000,.8);q.plano(None,(-1500,-3000,2392),(1,0,0),(0,1,0),3000,3000,1,'#a87088',.55);q.plano(None,(300,-2300,2380),(1,0,0),(0,1,0),760,2300,1,'#1a1018');q.plano(None,(-1200,-2100,2384),(1,0,0),(0,1,0),560,520,1,'#5a3a50')
 def m2(t,d,T,ele=0.):   # alguém brincando no espelho de casa
     f=.5+.5*abs(math.sin(t*2.4))
     def an(q):
-        if ele>0: q.bb(520-120*ele,-1560,1800,1.12,pessoa,t=T,k=9,medo=.0,ab=.75,sorri=0.,luaolho=.55,refl=OL(T))
+        if ele>0: vig(q,t,T,520-120*ele,1800,k=9,y=-1560,medo=.0,ab=.75,sorri=0.,luaolho=.55,refl=OL(T),clip=('40_10',2860))()
     cm=cam(t,(-150,-1470,-520,-4,0,-6),(20,-1480,-160,0,0,3),d);cm.foco=1250;cm.dof=.4;q=Q(cm);q.teto=.62;q.teto=.44;q.lz((-450,-2300,500),'#ffd0a0',1.1*(1-.5*ele),2600);q.lz((200,-1100,700),'#ffb060',.5*f,1400);q.lz((900,-1700,1400),'#6affd8',1.9*ele,1500)
     def m(q): casa(q,T);an(q);q.bb(-60,-1450,1050,1,pessoa,t=T,k=2,medo=.7*ele,suor=0.,sorri=.8*(1-ele),boca=.35*abs(math.sin(t*6))*(1-ele),ab=pis(t,.8),ox=.5*ele,yaw=-.1+.1*math.sin(t*2),maos=(None,(200,430,-6)),refl=[('#ffd090',.9,-4,6,3,7)]);moldura(q,T,560,.5*(1-ele))
     return q,m,{}

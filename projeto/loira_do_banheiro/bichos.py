@@ -23,7 +23,8 @@ def loira(c,t,yaw=0.,pit=0.,boca=0.,ab=.8,ox=0.,oy=0.,costas=0,maos=None,gira=0.
         for i,s in enumerate((-1,1)):
             if maos[i] is None: continue
             mx_,my_,g=maos[i];O=np.array([s*172.,330.]);Mn=np.array([mx_+6*noi(t*2,i),my_+7*noi(t*2.3,i+4)]);d=Mn-O;L=max(1,np.linalg.norm(d));n=np.array([-d[1],d[0]])/L;hh=math.sqrt(max(0,max(250,L*.53)**2-L*L/4));J=max([O+d/2+n*hh*z for z in(1,-1)],key=lambda p:p[1]+.6*s*p[0]);a=Mn-J;a=a/np.linalg.norm(a)
-            forma(c,capsula(O,J,50,38),VS,[(capsula(O+[16,14],J+[16,14],34,26),VV)],1,4,0);forma(c,capsula(J,Mn-a*22,36,25),A,[(capsula(J+[12,10],Mn-a*22+[10,8],22,15),S)],1,4,0);forma(c,capsula(O*.2+J*.8,J+a*50,44,48),VS,[(capsula(J+[14,12],J+a*50+[14,12],28,30),VV)],1,4,0);palco._mao0(c,Mn[0],Mn[1],g if g is not None else math.degrees(math.atan2(a[0],-a[1])),tipo,(A,S,'#140c14'),.74,t,None,s,mx('#3a4450','#f0c0b0'))
+            corpo_=__import__('corpo');dm=a*.45+np.array([math.sin(math.radians(g or 0)),-math.cos(math.radians(g or 0))])*.55;corpo_.mao(c,Mn,dm/np.linalg.norm(dm),.92,A,S,s,0.,1.)
+            k_,p_=corpo_.tubos([J-a*24,(J+Mn)/2,Mn+a*6],[36,34,23]);forma(c,p_,A,[(pol(tubo(k_+np.array([13,4]),[20]*len(k_))),S)],1,4,2);k_,p_=corpo_.tubos([O,(O+J)/2,J,J+a*52],[50,46,44,58]);forma(c,corpo_.une(p_,oval(O[0],O[1]+4,42,40)),VS,[(pol(tubo(k_+np.array([24,6]),[34]*len(k_))),VV)],1,4,3);traco(c,[J-n*30,J+n*4,J+n*24-a*12],VV,6)
     if costas:
         bracos();c.save();c.translate(0,210);c.rotate(gira);c.translate(0,-210);massa(1);c.restore();c.restore();return
     forma(c,cur([(-48,120),(48,120),(58,220),(70,250),(0,312),(-70,250),(-58,220)]),A,[(cur([(-60,150),(80,120),(90,320),(14,320),(-40,200)]),S)],1,3,0);[traco(c,[(s*16,300),(s*80,262),(s*140,258)],S,7) for s in(-1,1)]

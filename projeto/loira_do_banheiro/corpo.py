@@ -25,9 +25,30 @@ def clipe(arq,a,n):
     Q_[:,LI]=Q_[:,LH]+u(LH,LI)*96;Q_[:,RI]=Q_[:,RH]+u(RH,RI)*96;hd=u(NK,HE);hd=hd*.45+np.array([0,-1,0])*.55;hd/=np.linalg.norm(hd,axis=1,keepdims=True);Q_[:,HD]=Q_[:,NK]+hd*205;_c[ch]=(Q_,hx,sx);return _c[ch]
 def tubos(P,w,n=15):
     k=cat(P,n);r=np.interp(np.linspace(0,1,n),np.linspace(0,1,len(w)),w);return k,pol(tubo(k,list(r*1.75)))
-def une(*p):
+def _une0(*p):
     o=skia.OpBuilder();[o.add(x,skia.PathOp.kUnion_PathOp) for x in p];return o.resolve()
-def mao(c,w,d,e,A,S,lado,aperta=0.):
+def une(*p):
+    """união sem furos: soma uma forma por vez, já simplificada"""
+    def limpa(x):
+        x=skia.Path(x);x.setFillType(skia.PathFillType.kWinding)
+        try: return skia.Simplify(x) or x
+        except Exception: return x
+    r=limpa(p[0])
+    for x in p[1:]:
+        try: r=skia.Op(r,limpa(x),skia.PathOp.kUnion_PathOp) or r
+        except RuntimeError: r=skia.Path(r);r.setFillType(skia.PathFillType.kWinding);r.addPath(x)
+    return r
+def mao(c,w,d,e,A,S,lado,aperta=0.,abre=0.):
+    if abre<=0: return mao0(c,w,d,e,A,S,lado,aperta)
+    c.save();c.translate(*w);c.rotate(math.degrees(math.atan2(d[1],d[0]))-90);c.scale(e*lado,e)
+    D_=[(-27,58,-15,60),(-9,66,-4,72),(10,64,6,68),(28,54,17,54)]
+    forma(c,pol(tubo(cat([(-18,16),(-44,38),(-58-14*abre,72)],7),[34,30,22])),A,(),1,3,3)
+    for i,(x,y,g,l) in enumerate(D_):
+        a=math.radians(g*abre);p=[(x,y-18),(x+math.sin(a)*l*.5,y+math.cos(a)*l*.5),(x+math.sin(a*1.15)*l,y+math.cos(a*1.15)*l)];forma(c,pol(tubo(cat(p,7),[23,22,17])),A,[(pol(tubo(np.array(cat(p,7))+[7,0],[9,9,7])),S)],1,3,6)
+    P_=cur([(-26,-16),(26,-16),(38,18),(40,52),(28,68),(0,72),(-28,68),(-36,40)]);forma(c,P_,A,[(cur([(10,-20),(60,-20),(60,90),(14,90),(24,40)]),S)],1,3,3);c.save();c.clipPath(P_);[c.drawPath(oval(x,y-6,10.5,15),_tin(A if i<3 else S)) for i,(x,y,g,l) in enumerate(D_)] if not M.aux else None;c.restore()
+    if not M.aux: traco(c,[(-24,30),(-6,40),(20,34)],mistura(S,A,.3),4);traco(c,[(-20,6),(-2,22),(-4,48)],mistura(S,A,.3),4)
+    c.restore()
+def mao0(c,w,d,e,A,S,lado,aperta=0.):
     """mão solta: dorso, quatro dedos juntos e meio dobrados, polegar por dentro"""
     c.save();c.translate(*w);c.rotate(math.degrees(math.atan2(d[1],d[0]))-90);c.scale(e*lado,e);f=1-.45*aperta
     forma(c,cur([(-22,10),(-40,30),(-47,62),(-38,80),(-26,74),(-20,50)]),A,(),1,3,3)
@@ -41,9 +62,29 @@ def sapato(c,J,F,g,frente):
     if frente and not M.aux: c.drawPath(oval(p[0]-14*g,p[1]-22*g,15*g,5*g),tin('#d8c0a8',a=.7))
 class Ator:
     def __init__(s,q,arq,a,n,x,z,gira=0.,k=8,vira=False):
+        s.vira=vira;s.abre=[0,0];s.obj=[None,None];s.cg=.93;s.gc=0.
         s.q=q;s.C,s.hx,s.sx=clipe(arq,a,n);s.n=n;s.x,s.z=x,z;s.k=k;g=math.radians(gira)+(0 if vira else math.pi);s.R=np.array([[math.cos(g),0,math.sin(g)],[0,1,0],[-math.sin(g),0,math.cos(g)]])
-    def pose(s,t):
+    def pose(s,t,vaivem=0.):
+        if vaivem: t=vaivem*(.5-.5*math.cos(t*math.pi/vaivem))
         f=min(s.n-1.001,max(0,t*60));i=int(f);u=f-i;m=lambda A:A[i]*(1-u)+A[i+1]*u;P=m(s.C)@s.R.T;s.P=P+[s.x,0,s.z];s.H=m(s.hx)@s.R.T;s.S=m(s.sx)@s.R.T;return s
+    def fixa(s,x,y,z,mov=.6):
+        """closes: cabeça no lugar do enquadramento, guardando parte do balanço real do corpo"""
+        m=(s.C[:,HD]@s.R.T).mean(0)+[s.x,0,s.z];a=np.array([x,y,z])-m;d=s.P[HD]-m;s.P=s.P+a-d*(1-mov);return s
+    def achata(s,k):
+        """closes: braço que vem para a câmera não estica"""
+        r=s.q.cam.R[2]
+        for O,J in((LA,(LFA,LH,LI)),(RA,(RFA,RH,RI))):
+            for j in J: d=(s.P[j]-s.P[O])@r;s.P[j]=s.P[j]-r*d*(1-k)
+        return s
+    def treme(s,t,q):
+        if q>0: s.P=s.P+np.array([[q*3.2*math.sin(t*43+j*.02),q*2.2*math.sin(t*37+j*.02),0] for j in range(len(s.P))])
+        return s
+    def alcanca(s,lado,p,w=1.,cot=(.55,.9,-.1)):
+        """leva a mão (lado -1 esquerda da tela, 1 direita) até o ponto p do mundo; cotovelo para fora e para baixo"""
+        L1=1 if s.vira else -1;O,F,H_i,I=(LA,LFA,LH,LI) if L1==lado else (RA,RFA,RH,RI);o=s.P[O];p=s.P[H_i]*(1-w)+np.array(p,float)*w;v=p-o;l=np.linalg.norm(v);lm=sum(BR)*.985
+        if l>lm: v=v*lm/l;l=lm
+        l=max(l,60.);u=v/max(np.linalg.norm(v),1e-6);a=(BR[0]**2-BR[1]**2+l*l)/(2*l);h=math.sqrt(max(0,BR[0]**2-a*a));c_=s.q.cam.R[0]*lado*cot[0]+np.array([0,cot[1],cot[2]]);c_=c_-u*(c_@u);c_/=np.linalg.norm(c_)+1e-6;j=o+u*a+c_*h;m=o+u*l
+        s.P[F]=s.P[F]*(1-w)+j*w;s.P[H_i]=m;s.P[I]=m+np.array([lado*8.,-96.,0])*w+(m-s.P[F])/BR[1]*96*(1-w);return s
     def sombra(s,Ls):
         """sombra do corpo no piso, projetada a partir de cada lâmpada, mais o contato debaixo de cada pé"""
         if M.aux: return
@@ -57,7 +98,10 @@ class Ator:
                 for i,p in enumerate(pt):
                     d=pt[min(i+1,len(pt)-1)]-pt[max(0,i-1)];d=d/(np.linalg.norm(d)+1e-6);m=np.array([-d[2],0,d[0]])*r;T_.append(p+m);B_.append(p-m)
                 V=[cm.p(p) for p in T_+B_[::-1]]
-                if min(v[2] for v in V)>60: sf=skia.Op(sf,cur([(v[0],v[1]) for v in V]),skia.PathOp.kUnion_PathOp) or sf
+                if min(v[2] for v in V)>60:
+                    n_=cur([(v[0],v[1]) for v in V])
+                    try: sf=skia.Op(sf,n_,skia.PathOp.kUnion_PathOp) or sf
+                    except RuntimeError: sf=skia.Op(sf,pol([(round(v[0]),round(v[1])) for v in V]),skia.PathOp.kUnion_PathOp) or sf
             c.save();c.drawPath(sf,_tin('#01080a',blur=9,a=al*.55));c.drawPath(sf,_tin('#01080a',blur=3,a=al*.6));c.restore()
         for A_,T_ in((LF,LT),(RF,RT)):
             p=(P[A_]+P[T_])/2;h=max(0,-P[T_][1]-30);X,Y,Z=cm.p((p[0],0,p[2]));g=cm.f/Z;al=.85*math.exp(-h/55);[c.drawPath(oval(X,Y,r*g,r*g*.24),_tin('#000507',blur=b,a=al*o)) for r,b,o in((112,10,.6),(70,4,.8))]
@@ -66,16 +110,17 @@ class Ator:
         q=s.q
         if not M.aux:
             P=s.P;h=[math.exp(-max(0,-P[j][1]-20)/45) for j in(LT,RT)];Yp=sum(k_*q.cam.p((P[j][0],0,P[j][2]))[1] for k_,j in zip(h,(LT,RT)))/sum(h);g=q.cam.f/q.cam.p(P[HP])[2]
-            m=skia.Surface(270,480);k_=q.c;q.c=m.getCanvas();q.c.scale(.25,.25);e=M.emi;s.desenha(cab,costas,**k);M.emi=e;q.c=k_;M.tapa=(M.tapa or [])+[(m.makeImageSnapshot().toarray()[...,3].copy(),Yp,g,forca)]
+            m=skia.Surface(270,480);k_=q.c;q.c=m.getCanvas();q.c.scale(.25,.25);e=list(M.emi);s.desenha(cab,costas,**k);M.emi=e;q.c=k_;M.tapa=(M.tapa or [])+[(m.makeImageSnapshot().toarray()[...,3].copy(),Yp,g,forca)]
         s.sombra(Ls);s.desenha(cab,costas,**k)
     def desenha(s,cab=None,costas=False,luzes=(),aperta=(0.,0.),esp=False):
         emi0=list(M.emi);s._d(cab,costas,aperta,esp)
         if esp: M.emi=emi0
     def _d(s,cab,costas,aperta,esp):
         q=s.q;cm=q.cam;P=s.P;c=q.c;rol=math.radians(-cm.rol);cs,sn=math.cos(rol),math.sin(rol);V=[cm.v(p) for p in P]
-        if min(v[2] for v in V)<120: return
+        if V[HP][2]<150: return
+        for v in V: v[2]=max(v[2],170.)
         z0=float(V[HP][2]);g0=cm.f/z0;ce=np.array(cm.p(P[HP])[:2]);inv=lambda v:(lambda d:np.array([cs*d[0]-sn*d[1],sn*d[0]+cs*d[1]])/g0)(np.array([540+cm.f*v[0]/v[2],960+cm.f*v[1]/v[2]])-ce);X=[inv(v) for v in V];G=[z0/v[2] for v in V]
-        pl,cb,est,ro,_,lg=elenco.EST[s.k];A,Sk,E,Z_=_P[pl];RS=mistura(ro,'#101a4a',.52);RE=mistura(ro,'#080c2a',.78);cal='#27406e';CS=mistura(cal,'#060a20',.58)
+        pl,cb,est,ro,_,lg=elenco.EST[s.k];A,Sk,E,Z_=_P[pl];RS=mistura(ro,'#101a4a',.52);RE=mistura(ro,'#080c2a',.78);cal={8:'#27406e',9:'#333c58'}.get(s.k,'#27406e');CS=mistura(cal,'#060a20',.58)
         def tronco(c):
             hx,sx=cm.R@s.H,cm.R@s.S;M.z=z0-60
             nv=[(-.06,(170,140)),(.02,(182,150)),(.16,(192,166)),(.38,(204,176)),(.62,(218,170)),(.82,(228,148)),(.93,(192,118)),(1.02,(120,92)),(1.07,(72,66))];L_,D_=[],[];ax=[]
@@ -103,7 +148,7 @@ class Ator:
             if not M.aux: kx=X[K_];g=G[K_];traco(c,[kx+np.array([-52,-14])*g,kx+np.array([-10,8])*g,kx+np.array([34,-4])*g],CS,7*g);traco(c,[tz+np.array([-46,-44])*g,tz+np.array([0,-30])*g,tz+np.array([42,-46])*g],CS,7*g)
         def braco(c,O,C_,Mn,I_,lado,ap):
             M.z=float(V[C_][2])-(30 if V[C_][2]<z0 else -30);g=G[C_];o,j,m=X[O],X[C_],X[Mn];d=X[I_]-m;d=d/(np.linalg.norm(d)+1e-6);a=(m-j)/(np.linalg.norm(m-j)+1e-6);d=a*.6+d*.4;d=d/np.linalg.norm(d)
-            mao(c,m,d,G[Mn]*1.02,A,Sk,lado,ap);k,p=tubos([j-a*30,(j+m)/2+np.array([lado*3,0]),m+a*6],[47*g,45*g,31*G[Mn]]);forma(c,p,A,[(pol(tubo(k+np.array([20*g,0]),[28*g]*len(k))),Sk)],1,4,2)
+            i_=0 if lado<0 else 1;mao(c,m,d,G[Mn]*1.02,A,Sk,lado,ap,s.abre[i_]);s.obj[i_] and (c.save(),c.translate(float(m[0]),float(m[1])),c.scale(G[Mn],G[Mn]),s.obj[i_](c),c.restore());k,p=tubos([j-a*30,(j+m)/2+np.array([lado*3,0]),m+a*6],[47*g,45*g,31*G[Mn]]);forma(c,p,A,[(pol(tubo(k+np.array([20*g,0]),[28*g]*len(k))),Sk)],1,4,2)
             ma=j+a*44;k,p=tubos([o+(j-o)*.06,(o+j)/2+np.array([lado*7*g,0]),j,ma],[70*G[O],63*g,56*g,58*g]);p=une(p,oval(o[0]-lado*6*g,o[1]+4*g,54*G[O],50*G[O]),oval(ma[0],ma[1]-2*g,50*g,13*g));forma(c,p,ro,[(pol(tubo(k+np.array([34*g,4]),[44*g]*len(k))),RS)],1,4,3)
             if not M.aux: n=np.array([-a[1],a[0]]);traco(c,[ma-a*14-n*52*g,ma-a*8,ma-a*14+n*52*g],RS,6*g);traco(c,[j-n*44*g,j+n*4*g,j+n*30*g-a*12],RS,6*g)
         def ombro(c,O,lado):   # costura some: mesma cor por cima da linha entre manga e tronco
@@ -113,13 +158,13 @@ class Ator:
             yy=-1 if esp else 1
             M.z=float(V[HD][2])-70;nb,hb=X[NK],X[HD];forma(c,cur([(nb[0]-62,nb[1]+26*yy),(nb[0]-58,nb[1]-80*yy),(hb[0]-52,hb[1]+130*yy),(hb[0]+52,hb[1]+130*yy),(nb[0]+58,nb[1]-80*yy),(nb[0]+62,nb[1]+26*yy),(nb[0],nb[1]+(64 if not costas else 30)*yy)]),A,[(cur([(nb[0]-70,nb[1]-96*yy),(nb[0]+90,nb[1]-120*yy),(nb[0]+90,nb[1]+70*yy),(nb[0]+4,nb[1]+76*yy),(nb[0]-30,nb[1]-20*yy)]),Sk)],1,3,0)
             if not costas: [forma(c,cur([(nb[0]+z*56,nb[1]-34*yy),(nb[0]+z*108,nb[1]+2*yy),(nb[0]+z*84,nb[1]+76*yy),(nb[0]+z*20,nb[1]+92*yy),(nb[0]+z*30,nb[1]+30*yy)]),ro if z<0 else mistura(ro,RS,.5),(),1,3,0) for z in(-1,1)]
-            v=hb-nb;c.save();c.translate(float(hb[0]),float(hb[1]));c.rotate(math.degrees(math.atan2(v[0],-v[1]))*.7 if not esp else -math.degrees(math.atan2(v[0],v[1]))*.7);g=G[HD]*.93;c.scale(g,-g if esp else g);cab(c);c.restore()
-        pt_=[(float(V[LL][2]),lambda c:perna(c,LU,LL,LF,LT,LE)),(float(V[RL][2]),lambda c:perna(c,RU,RL,RF,RT,RE_))];pt_.sort(key=lambda a:-a[0]);L1=1 if X[LA][0]>X[NK][0] else -1;br=[(float(V[LH][2]+V[LFA][2])/2,lambda c:(braco(c,LA,LFA,LH,LI,L1,aperta[0]),),LA),(float(V[RH][2]+V[RFA][2])/2,lambda c:braco(c,RA,RFA,RH,RI,-L1,aperta[1]),RA)];br.sort(key=lambda a:-a[0])
+            v=hb-nb;c.save();c.translate(float(hb[0]),float(hb[1]));c.rotate(math.degrees(math.atan2(v[0],-v[1]))*.7 if not esp else -math.degrees(math.atan2(v[0],v[1]))*.7+s.gc);g=G[HD]*s.cg;c.scale(g,-g if esp else g);cab(c);c.restore()
+        pt_=[(float(V[LL][2]),lambda c:perna(c,LU,LL,LF,LT,LE)),(float(V[RL][2]),lambda c:perna(c,RU,RL,RF,RT,RE_))];pt_.sort(key=lambda a:-a[0]);L1=1 if s.vira else -1;br=[(float(V[LH][2]+V[LFA][2])/2,lambda c:(braco(c,LA,LFA,LH,LI,L1,aperta[0]),),LA),(float(V[RH][2]+V[RFA][2])/2,lambda c:braco(c,RA,RFA,RH,RI,-L1,aperta[1]),RA)];br.sort(key=lambda a:-a[0])
         M.lift=0.;M.esc=1.;c.save();c.translate(*map(float,ce));c.rotate(cm.rol);c.scale(g0,g0);M.z=z0
         if not M.aux: c.saveLayer(None,None)
         [f(c) for _,f in pt_];zt=z0-10;[f(c) for z,f,_ in br if z>zt];tronco(c)
         for z,f,o in br:
-            if z<=zt: f(c);ombro(c,o,0)
+            if z<=zt: f(c)
         cabeca(c)
         if not M.aux:   # a luz do lugar pinta o corpo: esverdeado em cima, escuro e frio perto do piso, contraluz na borda
             a=dict(mode=skia.BlendMode.kSrcATop);y0,y1=X[HD][1]-250,float(max(X[LF][1],X[RF][1]))+70
@@ -133,3 +178,7 @@ def pisadas(arq,a,n,r=1.):
     for j in(LF,RF):
         v=np.linalg.norm(np.gradient(C_[:,j],axis=0),axis=1)*60;k=v<v.max()*.16;o+=[i/60/r for i in range(1,n) if k[i] and not k[i-1]]
     return [x for i,x in enumerate(sorted(o)) if i==0 or x-sorted(o)[i-1]>.15]
+
+def nuca(c,t,k=8):
+    """cabeça de costas"""
+    pl,cb,est,ro,_,lg=elenco.EST[k];A,S,E,Z=_P[pl];cb='#77757c' if k==9 else cb;[forma(c,oval(s*154*lg,10,26,40),A,(),1,3,0) for s in(-1,1)];forma(c,cur([(0,-236),(112,-196),(164,-60),(150,90),(96,180),(0,196),(-96,180),(-150,90),(-164,-60),(-112,-196)]),cb,[(cur([(40,-240),(240,-200),(240,300),(60,330),(110,40)]),mistura(cb,'#000000',.5))],1,5,0);[traco(c,[(x,-150),(x*1.2,-20),(x*1.1,110)],mistura(cb,'#9ad4d0',.25),6) for x in(-80,-20,50)]
