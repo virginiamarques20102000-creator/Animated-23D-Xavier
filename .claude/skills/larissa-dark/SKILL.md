@@ -103,6 +103,14 @@ e `v/bin/python -I k29/bvh.py cmu/NN_MM.bvh`. Compare candidatos com
 - Cada vídeo com lugar, criatura e história totalmente diferentes; só o Caio (EST 13) se repete.
 - `carro.py`: interior visto de fora (`cabine`), visão do motorista (`painel`), espelho, túnel, estrada, beco, posto, lava-rápido.
 
+## Duração, luz e trilha (modelo: Câmera 4)
+- **Cerca de 40 segundos** por vídeo (pedido de 26/12/2026: vídeo curto viraliza mais). Narração de uns 90 a 100 palavras.
+- **Trilha contínua**: uma base inteira por metade do vídeo, camadas entrando por cima; só corta no silêncio antes do susto.
+- Cenas claras o bastante para o celular: olhar a folha antes do render e subir `amb` e `lz` do que estiver escuro.
+- `predio.py`: guarita, monitores, elevador espelhado, corredor, garagem, escada, fachada na chuva. `cctv()` faz a câmera de segurança.
+- `bash k29/ver.sh cena:.5 ...` vê até 27 cenas de uma vez, em 4 processos (`k29/z.jpg`).
+- Criatura com cara de boneco engraçado (branca, olho redondo, dente igual): escurecer a pele, entortar olhos e dentes, cabelo na cara.
+
 ## Erros que já aconteceram
 - **Braço no volante**: usar o braço do boneco (`ach=1.`, `maos`), nunca braço desenhado por cima (fica com ponta quadrada).
 - **Chuva por cima do painel**: dar profundidade com `M.chz`.

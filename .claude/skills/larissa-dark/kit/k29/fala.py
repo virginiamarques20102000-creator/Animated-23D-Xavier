@@ -2,18 +2,15 @@ import sys;sys.path.insert(0,'@RAIZ@')
 from concurrent.futures import ThreadPoolExecutor as T
 N='bb27d655555e49ff92fec40f478066d4';K='44226052eddf41019439acfc24849931';F1='b435d95fd73a4e28b270083ecfe3b9f6';F2='c0b36b20117f4ae9ad4c8eef523fa3da'
 L=dict(
-n0=(N,"[voz grave, falando perto, baixo, tenso, contando algo que aconteceu com ele] Esse apito é do cinto do banco de trás. Meu carro só faz isso quando tem alguém sentado ali... e eu estava voltando pra casa sozinho."),
-n1=(N,"[voz grave, contando, natural] Meia hora antes, eu fui buscar uma passageira numa rua sem saída. A porta de trás abriu, e bateu. Só que quando eu virei pra dar boa noite, não tinha ninguém."),
-n2=(N,"[voz grave, contando, natural, um pouco incomodado] Cancelei a corrida, e parei pra abastecer. O frentista não tirava o olho do vidro de trás."),
-f0=(K,"[homem simples, preocupado, falando baixo] Moço... a senhora aí atrás tá passando mal?"),
-n3=(N,"[voz grave, assustado, devagar, o medo crescendo] Saí dali na hora, e o cinto começou a apitar. Eu fui dirigindo sem coragem de olhar... até que o apito parou, e eu escutei o cinto fechar."),
-s0=(N,"[sussurrando, tremendo de medo, quase sem voz, ofegante] Não olha, Caio... só dirige."),
-n4=(N,"[voz grave, abalado, contando] Eu bati o carro, e saí andando. No outro dia, o rapaz que foi lavar tirou do meu encosto de cabeça... um chumaço de cabelo branco."),
-n5=(N,"[voz grave, cansado, depois gelado, quase sussurrando] Vendi na mesma semana. Só que ontem, eu estava quase dormindo... quando o colchão afundou do meu lado."))
+n0=(N,"[voz grave, falando perto, baixo, tenso, contando algo que está acontecendo com ele agora] O homem da câmera quatro está de cara pra parede do elevador faz quarenta minutos. Eu já fui lá duas vezes... e o elevador está vazio."),
+n1=(N,"[voz grave, contando, natural, incomodado] Eu sou porteiro da noite. Quando voltei pra portaria, ele continuava na tela... só que virado pra câmera."),
+s0=(N,"[sussurrando, tremendo de medo, quase sem voz, ofegante] É defeito... só pode ser defeito."),
+n2=(N,"[voz grave, assustado, o medo crescendo] Depois ele apareceu na garagem, na escada, e no corredor aqui do lado. Eu tranquei a porta... e ele sumiu de todas as telas."),
+n3=(N,"[voz grave, abalado, devagar, gelado] De manhã, o síndico viu a gravação, e me perguntou quem era o homem que passou a noite atrás da minha cadeira."))
 P='@RAIZ@/k29/'
 if __name__=='__main__':
     from tts import tts
-    J=[(t,v,P+f'v/{n}_{k}.mp3') for n,(v,t) in L.items() for k in range(3 if n[0] in 'sf' else 2)]
+    J=[(t,v,P+f'v/{n}_{k}.mp3') for n,(v,t) in L.items() for k in range(3)]
     with T(6) as x: list(x.map(lambda a:tts(*a),J))
     import subprocess,numpy as np,json,glob
     from faster_whisper import WhisperModel
