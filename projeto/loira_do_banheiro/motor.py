@@ -198,22 +198,32 @@ def raios(I):
     for e in(1.12,1.25,1.55): b=.5*b+.62*cv2.warpAffine(b,np.array([[1/e,0,x-x/e],[0,1/e,y-y/e]],np.float32),(w,h),flags=cv2.INTER_LINEAR|cv2.WARP_INVERSE_MAP)
     b*=np.clip((m-r0/6*.95)/(r0/6*.5+2),0,1);cv2.add(I,cv2.resize(np.clip(b*.60*k,0,105),(WW,HH)).astype(np.uint8),I)
 RW,RH=720,1280;_ry=np.arange(RH,dtype=np.float32)[:,None];_rx=np.arange(RW,dtype=np.float32)[None]
+def tapa_(s):
+    """tira o ator do espelho de tela (ele tem reflexo próprio) e completa com o fundo em volta"""
+    a=getattr(M,'tapa',None)
+    if a is None: return s
+    a=np.maximum.reduce([x[0] for x in a]);m=cv2.dilate((a>20).astype(np.float32),np.ones((9,9)));k=cv2.resize(s,(270,480),interpolation=cv2.INTER_AREA).astype(np.float32);v=1-m;f=k*v[...,None];n=0*k;w=0*m
+    for g in(4,12,36): b=cv2.GaussianBlur(f,(0,0),g);c=cv2.GaussianBlur(v,(0,0),g);e=np.clip(c*6,0,1)*(1-w);n+=b/(c[...,None]+1e-3)*e[...,None];w+=e
+    n/=w[...,None]+1e-3;M_=cv2.resize(cv2.GaussianBlur(m,(0,0),1.5),(RW,RH))[...,None];return (s*(1-M_)+cv2.resize(n,(RW,RH))*M_).astype(np.uint8)
 def reflexo(I,q,D,G,Bz):
     """chão molhado: espelho do que está acima, ondulado, mais forte em ângulo raso, com anéis de gota"""
     if q.molha<=0: return
     ms=((Bz<.16)&(np.abs(G-.5)<.16)&(D<8800)).astype(np.float32)
     if ms.max()<=0: return
-    e=RW/W;yh=q.cam.p((q.cam.o[0]+q.cam.R[2,0]*8000,0,q.cam.o[2]+q.cam.R[2,2]*8000))[1]*e;s=cv2.resize(I,(RW,RH),interpolation=cv2.INTER_AREA);p=np.maximum(0,_ry-yh);T=M.T
+    e=RW/W;yh=q.cam.p((q.cam.o[0]+q.cam.R[2,0]*8000,0,q.cam.o[2]+q.cam.R[2,2]*8000))[1]*e;s0=cv2.resize(I,(RW,RH),interpolation=cv2.INTER_AREA);s=tapa_(s0);p=np.maximum(0,_ry-yh);T=M.T
     dx=(2.2+p*.016)*np.sin(p*.42*60/(60+p)+T*2.2)+1.6*np.sin(p*.17-T*1.6)+.8*np.sin(_rx*.05+T*1.3);dy=np.zeros((RH,RW),np.float32)
     for j in range(4):   # anéis das gotas
         u=(T*.62+j*.27)%1;n=int(T*.62+j*.27);X=RW*((n*.381+j*.293)%1);Y=yh+70+(RH-yh)*(((n*.617+j*.41)%1)*.75);ex=1.+1.6*max(0,(Y-yh))/400
         if Y<RH+60: h=np.hypot((_rx-X)/ex,(_ry-Y)*3.2/ex);w=np.exp(-((h-u*85)/9)**2)*(1-u);dx=dx+w*np.sin((h-u*85)*.45)*11;dy=dy+w*7*np.sin((h-u*85)*.45)
     mx=np.broadcast_to(_rx+dx,(RH,RW)).astype(np.float32);my=np.broadcast_to(yh-p*1.05,(RH,RW)).astype(np.float32)+dy.astype(np.float32);r=cv2.remap(s,mx,my,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
-    r=(.62*r.astype(np.float32)+.55*cv2.blur(r,(5,41)).astype(np.float32));poc=cv2.warpAffine(NUV,np.array([[1.65,0,300-q.cam.o[0]*.2],[0,1.65,0]],np.float32),(RW,RH),flags=cv2.INTER_LINEAR|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REFLECT);ms=cv2.blur(cv2.resize(ms,(RW,RH)),(3,3))*q.molha*(.42+.58*poc)*np.clip(1.2-p/760,.34,1)
+    r=(.62*r.astype(np.float32)+.55*cv2.blur(r,(5,41)).astype(np.float32))
+    for a,Yp,g,fo in M.tapa or []:   # ator: espelha a partir do pé que pisa, já com a luz dele
+        y0=Yp*e+3;mm=cv2.resize(a,(RW,RH)).astype(np.float32)/255;d=np.maximum(0,_ry-y0);mx=np.broadcast_to(_rx+(1.2+np.minimum(d*.02,7))*np.sin(d*.20+T*2.4)+(dx-(2.2+p*.016)*np.sin(p*.42*60/(60+p)+T*2.2)),(RH,RW)).astype(np.float32);my=(y0-d*1.02+dy).astype(np.float32);my=np.broadcast_to(my,(RH,RW)).copy();al=cv2.remap(mm,mx,my,cv2.INTER_LINEAR)*(_ry>=y0)*fo*np.clip(1-d/(1500*g*e),.0,1);al=cv2.blur(al,(3,7))[...,None];z=cv2.remap(s0*mm[...,None],mx,my,cv2.INTER_LINEAR);z=cv2.blur(z,(3,9))*1.25;r=r*(1-al)+z*al
+    poc=cv2.warpAffine(NUV,np.array([[1.65,0,300-q.cam.o[0]*.2],[0,1.65,0]],np.float32),(RW,RH),flags=cv2.INTER_LINEAR|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REFLECT);ms=cv2.blur(cv2.resize(ms,(RW,RH)),(3,3))*q.molha*(.42+.58*poc)*np.clip(1.2-p/760,.34,1)
     k=ms[...,None];big=lambda x:cv2.resize(x,(WW,HH),interpolation=cv2.INTER_LINEAR);k2=big(ms)[...,None];np.copyto(I,np.clip(I*(1-.35*k2)+big(r*k),0,255).astype(np.uint8))
 def revela(q,mundo,k=0,dbg=False):
     """pinta cor e profundidade, ilumina, põe neblina, foco e os brilhos"""
-    M.aux=False;M.emi=[];s=skia.Surface(WW,HH);q.c=s.getCanvas();q.c.clear(C(q.neb[0]));q.c.scale(S2,S2);n=q.c.getSaveCount();mundo(q);q.c.restoreToCount(n);A=s.makeImageSnapshot().toarray(colorType=skia.kBGRA_8888_ColorType)[...,:3].copy()
+    M.aux=False;M.tapa=None;M.emi=[];s=skia.Surface(WW,HH);q.c=s.getCanvas();q.c.clear(C(q.neb[0]));q.c.scale(S2,S2);n=q.c.getSaveCount();mundo(q);q.c.restoreToCount(n);A=s.makeImageSnapshot().toarray(colorType=skia.kBGRA_8888_ColorType)[...,:3].copy()
     emi=M.emi;M.aux=True;M.emi=[];lz=q.luz;q.luz=[];fx=q.fx;q.fx=[];a=skia.Surface.MakeRaster(INFO);q.c=a.getCanvas();p=skia.Paint();p.setColor4f(_az(ZM*.98));q.c.drawPaint(p);q.c.scale(.5,.5);n=q.c.getSaveCount();mundo(q);q.c.restoreToCount(n);X=a.makeImageSnapshot().toarray(colorType=skia.kRGBA_F32_ColorType);M.aux=False;q.luz=lz;q.fx=fx
     D=X[...,0].copy()*ZM;G=X[...,1].copy();Bz=X[...,2].copy();D=cv2.GaussianBlur(D,(3,3),0);D=np.maximum(D,30);m=cv2.resize(A,(W//2,H//2),interpolation=cv2.INTER_AREA);l=m.astype(np.float32).mean(2)/255;l=l-cv2.GaussianBlur(l,(0,0),3);bx=by=np.zeros_like(l)
     d4=cv2.resize(D,(W//8,H//8),interpolation=cv2.INTER_AREA);ao=np.ones_like(D);o=np.zeros((H//2,W//2,3),np.float32);sp=np.zeros_like(o);LZ=np.array(q.luz,np.float64).reshape(-1,12);ilumina(D,G,Bz,bx,by,ao,LZ,q.cam.f,np.array(q.amb),np.array(q.rim),o,sp);o[0]=o[1];o[-1]=o[-2];o[:,0]=o[:,1];o[:,-1]=o[:,-2]

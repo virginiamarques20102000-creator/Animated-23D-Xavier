@@ -2,6 +2,7 @@
 import sys;sys.path.insert(0,'/tmp/claude-0/s/651813703852/scratchpad/k29')
 from base import *
 from base import _r,_t,_P
+import corpo
 import elenco,json,os,time
 FPS=60;VEL=1.07;W_=json.load(open(B+'k29/w.json'));W_['l0_0']=[w for w in W_['l0_0']]
 SEQ=[('n0_1',.55),('n1_1',.25),('n2_1',.30),('s4_1',.05),('n3_1',.65),('s0_2',.30),('n4_0',.30),('l0_0',.30),('n5_1',.35),('k0_1',2.2),('s1_2',1.5),('n6_1',.75),('n7_0',.40),('l1_0',.30),('s3_0',.45),('n8_1',.60),('n9_0',.45),('s2_2',.55)]
@@ -89,8 +90,8 @@ def L_(t,d,T,a,b,z=900,x=0,trem=0.,mundo=None,porta=0.,ang=0.,luz=1.,extra=None,
     cm=cam(t,a,b,d,trem=trem);cm.foco=z-cm.o[2];cm.dof=dof;q=Q(cm);q.teto=teto;A=dict(yaw=.1*noi(t*1.1,2),pit=.04*noi(t,5),gira=2.5*noi(t*.8,3),ab=.86*pis(t,1.1),ox=.3*sac(t,5),oy=.1*sac(t,6));A.update(o);luzS(q,T,luz,0.,porta,z,x)
     def m(q): (mundo or (lambda q:sala_(q,T,ang)))(q);antes and antes(q);q.bb(x,-2,z,1,chao);q.bb(x,-1500,z,1,loira,t=T,**A);extra and extra(q)
     po(q,T,34,'#bfffe6',.22);return q,m,{}
-def livre(t,d,a,b,T,trem=0.,foco=None,dof=1.,luz=1.,teto=.7,**k):
-    cm=cam(t,a,b,d,trem=trem);cm.foco=foco;cm.dof=dof;q=Q(cm);q.teto=teto;luzS(q,T,luz,**k);po(q,T,34,'#bfffe6',.22);return q
+def livre(t,d,a,b,T,trem=0.,foco=None,dof=1.,luz=1.,teto=.7,vai=.45,**k):
+    cm=cam(t,a,b,d,trem=trem,vai=vai);cm.foco=foco;cm.dof=dof;q=Q(cm);q.teto=teto;luzS(q,T,luz,**k);po(q,T,34,'#bfffe6',.22);return q
 def costasV(c,t,k=8,maos=None,anda=None,luzm=0.,forca=0.):
     """vigia de costas; maos empurra a porta; anda = fase do passo"""
     pl,cb,est,ro,_,lg=EST[k];A,S,E,Z=_P[pl];RS=mistura(ro,'#101640',.55);RE=mistura(ro,'#080a24',.8);cb='#77757c' if k==9 else cb;c.save();f=6.283*(anda or 0);c.translate(0,1500);c.rotate(1.8*noi(t*.8,2)+(3*math.sin(f) if anda is not None else 0)+forca*2*math.sin(t*23));c.translate((18*math.sin(f) if anda is not None else 0),-1500-(12*abs(math.sin(f)) if anda is not None else 0))
@@ -170,9 +171,10 @@ def b4(t,d,T):   # cabelo subindo pelo ralo da pia
     q=livre(t,d,(-120,-1500,-200,-4,14,8,1000),(30,-1420,120,1,13,-5,1250),T,foco=800,luz=0.);q.amb=(.07,.12,.13);q.neb=('#06171c',9500.);q.lz((-200,-2300,200),VERD,2.3*L(T,1),2700);q.lz((400,-1000,300),AMB,.7,1300)
     def m(q): q.plano('lparede',(-1800,-3400,1100),(1,0,0),(0,1,0),3600,3600,.76);q.bb(0,-1130,800,1,ralo,t=t)
     return q,m,{}
-def c1(t,d,T):   # entra decidido
-    q=livre(t,d,(-260,-420,150,-7,-9,-8,900),(120,-520,420,3,-8,5,980),T,foco=1300,luz=.9,teto=.62);q.lz((300,-1200,900),AMB,.8,1700);z=2550-270*t
-    def m(q): sala_(q,T,0);q.bb(0,-2,z,1,chao);q.bb(0,-1500,z,1,pessoa,t=T,k=8,medo=.0,suor=.1,sorri=.12,boca=BL(T,'n2')*.8,pernas=t*1.25,ab=.8*pis(t,1.),yaw=.1*math.sin(t*3),maos=((-330,800+70*math.sin(t*7.85),10),(330,760-70*math.sin(t*7.85),-10)),refl=OL(T))
+def LP(z): return [((0,-2780,zz),.85*math.exp(-((z-zz)/1500)**2)) for zz in(500,1900,3500)]
+def c1(t,d,T):   # entra decidido: andar de captura real, câmera recua na frente dele
+    q=livre(t,d,(-230,-880,2080,-6,-3,-6,1000),(120,-960,-720,3,-2,4,1000),T,foco=1500,luz=1.05,teto=.62,vai=.06);at=corpo.Ator(q,'08_04',20,220,0,3980).pose(t);z=float(at.P[0][2]);x=float(at.P[0][0]);q.cam.foco=max(700,z-q.cam.o[2]);q.lz((x-700,-2100,z-900),'#cfe8dc',.75,2300);q.lz((x+500,-1000,z-700),AMB,.35,1500);q.lz((x-80,-1250,z+420),VERD,1.0*L(T,1),1900)
+    def m(q): sala_(q,T,0);at.cena(lambda c:elenco.cabecaG(c,t,8,yaw=.10*math.sin(t*1.7)-.05,pit=.04*math.sin(t*7),sorri=.12,suor=.1,boca=BL(T,'n2')*.0,ab=.82*pis(t,1.,2.3),ox=.35*sac(t,3,.8),oy=0,refl=OL(T)),LP(z))
     return q,m,{}
 def moldura(q,T,z=560,baf=0.,rach=0.):
     """espelho visto de frente: moldura, manchas, embaçado e reflexos correndo no vidro"""
@@ -345,7 +347,7 @@ if __name__=='__main__':
         cv2.imwrite(B+f'k29/{sys.argv[2]}.jpg',np.hstack(r))
     else:
         for i in range(int(sys.argv[1]),int(sys.argv[4]),int(sys.argv[2])):
-            o=B+f'k29/f/{i:05d}.jpg'
+            o=B+f'k29/{os.environ.get("SAI","f")}/{i:05d}.jpg'
             if i<int(sys.argv[3]) or os.path.exists(o): continue
             try: cv2.imwrite(o[:-4]+'.tmp.jpg',quadro(i/FPS,i),[1,93]);os.rename(o[:-4]+'.tmp.jpg',o)
             except Exception: print(i,traceback.format_exc()[-300:],flush=True)

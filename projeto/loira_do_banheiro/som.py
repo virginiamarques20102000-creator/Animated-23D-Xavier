@@ -8,7 +8,7 @@ from scipy.signal import butter,sosfilt,fftconvolve
 from scipy.io import wavfile
 B='/tmp/claude-0/s/651813703852/scratchpad/k29/';S='/tmp/claude-0/s/651813703852/scratchpad/k25/sfx/';SR=48000;D=103.81;N=int(SR*D);G=np.random.default_rng(3);t=np.arange(N)/SR
 
-MAPA=[0];C_={f.__name__:a for a,f in CENAS};vz=lambda k:VOZ[K_[k]]
+import corpo;PASSOS=[x for x in corpo.pisadas('08_04',20,220) if x<3.2];print(PASSOS);MAPA=[0];C_={f.__name__:a for a,f in CENAS};vz=lambda k:VOZ[K_[k]]
 def f(x,c,tp='bandpass',o=2): return sosfilt(butter(o,c,tp,fs=SR,output='sos'),x,axis=0)
 def le(p,ch=1,af=None,ss=0,d=None):
     x=np.frombuffer(subprocess.run(['ffmpeg','-v','error']+(['-ss',str(ss)] if ss else [])+(['-t',str(d)] if d else [])+['-i',p]+(['-af',af] if af else [])+['-f','f32le','-ac',str(ch),'-ar',str(SR),'-'],capture_output=True,check=True).stdout,np.float32).astype(float)
@@ -117,7 +117,7 @@ for a,d in Fm.QUEDA: piscaL(a);piscaL(a+d,.06)
 [bate(b,.85+.12*i,.66-.04*i) for i,b in enumerate(BAT)];chia(.1,1.4,.035);baque(1.55,.4,40);poe(E,s('horror-breathing/horrorbreathing.wav',1.1,2.),1.55,.09,0,.1);cora(1.7,6.8,88,112,.30);[ranger(C_['a3']+.25+i*.7,.12,i+1,.2,.5) for i in range(2)];[passo(C_['a4']+.1+i*.435,.13,i) for i in range(5)];sobe(4.6,C_['a5'],.09);baque(C_['a5'],.55,36);poe(E,s(H2,.8),C_['a5'],.10,0,.5)
 # dois meses
 t0=C_['b2'];poe(E,s(A1+'toilet_01.ogg',.9),t0+.05,.34,0,.4);poe(E,s(A1+'switch_02.ogg',.7),t0+.02,.25,0,.4);agua(t0+.1,C_['b3']+.3,.05);amb(C_['b3'],C_['b4'],300,900,.03,2.);poe(E,s('ghost-breath/'+os.listdir(S+'ghost-breath')[0],.8,1.4),C_['b3']+.3,.12,.5,.7);wet(C_['b4']+.1,.17,0,.6);wet(C_['b4']+.75,.14,1,.6);cano(C_['b4'],.14,.4)
-[passo(C_['c1']+.15+i*.40,.17,i) for i in range(8)];baque(C_['c2'],.3,40)
+[passo(C_['c1']+x,.24,i) for i,x in enumerate(PASSOS)];baque(C_['c2'],.3,40)
 # provocação, apagão
 M[int((vz('s4')+3.4)*SR):int(APAGA*SR)]*=.35;sobe(vz('s4')+2.6,APAGA,.09);poe(E,s('horror-breathing/horrorbreathing.wav',.6,1.6),pw('s4',4)+.2,.12,.6,.7);q=q_(.9);poe(E,s(A1+'glass_02.ogg',.9),APAGA,.30,0,.6);poe(E,f(G.normal(0,1,len(q)),[2000,11000])*np.exp(-q*7),APAGA,.22,0,.4);baque(APAGA,.8,34);cora(APAGA+.2,C_['e1'],62,100,.36);piscaL(VOLTA-.25);piscaL(VOLTA,.16);baque(VOLTA,.65,33);poe(E,s(H1,.8),VOLTA,.24,0,.5)
 for i in range(16):   # ela segura, a porta geme
