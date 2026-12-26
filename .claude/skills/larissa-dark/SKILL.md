@@ -20,6 +20,8 @@ reais, texturas, efeitos, narração e testes. **Parta dele; não reescreva o mo
   couro queimado com brasa nas rachaduras, presas tortas, garras, asas rasgadas, fogo nas costelas, olho de bode.
 - **Braço e perna de gente**: nem tubo redondo, nem bloco quadrado. `corpo.anat` faz ombro, cotovelo, antebraço, pulso,
   joelho e panturrilha; confira com `corpos.py` e nos closes com o braço bem dobrado.
+- **Trocar de lugar o tempo todo**: ele não quer vídeo estático. Ilustre cada frase num ambiente diferente (`casa.py` tem três
+  quartos, corredor, cozinha de dia e de noite, fazenda, estrada, rua com chuva, frente da casa e festa), corte a cada ~2 s.
 - Personagem sempre se mexendo; câmera e cortes de trailer; corte nos olhos na hora certa; reflexo no olho e na roupa.
 - Sem texto na tela. Efeitos sonoros sem exagero. Passo só quando alguém anda, junto com o pé.
 
@@ -38,6 +40,8 @@ Para um vídeo novo, monte outra pasta e troque roteiro (`fala.py`), cenas (`fil
 | `motor.py` | luz, sombra, neblina, foco, reflexo do piso, câmera, cortes (`revela`, `fim`) |
 | `elenco.py`, `seres.py`, `bichos.py` | rostos (`cabecaG`, `EST`), pessoas, a Loira, o monstro |
 | `inferno.py`, `festa.py` | demônio do inferno (`demo`, `garraD`, `bracoD`); cozinha com bolo, vela, quintal e fumaça |
+| `casa.py` | os lugares do vídeo "Não Responde" |
+| `parado.py` | mede quais cenas parecem foto (quadros prontos): refaça as que ficarem abaixo de ~8 com `voa()` |
 | `corpos.py`, `grande.py`, `tira.sh` | folha de corpos; cenas ampliadas; quadros prontos lado a lado |
 | `filme.py` | cenas presas às palavras da narração: `w('n0',5)` é a hora da 6ª palavra da fala n0 |
 | `fala.py`, `som.py`, `tex.py` | vozes e tempos das palavras; mixagem; texturas |
