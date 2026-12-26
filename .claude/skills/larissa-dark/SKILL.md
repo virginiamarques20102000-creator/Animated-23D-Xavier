@@ -93,7 +93,19 @@ e `v/bin/python -I k29/bvh.py cmu/NN_MM.bvh`. Compare candidatos com
 8. **Final**: `bash k29/final.sh <segundos> Nome.mp4`; olhar `F1.jpg` e `F2.jpg` quadro a quadro. Volume médio perto
    de −14 dB. Mandar um arquivo só, com descrição e créditos.
 
+## Susto que funciona (modelo: O Passageiro)
+- Dois sustos por vídeo: um perto de 2/3 e o mais forte no último segundo, cortando para o preto.
+- Ordem: a ameaça aparece, some, o personagem se alivia, a música morre, **0,3 s de silêncio total** (cerca de -67 dB),
+  e só então rosto na tela inteira com som no máximo (cerca de -8 dB). `bote(a)` no `som.py` faz o som; o ganho final
+  protege o contraste do nivelador.
+- Um som comum vira aviso (apito e clique do cinto): plantar cedo e usar logo antes do susto final.
+- Esconder a assombração em cenas calmas (vidro, janela, relâmpago) para o público achar e comentar.
+- Cada vídeo com lugar, criatura e história totalmente diferentes; só o Caio (EST 13) se repete.
+- `carro.py`: interior visto de fora (`cabine`), visão do motorista (`painel`), espelho, túnel, estrada, beco, posto, lava-rápido.
+
 ## Erros que já aconteceram
+- **Braço no volante**: usar o braço do boneco (`ach=1.`, `maos`), nunca braço desenhado por cima (fica com ponta quadrada).
+- **Chuva por cima do painel**: dar profundidade com `M.chz`.
 - **Lado do giro da câmera**: guinada positiva olha para a esquerda; inclinação positiva olha para baixo.
 - **Asa atrás da cabeça vira chapéu**: em plano fechado use `asas=False`.
 - **Mudou o código com o render rodando**: os processos usam o código antigo; pare, apague os quadros afetados e reinicie.

@@ -2,28 +2,18 @@ import sys;sys.path.insert(0,'@RAIZ@')
 from concurrent.futures import ThreadPoolExecutor as T
 N='bb27d655555e49ff92fec40f478066d4';K='44226052eddf41019439acfc24849931';F1='b435d95fd73a4e28b270083ecfe3b9f6';F2='c0b36b20117f4ae9ad4c8eef523fa3da'
 L=dict(
-n0=(N,"[assustado, voz grave, contando o que viveu] Bateram três vezes na porta do banheiro, do lado de dentro, e eu tinha acabado de trancar a escola vazia."),
-n1=(N,"[voz grave, confessando] Eu era o vigia. Fazia dois meses que eu escutava descarga de madrugada, e dizia pra mim mesmo que era cano velho."),
-n2=(N,"[voz grave, arrependido] Naquela noite eu quis mostrar que não tinha medo. Entrei, olhei no espelho e falei:"),
-s4=(N,"[debochado, rindo baixo, provocando] Ô Loira... aparece, que eu quero te ver."),
-n3=(N,"[tenso, devagar] A luz caiu. Quando voltou, tinha uma mulher de costas lá no fundo, empurrando a última porta com as duas mãos."),
-s0=(N,"[sussurrando, tremendo de medo, respiração ofegante] É cansaço... eu não dormi direito... é só cansaço."),
-n4=(N,"[assustado, voz baixa e grave] Perguntei se ela precisava de ajuda. Ela virou o rosto, e eu vi o algodão no nariz."),
-l0=(F2,"[sussurrando, desesperada, com raiva e medo] Por que você me chamou? Eu não posso sair daqui!"),
-n5=(N,"[aterrorizado, devagar] Aí eu olhei pra porta. Ela estava abrindo, e ninguém estava segurando."),
-k0=(N,"[debochado, rindo baixo, provocando] Aparece... que eu quero te ver."),
-s1=(N,"[sussurrando, desesperado, tremendo, chorando] Fecha... fecha, pelo amor de Deus... [gritando] fecha essa porta!"),
-n6=(N,"[ofegante, voz grave, aliviado] Nós dois empurramos até a tranca bater. Ela contou que era professora, e que segurava aquela porta desde noventa e quatro."),
-n7=(N,"[triste, voz grave, devagar] Depois ela olhou pras próprias mãos, olhou pra mim, e começou a chorar."),
-l1=(F2,"[chorando baixinho, aliviada, com culpa] Me desculpa... eu preciso ir pra casa."),
-s3=(N,"[desesperado, tremendo, quase chorando] Moça, espera... Moça! Eu também tenho família, moça! Volta!"),
-n8=(N,"[cansado, triste, voz grave, devagar] Eu não sei quanto tempo faz. Minha barba cresceu, e eu continuo com as duas mãos nessa porta."),
-n9=(N,"[sério, cansado, voz grave, pedindo] Por isso eu te peço uma coisa. Quando alguém chamar a Loira do Banheiro no espelho, quem vai escutar sou eu."),
-s2=(N,"[sussurrando, exausto, bem devagar] E eu estou muito cansado."))
+n0=(N,"[voz grave, falando perto, baixo, tenso, contando algo que aconteceu com ele] Esse apito é do cinto do banco de trás. Meu carro só faz isso quando tem alguém sentado ali... e eu estava voltando pra casa sozinho."),
+n1=(N,"[voz grave, contando, natural] Meia hora antes, eu fui buscar uma passageira numa rua sem saída. A porta de trás abriu, e bateu. Só que quando eu virei pra dar boa noite, não tinha ninguém."),
+n2=(N,"[voz grave, contando, natural, um pouco incomodado] Cancelei a corrida, e parei pra abastecer. O frentista não tirava o olho do vidro de trás."),
+f0=(K,"[homem simples, preocupado, falando baixo] Moço... a senhora aí atrás tá passando mal?"),
+n3=(N,"[voz grave, assustado, devagar, o medo crescendo] Saí dali na hora, e o cinto começou a apitar. Eu fui dirigindo sem coragem de olhar... até que o apito parou, e eu escutei o cinto fechar."),
+s0=(N,"[sussurrando, tremendo de medo, quase sem voz, ofegante] Não olha, Caio... só dirige."),
+n4=(N,"[voz grave, abalado, contando] Eu bati o carro, e saí andando. No outro dia, o rapaz que foi lavar tirou do meu encosto de cabeça... um chumaço de cabelo branco."),
+n5=(N,"[voz grave, cansado, depois gelado, quase sussurrando] Vendi na mesma semana. Só que ontem, eu estava quase dormindo... quando o colchão afundou do meu lado."))
 P='@RAIZ@/k29/'
 if __name__=='__main__':
     from tts import tts
-    J=[(t,v,P+f'v/{n}_{k}.mp3') for n,(v,t) in L.items() for k in range(3 if n[0] in 'sl' else 2)]
+    J=[(t,v,P+f'v/{n}_{k}.mp3') for n,(v,t) in L.items() for k in range(3 if n[0] in 'sf' else 2)]
     with T(6) as x: list(x.map(lambda a:tts(*a),J))
     import subprocess,numpy as np,json,glob
     from faster_whisper import WhisperModel
