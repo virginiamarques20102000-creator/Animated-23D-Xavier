@@ -38,22 +38,46 @@ def une(*p):
         try: r=skia.Op(r,limpa(x),skia.PathOp.kUnion_PathOp) or r
         except RuntimeError: r=skia.Path(r);r.setFillType(skia.PathFillType.kWinding);r.addPath(x)
     return r
+from scipy.interpolate import PchipInterpolator as _Pc
+BRACO=np.array([(0,44,40),(.16,61,48),(.42,57,50),(.78,47,45),(1.,49,43),(1.24,50,45),(1.6,40,37),(1.88,31,30),(2.,35,34)],float)
+PERNA_=np.array([(0,86,78),(.28,90,76),(.68,71,63),(1.,61,57),(1.28,66,58),(1.66,50,47),(1.92,47,46),(2.,53,52)],float)
+def anat(J,W,g,fora,r=.40,k=1.):
+    """membro de gente: músculo e articulação no contorno, dobra macia; g=escala em cada junta, fora=lado externo (-1/1 na tela)"""
+    a,b,c=[np.array(p,float) for p in J];la,lb=max(1.,np.linalg.norm(b-a)),max(1.,np.linalg.norm(c-b));ua,uc=(b-a)/la,(c-b)/lb;e=r*min(la,lb);P=[];U=[]
+    for x in np.linspace(0,1-e/la,12): P.append(a+ua*la*x);U.append(x)
+    for x in np.linspace(0,1,11)[1:-1]: P.append((1-x)**2*(b-ua*e)+2*x*(1-x)*b+x*x*(b+uc*e));U.append(1-e/la+(e/la+e/lb)*x)
+    for x in np.linspace(e/lb,1,14): P.append(b+uc*lb*x);U.append(1+x)
+    P=np.array(P);U=np.array(U);d=np.gradient(P,axis=0);d/=np.linalg.norm(d,axis=1)[:,None]+1e-6;n=np.stack([-d[:,1],d[:,0]],1);G_=np.interp(U,[0,1,2],g)*k;we=_Pc(W[:,0],W[:,1])(U)*G_;wi=_Pc(W[:,0],W[:,2])(U)*G_
+    L_,R_=(we,wi) if fora<0 else (wi,we);E_=P+n*L_[:,None];D_=P-n*R_[:,None]
+    m=[(P[0]-d[0]*g[0]*20*k)];p=limpa(pol([tuple(x) for x in np.vstack([m,E_,D_[::-1]])]))
+    if float(-ua@uc)>.05:   # braço bem dobrado: cotovelo arredondado, sem quina
+        W0=np.interp(np.linspace(0,1,81),np.linspace(0,1,len(P)),(L_+R_)/2);Pd=np.stack([np.interp(np.linspace(0,1,81),np.linspace(0,1,len(P)),P[:,j]) for j in(0,1)],1);i0,i1=[int(np.argmin(abs(np.interp(np.linspace(0,1,81),np.linspace(0,1,len(U)),U)-x))) for x in(.62,1.40)]
+        a_,b_=int(np.argmin(abs(U-.66))),int(np.argmin(abs(U-1.36)));sg=lambda i,j,m_:limpa(pol([tuple(x) for x in np.vstack([m_,E_[i:j],D_[i:j][::-1]])]));p=une(sg(0,a_+1,m),sg(b_,len(P),np.zeros((0,2))))
+        for i in range(i0-1,i1+2):
+            v_=Pd[min(i+1,80)]-Pd[i-1];h=math.atan2(v_[1],v_[0]);ov=oval(Pd[i][0],Pd[i][1],W0[i]*1.0,W0[i]*1.0);p=une(p,ov)
+    dir_=np.where((n[:,0]>0)[:,None],E_,D_);cen=P*.62+dir_*.38;som=pol([tuple(x) for x in np.vstack([cen,(P+(dir_-P)*1.6)[::-1]])]);return P,U,d,n,(L_+R_)/2,p,som
+def limpa(x):
+    x=skia.Path(x);x.setFillType(skia.PathFillType.kWinding)
+    try: return skia.Simplify(x) or x
+    except Exception: return x
+def dedo_(P,w):
+    k=cat(P,9);return [pol(tubo(k,w)),oval(k[-1][0],k[-1][1],w[-1]*.5,w[-1]*.52),oval(k[0][0],k[0][1],w[0]*.5,w[0]*.5)]
 def mao(c,w,d,e,A,S,lado,aperta=0.,abre=0.):
     if abre<=0: return mao0(c,w,d,e,A,S,lado,aperta)
-    c.save();c.translate(*w);c.rotate(math.degrees(math.atan2(d[1],d[0]))-90);c.scale(e*lado,e)
-    D_=[(-27,58,-15,60),(-9,66,-4,72),(10,64,6,68),(28,54,17,54)]
-    forma(c,pol(tubo(cat([(-18,16),(-44,38),(-58-14*abre,72)],7),[34,30,22])),A,(),1,3,3)
-    for i,(x,y,g,l) in enumerate(D_):
-        a=math.radians(g*abre);p=[(x,y-18),(x+math.sin(a)*l*.5,y+math.cos(a)*l*.5),(x+math.sin(a*1.15)*l,y+math.cos(a*1.15)*l)];forma(c,pol(tubo(cat(p,7),[23,22,17])),A,[(pol(tubo(np.array(cat(p,7))+[7,0],[9,9,7])),S)],1,3,6)
-    P_=cur([(-26,-16),(26,-16),(38,18),(40,52),(28,68),(0,72),(-28,68),(-36,40)]);forma(c,P_,A,[(cur([(10,-20),(60,-20),(60,90),(14,90),(24,40)]),S)],1,3,3);c.save();c.clipPath(P_);[c.drawPath(oval(x,y-6,10.5,15),_tin(A if i<3 else S)) for i,(x,y,g,l) in enumerate(D_)] if not M.aux else None;c.restore()
-    if not M.aux: traco(c,[(-24,30),(-6,40),(20,34)],mistura(S,A,.3),4);traco(c,[(-20,6),(-2,22),(-4,48)],mistura(S,A,.3),4)
+    c.save();c.translate(*w);c.rotate(math.degrees(math.atan2(d[1],d[0]))-90);c.scale(e*lado,e);F=[]
+    for x,y,g,l in((-29,62,-13,56),(-10,70,-4,70),(11,69,5,66),(30,58,15,50)):
+        a=math.radians(g*abre);u=np.array([math.sin(a),math.cos(a)]);q=np.array([u[1],-u[0]])*(3 if x<0 else -3);o=np.array([x,y-22.]);F+=dedo_([o,o+u*(l*.55+22)+q,o+u*(l+22)],[25,23,22,17])
+    a=1.*abre;F+=dedo_([(-20,14),(-42-6*a,38),(-54-16*a,62),(-58-22*a,86)],[34,30,25,18])
+    P_=cur([(-23,-20),(23,-20),(30,8),(41,40),(42,66),(28,76),(0,80),(-26,74),(-39,56),(-36,26)]);T_=une(P_,*F);forma(c,T_,A,[(cur([(14,-24),(70,-24),(74,150),(34,150),(30,70),(20,30)]),S)],1,3,0)
+    if not M.aux: m=mistura(S,A,.25);traco(c,[(-30,34),(-8,46),(22,36)],m,4);traco(c,[(-14,8),(0,28),(-6,54)],m,4);[traco(c,[(x,62),(x*1.02,72)],m,4) for x in(-19,1,20)]
     c.restore()
 def mao0(c,w,d,e,A,S,lado,aperta=0.):
-    """mão solta: dorso, quatro dedos juntos e meio dobrados, polegar por dentro"""
-    c.save();c.translate(*w);c.rotate(math.degrees(math.atan2(d[1],d[0]))-90);c.scale(e*lado,e);f=1-.45*aperta
-    forma(c,cur([(-22,10),(-40,30),(-47,62),(-38,80),(-26,74),(-20,50)]),A,(),1,3,3)
-    forma(c,cur([(-24,-14),(24,-14),(36,20),(38,54),(35,88*f),(25,112*f),(8,119*f),(-10,114*f),(-23,98*f),(-30,58),(-31,22)]),A,[(cur([(8,-20),(60,-20),(60,130),(8,130),(20,60)]),S)],1,3,3)
-    if not M.aux: [traco(c,[(x,62),(x*1.03+1,86*f),(x*.8+2,106*f)],'#1d0e14',4.4) for x in(-13,4,20)]
+    """mão relaxada vista de lado: dorso, dedos juntos meio dobrados, polegar por dentro"""
+    c.save();c.translate(*w);c.rotate(math.degrees(math.atan2(d[1],d[0]))-90);c.scale(e*lado,e);f=1-.42*aperta;F=[]
+    for x,l,z in((-15,104,-4),(0,112,-3),(15,107,1),(28,94,6)): F+=dedo_([(x,46),(x+z,46+(l-46)*.6*f),(x+z*.4-6*aperta,46+(l-46)*f)],[23,22,20,16])
+    T_=une(cur([(-22,-20),(22,-20),(29,8),(37,36),(38,58),(20,70),(-14,70),(-27,54),(-28,22)]),*F);forma(c,T_,A,[(cur([(10,-24),(64,-24),(64,130),(16,130),(24,60)]),S)],1,3,0)
+    q=dedo_([(-16,14),(-33,38),(-34,62),(-26,82)],[30,26,22,16]);forma(c,une(*q),A,(),1,3,0);c.drawPath(oval(-15,20,13,20),_tin(A)) if not M.aux else None
+    if not M.aux: [traco(c,[(x,66),(x*1.02+1,66+(26)*f),(x*.9+1,66+40*f)],mistura(S,'#1d0e14',.5),3.6) for x in(-8,8,22)]
     c.restore()
 def sapato(c,J,F,g,frente):
     """solado e couro a partir do calcanhar, do peito do pé e da ponta, já em perspectiva"""
@@ -120,37 +144,52 @@ class Ator:
         if V[HP][2]<150: return
         for v in V: v[2]=max(v[2],170.)
         z0=float(V[HP][2]);g0=cm.f/z0;ce=np.array(cm.p(P[HP])[:2]);inv=lambda v:(lambda d:np.array([cs*d[0]-sn*d[1],sn*d[0]+cs*d[1]])/g0)(np.array([540+cm.f*v[0]/v[2],960+cm.f*v[1]/v[2]])-ce);X=[inv(v) for v in V];G=[z0/v[2] for v in V]
-        pl,cb,est,ro,_,lg=elenco.EST[s.k];A,Sk,E,Z_=_P[pl];RS=mistura(ro,'#101a4a',.52);RE=mistura(ro,'#080c2a',.78);cal={8:'#27406e',9:'#333c58'}.get(s.k,'#27406e');CS=mistura(cal,'#060a20',.58)
+        pl,cb,est,ro,_,lg=elenco.EST[s.k];A,Sk,E,Z_=_P[pl];RS=mistura(ro,'#101a4a',.52);RE=mistura(ro,'#080c2a',.78);cal={8:'#27406e',9:'#333c58',10:'#2c3f6c',11:'#4a3a56',12:'#3a5a86'}.get(s.k,'#27406e');uni=s.k in(8,9);CS=mistura(cal,'#060a20',.58)
         def tronco(c):
             hx,sx=cm.R@s.H,cm.R@s.S;M.z=z0-60
-            nv=[(-.06,(170,140)),(.02,(182,150)),(.16,(192,166)),(.38,(204,176)),(.62,(218,170)),(.82,(228,148)),(.93,(192,118)),(1.02,(120,92)),(1.07,(72,66))];L_,D_=[],[];ax=[]
+            nv=[(-.06,(166,136)),(.02,(174,144)),(.16,(172,150)),(.38,(182,160)),(.62,(208,166)),(.80,(218,146)),(.90,(190,118)),(.99,(120,92)),(1.07,(72,66))];L_,D_=[],[];ax=[]
             b=[X[HP],X[SP],X[NK]]
             for u,(w,d) in nv:
                 m=b[0]*(1-u)*(1-2*u)+4*u*(1-u)*b[1]+b[2]*u*(2*u-1);x_=hx*(1-u)+sx*u;x_/=np.linalg.norm(x_);r=math.hypot(w*x_[0],d*x_[2]);ex=math.degrees(math.atan2(x_[1],abs(x_[0])+.2))*.0;e=np.array([math.cos(ex),math.sin(ex)+x_[1]*(1 if x_[0]>0 else -1)*.8]);L_.append(m-e*r);D_.append(m+e*r);ax.append((m,x_,w,d))
             F=cur([tuple(p) for p in L_+D_[::-1]])
             def pt(u,th):   # ponto na barriga/peito, em ângulo; acompanha o giro do tronco
                 m=[np.interp(u,[a[0] for a in nv],[a_[0][i] for a_ in ax]) for i in(0,1)];xx=np.array([np.interp(u,[a[0] for a in nv],[a_[1][i] for a_ in ax]) for i in range(3)]);w=np.interp(u,[a[0] for a in nv],[a_[2] for a_ in ax]);d=np.interp(u,[a[0] for a in nv],[a_[3] for a_ in ax]);sg=-1 if costas else 1;yw=math.atan2(xx[2],xx[0]) if not costas else math.atan2(-xx[2],-xx[0]);yw=(yw+math.pi/2)%math.pi-math.pi/2;return (float(m[0]+w*math.sin(math.radians(th)+yw)),float(m[1]+xx[1]*(1 if xx[0]>0 else -1)*w*math.sin(math.radians(th))*.8))
-            lx=1;som=[(cur([pt(1.05,18),pt(.85,34),pt(.6,28),pt(.3,36),pt(.0,24),(D_[0][0]+90,D_[0][1]+60),(D_[3][0]+90,D_[3][1]),(D_[5][0]+90,D_[5][1]-60)]),RS),(cur([pt(.86,62),pt(.5,54),pt(.0,58),(D_[0][0]+90,D_[0][1]+60),(D_[4][0]+90,D_[4][1])]),RE)]
+            lx=1;som=[(cur([pt(1.05,18),pt(.85,34),pt(.6,28),pt(.3,36),pt(.0,24),(D_[0][0]+90,D_[0][1]+60),(D_[3][0]+90,D_[3][1]),(D_[5][0]+90,D_[5][1]-60)]),RS),(cur([pt(.86,62),pt(.5,54),pt(.0,58),(D_[0][0]+90,D_[0][1]+60),(D_[4][0]+90,D_[4][1])]),RE)][:2 if uni else 1]
             forma(c,F,ro,som,1,4,0)
             if M.aux: return
             c.save();c.clipPath(F,skia.ClipOp.kIntersect,True)
             if costas: traco(c,[pt(.84,-60),pt(.80,0),pt(.84,60)],RS,8);traco(c,[pt(.78,0),pt(.4,2),pt(.1,0)],RS,6)
+            elif not uni:
+                g_=[pt(1.03,x) for x in(-60,-30,0,30,60)];traco(c,[pt(.985,-64),pt(.93,-34),pt(.90,0),pt(.93,34),pt(.985,64)],RS,7);[traco(c,[pt(a_,b_),pt(a_-.06,b_*.55),pt(a_-.05,b_*.1)],RS,6) for a_,b_ in((.52,-58),(.34,52))]
             else:
                 traco(c,[pt(1.02,2),pt(.6,2),pt(.3,2),pt(.02,2)],RS,7);[c.drawPath(oval(*pt(u,-1),8,8),_tin(RE)) for u in(.8,.62,.44,.26)]
                 for a0,a1 in((-46,-17),(17,46)): forma(c,pol([pt(.78,a0),pt(.78,a1),pt(.58,a1),pt(.58,a0)]),mistura(ro,'#0a1030',.16),[(pol([pt(.78,a0),pt(.78,a1),pt(.73,a1),pt(.73,a0)]),mistura(ro,'#0a1030',.42))],1,2.4,4)
                 forma(c,pol([pt(.755,20),pt(.755,42),pt(.67,42),pt(.67,20)]),'#e6e2d2',[(pol([pt(.755,20),pt(.755,42),pt(.728,42),pt(.728,20)]),'#b02a2a')],1,2,3)
-            [traco(c,[pt(a_,b_),pt(a_-.05,b_*.7),pt(a_-.07,b_*.4)],RS,7) for a_,b_ in((.2,-70),(.12,-66),(.18,70),(.92,-62),(.92,62))]
+            uni and [traco(c,[pt(a_,b_),pt(a_-.05,b_*.7),pt(a_-.07,b_*.4)],RS,7) for a_,b_ in((.2,-70),(.12,-66),(.18,70),(.92,-62),(.92,62))]
+            if not uni:
+                traco(c,[pt(.075,x) for x in(-88,-45,0,45,88)],RS,7);[traco(c,[pt(.06,x),pt(-.03,x)],RS,5) for x in range(-72,73,16)];c.restore();return
             cv=cur([pt(.055,x) for x in(-88,-45,0,45,88)]+[pt(-.035,x) for x in(88,45,0,-45,-88)]);forma(c,cv,'#2a1a18',(),1,3,2)
             if not costas: forma(c,pol([pt(.06,-9),pt(.06,9),pt(-.04,9),pt(-.04,-9)]),'#d0a040',(),1,2.4,4)
             c.restore()
         def perna(c,U,K_,F_,T_,E_):
-            M.z=float(V[K_][2])-20;sapato(c,(X[F_],X[T_],X[E_]),0,G[F_],not costas);w=[116*G[U],90*G[K_],74*G[K_],64*G[F_],66*G[F_]];tz=X[F_]+[0,14*G[F_]];k,p=tubos([X[U]+[0,-30],X[K_],tz],w);n=np.array([1.,0.]);forma(c,p,cal,[(pol(tubo(k+np.array([.62*w[1],0]),[70*G[K_]]*len(k))),CS)],1,4,3)
-            if not M.aux: kx=X[K_];g=G[K_];traco(c,[kx+np.array([-52,-14])*g,kx+np.array([-10,8])*g,kx+np.array([34,-4])*g],CS,7*g);traco(c,[tz+np.array([-46,-44])*g,tz+np.array([0,-30])*g,tz+np.array([42,-46])*g],CS,7*g)
+            M.z=float(V[K_][2])-20;sapato(c,(X[F_],X[T_],X[E_]),0,G[F_],not costas);fo=-1 if X[U][0]<X[HP][0] else 1;tz=X[F_]+[0,14*G[F_]];P_,U_,d_,n_,w_,p,som=anat((X[U]+[0,-30],X[K_],tz),PERNA_,(G[U],G[K_],G[F_]),fo);forma(c,p,cal,[(som,CS)],1,4,0)
+            if not M.aux:
+                g=G[K_];at_=lambda u,s_:(lambda i:P_[i]+n_[i]*w_[i]*s_)(int(np.argmin(abs(U_-u))));traco(c,[at_(.93,.8),at_(.99,.2),at_(.97,-.25)],CS,6*g);traco(c,[at_(1.09,-.85),at_(1.07,-.2),at_(1.12,.2)],CS,5*g);[traco(c,[at_(u,-.9),at_(u+.03,0),at_(u-.01,.85)],CS,5*g) for u in(1.86,1.94)];traco(c,[at_(.10,.1),at_(.5,.14),at_(.85,.10)],mistura(cal,CS,.5),4*g)
         def braco(c,O,C_,Mn,I_,lado,ap):
-            M.z=float(V[C_][2])-(30 if V[C_][2]<z0 else -30);g=G[C_];o,j,m=X[O],X[C_],X[Mn];d=X[I_]-m;d=d/(np.linalg.norm(d)+1e-6);a=(m-j)/(np.linalg.norm(m-j)+1e-6);d=a*.6+d*.4;d=d/np.linalg.norm(d)
-            i_=0 if lado<0 else 1;mao(c,m,d,G[Mn]*1.02,A,Sk,lado,ap,s.abre[i_]);s.obj[i_] and (c.save(),c.translate(float(m[0]),float(m[1])),c.scale(G[Mn],G[Mn]),s.obj[i_](c),c.restore());k,p=tubos([j-a*30,(j+m)/2+np.array([lado*3,0]),m+a*6],[47*g,45*g,31*G[Mn]]);forma(c,p,A,[(pol(tubo(k+np.array([20*g,0]),[28*g]*len(k))),Sk)],1,4,2)
-            ma=j+a*44;k,p=tubos([o+(j-o)*.06,(o+j)/2+np.array([lado*7*g,0]),j,ma],[70*G[O],63*g,56*g,58*g]);p=une(p,oval(o[0]-lado*6*g,o[1]+4*g,54*G[O],50*G[O]),oval(ma[0],ma[1]-2*g,50*g,13*g));forma(c,p,ro,[(pol(tubo(k+np.array([34*g,4]),[44*g]*len(k))),RS)],1,4,3)
-            if not M.aux: n=np.array([-a[1],a[0]]);traco(c,[ma-a*14-n*52*g,ma-a*8,ma-a*14+n*52*g],RS,6*g);traco(c,[j-n*44*g,j+n*4*g,j+n*30*g-a*12],RS,6*g)
+            M.z=float(V[C_][2])-(30 if V[C_][2]<z0 else -30);g=G[C_];o,j,m=X[O],X[C_],X[Mn];d=X[I_]-m;d=d/(np.linalg.norm(d)+1e-6);a=(m-j)/(np.linalg.norm(m-j)+1e-6);d=a*.6+d*.4;d=d/np.linalg.norm(d);i_=0 if lado<0 else 1
+            forma(c,pol(tubo(np.array([m-a*26,m+a*8,m+d*16]),[50*G[Mn],47*G[Mn],50*G[Mn]])),A,(),1,3,0);mao(c,m+a*6,d,G[Mn]*1.02,A,Sk,lado,ap,s.abre[i_]);s.obj[i_] and (c.save(),c.translate(float(m[0]),float(m[1])),c.scale(G[Mn],G[Mn]),s.obj[i_](c),c.restore())
+            o2=o+(X[NK]-o)*.10+np.array([0,6*g]);P_,U_,d_,n_,w_,p,som=anat((o2,j,m-a*2),BRACO,(G[O],g,G[Mn]),lado);forma(c,p,ro,[(som,RS)],1,4,0)
+            if M.aux: return
+            at_=lambda u,s_:(lambda i:P_[i]+n_[i]*w_[i]*s_)(int(np.argmin(abs(U_-u))));b_=float(np.cross(np.append(j-o,0),np.append(m-j,0))[2]);q=1 if b_>0 else -1
+            ds=float((j-o)@(j-m))/(np.linalg.norm(j-o)*np.linalg.norm(j-m)+1e-6)>.05
+            if ds: e_=P_[int(np.argmin(abs(U_-1)))];f_=(o+m)/2-e_;f_=f_/(np.linalg.norm(f_)+1e-6);t_=np.array([-f_[1],f_[0]]);[traco(c,[e_+f_*(z*g)+t_*(-20*g),e_+f_*((z+7)*g),e_+f_*(z*g)+t_*(22*g)],RS,5*g) for z in(8,24)]
+            else: traco(c,[at_(.90,.95*q),at_(.98,.35*q),at_(.94,-.1*q)],RS,6*g);traco(c,[at_(1.12,.95*q),at_(1.06,.3*q),at_(1.10,-.2*q)],RS,5*g)
+            traco(c,[at_(.70,-.85*q),at_(.62,-.2*q)],RS,5*g)
+            traco(c,[at_(1.86,-.95),at_(1.87,0),at_(1.86,.95)],RS,6*g);[traco(c,[at_(1.90,z),at_(1.99,z)],RS,4*g) for z in(-.6,-.2,.2,.6)]
+            # o ombro nasce do tronco: a linha da raiz do braço some por dentro
+            q_=o+(X[NK]-o)*.42+np.array([0,34*G[O]]);R_=104*G[O]
+            if min(np.linalg.norm(m-q_),np.linalg.norm((j+m)/2-q_))>190*G[O]:
+                c.saveLayer(None,None);z_=M.z;tronco(c);M.z=z_;k_=skia.Paint(AntiAlias=True,BlendMode=skia.BlendMode.kDstIn,Shader=skia.GradientShader.MakeRadial((float(q_[0]),float(q_[1])),float(R_),[skia.Color(0,0,0,255),skia.Color(0,0,0,255),skia.Color(0,0,0,0)],[0,.90,1.]));c.drawPaint(k_);c.restore()
         def ombro(c,O,lado):   # costura some: mesma cor por cima da linha entre manga e tronco
             if M.aux: return
             o=X[O];i=X[NK]*.20+o*.80;k,p=tubos([o+(X[LFA if O==LA else RFA]-o)*.04,i+[0,6]],[38,30],7);c.drawPath(p,_tin(ro if o[0]<X[NK][0] else RS))
@@ -181,4 +220,7 @@ def pisadas(arq,a,n,r=1.):
 
 def nuca(c,t,k=8):
     """cabeça de costas"""
-    pl,cb,est,ro,_,lg=elenco.EST[k];A,S,E,Z=_P[pl];cb='#77757c' if k==9 else cb;[forma(c,oval(s*154*lg,10,26,40),A,(),1,3,0) for s in(-1,1)];forma(c,cur([(0,-236),(112,-196),(164,-60),(150,90),(96,180),(0,196),(-96,180),(-150,90),(-164,-60),(-112,-196)]),cb,[(cur([(40,-240),(240,-200),(240,300),(60,330),(110,40)]),mistura(cb,'#000000',.5))],1,5,0);[traco(c,[(x,-150),(x*1.2,-20),(x*1.1,110)],mistura(cb,'#9ad4d0',.25),6) for x in(-80,-20,50)]
+    pl,cb,est,ro,_,lg=elenco.EST[k];A,S,E,Z=_P[pl];cb='#77757c' if k==9 else cb
+    if est==5:
+        [forma(c,oval(s*154*lg,10,26,40),A,(),1,3,0) for s in(-1,1)];CS=mistura(cb,'#000000',.5);forma(c,cur([(0,-292),(84,-280),(150,-214),(180,-100),(172,40),(140,130),(92,196),(40,176),(0,206),(-44,178),(-96,194),(-142,128),(-172,40),(-180,-100),(-150,-214),(-84,-280)]),cb,[(cur([(50,-300),(240,-240),(240,300),(70,330),(120,40)]),CS)],1,5,0);[traco(c,[(x*.5,-236),(x+14*math.sin(i*2.),-110),(x*.95-12,20),(x*.9+8,140)],mistura(cb,'#c89a80',.22),7) for i,x in enumerate((-120,-66,-8,52,108))];return
+    [forma(c,oval(s*154*lg,10,26,40),A,(),1,3,0) for s in(-1,1)];forma(c,cur([(0,-236),(112,-196),(164,-60),(150,90),(96,180),(0,196),(-96,180),(-150,90),(-164,-60),(-112,-196)]),cb,[(cur([(40,-240),(240,-200),(240,300),(60,330),(110,40)]),mistura(cb,'#000000',.5))],1,5,0);[traco(c,[(x,-150),(x*1.2,-20),(x*1.1,110)],mistura(cb,'#9ad4d0',.25),6) for x in(-80,-20,50)]

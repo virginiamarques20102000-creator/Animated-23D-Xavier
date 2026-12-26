@@ -6,6 +6,7 @@ def ini(s,*a,**k): i0(s,*a,**k);L_.append(s)
 corpo.Ator.__init__=ini;corpo.Ator.desenha=lambda *a,**k:None;corpo.Ator.cena=lambda *a,**k:None;Q.bb=lambda *a,**k:None;Q.plano=lambda *a,**k:None
 nm=dict(cabeca=corpo.HD,maoE=corpo.LH,maoD=corpo.RH,peE=corpo.LF,peD=corpo.RF,cotE=corpo.LFA,cotD=corpo.RFA)
 for i,(a,fn) in enumerate(CENAS):
+    if fn is preto: continue
     d=(CENAS[i+1][0] if i+1<len(CENAS) else FIM)-a;V=[]
     for k in range(int(d*FPS)):
         T=a+k/FPS;M.T=T;M.corte=('seco','seco');M.lado=1;M.golpe=0;L_.clear();q,m,p=fn(k/FPS,d,T);q.c=skia.Surface(8,8).getCanvas();m(q)

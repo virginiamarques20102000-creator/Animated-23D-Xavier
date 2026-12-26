@@ -16,6 +16,10 @@ reais, texturas, efeitos, narração e testes. **Parta dele; não reescreva o mo
 - Roteiro humanizado: frases de quem viveu aquilo, sem gíria e sem mania de IA. Os 10 primeiros segundos são decisivos.
 - Voz adulta e grossa, com entonação. Quando o personagem fala sozinho, a voz muda: mais baixa, trêmula de medo.
 - Monstro macabro, demoníaco. Pouco sangue. Todos os personagens adultos; nada de conteúdo sexual.
+- **Demônio tem de parecer do inferno**: "fofo" foi recusado (chapéu de festa, cera amarela). Use `inferno.demo`: chifres,
+  couro queimado com brasa nas rachaduras, presas tortas, garras, asas rasgadas, fogo nas costelas, olho de bode.
+- **Braço e perna de gente**: nem tubo redondo, nem bloco quadrado. `corpo.anat` faz ombro, cotovelo, antebraço, pulso,
+  joelho e panturrilha; confira com `corpos.py` e nos closes com o braço bem dobrado.
 - Personagem sempre se mexendo; câmera e cortes de trailer; corte nos olhos na hora certa; reflexo no olho e na roupa.
 - Sem texto na tela. Efeitos sonoros sem exagero. Passo só quando alguém anda, junto com o pé.
 
@@ -33,6 +37,8 @@ Para um vídeo novo, monte outra pasta e troque roteiro (`fala.py`), cenas (`fil
 | `bvh.py` | converte captura `.bvh` em `.npz` |
 | `motor.py` | luz, sombra, neblina, foco, reflexo do piso, câmera, cortes (`revela`, `fim`) |
 | `elenco.py`, `seres.py`, `bichos.py` | rostos (`cabecaG`, `EST`), pessoas, a Loira, o monstro |
+| `inferno.py`, `festa.py` | demônio do inferno (`demo`, `garraD`, `bracoD`); cozinha com bolo, vela, quintal e fumaça |
+| `corpos.py`, `grande.py`, `tira.sh` | folha de corpos; cenas ampliadas; quadros prontos lado a lado |
 | `filme.py` | cenas presas às palavras da narração: `w('n0',5)` é a hora da 6ª palavra da fala n0 |
 | `fala.py`, `som.py`, `tex.py` | vozes e tempos das palavras; mixagem; texturas |
 
@@ -84,6 +90,9 @@ e `v/bin/python -I k29/bvh.py cmu/NN_MM.bvh`. Compare candidatos com
    de −14 dB. Mandar um arquivo só, com descrição e créditos.
 
 ## Erros que já aconteceram
+- **Lado do giro da câmera**: guinada positiva olha para a esquerda; inclinação positiva olha para baixo.
+- **Asa atrás da cabeça vira chapéu**: em plano fechado use `asas=False`.
+- **Mudou o código com o render rodando**: os processos usam o código antigo; pare, apague os quadros afetados e reinicie.
 - **Vídeo cortado no meio**: um quadro falhou e o ffmpeg parou ali. `confere.py` acusa; só junte com zero faltando.
 - **Buraco na manga**: união de formas do Skia falha às vezes. Use sempre `corpo.une`, nunca `OpBuilder` direto.
 - **Mão trocando de lado num salto**: o lado do braço vem de `vira`, não da posição na tela.
