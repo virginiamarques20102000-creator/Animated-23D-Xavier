@@ -1,0 +1,102 @@
+---
+name: larissa-dark
+description: Faz vídeos verticais de terror em cartoon 2D sombrio (dark cartoon, contorno preto grosso, cor viva, luz e reflexo) com personagem movido por captura de movimento real e integrado à cena, narração adulta com entonação, trilha de suspense e cortes de trailer. É o padrão APROVADO pelo usuário no vídeo "A Última Porta (Loira do Banheiro)". Use quando pedirem "usa a Larissa dark", "faz no estilo da Larissa dark", "igual ao vídeo da Loira do Banheiro", um novo vídeo de terror ou lenda urbana para TikTok/Shorts/Reels, ou para corrigir andar travado, boneco com cara de montagem, mão ou braço bugado nesse estilo.
+---
+
+# Larissa dark — terror 2D com movimento de gente de verdade
+
+Aprovado em 26/12/2026 ("Essa animação ficou top"). O vídeo inteiro está no `kit/`: motor, elenco, 19 movimentos
+reais, texturas, efeitos, narração e testes. **Parta dele; não reescreva o motor.**
+
+## O que o usuário exige
+- Responder em português. Fazer poucas perguntas, gastar pouco crédito, **sem subagentes**.
+- **Um arquivo só** por vídeo. 9:16, 60 fps, 1440x2560, menos de 100 MB. Pronto em cerca de 1 hora.
+- Cartoon 2D sombrio: contorno preto grosso, cor chapada, sombra recortada. **Nada de 3D, 2.5D, visual infantil ou
+  IA de vídeo** (já recusados). Personagens originais, com o mesmo rosto em todas as cenas.
+- Roteiro humanizado: frases de quem viveu aquilo, sem gíria e sem mania de IA. Os 10 primeiros segundos são decisivos.
+- Voz adulta e grossa, com entonação. Quando o personagem fala sozinho, a voz muda: mais baixa, trêmula de medo.
+- Monstro macabro, demoníaco. Pouco sangue. Todos os personagens adultos; nada de conteúdo sexual.
+- Personagem sempre se mexendo; câmera e cortes de trailer; corte nos olhos na hora certa; reflexo no olho e na roupa.
+- Sem texto na tela. Efeitos sonoros sem exagero. Passo só quando alguém anda, junto com o pé.
+
+## Começar
+```bash
+bash .claude/skills/larissa-dark/kit/montar.sh <pasta-nova>   # ~25 s; ambiente Python + músicas
+cd <pasta-nova>; v/bin/python k29/filme.py c z0 c1:.5 a4:.6    # duas cenas em k29/z0.jpg
+```
+Rode tudo a partir da pasta montada. O exemplo sai quase idêntico ao vídeo aprovado (som igual byte a byte).
+Para um vídeo novo, monte outra pasta e troque roteiro (`fala.py`), cenas (`filme.py`) e som (`som.py`).
+
+| Arquivo em `k29/` | Papel |
+|---|---|
+| `corpo.py` | **o segredo do movimento**: `Ator`, pés presos, sombra, reflexo, mãos que alcançam, `une` sem furos, `pisadas` |
+| `bvh.py` | converte captura `.bvh` em `.npz` |
+| `motor.py` | luz, sombra, neblina, foco, reflexo do piso, câmera, cortes (`revela`, `fim`) |
+| `elenco.py`, `seres.py`, `bichos.py` | rostos (`cabecaG`, `EST`), pessoas, a Loira, o monstro |
+| `filme.py` | cenas presas às palavras da narração: `w('n0',5)` é a hora da 6ª palavra da fala n0 |
+| `fala.py`, `som.py`, `tex.py` | vozes e tempos das palavras; mixagem; texturas |
+
+## Como o personagem deixa de parecer montagem
+Isto resolveu a reclamação "parece uma edição por cima, o andar está horrível":
+1. **Movimento gravado, nunca inventado.** `corpo.Ator(q, arquivo, quadro_inicial, n, x, z)` e `.pose(t)`. Balançar
+   juntas com seno foi recusado várias vezes.
+2. **Velocidade real** (`vel` entre .85 e 1.1). A 0.8 no andar aprovado já parecia câmera lenta.
+3. **Pés no piso e tamanho certo**: o movimento anda em milímetros no mundo e a câmera da cena projeta. Não deslize o
+   boneco por conta própria.
+4. **Sombra das lâmpadas + contato no pé + reflexo que nasce do pé**: `at.cena(cabeca, Ls=[((x,-2780,z),força)…])`.
+5. **A luz do lugar pinta o corpo**: esverdeado em cima, escuro perto do piso, contraluz na borda.
+6. **Mãos tocam as coisas**: `at.alcanca(lado, ponto_do_mundo)`; em volta da cabeça, alvos em relação a ela.
+7. **Closes também usam o corpo real**: `vig()` com `fixa` (segura o rosto no quadro) e `achata(.35)` (o braço que vem
+   para a câmera não estica).
+8. **Câmera perto**: longe demais, o andar some.
+
+### Movimentos já testados (`cmu/`)
+| Ação | Arquivo : quadro inicial | Função |
+|---|---|---|
+| Andar de frente (aprovado) | `08_04:20`, 220 quadros | `c1` |
+| Andar com lanterna, de costas | `08_04:20`, vel .86 | `cst`, `a4` |
+| Chegar devagar, com medo | `17_03:520` | `cst`, `e1` |
+| Assustado, encolhido | `79_73:150` ou `:200` | `vig` com medo > .55 |
+| Falar com as mãos | `18_08` | `vig` |
+| Parado, esperando, respirando | `40_10:300`, `:2420`, `:2860` | `vig` |
+| Empurrar peso | `81_05:90` (melhor que `82_06`) | `par`, `segura` |
+
+Evite `137_32` em close: o tronco desaba. Outros movimentos: repositório público `una-dinosauria/cmu-mocap`
+(anexar com `add_repo` e clonar com `--filter=blob:none --no-checkout`); `git show HEAD:data/NNN/NN_MM.bvh > cmu/NN_MM.bvh`
+e `v/bin/python -I k29/bvh.py cmu/NN_MM.bvh`. Compare candidatos com
+`v/bin/python k29/andares.py saida 08_04:20:220:3980` (gera `k29/saida.jpg`).
+
+## Passo a passo
+1. **Roteiro** de 60 a 100 s em primeira pessoa, abrindo com o fato assustador. Mostrar e esperar o "pode fazer".
+2. **Vozes**: editar `L` em `fala.py` e rodar. Usa Fish Audio (`tts.py`), com a emoção entre colchetes; gere 2 ou 3
+   tentativas e escolha em `SEQ` no `filme.py`. Os tempos das palavras vão para `w.json`. O modelo de transcrição
+   precisa estar em `wh/faster-whisper-small` (Hugging Face, `Systran/faster-whisper-small`). Ao trocar vozes, apague
+   `dur.json`. Confira a transcrição: "preciso ir" já foi ouvido como "não preciso".
+3. **Cenas** de 1 a 4 s, cada corte numa palavra. Variar plano aberto, close, olhos e costas.
+4. **Ver antes de renderizar**: `bash k29/folha.sh A1 cena:.2 cena:.7 …` e abrir `k29/A1.jpg`.
+5. **Testes sem render** (cerca de 1 min): `v/bin/python k29/pulos.py`; e
+   `for k in 0 1 2 3; do v/bin/python k29/furos.py $k & done; wait`. Corrija tudo que não for troca de plano proposital.
+6. **Som**: `v/bin/python k29/som.py`. Passos vêm de `corpo.pisadas(arquivo, inicio, n, vel)`, com os mesmos valores
+   da cena. Duração em `D`.
+7. **Render** em segundo plano: `bash k29/render.sh` (~2,4 quadros/s em 4 núcleos; 104 s de vídeo levam ~45 min).
+   Correção pedida depois: apague só os quadros das cenas alteradas e rode de novo. Nunca refaça o vídeo inteiro.
+8. **Final**: `bash k29/final.sh <segundos> Nome.mp4`; olhar `F1.jpg` e `F2.jpg` quadro a quadro. Volume médio perto
+   de −14 dB. Mandar um arquivo só, com descrição e créditos.
+
+## Erros que já aconteceram
+- **Vídeo cortado no meio**: um quadro falhou e o ffmpeg parou ali. `confere.py` acusa; só junte com zero faltando.
+- **Buraco na manga**: união de formas do Skia falha às vezes. Use sempre `corpo.une`, nunca `OpBuilder` direto.
+- **Mão trocando de lado num salto**: o lado do braço vem de `vira`, não da posição na tela.
+- **Brilho solto no teto**: copie a lista de luzes (`list(M.emi)`), não a referência.
+- **Reflexo deslocado**: espelhar a partir do pé de apoio, não do quadril.
+- **Rosto fora do quadro ou mão atrás da cabeça**: só aparece na folha de contato; olhe início, meio e fim da cena.
+- Disco: 104 s de quadros ocupam ~3,4 GB.
+- Claude não ouve o áudio: diga isso e peça para o usuário conferir no celular.
+
+## Créditos
+- **Música (obrigatório na descrição)**: títulos usados, Kevin MacLeod (incompetech.com), CC BY 4.0, trechos editados.
+  Baixadas pelo `montar.sh`.
+- **Movimento**: mocap.cs.cmu.edu, uso comercial livre. "The data used in this project was obtained from
+  mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+- **Efeitos**: OpenGameArt, todos CC0 (licenças conferidas em 26/12/2026). `k25/sfx/baixa_cc0.py`, rodado dentro de
+  `k25/sfx`, baixa os pacotes completos.
