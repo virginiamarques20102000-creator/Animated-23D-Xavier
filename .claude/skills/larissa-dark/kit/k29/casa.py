@@ -109,7 +109,7 @@ def pia_(q,T,z=760,agua=True):
 def ceuF(q,T,y0,cores,sol=None,lua=False,z=16000):
     """céu em faixas chapadas"""
     n=len(cores)
-    for i,co in enumerate(cores): al=0 if i else 45000;q.plano(None,(-110000,y0-(n-i)*1500-al,z+i*-40),(1,0,0),(0,1,0),220000,1500*(n-i)+500+al,1,co)
+    for i,co in enumerate(cores): al=0 if i else 160000;q.plano(None,(-110000,y0-(n-i)*1500-al,z+i*-40),(1,0,0),(0,1,0),220000,1500*(n-i)+500+al,1,co)
     if sol: x,y,r,co=sol;q.bb(x,y,z-600,1.,lambda c:emite(c,lambda c:(_r(c,0,0,r*3.2,co,.6),c.drawPath(oval(0,0,r,r),_t(mistura(co,'#ffffff',.6)))),(-r*3.3,-r*3.3,r*3.3,r*3.3)))
 def fazenda(q,T,noite=0.,antes=None):
     """terra rachada, sol morrendo, árvores secas e a casinha"""
