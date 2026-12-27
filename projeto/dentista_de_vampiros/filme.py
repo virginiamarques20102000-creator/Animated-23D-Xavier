@@ -203,10 +203,10 @@ OSO=(.02,1.70,1.18)
 def osv(s,T,o=OSO,**k): s.ator('osvaldo',o,T,fil=k.pop('fil','#9affea'),**k);return s
 def zul(s,T,o,fn='zuleica',**k): s.ator(fn,o,T,fil=k.pop('fil','#ffb060'),**k);return s
 def a1(t,d,T):   # preso, a broca descendo
-    u=t/d;q=sm(0,.95,u);c=mira((20*math.sin(t*7),-1400+12*math.sin(t*9),-60,0,0,-7+10*u,860+130*u),(.03,1.52-.07*u,1.1));s=den(t,d,T,c,c,1.,trem=.10+.12*u);osv(s,T,(-.03,1.64-.04*q,.98-.13*q),boca=fal(T,'d1'),gira=-5+4*math.sin(T*1.6),me=(-205,560),md=(330,520-30*q),mD='garra',oy=.25,olho=.25+.3*abs(math.sin(T*2)));s.d+=presos(T,.5+.8*u)
-    g=np.array([.03+.006*math.sin(T*19)+.06*(1-q),1.345+.005*math.sin(T*23),.50-.26*q]);s.d+=broca(g,(-.52,.42,-.80),T,1.,1.55);s.dof=.10;s.foco=900;s.p=dict(pisca=.55+.45*sm(0,.2,t));return s
+    u=t/d;Q=.12+.88*(.55*sm(0,.30,u)+.45*sm(.42,.92,u));q=sm(0,.95,u);c=mira((20*math.sin(t*7),-1400+12*math.sin(t*9),-60,0,0,-7+10*u,860+130*u),(.03,1.52-.07*u,1.1));s=den(t,d,T,c,c,1.,trem=.10+.12*u);osv(s,T,(-.03,1.64-.04*q,.98-.13*q),boca=fal(T,'d1'),gira=-5+4*math.sin(T*1.6),me=(-205,560),md=(345,-150+110*Q),mD='garra',oy=.25+.2*Q,ox=.2,olho=.25+.3*abs(math.sin(T*2)));s.d+=presos(T,.5+.8*u)
+    g=np.array([.30,1.80,.78])*(1-Q)+np.array([.012,1.372,.175])*Q+np.array([.005*math.sin(T*19),.004*math.sin(T*23),0]);s.d+=broca(g,(-.34,-.50,-.80),T,1.,1.45+.35*Q);s.dof=.10;s.foco=900;s.p=dict(pisca=.80+.20*sm(0,.12,t));return s
 def a2(t,d,T):   # só a pontinha!
-    u=t/d;c=mira((26*math.sin(t*21),-1400,-75-30*u,0,0,9*math.sin(t*15),850),(.05*math.sin(t*23),1.46,1.1));s=den(t,d,T,c,c,1.,trem=.55);osv(s,T,(-.04,1.60,.88),gira=4,oy=.3,me=(-205,560),md=(330,490),mD='garra',olho=.5);s.d+=presos(T,2.4,fe=(.85,.85));s.d+=broca((.015+.006*math.sin(T*31),1.36,.25-.05*u),(-.52,.42,-.80),T,1.,1.5);s.p=dict(cromo=.22);return s
+    u=t/d;c=mira((26*math.sin(t*21),-1400,-75-30*u,0,0,9*math.sin(t*15),850),(.05*math.sin(t*23),1.46,1.1));s=den(t,d,T,c,c,1.,trem=.55);osv(s,T,(-.04,1.60,.88),gira=4,oy=.3,me=(-205,560),md=(345,-40),mD='garra',olho=.5);s.d+=presos(T,2.4,fe=(.85,.85));s.d+=broca((.015+.006*math.sin(T*31),1.36,.20-.045*u),(-.34,-.50,-.80),T,1.,1.8);s.p=dict(cromo=.22);return s
 def a3(t,d,T):   # Zuleica ao lado
     u=t/d;c=mira((0,-1400,-60,0,0,8-4*u,820+60*u),(.72,1.52,.95));s=den(t,d,T,c,c,1.);zul(s,T,(.78,1.60,1.02),boca=fal(T,'z1'),ox=-.55,oy=.15,yaw=-.12,ab=.55,gira=-5+3*math.sin(T*2),me=(-330,430),mE='garra',fil='#9affea');s.d+=presos(T,.6);return s
 def m1(t,d,T):   # lembrança: o dente quebrado
