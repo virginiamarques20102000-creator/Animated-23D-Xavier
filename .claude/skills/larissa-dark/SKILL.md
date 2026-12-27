@@ -118,6 +118,15 @@ e `v/bin/python -I k29/bvh.py cmu/NN_MM.bvh`. Compare candidatos com
 - `tr.py` transcreve as falas e grava `w.json`.
 - Criatura: olho redondo arregalado e boca em sorriso ficam engraçados. Usar olho leitoso em buraco torto, boca que cai, mechas finas na cara e pele escura.
 
+## Gráfico de filme com textura realista (modelo: Um desses quadros) — PADRÃO dos próximos vídeos
+Pedido do usuário: cenário com textura, material, luz e névoa "nível GTA 6"; o personagem continua desenhado em 2D.
+- Código em `projeto/um_desses_quadros/`. `casa3d.cpp` traça raios com Embree (`apt-get install libembree-dev`): sombra suave, luz rebatida, reflexo no verniz e no vidro, feixe de luar, chuva no vidro.
+- Modelos e texturas reais do Poly Haven (CC0) com `pega.py`; papel de parede e retratos com `pinta.py`.
+- O Caio recebe as MESMAS luzes da casa (função que "infla" a silhueta em `filme.py`) e entra no traçado como recorte que faz sombra e reflexo.
+- Conferir planos com `ver.sh cena:.5 ...` (pare o render antes, senão não cabe no tempo). Render a 810x1440, saída 1080x1920: cerca de 1,3 quadro/s com 4 processos, uns 45 min por minuto de vídeo.
+- Folha de todos os planos ANTES do render: procure fresta de luz, soleira sem piso, objeto sem fundo, plano escuro.
+- A criatura escondida tem de parecer parte do cenário no começo e mudar um pouco a cada aparição.
+
 ## Erros que já aconteceram
 - **Braço no volante**: usar o braço do boneco (`ach=1.`, `maos`), nunca braço desenhado por cima (fica com ponta quadrada).
 - **Chuva por cima do painel**: dar profundidade com `M.chz`.
