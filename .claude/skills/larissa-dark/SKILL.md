@@ -124,6 +124,7 @@ Pedido do usuário: cenário com textura, material, luz e névoa "nível GTA 6";
 - Modelos e texturas reais do Poly Haven (CC0) com `pega.py`; papel de parede e retratos com `pinta.py`.
 - O Caio recebe as MESMAS luzes da casa (função que "infla" a silhueta em `filme.py`) e entra no traçado como recorte que faz sombra e reflexo.
 - Conferir planos com `ver.sh cena:.5 ...` (pare o render antes, senão não cabe no tempo). Render a 810x1440, saída 1080x1920: cerca de 1,3 quadro/s com 4 processos, uns 45 min por minuto de vídeo.
+- Vela sempre na mão ou saindo do quadro, nunca flutuando; quem senta na cama precisa de cobertor cobrindo as pernas.
 - Folha de todos os planos ANTES do render: procure fresta de luz, soleira sem piso, objeto sem fundo, plano escuro.
 - A criatura escondida tem de parecer parte do cenário no começo e mudar um pouco a cada aparição.
 

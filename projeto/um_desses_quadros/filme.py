@@ -148,7 +148,7 @@ def a3(t,d,T):   # da cama dele, pela porta aberta, dá para ver o quadro
 def a4(t,d,T):   # do fundo do corredor, olhando de volta: todos os retratos
     s=corredor(t,d,T,(260,-1780,8650,166,4,-4,800),(330,-1560,8250,158,1,2,870),None);s.seis(1,yaw=-140);s.l.append(fogo((-.50,1.80,7.62),T,.20));s.foco=2600;s.vol=.45;s.ex=1.95;return s
 def x0(t,d,T):   # o raio: tem alguém em pé no fundo
-    s=S_(T,P3(t,d,(60,-1500,2300,0,0,5,1000),(20,-1500,3100,0,0,-4,1150),trem=.7),LCOR).cort();s.d+=ela(T,(0,1.80,6.5),0,.0,rol=-14,esc=1.45);s.am=(.004,.006,.012);s.fog=.008;s.p=dict(cromo=.5*pul(t,0,4),flash=.25*pul(t,0,16),fade=sm(d-.16,d,t));s.foco=3600;s.vol=.35;return s
+    s=S_(T,P3(t,d,(60,-1500,2300,0,0,5,1000),(20,-1500,3100,0,0,-4,1150),trem=.7),LCOR).cort();s.d+=ela(T,(.02,1.72,5.15),0,.10,rol=-14,esc=1.45);s.l.append(((.55,2.05,4.25),tuple(q*(.05+.55*min(1.6,raio(T))) for q in(.75,.90,1.25)),.05,0));s.am=(.004,.006,.012);s.fog=.008;s.p=dict(cromo=.5*pul(t,0,4),flash=.25*pul(t,0,16),fade=sm(d-.16,d,t));s.foco=3600;s.vol=.35;return s
 def sala(t,d,T,a,b,lu=1.,**k): s=S_(T,P3(t,d,a,b,**k),LSAL,lu);return s
 def cadeira(s,T,f=1.): an=7*f*math.sin(T*2.1);s.d+=[(roda(v,-18,1.,(-.55,.0,-2.35),pit=an),m) for v,m in CADEIRA];return s
 def b1(t,d,T):   # a sala, com ele no meio
@@ -156,11 +156,11 @@ def b1(t,d,T):   # a sala, com ele no meio
 def b2(t,d,T):   # a cadeira dela balança sozinha
     s=sala(t,d,T,(-1500,-620,-4300,-24,-3,4,850),(-1250,-820,-3750,-22,-1,-2,900),1.5);cadeira(s,T,1.);s.vela((.5,.02,-1.9),.8);s.foco=1700;return s
 def b3(t,d,T):   # separando as coisas
-    s=sala(t,d,T,(350,-1500,-3500,-20,0,-3,1000),(650,-1480,-3250,-14,1,2,1100),1.);s.vela((.62,1.02,-2.55),1.1);perto(s,1050,-2050,-1540,mao=((880,-1000,-2280),(1240,-960,-2300)),yaw=.18,pit=.28,oy=.5,ab=.72*pis(t,.5)/.95+.1,medo=.05);return s
+    s=sala(t,d,T,(350,-1500,-3500,-20,0,-3,1000),(650,-1480,-3250,-14,1,2,1100),1.);h=(790,-1130,-2340);s.vela(mm((h[0],h[1]+10,h[2]-40)),1.1);perto(s,1050,-2050,-1540,mao=(h,(1240,-960,-2300)),yaw=.18,pit=.28,oy=.5,ab=.72*pis(t,.5)/.95+.1,medo=.05);return s
 def b4(t,d,T):   # o lustre apagado
-    s=sala(t,d,T,(420,-900,-3500,2,-34,-9,850),(180,-1000,-3250,8,-30,6,950),.8);s.vela((.55-.35*t/d,1.05,-2.85),1.3);s.foco=1500;return s
+    s=sala(t,d,T,(420,-900,-3500,2,-34,-9,850),(180,-1000,-3250,8,-30,6,950),.8);s.vela((.55-.35*t/d,.66,-2.95),1.6);s.foco=1500;return s
 def b5(t,d,T):   # anda com a vela
-    zz=6300;s=corredor(t,d,T,(200,-1350,1900,2,0,3,900),(-60,-1500,2350,-1,0,-2,980),0,v1=.0,v2=.5,lu=.9);p,h=anda2(s,40,zz,yaw=.10*math.sin(t*1.7),ox=.4*math.sin(t*1.9),medo=.12);s.vela(mm((p[0],p[1]-10,p[2]-45)),1.25);s.foco=s.cz;return s
+    zz=6300;s=corredor(t,d,T,(200,-1350,1900,2,0,3,900),(-60,-1500,2350,-1,0,-2,980),0,v1=.0,v2=.5,lu=.9);p,h=anda2(s,40,zz,yaw=.10*math.sin(t*1.7),ox=.4*math.sin(t*1.9),medo=.12);s.vela(mm((p[0],p[1]-10,p[2]-45)),1.25,esc=1.45);s.foco=s.cz;return s
 def c1(t,d,T):   # noite, só a lua; a câmera rente ao chão
     s=S_(T,P3(t,d,(-250,-260,1700,0,-7,-6,860),(80,-420,3700,0,-7,2,940)),LCOR,1.7).cort().seis(1);s.fog=.016;s.vol=1.3;s.foco=4000;s.am=(.026,.038,.066);s.ex=2.3;return s
 def c2(t,d,T):   # respiração: rente à parede, o sexto quadro
@@ -168,12 +168,20 @@ def c2(t,d,T):   # respiração: rente à parede, o sexto quadro
 def c3(t,d,T):   # vento na janela quebrada
     s=S_(T,P3(t,d,(-260,-1450,7050,-6,-5,5,900),(120,-1650,7500,3,-4,-3,980)),LCOR,1.3).cort();s.foco=1500;s.fog=.006;s.ex=1.9;s.am=(.020,.030,.052);return s
 CAMA=(3480,-1290,7650)
+def cobertor():
+    """cobertor por cima das pernas dele, com pregas"""
+    m=C3.ph('cobertor','quatrefoil_jacquard_fabric',c=(.95,.30,.28),ru=1.)
+    X,Z=np.meshgrid(np.linspace(2.72,4.24,90),np.linspace(6.90,7.64,60));top=BEDY
+    c=np.exp(-((X-3.48)/.36)**4)*(.19*np.clip((Z-6.85)/.62,0,1)**.7);w=.011*np.sin(X*13+3*np.sin(Z*7))*np.sin(Z*11+X*4)+.004*np.sin(X*31+Z*19)
+    Y=top+.035+c+w;P=np.stack([X,Y,Z],-1);gx=np.gradient(P,axis=1);gz=np.gradient(P,axis=0);N=np.cross(gz,gx);N/=np.linalg.norm(N,axis=-1,keepdims=True)
+    V=np.concatenate([P,N,np.stack([X*1.6,Z*1.6],-1)],-1);a,b,c_,d=V[:-1,:-1],V[:-1,1:],V[1:,1:],V[1:,:-1];return np.stack([a,b,c_,a,c_,d],2).reshape(-1,3,8).astype(np.float32),m
+_v=np.concatenate([x.reshape(-1,8) for x in C3.EV])[:,:3];_q=(abs(_v[:,0]-3.45)<.5)&(abs(_v[:,2]-7.6)<.5)&(_v[:,1]<1.);BEDY=float(_v[_q][:,1].max());COB=cobertor()
 def c4(t,d,T):   # acorda no quarto
-    s=S_(T,P3(t,d,(2650,-1500,5250,-14,3,-4,880),(3200,-1360,6350,-8,3,2,1080)),LQUA,1.8).cort(True);u=sm(.0,.4,t);perto(s,CAMA[0],CAMA[2],CAMA[1]+60+260*(1-u),clip=('40_10',300),mov=.5,mao=((3230,-700,7450),(3750,-710,7440)),ab=pis(t,.9),medo=.55,suor=.7,yaw=-.30*sm(.6,1.1,t),ox=-.6*sm(.5,.7,t),refl=[('#a8d0ff',.6,-8,-8,5,5)]);s.vela((2.36,.63,8.45),0,0.);s.fog=.010;s.am=(.020,.030,.052);s.ex=2.1;s.lz=[((2500,-1900,6300),'#a8c4ff',.95,2600)];return s
+    s=S_(T,P3(t,d,(2900,-1560,5750,-15,-1,-4,1000),(3230,-1500,6480,-9,-1,2,1300)),LQUA,1.8).cort(True);u=sm(.0,.4,t);perto(s,CAMA[0],CAMA[2],CAMA[1]+60+260*(1-u),clip=('40_10',300),mov=.5,mao=((3230,-700,7450),(3750,-710,7440)),ab=pis(t,.9),medo=.55,suor=.7,yaw=-.30*sm(.6,1.1,t),ox=-.6*sm(.5,.7,t),refl=[('#a8d0ff',.6,-8,-8,5,5)]);s.d.append(COB);s.vela((2.36,.63,8.45),0,0.);s.fog=.010;s.am=(.030,.044,.074);s.ex=2.3;s.lz=[((2500,-1900,6300),'#b4ccff',1.6,3400)];return s
 def c5(t,d,T):   # a vela apagada, ainda soltando fumaça
     s=S_(T,P3(t,d,(2050,-1080,7750,-22,6,4,1300),(2120,-1040,7850,-20,5,-2,1500)),LQUA,2.0).cort(True);f=s.vela((2.36,.63,8.45),0,0.);s.foco=float(s.cm.v((2360,-900,8450))[2]);s.p['fumo']=f;s.fog=.006;s.am=(.024,.036,.062);s.ex=2.1;return s
 def c6(t,d,T):   # as marcas de dedo na parede
-    s=S_(T,P3(t,d,(-120,-1650,6350,62,-2,5,1000),(-330,-1760,6620,74,-1,-3,1200)),LCOR,1.2).cort().seis(1);s.d.append(MARCA);s.vela((-.52+.06*math.sin(t),1.33,6.45+.12*t/d),.8);s.foco=650;s.dof=.6;return s
+    s=S_(T,P3(t,d,(-120,-1650,6350,62,-2,5,1000),(-330,-1760,6620,74,-1,-3,1200)),LCOR,1.2).cort().seis(1);s.d.append(MARCA);s.vela((-.52+.06*math.sin(t),1.16,6.45+.12*t/d),.8,cera=.30);s.foco=650;s.dof=.6;return s
 def d1(t,d,T):   # a ligação
     s=sala(t,d,T,(-700,-1500,-4100,-15,0,3,1050),(-420,-1540,-3700,-10,0,-2,1200),1.2);cadeira(s,T,.3);s.vela((.95,.86,-1.72),.9);h=(170,-1390,-2830);tela=caixa((-.036,-.075,-.004),(.036,.075,.004),0,so=True);v=roda(tela,-20,1.,mm((h[0]+4,h[1]-85,h[2]+14)),rol=-8);s.d.append((v,PRE));perto(s,60,-2550,-1555,mao=((-120,-1000,-2700),(h[0]+20,h[1],h[2])),yaw=-.12,ox=-.25+.3*math.sin(t*1.3),ab=pis(t,1.1),boca=.45*abs(math.sin(t*9))*(math.sin(t*2.3)>-.2),medo=.25);s.lz=[((210,-1500,-2850),'#b8d4ff',.8,900),((-500,-1700,-3700),'#ffd0a0',.75,2400)];return s
 def d2(t,d,T): s=corredor(t,d,T,(420,-1560,7000,64,1,-3,800),(400,-1640,1900,60,0,3,840),2,v1=1.);s.vela((.30,.9,6.6-4.6*t/d),0,0.);s.foco=1500;return s
@@ -184,23 +192,23 @@ def rosto(n,lado=1):
 def d8(t,d,T):   # cinco pessoas: ele levanta os olhos
     v=sm(.25,.4,t);s=sala(t,d,T,(-60,-1555,-3380,0,0,-3,1500),(-20,-1560,-3260,0,0,2,1650),1.2);s.vela((.55,.95,-2.9),.75);perto(s,0,-2550,-1555,mov=.3,ab=pis(t,.15),oy=.35*(1-v),ox=.75*v,yaw=.12*v,medo=.35+.3*v,suor=.6);return s
 def e1(t,d,T):   # volta ao corredor
-    s=corredor(t,d,T,(-330,-1750,-900,-7,3,4,850),(-120,-1620,400,-3,1,-2,900),3,v1=0,v2=0,lu=1.3);p,h=anda2(s,-60,1200,costas=True,vel=.95);s.vela(mm((p[0],p[1]-10,p[2]+30)),1.35);s.dof=.6;return s
+    s=corredor(t,d,T,(-330,-1750,-900,-7,3,4,850),(-120,-1620,400,-3,1,-2,900),3,v1=0,v2=0,lu=1.3);p,h=anda2(s,-60,1200,costas=True,vel=.95);s.vela(mm((p[0],p[1]-10,p[2]+30)),1.35,esc=1.45);s.dof=.6;return s
 def e2(t,d,T):   # conta: a câmera corre pelos retratos, parando em cada um
     u=t/d*5.999;i=int(u);f=u-i;zs=[1.55,2.72,3.85,4.92,6.05,7.35];g=sm(.0,.45,f);z=(zs[max(0,i-1)]*(1-g)+zs[i]*g) if i else zs[0];s=S_(T,P3(t,d,(230,-1620,1000*z,90,0,2,860),(230,-1620,1000*z,90,0,-2,900),trem=.05),LCOR,1.).cort().seis(3);s.vela((-.18,1.0,z+.25),1.05);s.foco=1150;s.dof=.4;return s
 def e3(t,d,T):   # os olhos
     s=S_(T,P3(t,d,(20,-1548,5050,0,0,-3,1900),(10,-1552,5110,0,0,3,2150),trem=.04),LCOR,1.);s.vela((.22,1.22,5.35),.75);perto(s,0,5750,-1550,mov=.25,ab=1.,ox=-.75*sm(.15,.25,t),medo=.95,suor=1.,yaw=-.06,boca=BL(T,'s0')*.35);s.cz=float(s.cz);return s
 def f1(t,d,T):   # chega perto do último
-    s=S_(T,P3(t,d,(500,-1540,6250,52,0,3,900),(80,-1600,7080,76,0,-2,1000)),LCOR,1.1).cort().seis(3);s.d.append(MARCA);u=t/d;s.vela((.05-.38*u,1.02+.05*u,6.75+.22*u),1.05);s.foco=1000;s.dof=.6;return s
+    s=S_(T,P3(t,d,(500,-1540,6250,52,0,3,900),(80,-1600,7080,76,0,-2,1000)),LCOR,1.1).cort().seis(3);s.d.append(MARCA);u=t/d;s.vela((.05-.38*u,.78+.05*u,6.75+.22*u),1.05,cera=.28);s.foco=1000;s.dof=.6;return s
 def f2(t,d,T):   # sem vidro: a chama passa a borda e entra
-    u=sm(0,.9,t/d);s=S_(T,P3(t,d,(-420,-1640,6800,44,1,-4,1000),(-470,-1640,6860,46,1,2,1100)),LCOR,1.1).cort().seis(4,fundo=.24);s.vela((-.62-.24*u,1.25,7.17),.16+.10*u,esc=.9);s.foco=650;s.dof=.5;return s
+    u=sm(0,.9,t/d);s=S_(T,P3(t,d,(-420,-1640,6800,44,1,-4,1000),(-470,-1640,6860,46,1,2,1100)),LCOR,1.1).cort().seis(4,fundo=.24);s.vela((-.62-.24*u,1.07,7.17),.16+.10*u,esc=.9,cera=.33);s.foco=650;s.dof=.5;return s
 def f3(t,d,T):   # não tem parede: ela não está mais lá
-    u=(t/d);s=S_(T,P3(t,d,(-150,-1600,7350,90,0,3,900),(-560,-1610,7350,90,0,-1,980),e=1.3),LCOR,1.);s.vela((-.52-.55*u,1.10,7.20),.85*(1-sm(.80,.86,u)),1-sm(.80,.86,u));s.foco=700;s.dof=.3;s.fog=.003;return s
+    u=(t/d);s=S_(T,P3(t,d,(-150,-1600,7350,90,0,3,900),(-560,-1610,7350,90,0,-1,980),e=1.3),LCOR,1.);s.vela((-.52-.55*u,.90,7.20),.85*(1-sm(.80,.86,u)),1-sm(.80,.86,u),cera=.33);s.foco=700;s.dof=.3;s.fog=.003;return s
 def f4(t,d,T):   # silêncio no escuro
     s=S_(T,P3(t,d,(-540,-1610,7350,90,0,-1,980),(-600,-1610,7350,90,0,1,1040),trem=.02),LCOR,1.);o=sm(.35,.5,t/d);s.am=(.006,.008,.015);s.dof=.3;s.foco=700
-    if o>0: s.d+=ela(T,(-CW-.52+.10*o,1.63,7.35),-90,0,rol=16);s.l.append(((-1.55,1.9,7.15),(.05*o,.06*o,.09*o),.05,0))
+    if o>0: s.d+=ela(T,(-CW-.52+.10*o,1.63,7.35),-90,0,rol=16);s.l.append(((-1.55,1.9,7.15),(.13*o,.155*o,.23*o),.05,0))
     s.ex=2.;return s
 def s1(t,d,T):   # o susto
-    u=1-math.exp(-t*11);b=int(T*30)%4>0;x=-CW-.80+u*1.24;tr=.012*math.sin(t*61);s=S_(T,P3(t,d,(170,-1620,7350,90,0,8,900),(120,-1630,7350,90,0,-9,980),trem=.9),LCOR,1.);g=min(1,t*7);y=1.62+tr
+    u=1-math.exp(-t*11);b=int(T*30)%4>0;x=-CW-.80+u*1.36+.10*min(1,t/1.1);tr=.012*math.sin(t*61);s=S_(T,P3(t,d,(170,-1620,7350,90,0,8,900),(120,-1630,7350,90,0,-9,980),trem=.9),LCOR,1.);g=min(1,t*7);y=1.62+tr
     hz=lambda q:(x+.02 if t>.2 else -CW+.05,1.40,7.35+q*(.30-.02*g));mo=[mao3((x-.06+.30*g,1.36,7.35+q*.27),(.55,.75,-q*.25),(-.5,.3,0),1.1,q,1.45,T,gar=.25+.5*(math.sin(t*23+q)*.5+.5)) for q in(-1,1)]
     bz=[[tubo3(suave([(x-.35,1.15,7.35+q*.20),(x-.12,1.16,7.35+q*.34),(x-.07+.30*g,1.34,7.35+q*.27)],8),[.045,.042,.040,.034,.030,.028,.026,.024],MAO_,9)] for q in(-1,1)]
     s.d+=ela(T,(x,y,7.35+tr),-90+6*math.sin(t*37),.25+.75*min(1,t*8),rol=9*math.sin(t*29),mov=1.,pit=-4,maos=mo+bz,esc=1.42);s.l+=[((.42,1.95,7.05),tuple(q*(.35+.65*b) for q in(.95,.98,1.10)),.05,0),((.35,.95,7.75),(.55,.10,.05),.05,0)];s.dof=0.;s.am=(.012,.012,.018);s.p=dict(cromo=.6,flash=.7*pul(t,0,14),fade=sm(d-.10,d,t));s.ex=1.9;return s
