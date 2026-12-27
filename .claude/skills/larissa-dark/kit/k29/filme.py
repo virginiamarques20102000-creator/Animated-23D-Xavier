@@ -1,16 +1,17 @@
-"""filme.py — "Câmera 4", 2D sombrio, 60 fps, 1440x2560. ini passo de ate | v nome t…"""
+"""filme.py — "Tem alguém neste quarto", 2D sombrio, 60 fps, 1440x2560. ini passo de ate | v nome t…"""
 import sys;sys.path.insert(0,'@RAIZ@/k29')
 from base import *
 from base import _r,_t,_P
 from casa import *
 from carro import *
 from homem import homem
-from predio import *
+from qdela import *
+import brilho
 import inferno
 import corpo
 import elenco,json,os,time
 FPS=60;VEL=1.12;W_=json.load(open(B+'k29/w.json'));
-SEQ=[('n0_2',.12),('n1_2',.30),('s0_1',.22),('n2_1',.28),('n3_0',3.55)]
+SEQ=[('n0_1',.12),('n1_0',.28),('n2_2',1.02),('n3_0',.30),('n4_0',.45)]
 VOZ={};DUR={};_a=0.
 for n,g in SEQ:
     v=VEL if n[0]=='n' else 1.;_a+=g;VOZ[n]=round(_a,3);W_[n]=[(w,a/v,b/v) for w,a,b in W_[n]];DUR[n]=float(__import__('subprocess').run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',B+f'k29/v/{n}.mp3'],capture_output=True,text=True).stdout)/v if not os.path.exists(B+'k29/dur.json') else json.load(open(B+'k29/dur.json'))[n];_a+=DUR[n]
@@ -68,149 +69,103 @@ def anda(q,T,t,arq,a,n,x,z,k,vel=1.,costas=False,ls=None,gira=0.,vai=True,**A):
     return at,lambda:at.cena((lambda c:corpo.nuca(c,T,k)) if costas else (lambda c:elenco.cabecaG(c,T,k,**h)),ls,**(dict(costas=True) if costas else {}))
 def voa(t,d,a,b,e=1.15): u=(t/d)**e;return tuple(x+(y-x)*u for x,y in zip(a,b))
 def L3(t,d,T,a,b,foco,**k): P_=voa(t,d,a,b);return livreK(t,d,P_,P_,T,foco=foco,vai=0.,**k)
-CAIO,SIND=13,20
-def vh(q,x,z,y=0.,e=1.,**k): q.bb(x,y-1740*e,z,e,homem,t=M.T,**k)
-# ---- câmeras de segurança: a mesma cena enche a tela e passa nos monitores
-def c_elev(q,T,quem=1):
-    elev(q,T,dentro=(lambda q:vh(q,-380,1330,costas=True,gira=2*math.sin(T*.7))) if quem==1 else (lambda q:vh(q,-330,1130,gira=9,yaw=.3)) if quem==2 else None)
-def c_gar(q,T,quem=1): garagem(q,T,(1,.4+.6*(math.sin(T*31)>-.2),1),(lambda q:vh(q,150,3500)) if quem else None)
-def c_esc(q,T,quem=1): escada(q,T,1.,(lambda q:vh(q,80,3900,-7*175,gira=-7)) if quem else None)
-def c_cor(q,T,quem=1): corredorP(q,T,(1,1,.3+.7*(math.sin(T*27)>0),1,1,1),(lambda q:vh(q,40,2600)) if quem else None)
-def c_guar(q,T,quem=1,u=0.):
-    """a guarita vista de trás do Caio: a gravação que o síndico mostra"""
-    monitores(q,T,('elevV','garV','escV','corV'),1.,z=1900);q.bb(-330,-1400,1150,1.,sentadoC,T=T)
-    if quem: q.bb(360,-1850+20*math.sin(T*.8),820,1.,homem,t=T,costas=True,cabF=u>.5,cx=-120,gira=-17 if u<=.5 else 12,sorri=1.,pernas=False,maos=[(-250,560,24,1.),None])
-CAMS=dict(elev1=(lambda q,T:c_elev(q,T,1),(620,-2330,60,24,27,-4,640),2000),elev2=(lambda q,T:c_elev(q,T,2),(620,-2330,60,24,27,-4,640),2000),elevV=(lambda q,T:c_elev(q,T,0),(620,-2330,60,24,27,-4,640),2000),
- gar1=(lambda q,T:c_gar(q,T,1),(-900,-2300,-300,-13,9,3,700),3500),garV=(lambda q,T:c_gar(q,T,0),(-900,-2300,-300,-13,9,3,700),3500),esc1=(lambda q,T:c_esc(q,T,1),(300,-1400,-200,3,-11,-3,700),3500),escV=(lambda q,T:c_esc(q,T,0),(300,-1400,-200,3,-11,-3,700),3500),
- cor1=(lambda q,T:c_cor(q,T,1),(500,-2300,-300,8,12,-3,700),3000),corV=(lambda q,T:c_cor(q,T,0),(500,-2300,-300,8,12,-3,700),3000))
-def L3(t,d,T,a,b,foco,**k): P_=voa(t,d,a,b);return livreK(t,d,P_,P_,T,foco=foco,vai=0.,**k)
-def cctv(t,d,T,n,zoom=1.06,falha=0.,**p):
-    fn,P,fo=CAMS[n];P=list(P);P[6]*=1.12*(1+(zoom-1)*t/d);P[3]+=1.6*math.sin(T*.6);q=livreK(t,d,P,P,T,foco=fo,vai=0.);return q,lambda q:fn(q,T),dict(cctv=1.,falha=falha)|p
-BLU=lambda g=1.:[((-300,-1650,250),'#a0c8ff',.70*g,1700)]
-def TL(T,a=1.,cor='#8ad0ff',dem=0.):
-    """monitores refletidos no olho"""
-    f=.8+.2*math.sin(T*23);return [(cor,.42*a*f,-7,-9,3.4,2.6),(cor,.34*a*f,1,-9,3.2,2.6),(cor,.30*a*f,-7,-2,3.4,2.6)]
-MAO=dict(maos=((-260,430,0),(270,435,0)),zm=(360,360),abre=(0,0),ach=1.,cot=(.9,.7,-.1))
-def ele(q,t,T,x=0,z=1650,**A): return vig(q,t,T,x,z,k=CAIO,**(dict(clip=('40_10',300),mov=.6,refl=TL(T))|MAO|A))
-def ch(q,x=0,z=1950): q.bb(x,-60,z,1.,cadeiraP)
-# ---- gancho
-def a1(t,d,T): return cctv(t,d,T,'elev1',1.30,falha=max(pul(t,0.,6),.9*pul(t,.95,9)))
-def a2(t,d,T):   # sai da tela: ele vigia quatro monitores
-    q=L3(t,d,T,(330,-1600,820,0,0,-3,1150),(120,-1640,-260,0,1,3,900),1700,trem=.05,lzs=[((900,-2300,700),'#ffc880',.5,2600)]);return q,lambda q:(monitores(q,T,('garV','escV','corV','elev1'),falha=(0,0,0,.5*pul((T*1.1)%1.6,.1,9))),q.bb(-120,-1330,800,1.,sentadoC,T=T)),{}
-def a3(t,d,T):   # o rosto na luz dos monitores
-    q=L3(t,d,T,(-380,-1640,-50,-7,1,5,950),(-60,-1580,560,0,0,-3,1350),1500,trem=.05,lzs=BLU());g=ele(q,t,T,ab=.9*pis(t,.7),medo=.35,ox=.25+.12*sac(t,3,.6),oy=.1);return q,lambda q:guarita(q,T,g,atras=ch,lamp=.55),{}
-def lanterna(q,at,T,alvo):
-    o=at.P[corpo.RH];X,Y,Z=q.cam.p(o);A,B_,C_=q.cam.p(alvo);q.lz((alvo[0]*.8,alvo[1]-200,alvo[2]-500),'#fff0c0',1.1,1500)
-    M.z=Z+500;M.lift=0.;M.aux or emite(q.c,lambda c:(c.drawPath(pol([(X-10,Y),(X+10,Y),(A+150,B_+60),(A-150,B_-60)]),skia.Paint(AntiAlias=True,BlendMode=KP,Shader=skia.GradientShader.MakeLinear([(X,Y),(A,B_)],[C('#ffe8b0',.42),C('#ffe8b0',.03)]))),_r(c,X,Y,60,'#fff0c0',.7)),(0,0,1080,1920))
-def a4(t,d,T):   # vai até lá com a lanterna
-    pz=500+1150*(t+.2);q=L3(t,d,T,(620,-900,-650,14,-7,-7,780),(-300,-1500,200,-4,-1,3,900),2300,lzs=[((-500,-2300,900),'#d8f4ff',.45,2400)]);at,f=anda(q,T,t,'08_04',30,210,60,pz,CAIO,costas=True,ls=[((0,-2700,1700),.6)])
-    al=(640*math.sin(T*3.1+1.2),-1000+200*math.sin(T*2.3),pz+2300);return q,lambda q:(lanterna(q,at,T,al),corredorP(q,T,(1,1,.3+.7*(math.sin(T*33)>-.3),1,1,.5),lambda q:f())),{}
-def a5(t,d,T):   # a porta abre: só o reflexo dele
-    a=sm(.10,.62,t);q=L3(t,d,T,(260,-1500,-250,4,0,5,820),(0,-1530,1150,0,0,-3,980),3900,trem=.06);b=1. if (T*7)%3>.35 else .35
-    def rf(q): q.bb(-120,-1500,6250,1.,lambda c:elenco.pessoa(c,T,CAIO,ab=1.,medo=.5,ox=.1,refl=[('#e8f8ff',.6,-5,-7,4,3)]))
-    return q,lambda q:hall(q,T,a,reflexo_=rf,le=b),{}
-# ---- a portaria
-def b1(t,d,T):
-    q=L3(t,d,T,(1500,-3600,-900,13,4,8,760),(-500,-1700,600,0,-3,-3,900),4700,trem=.05,lzs=[((-1500,-2600,2600),'#a8c8ff',.7,3800)]);return q,lambda q:fachadaP(q,T),{}
-def b2(t,d,T):   # senta e olha
-    s=sm(0,.55,t);q=L3(t,d,T,(650,-1900,-150,11,4,-6,820),(100,-1620,250,1,0,4,1000),1650,trem=.05,lzs=BLU(.9));g=ele(q,t,T,x=-260*(1-s),y=-1500-200*(1-s),ab=.9,ox=.1,oy=.15,medo=.1+.3*sm(.7,1.,t));return q,lambda q:guarita(q,T,g,atras=ch,lamp=.55),{}
-def b3(t,d,T):   # mergulha no monitor
-    q=L3(t,d,T,(-200,-1850,-100,-6,3,7,950),(370,-1560,640,0,0,-2,1250),1700,trem=.06);return q,lambda q:monitores(q,T,('garV','escV','corV','elev1'),falha=(0,0,0,.9*pul(t,d-.25,2)*(t>d-.25))),{}
-def b4(t,d,T): return cctv(t,d,T,'elev2' if t>.16 else 'elev1',1.75,falha=max(1.*pul(t,.0,5),.6*pul(t,.75,8)))
-def e1(t,d,T):   # sussurro, muito perto
-    q=L3(t,d,T,(-70,-1545,650,-1,0,-6,1550),(0,-1540,840,0,0,3,1900),1250,trem=.18,lzs=[((-300,-1650,500),'#a8ccff',.85,1500),((420,-1250,700),'#ff7a50',.35,1200)]);g=ele(q,t,T,ab=1.,medo=1.,ox=.06*sac(t,6,.3),oy=.05,suor=1.,boca=BL(T,'s0')*1.1,refl=TL(T,1.2));return q,lambda q:guarita(q,T,g,atras=ch,mesa=False),{}
-# ---- ele anda pelo prédio
-def c0(t,d,T): return cctv(t,d,T,'elevV',1.15,falha=max(pul(t,0,5),1.*pul(t,d*.6,7)*(t>d*.6)))
-def c1(t,d,T):   # garagem: some e aparece mais perto
-    k=int(min(1.99,t/(d*.55)));b=1-.95*(abs(t-d*.55)<.10);q=L3(t,d,T,(1100,-700,-500,14,-8,8,800),(-500,-1350,100,-6,-2,-4,880),3300);return q,lambda q:garagem(q,T,(b,b*(.5+.5*(math.sin(T*31)>-.3)),b),lambda q:vh(q,250,(5600,3000)[k],gira=(0,8)[k])),dict(flash=.0)
-def c2(t,d,T):
-    q=L3(t,d,T,(-420,-700,-700,-7,-13,-9,780),(300,-1300,0,3,-13,4,900),3600);b=1. if (T*9)%4>.5 else .25;return q,lambda q:escada(q,T,b,lambda q:vh(q,60+40*math.sin(T*1.2),3900-300*(t/d),-(7-t/d)*175,gira=-14*math.sin(T*1.5),maos=[(-820+20,480,20,1.),None])),{}
-def c3(t,d,T):   # as lâmpadas apagam uma a uma e ele chega com o escuro
-    n=max(0,min(5,int(5*(t/d)**1.15+.2)));lz_=tuple(1. if i<5-n else 0. for i in range(6));zz=(6200,5000,3900,2800,1900,1500)[n];q=L3(t,d,T,(-420,-1750,-300,-6,2,6,800),(60,-1600,-150,0,0,-3,960),2500,trem=.10+.1*n,lzs=[((-500,-1900,500),'#6a94ff',.16*n,3000),((600,-900,900),'#ff4a30',.10*n,2200)]);return q,lambda q:corredorP(q,T,lz_,lambda q:vh(q,30*(-1)**n,zz,sil=.12,gira=6*(-1)**n)),{}
-def chave_(c,T,g):
-    A,S,_,_=elenco._P[3];ro=EST[13][3]
-    forma(c,ret(-120,-300,120,330),'#c8a050',[(ret(30,-310,140,340),'#6a4a34')],1,8,20);forma(c,oval(0,-120,64,64),'#8a94a4',[(oval(20,-104,54,54),'#4a5266')],1,6,0);c.save();c.translate(0,-120);c.rotate(g);forma(c,ret(-12,-14,12,120),'#d8dce4',(),1,4,2);forma(c,oval(0,150,56,50),'#e0b850',[(oval(16,160,46,40),'#7a5430')],1,5,0)
-    P,U,d_,n,w_,p,som=corpo.anat(((620,820),(330,560),(70,250)),corpo.BRACO,(2.3,2.1,1.8),1);forma(c,p,ro,[(som,mistura(ro,'#1a1440',.55))],1,6,0);forma(c,corpo.une(cur([(20,210),(130,190),(190,290),(150,390),(50,380),(-10,300)]),*corpo.dedo_([(120,220),(50,160),(-30,150)],[58,54,42])),A,[(cur([(90,180),(230,180),(230,420),(110,420)]),S)],1,6,0);[forma(c,corpo.une(*corpo.dedo_([(130,250+j*44),(40,236+j*44),(-24,250+j*40),(6,280+j*36)],[50,48,42,34])),A,[(pol([(-40,266+j*44),(140,270+j*44),(140,300+j*44),(-40,296+j*44)]),S)],1,4,0) for j in range(3)];c.restore()
-def c4(t,d,T):   # tranca
-    q=L3(t,d,T,(350,-1250,150,9,5,-9,950),(60,-1130,520,1,2,4,1300),1500,trem=.35,lzs=[((-500,-1700,600),'#7ac8ff',1.1,2000),((500,-900,700),'#ffb060',.5,1500)]);g=-95*sm(.18,.42,t)+4*noi(T*9,3);return q,lambda q:(setattr(q,'amb',(.08,.09,.14)),q.plano(None,(-2000,-3000,1560),(1,0,0),(0,1,0),4000,3000,1,'#6a4634'),[q.plano(None,(x,-3000,1552),(1,0,0),(0,1,0),18,3000,1,'#3c2420') for x in(-700,-280,420,900)],q.bb(0,-1100,1540,1.,chave_,T=T,g=g)),{}
-def c5(t,d,T):   # some de todas; as telas morrem uma a uma
-    q=L3(t,d,T,(-260,-1900,-300,-5,2,-6,850),(0,-1830,150,0,1,3,980),1700,trem=.08);O=(1.,1.25,1.5,d-.42);N=('garV','escV','corV','elevV');C_=tuple(None if t>o+.28 else 'x' if t>o else n for o,n in zip(O,N));return q,lambda q:(monitores(q,T,C_,falha=tuple(.8*max(0,1-abs(t-o+.1)/.12) for o in O)),q.bb(-120,-1330,800,1.,sentadoC,T=T,g=4*math.sin(t*5))),{}
-def c6(t,d,T):   # tela preta: só o reflexo dele
-    r=sm(.2,d,t);q=L3(t,d,T,(0,-1600,300,0,0,-2,950),(0,-1590,560,0,0,1,1050),1600,trem=.05,lzs=[((-600,-2300,500),'#8ab8ff',.8,2600)])
-    def rf(c): c.save();c.translate(0,40);c.scale(.78+.12*r,.78+.12*r);c.drawPath(ret(-900,-900,900,900),_t('#0c1c30',a=.8));q_=M.aux;c.saveLayerAlpha(None,150);forma(c,cur([(-80,180),(-300,300),(-340,700),(340,700),(300,300),(80,180)]),'#a87420',(),1,5,0);elenco.cabecaG(c,T,CAIO,ab=1.*pis(t,.5),medo=.7,ox=.1*sac(t,3,.4),suor=.4);c.restore();c.restore()
-    return q,lambda q:(monitores(q,T,(None,)*4,0.),q.bb(0,-1590,1500,1.45,tela,T=T,dentro=rf)),{}
-def lunge(q,t,T,x,y0,z0,dz,e=1.,g=7.,**k):
-    u=1-math.exp(-t*16);q.bb(x+16*math.sin(t*55),y0+60*u,z0-dz*u,e,homem,t=T,**(dict(boca=.35+.75*u,gira=g*math.sin(t*35),treme=1.7,maos=[(-400,250,-158,1.25),(400,220,158,1.25)])|k))
-def s1(t,d,T):   # SUSTO 1: o rosto dele em todas as telas
-    f=pul(t,.04,9);b=int(T*30)%3>0;q=livreK(t,d,(0,-1600,300,0,0,-9,900),(0,-1600,420,0,0,8,1050),T,foco=800,trem=1.,vai=.8,lzs=[((-500,-2100,200),'#dff0ff',1.25*(.45+.55*b),2000),((500,-1000,300),'#4a90ff',.8,1600)]);return q,lambda q:(monitores(q,T,('x',)*4),lunge(q,t,T,0,-1840,1450,470)),dict(cromo=.34,flash=.8*f,cctv=.16,falha=.3)
-# ---- de manhã
-def d1(t,d,T):
-    q=L3(t,d,T,(-900,-2100,-200,-15,6,8,780),(150,-1600,200,2,0,-3,950),1700,lzs=[((-500,-2100,300),'#fff0d8',.22,2400)]);g=ele(q,t,T,x=430,z=1900,maos=None,ab=.75*pis(t,.8),medo=.35,ox=-.5,y=-1540,yaw=-.4);h=vig(q,t,T,-330,1650,k=SIND,y=-1500,clip=('40_10',2420),mov=.6,ab=.8,oy=.35,ox=.15,yaw=.12,maos=None);return q,lambda q:(guarita(q,T,lambda:(g(),h()),dia=1.,azul=.35),feixe(q,760,1100,-100,500,1700,'#ffe8b0',.16)),{}
-def d2(t,d,T):   # o síndico empalidece
-    q=L3(t,d,T,(-620,-1600,250,-9,1,-6,1050),(-360,-1530,600,-1,0,3,1350),1250,trem=.05,lzs=[((-600,-1900,500),'#fff0d8',.22,1900),((-300,-1400,500),'#6ac0ff',.25,1400)]);v=sm(.35,.7,t);h=vig(q,t,T,-330,1650,k=SIND,y=-1500,clip=('40_10',2420),mov=.6,ab=.7+.3*v,oy=.3-.3*v,ox=.1+.75*sm(d*.7,d*.7+.08,t),medo=.8*v,suor=.3*v,boca=.18*v,refl=TL(T,.8),maos=None);return q,lambda q:guarita(q,T,h,dia=1.,azul=.4),{}
-def d3(t,d,T):   # a gravação: ele estava atrás da cadeira
-    v=1. if t>TV-CENA_D3 else 0.;P=voa(t,d,(700,-2500,-900,13,14,-4,760),(420,-2150,-420,8,9,-2,1000));q=livreK(t,d,P,P,T,foco=1000,vai=0.,lzs=[((900,-2500,-100),'#a8c8ff',1.25,3600),((-900,-2300,200),'#8ab8ff',.9,2600)]);return q,lambda q:c_guar(q,T,1,v),dict(cctv=1.,falha=max(pul(t,0,6),.7*pul(t,1.2,8)*(t>1.2),1.*pul(t,TV-CENA_D3-.04,8)*(t>TV-CENA_D3-.04)))
-def d4(t,d,T):   # Caio entende; a luz cai
-    l=1. if t<AP-CENA_D4 else 0.;b=(l if t<AP-CENA_D4-.35 else l*(int(T*22)%2));q=L3(t,d,T,(60,-1560,350,1,0,3,1050),(0,-1545,560,0,0,-1,1150),1650,trem=.06,lzs=[((-400,-1900,600),'#fff0d8',.55*b,2000),((-300,-1650,350),'#6ac0ff',.55*(1-b)+.15,1700)]);u=t-(AP-CENA_D4);g=ele(q,t,T,ab=1.,medo=.6+.4*sm(.1,.4,t),oy=.0,ox=.9*sm(u-.0,u+.0,0) if False else (.85 if u>.42 else 0.),suor=1.,maos=None,refl=TL(T,.9));return q,lambda q:guarita(q,T,g,atras=lambda q:(ch(q),u>.18 and vh(q,-330,2250,sil=.62,gira=10,olho=.9)),dia=b,azul=.35+.3*(1-b)),{}
-def s2(t,d,T):   # SUSTO 2
-    f=pul(t,.04,9);b=int(T*30)%4>0;q=livreK(t,d,(0,-1650,200,0,0,9,950),(0,-1610,290,0,0,-8,1150),T,foco=520,trem=1.1,vai=.8,lzs=[((-500,-2200,150),'#e8f0ff',1.35*(.4+.6*b),2100),((500,-1100,250),'#ff5a30',.8,1500)]);return q,lambda q:(guarita(q,T,None,dia=0.,azul=.3,mesa=False),lunge(q,t,T,0,-1985,1300,600,g=9.,boca=.45+.75*(1-math.exp(-t*15)),maos=[(-430,200,-160,1.5),(430,180,160,1.5)])),dict(cromo=.4,flash=.8*f,fade=sm(.86,.98,t))
+CAIO=13
+
+LQ=[((0,-2300,-500),'#8aa8ff',.38,3600)]
+RQ=lambda T,a=1.:[('#a8d0ff',.30*a,-7,-9,6,6),('#ff9a60',.40*a,9,3,3,4)]
+MAO=dict(maos=((-250,470,0),(260,470,0)),zm=(300,300),abre=(0,0),ach=1.,cot=(.9,.7,-.1))
+def dorme(q,T,ab=0.,**k): r=math.sin(T*1.5);return lambda:q.bb(-20,-905-5*r,2230,.86,lambda c:(c.rotate(7+1.5*r),elenco.cabecaG(c,T,CAIO,**(dict(ab=ab,boca=.10+.06*r)|k))))
+def senta(q,t,T,x=20,z=2080,y=-1330,**A): return vig(q,t,T,x,z,k=CAIO,y=y,**(dict(clip=('40_10',300),mov=.6,refl=RQ(T))|MAO|A))
+def largo(t,d,T,a,b,trem=.05,**k): return L3(t,d,T,a,b,k.pop('foco',2300),trem=trem,lzs=LQ,dof=.8,**k)
+# ---- "Tem alguém escondido neste quarto"
+A0=(120,-1640,-1000,2,1,0,860)
+def a1(t,d,T):
+    q=largo(t,d,T,A0,(90,-1600,-740,1,1,-1.5,880));return q,lambda q:(quartoC(q,T,dorme(q,T)),cort(q,T,L=2760.)),dict(vol=1.15)
+def a2(t,d,T):   # ele dorme
+    q=L3(t,d,T,(330,-1290,1180,9,8,5,900),(130,-1180,1430,4,7,-3,1000),1000,trem=.04,lzs=[((-300,-1500,1300),'#9ac0ff',.55,1700)]);return q,lambda q:quartoC(q,T,dorme(q,T)),dict(vol=.9)
+def a3(t,d,T):   # passeio pelo quarto: quem assiste procura
+    q=largo(t,d,T,(-420,-1500,-250,-24,2,4,820),(160,-1560,-180,14,1,-4,860));return q,lambda q:(quartoC(q,T,dorme(q,T)),cort(q,T,L=2760.)),dict(vol=1.1)
+def a4(t,d,T):   # devagar, de novo aberto; a "cortina" balança sozinha
+    q=largo(t,d,T,(260,-1240,-520,7,-4,-5,840),(-60,-1420,-560,-1,-2,3,860));return q,lambda q:(quartoC(q,T,dorme(q,T)),cort(q,T,L=2760.)),dict(vol=1.15)
+# ---- embaixo da cama
+def b1(t,d,T):   # mergulha até o chão
+    u=sm(0,.75,t/d);a=(60,-1300,-150,0,8,0,900);b=(60,-250,-120,0,1,4,980);P_=tuple(x+(y-x)*u for x,y in zip(a,b));q=livreK(t,d,P_,P_,T,foco=1500,vai=0.,lzs=LQ,trem=.05);return q,lambda q:quartoC(q,T,dorme(q,T)),{}
+def b2(t,d,T):   # nada; só o escuro
+    q=L3(t,d,T,(-330,-205,120,-10,-1,5,820),(260,-190,330,9,-1,-5,900),1500,trem=.06,lzs=[((60,-300,200),'#a8c0ff',.55,1900)]);return q,lambda q:debaixo(q,T),dict(vol=0.,sup=0.)
+def b3(t,d,T):   # os olhos do gato e o pulo
+    ab=sm(.0,.05,t-.10);u=max(0,t-.38);z=2300-1760*(1-math.exp(-u*7.5));y=-170-60*math.sin(min(1,u*2.2)*math.pi/2);q=livreK(t,d,(20,-195,240,0,-1,-3,900),(20,-215,200,0,-1,3,900),T,foco=1700 if u<=0 else 700,trem=.05+.6*(u>0)*math.exp(-u*3),lzs=[((40,-120,100),'#a8c0ff',.5+.2*(u>0),1900)]);return q,lambda q:debaixo(q,T,lambda:q.bb(30+20*math.sin(T*30)*(u>0),y,z,.95,gato,T=T,boca=min(1,u*9),olho=ab),frente=z<830),dict(vol=0.,sup=0.,flash=.35*pul(t,.38,14)*(t>.38),cromo=.25*(u>0))
+# ---- atrás da porta
+def c1(t,d,T):   # a porta fecha sozinha e mostra o que tem atrás: só o roupão
+    an=2.75-2.25*sm(.08,.62,t/d);q=L3(t,d,T,(-700,-1500,900,18,0,-5,860),(-1050,-1520,1080,20,0,3,900),1700,trem=.05,lzs=[((-1500,-2100,1500),'#a8c8ff',.95,2300)]);return q,lambda q:quartoC(q,T,dorme(q,T),porta=an),dict(vol=.6)
+# ---- o guarda-roupa
+def c2(t,d,T):   # aberto do nada: a porta termina de abrir
+    q=L3(t,d,T,(200,-1500,200,-13,1,5,850),(640,-1480,820,-17,1,-3,930),2000,trem=.05,lzs=[((900,-1900,1300),'#a8c0ff',.8,2400)]);return q,lambda q:quartoC(q,T,dorme(q,T),gav=.25+.75*sm(0,.8,t/d)),dict(vol=.8)
+def c3(t,d,T):   # compara: aberto, com a cortina na beirada
+    q=largo(t,d,T,(90,-1600,-740,1,1,-1.5,880),(120,-1640,-420,-3,1,2,900));return q,lambda q:(quartoC(q,T,dorme(q,T),gav=1.),cort(q,T,L=2760.)),dict(vol=1.15,flash=.16*pul(t,.02,10))
+def c4(t,d,T):   # entra no escuro dele: cabides
+    q=L3(t,d,T,(1150,-1600,1300,-7,0,-6,900),(1330,-1520,1760,-3,1,4,960),1100,trem=.08,lzs=[((1200,-1900,1500),'#a8c0ff',.95,1700)]);return q,lambda q:quartoC(q,T,None,gav=1.),dict(vol=.5)
+# ---- o Caio acorda
+def d1(t,d,T):   # abre os olhos de uma vez
+    ab=0. if t<.22 else 1.;m=min(1,max(0,t-.22)*9);q=L3(t,d,T,(60,-1130,1560,2,6,7,1150),(10,-1090,1690,0,6,3,1250),640,trem=.05+.3*(t>.22)*math.exp(-(t-.22)*5),lzs=[((-200,-1400,1500),'#a8c8ff',.75,1500)]);return q,lambda q:quartoC(q,T,dorme(q,T,ab=ab,medo=.75*m,refl=RQ(T),suor=m),gav=1.),dict(vol=.7)
+def d2(t,d,T):   # senta e encara a câmera
+    u=sm(0,.5,t);q=L3(t,d,T,(200,-1500,350,3,1,-4,880),(60,-1430,860,1,1,2,980),1500,trem=.05,lzs=[((-300,-1800,1000),'#a8c8ff',.75,2100)]);g=senta(q,t,T,y=-1000-330*u,ab=pis(t,.9),medo=.6,suor=1.,yaw=.03*noi(T,3),pit=.02);return q,lambda q:quartoC(q,T,g,gav=1.,ac=u),dict(vol=.9)
+def d3(t,d,T):   # corte nos olhos: eles sobem e vão para o lado
+    v=sm(.30,.42,t);q=L3(t,d,T,(20,-1370,1390,0,0,3,1500),(20,-1375,1470,0,0,-3,1650),640,trem=.05,lzs=[((-250,-1700,1500),'#b0ccff',.85,1500)]);g=senta(q,t,T,ab=1.,medo=.75+.2*v,suor=1.,ox=-.85*v,oy=-.75*v,yaw=-.10*v);return q,lambda q:quartoC(q,T,g,gav=1.,ac=1.,l=.8),dict(vol=.15,halo=.5,sup=.4)
+def d4(t,d,T):   # dentro do olho: o reflexo
+    v=sm(.0,.10,t);k=1-math.exp(-t*2.2);q=livreK(t,d,(0,0,0,0,0,-4,1100),(0,0,0,0,0,4,1100),T,foco=1000,dof=0.,trem=.03);q.amb=(1.,1.,1.);q.expo=.82
+    def f(q): q.bb(0+60*k,40+20*k,1000-330*k,1.,olhao,T=T,ab=1.+.05*math.sin(T*9),ox=-.12*v,oy=-.12*v,pup=1.15-.45*sm(.1,.5,t),med=1.)
+    return q,f,dict(vol=0.,sup=0.)
+# ---- a cortina
+def e1(t,d,T):   # a câmera vira para o lado, sem pressa
+    u=sm(.05,.75,t/d);q=livreK(t,d,(90+90*u,-1560,-900,-2+34*u,1,-3*u,860),(90+90*u,-1560,-900,-2+34*u,1,-3*u,860),T,foco=1250,vai=0.,trem=.05,lzs=LQ+[((300,-1500,-500),'#a8b8ff',.9,2000),((-1300,-1900,700),'#ff8ab0',.5,2200)]);return q,lambda q:(quartoC(q,T,None,gav=1.,ac=1.),cort(q,T,L=2760.)),dict(vol=1.1)
+def e2(t,d,T):   # sobe pelo cabelo até o teto
+    u=sm(.0,.80,t/d);x0,z0=60,-760;q=livreK(t,d,(x0,-560-1250*u,z0,33,5-13*u,3-6*u,980),(x0,-560-1250*u,z0+90,33,5-13*u,3-6*u,1040),T,foco=1080,vai=0.,trem=.07,lzs=[((200,-1300,-500),'#a8b8ff',1.,1900),((-1200,-2300,500),'#ff7aa0',.55,2000)]);return q,lambda q:(quartoC(q,T,None,gav=1.,ac=1.,acesa=.5),dela(q,T,y=-1980,sil=.62-.62*sm(.45,.95,t/d),olho=sm(.62,.80,t/d),ab=.05 if t<d*.62 else 1.,L=1830,ox=.2,oy=-.2)),dict(vol=.8)
+def e3(t,d,T):   # perto: a cabeça de ponta-cabeça olha para quem assiste; silêncio
+    u=sm(.25,.95,t/d);q=L3(t,d,T,(-120,-2030,-620,32,0,2,1200),(-150,-2030,-560,32,0,-2,1330),700,trem=.03,lzs=[((100,-1700,-500),'#c0ccff',1.05,1500),((-1100,-2300,400),'#ff6a90',.6,1700)]);return q,lambda q:(quartoC(q,T,None,gav=1.,acesa=.15,lav=.2,l=.7),dela(q,T,y=-1980,olho=1.,L=1500,gira=0+16*u+2*noi(T*3,5)*u,ox=.15,oy=-.1)),dict(vol=.4)
+def s1(t,d,T):   # o susto: ela desvira a cabeça no ar e vem
+    f=pul(t,.035,9);u=1-math.exp(-t*15);b=int(T*30)%4>0;rg=180*(1-min(1,t/.13));q=livreK(t,d,(0,-1600,0,0,0,9,950),(0,-1590,60,0,0,-8,1120),T,foco=560,trem=1.1,vai=.8,lzs=[((-500,-2100,-80),'#dfe8ff',.72*(.45+.55*b),2100),((560,-1100,60),'#ff4a40',.55,1500)])
+    def m(q): quartoC(q,T,None,gav=1.,l=.5,acesa=.0,lav=0.);q.bb(16*math.sin(t*55),-1660+30*u,1250-610*u,1.,ela,rot=rg+7*math.sin(t*36),t=T,boca=.25+.75*u,olho=1.,L=900,cai=1. if t>.09 else 0.,treme=1.6,oy=.1,braco=((( -330,760),(-560,420),(-400,40)),((330,760),(560,440),(420,60))))
+    return q,m,dict(cromo=.4,flash=.8*f,fade=sm(.90,1.0,t),vol=0.,sup=0.,halo=1.2)
+def f1(t,d,T):   # volta ao primeiro quadro: agora sem a "cortina"
+    q=largo(t,d,T,(120,-1640,-1010,2,1,0,860),A0);return q,lambda q:quartoC(q,T,None,gav=1.),dict(vol=1.15,fade=.9*pul(t,0,9))
 def preto(t,d,T): pass
 def preto1(t,d,T): pass
 import re
 _ix=lambda n,p,k=0:[i for i,x in enumerate(W_[K_[n]]) if re.sub(r'[^\wà-ú]','',x[0].lower())==p][k]
 ww=lambda n,p,x=-.05,k=0:w(n,_ix(n,p,k))+x
 v0=lambda n,x=0.:VOZ[K_[n]]+x
-ntel=ww('n2','telas',.0);S0=VOZ['n2_1']+DUR['n2_1'];SUS1=round(S0+1.75,3);PR1=SUS1+.95
-CENA_D3=ww('n3','que',-.08);TV=FALA_FIM+.02;CENA_D4=FALA_FIM+.75;AP=CENA_D4+1.05;SUS2=round(AP+.98,3);FIM=SUS2+1.30
-CENAS=[(0,a1),(ww('n0','de',-.10),a2),(ww('n0','faz',-.08),a3),(ww('n0','eu',-.15),a4),(ww('n0','e',-.10),a5),
- (v0('n1',-.15),b1),(ww('n1','quando',-.10),b2),(ww('n1','ele',-.10),b3),(ww('n1','só',-.05),b4),(v0('s0',-.12),e1),
- (v0('n2',-.15),c0),(ww('n2','garagem',-.18),c1),(ww('n2','escada',-.14),c2),(ww('n2','corredor',-.20),c3),(ww('n2','eu',-.10),c4),(ww('n2','e',-.06,1),c5),(S0+.05,c6),(SUS1,s1),(PR1,preto1),
- (v0('n3',-.30),d1),(ww('n3','e',-.10),d2),(CENA_D3,d3),(CENA_D4,d4),(SUS2,s2),(SUS2+1.0,preto)]
+fv=lambda n:VOZ[K_[n]]+DUR[K_[n]]
+GT=fv('n1')-.05                   # corta para os olhos do gato
+SUS1=round(FALA_FIM+.62,3);FIM=SUS1+1.02+1.05;AB=ww('n4','esse',-.12)
+CENAS=[(0,a1),(ww('n0','o',-.08),a2),(ww('n0','e',-.10),a3),(ww('n0','fim',-.45),a4),(v0('n1',-.16),b1),(v0('n1',.75),b2),(GT,b3),(v0('n2',-.10),c1),(ww('n2','só'),c2),(ww('n2','quando',-.10),c3),(ww('n2','vídeo',-.12),c4),(v0('n3',-.10),d1),(ww('n3','está',-.12),d2),(ww('n3','mas',-.08),d3),(ww('n3','que',-.10),d4),(v0('n4',-.30),e1),(AB,e2),(FALA_FIM-.02,e3),(SUS1,s1),(SUS1+1.02,f1)]
 ENT={}
-for _i,(_,_f) in enumerate(CENAS[1:]): ENT[_f.__name__]=('zoom','dir','abre','esq','baixo','gira','zoom','cima','dir')[_i%9]
-for _k in 'b4 e1 c0 c5 c6 s1 preto1 d1 d3 d4 s2 preto'.split(): ENT[_k]='seco'
-GOLPE=[(w(n,_ix(n,p)),f) for n,p,f in(('n0','homem',.08),('n0','parede',.08),('n0','minutos',.06),('n0','duas',.06),('n0','vazio',.10),('n1','noite',.06),('n1','virado',.12),('s0','ser',.08),('n2','garagem',.10),('n2','escada',.10),('n2','lado',.10),('n2','tranquei',.08),('n2','sumiu',.08),('n3','gravação',.07),('n3','quem',.06),('n3','noite',.10),('n3','cadeira',.10))]+[(TV,.16),(AP,.08)]
-_bar={}
-def filtro(I,k,f,falha):
-    """câmera de segurança: lente curva, cor lavada em azul-verde, linhas, faixa e falha de sinal"""
-    h_,w_=I.shape[:2]
-    if (h_,w_) not in _bar: y,x=np.mgrid[0:h_,0:w_].astype(np.float32);u=x/w_*2-1;v=y/h_*2-1;r=u*u+v*v*.8;e=.90+.075*r;_bar[(h_,w_)]=((u*e+1)*w_/2,(v*e+1)*h_/2,np.clip(1.12-.30*r,.2,1.)[...,None])
-    mx,my,vg=_bar[(h_,w_)];r=np.random.default_rng(k*7+1);e=h_/2560
-    if falha>.02:   # linhas que escapam
-        dx=np.zeros(h_,np.float32)
-        for _ in range(int(3+9*falha)): a=int(r.integers(0,h_));dx[a:a+int(r.integers(20,190)*e)]=r.uniform(-1,1)*260*e*falha
-        mx=mx+dx[:,None]
-    J=cv2.remap(I,mx.astype(np.float32),my.astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT).astype(np.float32);g=J.mean(2,keepdims=True);J=(J*.46+g*.54*np.array([1.16,1.06,.80],np.float32));l=(np.arange(h_)/(3.2*e*2))%2<1;J*=np.where(l,1.05,.83).astype(np.float32)[:,None,None];y0=int((k*.0045%1.2-.1)*h_);J[max(0,y0):max(0,y0+int(150*e))]*=1.16
-    n=cv2.resize(r.normal(0,1,(h_//5,w_//5)).astype(np.float32),(w_,h_),interpolation=cv2.INTER_NEAREST)[...,None];J=J*vg+n*(5+34*falha)
-    if falha>.25: a=int(r.integers(0,h_));b=int(260*e*falha);J[a:a+b]=J[a:a+b]*.5+r.normal(0,1,(J[a:a+b].shape[0],1,1)).astype(np.float32)*50+90
-    J=np.clip(J*1.10,0,255);J=J if f>=1 else J*f+I*(1-f);J=J.astype(np.uint8)
-    if f>=1 and (k//30)%2==0: cv2.circle(J,(int(w_*.12),int(h_*.085)),int(15*e*1.4),(48,48,255),-1,cv2.LINE_AA)
-    return J
+for _i,(_,_f) in enumerate(CENAS[1:]): ENT[_f.__name__]=('zoom','dir','abre','baixo','gira','esq','zoom','cima','dir')[_i%9]
+for _k in 'b2 b3 c3 d1 d3 d4 e1 e2 e3 s1 f1'.split(): ENT[_k]='seco'
+GOLPE=[(w(n,_ix(n,p)),f) for n,p,f in(('n0','alguém',.09),('n0','escondido',.07),('n0','caio',.07),('n0','achar',.10),('n1','cama',.08),('n1','ninguém',.06),('n2','porta',.08),('n2','fechado',.10),('n3','acordou',.08),('n3','cá',.08),('n3','você',.10),('n4','cortina',.07))]+[(GT+.38,.12)]
 def cena(T): return max(j for j,s in enumerate(CENAS) if s[0]<=T+1e-6)
+
 def quadro(T,k=0):
     M.T=T;M.sol=None;M.fil='#ffc890';i=cena(T);a,fn=CENAS[i];d=(CENAS[i+1][0] if i+1<len(CENAS) else FIM)-a;t=T-a
-    en=ENT.get(fn.__name__,'seco');sa=ENT.get(CENAS[i+1][1].__name__,'seco') if i+1<len(CENAS) else 'seco';M.corte=(en if i else 'abre',sa);M.lado=1 if i%2 else -1;M.golpe=sum(f*min(1,(T-g)/.05)*math.exp(-(T-g)*4.2) for g,f in GOLPE if T>g)
+    en=ENT.get(fn.__name__,'seco');sa=ENT.get(CENAS[i+1][1].__name__,'seco') if i+1<len(CENAS) else 'seco';M.corte=(en if i else 'seco',sa);M.lado=1 if i%2 else -1;M.golpe=sum(f*min(1,(T-g)/.05)*math.exp(-(T-g)*4.2) for g,f in GOLPE if T>g)
     if fn in(preto,preto1): return np.zeros((HH,WW,3),np.uint8)
-    q,m,p=fn(t,d,T);I=revela(q,m,k);v=lambda e:'zoom' if e in('zoom','abre','gira') else e in('cima','baixo')
-    c0=max(0,1-t/.13)**1.5*(.8 if en!='seco' else 0)*(i>0);c1=max(0,1-(d-t)/.10)**1.6*(.7 if sa!='seco' else 0)
+    ant=None
+    if t>1/FPS:
+        try: M.T=T-1/FPS;ant=fn(t-1/FPS,d,T-1/FPS)[0].cam
+        finally: M.T=T
+    q,m,p=fn(t,d,T);I=revela(q,m,k);vo,su,ha=p.pop('vol',0.),p.pop('sup',None),p.pop('halo',1.);su=.85 if su is None else su;I=brilho.aplica(I,M.D,q.cam,ant,vo*2.3,su,ha*.72,T);v=lambda e:'zoom' if e in('zoom','abre','gira') else e in('cima','baixo')
+    c0=max(0,1-t/.13)**1.5*(.45 if en!='seco' else 0)*(i>0);c1=max(0,1-(d-t)/.10)**1.6*(.40 if sa!='seco' else 0)
     if max(c0,c1)>p.get('chic',0): p['chic']=max(c0,c1);p['vert']=v(en if c0>=c1 else sa)
-    p.setdefault('sat',1.30);cc=p.pop('cctv',0.);fa=p.pop('falha',0.);I=fim(I,k,**p);return filtro(I,k or int(T*60),cc,min(1.,fa)) if cc else I
+    p.setdefault('sat',1.34);p.setdefault('bloom',.8);cc=p.pop('cctv',0.);fa=p.pop('falha',0.);I=fim(I,k,**p);return filtro(I,k or int(T*60),cc,min(1.,fa)) if cc else I
 if __name__=='__main__':
     import traceback
     if sys.argv[1]=='t': print({n:round(v,2) for n,v in VOZ.items()});print([(round(a,2),f.__name__) for a,f in CENAS],round(FIM,2),'curtas',[(f.__name__,round(b[0]-a,2)) for (a,f),b in zip(CENAS,CENAS[1:]) if b[0]-a<.6])
     elif sys.argv[1] in 'vc':
         r=[]
         for x in sys.argv[3:]:
-            if sys.argv[1]=='c': i=[f.__name__ for _,f in CENAS].index(x.split(':')[0]);u=float(x.split(':')[1]) if ':' in x else .55;x=CENAS[i][0]+(CENAS[i+1][0]-CENAS[i][0])*u
+            if sys.argv[1]=='c': i=[f.__name__ for _,f in CENAS].index(x.split(':')[0]);u=float(x.split(':')[1]) if ':' in x else .55;x=CENAS[i][0]+((CENAS+[(FIM,0)])[i+1][0]-CENAS[i][0])*u
             try: r.append(cv2.resize(quadro(float(x)),(360,640),interpolation=cv2.INTER_AREA))
             except Exception: print(x,traceback.format_exc()[-480:]);r.append(np.zeros((640,360,3),np.uint8))
         cv2.imwrite(B+f'k29/{sys.argv[2]}.jpg',np.hstack(r))
-    elif sys.argv[1]=='feed':
-        for n in sys.argv[2:]:
-            fn,P,fo=CAMS[n];R_=[]
-            for j in range(10):
-                T_=2.+j/8;M.T=T_;M.sol=None;M.fil='#ffc890';M.corte=None;M.golpe=0.;P2=(*P[:6],P[6]*.98);q=livreK(.1,1.,P2,P2,T_,foco=fo,vai=0.);I=fim(revela(q,lambda q:fn(q,T_)),0,sat=1.25);h_,w_=I.shape[:2];y0=int(h_*(.30 if n[:3]=='cor' else .24 if n[:3]=='esc' else .28));I=I[y0:y0+int(w_*.75)];I=cv2.resize(I,(480,360),interpolation=cv2.INTER_AREA).astype(np.float32);g=I.mean(2,keepdims=True);R_.append(np.clip((I*.5+g*.5*np.array([1.2,1.08,.8]))*.92+4,0,255).astype(np.uint8))
-            np.save(B+f'k29/feed/{n}.npy',np.array(R_))
     else:
         for i in range(int(sys.argv[1]),int(sys.argv[4]),int(sys.argv[2])):
             o=B+f'k29/{os.environ.get("SAI","f")}/{i:05d}.jpg'

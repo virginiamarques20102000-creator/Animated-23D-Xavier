@@ -1,8 +1,8 @@
-"""som.py — Câmera 4: trilha, banheiro com eco, efeitos e vozes"""
+"""som.py — Tem alguém neste quarto: trilha, banheiro com eco, efeitos e vozes"""
 import numpy as np,subprocess,sys,json,os
 os.environ['S2']='.5'
 sys.path.insert(0,'@RAIZ@/k29');import filme as Fm
-from filme import VOZ,w as pw,K_,FIM,CENAS,ww,SUS1,PR1,SUS2,FALA_FIM,TV,AP,_ix
+from filme import VOZ,w as pw,K_,FIM,CENAS,ww,SUS1,FALA_FIM,GT,AB,_ix
 from math import sin as math_sin
 from scipy.signal import butter,sosfilt,fftconvolve
 from scipy.io import wavfile
@@ -60,9 +60,9 @@ k=int(.2*SR);fala=np.convolve(fala,np.ones(k)/k,'same')
 def mus(p,ss,a,b,g,fi=1.2,fo=1.2,lp=None):
     x=le(S+f'mk_{p}.mp3',2,None,ss,b-a);r=np.sqrt((x**2).mean())+1e-6;x=x*(.10/r);x=np.tanh(x*1.2)/1.2;x=f(x,lp,'lowpass') if lp else x;n=len(x);e=np.minimum(1,np.arange(n)/SR/fi)*np.minimum(1,(n/SR-np.arange(n)/SR)/fo);i=int(a*SR);n=min(n,N-i);M[i:i+n]+=(x*e[:,None]*g)[:n]
 C=C_
-# trilha contínua: uma base só por metade, e camadas que entram por cima sem ela parar
-mus('UnseenHorrors',60,0.,SUS1-.05,.46,.08,.05);mus('LongNoteTwo',60,C['a4'],C['b1']+.8,.26,1.2,1.2);mus('TheDread',30,C['b3']-.3,C['c0']+1.,.40,1.,1.2);mus('NightmareMachine',28,C['c0']-.2,SUS1-.05,.52,1.6,.05);mus('DarkestChild',50,C['c3']-.5,SUS1-.05,.34,1.5,.05)
-mus('TheHouseofLeaves',40,SUS1+.75,SUS2-.05,.44,.6,.05);mus('TheDread',90,C['d2'],SUS2-.05,.42,1.4,.05);mus('LongNoteTwo',150,C['d3'],SUS2-.05,.44,1.,.05)
+# trilha contínua: base inteira do começo ao susto, camadas entrando por cima
+mus('GhostProcessional',30,0.,C['c1']+1.2,.46,.05,1.4);mus('Ossuary6Air',100,0.,C['b1']+1.,.30,.05,1.2);mus('TheDread',30,C['b1']-.6,GT+.3,.40,1.,.3)
+mus('EchoesofTime',30,GT+.4,C['d1']+1.2,.46,.5,1.4);mus('TheDread',90,C['c2']-.4,C['e1']+.8,.40,1.2,1.2);mus('NightmareMachine',28,C['d1']-.2,SUS1-.05,.50,1.6,.05);mus('Anxiety',40,C['d3'],SUS1-.05,.30,1.2,.05)
 def drone(a,b,fq,g):
     q=q_(b-a);x=sum(np.sin(2*np.pi*fq*r*q+3*np.sin(q*.31*r))/r for r in(1,1.498,2.01,2.99));poe(M,x*np.minimum(1,q/2)*np.minimum(1,(b-a-q)/1.),a,g,0,.2)
 def sobe(a,b,g,f0=300,f1=2600):
@@ -114,7 +114,7 @@ def flash(a,g=.4):
     q=q_(1.6);poe(E,f(G.normal(0,1,len(q)),[1500,9000])*np.exp(-q*24),a,g*.8,0,.2);poe(E,s(A1+'switch_01.ogg',.8),a-.02,g,0,.15);poe(E,np.sin(2*np.pi*np.cumsum(2200+5200*(1-np.exp(-q*1.5)))/SR)*np.exp(-q*1.3)*np.minimum(1,q/.1)*.10,a+.12,g*.5,.2,.2)
 def bip(a,g=.06): q=q_(.09);poe(E,np.sin(2*np.pi*1850*q)*np.minimum(1,q/.004)*np.exp(-q*22),a,g,.15,.2)
 def ronco(a,v=.6,g=.25,p=0): poe(E,s(RO,v),a,g,p,.35)
-[zum(a,.065,.3,.4*(-1)**i) for i,(a,fn) in enumerate(CENAS) if 0<i<len(CENAS)-1 and fn.__name__ not in('b4','e1','c0','c5','c6','s1','preto1','d3','d4','s2')]
+[zum(a,.065,.3,.4*(-1)**i) for i,(a,fn) in enumerate(CENAS) if i and fn.__name__ not in('b2','b3','c3','d1','d3','e1','e2','e3','s1','f1')]
 def chuva(a,b,g=.06): amb(a,b,900,7500,g,.2,.08,.10,.15);amb(a,b,200,700,g*.5,.3,.08,.10,.2)
 def vento(a,b,g=.05): amb(a,b,180,900,g,.6,.2,.25,.6)
 def motorC(a,b,g=.10,r=1.,fi=.15,fo=.15):
@@ -142,40 +142,43 @@ def tv(a,b,g=.012,p=0): q=q_(b-a);poe(E,(np.sin(2*np.pi*100*q)+.5*np.sin(2*np.pi
 def desliga(a,g=.3,p=0): q=q_(.5);poe(E,np.sin(2*np.pi*np.cumsum(2400*np.exp(-q*14)+60)/SR)*np.exp(-q*9),a,g,p,.2);poe(E,s(A1+'switch_02.ogg',.8),a,g*.9,p,.2)
 def ding(a,g=.22): q=q_(1.6);poe(E,sum(w_*np.sin(2*np.pi*fq*q)*np.exp(-q*c) for fq,w_,c in((1046,1.,3.),(2093,.35,5.),(3140,.15,8.)))*np.minimum(1,q/.003),a,g,.1,.7)
 def portaE(a,d,g=.12): amb(a,a+d,90,900,g,3.,.06,.10,.2);poe(E,s(A1+'metal_08.ogg',.7,.6),a+d-.04,g*1.3,0,.4)
-# gancho: tela da câmera, já dentro
-falha_(0.,.35,.26);baque(0.,.7,38);falha_(.95,.22,.18,.3);tv(0.,C['a4'],.030);tv(C['b2'],C['c0'],.022);tv(C['c4'],C['c6'],.026);chuva(C['a3'],C['a4'],.030);falha_(C['a2']+.55,.16,.08,.4)
-baque(ww('n0','minutos',0),.45,36)
-# corredor e elevador
-[passo(C['a4']+x,.20,i,.85) for i,x in enumerate(corpo.pisadas('08_04',30,210)) if x<C['a5']-C['a4']-.05];zumbe(C['a4'],C['b1'],.016,.3);[piscaL(C['a4']+x,.06) for x in(.3,.8)]
-ding(C['a5']+.0,.20);portaE(C['a5']+.10,.55,.10);[piscaL(C['a5']+x,.09) for x in(.75,1.25,1.7)];amb(C['a5'],C['b1'],60,240,.05);baque(ww('n0','vazio',0),.55,34)
-# portaria
-chuva(C['b1'],C['b2'],.085);chuva(C['b2'],C['c0'],.028);poe(E,s(A1+'explosion.ogg',.5,2.),C['b1']+.25,.20,.3,.5);ranger(C['b2']+.35,.16,1,0,.7);falha_(C['b3']+C['b4']-C['b3']-.25,.3,.16)
-falha_(C['b4'],.35,.34);baque(C['b4']+.14,1.1,32);poe(E,s(H1,.62),C['b4']+.14,.34,0,.4);poe(E,s('ghost-breath/ghostbreath.flac',.55,1.4),C['b4']+.2,.12,.3,.5)
-cora(C['b4']+.3,C['c0'],92,120,.36);resp(C['e1']+.1,2.5,.045,1.2)
-# ele anda pelo prédio
-falha_(C['c0'],.3,.22);falha_(C['c0']+(C['c1']-C['c0'])*.6,.25,.22);zumbe(C['c1'],C['c2'],.022,.2);[gota(C['c1']+x,.4,.07) for x in(.2,.7)];x=C['c1']+(C['c2']-C['c1'])*.55;piscaL(x-.05,.22);baque(x+.06,.85,34);poe(E,s(H1,.8),x+.06,.20,0,.4)
-ranger(C['c2']+.1,.18,2,-.3,.45);baque(C['c2'],.6,36);piscaL(C['c2']+.4,.12)
-d_=C['c4']-C['c3']
-for n in range(1,6):
-    u=((n-.2)/5)**(1/1.15)
-    if u<1: x=C['c3']+u*d_;poe(E,s(A1+'switch_01.ogg',.6),x,.30+.05*n,0,.5);poe(E,s(A1+'slam_05.ogg',.5,.7),x,.16+.07*n,0,.5);baque(x,.35+.13*n,40)
-cora(C['c3'],SUS1-.42,126,150,.36)
-poe(E,s(A1+'slam_05.ogg',.95),C['c4']-.02,.55,0,.25);poe(E,s(A1+'key_open_01.ogg',.9),C['c4']+.20,.75,.1,.25);poe(E,s(MW+'wood_hit_05.ogg',1.1),C['c4']+.40,.55,.1,.2)
-for o,p in((1.,-.5),(1.25,.5),(1.5,-.4),(C['c6']-C['c5']-.42,.4)): falha_(C['c5']+o,.26,.20,p);desliga(C['c5']+o+.28,.34,p)
-resp(C['c6']+.1,1.1,.14,.95);bote(SUS1,1.2);falha_(SUS1,.9,.20)
-desliga(PR1,.6);baque(PR1,.8,34)
-# de manhã
-amb(C['d1']-.2,C['d3'],1500,6500,.014,.6);tv(C['d1'],AP,.018);q=q_(.12);[poe(E,np.sin(2*np.pi*np.cumsum(3200+900*np.sin(q*90+k))/SR)*np.sin(np.pi*q/.12),C['d1']+x,.025,.6,.4) for k,x in enumerate((.1,.28,.9,1.05,1.9))]
-baque(C['d2'],.45,36);falha_(C['d3'],.3,.24);falha_(C['d3']+1.2,.22,.14,-.3);amb(C['d3'],C['d4'],60,260,.06);baque(C['d3']+.1,.7,33);x=ww('n3','noite',0);poe(E,s('ghost-breath/ghostbreath.flac',.5,1.8),x,.12,.4,.5)
-falha_(TV-.03,.25,.30);baque(TV,1.2,30);poe(E,s(H1,.6),TV,.42,0,.4);ranger(TV+.02,.12,1,.3,.35)
-cora(C['d4'],SUS2-.45,120,156,.42);[piscaL(AP-.35+x,.14) for x in(0.,.12,.24)];desliga(AP,.55);baque(AP,.7,34);resp(AP+.06,.52,.13,1.)
-bote(SUS2,1.4)
+def bafo(a,d,g,p=0,v=.6): poe(E,s('ghost-breath/ghostbreath.flac',v,d),a,g,p,.4)
+def pano(a,d,g,p=-.7):
+    """o cabelo roçando: pano pesado que balança"""
+    q=q_(d);z=f(G.normal(0,1,len(q)),[500,3800]);poe(E,z/z.std()*.4*np.sin(np.pi*q/d)**2*(.6+.4*np.sin(q*7)),a,g,p,.15)
+def ventilador(a,b,g=.03):
+    q=q_(b-a);z=f(G.normal(0,1,len(q)),[120,900]);poe(E,z/z.std()*.5*(.5+.5*np.sin(2*np.pi*2.4*q)**2)*np.minimum(1,q/.2)*np.minimum(1,(b-a-q)/.1),a,g,.2,.1)
+def miado(a,g=.6):
+    """gato bufando: sopro áspero e grito curto"""
+    q=q_(.75);z=f(G.normal(0,1,len(q)),[1800,9500]);poe(E,z/z.std()*.32*np.minimum(1,q/.015)*np.exp(-q*3.6)*(.7+.3*np.sin(2*np.pi*46*q)),a,g,0,.15)
+    fq=np.interp(q,[0,.10,.30,.75],[620,1080,900,480])*(1+.02*np.sin(2*np.pi*31*q));h=2*np.pi*np.cumsum(fq)/SR;x=np.tanh((np.sin(h)+.6*np.sin(2*h)+.45*np.sin(3*h)+.25*np.sin(5*h))*1.6)*np.minimum(1,q/.03)*np.exp(-q*4.2);poe(E,f(x,[500,6500]),a+.02,g*.40,.1,.25)
+def rasga(a,d,g):
+    """ossos do pescoço girando"""
+    for i in range(int(d*26)): poe(E,s(MW+'wood_squeak_01.ogg',2.2+.2*(i%4),.05),a+i/26+G.uniform(0,.015),g*(.5+.5*i/(d*26)),.3*(-1)**i,.25)
+END=SUS1-.42
+# o quarto dormindo
+ventilador(0.,C['b1']+.4);ventilador(GT+.9,C['e3']);amb(0.,C['b1']+.5,70,300,.030);amb(GT+.8,END,70,300,.034);grilo(0.,C['b1'],.012);grilo(C['c1'],C['d1'],.010);[tique(k*.5+.1,.030,.6+.05*(k%2)) for k in range(int(END*2))]
+baque(0.,.75,38);poe(E,s(H1,.6),0.,.24,0,.5);pano(.5,1.6,.05);baque(ww('n0','escondido',0),.45,36);resp(C['a2'],1.1,.05,.8);pano(C['a3'],.6,.16,-.2);pano(C['a4']+.1,1.7,.07);ranger(C['a3']+.5,.10,1,.4,.6);baque(ww('n0','achar',0),.6,34)
+# embaixo da cama
+q=q_(.8);poe(E,f(G.normal(0,1,len(q)),[200,1200])*np.sin(np.pi*q/.8)**2,C['b1']+.05,.10,0,.2);amb(C['b2'],GT,45,170,.10,.5);ranger(C['b2']+.4,.12,2,-.4,.5);bafo(C['b2']+.2,1.2,.05);cora(C['b2'],GT+.05,84,96,.34)
+zg=GT+.38;tique(GT+.10,.10,.5);baque(GT+.10,.4,34);miado(zg,.95);poe(E,s(H2),zg,.42,0,.15);poe(E,s(H1,1.1),zg,.50,0,.2);baque(zg,1.,42)
+# porta e guarda-roupa
+ranger(C['c1']+.15,.30,2,-.3,.45);poe(E,s(MW+'wood_hit_03.ogg',.7),C['c1']+1.12,.40,-.3,.4);baque(ww('n2','porta',0),.4,38);pano(C['c1']+.7,.9,.06,-.4)
+ranger(C['c2']+.05,.34,1,.4,.36);ranger(C['c2']+.9,.22,2,.4,.42);baque(C['c3'],.75,32);poe(E,s(H1,.7),C['c3'],.26,0,.5);[poe(E,s(A1+'metal_08.ogg',1.9,.25),C['c4']+x,.06,.4,.4) for x in(.1,.42,.8)];bafo(C['c4']+.1,1.2,.10,.4)
+# ele acorda
+x=C['d1']+.22;baque(x,.95,36);poe(E,s(H2,.7),x,.20,0,.4);resp(x+.05,1.3,.12,1.1);cora(x,C['e1'],108,138,.36);pano(C['d2'],.6,.14,.1);ranger(C['d2']+.2,.14,1,.1,.7);baque(C['d3']+.32,.7,33);x=C['d4']+.1;baque(x,1.2,30);poe(E,s(H1,.58),x,.42,0,.5);bafo(x+.05,1.3,.13,-.5)
+# a cortina
+pano(C['e1']+.3,2.,.16,-.5);ranger(C['e1']+1.2,.10,2,-.6,.33);cora(C['e1'],END,92,150,.40);sobe(C['e1']+.8,END,.10,160,900);pano(C['e2'],1.4,.13,-.3);x=C['e2']+(C['e3']-C['e2'])*.62;baque(x,1.2,29);poe(E,s(H2,.62),x,.26,0,.5);bafo(x,1.2,.16,-.2,.5);[gota(C['e2']+z,-.2,.07) for z in(.5,1.2,1.8)]
+rasga(C['e3']+.02,.20,.18)
+bote(SUS1,1.35);rasga(SUS1,.15,.5)
+# volta ao começo: o quarto quieto, sem a cortina
+baque(C['f1'],.6,36);ventilador(C['f1'],FIM);amb(C['f1'],FIM,70,300,.04);mus('GhostProcessional',30,C['f1']+.05,FIM,.42,.3,.12);tique(C['f1']+.3,.05,.6);tique(C['f1']+.8,.05,.65)
 k=int(.2*SR)
 # ---- mistura
 ir=G.normal(0,1,(int(2.4*SR),2))*np.exp(-q_(2.4)*2.6)[:,None];ir=f(f(ir,5200,'lowpass'),160,'highpass');ir/=np.sqrt((ir**2).sum(0));RV=np.stack([fftconvolve(R[:,c],ir[:,c])[:N] for c in(0,1)],1)
-du=(1-.50*fala)[:,None];de=(1-.30*fala)[:,None];sb=np.zeros(N);[sb.__setitem__(slice(int((vz(k_)-.1)*SR),int((vz(k_)+Fm.DUR[K_[k_]]+.1)*SR)),1) for k_ in('s0',)];sb=np.convolve(sb,np.ones(k)/k,'same');sw=(1-.34*sb)[:,None]
+du=(1-.64*fala)[:,None];de=(1-.46*fala)[:,None];sb=np.zeros(N);[sb.__setitem__(slice(int((vz(k_)-.1)*SR),int((vz(k_)+Fm.DUR[K_[k_]]+.1)*SR)),1) for k_ in()];sb=np.convolve(sb,np.ones(k)/k,'same');sw=(1-.34*sb)[:,None]
 X=M*1.05*du*sw+E*.95*de*sw+V*1.35+RV*.42*de;X=f(X,28,'highpass')
 if '-v' in sys.argv: [print(n,round(20*np.log10(np.sqrt((V[int(a*SR):int((a+2)*SR)]**2).mean())/np.sqrt(((X-V*1.35)[int(a*SR):int((a+2)*SR)]**2).mean())/1*1.35),1)) for n,a in VOZ.items()]
-e=np.sqrt(np.convolve((X**2).mean(1),np.ones(4800)/4800,'same'));X*=np.minimum(1,(.26/np.maximum(e,1e-6))**.55)[:,None];X=np.tanh(X*1.5)*.84;gn=np.ones(N)*.80;[gn.__setitem__(slice(int(z*SR),int((z+1.05)*SR)),1.12) for z in(SUS1,SUS2)];[gn.__setitem__(slice(int((z-.36)*SR),int((z-.015)*SR)),.05) for z in(SUS1,SUS2)];kk=np.ones(240)/240;X=np.clip(X*np.convolve(gn,kk,'same')[:,None],-.97,.97);c_=int((FIM-.25)*SR);X[c_:]*=np.linspace(1,0,N-c_)[:,None]**2
+e=np.sqrt(np.convolve((X**2).mean(1),np.ones(4800)/4800,'same'));X*=np.minimum(1,(.26/np.maximum(e,1e-6))**.55)[:,None];X=np.tanh(X*1.5)*.84;gn=np.ones(N)*.80;[gn.__setitem__(slice(int(z*SR),int((z+1.05)*SR)),1.12) for z in(SUS1,)];[gn.__setitem__(slice(int((z-.36)*SR),int((z-.015)*SR)),.05) for z in(SUS1,)];kk=np.ones(240)/240;X=np.clip(X*np.convolve(gn,kk,'same')[:,None],-.97,.97);c_=int((FIM-.10)*SR);X[c_:]*=np.linspace(1,0,N-c_)[:,None]**2
 wavfile.write(B+'som.wav',SR,(np.clip(X,-1,1)*32000).astype(np.int16))
 L=[20*np.log10(np.sqrt((X[i*SR:(i+1)*SR]**2).mean())+1e-6) for i in range(int(D))];print(' '.join(f'{x:.0f}' for x in L))

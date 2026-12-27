@@ -111,6 +111,13 @@ e `v/bin/python -I k29/bvh.py cmu/NN_MM.bvh`. Compare candidatos com
 - `bash k29/ver.sh cena:.5 ...` vê até 27 cenas de uma vez, em 4 processos (`k29/z.jpg`).
 - Criatura com cara de boneco engraçado (branca, olho redondo, dente igual): escurecer a pele, entortar olhos e dentes, cabelo na cara.
 
+## Prender até o fim e luz em C++ (modelo: Tem alguém neste quarto)
+- Primeira frase dá uma **missão** a quem assiste; a resposta fica à vista desde o primeiro quadro; o último quadro repete o primeiro com algo faltando.
+- 25 a 30 s, algo muda a cada 1 a 3 s, susto pequeno antes dos 10 s, susto grande no fim.
+- `brilho.cpp` + `brilho.py`: `vol` (feixes), `sup` (luar nas superfícies), `halo`, e desfoque de câmera por profundidade. Compilar com `g++ -O3 -march=native -ffast-math -shared -fPIC -o k29/cpp/brilho.so k29/cpp/brilho.cpp`. Não usar Blender: vira 3D, que o usuário recusou.
+- `tr.py` transcreve as falas e grava `w.json`.
+- Criatura: olho redondo arregalado e boca em sorriso ficam engraçados. Usar olho leitoso em buraco torto, boca que cai, mechas finas na cara e pele escura.
+
 ## Erros que já aconteceram
 - **Braço no volante**: usar o braço do boneco (`ach=1.`, `maos`), nunca braço desenhado por cima (fica com ponta quadrada).
 - **Chuva por cima do painel**: dar profundidade com `M.chz`.

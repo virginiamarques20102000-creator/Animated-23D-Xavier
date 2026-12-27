@@ -17,7 +17,7 @@ def cabecaG(c,t,k,yaw=0.,pit=0.,boca=0.,ab=.9,ox=0.,oy=0.,medo=0.,grito=0.,sorri
     if not mul:
         for i in range(2+(medo>.3)): traco(c,h([(-74,-118+i*24-medo*10),(-20,-130+i*24-medo*13),(28,-128+i*24-medo*13),(76,-116+i*24-medo*10)],38),mistura(S,A,.25),6)
     for s in(-1,1): macio(c,cur(h([(s*52,34),(s*104,24),(s*130,62),(s*100,112+jw*.3),(s*62,94)],36)),mistura(A,Z,.55),.6);traco(c,h([(s*42,74),(s*70,112+jw*.2),(s*74,160+jw*.6)],48),S,7 if mul else 9)
-    e=1+.38*medo+.3*grito;ir=('#5a3418','#4a6a5a','#3a6a8a','#6a4a22')[k%4]
+    e=1+.38*medo+.3*grito;ir=('#5a3418','#4a6a5a','#3a6a8a','#6a4a22')[k%4] if k!=13 else '#2f9a55'
     for s in(-1,1):
         x,y=h([(s*66,-16)],44)[0];olhoV(c,x,y,(38 if mul else 35)*(1-.25*max(0,yaw*s)),24,max(.03,ab),ox,oy,mistura(ir,'#ffd890',luaolho),A,mistura(S,A,.45),e,emi)
         if refl and ab>.3:

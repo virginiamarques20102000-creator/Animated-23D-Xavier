@@ -2,11 +2,11 @@ import sys;sys.path.insert(0,'@RAIZ@')
 from concurrent.futures import ThreadPoolExecutor as T
 N='bb27d655555e49ff92fec40f478066d4';K='44226052eddf41019439acfc24849931';F1='b435d95fd73a4e28b270083ecfe3b9f6';F2='c0b36b20117f4ae9ad4c8eef523fa3da'
 L=dict(
-n0=(N,"[voz grave, falando perto, baixo, tenso, contando algo que está acontecendo com ele agora] O homem da câmera quatro está de cara pra parede do elevador faz quarenta minutos. Eu já fui lá duas vezes... e o elevador está vazio."),
-n1=(N,"[voz grave, contando, natural, incomodado] Eu sou porteiro da noite. Quando voltei pra portaria, ele continuava na tela... só que virado pra câmera."),
-s0=(N,"[sussurrando, tremendo de medo, quase sem voz, ofegante] É defeito... só pode ser defeito."),
-n2=(N,"[voz grave, assustado, o medo crescendo] Depois ele apareceu na garagem, na escada, e no corredor aqui do lado. Eu tranquei a porta... e ele sumiu de todas as telas."),
-n3=(N,"[voz grave, abalado, devagar, gelado] De manhã, o síndico viu a gravação, e me perguntou quem era o homem que passou a noite atrás da minha cadeira."))
+n0=(N,"[voz grave, falando perto, baixo, tenso, quase um segredo] Tem alguém escondido neste quarto. O Caio ainda não sabe... e você tem até o fim do vídeo pra achar."),
+n1=(N,"[voz grave, baixo, devagar, tenso] Embaixo da cama, não tem ninguém."),
+n2=(N,"[voz grave, baixo, tenso, o medo crescendo] Atrás da porta também não. Só que o guarda-roupa estava fechado quando esse vídeo começou."),
+n3=(N,"[voz grave, assustado, falando baixo] Agora o Caio acordou, e está olhando pra cá. Mas não é pra você que ele está olhando."),
+n4=(N,"[voz muito grave, gelado, devagar, quase sussurrando] Sabe essa cortina aqui do lado? Esse quarto... não tem cortina."))
 P='@RAIZ@/k29/'
 if __name__=='__main__':
     from tts import tts

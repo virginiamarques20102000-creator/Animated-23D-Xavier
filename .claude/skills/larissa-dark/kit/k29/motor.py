@@ -256,7 +256,7 @@ def revela(q,mundo,k=0,dbg=False):
         for mt,fn,_,_ in g[ch]: c.save();c.setMatrix(mt);fn(c);c.restore()
         if oc: v=np.zeros((y1-y0,x1-x0,4),np.uint8);v[...,3]=(cv2.GaussianBlur(m,(3,3),0)*255).astype(np.uint8);p=skia.Paint();p.setBlendMode(skia.BlendMode.kDstIn);c.drawImageRect(skia.Image.fromarray(v.copy(),skia.kRGBA_8888_ColorType),R,skia.SamplingOptions(skia.FilterMode.kLinear),p);c.restore()
         c.restore()
-    q.c=c;c.save();c.scale(S2,S2);[fn(c) for fn in q.fx];c.restore();I=s.makeImageSnapshot().toarray(colorType=skia.kBGRA_8888_ColorType)[...,:3].copy();raios(I);reflexo(I,q,D,G,Bz);return I
+    q.c=c;c.save();c.scale(S2,S2);[fn(c) for fn in q.fx];c.restore();I=s.makeImageSnapshot().toarray(colorType=skia.kBGRA_8888_ColorType)[...,:3].copy();raios(I);reflexo(I,q,D,G,Bz);M.D=D;return I
 def fim(I,k,cromo=0.,chic=0.,flash=0.,fade=0.,sat=1.36,bloom=1.,vert=False,cor=(1.,1.,1.)):
     if chic>.01:
         if vert=='zoom':
