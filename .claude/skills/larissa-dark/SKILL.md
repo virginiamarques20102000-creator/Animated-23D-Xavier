@@ -149,6 +149,10 @@ Código em `projeto/primeira_noite_vampiro/`. Cerca de 1 min, personagens 2D (co
 - **Boneco de costas**: coque no alto da cabeça; no meio da nuca parece um olho.
 - **Lápide clara vista de baixo parece segunda lua**: usar cruz escura.
 - **Conferir com `ver.sh`**: 12 planos em ~60 s com 4 processos. Render ~1,8 quadro/s.
+- **Episódio 2 (dentista)**: código em `projeto/dentista_de_vampiros/`. Abrir já no perigo (broca vindo na câmera na primeira frase) e fechar com um corte que emenda no começo.
+- **Porão com névoa baixa** (`fog` ~0,005): névoa alta com luz forte lava a imagem inteira. Feixe de sol = luz direcional forte entrando pela janela.
+- **Pernas de quem narra**: tecido bem escuro e azulado; sob sol quente, tecido médio fica cor de pele e parece perna nua.
+- **Objeto apontado para a câmera some** (vira uma bolinha): broca e presas entram na diagonal ou em pé.
 
 ## Luz de cinema medida (referência do esquilo)
 Medidas, metas e código em `projeto/estudo_luz_cinema/` (`cinema.py`). Resumo: sol ou luar forte DENTRO da cena vindo de frente, luz média 0,40 a 0,45, sombra marrom sem preto puro, longe azul-cinza, foco raso, borrão de movimento de meio quadro, algo sempre caindo ou voando, corte em piscada de olho.
