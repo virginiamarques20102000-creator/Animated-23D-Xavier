@@ -128,6 +128,9 @@ Pedido do usuário: cenário com textura, material, luz e névoa "nível GTA 6";
 - Folha de todos os planos ANTES do render: procure fresta de luz, soleira sem piso, objeto sem fundo, plano escuro.
 - A criatura escondida tem de parecer parte do cenário no começo e mudar um pouco a cada aparição.
 
+## Luz de cinema medida (referência do esquilo)
+Medidas, metas e código em `projeto/estudo_luz_cinema/` (`cinema.py`). Resumo: sol ou luar forte DENTRO da cena vindo de frente, luz média 0,40 a 0,45, sombra marrom sem preto puro, longe azul-cinza, foco raso, borrão de movimento de meio quadro, algo sempre caindo ou voando, corte em piscada de olho.
+
 ## Erros que já aconteceram
 - **Braço no volante**: usar o braço do boneco (`ach=1.`, `maos`), nunca braço desenhado por cima (fica com ponta quadrada).
 - **Chuva por cima do painel**: dar profundidade com `M.chz`.
