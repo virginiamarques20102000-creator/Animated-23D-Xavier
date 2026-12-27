@@ -128,6 +128,16 @@ Pedido do usuário: cenário com textura, material, luz e névoa "nível GTA 6";
 - Folha de todos os planos ANTES do render: procure fresta de luz, soleira sem piso, objeto sem fundo, plano escuro.
 - A criatura escondida tem de parecer parte do cenário no começo e mudar um pouco a cada aparição.
 
+## Primeira pessoa no espaço (modelo: Tem alguma coisa comendo as estrelas)
+Código em `projeto/comendo_as_estrelas/`. Motor `espaco.cpp`, cerca de 2 quadros por segundo com 4 processos (3.447 quadros em 30 min).
+- Primeira pessoa: visor do capacete, luvas e botas à vista, reflexo do rosto no vidro, corte em piscada. Mostrar partes do corpo sempre com forma reconhecível: perna sem bota vista de cima parece tubo.
+- Monstro maior que um planeta: primeiro só a FALTA das estrelas, depois a mão, depois os olhos, e a boca só no susto.
+- Lembrança carinhosa (quintal, pai) entre as cenas de medo dá a nostalgia e deixa o susto mais forte.
+- Voz pelo rádio: outra voz da Fish, faixa 330 a 3.100 Hz, chiado e falhas. Conferir com `escuta.py`: a primeira palavra some se a estática entrar junto.
+- Silêncio de quase 1 s antes do susto grande.
+- Boneco com o braço levantado precisa de tela larga no recorte (`w=1300`), senão a manga sai cortada em linha reta.
+- Folgas fixas de sombra (metros) mancham objetos do tamanho de planeta: usar folga proporcional à distância.
+
 ## Luz de cinema medida (referência do esquilo)
 Medidas, metas e código em `projeto/estudo_luz_cinema/` (`cinema.py`). Resumo: sol ou luar forte DENTRO da cena vindo de frente, luz média 0,40 a 0,45, sombra marrom sem preto puro, longe azul-cinza, foco raso, borrão de movimento de meio quadro, algo sempre caindo ou voando, corte em piscada de olho.
 
