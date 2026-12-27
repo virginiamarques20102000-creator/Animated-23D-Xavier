@@ -138,6 +138,18 @@ Código em `projeto/comendo_as_estrelas/`. Motor `espaco.cpp`, cerca de 2 quadro
 - Boneco com o braço levantado precisa de tela larga no recorte (`w=1300`), senão a manga sai cortada em linha reta.
 - Folgas fixas de sombra (metros) mancham objetos do tamanho de planeta: usar folga proporcional à distância.
 
+## Comédia de duplo sentido em POV (modelo: POV: primeira noite como vampiro)
+Código em `projeto/primeira_noite_vampiro/`. Cerca de 1 min, personagens 2D (contorno grosso) dentro de cenários 3D realistas.
+- **Texto**: a frase é inocente na cena e maliciosa só na cabeça de quem ouve ("Empurra com força, que sai"). Nada de palavra de corpo, aula ou explicação: soou como consulta médica e foi recusado. Sem nudez nem imagem sugestiva. Última fala volta para a primeira (repete sem emenda).
+- **POV**: nunca mostrar quem vive a história; mãos em quase todo plano, boca com presas, pálpebras, asas. Um cenário novo a cada 8 a 10 s.
+- **Mãos 3D lisas**: dedo = uma curva só (`suave`) com união quase seca entre os pedaços (`c_[8]=.3` em `molda.py`); união macia em cada junta cria gominhos.
+- **Enquadrar**: usar `mira(camera, alvo)`; não chutar guinada e inclinação.
+- **Segredo do cenário**: esconder a surpresa (parede de troféus) atrás de um pano que cai na virada.
+- **Susto**: o silêncio antes tem de caber depois da última palavra (aqui 0,25 s), senão corta a fala.
+- **Boneco de costas**: coque no alto da cabeça; no meio da nuca parece um olho.
+- **Lápide clara vista de baixo parece segunda lua**: usar cruz escura.
+- **Conferir com `ver.sh`**: 12 planos em ~60 s com 4 processos. Render ~1,8 quadro/s.
+
 ## Luz de cinema medida (referência do esquilo)
 Medidas, metas e código em `projeto/estudo_luz_cinema/` (`cinema.py`). Resumo: sol ou luar forte DENTRO da cena vindo de frente, luz média 0,40 a 0,45, sombra marrom sem preto puro, longe azul-cinza, foco raso, borrão de movimento de meio quadro, algo sempre caindo ou voando, corte em piscada de olho.
 
