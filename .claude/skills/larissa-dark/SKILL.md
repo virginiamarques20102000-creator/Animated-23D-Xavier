@@ -200,3 +200,10 @@ Medidas, metas e código em `projeto/estudo_luz_cinema/` (`cinema.py`). Resumo: 
 - A linha do tempo sai das falas: cada corte é ancorado numa palavra, então trocar a voz não quebra a sincronia.
 - Andando de frente, o joelho dobra para a câmera (a perna encurta), nunca para o lado. Mão perto do rosto não pode cobrir a boca de quem fala.
 - Plano com fala de mais de 3 s: cortar para a reação de quem escuta.
+
+## Lições da novelinha em 16:9 (estilo aprovado: `projeto/crush_imortal/`)
+- Episódio longo: escrever o roteiro com expressão, pose e plano por fala e deixar o motor montar; só os momentos-chave são planos feitos à mão.
+- Ver TODOS os planos em folha de fotos antes de renderizar: cabeça cortada em plano médio é o erro mais comum (subir a câmera).
+- Objeto na mão precisa ser o da cena (foto antes do bilhete, medalhão só depois de ganhar).
+- Romance: mãos, olhares, coração, dança e tema musical próprio; duplo sentido só com vampiro (sangue, morder, estaca, morto).
+- Erro em um plano depois de renderizar: refazer só o trecho e sobrepor na montagem.
