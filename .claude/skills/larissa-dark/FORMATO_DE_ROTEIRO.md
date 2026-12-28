@@ -1,6 +1,6 @@
 # Formato de roteiro (padrão desde 28/12/2026)
 
-Para cada história: primeiro o short de 1 minuto em 9:16, depois o episódio longo de cerca de 10 minutos em 16:9.
+Para cada história: primeiro o short de 40 segundos a 1 minuto em 9:16, depois o episódio longo de cerca de 10 minutos em 16:9.
 Nada de câmera POV: o protagonista aparece na tela e narra a própria história em primeira pessoa.
 
 ## Como o roteiro é escrito
@@ -21,6 +21,8 @@ Nada de câmera POV: o protagonista aparece na tela e narra a própria história
 Cada cena termina com uma pergunta aberta ou uma revelação. Frase curta, uma ideia por fala.
 Cerca de 95 palavras por minuto no longo: sobra tempo para a imagem contar.
 
-## Short de 1 minuto
-Não é resumo nem trailer: tem começo, virada e corte. Abre no momento mais forte e para na pergunta que só o longo responde.
+## Short de 40 segundos a 1 minuto: a isca
+Montado com as partes do episódio longo que mais chamam a atenção, para dar vontade de ver o vídeo completo.
+Abre no momento mais forte, mostra a pergunta e corta antes da resposta. Termina chamando para o episódio completo.
+Personagens, cenários e vozes são os mesmos do longo: o que for feito para o short serve depois para o episódio.
 Gravar a narração em trechos inteiros, não frase por frase, para soar como conversa.
