@@ -443,13 +443,13 @@ def vale():
         for s in(-1,1): poe(*tubo3([(s*3.,yb+.8,zb),(s*3.,ya+.8,za)],.42,TCA,6,8.));poe(quad((s*3.,-6,zb),(0,0,za-zb),(0,yb+6.4,0),TCA,(0,0,1,3),(s,0,0),so=True),TCA) if k%2 else 0;poe(roda(ESF,0,.42,(s*3.,yb+2.1,zb)),JAV) if k%2 else 0
         poe(quad((-3.,-6,zb),(6.,0,0),(0,yb+6,0),TCA,(0,0,1,3),(0,0,-1),so=True),TCA) if k%2 else 0
 vale();guarda('vale')
-def morcego(p,yaw,f,e=1.):
+def morcego(p,yaw,f,e=1.,pit=0):
     """criatura alada"""
     w=.55*math.sin(f);V=[]
     for s in(-1,1):
         P=[np.array(q,float)*(s,1,1) for q in((.10,0,.5),(1.6,1.5*w,.65),(3.3,1.1*w-.2,-.1),(2.3,1.0*w,-.55),(1.5,.7*w,-.25),(.8,.3*w,-.75),(.10,0,-.5))]
         for a,b in zip(P[1:],P[2:]): n=np.array([0,1.,0]);[V.append(np.array([[*q,*(n*g),0,0] for q in(P[0],a,b)])) for g in(1,-1)]
-    V=np.array(V,np.float32);c=roda(ESF[::2],0,(.22,.20,.95),(0,0,0));return [(roda(np.concatenate([V,c]),yaw,e,p),NEG)]
+    V=np.array(V,np.float32);c=roda(ESF[::2],0,(.22,.20,.95),(0,0,0));return [(roda(np.concatenate([V,c]),yaw,e,p,pit),NEG)]
 # --- sala do diretor
 def escr():
     X,Z0,Z1,Y=2.4,-1.6,3.2,3.6;rr=random.Random(8);quad((-X,0,Z0),(2*X,0,0),(0,0,Z1-Z0),ph('tacoe','herringbone_parquet',c=(.5,.32,.24),ru=.35,re=.8),(0,0,2,2.6),(0,1,0));quad((-X,Y,Z0),(2*X,0,0),(0,0,Z1-Z0),MAD,(0,0,2,2),(0,-1,0));quad((-X,0,Z0),(2*X,0,0),(0,Y,0),PST,(0,0,2,1.4),(0,0,1))
