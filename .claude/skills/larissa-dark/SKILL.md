@@ -153,6 +153,11 @@ Código em `projeto/primeira_noite_vampiro/`. Cerca de 1 min, personagens 2D (co
 - **Porão com névoa baixa** (`fog` ~0,005): névoa alta com luz forte lava a imagem inteira. Feixe de sol = luz direcional forte entrando pela janela.
 - **Pernas de quem narra**: tecido bem escuro e azulado; sob sol quente, tecido médio fica cor de pele e parece perna nua.
 - **Objeto apontado para a câmera some** (vira uma bolinha): broca e presas entram na diagonal ou em pé.
+- **Episódio 3 (sogra lobisomem)**: código em `projeto/sogra_lobisomem/`. Laço perfeito: a mão peluda que tapa a câmera no fim é a mesma imagem que abre o vídeo.
+- **Avental, camisa clara e peças compridas**: desenhar em trapézio, com peito e saia separados; uma forma alta e arredondada no meio do corpo lembra outra coisa e muda o tom.
+- **Cabelo longo em mechas atrás do corpo**; o cabelo que fecha embaixo do queixo parece véu.
+- **Mão 3D saindo de personagem 2D**: tirar o braço desenhado do mesmo lado (`me=(9999,0)`), senão ele fica com três braços.
+- **Trocou a voz de uma fala**: apagar `env.json`, senão a boca não acha o áudio e a cena não renderiza.
 
 ## Luz de cinema medida (referência do esquilo)
 Medidas, metas e código em `projeto/estudo_luz_cinema/` (`cinema.py`). Resumo: sol ou luar forte DENTRO da cena vindo de frente, luz média 0,40 a 0,45, sombra marrom sem preto puro, longe azul-cinza, foco raso, borrão de movimento de meio quadro, algo sempre caindo ou voando, corte em piscada de olho.
