@@ -1,0 +1,3 @@
+const{chromium}=require('playwright');const[,,mode,a,b]=process.argv;(async()=>{const br=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await br.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',e=>console.log('ERR',e.message||e));await p.goto('file://'+__dirname+'/v.html');await p.evaluate(()=>Promise.all([ready,document.fonts.ready]));
+const L=mode=='t'?[0,40,105,250]:[...Array(300).keys()].filter(i=>i%+b==+a);const t0=Date.now();
+for(const i of L){await p.evaluate(t=>draw(t),i/30);await p.screenshot({path:`fr/${mode}${String(i).padStart(3,'0')}.jpg`,type:'jpeg',quality:96})}console.log((Date.now()-t0)/L.length,'ms');await br.close()})()
