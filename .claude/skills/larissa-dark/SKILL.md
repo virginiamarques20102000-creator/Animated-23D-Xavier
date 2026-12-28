@@ -177,6 +177,15 @@ Medidas, metas e código em `projeto/estudo_luz_cinema/` (`cinema.py`). Resumo: 
 - Disco: 104 s de quadros ocupam ~3,4 GB.
 - Claude não ouve o áudio: diga isso e peça para o usuário conferir no celular.
 
+## Lições da série com personagens fixos (sem POV)
+- Boneco em pé na tela 9:16: foco de 1200–1500 no plano médio; com 900–1000 ele fica pequeno e o vídeo perde força.
+- Susto: o monstro avança para perto da câmera no mesmo instante do som (rosto com ~1/4 da altura da tela).
+- Objeto que nasce de outro (gota no dedo): calcular a posição pela malha, não no olho. Taça vazia antes, cheia depois.
+- Clarão branco: pico curto (some em ~0,5 s). Luz branca contínua lava as cores e apaga o personagem.
+- Névoa quase zero em paisagem grande (0,0009); 0,003 já deixa o castelo cinza.
+- `E_` = (paleta de pele, cor do cabelo, penteado, sobrancelha, barba, tamanho); penteados 2 e 4 são femininos.
+- Olhar uma foto de cada cena antes de começar o render; corrigir depois custa o dobro.
+
 ## Créditos
 - **Música (obrigatório na descrição)**: títulos usados, Kevin MacLeod (incompetech.com), CC BY 4.0, trechos editados.
   Baixadas pelo `montar.sh`.
