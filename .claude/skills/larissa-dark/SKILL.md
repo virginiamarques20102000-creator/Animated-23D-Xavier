@@ -193,3 +193,10 @@ Medidas, metas e código em `projeto/estudo_luz_cinema/` (`cinema.py`). Resumo: 
   mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
 - **Efeitos**: OpenGameArt, todos CC0 (licenças conferidas em 26/12/2026). `k25/sfx/baixa_cc0.py`, rodado dentro de
   `k25/sfx`, baixa os pacotes completos.
+
+## Novelinha clara e rápida (crush_imortal)
+- Público 14–19: cena clara e colorida, muita gente ao fundo com expressões próprias, corte a cada ~2 s, piada curta, música cômica contínua. Vídeo escuro, lento e com pouca gente foi reprovado.
+- Motor `projeto/crush_imortal/`: vetor puro em Node/canvas (sem ray tracing). Um short de 53 s a 60 qps renderiza em ~2,5 min com 4 processos.
+- A linha do tempo sai das falas: cada corte é ancorado numa palavra, então trocar a voz não quebra a sincronia.
+- Andando de frente, o joelho dobra para a câmera (a perna encurta), nunca para o lado. Mão perto do rosto não pode cobrir a boca de quem fala.
+- Plano com fala de mais de 3 s: cortar para a reação de quem escuta.
