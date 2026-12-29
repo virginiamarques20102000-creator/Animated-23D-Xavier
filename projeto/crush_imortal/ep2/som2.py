@@ -85,7 +85,7 @@ for p,a,b,i in SH:
     if p=='sin0': sino(a+.22,.17,.55);sino(a+.95,.12,.55);baque(a+.22,.5,42);[asab(a+.1+k*.18,.10,.5*(-1)**k) for k in range(int(d/.18))]
     if p=='coracao': cora(a,b,92,100,.50)
     if p=='corS': cora(a,b,80,104,.52);harpa(a+.1,.06,12,1,.06)
-    if p=='doi0': cora(a,b,104,108,.52);cora(a+.27,b,104,108,.30);harpa(a+.1,.09,16,1,.05)
+    if p=='doi0': cora(a,b,104,108,.34);cora(a+.27,b,104,108,.20);harpa(a+.1,.09,16,1,.05)
     if p=='port0': ranger(a+.05,.14,1,0,1.1);poe(E,s(A1+'slam_05.ogg',.7),a+.52,.42,0,.6);baque(a+.52,1.,42);povo(a,b,.05)
     if p=='pov0': sobe(a,b-.1,.09,200,1100);povo(a,b,.05);coro('oh',a+.5,.08)
     if p=='sta0': cristal(a+.25,.12,1.5)
@@ -95,7 +95,7 @@ for p,a,b,i in SH:
         if p!='sta1': cora(a,b,100,130,.38)
     if p=='sta2': cristal(a+.05,.04,1.1);vento(a,b,.05)
     if p=='cruz0': bonk(a+.42,.35);mola(a+.45,.07,240,.4)
-    if p=='bat0': [(baque(a+k*.21,.55,70+25*(k%3)),poe(E,s(MW+'wood_hit_03.ogg',1.1+.2*(k%2)),a+k*.21,.18,(-1)**k*.3,.1)) for k in range(int(d/.21))]
+    if p=='bat0': [(baque(a+k*.21,.15,70+25*(k%3)),poe(E,s(MW+'wood_hit_03.ogg',1.1+.2*(k%2)),a+k*.21,.055,(-1)**k*.3,.05)) for k in range(int(d/.21))]
     if p=='dirl': [passo(a+.1+k*.36,.24,k,.7) for k in range(int(d/.36))];baque(a+.05,.4,50)
     if p=='arm0': [passo(a+k*.16,.16,k,1.1) for k in range(5)];ranger(a+.1,.10,1,.2,.8);portaE(b-.35,.7,.14)
     if p in('arm1','arm2','arm3'): cora(a,b,118,128,.36 if p!='arm3' else .52)
@@ -108,16 +108,16 @@ for p,a,b,i in SH:
     if p=='par0': x=a+d*.42;cora(a,x,84,46,.52);poe(E,s(MW+'wood_hit_05.ogg',1.6),x,.18,0,.4);desce(x,.8,.06,600,120);baque(x,.6,38)
     if p=='ent0': vento(a,b,.05)
     if p=='esc0': [passo(a+.1+k*.33,.16,k,.85) for k in range(int(d/.33))];vento(a,b,.06)
-    if p=='esc1': [(baque(a+.05+k*1.25,.7,40),sino(a+.05+k*1.25,.06,.5)) for k in range(int(d/1.25)+1)];drone(a,b,50,.12)
+    if p=='esc1': [(baque(a+.05+k*1.25,.35,40),sino(a+.05+k*1.25,.045,.5)) for k in range(int(d/1.25)+1)];drone(a,b,50,.12)
     if p=='esc2': SU=max(a+.4,F[i]['e']+.25);drone(a,SU,50,.20);cora(a,SU-.05,120,175,.42);sobe(max(a,SU-1.),SU-.1,.14,300,2300);bote(SU,.90);coro('ah',SU+.06,.12,2,0,.6)
     if p=='sno0': vento(a,b,.08);[(baque(a+.05+k*1.25,.5,38),sino(a+.05+k*1.25,.07,.5)) for k in range(int(d/1.25)+1)]
     if p=='sno1': [(baque(a+.02+k*1.25,.5,38),sino(a+.02+k*1.25,.07,.5)) for k in range(int(d/1.25)+1)]
     if p in('sna0','sna1'): cristal(a+.05,.045,1.6)
-    if p=='dip0': baque(a+.05,1.,38);drone(a,b,49,.14)
+    if p=='dip0': baque(a+.05,.4,38);drone(a,b,49,.07)
     if p=='dip1': drone(a,b,47,.10)
     if p=='cas0': poe(E,s(A1+'glass_05.ogg',1.) if 0 else s(A1+'metal_05.ogg',1.7,.3),a+.02,.18,0,.4);chia(a+.03,a+.4,.10);vento(a,b,.14)
-    if p=='cas1': vento(a,b,.16);desce(a+.05,d,.05,900,260)
-    if p=='peg0': poe(E,s(MW+'wood_hit_03.ogg',.9),a+.32,.30,0,.3);baque(a+.32,.8,50);harpa(a+.4,.09,14,1,.05)
+    if p=='cas1': vento(a,b,.09);desce(a+.05,d,.03,900,260)
+    if p=='peg0': poe(E,s(MW+'wood_hit_03.ogg',.9),a+.32,.16,0,.3);baque(a+.32,.35,50);harpa(a+.4,.09,14,1,.05)
     if p=='tor0': sino(a+.05,.12,.9)
     if p=='ab00': cora(a,b,72,80,.40)
     if p=='tri1': povo(a,b,.05);drone(a,b,50,.08)
