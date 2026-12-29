@@ -24,7 +24,7 @@ for h in F:
     x=f(le(B+f"v/{h['arq']}.mp3",1,f"atempo={h['tp']}"+(','+h['af'] if h['af'] else '')),75,'highpass');x=x+.22*f(x,[90,220])+.25*f(x,[2500,7000]);x=x*.18/rms(x);x=np.tanh(x*1.3)/1.3
     rv=.05 if h['q']=='n' else AMB[h['sc']];g=1.
     if h['q']=='r': rv=.30
-    if h['q']=='v2': rv=1.5;g=.75
+    if h['q']=='v2': rv=1.1;g=1.15
     if 'x:bil0' in h['pl']: rv=.28
     poe(V,x,h['V'],g,{'m':.16,'d':.12,'s':.10,'c':-.08}.get(h['q'],0),rv);i=int(h['V']*SR);e=uf((abs(x)>.02).astype(float),4800)>.05;i=max(i,0);n=min(len(e),N-i);fala[i:i+n]=np.maximum(fala[i:i+n],e[:n])
 fala=uf(fala,int(.14*SR))
@@ -61,9 +61,9 @@ a=ini('quarto');mm=X_('medal')-.1;fim=ini('patio');mus('Carefree',0,a,mm,.62,.05
 x=X_('caixao0');ronco(x+.1,1.5,.05);x=X_('caixao1');ranger(x,.18,1,.2,1.);pop(x+.1,.14);x,y=X_('espirra'),Z_('espirra');coro('ah',y-1.0,.05,2,0,.4);poe(E,f(G.normal(0,1,SR//3),[1200,9000])*np.exp(-q_(1/3)*13),y-.75,.34,0,.3);[asab(y-.7+k*.12,.14,.4) for k in range(5)];mola(y-.6,.08,260,.5)
 harpa(mm+.1,.06,9,1,.08);cristal(mm+.3,.10,1.3);tens('mk_EchoesofTime',mm,fk('X02')['a'],.55,10);tema(fk('X02')['a'],fim+.05,.26)
 # 2 pátio
-a=ini('patio');BA=X_('bate0')+.22;mus('RunAmok',0,a,BA,.62,.05,.02);povo(a,BA,.05);vento(a,BA,.07);[asab(a+.2+k*.4,.10,.5*(-1)**k) for k in range(12)];desce(BA-.6,.55,.09,1700,420);bonk(BA);mola(BA+.10,.12,190,.7)
+a=ini('patio');BA=X_('bate0')+.22;mus('RunAmok',0,a,BA,.62,.05,.02);povo(a,BA,.05);vento(a,BA,.07);[asab(a+.2+k*.4,.10,.5*(-1)**k) for k in range(12)];desce(BA-.6,.55,.09,1700,420);bonk(BA,.6);mola(BA+.10,.12,190,.7)
 x=X_('riem');risada(x-.1,2.3,.60,14,.9);D0=X_('dir0');mus('MonkeysSpinningMonkeys',0,x-.1,D0-.05,.55,.1,.05);povo(x,D0,.03)
-baque(D0+.35,.8,48);trovao(D0+.3,.25);y=ini('corredor');TL=X_('torrelonge');mus('SchemingWeaselfaster',0,D0+.9,TL,.55,.3,.2);tens('mk_GhostProcessional',TL,y+.05,.60,8);sino(TL+.2,.14);lobo(TL+.4,2.2,.05)
+baque(D0+.2,.35,48);trovao(D0+.1,.09);y=ini('corredor');TL=X_('torrelonge');mus('SchemingWeaselfaster',0,D0+.9,TL,.55,.3,.2);tens('mk_GhostProcessional',TL,y+.05,.60,8);sino(TL+.2,.14);lobo(TL+.4,2.2,.05)
 # 3 corredor
 a=y;EN=X_('entra0');mus('SneakySnitch',0,a,EN+.1,.55,.1,.25);povo(a,EN,.04);[passo(a+.15+k*.435,.08,k,1.05) for k in range(int((Z_('anda1')-a)/.435))]
 x=X_('freezer');cristal(x,.10,1.5);vento(x,Z_('freezer'),.10);[tique(x+.1+k*.075,.035,.8+.1*(k%3)) for k in range(18)]
@@ -91,12 +91,12 @@ S1=fk('X24')['a'];mus('MerryGo',0,D0_,S1,.66,.1,.4);tema(S1-.1,fk('L101')['a'],.
 # 9 torre
 a=ini('torre');DT=X_('dtor0');[passo(a+.2+k*.38,.07,k,1.2) for k in range(int((Z_('torre0')-a)/.38))];vento(a,DT,.045);tema(a,DT-.55,.36,2.5);harpa(X_('torre1')+.4,.07,10,1,.06);x=fk('L109')['a'];cora(x-.5,DT-.5,78,104,.52);cora_=0
 tens('mk_Anxiety',DT-.1,X_('quebra0'),.75,25);[poe(E,f(G.normal(0,1,2400),[700,3500])*np.exp(-q_(.05)*60),DT+.1+k*.32,.30,.3,.6) for k in range(3)];lobo(X_('dtor1')+.2,2.4,.06);baque(DT,.6,46)
-x=X_('quebra0');[poe(E,s(MW+'wood_hit_05.ogg',.6+.1*k),x+.45+k*.12,.35,0,.4) for k in range(4)];baque(x+.55,1.,40);estouro(x+.55,.25);coro('ah',x+.7,.06,2,0,.6)
+x=X_('quebra0');[poe(E,s(MW+'wood_hit_05.ogg',.6+.1*k),x+.45+k*.12,.18,0,.3) for k in range(4)];baque(x+.55,.5,40);estouro(x+.55,.10);coro('ah',x+.7,.06,2,0,.6)
 y=X_('pend2',-1);cz=X_('cai0',-1);tens('mk_NightmareMachine',x+.3,y+.05,.70,50);vento(y,cz,.13);cora(y,cz,100,120,.34);tema(X_('pend4')-.2,X_('fecha'),.34,2.6,k0=1);baque(cz,.6,48);vento(cz,X_('voa0'),.20)
 VO_=X_('voa0');x=X_('fecha');sobe(VO_-1.3,VO_,.12);cora(x,VO_,70,120,.45);baque(VO_,.9,52);harpa(VO_,.13,20,1,.045);cristal(VO_,.16,1.2);tema(VO_,ini('noite')+.2,.55,1.9,1);[asab(VO_+k*.5,.12,.4*(-1)**k) for k in range(8)]
 # 10 noite
-a=ini('noite');x=X_('pousa');baque(x+.8,.6,60);coro('oh',x+1.0,.20);DR=fk('L125')['a'];mus('LifeofRiley',0,a+.1,DR,.52,.2,.03);baque(DR+.3,.7,46);MM=fk('L128')['a'];mus('SchemingWeaselfaster',20,DR+.4,X_('maosdadas',0) if 0 else MM,.40,.2,.2);tens('mk_EchoesofTime',MM,X_('luz0'),.70,10);chia(X_('medal3'),Z_('medal3'),.04)
-x=X_('luz0');y=X_('luz2');tens('mk_TheHouseofLeaves',x,FIM,.70,15);vento(x,FIM,.07);z=x+(Z_('luz0')-x)*.65;poe(E,s(A1+'switch_01.ogg',.6),z,.35,0,.8);baque(z,.8,42);drone(x,FIM-.8,49,.26);cora(X_('luz1'),FIM-1.0,70,60,.42);bafo(y,1.6,.10,0,.6);baque(FIM-.95,1.1,36);sino(FIM-.95,.20,.8)
+a=ini('noite');x=X_('pousa');baque(x+.8,.6,60);coro('oh',x+1.0,.20);DR=fk('L125')['a'];mus('LifeofRiley',0,a+.1,DR,.52,.2,.03);baque(DR+.1,.35,46);MM=fk('L128')['a'];mus('SchemingWeaselfaster',20,DR+.4,X_('maosdadas',0) if 0 else MM,.40,.2,.2);tens('mk_EchoesofTime',MM,X_('luz0'),.70,10);chia(X_('medal3'),Z_('medal3'),.04)
+x=X_('luz0');y=X_('luz2');tens('mk_TheHouseofLeaves',x,FIM,.45,15);vento(x,FIM,.07);z=x+(Z_('luz0')-x)*.65;poe(E,s(A1+'switch_01.ogg',.6),z,.35,0,.8);baque(z,.8,42);drone(x,FIM-.8,49,.13);cora(X_('luz1'),FIM-1.0,70,60,.42);bafo(y-.6,1.0,.07,0,.6);baque(FIM-.95,1.1,36);sino(FIM-.95,.20,.8)
 # ---- mistura
 ir=G.normal(0,1,(int(1.5*SR),2))*np.exp(-q_(1.5)*4.2)[:,None];ir=f(f(ir,6500,'lowpass'),180,'highpass');ir/=np.sqrt((ir**2).sum(0))
 from scipy.signal import oaconvolve
