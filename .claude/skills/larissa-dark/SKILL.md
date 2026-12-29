@@ -210,3 +210,4 @@ Medidas, metas e código em `projeto/estudo_luz_cinema/` (`cinema.py`). Resumo: 
 - Episódio novo da novelinha (`projeto/crush_imortal/ep2/`): escrever o roteiro longo, gravar as vozes, montar os planos e só então tirar o short das mesmas falas; entregar o short primeiro e o longo depois.
 - Em 9:16, objetos em close (mão, monitor) precisam de escala ~1,3 a 1,75 e braço comprido até sair do quadro; chapéu alto exige câmera mais alta.
 - Susto depois de uma fala: esticar o plano até a fala seguinte (pausa ~1,3 s) para o grito não cair em cima da narração.
+- Continuação de série: reler as falas do episódio anterior, começar no segundo exato em que ele parou, manter as roupas e devolver frases dele com outro sentido. Uma ameaça só, com prazo, desde a primeira cena; passeio de cena em cena com conversa foi recusado como "chato".

@@ -1,10 +1,10 @@
 """som_l.py — episódio longo: música contínua por cena, tema de romance próprio, efeitos e vozes"""
 import re,os
 PF=os.environ.get("PF","l_")
-B_='/caminho/do/projeto/k42/'
+B_='/caminho/do/projeto/k43/'
 t=open(B_+'som.py').read().split('\n')
 i0=next(i for i,l in enumerate(t) if l.startswith('q=None'));i1=next(i for i,l in enumerate(t) if l.startswith('def mus('));i2=next(i for i,l in enumerate(t) if l.startswith('for n in(') and 'zum(C[n]' in l)
-exec('\n'.join(t[:i0]).replace('/nv/k41/','/nv/k42/').replace("tempo.json",PF+"tempo.json").replace("C=Q['C']","C=dict(Q['C'])"))
+exec('\n'.join(t[:i0]).replace('/nv/k41/','/nv/k43/').replace("tempo.json",PF+"tempo.json").replace("C=Q['C']","C=dict(Q['C'])"))
 from scipy.ndimage import uniform_filter1d as uf
 defs='\n'.join(t[i1:i2]);defs='\n'.join(l for l in defs.split('\n') if not re.match(r"(mus\('|BAT,)",l));exec(defs)
 F=Q['F'];SH=[]
@@ -20,7 +20,7 @@ def ini(sc): return next(f for f in F if f['sc']==sc)['a']
 def fv(sc,q=None): return [f for f in F if f['sc']==sc and (not q or f['q']==q)]
 def fk(k): return next(f for f in F if f['k']==k)
 # ---- vozes
-fala=np.zeros(N);AMB={'sala2':.16,'enfermaria':.12,'cozinha':.10,'jardim':.09,'lago':.13,'quarto2':.08,'ponte':.12,'passagem':.42,'relogio':.26,'patio':.10,'corredor':.12,'sala':.10,'arena':.12,'baile':.14,'torre':.16,'noite':.12,'gancho':.14,'quarto':.10,'cantina':.09,'biblioteca':.10}
+fala=np.zeros(N);AMB={'sala2':.16,'enfermaria':.12,'cozinha':.10,'jardim':.09,'lago':.13,'quarto2':.08,'ponte':.12,'passagem':.42,'relogio':.26,'patio':.10,'ponte2':.12,'corredor':.12,'sala':.10,'arena':.12,'baile':.30,'torre':.16,'noite':.12,'gancho':.14,'quarto':.10,'cantina':.09,'biblioteca':.10}
 for h in F:
     x=f(le(B+f"v/{h['arq']}.mp3",1,f"atempo={h['tp']}"+(','+h['af'] if h['af'] else '')),75,'highpass');x=x+.22*f(x,[90,220])+.25*f(x,[2500,7000]);x=x*.18/rms(x);x=np.tanh(x*1.3)/1.3
     rv=.05 if h['q']=='n' else AMB[h['sc']];g=1.
@@ -55,23 +55,22 @@ def has(k): return k in KK
 def ka(k): return F[KK.index(k)]['a']
 P_=lambda n:pos.get('x:'+n,[])
 CURTO=PF=='s_'
+P_i=lambda n:next(i for p,a,b,i in SH if p=='x:'+n)
 # ---- trilha: (fala em que entra, faixa, início na faixa, volume); T=tema de romance
-TR=[('L000','mk_EchoesofTime',8,.62),('L003','RunAmok',0,.55),('L005','mk_NightmareMachine',40,.62),
-('L008','SneakySnitch',0,.52),('L011','mk_GhostProcessional',8,.55),('L015','SchemingWeaselfaster',0,.50),('L017','T',0,.32),
-('L018','SneakySnitch',14,.48),('L023','FluffingaDuck',0,.55),('L027','T',0,.30),('L028','Investigations',0,.55),('L031','HiddenAgenda',8,.60),('L036','T',1,.34),
-('L037','DooblyDoo',0,.48),('L041','T',0,.36),('L042','Hyperfun',0,.52),('L048','T',2,.36),('L050','mk_Ossuary6Air',6,.62),
-('L051','MonkeysSpinningMonkeys',0,.50),('L055','MerryGo',0,.50),('L058','T',0,.38),('L059','LocalForecastElevator',0,.45),('L061','mk_EchoesofTime',24,.52),('L063','T',1,.40),('L066','RunAmok',12,.50),('L068','mk_Ossuary6Air',30,.62),
-('L072','HiddenAgenda',30,.62),('L075','mk_GhostProcessional',30,.58),('L077','mk_Anxiety',25,.55),('L079','HiddenAgenda',50,.55),
-('L082','T',0,.38),('L085','Carefree',0,.45),('L091','T',2,.40),('L092','mk_EchoesofTime',10,.62),('L096','T',1,.34),('L098','mk_GhostProcessional',50,.50),('L101','T',3,.36),
-('L103','SchemingWeaselfaster',20,.45),('L107','FluffingaDuck',20,.50),('L112','RunAmok',0,.45),
-('L113','Carefree',30,.40),('L115','T',0,.36),('L121','V',0,.44),('L122','FluffingaDuck',40,.45),
-('L124','mk_UnseenHorrors',12,.55),('L126','SneakySnitch',30,.42),('L129','mk_UnseenHorrors',30,.55),('L131','RunAmok',0,.60),('L133','mk_EchoesofTime',30,.62),
-('L135','mk_EchoesofTime',52,.60),('L137','T',0,.36),('L144','V',2,.40),('L145','mk_TheHouseofLeaves',15,.55),('L148','mk_NightmareMachine',30,.70),('L149','mk_TheHouseofLeaves',40,.42),('L152','mk_NightmareMachine',60,.48),('S900','mk_NightmareMachine',35,.70)]
-if CURTO: TR=[('L000','mk_EchoesofTime',8,.62),('L005','mk_NightmareMachine',40,.62),('L022','SneakySnitch',14,.50),('L023','FluffingaDuck',0,.58),('L031','HiddenAgenda',8,.62),('L041','T',0,.38),('L042','Hyperfun',0,.52),('L062','mk_EchoesofTime',24,.60),('L077','mk_Anxiety',25,.58),('L093','mk_EchoesofTime',10,.64),('L130','mk_UnseenHorrors',30,.58),('L131','RunAmok',0,.60),('L145','mk_TheHouseofLeaves',15,.6),('S900','mk_NightmareMachine',35,.70)]
+TR=[('L000','mk_EchoesofTime',8,.62),('L003','mk_NightmareMachine',40,.62),('L005','mk_GhostProcessional',8,.55),('L007','RunAmok',0,.50),('L009','SneakySnitch',0,.52),('L012','mk_NightmareMachine',60,.58),('L016','HiddenAgenda',8,.60),('L017','T',0,.34),
+('L020','SneakySnitch',14,.50),('L025','Hyperfun',0,.55),('L028','Investigations',0,.55),('L033','T',2,.34),('L034','RunAmok',12,.55),('L037','T',0,.38),('L041','mk_Anxiety',25,.58),('L043','mk_NightmareMachine',35,.60),
+('L044','HiddenAgenda',30,.60),('L049','V',0,.36),('L050','mk_GhostProcessional',30,.58),
+('L054','mk_EchoesofTime',24,.60),('L058','T',1,.32),('L059','mk_Ossuary6Air',6,.62),('L064','mk_Ossuary6Air',30,.62),
+('L069','mk_UnseenHorrors',12,.56),('L070','FluffingaDuck',20,.46),('L072','mk_UnseenHorrors',30,.58),('L074','SneakySnitch',30,.50),
+('L075','mk_EchoesofTime',52,.60),('L077','T',0,.36),('L079','mk_EchoesofTime',10,.60),('L081','T',2,.36),('L087','mk_Ossuary6Air',50,.62),('L092','mk_NightmareMachine',30,.66),('L095','RunAmok',0,.60),
+('L097','T',1,.36),('L099','mk_Ossuary6Air',6,.58),('L101','T',0,.40),('L104','mk_Anxiety',10,.55),('L106','T',3,.36),
+('L109','mk_TheHouseofLeaves',15,.58),('L113','mk_Anxiety',25,.60),('L116','T',2,.32),('L117','mk_TheHouseofLeaves',40,.56),('L123','mk_Ossuary6Air',30,.64),('L128','RunAmok',12,.56),
+('L129','mk_Ossuary6Air',50,.62),('L133','mk_EchoesofTime',10,.60),('L135','V',0,.42),('L139','mk_NightmareMachine',35,.66),('S900','RunAmok',0,.60)]
+if CURTO: TR=[('L000','mk_EchoesofTime',8,.62),('L003','mk_NightmareMachine',40,.62),('L007','RunAmok',0,.55),('L016','HiddenAgenda',8,.62),('L037','T',0,.40),('L043','mk_NightmareMachine',60,.62),('L056','mk_EchoesofTime',24,.62),('L093','mk_UnseenHorrors',30,.6),('L111','mk_Anxiety',25,.62),('L122','mk_Ossuary6Air',30,.62),('S900','RunAmok',0,.62)]
 SEG=[x for x in TR if has(x[0])]
 for j,(k,m,ss,gg) in enumerate(SEG):
     a=ka(k);b=ka(SEG[j+1][0])+.12 if j+1<len(SEG) else FIM
-    if P_('pas4') and a<P_('pas4')[0][1]<=b+.2: b=P_('pas4')[0][1]-.85
+    if P_('esc2') and a<P_('esc2')[0][0]+.1 and b>P_('esc2')[0][1]-.3: b=F[P_i('esc2')]['e']+.1
     if m in'TV': tema(a,b,gg,1.95 if m=='V' else 2.3,m=='V',ss)
     else: mus(m,ss,a,b,gg,.08 if a>0 else .01,.25)
 for sc in dict.fromkeys(f_['sc'] for f_ in F):
@@ -82,6 +81,54 @@ for j,(p,a,b,i) in enumerate(SH):
 SU=-1.
 for p,a,b,i in SH:
     p=p[2:] if p[0]=='x' else '';d=b-a
+    if p in('luz0','luz2'): vento(a,b,.10);cristal(a+.35,.06,.8)
+    if p=='sin0': sino(a+.22,.17,.55);sino(a+.95,.12,.55);baque(a+.22,.5,42);[asab(a+.1+k*.18,.10,.5*(-1)**k) for k in range(int(d/.18))]
+    if p=='coracao': cora(a,b,92,100,.50)
+    if p=='corS': cora(a,b,80,104,.52);harpa(a+.1,.06,12,1,.06)
+    if p=='doi0': cora(a,b,104,108,.52);cora(a+.27,b,104,108,.30);harpa(a+.1,.09,16,1,.05)
+    if p=='port0': ranger(a+.05,.14,1,0,1.1);poe(E,s(A1+'slam_05.ogg',.7),a+.52,.42,0,.6);baque(a+.52,1.,42);povo(a,b,.05)
+    if p=='pov0': sobe(a,b-.1,.09,200,1100);povo(a,b,.05);coro('oh',a+.5,.08)
+    if p=='sta0': cristal(a+.25,.12,1.5)
+    if p in('sta1','caca0','fre0'):
+        x0=a if p=='sta1' else a+d*.5
+        [cristal(x0+k*.115,.075,1.6+.12*(k%2)) for k in range(int((b-x0)/.115))]
+        if p!='sta1': cora(a,b,100,130,.38)
+    if p=='sta2': cristal(a+.05,.04,1.1);vento(a,b,.05)
+    if p=='cruz0': bonk(a+.42,.35);mola(a+.45,.07,240,.4)
+    if p=='bat0': [(baque(a+k*.21,.55,70+25*(k%3)),poe(E,s(MW+'wood_hit_03.ogg',1.1+.2*(k%2)),a+k*.21,.18,(-1)**k*.3,.1)) for k in range(int(d/.21))]
+    if p=='dirl': [passo(a+.1+k*.36,.24,k,.7) for k in range(int(d/.36))];baque(a+.05,.4,50)
+    if p=='arm0': [passo(a+k*.16,.16,k,1.1) for k in range(5)];ranger(a+.1,.10,1,.2,.8);portaE(b-.35,.7,.14)
+    if p in('arm1','arm2','arm3'): cora(a,b,118,128,.36 if p!='arm3' else .52)
+    if p=='arm3': harpa(a+.2,.07,12,1,.06)
+    if p=='arm4': drone(a,b,50,.14);[passo(a+.1+k*.55,.22,k,.6) for k in range(int(d/.55))];cora(a,b,90,120,.30)
+    if p=='arm5': x=max(a+.05,F[i]['s']-.12);drone(a,x,52,.14);ranger(x-.05,.16,1,0,.6);bote(x,.55);zum(x,.2,.5)
+    if p in('fot0','fot1','fot2','fot3'): papel(a+.05,.16)
+    if p=='fot2': papel(a+d*.45,.26);papel(a+d*.65,.20)
+    if p=='fot3': baque(a+.05,.8,42);sino(a+.05,.07,1.2)
+    if p=='par0': x=a+d*.42;cora(a,x,84,46,.52);poe(E,s(MW+'wood_hit_05.ogg',1.6),x,.18,0,.4);desce(x,.8,.06,600,120);baque(x,.6,38)
+    if p=='ent0': vento(a,b,.05)
+    if p=='esc0': [passo(a+.1+k*.33,.16,k,.85) for k in range(int(d/.33))];vento(a,b,.06)
+    if p=='esc1': [(baque(a+.05+k*1.25,.7,40),sino(a+.05+k*1.25,.06,.5)) for k in range(int(d/1.25)+1)];drone(a,b,50,.12)
+    if p=='esc2': SU=max(a+.4,F[i]['e']+.25);drone(a,SU,50,.20);cora(a,SU-.05,120,175,.42);sobe(max(a,SU-1.),SU-.1,.14,300,2300);bote(SU,.90);coro('ah',SU+.06,.12,2,0,.6)
+    if p=='sno0': vento(a,b,.08);[(baque(a+.05+k*1.25,.5,38),sino(a+.05+k*1.25,.07,.5)) for k in range(int(d/1.25)+1)]
+    if p=='sno1': [(baque(a+.02+k*1.25,.5,38),sino(a+.02+k*1.25,.07,.5)) for k in range(int(d/1.25)+1)]
+    if p in('sna0','sna1'): cristal(a+.05,.045,1.6)
+    if p=='dip0': baque(a+.05,1.,38);drone(a,b,49,.14)
+    if p=='dip1': drone(a,b,47,.10)
+    if p=='cas0': poe(E,s(A1+'glass_05.ogg',1.) if 0 else s(A1+'metal_05.ogg',1.7,.3),a+.02,.18,0,.4);chia(a+.03,a+.4,.10);vento(a,b,.14)
+    if p=='cas1': vento(a,b,.16);desce(a+.05,d,.05,900,260)
+    if p=='peg0': poe(E,s(MW+'wood_hit_03.ogg',.9),a+.32,.30,0,.3);baque(a+.32,.8,50);harpa(a+.4,.09,14,1,.05)
+    if p=='tor0': sino(a+.05,.12,.9)
+    if p=='ab00': cora(a,b,72,80,.40)
+    if p=='tri1': povo(a,b,.05);drone(a,b,50,.08)
+    if p=='fil0': [passo(a+.1+k*.42,.16,k,1.15) for k in range(int(d/.42))]
+    if p=='olh0': cora(a,b,70,62,.36)
+    if p=='sol0': sobe(a,b-.05,.08,200,900);harpa(a+.1,.05,10,1,.08)
+    if p=='and0': [passo(a+.05+k*.33,.18,k,.95) for k in range(int(d/.33))];vento(a,b,.08)
+    if p=='sil0': vento(a,b,.10)
+    if p=='qua0': cora(a,b,90,98,.42)
+    if p=='dif0': baque(a+.05,1.,38);portaE(a+.05,.5,.14);drone(a,b,49,.12)
+    if p=='dif1': x=F[i]['s'];drone(a,x,52,.12);trovao(x-.1,.05);drone(x,FIM-.9,46,.08);sobe(FIM-2.3,FIM-1.0,.12,200,1500);baque(FIM-1.,1.2,34);cora(FIM-1.,FIM-.2,125,130,.55)
     if p=='jans': vento(a,b,.12);[asab(a+.3+k*.5,.10,.5*(-1)**k) for k in range(3)];sino(a+.1,.10)
     if p=='jan2': vento(a,b,.06);cristal(a+.1,.06,1.2)
     if p=='jan0': [asab(a+.1+k*.30,.15,.4*(-1)**k) for k in range(int(d/.3))];vento(a,b,.12);sobe(a,b,.05,300,900)

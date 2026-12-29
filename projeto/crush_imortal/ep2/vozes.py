@@ -14,7 +14,7 @@ if sys.argv[1]=='curto':
   ('k8','m',"[zoando, rindo] Esquece, cara! Com ela, o teu é Ó, negativo!"),
   ('k9','c',"[irônico, falando rápido] Mosca, eu tô morto! Mais frio que isso, só no freezer.")];NT=4
 elif sys.argv[1]=='extra':
-  NT=2;L=[(q[5],q[0],q[1]) for q in (l.rstrip('\n').split('|') for l in open('roteiro2.txt')) if len(q)>5 and q[0][:1]!='#']
+  NT=2;L=[tuple(l.rstrip('\n').split('|')) for l in open('extra.txt')]
 else:
   i=0;NT=2
   for l in open('roteiro.txt'):

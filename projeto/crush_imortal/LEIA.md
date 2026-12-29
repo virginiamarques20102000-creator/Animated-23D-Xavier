@@ -17,4 +17,5 @@ Novelinha de escola de vampiros em 2D vetorial com câmera em perspectiva. Node 
 - O mesmo motor faz o longo e o short: `PF=l_ LARGO=1 node ep2.js …` (16:9) e `PF=s_ ROT=rot_s.txt FPS=60 node ep2.js …` (9:16). No roteiro do short, a 6ª coluna aponta para a voz já gravada do longo.
 - `som2.py`: a trilha é uma lista "fala em que entra, faixa, início, volume" e os efeitos saem do nome do plano, então serve para os dois sem mexer.
 - `junta.sh prefixo saida fps maxrate [nome:quadroInicial]` junta os 4 pedaços e cobre trechos refeitos.
-- Thumbnail: `ep2.js` até `module.exports` + `thumb_c2.js`.
+- Thumbnail: `ep2.js` até `module.exports` + `thumb_c3.js`.
+- Versão atual do episódio 2: "caçada ao coração" (continua no segundo em que o episódio 1 acaba, todos com a roupa do baile). Cenas, objetos (sineta, sino com coração, armário, foto que desdobra) e planos ficam no bloco "EPISÓDIO 2 (caçada ao coração)" de `ep2.js`.
