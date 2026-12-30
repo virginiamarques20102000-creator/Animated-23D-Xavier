@@ -1,6 +1,6 @@
 """texturas do auditório anos 90: fundo com raios de sol e estrelas, portas numeradas, piso xadrez, caixas de fogos, tela de TV"""
 import cv2,numpy as np,math
-O='/caminho/do/projeto/nv/k51/t2/';import os;os.makedirs(O,exist_ok=True);rg=np.random.default_rng(1)
+O='/caminho/do/projeto/nv/k52/t2/';import os;os.makedirs(O,exist_ok=True);rg=np.random.default_rng(1)
 def env(a,f=.10): h,w=a.shape[:2];n=cv2.resize(rg.random((h//32,w//32)).astype(np.float32),(w,h),interpolation=3);n2=rg.random((h,w)).astype(np.float32);return np.clip(a*(1-f+f*n[...,None])*(.985+.03*n2[...,None]),0,255)
 def estrela(im,c,r,cor,rot=-90,k=.45,bor=None,e=8):
     P=np.array([[c[0]+(r if i%2==0 else r*k)*math.cos(math.radians(rot+i*36)),c[1]+(r if i%2==0 else r*k)*math.sin(math.radians(rot+i*36))] for i in range(10)]);cv2.fillPoly(im,[np.int32(P*16)],cor,cv2.LINE_AA,4)

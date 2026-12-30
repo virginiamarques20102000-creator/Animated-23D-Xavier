@@ -9,9 +9,9 @@ from cartas import prepara,compoe
 import gente3d as G3
 from lugar52 import *
 import cine as CI
-FPS=60;VELS=dict(n=1.,v=1.,h=1.,c=1.);K='k52/';CAIO=13;RWD=int(os.environ.get('RW','1080'));RHT=RWD*16//9
+FPS=60;VELS=dict(x=1.,n=1.,v=1.,h=1.,c=1.);K='k52/';CAIO=13;RWD=int(os.environ.get('RW','1080'));RHT=RWD*16//9
 W_=json.load(open(B+K+'w.json'));0
-SEQ=[('c1_9',.12),('n1_0',.35),('n2_0',.45),('v1_0',.40),('c2_9',3.45),('v2_1',.80),('v3_0',.60),('v4_2',1.75),('c3_9',.60),('v5_1',.35),('v6_2',.80),('c4_9',2.40)]
+SEQ=[('c1_9',.12),('x1_0',.25),('n1_0',.35),('x2_1',.38),('v1_0',.40),('c2_9',3.45),('v2_1',.80),('v3_0',.60),('v4_2',1.75),('c3_9',.60),('v5_1',.35),('v6_2',.80),('x3_2',.72),('x4_2',2.35),('c4_9',.40)]
 VOZ={};DUR={};_a=0.
 for n,g in SEQ:
     v=VELS[n[0]];x0_=max(0,W_[n+'_lim'][0]-.03);x1_=W_[n+'_lim'][1]+.03;_a+=g;VOZ[n]=round(_a-x0_/v,3);W_[n]=[(w,a/v,b/v) for w,a,b in W_[n]];DUR[n]=x1_/v;_a=VOZ[n]+DUR[n]
@@ -73,6 +73,7 @@ import gc
 def quadro(T,k=0,zera=False,w=RWD,h=RHT):
     gc.collect()
     i=cena(T);a,fn=CENAS[i];b=CENAS[i+1][0] if i+1<len(CENAS) else FIM;t=T-a;M.T=T;s=fn(t,b-a,T);s.cm_t0=a;prepara(s) if s.gente else None;C3.usa(s.set)
+    C3.env(s.p['env'](T) if 'env' in s.p else None)
     O,Z=C3.quadro(s.cm,T,s.l,s.d,s.am,s.fog,s.raio,1.,w,h,k,zera or t<1/FPS-1e-6,s.sol,s.si,s.disco,s.pl,s.via*.9,s.est,s.vr,s.seco,VIA);O=np.nan_to_num(O,nan=0.,posinf=16.,neginf=0.);return acaba(O,Z,s,t,b-a,T,k)
 def acaba(O,Z,s,t,d,T,k):
     O=np.maximum(cv2.resize(O,(W,H),interpolation=cv2.INTER_CUBIC),0);Z=cv2.resize(Z,(W,H),interpolation=cv2.INTER_NEAREST).copy();O+=.40*(O-cv2.GaussianBlur(O,(0,0),1.));O=np.maximum(O,0)

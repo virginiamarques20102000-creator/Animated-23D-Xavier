@@ -9,9 +9,9 @@ from cartas import prepara,compoe
 import gente3d as G3
 from lugar52 import *
 import cine as CI
-FPS=60;VELS=dict(n=1.,v=1.,h=1.,c=1.);K='k52/';CAIO=13;RWD=int(os.environ.get('RW','1080'));RHT=RWD*16//9
+FPS=60;VELS=dict(x=1.,n=1.,v=1.,h=1.,c=1.);K='k52/';CAIO=13;RWD=int(os.environ.get('RW','1080'));RHT=RWD*16//9
 W_=json.load(open(B+K+'w.json'));0
-SEQ=[('c1_9',.12),('n1_0',.35),('n2_0',.45),('v1_0',.40),('c2_9',3.45),('v2_1',.80),('v3_0',.60),('v4_2',1.75),('c3_9',.60),('v5_1',.35),('v6_2',.80),('c4_9',2.40)]
+SEQ=[('c1_9',.12),('x1_0',.25),('n1_0',.35),('x2_1',.38),('v1_0',.40),('c2_9',3.45),('v2_1',.80),('v3_0',.60),('v4_2',1.75),('c3_9',.60),('v5_1',.35),('v6_2',.80),('x3_2',.72),('x4_2',2.35),('c4_9',.40)]
 VOZ={};DUR={};_a=0.
 for n,g in SEQ:
     v=VELS[n[0]];x0_=max(0,W_[n+'_lim'][0]-.03);x1_=W_[n+'_lim'][1]+.03;_a+=g;VOZ[n]=round(_a-x0_/v,3);W_[n]=[(w,a/v,b/v) for w,a,b in W_[n]];DUR[n]=x1_/v;_a=VOZ[n]+DUR[n]
@@ -73,6 +73,7 @@ import gc
 def quadro(T,k=0,zera=False,w=RWD,h=RHT):
     gc.collect()
     i=cena(T);a,fn=CENAS[i];b=CENAS[i+1][0] if i+1<len(CENAS) else FIM;t=T-a;M.T=T;s=fn(t,b-a,T);s.cm_t0=a;prepara(s) if s.gente else None;C3.usa(s.set)
+    C3.env(s.p['env'](T) if 'env' in s.p else None)
     O,Z=C3.quadro(s.cm,T,s.l,s.d,s.am,s.fog,s.raio,1.,w,h,k,zera or t<1/FPS-1e-6,s.sol,s.si,s.disco,s.pl,s.via*.9,s.est,s.vr,s.seco,VIA);O=np.nan_to_num(O,nan=0.,posinf=16.,neginf=0.);return acaba(O,Z,s,t,b-a,T,k)
 def acaba(O,Z,s,t,d,T,k):
     O=np.maximum(cv2.resize(O,(W,H),interpolation=cv2.INTER_CUBIC),0);Z=cv2.resize(Z,(W,H),interpolation=cv2.INTER_NEAREST).copy();O+=.40*(O-cv2.GaussianBlur(O,(0,0),1.));O=np.maximum(O,0)
@@ -252,15 +253,20 @@ AN=lambda v:float(np.linalg.norm(v));v3_=lambda *a:np.array(a,float)/np.linalg.n
 _pt=np.random.default_rng(2).random((90,4))
 VI=lambda *a:np.array(a,float)
 SB=np.float32
+_v=(np.arange(64)+.5)/64*np.pi;_u=((np.arange(128)+.5)/128-.5)*2*np.pi;_ED=np.stack([np.sin(_v)[:,None]*np.sin(_u)[None],np.cos(_v)[:,None]*np.ones(128)[None],np.sin(_v)[:,None]*np.cos(_u)[None]],-1)
+def cor_brisa(d,T,sol=0.,forca=1.):
+    y=d[...,1];a=np.arctan2(d[...,0],d[...,2])
+    w=y*3.2+.55*np.sin(a*2.+T*.35)+.35*np.sin(a*5.-T*.5+y*4)+.22*np.sin(y*9+T*.7+np.sin(a*3)*2);c=np.stack([.5+.5*np.cos(6.283*(w*.42+q)) for q in(.02,.42,.20)],-1);C_=SB([.46,.13,.36])*c+SB([.13,.025,.085]);b=.5+.5*np.cos(6.283*w*1.7);C_*=(.62+.38*b**2)[...,None];C_*=(1-.55*np.clip(y*1.3-.1,0,1))[...,None]
+    k=np.exp(-((y+.02)/.16)**2);C_+=k[...,None]*SB([.42,.20,.52])*.45
+    if sol>0: C_+=sol*(np.exp(-np.maximum(y+.1,0)*4.5)[...,None]*SB([.10,.42,1.25])+np.exp(-((a-.5)/.35)**2-((y-.02)/.16)**2)[...,None]*SB([.22,.75,1.6]))
+    return C_*forca
 def ceu_brisa(sol=0.,forca=1.):
     """céu da viagem: faixas de cor que derretem e giram, estrelas e a claridade do sol chegando"""
     def f(O,Z,cm,T):
         m=(Z>9e5).astype(np.float32)
         if m.max()<1: return O
-        R,_=CI.eixos(cm);X=(_rx[::4,::4]-540)/cm.f;Y=-(_ry[::4,::4]-960)/cm.f;d=np.stack([R[0,k]*X+R[1,k]*Y+R[2,k] for k in range(3)],-1);d/=np.linalg.norm(d,axis=-1,keepdims=True);y=d[...,1];a=np.arctan2(d[...,0],d[...,2])
-        w=y*3.2+.55*np.sin(a*2.+T*.35)+.35*np.sin(a*5.-T*.5+y*4)+.22*np.sin(y*9+T*.7+np.sin(a*3)*2);c=np.stack([.5+.5*np.cos(6.283*(w*.42+q)) for q in(.02,.42,.20)],-1);C_=SB([.46,.13,.36])*c+SB([.13,.025,.085]);b=.5+.5*np.cos(6.283*w*1.7);C_*=(.62+.38*b**2)[...,None];C_*=(1-.55*np.clip(y*1.3-.1,0,1))[...,None]
-        k=np.exp(-((y+.02)/.16)**2);C_+=k[...,None]*SB([.42,.20,.52])*.45
-        if sol>0: C_+=sol*(np.exp(-np.maximum(y+.1,0)*4.5)[...,None]*SB([.10,.42,1.25])+np.exp(-((a-.5)/.35)**2-((y-.02)/.16)**2)[...,None]*SB([.22,.75,1.6]))
+        R,_=CI.eixos(cm);X=(_rx[::4,::4]-540)/cm.f;Y=-(_ry[::4,::4]-960)/cm.f;d=np.stack([R[0,k]*X+R[1,k]*Y+R[2,k] for k in range(3)],-1);d/=np.linalg.norm(d,axis=-1,keepdims=True);
+        C_=cor_brisa(d,T,sol,1.)
         C_=cv2.resize((C_*forca).astype(np.float32),(W,H));return O*m[...,None]*.9+O*(1-m[...,None])+C_*m[...,None]
     return f
 NUVQ=lambda O,Z,cm,T:ceu_sol(O,Z,cm,T,SOLS,1.)
@@ -276,13 +282,16 @@ SEN=VI(0,1.27,.62);BED=VI(0,0,.55)            # olhos dele sentado / beirada da 
 CORI=SB([.8,1.1,1.5])
 def vamp(s,T,o,rumo=0.,**kw):
     k=dict(ab=.56,sorri=.35);k.update(kw);k['ab']=k['ab']+.12 if k['ab']<.6 else k['ab'];return s.g3('vampiro',o,T,rumo,.28,**k)
+def cor_dia(d,T):
+    y=np.clip(d[...,1:2]*1.7+.12,0,1);C_=SB([.30,.95,1.75])*(1-y)**1.6+SB([1.35,.80,.34])*y**.7
+    a=np.arctan2(d[...,0],d[...,2]);r=np.hypot(a-.22,d[...,1]-.42);b=.5+.5*np.sin(np.arctan2(d[...,1]-.42,a-.22)*12+T*.5);C_=C_*(1+.16*(b>.5)[...,None]*np.clip(1.4-r,0,1)[...,None])
+    return C_
 def ceu_dia(q=1.):
     """céu branco de calor: amarelo no horizonte, azul lavado em cima"""
     def f(O,Z,cm,T):
         m=(Z>9e5).astype(np.float32)
         if m.max()<1: return O
-        R,_=CI.eixos(cm);X=(_rx[::4,::4]-540)/cm.f;Y=-(_ry[::4,::4]-960)/cm.f;d=np.stack([R[0,k]*X+R[1,k]*Y+R[2,k] for k in range(3)],-1);d/=np.linalg.norm(d,axis=-1,keepdims=True);y=np.clip(d[...,1:2]*1.7+.12,0,1);C_=SB([.30,.95,1.75])*(1-y)**1.6+SB([1.35,.80,.34])*y**.7
-        a=np.arctan2(d[...,0],d[...,2]);r=np.hypot(a-.22,d[...,1]-.42);b=.5+.5*np.sin(np.arctan2(d[...,1]-.42,a-.22)*12+T*.5);C_=C_*(1+.16*(b>.5)[...,None]*np.clip(1.4-r,0,1)[...,None]);C_=cv2.resize(C_.astype(np.float32),(W,H));return O*(1-m[...,None])+C_*q*m[...,None]
+        R,_=CI.eixos(cm);X=(_rx[::4,::4]-540)/cm.f;Y=-(_ry[::4,::4]-960)/cm.f;d=np.stack([R[0,k]*X+R[1,k]*Y+R[2,k] for k in range(3)],-1);d/=np.linalg.norm(d,axis=-1,keepdims=True);C_=cor_dia(d,T);C_=cv2.resize(C_.astype(np.float32),(W,H));return O*(1-m[...,None])+C_*q*m[...,None]
     return f
 def tremor(f,T,y0=.45):
     """ar quente que treme"""
@@ -295,7 +304,7 @@ def suor(s,T,O,Z,f=1.,cor=(2.0,1.6,1.1)):
     for i in range(16):
         u=(T*(.45+.25*((i*7)%5)/5)+i*.37)%1.;a=((i*37)%16)/16-.5
         q=c+lx*a*.13+VI(0,.075-.19*u**1.5,0)+z*(.062-.05*abs(a)) if i<9 else p['peito']+lx*a*.26+VI(0,.16-.30*u**1.4,0)+z*.12;P.append(q);I.append(f*.75*min(1,u*6)*min(1,(1-u)*5))
-    P=np.array(P);return O+cv2.resize(CI.bolas(s.cm,None,P,np.full(16,.0042),np.tile(SB(cor),(16,1)),np.array(I),None,est=None),(W,H))
+    P=np.array(P);return O+cv2.resize(CI.bolas(s.cm,None,P,np.full(16,.0026),np.tile(SB(cor),(16,1)),np.array(I),None,est=None),(W,H))
 LJJ=SB([[.55,1.35,2.3],[.16,.85,2.4],[.06,.45,2.1],[.04,.12,1.0]])
 def jato(s,O,Z,T,I,alvo=None,P=None,alc=1.):
     """língua de fogo que sai do ventilador"""
@@ -307,25 +316,26 @@ def quar(T,K,trem=0.,T0=None,fogo=0.,ri=0.,set_='quarto',merc=1.,ven=True,cama=T
     """o quarto. T0 = quando as paredes vão embora"""
     voa=T0 is not None and T>T0-.5;s=S_(T,cam(T,[(*k[:4],k[4]*(1.18 if not(T0 is not None and k[0]>T0+.2) else 1.),k[5]) for k in K],trem),'vazio' if voa else set_,(0,1,0),0);s.si=0.;s.disco=0.;s.seco=1.;s.via=.0;s.est=.0;u=sm(T0+.1,T0+1.2,T) if voa else 0.;ru=set_=='ruina'
     def ceu(O,Z,cm,T_): a=ceu_dia()(O,Z,cm,T_);return a if u<=0 else a*(1-u)+ceu_brisa()(O,Z,cm,T_)*u
-    s.p['ceuf']=ceu
+    s.p['ceuf']=ceu;s.p['env']=lambda T_:(lambda a:a if u<=0 else a*(1-u)+cor_brisa(_ED,T_)*u)(cor_dia(_ED,T_)*(.62 if ru else .9))
     if voa: s.d+=quintal_(T0,T,cpos(s));s.d+=[(v+SB([0,-9*u*u,14*u,0,0,0,0,0]),m) for v,m in FORA] if u<.98 else []
     if u<.6: s.d+=sol6((3.6,9.5,24.),2.7,ri>.25,T) if ru else sol6((2.9+u,3.65+5*u,12.2),1.35*(1-u*.6),ri>.25,T)
     fl=1+.16*math.sin(T*23)*math.sin(T*9)
-    s.am=(.30,.22,.17) if not ru else (.34,.30,.27);s.l=[(nor3((.10,.62,.66)),(3.6*(1-u),2.6*(1-u),1.45*(1-u)),.02,1),(nor3((-.55,.65,-.60)),(1.25,.92,.72),.45,1),((1.0,2.1,-1.6),(1.6,1.05,.62),.4,0),(nor3((.85,.25,-.2)),(.40+.3*u,.30,.35+.7*u),.5,1)]
-    if ru: s.l[1]=(nor3((-.55,.65,-.60)),(2.3,1.75,1.3),.25,1)
-    if fogo>.02: s.l.append((tuple(VEN+VI(-.35,.12,-.05)),(5.2*fogo*fl,2.1*fogo*fl,.45*fogo*fl),.12,0))
+    s.am=(.115+.07*u,.105+.055*u,.115+.10*u) if not ru else (.16,.16,.19);s.l=[(nor3((.10,.62,.66)),(11.*(1-u),7.9*(1-u),4.5*(1-u)),.012,1),(nor3((-.55,.65,-.60)),(1.25*u+.02,.92*u+.02,.72*u+.02),.45,1),((-1.35,1.95,-1.5),(2.7,2.15,1.65),.30,0),((1.9,1.5,1.0),(.45,.62,.95),.30,0),(nor3((.85,.25,-.2)),(.40*u,.30*u,1.05*u),.5,1)]
+    if ru: s.l[1]=(nor3((-.55,.65,-.60)),(2.6,2.05,1.55),.12,1)
+    if fogo>.02: s.l.append((tuple(VEN+VI(-.35,.12,-.05)),(8.6*fogo*fl,3.2*fogo*fl,.60*fogo*fl),.10,0))
     if ven: s.d+=venti_(VEN,T*1300*fv_,-63+0*T,-10+1.5*math.sin(T*31)*fogo,2*math.sin(T*27)*(.3+fogo)+8*math.sin(T*41)*eng,1+.05*eng*math.sin(T*55))
     if not voa and not ru: s.d+=coluna(merc)
     if cama: s.d+=cama_(BED,suja=ru)
-    s.fill=(.20,.17,.16);s.ex=.98;s.fog=.0008;s.p['quente']=.32*(1-u)
-    if not voa and not ru: s.vol=[((.75,2.15,2.45),(-.10,-.62,-.80),(1.9,1.35,.75),42)];s.p['neb']=.035
+    s.fill=(.20,.17,.16);s.ex=.98;s.fog=.0024*(1-u) if not ru else .0008;s.p['quente']=.10*(1-u)
+    if not voa and not ru: s.vol=[((.75,2.15,2.45),(-.10,-.62,-.80),(2.6,1.9,1.1),34)];s.p['neb']=.026
     return s
 FORA=fora_()
 def lamb(s,T,sol=0.,fala=0.,luzp=None,c=(0,0,0),T0=None,ond=1.,nivel=.10):
     """a lagoa da brisa; c = onde a cama está"""
-    s.si=0.;s.disco=0.;s.seco=1.;s.via=.5;s.est=.6;s.p['ceuf']=ceu_brisa(sol,1.05);s.d+=lua5(T,(1.0,23.5,46.),6.0,fala)+cacho_(T)+lagoa_(T,c,nivel,T0,ond);G=[]
+    s.si=0.;s.disco=0.;s.seco=1.;s.via=.5;s.est=.6;s.p['ceuf']=ceu_brisa(sol,1.05);s.p['env']=lambda T_:cor_brisa(_ED,T_,sol,1.5);s.d+=lua5(T,(1.0,23.5,46.),6.0,fala)+cacho_(T)+lagoa_(T,c,nivel,T0,ond);G=[]
+    s.d+=termo_(VI(-1.95,-.22+.05*math.sin(T*1.9),2.9+c[2]),GR(T),-8+4*math.sin(T*.7),6*math.sin(T*1.6),1.75)
     for v,m in boiando(T): s.d.append((v+SB([0,2.5,14,0,0,0,0,0]),m))
-    s.am=(.150,.115,.185);s.l=[(nor3((.12,.62,.70)),(1.9,1.65,2.2),.05,1),(nor3((-.55,.70,-.62)),(1.75,1.25,1.35),.25,1),(nor3((.9,.25,-.1)),(.25,.95,1.45),.3,1),(nor3((-.9,.15,.3)),(1.35,.35,1.05),.3,1)]
+    s.am=(.060,.050,.085);s.l=[(nor3((.12,.62,.70)),(2.6,2.2,2.7),.03,1),(nor3((-.55,.70,-.62)),(1.75,1.25,1.35),.25,1),(nor3((.9,.25,-.1)),(.25,.95,1.45),.3,1),(nor3((-.9,.15,.3)),(1.35,.35,1.05),.3,1)]
     if luzp: s.l+=luzp
     s.fill=(.17,.14,.22);s.ex=1.0;s.fog=.0010;s.p['neb']=.03;return s
 def ef6(s,T,extra=None,c=(0,0,0)):
@@ -339,14 +349,15 @@ def trago(s,T,O,Z,f=1.):
 MESA=dict(me=(-230,640,235),md=(230,640,235),mE='mesa',mD='mesa')
 def bafo(T,*ts): return max([sm(a,a+.10,T)*(1-sm(a+b-.25,a+b,T)) for a,b in ts]+[0.])
 # ---------------- CENAS
+GR=lambda T:np.interp(T,[0,ww('c1','graus')+.4,fv('x1'),v0('x2')-.2,v0('x2')+.4,T_V,v0('v2'),v0('v4'),v0('v5'),fv('v6'),v0('x3')],[44,50,51,52.5,55,55.5,56.5,57.5,58.6,59.,60.])   # a contagem do desafio
 T_V=fv('v1')+1.02                 # as paredes vão embora
 T_P=v0('c2')-.62                  # a cama cai na lagoa
 def QT(t,d,T):   # dia normal: fogo na cara, canta o calor
-    fm=d;c=v0('c1');qt=ww('c1','50');gr=ww('c1','graus');a=v0('n1');ve=ww('n1','ventilador');fo=ww('n1','fogo');ca=ww('n1','cara');S=SEN;ba=math.sin(T*5.2)
-    K=[(0,(.30,1.42,-.55),(.02,1.22,.60),9,760,'l'),(.34,(.10,1.28,-.62),(0,1.20,.60),-3,820,'g'),(qt-.05,(-.02,1.26,-.72),(0,1.18,.60),2,820,'l'),(gr+.12,(-.85,1.62,-2.75),(.10,1.12,.9),-6,800,'g'),(gr+1.0,(-.75,1.55,-2.55),(.10,1.12,.9),-3,830,'l'),(a-.02,(-.35,1.34,-.85),(.05,1.18,.6),3,840,'g'),(ve,(-.28,1.32,-.80),(.10,1.17,.55),1,860,'l'),(ve+.30,(-.55,1.12,-.70),tuple(VEN),-8,900,'g'),(fo-.12,(-.42,1.13,-.62),tuple(VEN+VI(-.05,0,0)),-5,940,'l'),(fo+.18,(.05,1.30,-1.25),(.25,1.18,.45),6,820,'g'),(ca+.30,(.12,1.28,-1.05),(.10,1.18,.5),2,880,'l'),(fm+.1,(.0,1.27,-.70),(0,1.19,.6),-2,880,'l')]
+    fm=d;c=v0('c1');x=v0('x1');xs=ww('x1','sol');xq=ww('x1','quarto');xg=ww('x1','graus');xe=ww('x1','eu',k=1);qt=ww('c1','50');gr=ww('c1','graus');a=v0('n1');ve=ww('n1','ventilador');fo=ww('n1','fogo');ca=ww('n1','cara');S=SEN;ba=math.sin(T*5.2)
+    K=[(0,(.30,1.42,-.55),(.02,1.22,.60),9,760,'l'),(.34,(.10,1.28,-.62),(0,1.20,.60),-3,820,'g'),(qt-.05,(-.02,1.26,-.72),(0,1.18,.60),2,820,'l'),(gr+.12,(-.85,1.62,-2.75),(.10,1.12,.9),-6,800,'g'),(x-.08,(-.75,1.55,-2.55),(.10,1.12,.9),-3,830,'l'),(x+.10,(-.25,1.32,-.85),(.05,1.19,.6),4,860,'g'),(xs-.16,(.42,1.52,.35),(.81,1.70,2.4),5,1060,'g'),(xq-.14,(.50,1.54,.55),(.81,1.70,2.4),3,1100,'l'),(xq+.12,(-.95,1.70,.65),(-1.36,1.78,2.28),-6,850,'g'),(xe-.12,(-1.10,1.82,1.05),(-1.36,1.95,2.28),-3,880,'l'),(xe+.10,(.04,1.27,-.42),(0,1.19,.6),4,880,'g'),(fv('x1')+.10,(.02,1.27,-.52),(0,1.19,.6),2,880,'l'),(a-.02,(-.35,1.34,-.85),(.05,1.18,.6),3,840,'g'),(ve,(-.28,1.32,-.80),(.10,1.17,.55),1,860,'l'),(ve+.30,(-.55,1.12,-.70),tuple(VEN),-8,900,'g'),(fo-.12,(-.42,1.13,-.62),tuple(VEN+VI(-.05,0,0)),-5,940,'l'),(fo+.18,(.05,1.30,-1.25),(.25,1.18,.45),6,820,'g'),(ca+.30,(.12,1.28,-1.05),(.10,1.18,.5),2,880,'l'),(fm+.1,(.0,1.27,-.70),(0,1.19,.6),-2,880,'l')]
     I=max(1.*(1-sm(.28,.62,T)),bafo(T,(gr+.10,.9),(fo-.03,1.05)))
-    s=quar(T,K,.02+.05*I,fogo=I,ri=fal(T,'c1')+bafo(T,(fo+.1,.8)),merc=.80+.20*sm(c,gr+.4,T),fv_=1.,eng=sm(ve+.35,fo-.05,T)*(T<fo+.1));vira=sm(fo-.06,fo+.06,T)*(1-sm(fo+.75,fo+1.0,T));canta=T<gr+1.5
-    vamp(s,T+.3,S,0,modo='senta',boca=max(fal(T,'c1',g=1.2),fal(T,'n1',g=1.)),sorri=.15 if canta else .0,medo=.45*canta+.8*vira,ab=(.50 if not vira>.3 else .12) if not canta else .62,sobe=.8*canta,grito=.25*vira,olha=(cpos(s) if not ve+.1<T<fo else VEN) if T<gr or T>a-.3 else VI(-.5,2.1,-2.5),me=tuple(mx((-230,640,235),(-400,250+45*ba,220),sm(c+.2,c+.5,T)*(1-sm(a-.45,a-.1,T)))),md=tuple(mx(mx((230,640,235),(400,250-45*ba,220),sm(c+.2,c+.5,T)*(1-sm(a-.45,a-.1,T))),(150,40,240),max(vira,sm(ve,ve+.2,T)*(1-sm(fo-.2,fo,T))*0))),mE='aberta' if c<T<a-.2 else 'mesa',mD='aberta' if vira>.3 or c<T<a-.2 else 'mesa',cab=(-22*vira,-6*canta-10*vira,(9*ba if canta else 4*math.sin(T*1.7))),lat=6*ba*canta-7*vira,incl=2)
+    s=quar(T,K,.02+.05*I,fogo=I,ri=fal(T,'c1')+bafo(T,(fo+.1,.8),(xs-.1,.9)),merc=TG(GR(T)),fv_=1.,eng=sm(ve+.35,fo-.05,T)*(T<fo+.1));vira=sm(fo-.06,fo+.06,T)*(1-sm(fo+.75,fo+1.0,T));canta=T<x-.1;xp=bafo(T,(xe-.05,.95))
+    vamp(s,T+.3,S,0,modo='senta',boca=max(fal(T,'c1',g=1.2),fal(T,'x1',g=1.05),fal(T,'n1',g=1.)),sorri=.15 if canta else .0,medo=.45*canta+.8*vira+.75*(x-.1<T<a-.2),ab=(.50+.35*(x<T<a-.2) if not vira>.3 else .12) if not canta else .62,sobe=.8*canta,grito=.25*vira,olha=(cpos(s) if not ve+.1<T<fo else VEN) if T<gr or T>x-.3 else VI(-.5,2.1,-2.5),me=tuple(mx((-230,640,235),(-400,250+45*ba,220),sm(c+.2,c+.5,T)*(1-sm(x-.45,x-.1,T))+.9*xp)),md=tuple(mx(mx((230,640,235),(400,250-45*ba,220),sm(c+.2,c+.5,T)*(1-sm(x-.45,x-.1,T))+.9*xp),(150,40,240),max(vira,sm(ve,ve+.2,T)*(1-sm(fo-.2,fo,T))*0))),mE='aberta' if c<T<x-.3 or xp>.3 else 'mesa',mD='aberta' if vira>.3 or c<T<x-.3 or xp>.3 else 'mesa',cab=(-22*vira,-6*canta-10*vira,(9*ba if canta else 4*math.sin(T*1.7))),lat=6*ba*canta-7*vira,incl=2)
     def ex(O,Z,T_,t_):
         O=suor(s,T,O,Z,1.);O=jato(s,O,Z,T,I);O=CI.faiscas(s.cm,Z,T,fo-.02,tuple(VEN+VI(-.1,0,0)),(-1.,.25,.4),70,3.2,.8,CI.LJ,O,3)
         if ve+.45<T<fo+.3: O=fumaca(O,s.cm,Z,T,[VEN+VI(-.08,.05,0)],20,.5,.07,(.13,.11,.11),1.1*sm(ve+.45,fo-.1,T),(-.3,0,0),.7)
@@ -354,12 +365,12 @@ def QT(t,d,T):   # dia normal: fogo na cara, canta o calor
         return O
     s.p['antes']=ex;s.p['rosto']=tremor(1.+1.2*I,T);s.p['flash']=.75*(1-sm(0,.16,T))**2;s.p['cromo']=.5*pul(T,fo,4)+.4*(1-sm(0,.3,T));s.dof=.05;return s
 def QV(t,d,T):   # vampiro fugindo do sol; acende no fogo do ventilador; as paredes vão embora
-    T0=T-t;fm=T0+d;a=v0('n2');so=ww('n2','sol');mo=ww('n2','morrer');asd=ww('n2','assado');v=v0('v1');fu=ww('v1','fumar');re=ww('v1','refresca');ac=re+.30;sub=max(0,T-T_V-.9);yy=2.6*sub*sub;B_=BED+VI(0,yy,0);S=SEN+VI(0,yy,0)
-    K=[(T0,(-.70,1.5,-1.6),(0,1.15,.6),-5,840,'g'),(a+.75,(-.62,1.48,-1.45),(0,1.16,.6),-2,860,'l'),(so-.30,(.10,1.10,-.55),(.75,1.95,2.5),5,800,'g'),(so+.45,(.05,1.12,-.35),(.75,1.93,2.5),2,840,'l'),(mo-.20,(.55,1.36,-.62),(0,1.19,.6),-5,880,'g'),(asd+.6,(.42,1.33,-.55),(0,1.20,.6),-2,900,'l'),(v-.06,(-.30,1.28,-.85),(.05,1.18,.6),4,860,'g'),(re-.05,(-.22,1.27,-.80),(.08,1.18,.6),2,880,'l'),(ac-.02,(-.20,1.24,-.95),(.34,1.13,.40),-6,860,'g'),(ac+.30,(-.16,1.24,-.90),(.30,1.14,.40),-4,900,'l'),(T_V-.30,(.05,1.24,-.42),(0,1.19,.6),3,860,'g'),(T_V-.02,(.04,1.24,-.46),(0,1.19,.6),1,880,'l'),(T_V+.38,(1.3,1.9,-3.6),(0,1.3,.9),-8,780,'g'),(T_V+1.0,(1.0,1.5,-3.9),(0,1.8,.9),-3,760,'l'),(fm+.15,(.7,.7,-3.7),(0,4.,.9),7,760,'l')]
-    I=bafo(T,(so+.55,.55),(ac-.10,.55))*(T<T_V);s=quar(T,K,.02+.20*sm(T_V-.3,T_V+.2,T),T_V,fogo=I,ri=.6*(so-.2<T<so+.6),ven=T<T_V+.55,cama=False);s.d+=cama_(B_,0,4*math.sin(T*6)*min(1,sub*2));pega=sm(ac-.32,ac-.02,T)*(1-sm(ac+.26,ac+.5,T));solta=sm(ac+.42,ac+.62,T)*(1-sm(T_V+.35,T_V+.8,T));bk=1 if T>v-.35 else 0
+    T0=T-t;fm=T0+d;a=v0('x2');so=ww('x2','duas');mo=ww('x2','ainda');asd=mo;v=v0('v1');fu=ww('v1','fumar');re=ww('v1','refresca');ac=re+.30;sub=max(0,T-T_V-.9);yy=2.6*sub*sub;B_=BED+VI(0,yy,0);S=SEN+VI(0,yy,0)
+    K=[(T0,(-.92,1.66,.70),(-1.36,1.76,2.28),-6,860,'g'),(a+.80,(-1.08,1.80,1.05),(-1.36,1.90,2.28),-2,880,'l'),(a+1.0,(.45,1.35,-.62),(0,1.19,.6),-5,880,'g'),(so-.10,(.36,1.33,-.55),(0,1.20,.6),-3,900,'l'),(so+.12,(.42,1.52,.35),(.81,1.70,2.4),5,1060,'g'),(fv('x2')+.12,(.50,1.54,.60),(.81,1.70,2.4),2,1100,'l'),(v+.02,(-.30,1.28,-.85),(.05,1.18,.6),4,860,'g'),(re-.05,(-.22,1.27,-.80),(.08,1.18,.6),2,880,'l'),(ac-.02,(-.20,1.24,-.95),(.34,1.13,.40),-6,860,'g'),(ac+.30,(-.16,1.24,-.90),(.30,1.14,.40),-4,900,'l'),(T_V-.30,(.05,1.24,-.42),(0,1.19,.6),3,860,'g'),(T_V-.02,(.04,1.24,-.46),(0,1.19,.6),1,880,'l'),(T_V+.38,(1.3,1.9,-3.6),(0,1.3,.9),-8,780,'g'),(T_V+1.0,(1.0,1.5,-3.9),(0,1.8,.9),-3,760,'l'),(fm+.15,(.7,.7,-3.7),(0,4.,.9),7,760,'l')]
+    I=bafo(T,(ac-.10,.55))*(T<T_V);s=quar(T,K,.02+.20*sm(T_V-.3,T_V+.2,T),T_V,fogo=I,merc=TG(GR(T)),ri=.6*(so-.1<T<so+1.4),ven=T<T_V+.55,cama=False);s.d+=cama_(B_,0,4*math.sin(T*6)*min(1,sub*2));pega=sm(ac-.32,ac-.02,T)*(1-sm(ac+.26,ac+.5,T));solta=sm(ac+.42,ac+.62,T)*(1-sm(T_V+.35,T_V+.8,T));bk=1 if T>v-.35 else 0
     if T>T_V+.1 and T<T_V+2.2 and T>=T_V+.55: u=T-T_V-.55;s.d+=venti_(VEN+VI(1.2*u,3.2*u*u+.5*u,.4*u),T*500,-63+200*u,120*u,90*u)
-    al=cpos(s) if not(so-.4<T<so+.4) else VI(1.6,2.8,3.);al=VEN+VI(-.2,-.05,-.1) if pega>.2 else al;al=mx(cpos(s),VI(1.5,3.,2.),sm(T_V-.2,T_V+.15,T)) if T>T_V-.3 else al
-    vamp(s,T+.5,S,0,modo='senta',bk=bk,boca=max(fal(T,'n2',g=1.),fal(T,'v1',g=1.),.30*solta),sorri=.1+.5*(v<T<ac-.3)+.35*(T>T_V),ab=.46+.45*sm(T_V-.05,T_V+.2,T)*(1-sm(T_V+.9,T_V+1.2,T)),sobe=.6*(T>v)+.4*sm(T_V,T_V+.2,T),olha=al,me=(-230,640,235),md=tuple(mx((230,640,235),(330,330+30*math.sin(T*8),250),bafo(T,(a+.3,1.2),(mo,.9),(fu,.8)))),mE='mesa',mD='aberta' if bafo(T,(a+.3,1.2),(mo,.9),(fu,.8))>.4 else 'mesa',lat=-13*pega+4*math.sin(T*1.1),incl=9*pega,cab=(0,-9*solta,6*math.sin(T*1.4)+8*pega))
+    al=cpos(s) if T>so-.3 or T>a+1. else VI(-1.36,1.9,2.2);al=VEN+VI(-.2,-.05,-.1) if pega>.2 else al;al=mx(cpos(s),VI(1.5,3.,2.),sm(T_V-.2,T_V+.15,T)) if T>T_V-.3 else al
+    vamp(s,T+.5,S,0,modo='senta',bk=bk,boca=max(fal(T,'x2',g=1.),fal(T,'v1',g=1.),.30*solta),medo=.5*(T<v-.1),sorri=.1*(T>v)+.5*(v<T<ac-.3)+.35*(T>T_V),ab=.46+.45*sm(T_V-.05,T_V+.2,T)*(1-sm(T_V+.9,T_V+1.2,T)),sobe=.6*(T>v)+.4*sm(T_V,T_V+.2,T),olha=al,me=(-230,640,235),md=tuple(mx((230,640,235),(330,330+30*math.sin(T*8),250),bafo(T,(a+.3,1.2),(mo,.9),(fu,.8)))),mE='mesa',mD='aberta' if bafo(T,(a+.3,1.2),(mo,.9),(fu,.8))>.4 else 'mesa',lat=-13*pega+4*math.sin(T*1.1),incl=9*pega,cab=(0,-9*solta,6*math.sin(T*1.4)+8*pega))
     def ex(O,Z,T_,t_):
         O=suor(s,T,O,Z,1.*(T<T_V));O=jato(s,O,Z,T,I,s.pt['v'].get('oB') if T>v else None,alc=1. if T>v else .8)
         if T>ac: O=trago(s,T,O,Z,1.+2.*bafo(T,(ac,.5)))
@@ -440,13 +451,13 @@ def MO(t,d,T):   # encharcado; depois sente o cheiro e flutua cantando
         if fo_<.02: return O
         yy=_ry/H;w=9*fo_;O=cv2.remap(O,_rx+w*np.sin(yy*15+T*3.2)+.6*w*np.sin(yy*31-T*4),_ry+w*np.sin(_rx/W*11+T*2.6),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT);r=np.hypot((_rx-540)/540,(_ry-900)/960);l=O.mean(2,keepdims=True);h=6.283*(r*.55-T*.55);tn=np.stack([1+.55*np.cos(h+k*2.094) for k in range(3)],-1).astype(np.float32);m=np.clip(r*1.25-.42,0,1)[...,None]*.75*fo_;return O*(1-m)+(O*.45+l*.75)*tn*m
     s.p['rosto']=der;s.p['cromo']=.4*so*(1-fr)+.8*pul(T,cu,3)*0;s.p['flash']=.8*sm(fm-.07,fm,T);return s
-T_B=fv('v6')+.55                 # explosão
+T_B=fv('x3')+.05                 # explosão
 def AC(t,d,T):   # volta seco: o churrasco é ele
-    T0=T-t;fm=T0+d;a=v0('v6');en=ww('v6','então');er=ww('v6','era');S=SEN;ab_=sm(fv('v6')+.02,fv('v6')+.15,T);inc=sm(fv('v6')-.1,T_B,T)
-    K=[(T0,(.0,1.27,-.50),(0,1.19,.6),0,960,'l'),(T0+.18,(.85,1.55,-1.95),(.05,1.10,.6),-7,820,'g'),(a+.35,(.70,1.50,-1.75),(.05,1.12,.6),-3,840,'l'),(en-.12,(.62,1.48,-1.65),(.05,1.12,.6),-2,850,'l'),(en+.16,(.06,1.26,-.72),(0,1.17,.6),3,860,'g'),(fv('v6'),(.04,1.26,-.62),(0,1.18,.6),1,900,'l'),(fv('v6')+.20,(-.35,1.14,-.70),tuple(VEN),-9,900,'g'),(fm,(.15,1.08,-.55),tuple(VEN),-3,1000,'l')]
-    s=quar(T,K,.03+.25*pul(t,0,6)+.35*inc,fogo=.9,merc=1.,fv_=1+2.*inc);w1=max(0,1-abs(T-(en-.30))/.10);y=S
-    s.l.append(((.0,1.5,.2),(3.0*(1+.2*math.sin(T*17)),1.4,.40),.3,0));olh=S+VI(.3,-.3,-.2) if a+.2<T<en-.15 else VEN if T>fv('v6')-.02 else cpos(s)
-    vamp(s,T,S,0,modo='senta',bk=1,queim=1,ab=(.46+.6*ab_)*(1-.9*w1),boca=fal(T,'v6',g=.95),sorri=.0 if T<en else .30*(1-ab_),medo=.8*ab_,olha=olh,sobe=.5*(T>en),cab=(0,0,6*math.sin(T*1.1)),**MESA)
+    T0=T-t;fm=T0+d;a=v0('v6');en=ww('v6','então');er=ww('v6','era');S=SEN;ab_=sm(fv('v6')+.02,fv('v6')+.15,T);inc=sm(fv('v6')+.1,T_B,T);x=v0('x3')
+    K=[(T0,(.0,1.27,-.50),(0,1.19,.6),0,960,'l'),(T0+.18,(.85,1.55,-1.95),(.05,1.10,.6),-7,820,'g'),(a+.35,(.70,1.50,-1.75),(.05,1.12,.6),-3,840,'l'),(en-.12,(.62,1.48,-1.65),(.05,1.12,.6),-2,850,'l'),(en+.16,(.06,1.26,-.72),(0,1.17,.6),3,860,'g'),(fv('v6'),(.04,1.26,-.62),(0,1.18,.6),1,900,'l'),(fv('v6')+.18,(-.95,1.72,.65),(-1.36,1.86,2.28),-8,860,'g'),(x-.06,(-1.14,1.90,1.20),(-1.36,2.02,2.28),-3,900,'l'),(x+.12,(.05,1.27,-.58),(0,1.18,.6),5,880,'g'),(fm,(.02,1.25,-.20),(0,1.17,.6),-3,960,'l')]
+    s=quar(T,K,.03+.25*pul(t,0,6)+.35*inc,fogo=.9,merc=TG(GR(T)),fv_=1+2.*inc);w1=max(0,1-abs(T-(en-.30))/.10);y=S
+    s.l.append(((.0,1.5,.2),(3.0*(1+.2*math.sin(T*17)),1.4,.40),.3,0));olh=S+VI(.3,-.3,-.2) if a+.2<T<en-.15 else VI(-1.36,1.95,2.2) if fv('v6')-.02<T<x-.05 else cpos(s)
+    vamp(s,T,S,0,modo='senta',bk=1,queim=1,ab=(.46+.6*ab_)*(1-.9*w1),boca=max(fal(T,'v6',g=.95),fal(T,'x3',g=1.3)),grito=.5*(T>x),sorri=.0 if T<en else .30*(1-ab_),medo=.8*ab_,olha=olh,sobe=.5*(T>en),cab=(0,0,6*math.sin(T*1.1)),**(MESA if T<x-.1 else dict(me=(-400,190+60*math.sin(T*23),210),md=(400,190-60*math.sin(T*22),210),mE='aberta',mD='aberta')))
     def ex(O,Z,T_,t_):
         O=arde(O,Z,s,T,f=4.2,vel=(0,.55,.1),n=120,r=.062);O=jato(s,O,Z,T,.55+.9*inc);O=fumaca(O,s.cm,Z,T,[s.pt['v']['topo'],s.pt['v']['omD']],20,.9,.07,(.07,.06,.06),1.,dur=1.2)
         if inc>.1:
@@ -474,15 +485,15 @@ def EX(t,d,T):   # EXPLOSÃO vista de fora: as paredes abrem e ele voa sentado n
         return O
     s.p['antes']=ex;s.p['flash']=1.*math.exp(-t*13.);s.p['cromo']=1.6*math.exp(-t*2.4);return s
 def FI(t,d,T):   # sem parede, tostado: fumo outro ou compro um ar?
-    T0=T-t;fm=T0+d;c=v0('c4');ou=ww('c4','ou');co=ww('c4','compro');ar=ww('c4','ar');S=SEN;ba=math.sin(T*4.2);qd=T0+.42;q=max(0,qd-T);B_=BED+VI(0,3.4*q**1.3,0);S=SEN+VI(0,3.4*q**1.3-.05*pul(T,qd,6)*math.sin((T-qd)*30)*(T>qd),0);fi=sm(fm-.34,fm-.04,T)
-    K=[(T0,(-.5,1.3,-3.9),(0,1.25,.6),7,760,'l'),(qd+.05,(-.35,1.2,-3.1),(0,1.1,.6),-3,780,'l'),(c-.10,(-.30,1.25,-2.7),(0,1.12,.6),-1,800,'l'),(c+.20,(.10,1.26,-1.05),(0,1.14,.6),4,860,'g'),(ou-.08,(.02,1.27,-.95),(0,1.15,.6),-2,880,'l'),(ou+.25,(.9,2.0,-4.4),(.2,1.7,2.),-5,780,'g'),(co+.45,(.6,1.9,-4.2),(.2,1.7,2.),-2,790,'l'),(ar+.05,(-.06,1.26,-.95),(0,1.17,.6),3,880,'g'),(fm,(.22,1.36,-.62),(.02,1.21,.6),7,800,'l')]
+    T0=T-t;fm=T0+d;x=v0('x4');xs=ww('x4','sol');xm=ww('x4','morri');c=v0('c4');ou=ww('c4','ou');co=ww('c4','compro');ar=ww('c4','ar');S=SEN;ba=math.sin(T*4.2);qd=T0+.42;q=max(0,qd-T);B_=BED+VI(0,3.4*q**1.3,0);S=SEN+VI(0,3.4*q**1.3-.05*pul(T,qd,6)*math.sin((T-qd)*30)*(T>qd),0);fi=sm(fm-.34,fm-.04,T)
+    K=[(T0,(-.5,1.3,-3.9),(0,1.25,.6),7,760,'l'),(qd+.05,(-.35,1.2,-3.1),(0,1.1,.6),-3,780,'l'),(x-.05,(-.32,1.22,-2.9),(0,1.1,.6),-2,790,'l'),(x+.14,(-.20,1.22,-.95),(.02,1.16,.6),-4,860,'g'),(xs-.12,(-.16,1.21,-.88),(.03,1.17,.6),-2,870,'l'),(xs+.12,(-.55,1.05,-1.7),(.5,1.75,2.4),6,780,'g'),(xm-.22,(-.45,1.06,-1.6),(.5,1.75,2.4),3,800,'l'),(xm-.02,(.02,1.27,-.80),(0,1.18,.6),2,880,'g'),(c-.06,(.0,1.27,-.86),(0,1.17,.6),0,880,'l'),(c+.20,(.10,1.26,-1.05),(0,1.14,.6),4,860,'g'),(ou-.08,(.02,1.27,-.95),(0,1.15,.6),-2,880,'l'),(ou+.25,(.9,2.0,-4.4),(.2,1.7,2.),-5,780,'g'),(co+.45,(.6,1.9,-4.2),(.2,1.7,2.),-2,790,'l'),(ar+.05,(-.06,1.26,-.95),(0,1.17,.6),3,880,'g'),(fm,(.22,1.36,-.62),(.02,1.21,.6),7,800,'l')]
     s=quar(T,K,.02+.3*pul(T,qd,6),fogo=.6*fi,set_='ruina',ri=fal(T,'c4')+.5*(T<c),ven=False,cama=False);s.d+=cama_(B_,suja=True);ca=T>c-.1;ve=min(1,max(0,(T-T0-.65)/.35));yv=3.2*(1-ve*ve)
     s.d+=venti_(VEN+VI(0,yv+.04*abs(math.sin(min(1,max(0,T-T0-1.0)*2.5)*3.14)),0),T*(300+900*fi),-63,-10,9*math.sin(T*11)*(T<c)+6);s.d.append((caixa((1.05,0,-.25),(1.47,.60,.15),CARV,.7,so=True),CARV))
-    vamp(s,T,S,0,modo='senta',queim=1,bk=1,ab=.46 if T>qd+.4 else 1.1,boca=fal(T,'c4',g=1.2),sorri=.9 if ca else .1,medo=.6*(T<qd+.3),sobe=.8*ca,olha=cpos(s),me=tuple(mx((-230,640,235),(-390,210-50*ba,230),sm(c-.1,c+.2,T))),md=tuple(mx((230,640,235),(390,210+50*ba,230),sm(c-.1,c+.2,T))),mE='aberta' if ca else 'mesa',mD='aberta' if ca else 'mesa',cab=(0,0,8*ba*ca),lat=6*ba*ca)
+    vamp(s,T,S,0,modo='senta',queim=1,bk=1,ab=.46 if T>qd+.4 else 1.1,boca=max(fal(T,'x4',g=1.),fal(T,'c4',g=1.2)),sorri=.9 if ca else .1,medo=.6*(T<qd+.3),sobe=.8*ca,olha=VI(1.6,3.2,-.4) if x+.1<T<xm-.05 else cpos(s),me=tuple(mx((-230,640,235),(-390,210-50*ba,230),sm(c-.1,c+.2,T))),md=tuple(mx((230,640,235),(390,210+50*ba,230),sm(c-.1,c+.2,T))),mE='aberta' if ca else 'mesa',mD='aberta' if ca else 'mesa',cab=(0,0,8*ba*ca),lat=6*ba*ca)
     def ex(O,Z,T_,t_):
         O=fumaca(O,s.cm,Z,T,[s.pt['v']['topo'],VI(-1.7,.4,1.8),VI(1.6,.3,2.1),VI(-.8,.3,2.3)],30,1.6,.12,(.12,.11,.11),1.,dur=1.8);O=poeira(s,T,(0,0,.6),qd,1.1,(.30,.30,.32),1.3,1.6)(O,Z,T,t);O=trago(s,T,O,Z,.8);O=suor(s,T,O,Z,.8);return jato(s,O,Z,T,1.3*fi,mx(s.pt['v']['olhos'],cpos(s),.55))
     s.p['antes']=ex;s.p['rosto']=tremor(1.2,T);s.p['flash']=.5*(1-sm(0,.2,t))**2+.70*sm(fm-.10,fm,T)**2;s.p['cromo']=.5*pul(T,qd,4);return s
-CENAS=[(0,QT),(v0('n2')-.22,QV),(T_V+1.62,LG),(v0('v2')-.42,CO),(v0('v4')-.32,MO),(fv('v5')+.10,AC),(T_B,EX),(T_B+1.55,FI)]
+CENAS=[(0,QT),(v0('x2')-.20,QV),(T_V+1.62,LG),(v0('v2')-.42,CO),(v0('v4')-.32,MO),(fv('v5')+.10,AC),(T_B,EX),(T_B+1.55,FI)]
 CENAS=[(round(math.ceil(a*FPS-1e-6)/FPS,5),f_) for a,f_ in CENAS]
 cama_((0,0,0));venti_((0,0,0),0);espeto_((0,0,0));C3.pronto()
 if __name__=='__main__':

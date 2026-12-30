@@ -40,7 +40,7 @@ def rms(x): e=np.sqrt(np.convolve(x**2,np.ones(2400)/2400,'same'));return np.sqr
 # ---- vozes
 fala=np.zeros(N);VEL_=Fm.VELS
 for n,a in VOZ.items():
-    w=n[0];p=B+f'v/{n}.mp3';x=f(le(p,1,f'atempo={VEL_[w]}'),90,'highpass');x=x+.24*f(x,[2500,7500]);al,rv=dict(n=(.195,.05),v=(.190,.16),h=(.180,.13),c=(.205,.24))[w]
+    w=n[0];p=B+f'v/{n}.mp3';x=f(le(p,1,f'atempo={VEL_[w]}'),90,'highpass');x=x+.24*f(x,[2500,7500]);al,rv=dict(x=(.195,.05),n=(.195,.05),v=(.190,.16),h=(.180,.13),c=(.205,.24))[w]
     if n[:2]=='h7': x=f(x,[420,3100],o=3);x=np.tanh(x/np.abs(x).max()*3.2)*.5;rv=.03
     x=x*al/rms(x);x=np.tanh(x*1.25)/1.25;poe(V,x,a,1.,0,rv);i=int(a*SR);fala[i:i+len(x)]=1
 k=int(.2*SR);fala=np.convolve(fala,np.ones(k)/k,'same')
@@ -276,12 +276,12 @@ def labar(a,d,g=.4):
     """rajada de fogo"""
     q=q_(d);z=f(G.normal(0,1,len(q)),[70,1100])*(1+.5*np.sin(q*70+3*np.sin(q*19)));poe(E,z/z.std()*.4*np.minimum(1,q/.05)*np.exp(-q*2.2/d),a,g,.2,.25);fogo(a,a+d,.20,.2);zum(a,g*.5,.4)
 # ---------- QUARTO, 50 GRAUS
-c=v0('c1');gr=ww('c1','graus');a=v0('n1');fo=ww('n1','fogo');pas(0,T_V+.3,.085);amb(0,T_V+.2,1500,7000,.007,.8)   # cigarra ao longe
+x=v0('x1');zuns(.10,x,ww('x1','sol')-.16,ww('x1','quarto')-.02,ww('x1','eu',k=1)-.04);sino(ww('x1','sol'),.07,.8);[tique(ww('x1','quarto')+k*.24,.07,1.3) for k in range(7)];sobe(ww('x1','quarto'),ww('x1','eu',k=1),.08,250,1700);tambor(ww('x1','eu',k=1),.35);baque(ww('x1','explodo'),.7,46);c=v0('c1');gr=ww('c1','graus');a=v0('n1');fo=ww('n1','fogo');pas(0,T_V+.3,.085);amb(0,T_V+.2,1500,7000,.007,.8)   # cigarra ao longe
 _t=.4
 while _t<T_V: q=q_(1.5);poe(E,f(G.normal(0,1,len(q)),[4800,6400])*(.5+.5*np.sign(np.sin(q*2*np.pi*46)))*np.sin(np.pi*q/1.5)**2,_t,.018,-.6,.3);_t+=2.3
 labar(0,.62,.42);baque(.0,.5,55);coral(c-.05,fv('c1')+.2,(60,64,67,72),.13);brisa(c,T_V-.02,.165,.8,1.);labar(gr+.10,.85,.26);zuns(.10,gr+.0,a+.05)
 sobe(c+.1,gr+.4,.05,300,1500);ding(gr+.4,.16);[poe(E,s(A1+'metal_05.ogg',.9+.1*(k%3),.10),fo-.75+k*.09,.07+.012*k,.35,.15) for k in range(8)];labar(fo-.03,1.0,.50);frita(fo+.1,fo+.9,.12);fv_a=fv('n1');zuns(.09,ww('n1','ventilador')+.25,ww('n1','cara')+.2)
-n=v0('n2');so=ww('n2','sol');mo=ww('n2','morrer');zuns(.09,n-.1,so-.15,mo-.05);sino(so+.12,.07,.8);frita(ww('n2','assado'),ww('n2','quarto')+.2,.10);boing(ww('n2','quarto')+.3,.05,2.)
+n=v0('x2');so=ww('x2','duas');zuns(.09,n-.15,n+.9,so+.02);ding(n-.02,.20);[tique(n+k*.24,.06,1.3) for k in range(4)];frita(n+.1,n+1.0,.08);sino(so+.12,.07,.8);boing(ww('x2','tarde')+.35,.05,2.)
 v=v0('v1');re=ww('v1','refresca');ac=re+.30;zuns(.09,v,ac-.15);labar(ac-.05,.55,.34);poe(E,s(H2),ac+.05,.07,0,.3);sopro(ac+.50,.75,.22)
 # ---------- AS PAREDES VÃO EMBORA
 corta_(T_V-.03);baque(T_V+.02,.9,40);ranger(T_V-.40,.22,1,-.2,.6)
@@ -302,7 +302,7 @@ d_=v0('v4');[gota(d_-.2+k*.27,0,.08) for k in range(9)];c=v0('c3');brisa(d_-.10,
 v=v0('v5');corta_(v-.10);frita(v,AC_,.09);sobe(ww('v5','churrasco'),AC_,.05,200,2200);zum(v+.12,.12,.4)
 # ---------- O CHURRASCO É ELE
 baque(AC_,.8,44);zum(AC_+.03,.25,.4);fogo(AC_,T_B-.12,.24,-.1);frita(AC_,T_B-.12,.10);pas(AC_,T_B-.02,.12,2.2);a=v0('v6');en=ww('v6','então');[tique(a-.3+k*.46,.05,.8) for k in range(5)];boing(en-.28,.06,2.2);zum(en+.1,.10,.36);x=fv('v6')
-[poe(E,s(A1+'metal_05.ogg',1.6+.15*k,.12),x+k*.085,.16+.02*k,.3*(-1)**k,.15) for k in range(6)];sobe(x-.1,T_B-.03,.16,250,3000);zum(x+.1,.16,.36)
+[poe(E,s(A1+'metal_05.ogg',1.6+.15*k,.12),x+k*.085,.16+.02*k,.3*(-1)**k,.15) for k in range(6)];sobe(x-.1,T_B-.03,.16,250,3000);zum(x+.1,.16,.36);xx=v0('x3');[tique(x+.05+k*.11,.09,1.5) for k in range(6)];[ding(xx-.12+k*.16,.20) for k in range(3)];zum(xx+.02,.16,.3);tambor(xx,.45)
 # ---------- EXPLOSÃO
 x=T_B;poe(E,s(A1+'explosion.ogg',.72),x,.80,0,.35);poe(E,s(A1+'explosion.ogg',1.1),x+.05,.45,.2,.3);poe(E,s(H1),x,.45,0,.2);baque(x,1.1,34);q=q_(1.3);poe(E,np.sin(2*np.pi*3300*q)*np.exp(-q*2.2)*np.minimum(1,q/.05)*.3,x+.12,.08,0,.1)
 for k in range(5): estouro(x+.30+k*.20,.15,.7*(-1)**k,.5)
@@ -310,7 +310,7 @@ for k in range(24): poe(E,s(MW+f'wood_hit_0{(k%5)+1}.ogg',.55+.09*(k%6)),x+.35+k
 zum(x+.9,.16,.6)
 # ---------- SEM PAREDE
 qd=FI+.42;baque(qd,.8,50);boing(qd+.03,.20);poe(E,s(A1+'slam_05.ogg',.8),qd,.28,0,.3);x=FI+1.0;poe(E,s(A1+'metal_08.ogg',1.1,.4),x,.26,.3,.3);ding(x+.42,.10);[poe(E,s(A1+'metal_05.ogg',1.3+.1*k,.12),x+.40+k*.10,.10,.3,.2) for k in range(3)];amb(FI+.3,FIM-.03,120,700,.018,.4,.3,.1);fogo(FI+.2,FIM-.3,.05,-.4)
-c=v0('c4');brisa(c-.10,FIM-.04,.17,.8,1.);coral(c-.05,FIM-.1,(60,64,67,72,76),.12);zuns(.10,c+.05,ww('c4','ou')+.1,ww('c4','ar')-.05);pas(FIM-1.3,FIM-.03,.08,1.5);labar(FIM-.36,.36,.42)
+x=v0('x4');zuns(.09,x+.06,ww('x4','sol')+.04,ww('x4','morri')-.08);sino(ww('x4','sol')+.12,.08,.8);c=v0('c4');brisa(c-.10,FIM-.04,.17,.8,1.);coral(c-.05,FIM-.1,(60,64,67,72,76),.12);zuns(.10,c+.05,ww('c4','ou')+.1,ww('c4','ar')-.05);pas(FIM-1.3,FIM-.03,.08,1.5);labar(FIM-.36,.36,.42)
 # ---- mistura
 ir=G.normal(0,1,(int(2.4*SR),2))*np.exp(-q_(2.4)*2.6)[:,None];ir=f(f(ir,5200,'lowpass'),160,'highpass');ir/=np.sqrt((ir**2).sum(0));RV=np.stack([fftconvolve(R[:,c],ir[:,c])[:N] for c in(0,1)],1)
 du=(1-.64*fala)[:,None];de=(1-.46*fala)[:,None];sb=np.zeros(N);sw=(1-.34*sb)[:,None]

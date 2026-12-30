@@ -1,3 +1,4 @@
+import os
 """lugar49.py — o prédio e a piscina no amanhecer, o corredor e o apartamento dela (metros, y para cima; frente = -z)"""
 from molda import *
 import random,skia as _sk
@@ -212,8 +213,8 @@ def boiando(T,f=1.):
 # --------- o quintal em pedaços (inteiro, ou saindo voando)
 PEC=[];LV=random.Random(7)
 T6=T2
-BAI=mat('bai',T6+'baiano.jpg',T6+'baiano_n.png',c=(1.12,1.05,1.),ru=.85,re=.35,nf=1.3);TERM=mat('term',T6+'termo.jpg',c=(1.,1.,1.),ru=.4,re=.6);SOL_=[mat(f'sol6{i}',T6+f'sol{i}.a.png',c=(1.,1.,1.),em=1.5,tipo=2) for i in(1,2)];LENC=mat('lenc',T6+'lencol.jpg','ph/tx/rough_linen_n.jpg',c=(1.05,1.05,1.05),ru=.8,nf=.8);PET=[mat(f'pet{i}',T6+f'pet{i}.jpg',c=(1.15,1.15,1.15),ru=.45,re=.7,em=.12) for i in range(4)];COCV=mat('cocv',T6+'coco.jpg','ph/tx/leather_white_n.jpg',c=(1.1,1.15,1.05),ru=.35,re=1.,nf=.4);COCT=mat('coct',T6+'cocot.jpg',c=(1.1,1.1,1.1),ru=.4,re=.8);CARN=mat('carn',T6+'carne.jpg','ph/tx/dark_rock_n.jpg',c=(1.35,1.2,1.1),ru=.35,re=1.1,nf=.6)
-CIM=ph('cim','concrete_wall_008',c=(.62,.55,.50),ru=.55,re=.7);TELH=ph('telh','clay_roof_tiles_02',c=(1.,.8,.7),ru=.85,nf=1.6);ZIN=ph('zin','box_profile_metal_sheet',c=(.60,.62,.68),ru=.5,re=.8);COLC=mat('colc','ph/tx/rough_linen_d.jpg','ph/tx/rough_linen_n.jpg',c=(1.2,1.15,1.05),ru=.85);VMR=mat('vmr',c=(.85,.05,.05),ru=.35,re=.8);AZT=mat('azt',c=(.06,.42,.72),ru=.28,re=1.);GRD=mat('grd',c=(.90,.93,.95),ru=.25,re=1.,me=.2);PAH=mat('pah',c=(.10,.62,.85),ru=.2,re=1.2);CAN=[mat('can0',c=(.95,.95,.95),ru=.3,re=.7),mat('can1',c=(.92,.05,.09),ru=.3,re=.7)];CARV=ph('carv','dark_rock',c=(.30,.26,.25),ru=.95,nf=2.);BRS=mat('brs6',c=(1.,.24,.03),em=4.,tipo=2);LAG=mat('lag',c=(.02,.17,.30),ru=.03,re=2.6);CACH=mat('cach','ph/tx/white_plaster_rough_01_d.jpg','ph/tx/white_plaster_rough_01_n.jpg',c=(.75,1.25,1.5),ru=.2,re=.8,em=.55);FOLH=ph('folh6','leafy_grass',c=(.35,1.05,.55),ru=.8,nf=2.);CAUL=mat('caul6',c=(.08,.45,.22),ru=.5,re=.6);MIO=mat('mio6',c=(1.,.72,.10),ru=.6,re=.5,em=.35)
+BAI=mat('bai',T6+'baiano.jpg',T6+'baiano_n.png',T6+'baiano_r.png',c=(1.10,1.02,.98),ru=1.,re=.6,nf=1.9);TERM=mat('term',T6+'termo.jpg',c=(1.,1.,1.),ru=.4,re=.6);SOL_=[mat(f'sol6{i}',T6+f'sol{i}.a.png',c=(1.,1.,1.),em=1.5,tipo=2) for i in(1,2)];LENC=mat('lenc',T6+'lencol.jpg','ph/tx/rough_linen_n.jpg',c=(.80,.80,.80),ru=.8,nf=.8);PET=[mat(f'pet{i}',T6+f'pet{i}.jpg',c=(1.15,1.15,1.15),ru=.45,re=.7,em=.12) for i in range(4)];COCV=mat('cocv',T6+'coco.jpg',T6+'coco_n.png',c=(1.05,1.05,1.),ru=.26,re=1.7,nf=.8);COCT=mat('coct',T6+'cocot.jpg',c=(1.1,1.1,1.1),ru=.4,re=.8);CARN=mat('carn',T6+'carne.jpg','ph/tx/dark_rock_n.jpg',c=(1.35,1.2,1.1),ru=.35,re=1.1,nf=.6)
+CIM=ph('cim','concrete_wall_008',c=(.50,.17,.11),ru=.34,re=2.2,nf=.45);TELH=ph('telh','clay_roof_tiles_02',c=(1.,.8,.7),ru=.85,nf=1.6);ZIN=ph('zin','box_profile_metal_sheet',c=(.55,.58,.64),ru=.42,re=1.4,me=.55);COLC=mat('colc','ph/tx/rough_linen_d.jpg','ph/tx/rough_linen_n.jpg',c=(1.2,1.15,1.05),ru=.85);VMR=mat('vmr',c=(.85,.05,.05),ru=.35,re=.8);AZT=mat('azt',c=(.06,.42,.72),ru=.28,re=1.);GRD=mat('grd',c=(.90,.93,.95),ru=.25,re=1.,me=.2);PAH=mat('pah',c=(.10,.62,.85),ru=.2,re=1.2);CAN=[mat('can0',c=(.95,.95,.95),ru=.3,re=.7),mat('can1',c=(.92,.05,.09),ru=.3,re=.7)];CARV=ph('carv','dark_rock',c=(.30,.26,.25),ru=.95,nf=2.);BRS=mat('brs6',c=(1.,.24,.03),em=4.,tipo=2);LAG=mat('lag',None,T6+'agua_n.png',c=(.004,.085,.125),ru=.05,re=2.4,nf=.30);CACH=mat('cach',T6+'cachoeira.jpg',T6+'cachoeira_n.png',c=(.85,1.,1.1),ru=.18,re=1.4,em=.38,nf=.9);FOLH=ph('folh6','leafy_grass',c=(.35,1.05,.55),ru=.8,nf=2.);CAUL=mat('caul6','ph/tx/leafy_grass_d.jpg','ph/tx/crepe_satin_n.jpg' if os.path.exists(B+'ph/tx/crepe_satin_n.jpg') else None,c=(.25,1.35,.85),ru=.38,re=1.2,nf=.8);MIO=mat('mio6',c=(1.,.72,.10),ru=.6,re=.5,em=.35)
 CASA6=[ph(f'casa6{i}',t,c=c,ru=.9) for i,(t,c) in enumerate((('yellow_plaster',(1.0,.78,.40)),('blue_plaster_weathered',(.7,.95,1.1)),('yellow_plaster',(1.05,.45,.40)),('white_stucco',(.85,.82,.76))))];CXA=mat('cxa6',c=(.04,.22,.72),ru=.5,re=.6)
 # --------- o quarto de tijolo: pedaços soltos (inteiro no começo, voando depois)
 PEC=[];HQ=2.72;JNL=(.30,1.32,1.20,2.12)   # janela (x0,x1,y0,y1) na parede do fundo
@@ -253,6 +254,11 @@ def quarto6():
 def coluna(q):
     """mercúrio do termômetro: q 0..1 chega nos 50; >1 estoura"""
     y0=1.02+1.32*(190/1400);y1=y0+(1.02+1.32*(1238/1400)-y0)*min(1.,q);R=[(caixa((-1.62+.48*.452,y0,2.276),(-1.62+.48*.548,y1,2.283),VMR,1.,so=True),VMR)];return R
+def TG(g): return (980-(60-g)*19)/1048   # altura do mercúrio para g graus
+def termo_(P,g,yaw=0.,rol=0.,e=1.):
+    """termômetro gigante solto, em pé (1,32 x .48 m vezes e)"""
+    w,h=.48*e,1.32*e;y0=h*190/1400;y1=y0+(h*1238/1400-y0)*min(1.,TG(g));R=[(caixa((-w/2,0,.006),(w/2,h,.06*e),VMR,1.,so=True),VMR),(quad((-w/2,0,.0),(w,0,0),(0,h,0),TERM,(0,1,1,0),(0,0,-1),so=True),TERM),(caixa((-w*.048,y0,-.012),(w*.048,y1,-.004),VMR,1.,so=True),VMR)]
+    return [(roda(v,yaw,1.,P,rol),m) for v,m in R]
 def cama_(p,yaw=0.,rol=0.,pit=0.,suja=False):
     """cama de solteirão: pés, estrado, colchão, lençol amassado e travesseiro. p = chão embaixo da beirada onde ele senta"""
     if not CAMA:
@@ -355,7 +361,7 @@ def lagoa_(T,c,nivel=.10,T0=None,ond=1.):
         h=.020*np.sin(X*2.1+T*1.7)+.016*np.sin(Z*2.9-T*2.1+X)+.008*np.sin(X*4.9+Z*4.3+T*3.);r=np.hypot((X-cx)*.8,Z-cz);h=h*ond+.016*np.sin(r*9-T*7)*np.exp(-r*.9)
         if T0 is not None and T>T0: u=T-T0;h=h+.34*np.exp(-u*1.2)*np.sin(r*4.4-u*10)*np.exp(-r*.32)*np.clip((u*3.4-r)*2+.6,0,1)
         return h
-    Y=f(X,Z);e=.03;nx=-(f(X+e,Z)-f(X-e,Z))/(2*e);nz=-(f(X,Z+e)-f(X,Z-e))/(2*e);N=np.stack([nx,np.ones_like(X),nz],-1);N/=np.linalg.norm(N,axis=-1,keepdims=True);G=np.concatenate([np.stack([X,Y+nivel,Z],-1),N,np.stack([X*.3,Z*.3],-1)],-1);a,b,c_,d=G[:-1,:-1],G[:-1,1:],G[1:,1:],G[1:,:-1];return [(np.stack([np.stack([a,b,c_],2),np.stack([a,c_,d],2)],2).reshape(-1,3,8).astype(np.float32),LAG)]
+    Y=f(X,Z);e=.03;nx=-(f(X+e,Z)-f(X-e,Z))/(2*e);nz=-(f(X,Z+e)-f(X,Z-e))/(2*e);N=np.stack([nx,np.ones_like(X),nz],-1);N/=np.linalg.norm(N,axis=-1,keepdims=True);G=np.concatenate([np.stack([X,Y+nivel,Z],-1),N,np.stack([X*.34+T*.020,Z*.34-T*.030],-1)],-1);a,b,c_,d=G[:-1,:-1],G[:-1,1:],G[1:,1:],G[1:,:-1];return [(np.stack([np.stack([a,b,c_],2),np.stack([a,c_,d],2)],2).reshape(-1,3,8).astype(np.float32),LAG)]
 def sol6(p,r,ri=False,T=0.): return [(roda(face3(r),0,1.,p,0,8*math.sin(T*1.3)),SOL_[1 if ri else 0])]
 _COCO=[]
 def coco_(P,yaw=0.,pit=0.,rol=0.,e=1.,furo=1.):

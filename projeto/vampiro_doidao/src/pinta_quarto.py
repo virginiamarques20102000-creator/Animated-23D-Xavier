@@ -13,8 +13,10 @@ m=nz(n,n,60,3);k=np.clip((m-.72)/.05,0,1)*np.clip((nz(n,n,9,4)-.45)*4,0,1);a=a*(
 gx,gy=np.gradient(hh,axis=1),np.gradient(hh,axis=0);N=np.dstack([np.ones_like(hh),gy*7,-gx*7]);N/=np.linalg.norm(N,axis=2,keepdims=True);sv('baiano_n.png',(N*.5+.5)*255)
 # termômetro grande de parede, 50 graus (sem a coluna, que é objeto)
 a=np.zeros((1400,460,3),np.uint8);a[:]=(60,40,200);cv2.rectangle(a,(26,26),(434,1374),(236,244,250),-1);cv2.circle(a,(230,1210),92,(30,24,30),-1,AA);cv2.circle(a,(230,1210),78,(40,20,225),-1,AA);cv2.rectangle(a,(196,150),(264,1180),(30,24,30),-1);cv2.rectangle(a,(208,162),(252,1180),(250,250,250),-1)
-for i,g in enumerate((50,40,30,20,10)):
-    y=230+i*190;cv2.putText(a,str(g),(286,y+26),cv2.FONT_HERSHEY_DUPLEX,2.1 if g<50 else 2.6,(30,24,30) if g<50 else (30,20,215),7,AA);cv2.line(a,(110,y),(180,y),(30,24,30),10)
+for i,g in enumerate((60,50,40,30,20)):
+    y=230+i*190
+    if g==60: cv2.fillPoly(a,[np.int32([[348+(112 if k%2==0 else 74)*math.cos(k*math.pi/9),y+(112 if k%2==0 else 74)*math.sin(k*math.pi/9)] for k in range(18)])],(40,190,255),AA)
+    cv2.putText(a,str(g),(286,y+26),cv2.FONT_HERSHEY_DUPLEX,2.1 if g<60 else 2.6,(30,24,30) if g<60 else (30,20,215),7,AA);cv2.line(a,(110,y),(180,y),(30,24,30),10)
     for q in range(1,5): cv2.line(a,(146,y+q*38),(180,y+q*38),(30,24,30),5)
 sv('termo.jpg',a)
 # sol rindo

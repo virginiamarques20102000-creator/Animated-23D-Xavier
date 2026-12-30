@@ -1,12 +1,12 @@
 """c3.py — espaço e quintal: geometria, materiais e chamada do motor em C++ (metros, y para cima, z para o fundo)"""
 import ctypes as C,numpy as np,json,os,cv2,math
-B='/caminho/do/projeto/nv/';L=C.CDLL(B+'k51/gente.so');ptr=lambda a:a.ctypes.data_as(C.c_void_p)
+B='/caminho/do/projeto/nv/';L=C.CDLL(B+'k52/gente.so');ptr=lambda a:a.ctypes.data_as(C.c_void_p)
 class Mat(C.Structure): _fields_=[('d',C.c_int),('n',C.c_int),('r',C.c_int),('tipo',C.c_int),('c',C.c_float*3),('ru',C.c_float),('me',C.c_float),('nf',C.c_float),('em',C.c_float),('re',C.c_float)]
 class Luz(C.Structure): _fields_=[('p',C.c_float*3),('r',C.c_float),('c',C.c_float*3),('dir',C.c_int)]
 class Pl(C.Structure): _fields_=[('c',C.c_float*3),('r',C.c_float),('ex',C.c_float*3),('ey',C.c_float*3),('ez',C.c_float*3),('cor',C.c_float*3),('k',C.c_float*6),('tp',C.c_int),('t0',C.c_int),('t1',C.c_int),('t2',C.c_int)]
 class Par(C.Structure): _fields_=[('o',C.c_float*3),('R',C.c_float*9),('f',C.c_float),('cz',C.c_float),('T',C.c_float),('raio',C.c_float),('fog',C.c_float),('amb',C.c_float*3),('nl',C.c_int),('W',C.c_int),('H',C.c_int),('k',C.c_int),('zera',C.c_int),('l',Luz*8),('vol',C.c_float),('ch',C.c_float),('sol',C.c_float*3),('si',C.c_float),('np',C.c_int),('p',Pl*4),('tvia',C.c_int),('est',C.c_float),('via',C.c_float),('VR',C.c_float*9),('seco',C.c_float),('lim',C.c_float),('agua',C.c_float),('ab',C.c_float*3),('ne',C.c_float*3),('cd',C.c_float*3),('c0',C.c_float),('c1',C.c_float),('kau',C.c_float),('topo',C.c_float),('on',C.c_float*4),('aor',C.c_float),('lk',C.c_float*4)]
 NT=int(os.environ.get('NT','1'));L.ini(NT)
-NAO=set(json.load(open(B+'k51/naousa.json'))) if os.environ.get('GALHOS') else set();_t={};MA=[];IX={}
+NAO=set(json.load(open(B+'k52/naousa.json'))) if os.environ.get('GALHOS') else set();_t={};MA=[];IX={}
 def tex(p,lim=2048):
     if p is None or p in NAO: return -1
     if p not in _t:
@@ -97,6 +97,11 @@ def base_(yaw,pit,rol=0):
     cy,sy,cp,sp=math.cos(math.radians(yaw)),math.sin(math.radians(yaw)),math.cos(math.radians(pit)),math.sin(math.radians(pit));cr,sr=math.cos(math.radians(rol)),math.sin(math.radians(rol));return np.array([[cr,sr,0],[-sr,cr,0],[0,0,1]])@np.array([[1,0,0],[0,cp,-sp],[0,sp,cp]])@np.array([[cy,0,-sy],[0,1,0],[sy,0,cy]])
 def pla(tp,c,r,yaw=0,pit=0,rol=0,cor=(1,1,1),k=(0,)*6,t=(-1,-1,-1)):
     B_=base_(yaw,pit,rol);p=Pl();p.c[:]=c;p.r=r;p.ex[:]=B_[0];p.ey[:]=B_[1];p.ez[:]=B_[2];p.cor[:]=cor;p.k[:]=list(k)+[0]*(6-len(k));p.tp,(p.t0,p.t1,p.t2)=tp,t;return p
+_en=[0]
+def env(E):
+    """céu que ilumina e aparece nos reflexos (lat-long, BGR); None desliga"""
+    if E is None: L.envia(ptr(np.zeros(3,np.float32)),0,0) if _en[0] else None;_en[0]=0;return
+    E=np.ascontiguousarray(E[...,::-1],np.float32);L.envia(ptr(E),E.shape[1],E.shape[0]);_en[0]=1
 def quadro(cm,T,luzes,din=(),amb=(.01,.01,.01),fog=0.,raio=0.,vol=1.,w=1080,h=1920,k=0,zera=False,sol=(0,1,0),si=1.,disco=1.,pl=(),via=1.,est=1.,vr=np.eye(3),seco=0.,tvia=-1,lim=4000.,agua=0.,ab=(.15,.07,.06),ne=(.004,.03,.04),cone=((0,0,1),20.,9.),kau=1.,topo=16.,onda=(0,0,1e9),card=None):
     O=np.empty((h,w,3),np.float32);Z=np.empty((h,w),np.float32);p=Par();p.o[:]=[cm.o[0]/1000,-cm.o[1]/1000,cm.o[2]/1000]
     R=np.array(cm.R,float);p.R[:]=[R[0,0],-R[0,1],R[0,2],-R[1,0],R[1,1],-R[1,2],R[2,0],-R[2,1],R[2,2]]

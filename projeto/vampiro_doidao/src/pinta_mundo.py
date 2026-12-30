@@ -1,6 +1,6 @@
 """texturas da brisa: lua chapada, tijolo de castelo, chapéu de cogumelo, papel do cigarro, telas de TV, fita cassete, olho vermelho"""
 import cv2,numpy as np,math,sys
-sys.path.insert(0,'/caminho/do/projeto/nv/k51');N_='/caminho/do/projeto/nv/';O=N_+'k51/t2/';rg=np.random.default_rng(5)
+sys.path.insert(0,'/caminho/do/projeto/nv/k52');N_='/caminho/do/projeto/nv/';O=N_+'k52/t2/';rg=np.random.default_rng(5)
 AA=cv2.LINE_AA
 def nz(h,w,k,s=0): return cv2.resize(np.random.default_rng(s).random((k,k)).astype(np.float32),(w,h),interpolation=cv2.INTER_CUBIC)
 def lua(nome,ab,boca):
@@ -52,9 +52,9 @@ for x in(350,674):
 cv2.fillPoly(a,[np.int32([(230,640),(280,500),(744,500),(794,640)])],(58,52,66));cv2.imwrite(O+'k7.jpg',a,[1,93])
 # olho vermelho de chapado
 import os
-p=[q for q in(N_+'k51/g3/olho_v.jpg',N_+'k29/g3/olho_v.jpg') if os.path.exists(q)];print(p)
+p=[q for q in(N_+'k52/g3/olho_v.jpg',N_+'k29/g3/olho_v.jpg') if os.path.exists(q)];print(p)
 e=cv2.imread(p[0]).astype(np.float32);l=e.min(2,keepdims=True);m=np.clip((l-120)/70,0,1);h,w=e.shape[:2];v=np.zeros((h,w),np.float32)
 for i in range(220):
     q=np.array([rg.random()*w,rg.random()*h]);d=rg.uniform(0,6.28)
     for k in range(16): d+=rg.normal(0,.35);q2=q+np.array([math.cos(d),math.sin(d)])*w*.011;cv2.line(v,tuple(int(z) for z in q),tuple(int(z) for z in q2),1.,max(1,w//700),AA);q=q2
-v=v[...,None];R=e*np.float32([.70,.70,1.])*(1-.65*v)+np.float32([50,40,205])*.65*v;cv2.imwrite(O+'olho_ch.jpg',e*(1-m)+R*m,[1,95]);cv2.imwrite(N_+'k51/lua_t.jpg',np.hstack([cv2.resize(cv2.imread(O+x),(400,400)) for x in('lua1.jpg','lua2.jpg','tij1.jpg','cog1.jpg','cone1.jpg','tv1.jpg','k7.jpg','olho_ch.jpg')]))
+v=v[...,None];R=e*np.float32([.70,.70,1.])*(1-.65*v)+np.float32([50,40,205])*.65*v;cv2.imwrite(O+'olho_ch.jpg',e*(1-m)+R*m,[1,95]);cv2.imwrite(N_+'k52/lua_t.jpg',np.hstack([cv2.resize(cv2.imread(O+x),(400,400)) for x in('lua1.jpg','lua2.jpg','tij1.jpg','cog1.jpg','cone1.jpg','tv1.jpg','k7.jpg','olho_ch.jpg')]))

@@ -1,6 +1,6 @@
 """desenho.py — pinta os personagens como desenho 2D com forma: cor chapada limpa, dobras de tecido, mechas, gola de cetim, sombra de contato"""
 import numpy as np,cv2,ctypes as C
-B='/caminho/do/projeto/nv/';G=B+'k51/g3/';F=np.float32;A=C.CDLL(B+'k51/ao.so');pt=lambda a:a.ctypes.data_as(C.c_void_p)
+B='/caminho/do/projeto/nv/';G=B+'k52/g3/';F=np.float32;A=C.CDLL(B+'k52/ao.so');pt=lambda a:a.ctypes.data_as(C.c_void_p)
 ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1));lin=lambda c:np.power(np.array(c,float),2.2)
 un=lambda v:v/(np.linalg.norm(v,axis=-1,keepdims=True)+1e-9)
 def nor(v,t):
