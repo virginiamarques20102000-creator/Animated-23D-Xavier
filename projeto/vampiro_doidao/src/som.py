@@ -1,12 +1,12 @@
 """som.py — jantar do vampiro: jazz de encontro, queda, fogo, prata e sol"""
 import numpy as np,subprocess,sys,json,os
 os.environ['S2']='.5'
-ARG=sys.argv[:];sys.argv=['x'];sys.path[:0]=['/caminho/do/projeto/nv/k51','/caminho/do/projeto/nv/k29'];import filme as Fm;sys.argv=ARG
+ARG=sys.argv[:];sys.argv=['x'];sys.path[:0]=['/caminho/do/projeto/nv/k52','/caminho/do/projeto/nv/k29'];import filme as Fm;sys.argv=ARG
 from filme import VOZ,K_,FIM,CENAS,ww,v0,fv,fal
 from math import sin as math_sin
 from scipy.signal import butter,sosfilt,fftconvolve
 from scipy.io import wavfile
-B='/caminho/do/projeto/nv/k51/';S='/caminho/do/projeto/nv/k25/sfx/';SR=48000;D=round(Fm.FIM+.12,2);N=int(SR*D);G=np.random.default_rng(3);t=np.arange(N)/SR
+B='/caminho/do/projeto/nv/k52/';S='/caminho/do/projeto/nv/k25/sfx/';SR=48000;D=round(Fm.FIM+.12,2);N=int(SR*D);G=np.random.default_rng(3);t=np.arange(N)/SR
 
 SUS1=FIM;MAPA=[0];C_={f.__name__:a for a,f in CENAS[::-1]};vz=lambda k:VOZ[K_[k]]
 def f(x,c,tp='bandpass',o=2): return sosfilt(butter(o,c,tp,fs=SR,output='sos'),x,axis=0)
@@ -229,7 +229,7 @@ def corta_(a):
     q=q_(.55);u=q/.55;h=2*np.pi*np.cumsum(420*(1-u)**1.6+30)/SR;poe(E,np.tanh(2*np.sin(h)+np.sin(2.01*h))*(1-u)*.5+f(G.normal(0,1,len(q)),[600,5000])*(1-u)**2*.3,a,.22,0,.1)
 def rebobina(a,b,g=.2): q=q_(b-a);u=q/(b-a);h=2*np.pi*np.cumsum(300+2600*u**2)/SR;poe(E,(np.sin(h)*.4+f(G.normal(0,1,len(q)),[900,7000])*.6)*(.55+.45*np.sin(2*np.pi*np.cumsum(9+22*u)/SR))*u**.7,a,g,0,.12)
 
-QU,CH,DE,ES,P1,EX,BR,AC,P2,P3,VO=[C[k] for k in('QU','CH','DE','ES','P1','EX','BR','AC','P2','P3_','VO')];T_V,T_P,T_B,T_A,T_K,T_G=Fm.T_V,Fm.T_P,Fm.T_B,Fm.T_A,Fm.T_K,Fm.T_G
+QT,QV,LG,CO,MO,AC_,EX,FI=[C[k] for k in('QT','QV','LG','CO','MO','AC','EX','FI')];T_V,T_P,T_F,T_E,T_B=Fm.T_V,Fm.T_P,Fm.T_F,Fm.T_E,Fm.T_B
 # ---- a batida da brisa: contrabaixo redondo, guitarra no contratempo, chocalho e caixinha de música
 BB=60/92.;ACD=[(36,(60,64,67)),(33,(60,64,69)),(41,(60,65,69)),(43,(59,62,67))]
 MB=[(0,76),(1,79),(1.5,76),(2.5,74),(3,72),(5,76),(5.5,79),(6.5,81),(7.5,79),(8,77),(9,81),(9.5,77),(10.5,76),(11,72),(13,74),(13.5,76),(14.5,79),(15.5,74)]
@@ -268,45 +268,49 @@ def fanfa(a,g=.16,m=0):
         for n_ in ns: h=2*np.pi*hz(n_+m)*q;poe(M,sum(np.sin(j*h)/j for j in range(1,8))*np.minimum(1,q/.012)*np.exp(-q*4),a+o_,g*.5,.1,.3)
 def sopro(a,d,g=.12): q=q_(d);z=f(G.normal(0,1,len(q)),[500,3800]);poe(E,z/z.std()*.35*np.sin(np.pi*(q/d)**.6)**1.5,a,g,0,.12)
 def zuns(g,*xs): [zum(x,g,.38,.25*(-1)**i) for i,x in enumerate(xs)]
-# ---------- QUINTAL
-a=v0('n1');q1=ww('n1','quintal');e_=ww('n1','e');poe(E,s(A1+'switch_01.ogg',1.5),.0,.30,.1,.1);fogo(.0,.34,.10,.1);poe(E,s(A1+'switch_01.ogg',1.2),.27,.14,.1,.1);sopro(.42,1.0,.15);grilo(.1,T_V,.022);amb(0,T_V+.3,120,700,.016,.4);brisa(.12,T_V-.02,.15,.7,.7)
-zuns(.09,q1+.10,e_+.32);corta_(T_V-.03);baque(T_V+.02,.8,40);ranger(T_V-.45,.22,1,-.2,.6);ranger(T_V-.2,.22,2,.3,.55)
-for k in range(12): poe(E,s(MW+f'wood_hit_0{(k%2)*2+3}.ogg',.7+.08*(k%5)),T_V+.12+k*.105,.16,.7*(-1)**k,.3)
-sobe(T_V-.05,CH,.07,240,1500);amb(T_V,CH+.1,150,1500,.07,2.,.2,.1)
-# ---------- O SOFÁ CAI NA BRISA
-viagem(CH,DE+.1,.075);q=q_(T_P-CH+.02);poe(E,np.sin(2*np.pi*np.cumsum(1300-900*(q/q[-1])**1.2)/SR)*np.minimum(1,q/.05)*.4,CH,.14,0,.2);queda(CH,T_P,.18);baque(T_P,.9,46);poe(E,s(A1+'slam_05.ogg',.8),T_P,.32,0,.3);boing(T_P+.03,.26);c=v0('c1');coral(c-.05,fv('c1')+.4,(60,64,67,72),.12);brisa(c-.05,DE-.05,.17,0,1.);zuns(.10,ww('c1','brisa')+.1,ww('c1','essa')+.35)
-# ---------- O DESAFIO
-h=v0('h1');po=ww('h1','portas');na=ww('h1','nasce');qd=ww('h1','quando');zum(DE+.05,.22,.4);lamina(DE+.32,.10,1.5);brisa(DE+.02,ES,.15,1.,1.)
-for k in range(3): fanfa(po+.10+k*.17,.075,2*k) if k==2 else ding(po+.10+k*.17,.14)
-zuns(.11,po+.25,ww('h1','casa')-.1,qd+.30);fogo(qd,na,.10,-.3);zum(na+.05,.16,.4);sino(na+.10,.09,.7);sobe(qd+.2,na+.12,.05,220,900)
-# ---------- UM, DOIS OU TRÊS
-brisa(ES,P1,.15,.5,1.);[(tique(ww('v1',w)+.02,.10,.9+.12*k)) for k,w in enumerate(('um','dois','três'))];fa=ww('v1','fala');zuns(.12,ES+.08,fa+.15,ww('v1','que')+.15);frita(fa+.12,fa+.5,.12);[gota(fa+.5+k*.13,0,.09) for k in range(3)];papel(fa+.95,.14)
-# ---------- PORTA 1
-x=P1+.04;ranger(x,.30,1,-.2,.55);ranger(x+.25,.22,2,-.2,.5);[passo(P1+.15+k*.36,.15,k) for k in range(3)];drone(P1+.3,T_B-.35,52,.07);ac=ww('v2','acender')+.12;poe(E,s(A1+'switch_01.ogg',1.5),ac-.03,.30,.1,.3);poe(E,s(A1+'switch_01.ogg',1.5),ac-.35,.18,.1,.3);fogo(ac,T_B-.08,.08,.1);frita(ac+.5,T_B-.10,.17);sobe(ac+.4,T_B-.12,.08,300,2600);zuns(.08,ac+.35,fv('v2')+.12)
-# ---------- EXPLOSÃO (meio segundo quase mudo antes)
-x=T_B;poe(E,s(A1+'explosion.ogg',.72),x,.80,0,.35);poe(E,s(A1+'explosion.ogg',1.1),x+.05,.45,.2,.3);poe(E,s(H1),x,.45,0,.2);baque(x,1.1,34);cacos_(x+.05,.25)
-for k in range(8): estouro(x+.28+k*.15,.20,.7*(-1)**k,.5)
-q=q_(1.3);poe(E,np.sin(2*np.pi*3300*q)*np.exp(-q*2.2)*np.minimum(1,q/.05)*.3,x+.12,.09,0,.1);festa(x+.25,BR+.1,.03);zum(x+1.0,.16,.6)
-# ---------- A BRISA DA BRISA
-c=v0('c2');viagem(BR-.05,AC,.12);coral(c-.05,fv('c2')+.3,(60,64,67,72,76),.13);brisa(BR+.02,AC-.03,.14,.6,.8,lento=1.12);zuns(.09,c+.1,ww('c2','alho')+.25)
-corta_(AC-.05)
-# ---------- ACORDA
-h=v0('h2');fogo(AC,T_A+.1,.17,-.1);zuns(.12,AC+.05,ww('h2','sua')+.12);perseg(AC+.05,v0('v3')-.12,.17);[tique(v0('v3')+.05+k*.5,.05,.8) for k in range(4)];boing(ww('v3','então')-.3,.06,2.2);zum(v0('v3')+.08,.07,.36)
-# ---------- PORTA 2: ONDA
-perseg(P2,T_A-.02,.28);[passo(P2+.05+k*.17,.24,k,1.15) for k in range(5)];ranger(T_A-.12,.25,1,0,.7);respinga(T_A+.04,1.);amb(T_A,T_A+2.4,180,2600,.17,2.4,.05,1.4,.3);chia(T_A+.12,T_A+1.1,.22);baque(T_A+.05,.8,42);zum(T_A+.1,.2,.5);d_=v0('v4');brisa(d_-.55,P3,.14,.4,.9);bolha(T_A+1.,P3,.055);quac(d_+.55,.13);quac(ww('v4','todo')-.45,.10);zuns(.08,d_-.2,ww('v4','todo')+.05-.1)
-# ---------- PORTA 3
-h=v0('h3');bu=ww('v5','não');perseg(P3+.02,T_K-.02,.24);cora(P3+.1,T_K,90,150,.20);zuns(.10,ww('h3','enfia')+.15,v0('v5')+.1,bu+.1)
-for k in range(int((T_K-bu+.55)/.115)): poe(E,s(A1+'metal_05.ogg',1.9+.12*(k%3),.10),bu-.45+k*.115,.13,.15*(-1)**k,.2)
-poe(E,s(A1+'key_open_01.ogg',.95),T_K-.06,.55,0,.25);poe(E,s(A1+'metal_08.ogg',1.5,.4),T_K+.02,.22,0,.3);coral(T_K+.05,T_G+.02,(60,67,72,76,79),.13);sobe(T_K,T_G,.08,400,2400)
-x=T_G;poe(E,s(A1+'explosion.ogg',.95),x,.42,0,.2);poe(E,s(A1+'slam_05.ogg',.7),x,.42,0,.3);baque(x,1.,40);fanfa(x+.04,.12);amb(x,VO+.05,90,900,.17,3.,.05,.15,.3)
-_g=np.random.default_rng(9);_t=x+.08
-while _t<VO-.02: poe(E,s(MW+f'wood_hit_0{_g.integers(1,6)}.ogg',1.5+_g.random()),_t,.10+.08*_g.random(),_g.uniform(-.8,.8),.15);_t+=_g.exponential(.022)
-# ---------- DE VOLTA... OU NÃO
-v=v0('v6');grilo(VO+.1,FIM-.1,.024);amb(VO,FIM-.05,120,700,.016,.4,.3,.1);poe(E,s(H2),VO+.01,.08,0,.4);sopro(VO+.05,.5,.16);pt=fv('v6')+.05;zuns(.09,v+.08,ww('v6','era')+.3)
-for k in range(5):
-    x=pt+.05+k*.425
-    if x<v0('c3')+.5: baque(x,.55-.05*k,48);k%2==0 and quac(x+.05,.20,.62)
-corta_(pt+.02);c=v0('c3');brisa(c-.25,FIM-.05,.17,.7,1.);coral(c-.05,FIM-.1,(60,64,67,72,76),.11);viagem(c-.4,FIM-.05,.05);zuns(.10,c+.05,ww('c3','ou')+.02,ww('c3','fico')+.15);sobe(FIM-.5,FIM-.03,.08,300,1700)
+# ---- ventilador: ronco das pás e a grade batendo
+def pas(a,b,g=.05,sob=0.,p=.35):
+    q=q_(b-a);u=q/(b-a);fr=np.cumsum(21*(1+sob*u*u))/SR;am_=.55+.45*np.sin(2*np.pi*fr);z=f(G.normal(0,1,len(q)),[110,1500]);z=z/z.std()*.35*am_+.30*np.sin(2*np.pi*fr*4)*am_;poe(E,z*np.minimum(1,q/.08)*np.minimum(1,(b-a-q)/.10),a,g,p,.1);k=a+.2
+    while k<b-.1: tique(k,.022,1.7);k+=.62*(1-.6*sob*(k-a)/(b-a)/max(1,sob))
+def labar(a,d,g=.4):
+    """rajada de fogo"""
+    q=q_(d);z=f(G.normal(0,1,len(q)),[70,1100])*(1+.5*np.sin(q*70+3*np.sin(q*19)));poe(E,z/z.std()*.4*np.minimum(1,q/.05)*np.exp(-q*2.2/d),a,g,.2,.25);fogo(a,a+d,.20,.2);zum(a,g*.5,.4)
+# ---------- QUARTO, 50 GRAUS
+c=v0('c1');gr=ww('c1','graus');a=v0('n1');fo=ww('n1','fogo');pas(0,T_V+.3,.085);amb(0,T_V+.2,1500,7000,.007,.8)   # cigarra ao longe
+_t=.4
+while _t<T_V: q=q_(1.5);poe(E,f(G.normal(0,1,len(q)),[4800,6400])*(.5+.5*np.sign(np.sin(q*2*np.pi*46)))*np.sin(np.pi*q/1.5)**2,_t,.018,-.6,.3);_t+=2.3
+labar(0,.62,.42);baque(.0,.5,55);coral(c-.05,fv('c1')+.2,(60,64,67,72),.13);brisa(c,T_V-.02,.165,.8,1.);labar(gr+.10,.85,.26);zuns(.10,gr+.0,a+.05)
+sobe(c+.1,gr+.4,.05,300,1500);ding(gr+.4,.16);[poe(E,s(A1+'metal_05.ogg',.9+.1*(k%3),.10),fo-.75+k*.09,.07+.012*k,.35,.15) for k in range(8)];labar(fo-.03,1.0,.50);frita(fo+.1,fo+.9,.12);fv_a=fv('n1');zuns(.09,ww('n1','ventilador')+.25,ww('n1','cara')+.2)
+n=v0('n2');so=ww('n2','sol');mo=ww('n2','morrer');zuns(.09,n-.1,so-.15,mo-.05);sino(so+.12,.07,.8);frita(ww('n2','assado'),ww('n2','quarto')+.2,.10);boing(ww('n2','quarto')+.3,.05,2.)
+v=v0('v1');re=ww('v1','refresca');ac=re+.30;zuns(.09,v,ac-.15);labar(ac-.05,.55,.34);poe(E,s(H2),ac+.05,.07,0,.3);sopro(ac+.50,.75,.22)
+# ---------- AS PAREDES VÃO EMBORA
+corta_(T_V-.03);baque(T_V+.02,.9,40);ranger(T_V-.40,.22,1,-.2,.6)
+for k in range(16): poe(E,s(MW+f'wood_hit_0{(k%5)+1}.ogg',.62+.08*(k%5)),T_V+.10+k*.085,.16,.7*(-1)**k,.3)
+amb(T_V,LG+.1,150,1500,.08,2.,.2,.1);sobe(T_V-.05,LG,.07,240,1500);viagem(T_V+.25,LG+.05,.06)
+# ---------- CAI NA LAGOA
+viagem(LG,MO,.075);q=q_(T_P-LG+.02);poe(E,np.sin(2*np.pi*np.cumsum(1300-900*(q/q[-1])**1.2)/SR)*np.minimum(1,q/.05)*.4,LG,.14,0,.2);queda(LG,T_P,.16);respinga(T_P,1.);baque(T_P,.8,46);boing(T_P+.05,.20);chia(T_P+.05,T_P+1.2,.10)
+amb(T_P+.3,AC_,300,1800,.020,.5,.4,.1);amb(T_P+.2,AC_,900,5000,.012,.35,.5,.1);bolha(T_P+.2,CO+2.,.020)
+c=v0('c2');coral(c-.05,fv('c2')+.3,(60,64,67,72,76),.13);brisa(c-.05,T_E-.42,.155,.8,1.);zuns(.10,ww('c2','brisa')+.1,ww('c2','essa')+.5)
+# ---------- O COCO
+a=v0('v2');en=ww('v2','enfiar');v=v0('v3');bu=ww('v3','buraco');zum(CO+.05,.18,.45);gota(CO+.4,0,.12);ding(ww('v2','gelado')+.2,.14);sino(ww('v2','gelado')+.25,.07,1.3);zuns(.09,en+.15,v+.02,bu-.10)
+x=en+.35;k=0
+while x<T_F-.10: poe(E,s(MW+f'wood_hit_0{(k%2)*2+3}.ogg',1.7+.15*(k%3)),x,.15 if x<v else .22,.2*(-1)**k,.15);x+=.361;k+=1
+poe(E,s(MW+'wood_hit_03.ogg',1.1),T_F,.34,0,.2);bolha(T_F,T_E,.16);q=q_(T_E-T_F);poe(E,np.sin(2*np.pi*np.cumsum(160+900*(q/q[-1])**2)/SR)*np.minimum(1,q/.02)*.5,T_F,.22,0,.2);tambor(T_F+.02,.25);tambor(T_F+.22,.35)
+poe(E,s(A1+'explosion.ogg',1.25),T_E,.34,0,.2);baque(T_E,1.,44);respinga(T_E+.02,1.);respinga(T_E+.35,.5);amb(T_E,T_E+1.5,250,3500,.16,3.,.03,1.1,.3);poe(E,s(H1),T_E,.25,0,.3);fanfa(T_E+.55,.12)
+# ---------- MOLHADO, E O CHEIRO
+d_=v0('v4');[gota(d_-.2+k*.27,0,.08) for k in range(9)];c=v0('c3');brisa(d_-.10,c-.35,.13,.4,.8);zuns(.08,d_,ww('v4','todo')+.1);quac(ww('v4','todo')+.75,.10);sobe(c-.40,c+.30,.06,300,1400);frita(c-.2,v0('v5'),.10);coral(c-.05,fv('c3')+.2,(60,64,67,72,76),.14);brisa(c-.05,v0('v5')-.08,.16,1.,1.);zuns(.10,c+.05,ww('c3','churrasco')+.4)
+v=v0('v5');corta_(v-.10);frita(v,AC_,.09);sobe(ww('v5','churrasco'),AC_,.05,200,2200);zum(v+.12,.12,.4)
+# ---------- O CHURRASCO É ELE
+baque(AC_,.8,44);zum(AC_+.03,.25,.4);fogo(AC_,T_B-.12,.24,-.1);frita(AC_,T_B-.12,.10);pas(AC_,T_B-.02,.12,2.2);a=v0('v6');en=ww('v6','então');[tique(a-.3+k*.46,.05,.8) for k in range(5)];boing(en-.28,.06,2.2);zum(en+.1,.10,.36);x=fv('v6')
+[poe(E,s(A1+'metal_05.ogg',1.6+.15*k,.12),x+k*.085,.16+.02*k,.3*(-1)**k,.15) for k in range(6)];sobe(x-.1,T_B-.03,.16,250,3000);zum(x+.1,.16,.36)
+# ---------- EXPLOSÃO
+x=T_B;poe(E,s(A1+'explosion.ogg',.72),x,.80,0,.35);poe(E,s(A1+'explosion.ogg',1.1),x+.05,.45,.2,.3);poe(E,s(H1),x,.45,0,.2);baque(x,1.1,34);q=q_(1.3);poe(E,np.sin(2*np.pi*3300*q)*np.exp(-q*2.2)*np.minimum(1,q/.05)*.3,x+.12,.08,0,.1)
+for k in range(5): estouro(x+.30+k*.20,.15,.7*(-1)**k,.5)
+for k in range(24): poe(E,s(MW+f'wood_hit_0{(k%5)+1}.ogg',.55+.09*(k%6)),x+.35+k*.075,.13*(1-k/34),.8*(-1)**k,.25)
+zum(x+.9,.16,.6)
+# ---------- SEM PAREDE
+qd=FI+.42;baque(qd,.8,50);boing(qd+.03,.20);poe(E,s(A1+'slam_05.ogg',.8),qd,.28,0,.3);x=FI+1.0;poe(E,s(A1+'metal_08.ogg',1.1,.4),x,.26,.3,.3);ding(x+.42,.10);[poe(E,s(A1+'metal_05.ogg',1.3+.1*k,.12),x+.40+k*.10,.10,.3,.2) for k in range(3)];amb(FI+.3,FIM-.03,120,700,.018,.4,.3,.1);fogo(FI+.2,FIM-.3,.05,-.4)
+c=v0('c4');brisa(c-.10,FIM-.04,.17,.8,1.);coral(c-.05,FIM-.1,(60,64,67,72,76),.12);zuns(.10,c+.05,ww('c4','ou')+.1,ww('c4','ar')-.05);pas(FIM-1.3,FIM-.03,.08,1.5);labar(FIM-.36,.36,.42)
 # ---- mistura
 ir=G.normal(0,1,(int(2.4*SR),2))*np.exp(-q_(2.4)*2.6)[:,None];ir=f(f(ir,5200,'lowpass'),160,'highpass');ir/=np.sqrt((ir**2).sum(0));RV=np.stack([fftconvolve(R[:,c],ir[:,c])[:N] for c in(0,1)],1)
 du=(1-.64*fala)[:,None];de=(1-.46*fala)[:,None];sb=np.zeros(N);sw=(1-.34*sb)[:,None]

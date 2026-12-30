@@ -1,9 +1,9 @@
-# Vampiro doidão
+# Calor de 50 graus (vampiro doidão)
 
-Short vertical (1080x1920, 60 fps): o quintal vira um castelo maluco no céu.
+Short vertical (1080x1920, 60 fps): do quarto de tijolo para uma lagoa psicodélica, e de volta.
 
-- `src/cenas51.py`: cenas, câmera e efeitos.
-- `src/lugar51.py`: quintal, castelo, onda, avalanche e objetos.
-- `src/gente3d.py` e `src/gente.cpp`: personagens com traço de quadrinho e motor de luz.
+- `src/cenas52.py`: cenas, câmera e efeitos (entre `filme_a.py` e `filme_z.py`).
+- `src/lugar52.py`: quarto, ruína, lagoa e objetos.
+- `src/gente3d.py` e `src/gente.cpp`: personagem com traço de quadrinho e motor de luz.
+- `src/roupa52.py` e `src/pinta_*.py`: roupa e texturas feitas por código.
 - `src/som.py` e `src/canto_n.py`: trilha, efeitos e canto em coral.
-- `src/pinta_*.py`: texturas desenhadas por código.

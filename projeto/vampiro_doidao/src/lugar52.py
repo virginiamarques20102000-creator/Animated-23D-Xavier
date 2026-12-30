@@ -5,11 +5,11 @@ from corpo32 import *
 from corpo32 import curva as _curva
 def tx_poca():
     """poças: mapa de aspereza (liso onde tem água) e relevo do asfalto"""
-    a,b=B+'k51/t/poca_r.png',B+'k51/t/poca_n.png'
+    a,b=B+'k52/t/poca_r.png',B+'k52/t/poca_n.png'
     if not os.path.exists(a):
         r=np.random.default_rng(4);n=1024;f=lambda k:cv2.resize(np.pad(r.random((k,k)).astype(np.float32),((0,1),(0,1)),'wrap'),(n,n),interpolation=cv2.INTER_CUBIC);m=.5*f(5)+.3*f(11)+.2*f(26);w=np.clip((m-.47)/.10,0,1);g=f(400)*.5+f(200)*.5;ru=.07+w*(.30+.22*g);cv2.imwrite(a,np.repeat((ru*255).clip(0,255).astype(np.uint8)[...,None],3,2))
         h=g*w*5.+f(60)*.5;gx=np.roll(h,-1,1)-np.roll(h,1,1);gy=np.roll(h,-1,0)-np.roll(h,1,0);N=np.dstack([np.ones_like(h),.5*gy,-.5*gx]);N/=np.linalg.norm(N,axis=2,keepdims=True);cv2.imwrite(b,((N*.5+.5)*255).astype(np.uint8))
-    return 'k51/t/poca_n.png','k51/t/poca_r.png'
+    return 'k52/t/poca_n.png','k52/t/poca_r.png'
 _n,_r_=tx_poca()
 ASF=mat('asf',None,_n,_r_,c=(.030,.033,.045),ru=1.,re=2.6,nf=.55);CAL=mat('calc','ph/tx/cobblestone_floor_04_d.jpg','ph/tx/cobblestone_floor_04_n.jpg',_r_,c=(.30,.30,.36),ru=1.1,re=2.2,nf=.8)
 PRE=[ph('p1','plaster_brick_01',c=(.62,.44,.40),ru=.75,re=.6,nf=1.4),ph('p2','rock_face_03',c=(.36,.36,.44),ru=.7,re=.7,nf=1.),ph('p3','damaged_plaster',c=(.36,.42,.52),ru=.75,re=.6,nf=1.2),ph('p4','plaster_brick_01',c=(.34,.36,.50),ru=.65,re=.7,nf=1.4)]
@@ -37,14 +37,14 @@ def moldura(c,l,h,n,U,m,vazio=False):
 ESM=mat('espm',c=(.92,.93,1.),ru=.05,me=1.,re=1.);TOA=ph('toalha','denim_fabric_03',c=(4.7,2.65,1.6),ru=.8,re=.3,nf=.4);LOU=mat('louca',c=(.93,.92,.95),ru=.12,re=1.4);PAZ=ph('pazul','quatrefoil_jacquard_fabric',c=(.045,.075,.20),ru=.42,re=.9,nf=1.4);VIN=mat('vinho',c=(.35,.005,.02),ru=.06,re=1.6);PAOM=ph('pao','rock_face_03',c=(1.5,.80,.30),ru=.7,re=.4,nf=.8);TAPV=ph('tapv','velour_velvet',c=(.62,.05,.09),ru=.8,nf=1.);PET=mat('petala',c=(.75,.015,.04),ru=.45,re=.6);PRTA=mat('prata',c=(.80,.83,.90),ru=.24,me=.35,re=1.6);CAPM=mat('capa_',None,'ph/tx/velour_velvet_n.jpg',c=(.55,.015,.06),ru=.45,re=.5,tipo=3,nf=.6)
 VIDR=mat('caco',c=(.80,.92,1.),ru=.04,me=.7,re=2.);CON=ph('conc','white_stucco',c=(.86,.74,.66),ru=.7,re=.4);CON2=ph('conc2','white_stucco',c=(.40,.42,.52),ru=.6,re=.5);JAZ=mat('jaz',c=(.10,.16,.24),ru=.05,re=2.6,me=.35);DEC=ph('deck','worn_planks',c=(.95,.72,.55),ru=.5,re=.7);PISC=mat('piscf','ph/tx/interior_tiles_d.jpg','ph/tx/interior_tiles_n.jpg',c=(.10,.75,.90),ru=.3,re=.8);AGU=mat('aguap',c=(.015,.20,.26),ru=.04,re=2.8);FOL2=mat('fol2',c=(.07,.28,.09),ru=.5,re=.5);GUA=mat('guarda',c=(.85,.16,.10),ru=.7);PEL=mat('almof',c=(.92,.90,.86),ru=.8);LUZ_=mat('luzq',c=(1.,.62,.30),em=3.2,tipo=2);ALHO=mat('alho',c=(.95,.88,.80),ru=.5,re=.6)
 # ================= MATERIAIS DE CINEMA (texturas escaneadas + desenhadas)
-T_='k51/t/'
+T_='k52/t/'
 CORT=mat('cort49','ph/tx/velour_velvet_d.jpg','ph/tx/velour_velvet_n.jpg',c=(.46,.014,.030),ru=.42,re=.5,tipo=3,nf=.9);PAZ=mat('dam',T_+'dam_d.png',T_+'dam_n.png',T_+'dam_r.png',c=(.17,.40,.36),ru=1.,re=1.1,nf=1.2);PAZR=mat('damr',T_+'dam_d.png',T_+'dam_n.png',T_+'dam_r.png',c=(.50,.115,.115),ru=1.,re=1.1,nf=1.2);PAP=PAZ
 LAM=ph('lamb','dark_paneled_wood',c=(2.6,2.3,2.1),ru=.62,re=1.3,nf=1.5);MAD=ph('mad49','rosewood_veneer1',c=(.62,.44,.36),ru=.42,re=1.2,nf=.8);TAP=mat('tap49',T_+'tap_d.jpg','ph/tx/dirty_carpet_n.jpg',c=(1.25,1.2,1.2),ru=.95,re=.12,nf=.8,tipo=3)
 LIN=ph('linho','rough_linen',c=(3.0,1.72,.98),ru=.9,re=.2,nf=1.,tipo=3);LIN=mat('linho2',None,'ph/tx/rough_linen_n.jpg',c=(.66,.62,.56),ru=.9,re=.2,nf=1.,tipo=3);RENDA=mat('renda',None,'ph/tx/floral_jacquard_n.jpg',c=(.52,.36,.14),ru=.35,me=.7,re=1.)
 CHA=ph('chao49','herringbone_parquet',c=(.72,.50,.40),ru=.34,re=2.2,nf=.7);GES=mat('ges49',None,'ph/tx/white_plaster_rough_01_n.jpg',c=(.50,.44,.38),ru=.7,re=.3,nf=.8);CAPN=mat('capn','ph/tx/velour_velvet_d.jpg','ph/tx/velour_velvet_n.jpg',c=(.050,.040,.070),ru=.5,re=.5,tipo=3);MAR=ph('marm','marble_01',c=(.95,.92,.90),ru=.40,re=1.3,nf=.5);MARP=mat('marmp','ph/tx/dark_rock_d.jpg','ph/tx/leather_white_n.jpg',c=(.42,.42,.46),ru=.10,re=2.2,nf=.05)
 TIJ=ph('tij49','brick_wall_006',c=(.40,.32,.30),ru=.9,re=.3,nf=1.5);BRASA=mat('brasa',None,'ph/tx/dark_rock_n.jpg',c=(1.,.20,.03),em=2.6);LENHA=ph('lenha','dark_wood',c=(.40,.26,.18),ru=.9,nf=1.6)
 LUZ_=mat('luz49',c=(1.,.66,.34),em=4.2,tipo=2);CHAMA=mat('chama49',c=(1.,.56,.17),em=11.,tipo=2)
-CON=ph('conc49','concrete_wall_008',c=(.66,.60,.58),ru=.9,re=.4,nf=1.6);CON2=ph('conc249','concrete_wall_008',c=(.52,.52,.58),ru=.8,re=.4,nf=1.2);AZJ=ph('azj','rectangular_facade_tiles_02',c=(.95,.66,.56),ru=.8,re=.9,nf=1.6);DEC=ph('deck51','plank_flooring_04',c=(1.1,.85,.68),ru=.5,re=1.,nf=1.3);JAZ=mat('jaz49',None,'ph/tx/leather_white_n.jpg',c=(.030,.045,.065),ru=.05,re=3.2,me=.30,nf=.03)
+CON=ph('conc49','concrete_wall_008',c=(.66,.60,.58),ru=.9,re=.4,nf=1.6);CON2=ph('conc249','concrete_wall_008',c=(.52,.52,.58),ru=.8,re=.4,nf=1.2);AZJ=ph('azj','rectangular_facade_tiles_02',c=(.95,.66,.56),ru=.8,re=.9,nf=1.6);DEC=ph('deck52','plank_flooring_04',c=(1.1,.85,.68),ru=.5,re=1.,nf=1.3);JAZ=mat('jaz49',None,'ph/tx/leather_white_n.jpg',c=(.030,.045,.065),ru=.05,re=3.2,me=.30,nf=.03)
 JAN=mat('jan49',T_+'jan_d.jpg',c=(1.,.92,.82),em=2.3,tipo=2);CID=[mat(f'cid{i}',T_+f'cid{i}_d.png',None,T_+f'cid{i}_r.png',c=(1.25,1.2,1.25),ru=1.,re=.9,em=2.6,tipo=10) for i in range(4)];AGU=mat('agua49',T_+'cau_d.jpg',c=(.30,.70,.80),ru=.04,re=3.4,em=.34);ESPU=mat('espuma',None,'ph/tx/white_plaster_rough_01_n.jpg',c=(.62,.80,.86),ru=.12,re=2.2,me=.25,nf=1.2,em=.10)
 FERP=mat('ferp','ph/tx/metal_plate_02_d.jpg','ph/tx/metal_plate_02_n.jpg',c=(.10,.10,.12),ru=.4,re=1.,me=.4);VERM=mat('verm',c=(1.,.06,.03),em=8.,tipo=2);GRA=ph('gra','granite_tile',c=(1.5,1.4,1.45),ru=.5,re=1.2);COU=ph('cour','brown_leather',c=(2.2,.55,.45),ru=.6,re=.8);ESTO=mat('esto',None,'ph/tx/rough_linen_n.jpg',c=(.86,.80,.72),ru=.9,tipo=3)
 MIO=ph('miolo','white_plaster_rough_01',c=(1.05,.74,.36),ru=.55,re=.5,nf=1.6);FOLV=ph('folv','leafy_grass',c=(.34,.62,.28),ru=.8,nf=2.);FAR=mat('farol',c=(1.,.92,.75),em=7.,tipo=2);LUZF=mat('luzf',c=(.12,.10,.07),ru=.4,em=.5,re=1.);BULB=mat('bulbo',c=(1.,.72,.40),em=3.4,tipo=2);CHAMAS=[]   # chamas de vela: ganham movimento a cada quadro
@@ -108,7 +108,7 @@ def roupeiro_capa(p):
     for k in range(4): b=k*1.57+.5;poe(*tubo3(suave([(p[0],1.72,p[2]),(p[0]+.14*math.cos(b),1.76,p[2]+.14*math.sin(b)),(p[0]+.18*math.cos(b),1.86,p[2]+.18*math.sin(b))],8),.014,DOU,7))
     u,v=np.meshgrid(np.linspace(0,1,90),np.linspace(0,1,30));k=1-v;w=(.12+.22*k**.7);f=u*2*np.pi*6;X=p[0]+.05+(u-.5)*2*w+.012*np.sin(2*f)*k;Z=p[2]-.16-.055*np.cos((u-.5)*3)-.035*np.sin(f)*(.3+k);P=np.stack([X,.35+1.42*v,Z],-1);q=malha(P,np.stack([u*1.4,v*2],-1),None,so=True);q[...,3:6]*=-1 if q[...,5].mean()>0 else 1;poe(q,CAPN)
 # ================= AUDITÓRIO ANOS 90: três portas, relógio, TVs de tubo, plateia e teto que abre
-T2='k51/t2/';ZP=3.0;PX=(-1.75,0.,1.75);LPO,HPO=1.06,2.25
+T2='k52/t2/';ZP=3.0;PX=(-1.75,0.,1.75);LPO,HPO=1.06,2.25
 FUN=mat('fundop',T2+'fundo.jpg','ph/tx/white_plaster_rough_01_n.jpg',c=(1.,1.,1.),ru=.55,re=.6,nf=.4);POR=[mat(f'porta{i}',T2+f'porta{i}.jpg','ph/tx/leather_white_n.jpg',c=(1.05,1.05,1.05),ru=.30,re=1.,nf=.25) for i in(1,2,3)];PIS=mat('piso51',T2+'piso.jpg',None,T2+'piso_r.png',c=(.9,.9,.9),ru=.55,re=2.4)
 DO5=mat('ouro51','ph/tx/metal_plate_02_d.jpg','ph/tx/metal_plate_02_n.jpg',c=(2.4,1.45,.42),ru=.30,me=.9,re=1.5,nf=.5);PLA=mat('plast51',None,'ph/tx/leather_white_n.jpg',c=(.055,.05,.062),ru=.45,re=.8,nf=.6);MDT=ph('mdtv','rosewood_veneer1',c=(.55,.36,.26),ru=.4,re=1.,nf=.6);VTV=mat('vtv',c=(.02,.03,.035),ru=.06,re=2.2);FOT=mat('fogotx',T2+'fogos.jpg','ph/tx/rough_linen_n.jpg',c=(.95,.95,.95),ru=.6,re=.5,nf=.4);PAPEL=mat('papelf',c=(.75,.08,.06),ru=.6,re=.4);PAPEL2=mat('papelf2',c=(.10,.25,.75),ru=.6,re=.4);PONT=mat('pontf',c=(.95,.75,.10),ru=.5,re=.5)
 ALHO5=mat('alho51',T2+'alho.jpg','ph/tx/leather_white_n.jpg',c=(1.,.97,.92),ru=.48,re=.7,nf=.4);LED=mat('led',c=(1.,.10,.03),em=7.,tipo=2);LEDA=mat('leda',c=(.10,.010,.006),em=.8,tipo=2);LT=[mat('lt0',c=(1.,.72,.30),em=6.,tipo=2),mat('lt1',c=(1.,.72,.30),em=1.1,tipo=2)];NEP=mat('nep',c=(1.,.10,.62),em=5.,tipo=2);NEA=mat('nea',c=(.08,.75,1.),em=5.,tipo=2)
@@ -211,28 +211,164 @@ def boiando(T,f=1.):
     return R
 # --------- o quintal em pedaços (inteiro, ou saindo voando)
 PEC=[];LV=random.Random(7)
-def quintal5():
-    global PEC
-    g=.87
-    for i in range(-6,7):
-        for j in range(-5,6): x,z=i*g,.5+j*g;b=caixa((-g/2,-.20,-g/2),(g/2,-.02,g/2),TERR,1.,so=True);w=quad((-g/2,0,-g/2),(g,0,0),(0,0,g),GRM,(i*.4,j*.4,i*.4+.4,j*.4+.4),(0,1,0),so=True);PEC.append(([(b,TERR),(w,GRM)],np.array((x,0.,z)),math.hypot(x,z-.6)))
-    rr=np.random.default_rng(3)
-    for z,y,xs in((3.0,0,np.arange(-5.6,5.7,.215)),):
-        for x in xs: h=1.75+rr.uniform(-.10,.10);PEC.append(([(roda(caixa((-.10,0,-.015),(.10,h,.015),CERC,.8,so=True),0,1.,(0,0,0),0,rr.uniform(-1.6,1.6)),CERC)],np.array((x,0.,z+rr.uniform(-.01,.01))),abs(x)*.6+1.6))
+T6=T2
+BAI=mat('bai',T6+'baiano.jpg',T6+'baiano_n.png',c=(1.12,1.05,1.),ru=.85,re=.35,nf=1.3);TERM=mat('term',T6+'termo.jpg',c=(1.,1.,1.),ru=.4,re=.6);SOL_=[mat(f'sol6{i}',T6+f'sol{i}.a.png',c=(1.,1.,1.),em=1.5,tipo=2) for i in(1,2)];LENC=mat('lenc',T6+'lencol.jpg','ph/tx/rough_linen_n.jpg',c=(1.05,1.05,1.05),ru=.8,nf=.8);PET=[mat(f'pet{i}',T6+f'pet{i}.jpg',c=(1.15,1.15,1.15),ru=.45,re=.7,em=.12) for i in range(4)];COCV=mat('cocv',T6+'coco.jpg','ph/tx/leather_white_n.jpg',c=(1.1,1.15,1.05),ru=.35,re=1.,nf=.4);COCT=mat('coct',T6+'cocot.jpg',c=(1.1,1.1,1.1),ru=.4,re=.8);CARN=mat('carn',T6+'carne.jpg','ph/tx/dark_rock_n.jpg',c=(1.35,1.2,1.1),ru=.35,re=1.1,nf=.6)
+CIM=ph('cim','concrete_wall_008',c=(.62,.55,.50),ru=.55,re=.7);TELH=ph('telh','clay_roof_tiles_02',c=(1.,.8,.7),ru=.85,nf=1.6);ZIN=ph('zin','box_profile_metal_sheet',c=(.60,.62,.68),ru=.5,re=.8);COLC=mat('colc','ph/tx/rough_linen_d.jpg','ph/tx/rough_linen_n.jpg',c=(1.2,1.15,1.05),ru=.85);VMR=mat('vmr',c=(.85,.05,.05),ru=.35,re=.8);AZT=mat('azt',c=(.06,.42,.72),ru=.28,re=1.);GRD=mat('grd',c=(.90,.93,.95),ru=.25,re=1.,me=.2);PAH=mat('pah',c=(.10,.62,.85),ru=.2,re=1.2);CAN=[mat('can0',c=(.95,.95,.95),ru=.3,re=.7),mat('can1',c=(.92,.05,.09),ru=.3,re=.7)];CARV=ph('carv','dark_rock',c=(.30,.26,.25),ru=.95,nf=2.);BRS=mat('brs6',c=(1.,.24,.03),em=4.,tipo=2);LAG=mat('lag',c=(.02,.17,.30),ru=.03,re=2.6);CACH=mat('cach','ph/tx/white_plaster_rough_01_d.jpg','ph/tx/white_plaster_rough_01_n.jpg',c=(.75,1.25,1.5),ru=.2,re=.8,em=.55);FOLH=ph('folh6','leafy_grass',c=(.35,1.05,.55),ru=.8,nf=2.);CAUL=mat('caul6',c=(.08,.45,.22),ru=.5,re=.6);MIO=mat('mio6',c=(1.,.72,.10),ru=.6,re=.5,em=.35)
+CASA6=[ph(f'casa6{i}',t,c=c,ru=.9) for i,(t,c) in enumerate((('yellow_plaster',(1.0,.78,.40)),('blue_plaster_weathered',(.7,.95,1.1)),('yellow_plaster',(1.05,.45,.40)),('white_stucco',(.85,.82,.76))))];CXA=mat('cxa6',c=(.04,.22,.72),ru=.5,re=.6)
+# --------- o quarto de tijolo: pedaços soltos (inteiro no começo, voando depois)
+PEC=[];HQ=2.72;JNL=(.30,1.32,1.20,2.12)   # janela (x0,x1,y0,y1) na parede do fundo
+def _pc(vs,p,d): PEC.append(([(v-np.float32([*p,0,0,0,0,0]),m) for v,m in vs],np.array(p,float),d))
+def quarto6():
+    g=.62
+    for i in range(-4,5):
+        for j in range(-4,5): x,z=i*g,.1+j*g;_pc([(caixa((x-g/2,-.16,z-g/2),(x+g/2,0,z+g/2),CIM,1.6,so=True),CIM)],(x,0,z),math.hypot(x,z-.6)+.1)
+    zb=2.35;xs=np.linspace(-2.3,2.3,9);ys=[0,.42,.80,1.20,1.62,2.12,HQ];esc=1.35
+    def par(ax,c0,a0,a1,y0,y1,d):
+        e=.13;a,b=((a0,y0,c0),(a1,y1,c0+e)) if ax=='z' else ((c0,y0,a0),(c0+e,y1,a1));m=((a[0]+b[0])/2,(y0+y1)/2,(a[2]+b[2])/2);v=caixa(a,b,BAI,1.,so=True);P=v[...,:3];N=np.abs(v[...,3:6]);u=np.where(N[...,2]>.5,P[...,0],np.where(N[...,0]>.5,P[...,2]+.37,P[...,0]));w=np.where(N[...,1]>.5,P[...,2],-P[...,1]);v[...,6]=u/esc;v[...,7]=w/esc;_pc([(v,BAI)],m,d)
+    xb=[-2.3,-1.65,-1.0,-.35,JNL[0],(JNL[0]+JNL[1])/2,JNL[1],1.80,2.3]
+    for a,b in zip(xb,xb[1:]):
+        for c,d in zip(ys,ys[1:]):
+            if a>=JNL[0]-.01 and b<=JNL[1]+.01 and c>=1.19 and d<=2.13: continue
+            par('z',zb,a,b,c,d,2.+abs((a+b)/2)*.3+(HQ-c)*.35)
+    zs=np.linspace(-2.6,2.35,8)
     for s in(-1,1):
-        for z in np.arange(-3.0,3.0,.215): h=1.75+rr.uniform(-.10,.10);PEC.append(([(roda(caixa((-.015,0,-.10),(.015,h,.10),CERC,.8,so=True),0,1.,(0,0,0),rr.uniform(-1.6,1.6)),CERC)],np.array((s*3.9,0.,z)),abs(z)*.4+2.2))
-    for y in(.45,1.35): PEC.append(([(caixa((-5.6,-.04,.02),(5.6,.04,.06),CERC,1.,so=True),CERC)],np.array((0,y,3.0)),1.4))
-    o=lambda n,p,y=0.,e=1.,**k:PEC.append((obj(n,(0,0,0),yaw=y,esc=e,so=True,**k),np.array(p,float),math.hypot(p[0],p[2])))
-    o('plastic_monobloc_chair_01',(-1.75,0,.55),35);o('football',(1.35,0,-.35));o('street_lamp_01',(2.7,0,2.3),0,.95);o('cardboard_box_01',(1.5,0,1.0),10) if 1 else 0
-    # tronco com lâmpadas de festa junina
-    F=[];
-    for k in range(3):
-        a=np.array((-3.8,2.75-.1*k,2.8-k*1.6));b=np.array((3.8,2.8,2.6-k*1.5));t=np.linspace(0,1,15);P=a+(b-a)*t[:,None]-np.array([0,1.,0])*(np.sin(t*np.pi)*.42)[:,None];F.append((tubo3(P,.006,K7P,5)[0],K7P))
-        for i,q in enumerate(P[1:-1]): F.append((roda(ESF,0,(.040,.055,.040),q-[0,.06,0]),(LT[0],COL5[0],LT[0],COL5[1],LT[0],COL5[2])[i%6]))
-    PEC.append((F,np.zeros(3),3.2));R=[]
-    for s in(-1,1): R.append((tubo3([(s*3.8,0,1.2),(s*3.8,2.9,1.2)],.035,CERC,7)[0],CERC))
-    PEC.append((R,np.zeros(3),3.4))
-    E=[(caixa((-6.,0,5.4),(-.6,4.4,7),PARQ,1.4,so=True),PARQ),(caixa((-3.9,2.3,5.36),(-2.7,3.5,5.41),JANQ,1.,so=True),JANQ),(caixa((-3.36,2.3,5.33),(-3.24,3.5,5.37),CERC,1.,so=True),CERC),(caixa((-6.3,4.4,5.1),(-.3,4.62,7.2),TERR,1.,so=True),TERR)];PEC.append((E,np.zeros(3),4.5))
+        for a,b in zip(zs,zs[1:]):
+            for c,d in zip(ys,ys[1:]): par('x',s*2.3-(.13 if s<0 else 0),a,b,c,d,2.3+(HQ-c)*.35+(b<0)*.3)
+    # telhado: caibros e telhas de zinco, com frestas de sol
+    for i in range(6): z=-2.3+i*.95;_pc([(caixa((-2.4,HQ,z),(2.4,HQ+.11,z+.07),CERC,1.,so=True),CERC)],(0,HQ,z),3.6)
+    for i in range(5):
+        for j in range(4): x,z=-1.92+i*.96,-1.85+j*1.35;_pc([(roda(caixa((-.46,0,-.72),(.46,.03,.72),ZIN,1.2,so=True),((i*7+j*5)%5-2)*1.2,1.,(x,HQ+.12+.02*((i+j)%2),z)),ZIN)],(x,HQ+.12,z),4.+.1*i)
+    a,b,c,d=JNL;W_=[(caixa((a-.06,c-.07,zb-.03),(b+.06,c,zb+.16),CERC,1.,so=True),CERC),(caixa((a-.06,d,zb-.03),(b+.06,d+.07,zb+.16),CERC,1.,so=True),CERC)]
+    for x in(a-.06,b-.01,(a+b)/2-.02): W_.append((caixa((x,c,zb+.02),(x+.05,d,zb+.09),CERC,1.,so=True),CERC))
+    _pc(W_,((a+b)/2,1.66,zb),2.8)
+    # tralha do quarto
+    o=lambda n,p,y=0.,e=1.,d=1.6,**k:PEC.append((obj(n,(0,0,0),yaw=y,esc=e,so=True,**k),np.array(p,float),d))
+    o('plastic_monobloc_chair_01',(1.65,0,1.55),25);o('football',(-1.65,0,-.75));o('cardboard_box_01',(-1.85,0,1.75),14,1.1);o('wall_clock',(-.72,2.18,2.33),180,1.05) if 0 else 0
+    _pc([(caixa((-1.62,1.02,2.29),(-1.14,2.34,2.35),VMR,1.,so=True),VMR),(quad((-1.62,1.02,2.284),(.48,0,0),(0,1.32,0),TERM,(0,1,1,0),(0,0,-1),so=True),TERM)],(-1.38,1.7,2.3),2.6)
+    F_=[];a=np.array((-2.3,2.42,1.9));b=np.array((2.3,2.40,1.2));t=np.linspace(0,1,16);P=a+(b-a)*t[:,None]-np.array([0,1.,0])*(np.sin(t*np.pi)*.20)[:,None];F_.append((tubo3(P,.005,K7P,5)[0],K7P))
+    for k,(i,m,w,h) in enumerate(((1,CAN[1],.26,.34),(6,AZT,.20,.24),(11,COL5[2],.24,.32),(13,CAN[0],.30,.36))): q=P[i];U_,V_=np.meshgrid(np.linspace(-1,1,7),np.linspace(0,1,7));F_.append((malha(np.stack([q[0]+U_*w/2,q[1]-V_*h,q[2]+.012*np.sin(U_*5+k)*V_],-1),np.stack([U_,V_],-1),None,so=True),m))
+    _pc(F_,(0,2.3,1.5),3.2)
+    _pc([(tubo3([(-.1,HQ,.2),(-.1,2.30,.2)],.006,K7P,5)[0],K7P),(roda(ESF,0,(.045,.06,.045),(-.1,2.25,.2)),LT[1])],(-.1,2.3,.2),3.)
+    _pc([(caixa((1.05,0,-.25),(1.47,.60,.15),CERC,.7,so=True),CERC)],(1.26,0,-.05),1.)     # caixote do ventilador
+def coluna(q):
+    """mercúrio do termômetro: q 0..1 chega nos 50; >1 estoura"""
+    y0=1.02+1.32*(190/1400);y1=y0+(1.02+1.32*(1238/1400)-y0)*min(1.,q);R=[(caixa((-1.62+.48*.452,y0,2.276),(-1.62+.48*.548,y1,2.283),VMR,1.,so=True),VMR)];return R
+def cama_(p,yaw=0.,rol=0.,pit=0.,suja=False):
+    """cama de solteirão: pés, estrado, colchão, lençol amassado e travesseiro. p = chão embaixo da beirada onde ele senta"""
+    if not CAMA:
+        for x in(-1.0,.93):
+            for z in(.0,.88): CAMA.append((caixa((x,0,z),(x+.07,.30 if z<.5 else .30,z+.07),CERC,1.,so=True),CERC))
+        CAMA.append((caixa((-1.02,.24,-.02),(1.02,.31,.98),CERC,1.,so=True),CERC));CAMA.append((caixa((-1.10,0.,-.04),(-1.02,.92,1.0),CERC,1.,so=True),CERC));u=np.linspace(-1,1,40);U,V_=np.meshgrid(u,u);se=lambda a:np.sign(a)*np.minimum(1,np.abs(a)*1.12);X,Z=se(U)*1.01,.48+se(V_)*.50;bo=np.maximum(np.abs(U),np.abs(V_));Y=.52+.014*np.sin(X*9+Z*5)*np.cos(Z*11)-.23*np.clip((bo-.90)/.1,0,1)**.7-.03*np.exp(-((X/.3)**2+((Z-.2)/.25)**2));v=malha(np.stack([X,Y,Z],-1),np.stack([X*.8,Z*.8],-1),None,so=True);v[...,3:6]*=np.where(v[...,4].mean()<0,-1,1);CAMA.append((v,LENC))
+        t=esfera(14,20);v=t.copy();v[...,:3]=np.sign(t[...,:3])*np.abs(t[...,:3])**.62*np.float32([.24,.085,.33]);CAMA.append((v+np.float32([-.74,.60,.50,0,0,0,0,0]),COLC))
+    return [(roda(v,yaw,1.,p,pit,rol),(CARV if suja and m!=LENC else m)) for v,m in CAMA]
+CAMA=[];VEN=np.array((1.26,1.00,-.05))
+def venti_(P,ang,yaw=0.,pit=0.,rol=0.,e=1.):
+    """ventilador de mesa: P = centro da grade; sopra para -z com yaw 0"""
+    if not VENT:
+        a=np.linspace(0,2*np.pi,30)
+        for z,r in((-.075,.10),(-.070,.17),(-.055,.225),(-.02,.255),(.02,.255),(.05,.225),(.06,.15)): VENT.append((tubo3(np.stack([r*np.cos(a),r*np.sin(a),np.full(30,z)],1),.0042,GRD,5)[0],GRD))
+        for k in range(22): q=k/22*6.2832;t=np.array([(.03,-.078),(.10,-.075),(.17,-.070),(.225,-.055),(.257,-.0),(.225,.05),(.10,.062)]);VENT.append((tubo3(np.stack([t[:,0]*math.cos(q),t[:,0]*math.sin(q),t[:,1]],1),.0026,GRD,4)[0],GRD))
+        VENT.append((roda(rev([(-.012,.0),(-.010,.05),(.004,.052),(.006,0)],20),0,1.,(0,0,-.080),pit=90),AZT));VENT.append((roda(rev([(0,.0),(.0,.075),(.12,.07),(.15,.03),(.155,0)],20),0,1.,(0,0,.05),pit=90),AZT));VENT.append((tubo3([(0,-.03,.13),(0,-.26,.12),(0,-.38,.10)],[.022,.024,.03],AZT,10)[0],AZT));VENT.append((roda(rev([(0,.0),(.0,.15),(.02,.15),(.045,.10),(.05,0)],26),0,1.,(0,-.40,.08)),AZT))
+        for k in range(3):
+            u,w=np.meshgrid(np.linspace(0,1,8),np.linspace(-1,1,6));r=.035+.185*u;h=w*(.35+.55*np.sin(u*2.6))*.62;A=k*2.0944+h;VEP.append((malha(np.stack([r*np.cos(A),r*np.sin(A),h*.055-.012],-1),np.stack([u,w],-1),None,so=True),PAH))
+    R=[(roda(v,yaw,e,P,pit,rol),m) for v,m in VENT];R+=[(roda(roda(v,0,1.,(0,0,0),0,ang),yaw,e,P,pit,rol),m) for v,m in VEP];return R
+VENT=[];VEP=[]
+def fora_():
+    """a vizinhança no sol: casas empilhadas, caixa d'água, varal"""
+    rr=np.random.default_rng(14);R=[(quad((-60,-3.2,2.6),(120,0,0),(0,0,80),TERR,(0,0,30,20),(0,1,0),so=True),TERR)]
+    for k in range(46):
+        l=k//12;x=-17+(k%12)*3.1+rr.uniform(-.6,.6);z=9+l*4.2+rr.uniform(-.8,.8);y=-3.2+l*1.7;w,h=rr.uniform(2.5,3.4),rr.uniform(2.4,3.6);m=BAI if k%3==0 else CASA6[int(rr.integers(4))];R.append((caixa((x,y-2,z),(x+w,y+h,z+3),m,2.2,so=True),m));R.append((caixa((x-.12,y+h,z-.15),(x+w+.12,y+h+.10,z+3),ZIN,2.,so=True),ZIN));jx=x+w*rr.uniform(.2,.5);R.append((caixa((jx,y+h*.45,z-.03),(jx+.8,y+h*.78,z+.01),K7P if k%4 else CERC,1.,so=True),K7P if k%4 else CERC))
+        if k%3==1: R.append((roda(rev([(0,.42),(.62,.52),(.66,.55),(.80,.30),(.84,0)],16),0,1.,(x+w*.6,y+h+.1,z+1.3)),CXA))
+    return R
+def quarto6_():
+    quarto6()
+    for vs,p,d in PEC:
+        for v,m in vs: poe(v+np.float32([*p,0,0,0,0,0]),m)
+    for v,m in fora_(): poe(v,m)
+    guarda('quarto')
+    # depois da explosão: chão, tocos de parede, vizinhança
+    rr=np.random.default_rng(6)
+    for vs,p,d in PEC:
+        pa=vs[0][1]==BAI;ch=vs[0][1]==CIM
+        if ch or(pa and p[1]<(.30 if abs(p[0])<1.2 or rr.random()<.45 else .75)):
+            for v,m in vs: poe(roda(v,rr.uniform(-4,4)*pa,1.,p,0,rr.uniform(-3,3)*pa),m)
+    for k in range(46):
+        a=rr.uniform(0,6.28);r=rr.uniform(1.0,3.6);x,z=r*math.cos(a),.6+r*math.sin(a)
+        if z<.4 and abs(x)<1.2 or (abs(x)<1.2 and z<1.7): continue
+        s=rr.uniform(.05,.16);v=caixa((-s*1.6,-s*.6,-s),(s*1.6,s*.6,s),BAI if k%4 else CARV,1.35,so=True);poe(roda(v,rr.uniform(0,360),1.,(x,s*.5 if abs(x)<2.5 and z>-2.4 and z<2.6 else -.1,z),rr.uniform(-25,25),rr.uniform(-25,25)),BAI if k%4 else CARV)
+    for v,m in fora_(): poe(v,m)
+    poe(quad((-40,-.17,-40),(80,0,0),(0,0,42.6),TERR,(0,0,26,14),(0,1,0),so=True),TERR);guarda('ruina')
+def flor6(p,e,m,rol=0.,pit=0.,yaw=0.,n=11,ab=1.,s=0.,caule=True):
+    """flor gigante; ab 0 botão .. 1 aberta"""
+    R=[];t=np.linspace(0,1,9);w=np.linspace(-1,1,7);T_,W_=np.meshgrid(t,w,indexing='ij')
+    for cam,(k0,re_) in enumerate(((1.,1.),(.72,.62))):
+        for i in range(n):
+            a=(i+.5*cam)/n*6.2832+s;op=(1.35 if cam==0 else .80)*ab+.12;L=re_*T_;ro=.10+L*np.sin(op*(.55+.45*T_));y=L*np.cos(op*(.55+.45*T_))*.9-.10*T_**2.5*ab;la=.30*re_*np.sin(np.pi*np.clip(T_*.86+.10,0,1))**.75;X=ro;Z=W_*la;Y=y+.10*W_**2*re_;c,s_=math.cos(a),math.sin(a);R.append((malha(np.stack([X*c-Z*s_,Y,X*s_+Z*c],-1),np.stack([(W_+1)/2,T_],-1),None,so=True),PET[(m+cam)%4]))
+    R.append((roda(ESF,0,(.17,.11,.17),(0,.05,0)),MIO))
+    if caule: P=suave([(0,0,0),(.10,-.9,.05),(-.10,-2.0,0),(.05,-3.4,0)],16);R.append((tubo3(P,.055,CAUL,8)[0],CAUL))
+    return [(roda(v,yaw,e,p,pit,rol),q) for v,q in R]
+def ilha6(p,e,s=0):
+    """ilha que flutua, com cachoeira"""
+    q=rev([(-2.6,.05),(-1.9,.5),(-1.1,1.05),(-.45,1.6),(-.08,1.85)],30,4,2);an=np.arctan2(q[...,2],q[...,0]);g=1+.13*np.sin(an*5+s)+.07*np.sin(q[...,1]*6+an*9);q[...,0]*=g;q[...,2]*=g;t=rev([(-.10,1.9),(.05,1.75),(.22,1.1),(.30,.4),(.31,0)],30,4,1);an=np.arctan2(t[...,2],t[...,0]);g=1+.13*np.sin(an*5+s);t[...,0]*=g;t[...,2]*=g;R=[(roda(q,0,e,p),TERR),(roda(t,0,e,p),FOLH)];return R
+MARG=lambda z,s:4.1+.9*math.sin(z*.33+s*1.7)+.6*math.sin(z*.77+s)
+def mundo6():
+    """a lagoa da brisa: rio largo entre margens de flor, cachoeira do céu no fundo"""
+    zz=np.linspace(26,-30,70)
+    for s in(-1,1):
+        u=np.array([-.02,.04,.10,.25,.55,1.]);P=np.array([[(s*(MARG(z,s)+(0 if k==0 else a*14)),[-.6,.02,.30,.55,1.2+.5*math.sin(z*.5),3.0+1.4*math.sin(z*.31+s*2)][k],z) for k,a in enumerate(u)] for z in zz]);v=malha(P,np.stack([P[...,0]*.45,P[...,2]*.45],-1),None,so=True);v[...,3:6]*=np.where(v[...,4].mean()<0,-1,1);poe(v,FOLH)
+    rr=np.random.default_rng(21)
+    for k in range(34):
+        s=-1 if k%2 else 1;z=24-k*1.55;x=s*(MARG(z,s)+rr.uniform(.5,2.2));t=k%4
+        if t in(0,2): e=rr.uniform(.9,1.9);h=rr.uniform(1.5,3.3)
+        if t in(0,2):
+            for v,m in flor6((x,h,z),e,int(rr.integers(4)),rol=s*rr.uniform(8,24),pit=-rr.uniform(8,28),s=rr.random(),ab=rr.uniform(.75,1.)): poe(v,m)
+        elif t==1: cogumelo((x,.25,z),rr.uniform(.8,2.3),COG[int(rr.integers(3))],rr.uniform(-9,9))
+        else:
+            P=suave([(x,.2,z),(x-s*.3,1.6,z),(x-s*.2,3.0,z),(x-s*.8,4.4,z)],18);poe(*tubo3(P,np.linspace(.16,.09,18),CERC,9))
+            for i in range(9):
+                a=i/9*6.283;L=1.5;t_=np.linspace(0,1,8);C_=np.stack([math.cos(a)*L*t_,.45*t_-1.15*t_**2,math.sin(a)*L*t_],1)+P[-1];w=.16*np.sin(np.pi*np.clip(t_*.93+.05,0,1))+.01;sd=np.array([-math.sin(a),0,math.cos(a)]);poe(malha(np.stack([C_-sd*w[:,None]-[0,.05,0],C_,C_+sd*w[:,None]-[0,.05,0]],1),np.stack([np.tile([0,.5,1],(8,1)),np.tile(t_[:,None],(1,3))],-1),None,so=True),CAUL)
+            for i in range(4): poe(roda(ESF,0,.13,P[-1]+np.array([.15*math.cos(i*1.6),-.16,.15*math.sin(i*1.6)])),COCV)
+    # vitórias-régias
+    for k in range(20):
+        z=20-k*2.3;x=(1 if k%2 else -1)*rr.uniform(1.9,3.3);r=rr.uniform(.25,.62);poe(roda(rev([(0,0),(.012,.7),(.016,.93),(.10,1.0),(.10,.97),(.02,.90)],22),0,r,(x,.105,z)),CAUL)
+        if k%3==0:
+            for v,m in flor6((x,.16,z),.26,int(rr.integers(4)),caule=False,n=8,ab=.8): poe(v,m)
+    # ilha-mãe com cachoeira caindo na lagoa e ilhas menores
+    for v,m in ilha6((0,8.4,29.),3.1): poe(v,m)
+    for p,e,s in(((-10,9.5,22.),1.1,2),((9.5,12.5,26.),1.5,4),((-6.,14.,34.),1.3,1),((12.,7.,14.),.8,3)):
+        for v,m in ilha6(p,e,s): poe(v,m)
+        for i in range(3):
+            for v,m in flor6((p[0]+(i-1)*e*.8,p[1]+e*(.9+.3*i),p[2]-.3*i),e*.45,i+s,pit=-20,rol=(i-1)*-12): poe(v,m)
+    cogumelo((-2.6,9.2,28.),2.1,COG[1],6);cogumelo((3.0,9.1,29.),1.5,COG[2],-8)
+    for v,m in flor6((.6,12.6,29.),2.4,0,pit=-25): poe(v,m)
+    obj('vintage_grandfather_clock_01',(-4.9,.45,-6.),yaw=24,rol=9,esc=1.3);tvtubo((4.7,.42,-3.2),1.35);tvtubo((-5.0,.5,-15.),1.4)
+    for v,m in fita(1.6): poe(roda(v,-24,1.,(4.8,1.0,-9.5),-10),m)
+    for v,m in piao(1.8): poe(roda(v,0,1.,(-4.9,1.0,1.5),0,12),m)
+    guarda('mundo6')
+def cacho_(T):
+    """a cachoeira que desce da ilha"""
+    U_,V_=np.meshgrid(np.linspace(-1,1,15),np.linspace(0,1,34));Y=8.7-8.7*V_;Z=23.6-1.6*np.sqrt(V_)+.10*np.sin(U_*9+V_*14-T*9);X=U_*(1.5+.5*V_)+.05*np.sin(V_*20-T*11);v=malha(np.stack([X,Y,Z],-1),np.stack([U_*.7,V_*3.2-T*1.1],-1),None,so=True);v[...,3:6]*=np.where(v[...,5].mean()>0,-1,1);return [(v,CACH)]
+def lagoa_(T,c,nivel=.10,T0=None,ond=1.):
+    """água da lagoa em volta do ponto c, com ondinha, rastro da cama e o anel da queda"""
+    x=np.linspace(-9,9,110)+c[0];z=np.concatenate([np.linspace(-9,6,110),np.linspace(6.6,34,30)])+c[2];X,Z=np.meshgrid(x,z);cx,cz=c[0],c[2]+.4
+    def f(X,Z):
+        h=.020*np.sin(X*2.1+T*1.7)+.016*np.sin(Z*2.9-T*2.1+X)+.008*np.sin(X*4.9+Z*4.3+T*3.);r=np.hypot((X-cx)*.8,Z-cz);h=h*ond+.016*np.sin(r*9-T*7)*np.exp(-r*.9)
+        if T0 is not None and T>T0: u=T-T0;h=h+.34*np.exp(-u*1.2)*np.sin(r*4.4-u*10)*np.exp(-r*.32)*np.clip((u*3.4-r)*2+.6,0,1)
+        return h
+    Y=f(X,Z);e=.03;nx=-(f(X+e,Z)-f(X-e,Z))/(2*e);nz=-(f(X,Z+e)-f(X,Z-e))/(2*e);N=np.stack([nx,np.ones_like(X),nz],-1);N/=np.linalg.norm(N,axis=-1,keepdims=True);G=np.concatenate([np.stack([X,Y+nivel,Z],-1),N,np.stack([X*.3,Z*.3],-1)],-1);a,b,c_,d=G[:-1,:-1],G[:-1,1:],G[1:,1:],G[1:,:-1];return [(np.stack([np.stack([a,b,c_],2),np.stack([a,c_,d],2)],2).reshape(-1,3,8).astype(np.float32),LAG)]
+def sol6(p,r,ri=False,T=0.): return [(roda(face3(r),0,1.,p,0,8*math.sin(T*1.3)),SOL_[1 if ri else 0])]
+_COCO=[]
+def coco_(P,yaw=0.,pit=0.,rol=0.,e=1.,furo=1.):
+    """coco verde gigante, tampa cortada para cima (y)"""
+    if not _COCO:
+        t=np.linspace(0,np.pi*.80,22);p=[(-.52*math.cos(q),.46*math.sin(q)*(1+.03*math.sin(q*3))) for q in t];yt,rt=p[-1];_COCO.extend([(rev(p,40),COCV),(roda(disco3(rt,None,40,0.),0,1.,(0,yt+.001,0)),COCT),(rev([(-.60,.0),(-.60,.05),(-.50,.07)],10),CERC)]);v=_COCO[1][0];v[...,6]=.5+v[...,0]/(2*rt);v[...,7]=.5+v[...,2]/(2*rt);v[...,3:6]=(0,1,0);_COCO.append(yt)
+    return [(roda(v,yaw,e,P,pit,rol),m) for v,m in _COCO[:3]]
+def espeto_(P,yaw=0.,rol=0.,e=1.,pit=0.):
+    if not ESPT:
+        ESPT.append((tubo3([(0,-.42,0),(0,.42,0)],[.008,.006],GRD,6)[0],GRD));ESPT.append((tubo3([(0,-.55,0),(0,-.40,0)],.02,CERC,8)[0],CERC))
+        for i in range(4): v=ESF.copy();v[...,:3]=np.sign(v[...,:3])*np.abs(v[...,:3])**.75;ESPT.append((roda(v,i*50,(.105,.075,.085),(.01*(-1)**i,-.22+.165*i,0),rol=(-1)**i*8),CARN))
+    return [(roda(v,yaw,e,P,pit,rol),m) for v,m in ESPT]
+ESPT=[]
 def quintal_(T0,T,cam=None):
     """pedaços depois que a brisa bate: primeiro tremem, depois sobem girando, do mais longe para o mais perto"""
     R=[]
@@ -240,18 +376,13 @@ def quintal_(T0,T,cam=None):
         a=.05+max(0,(4.6-d))*.16+.10*((k*37)%11)/11;u=T-T0-a;r=((k*53)%17/17-.5);tr=.012*math.sin(T*60+k)*min(1,max(0,T-T0+.5)) if u<0 else 0
         if u<=0: q=p+np.array([0,tr,0]);R+=[(v+np.float32([*q,0,0,0,0,0]),m) for v,m in vs];continue
         if u>2.4: continue
-        if cam is not None and np.linalg.norm(p+np.array([p[0]*.95*u,3.6*u*u+u,(p[2]-.5)*.95*u+.5*u*u])-cam)<2.5 and len(vs)==2 and p[1]==0 and abs(p[2])<3.4 and vs[0][1]==TERR: continue
+        if cam is not None and np.linalg.norm(p+np.array([p[0]*.95*u,3.6*u*u+u,(p[2]-.5)*.95*u+.5*u*u])-cam)<1.5: continue
         q=p+np.array([p[0]*.95*u+r*1.2*u,3.6*u*u+1.*u,(p[2]-.5)*.95*u+.5*u*u]);R+=[(roda(v,80*r*u,1.,q,130*r*u,150*((k*29)%13/13-.5)*u),m) for v,m in vs]
     return R
 SOFA=[]
 def sofa_(p,yaw=0.,rol=0.,pit=0.):
     if not SOFA: SOFA.extend(obj('Sofa_01',(0,0,0),so=True))
     return [(roda(v,yaw,(1.05,1.,1.),p,pit,rol),m) for v,m in SOFA]
-def quintal5_():
-    quintal5()
-    for vs,p,d in PEC:
-        for v,m in vs: poe(v+np.float32([*p,0,0,0,0,0]),m)
-    fecha('quintal')
 def folha(i,ab):
     """porta i (0..2): ab 0 fechada, 1 aberta para fora (dobradiça à esquerda)"""
     p=PX[i]-LPO/2;v=caixa((0,.01,-.035),(LPO,HPO,.035),PLA,1.,so=True);f=quad((LPO,.01,-.037),(-LPO,0,0),(0,HPO,0),POR[i],(1,1,0,0),(0,0,-1),so=True);t=quad((0,.01,.037),(LPO,0,0),(0,HPO,0),POR[i],(0,1,1,0),(0,0,1),so=True);k=[(roda(ESF,0,.045,(LPO-.12,1.05,-.08)),LAT)];ad=lambda q,m:(roda(q,100*ab,1.,(p,0,ZP)),m);return [ad(v,PLA),ad(f,POR[i]),ad(t,POR[i])]+[ad(*q) for q in k]
@@ -299,7 +430,7 @@ def avalanche(u,T=0.):
 def cascas(n=26):
     r=np.random.default_rng(3).random((n,4));return [(np.concatenate([roda(DEN*F32([.035,.02,.035,1,1,1,1,1]),a*360,1.,(PX[2]+(b-.5)*.95,.012,ZP-.10-c*.38),pit=d*60) for a,b,c,d in r]),ALHO5)]
 
-quintal5_();mundo5()
+quarto6_();mundo6()
 SETS['vazio']=[(np.zeros((0,3,8),np.float32),np.zeros(0,np.int32))]*2
 def porta(ab):
     """folha da porta: ab 0 fechada .. 1 aberta para dentro"""

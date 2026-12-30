@@ -4,7 +4,7 @@ import numpy as np,math,cv2,scipy.sparse as SP
 import c4 as C3
 from c4 import B,mat
 F=np.float32;v3=lambda *a:np.array(a,float);un=lambda v:v/(np.linalg.norm(v)+1e-9);sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(min(1.,max(0.,(x-a)/(b-a))))
-G='k51/g3/'
+G='k52/g3/'
 def rot(e,g):
     e=un(np.array(e,float));a=math.radians(g);c,s=math.cos(a),math.sin(a);x,y,z=e;return np.array([[c+x*x*(1-c),x*y*(1-c)-z*s,x*z*(1-c)+y*s],[y*x*(1-c)+z*s,c+y*y*(1-c),y*z*(1-c)-x*s],[z*x*(1-c)-y*s,z*y*(1-c)+x*s,c+z*z*(1-c)]])
 RX=lambda g:rot((1,0,0),g);RY=lambda g:rot((0,1,0),g);RZ=lambda g:rot((0,0,1),g)
@@ -17,14 +17,14 @@ def torc(R,e):
     e=un(e);q=np.trace(R);w=math.sqrt(max(1e-9,1+q))/2;x=np.array([R[2,1]-R[1,2],R[0,2]-R[2,0],R[1,0]-R[0,1]])/(4*w);g=math.degrees(2*math.atan2(x@e,w));return (g+180)%360-180
 CON=mat('contorno3',c=(.012,.008,.014),nf=1.,tipo=9);CONV=mat('contorno3v',c=(.012,.008,.014),nf=1.,tipo=9)
 mp=lambda nome,d,n=None,o=None,t=11,**k:mat(nome,G+d,n and G+n,o and G+o,tipo=t,**(dict(ru=1.)|k))
-MT=dict(vampiro=dict(corpo=mp('pv','pele_vd.png',None,'pele_vd_o.png',4),roupa=mp('tv','terno_d.png','terno_n.png','terno_o.png'),sapato=mp('sv','sap.jpg',c=(.30,.26,.34),ru=.3),cabelo=mp('cv','cab_vd.a.png','cab_vd_n.png','cab_vd_o.png',12),cilio=mp('lv','cil_v.a.png',t=14),olho=mp('ov','olho_v.jpg',t=13),dente=mp('dv','dente.jpg',t=13),lingua=mp('gv','lingua.jpg',t=14)),
+MT=dict(vampiro=dict(corpo=mp('pv','pele_vd.png',None,'pele_sd_o.png',4),roupa=mp('tv','solto_d.png','solto_n.png','solto_o.png'),sapato=mp('sv','chinelo.png',ru=.6),cabelo=mp('cv','cab_vd.a.png','cab_vd_n.png','cab_vd_o.png',12),cilio=mp('lv','cil_v.a.png',t=14),olho=mp('ov','olho_v.jpg',t=13),dente=mp('dv','dente.jpg',t=13),lingua=mp('gv','lingua.jpg',t=14)),
  moca=dict(corpo=mp('pm','pele_md.png',None,'pele_md_o.png',4),roupa=mp('tm','vestido_d.png','vestido_n.png','vestido_o.png'),cabelo=mp('cm','cab_md.a.png','cab_md_n.png','cab_md_o.png',12),cilio=mp('lm','cil_m.a.png',t=14),olho=mp('om','olho_m.jpg',t=13),dente=mp('dm3','dente.jpg',t=13),lingua=mp('gm3','lingua.jpg',t=14)))
-MQ=dict(MT['vampiro'],corpo=mp('pq','pele_qd.png',None,'pele_qd_o.png',4),roupa=mp('tq','terno_qd.png','terno_n.png','terno_o.png'),cabelo=mp('cq','cab_vd.a.png','cab_vd_n.png','cab_vd_o.png',12,c=(1.3,1.2,1.2)))
+MQ=dict(MT['vampiro'],corpo=mp('pq','pele_qd.png',None,'pele_sd_o.png',4),roupa=mp('tq','solto_qd.png','solto_n.png','solto_o.png'),cabelo=mp('cq','cab_vd.a.png','cab_vd_n.png','cab_vd_o.png',12,c=(1.3,1.2,1.2)))
 FANG=mat('presa',c=(.95,.93,.88),ru=1.,tipo=13);OURO=mat('ouro3',c=(1.,.62,.20),ru=.22,me=1.,re=1.);PRATA=mat('prata3',c=(.20,.22,.27),ru=.24,me=.25,re=1.8);CAPE=mat('capa_e',c=(.030,.020,.050),ru=.8,tipo=11);CAPD=mat('capa_d',c=(.48,.012,.022),ru=.40,tipo=11)
 PET=mat('petala',c=(.62,.010,.025),ru=.8,tipo=11);CAU=mat('caule',c=(.05,.22,.03),ru=.8,tipo=11);PAO=mat('pao3',c=(.72,.40,.13),ru=.8,tipo=11);ALHO=mat('alho3',c=(.92,.82,.42),ru=.8,tipo=11);VIN=mat('vinho3',c=(.30,.004,.02),ru=.06,re=.9);CRIS=C3.CRS;TELA=mat('tela3',c=(.55,.80,1.),em=2.2,tipo=2);PRE=mat('preto3',c=(.02,.02,.025),ru=.8,tipo=11)
 class Corpo:
     def __init__(s,nome):
-        z=np.load(B+G+nome+'.npz');s.nome=nome;s.omb=.024 if nome=='vampiro' else .014;s.h=z['heads'].astype(float);s.pai=z['pai'];s.b={n:i for i,n in enumerate(z['bones'])};s.exp={n:i for i,n in enumerate(z['exp'])};s.p={}
+        z=np.load(B+G+('solto' if nome=='vampiro' else nome)+'.npz');s.nome=nome;s.omb=.024 if nome=='vampiro' else .014;s.h=z['heads'].astype(float);s.pai=z['pai'];s.b={n:i for i,n in enumerate(z['bones'])};s.exp={n:i for i,n in enumerate(z['exp'])};s.p={}
         s.ordem=[];falta=set(range(len(s.pai)))
         while falta:
             for i in list(falta):
@@ -140,7 +140,7 @@ def fone_():
     R=[]
     for (a,b_),m in(((-.037,-.045,-.004),(.037,.108,.004)),PRE),(((-.034,-.040,.0042),(.034,.103,.0048)),TELA): R.append((C3.caixa(a,b_,m,so=True),m))
     return R
-PAPQ=mat('papq',c=(.93,.88,.78),ru=.8,tipo=11);BRQ=mat('brq',c=(1.,.26,.03),em=9.,tipo=2);LATQ=mat('latq',c=(.92,.60,.20),ru=.25,me=.6,re=1.4);VERQ=mat('verq',c=(.85,.05,.05),ru=.3,re=.8);CHQ=mat('chq',c=(1.,.62,.16),em=10.,tipo=2);OLHC=mat('olhc','k51/t2/olho_ch.jpg',tipo=13)
+PAPQ=mat('papq',c=(.93,.88,.78),ru=.8,tipo=11);BRQ=mat('brq',c=(1.,.26,.03),em=9.,tipo=2);LATQ=mat('latq',c=(.92,.60,.20),ru=.25,me=.6,re=1.4);VERQ=mat('verq',c=(.85,.05,.05),ru=.3,re=.8);CHQ=mat('chq',c=(1.,.62,.16),em=10.,tipo=2);OLHC=mat('olhc','k52/t2/olho_ch.jpg',tipo=13)
 def isq_g(ch=0): return [(v*F([1.35]*3+[1]*5)+F([0,.03,0,0,0,0,0,0]),m) for v,m in isq_(ch)]
 def beck_(): return [(tubo([(0,-.012,0),(0,.02,0),(0,.075,0),(0,.088,0)],[.0042,.0050,.0072,.0070],10),PAPQ),(tubo([(0,.088,0),(0,.094,0),(0,.097,0)],[.0072,.0060,.001],10),BRQ)]
 def isq_(ch=0): return [(C3.caixa((-.013,-.04,-.007),(.013,.035,.007),VERQ,1.,so=True),VERQ),(C3.caixa((-.012,.035,-.0065),(.012,.052,.0065),LATQ,1.,so=True),LATQ)]+([(tubo([(0,.052,0),(0,.066,0),(0,.085,0),(0,.112,0)],[.003,.009,.007,.0006],10),CHQ)] if ch else [])
@@ -148,7 +148,9 @@ def chav_():
     a=np.linspace(0,6.283,22);R=[(tubo([(0,-.02,0),(0,.13,0)],.0075,10),LATQ),(tubo(np.stack([.033*np.cos(a),-.055+.033*np.sin(a),0*a],1),.0085,9),LATQ)]
     for y,l in((.100,.034),(.123,.028)): R.append((C3.caixa((0,y-.006,-.005),(l,y+.006,.005),LATQ,1.,so=True),LATQ))
     return R
-OBJ=dict(beck=beck_,isq=isq_g,isqa=lambda:isq_g(1),chave=chav_,flor=flor_,garfo=garfo_,taca=taca_,pao=pao_,fone=fone_);_ob={}
+CNU=[mat('cn0',c=(.95,.95,.95),ru=.3,re=.6,tipo=11),mat('cn1',c=(.92,.05,.10),ru=.3,re=.6,tipo=11)]
+def canu_(): return [(tubo([(0,-.10+i*.07,0),(0,-.03+i*.07,0)],.011,9),CNU[i%2]) for i in range(8)]
+OBJ=dict(canudo=canu_,beck=beck_,isq=isq_g,isqa=lambda:isq_g(1),chave=chav_,flor=flor_,garfo=garfo_,taca=taca_,pao=pao_,fone=fone_);_ob={}
 def afim(v,R,t):
     w=np.array(v,F);w[...,:3]=v[...,:3]@F(R).T+F(t);w[...,3:6]=v[...,3:6]@F(R).T;return w
 def capa_(c,M,H,Gm,T,vento=0.,s=0.):
@@ -163,7 +165,7 @@ def capa_(c,M,H,Gm,T,vento=0.,s=0.):
         R+=[(g,CAPE)];d=g.copy();cen=F(p0);out=np.sign(((g[...,:3]-cen)*F([1,0,1])*n).sum(-1,keepdims=True)+1e-6);d[...,:3]-=n*out*.006;d[...,3:6]=-n*out;g[...,3:6]=n*out;R+=[(d,CAPD)]
     return R
 DIN=[0];ALISA=dict(corpo=5,roupa=4,cabelo=8);OLHAO=.34
-def ator(quem,o,T,rumo=0.,rol=0.,arf=0.,yawt=0.,modo='pe',cam=None,olha=None,me=None,md=None,mE='solta',mD='solta',oE=None,oD=None,boca=0.,sorri=0.,ab=1.,medo=0.,mau=0.,grito=0.,treme=0.,incl=0.,tor=0.,lat=0.,cab=(0.,0.,0.),queim=0,capa=0,vento=0.,fase=0.,passo=.0,pes=None,cont=1.,pE=None,pD=None,cot=None,q0=(0,0,0),bico=0.,sobe=0.,gola=0,bk=0):
+def ator(quem,o,T,rumo=0.,rol=0.,arf=0.,yawt=0.,modo='pe',cam=None,olha=None,me=None,md=None,mE='solta',mD='solta',oE=None,oD=None,boca=0.,sorri=0.,ab=1.,medo=0.,mau=0.,grito=0.,treme=0.,incl=0.,tor=0.,lat=0.,cab=(0.,0.,0.),queim=0,capa=0,vento=0.,fase=0.,passo=.0,pes=None,cont=1.,pE=None,pD=None,cot=None,q0=(0,0,0),bico=0.,sobe=0.,gola=0,bk=0,upO=None):
     """monta o ator. o = onde ficam os olhos em pé (m). mãos: (x,y[,z]) mm a partir dos olhos em repouso, y para baixo, z para a frente. devolve dict com malhas e pontos."""
     c=corpo('moca' if quem=='cacadora' else 'vampiro');b=c.b;h=c.h;o=np.array(o,float);eo=c.olho;n=lambda f,s_:math.sin(T*f*6.283+s_)
     resp=n(.24,0);P=dict(incl=incl+1.2*resp+treme*2*n(9,0),lat=lat+1.0*n(.13,1),tor=tor+1.2*n(.11,2));root=h[b['root']];q0=np.array(q0,float)
@@ -205,7 +207,8 @@ def ator(quem,o,T,rumo=0.,rol=0.,arf=0.,yawt=0.,modo='pe',cam=None,olha=None,me=
         if cot is not None: P['c'+q]=dR(cot[0 if q=='R' else 1])
         elif y<260: P['c'+q]=dR(v3(sx*.75,-.75,-.12))
         cu=CURL['segura' if ob in('garfo',) else 'pinca' if ob else md_ if md_ in CURL else 'solta'];P['f'+q]=tuple(a+2.5*n(.21,i+sx) for i,a in enumerate(cu))
-        if ob in('flor','garfo','taca','pao','fone','isq','isqa','chave'): P['d'+q]=dR(v3(-sx*.55,.12,.80) if ob!='fone' else v3(-sx*.35,.75,.3));P['p'+q]=dR(v3(-sx*.80,.0,-.50) if ob!='fone' else v3(-sx*.1,.1,-.95))
+        if ob=='canudo': P['d'+q]=dR(v3(-sx*.75,-.05,.62));P['p'+q]=dR(v3(-sx*.55,.0,-.80))
+        elif ob in('flor','garfo','taca','pao','fone','isq','isqa','chave'): P['d'+q]=dR(v3(-sx*.55,.12,.80) if ob!='fone' else v3(-sx*.35,.75,.3));P['p'+q]=dR(v3(-sx*.80,.0,-.50) if ob!='fone' else v3(-sx*.1,.1,-.95))
         elif md_=='aberta': P['d'+q]=dR(v3(sx*.10,.95,.30));P['p'+q]=dR(v3(-sx*.1,-.25,.95))
         elif md_=='aponta': dd=tg-(eo+v3(sx*.17,-.22,0));P['d'+q]=dR(un(dd));P['p'+q]=dR(v3(-sx*.35,-.9,.1))
         elif md_=='mesa': P['d'+q]=dR(v3(-sx*.35,-.04,.93));P['p'+q]=dR(v3(0,-1,0))
@@ -254,7 +257,7 @@ def ator(quem,o,T,rumo=0.,rol=0.,arf=0.,yawt=0.,modo='pe',cam=None,olha=None,me=
         ob=oD if q=='L' else oE
         if ob in OBJ:
             if ob not in _ob: _ob[ob]=OBJ[ob]()
-            sx=1 if q=='L' else -1;up=dR(dict(flor=v3(sx*.10,.95,.25),garfo=v3(-sx*.25,.90,-.35),taca=v3(0,1,.0),pao=v3(-sx*.55,.75,.1),fone=v3(-sx*.05,1,.1),beck=v3(-sx*.12,.10,1.),isq=v3(0,1,0),isqa=v3(0,1,0),chave=v3(-sx*.05,.05,1.))[ob]);fz=dR(v3(0,1.,0) if ob in('beck','chave') else v3(0,0,1.) if ob!='fone' else v3(0,.1,-1));Bz=un(fz-up*(fz@un(up)));R_=np.stack([np.cross(un(up),Bz),un(up),Bz],1);p_=H[i]+Gm[i]@(mc-h[i]+p0*(.036 if ob!='fone' else .026)+d0*.012);pt['o'+q]=Wd(p_+R_@v3(0,.10,0))
+            sx=1 if q=='L' else -1;up=np.array(upO,float) if upO is not None else dR(dict(canudo=v3(-sx*.1,-1.,.35),flor=v3(sx*.10,.95,.25),garfo=v3(-sx*.25,.90,-.35),taca=v3(0,1,.0),pao=v3(-sx*.55,.75,.1),fone=v3(-sx*.05,1,.1),beck=v3(-sx*.12,.10,1.),isq=v3(0,1,0),isqa=v3(0,1,0),chave=v3(-sx*.05,.05,1.))[ob]);fz=dR(v3(0,1.,0) if ob in('beck','chave') else v3(0,.3,1.) if ob!='fone' else v3(0,.1,-1));Bz=un(fz-up*(fz@un(up)));R_=np.stack([np.cross(un(up),Bz),un(up),Bz],1);p_=H[i]+Gm[i]@(mc-h[i]+p0*(.036 if ob!='fone' else .026)+d0*.012);pt['o'+q]=Wd(p_+R_@v3(0,.10,0))
             for v_,m_ in _ob[ob]: out.append((afim(v_,A@R_,A@p_+piso),m_))
     if bk:   # cigarro pendurado no canto da boca
         dq=un(v3(.30,-.10-.16*boca,1.));p0_=v3(.017,eo[1]-.0745-.010*boca,eo[2]+.010);Rq=fr(dq,v3(0,1,.1))[:,[1,0,2]]

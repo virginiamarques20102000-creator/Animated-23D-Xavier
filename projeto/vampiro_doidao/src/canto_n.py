@@ -7,10 +7,10 @@ from scipy.io import wavfile
 from scipy.signal import butter,sosfilt,fftconvolve
 from scipy.ndimage import gaussian_filter1d as ga
 from cv import le,SR
-B='/caminho/do/projeto/nv/k51/';LENTO=1.12
+B='/caminho/do/projeto/nv/k52/';LENTO=1.12
 C2,G2,A2,C3,D3,E3,F3,G3,A3,B3,C4,D4,E4=65.41,98.,110.,130.81,146.83,164.81,174.61,196.,220.,246.94,261.63,293.66,329.63
 ESC=[C3,D3,E3,F3,G3,A3,B3,C4,D4,E4,E4*1.0595,392.,440.]
-F=dict(c1=('c1_0',[1,2,1,2],[C3,E3,G3,E3,(A3,.95,G3),E3]),c2=('c2_1',[3,1,1,1,2],[C3,E3,G3,E3,A3,G3,(A3,.90,G3),E3]),c3=('c3_0',[1,2,1,1,2],[C3,E3,G3,D3,E3,(G3,.95,A3),E3]))
+F=dict(c1=('c1_0',[2,1,3,1],[C3,E3,G3,E3,G3,A3,(G3,1.05,E3)]),c2=('c2_2',[1,2,1,2],[C3,E3,G3,E3,(A3,.95,G3),E3]),c3=('c3_2',[3,1,3],[E3,G3,E3,C3,E3,(A3,.95,G3),E3]),c4=('c4_0',[2,2,1,2,1,1],[C3,E3,G3,E3,C3,E3,G3,G3,(A3,1.0,B3)]))
 W=json.load(open(B+'w.json'));rg=np.random.default_rng(3)
 def passo(nt,k): return ESC[int(np.argmin([abs(np.log(nt/e)) for e in ESC]))+k]   # terça/quinta dentro do tom
 def canta(x,xs,xd,fo,seed=0,form=1.):
@@ -23,6 +23,8 @@ def canta(x,xs,xd,fo,seed=0,form=1.):
     for t in np.arange(0,len(x)/SR,.005): call(p_,'Add point',float(t),float(fo(np.interp(t,xs,xd))))
     call([m,d],'Replace duration tier');call([m,p_],'Replace pitch tier');return call(m,'Get resynthesis (overlap-add)').values[0]
 for n,(tk,NS,mel) in F.items():
+    if len(sys.argv)>1 and sys.argv[1]!=n: continue
+    LENTO=1.42 if n=='c4' else 1.12
     x=le(B+f'c/{tk}.mp3','anull');x=x/abs(x).max();f0,t=pw.harvest(x,SR,frame_period=5.,f0_floor=60,f0_ceil=400);N=len(f0);hop=int(SR*.005);e=np.array([np.sqrt((x[i*hop:(i+1)*hop]**2).mean()) if i*hop<len(x) else 0 for i in range(N)]);es=np.convolve(e,np.ones(7)/7,'same');w=W[tk]
     if len(w)!=len(NS): w=[w[0][:1]+[w[0][1],w[0][1]+.14]]+[['',w[0][1]+.14,w[-3][2] if len(w)>3 else w[1][2]]]+w[-2:]
     seg=[]
@@ -74,5 +76,5 @@ for n,(tk,NS,mel) in F.items():
     P2=pos+[fim];c_=0;ws=[]
     for q_,k_ in zip(w,NS): ws.append([q_[0],round(P2[c_],3),round(P2[c_+k_],3)]);c_+=k_
     W[n+'_9']=ws;W[n+'_9_lim']=[.03,round(fim,3)];json.dump(W,open(B+'w.json','w'))
-    if len(sys.argv)>1:
+    if len(sys.argv)>2:
         m=melodia(sd=0);p=pm.Sound(lead,SR).to_pitch(.02,65,420);print([(round(a,2),round(b),round(float(np.interp(a+xs[0],T,m)))) for a,b in zip(p.xs(),p.selected_array['frequency'])][::3]);print('jeito',jeito.min(),jeito.max())
