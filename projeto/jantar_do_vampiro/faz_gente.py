@@ -15,4 +15,4 @@ tr("static inline bool some(","static vector<char> OC;static float EP[5]={-99,0,
 tr("const Mat&m=MT[M->m[i]];if(m.tipo==9)","if(refl&&OC[M->m[i]])return true;const Mat&m=MT[M->m[i]];if(m.tipo==9)")
 tr("V c=olha(o,r,P.lim);float m=max(c.x,max(c.y,c.z));if(m>3.f)","refl=fabsf(s.p.x-EP[0])<.06f&&s.p.y>EP[1]&&s.p.y<EP[2]&&s.p.z>EP[3]&&s.p.z<EP[4];V c=olha(o,r,P.lim);refl=false;float m=max(c.x,max(c.y,c.z));if(m>3.f)")
 tr("if(s.re>0){float fr=powf(1-nv,5);","if(EP[0]>-90&&fabsf(s.p.x-EP[0])<.06f&&s.ru<.12f&&s.p.y>EP[1]&&s.p.y<EP[2]&&s.p.z>EP[3]&&s.p.z<EP[4]){refl=true;V r=nor(d-s.n*(2*dot(d,s.n)));c=olha(s.p+s.ng*.004f,r,P.lim)*V(.80f,.82f,.80f);refl=false;}else if(s.re>0){float fr=powf(1-nv,5);")
-open('k48/gente.cpp','w').write(s)
+open('k49/gente.cpp','w').write(s)

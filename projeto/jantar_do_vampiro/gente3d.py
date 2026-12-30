@@ -4,7 +4,7 @@ import numpy as np,math,cv2
 import c4 as C3
 from c4 import B,mat
 F=np.float32;v3=lambda *a:np.array(a,float);un=lambda v:v/(np.linalg.norm(v)+1e-9);sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(min(1.,max(0.,(x-a)/(b-a))))
-G='k48/g3/'
+G='k49/g3/'
 def rot(e,g):
     e=un(np.array(e,float));a=math.radians(g);c,s=math.cos(a),math.sin(a);x,y,z=e;return np.array([[c+x*x*(1-c),x*y*(1-c)-z*s,x*z*(1-c)+y*s],[y*x*(1-c)+z*s,c+y*y*(1-c),y*z*(1-c)-x*s],[z*x*(1-c)-y*s,z*y*(1-c)+x*s,c+z*z*(1-c)]])
 RX=lambda g:rot((1,0,0),g);RY=lambda g:rot((0,1,0),g);RZ=lambda g:rot((0,0,1),g)
@@ -21,7 +21,7 @@ MT=dict(vampiro=dict(corpo=mat('pv',G+'pele_v.jpg',**PELE),roupa=mat('tv',G+'ter
  moca=dict(corpo=mat('pm',G+'pele_m.jpg',**PELE),roupa=mat('tm',G+'vestido.jpg',ru=.42,re=.75),cabelo=mat('cm',G+'cab_m.a.png',ru=.36,re=.55),cilio=mat('lm',G+'cil_m.a.png',ru=.8),olho=mat('om',G+'olho_m.jpg',c=(1.15,1.15,1.15),ru=.10,re=.9),dente=mat('dm3',G+'dente.jpg',ru=.2,re=.5),lingua=mat('gm3',G+'lingua.jpg',ru=.3,re=.4)))
 MQ=dict(MT['vampiro'],corpo=mat('pq',G+'pele_q.jpg',ru=.75,re=.2,tipo=4),roupa=mat('tq',G+'terno_q.png',ru=.95,re=.1),cabelo=mat('cq',G+'cab_v.a.png',c=(1.2,1.1,1.1),ru=.9))
 FANG=mat('presa',c=(.95,.92,.85),ru=.18,re=.6);OURO=mat('ouro3',c=(1.,.62,.20),ru=.22,me=1.,re=1.);PRATA=mat('prata3',c=(.20,.22,.27),ru=.24,me=.25,re=1.8);CAPE=mat('capa_e',c=(.016,.012,.020),ru=.75,re=.3,tipo=3);CAPD=mat('capa_d',c=(.50,.012,.020),ru=.40,re=.6)
-PET=mat('petala',c=(.62,.010,.025),ru=.55,re=.3);CAU=mat('caule',c=(.05,.20,.03),ru=.6);PAO=mat('pao3',c=(.72,.40,.13),ru=.8);ALHO=mat('alho3',c=(.92,.82,.42),ru=.45,re=.4);VIN=mat('vinho3',c=(.30,.004,.02),ru=.06,re=.9);CRIS=mat('cris3',c=(.75,.80,.88),ru=.05,me=.55,re=1.);TELA=mat('tela3',c=(.55,.80,1.),em=2.2,tipo=2);PRE=mat('preto3',c=(.02,.02,.025),ru=.2,re=.8)
+PET=mat('petala',c=(.62,.010,.025),ru=.55,re=.3);CAU=mat('caule',c=(.05,.20,.03),ru=.6);PAO=mat('pao3',c=(.72,.40,.13),ru=.8);ALHO=mat('alho3',c=(.92,.82,.42),ru=.45,re=.4);VIN=mat('vinho3',c=(.30,.004,.02),ru=.06,re=.9);CRIS=C3.CRS;TELA=mat('tela3',c=(.55,.80,1.),em=2.2,tipo=2);PRE=mat('preto3',c=(.02,.02,.025),ru=.2,re=.8)
 class Corpo:
     def __init__(s,nome):
         z=np.load(B+G+nome+'.npz');s.nome=nome;s.omb=.024 if nome=='vampiro' else .014;s.h=z['heads'].astype(float);s.pai=z['pai'];s.b={n:i for i,n in enumerate(z['bones'])};s.exp={n:i for i,n in enumerate(z['exp'])};s.p={}
@@ -129,7 +129,7 @@ def garfo_():
     for x in(-.0105,-.0035,.0035,.0105): R.append((tubo([(0,.07,.003),(x,.085,-.001),(x,.105,-.002),(x,.128,.004)],[.004,.0022,.0018,.0007],6),PRATA))
     return R
 def taca_():
-    f=lambda P,m,n=22:(C3.lat(P,n),m);return [f([(-.075,.033),(-.071,.031),(-.067,.005),(.010,.0042),(.020,.018),(.046,.036),(.085,.039),(.125,.033)],CRIS),f([(.0205,.017),(.046,.0368),(.078,.0398),(.079,.0385),(.0791,.0)],VIN)]
+    f=lambda P,m,n=30:(C3.lat(P,n),m);return [(C3.lat([(.1235,.0326),(.1255,.0338),(.1265,.0326)],26),PRATA),f([(-.075,.033),(-.071,.031),(-.067,.005),(.010,.0042),(.020,.018),(.046,.036),(.085,.039),(.125,.033)],CRIS),f([(.0205,.017),(.046,.0368),(.078,.0398),(.079,.0385),(.0791,.0)],VIN)]
 def pao_():
     t=np.linspace(-1,1,12);r=.030*np.sqrt(np.clip(1-t**6,0,1))+.002;P=np.stack([t*0,.03+t*.080,0*t],1);R=[(tubo(P,r,12)*F([1,1,1.35,1,1,1,1,1]),PAO)]
     P=np.stack([t*0,.03+t*.070,0*t-.015],1);R.append((tubo(P,r*.78,12)*F([1,1,1.5,1,1,1,1,1]),ALHO));return R

@@ -1,5 +1,5 @@
 import cv2,numpy as np
-D='/caminho/do/projeto/baixa_h/ara/package/assets/textures/';O='/caminho/do/projeto/nv/k48/g3/'
+D='/caminho/do/projeto/baixa_h/ara/package/assets/textures/';O='/caminho/do/projeto/nv/k49/g3/'
 rd=lambda f:cv2.imread(D+f,-1);F=np.float32;rng=np.random.default_rng(4)
 def nz(n,s):
     a=sum(cv2.resize(rng.random((max(2,int(n/k)),)*2).astype(F),(n,n),interpolation=cv2.INTER_CUBIC)*w for k,w in((s,.5),(s/2,.3),(s/5,.2)));return np.clip(a,0,1)

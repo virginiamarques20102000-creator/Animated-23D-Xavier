@@ -1,5 +1,5 @@
 """folha de teste dos atores 3D"""
-import sys,os;_B='/caminho/do/projeto/nv/';sys.path[:0]=[_B+'k48',_B+'k29',_B+'k32'];os.environ['S2']='1'
+import sys,os;_B='/caminho/do/projeto/nv/';sys.path[:0]=[_B+'k49',_B+'k29',_B+'k32'];os.environ['S2']='1'
 from base import *
 import c4 as C3,gente3d as G,time
 from c4 import *
@@ -14,4 +14,4 @@ if __name__=='__main__':
     R=[];t=time.time();V=(-.0,1.72,0)
     C2=(0.05,1.62,-1.2)
     for k in(dict(),dict(boca=.8),dict(sorri=.9),dict(sorri=.6,boca=.6,mau=.6)): R.append(foto([(('cacadora',(0,1.64,0),1.,-10),dict(olha=C2,**k))],C2,(0,1.58,0),3800))
-    print(time.time()-t);cv2.imwrite(B+'k48/z.jpg',np.hstack(R))
+    print(time.time()-t);cv2.imwrite(B+'k49/z.jpg',np.hstack(R))

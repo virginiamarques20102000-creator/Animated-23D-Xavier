@@ -1,6 +1,6 @@
 """monta.py — junta corpo, roupa, cabelo, dentes e olhos (dados CC0 do MakeHuman) num arquivo só por personagem. metros, y p/ cima, frente +z"""
 import gzip,struct,json,numpy as np,cv2,os
-SP='/caminho/do/projeto/';A=SP+'baixa_h/ara/package/assets/';OUT=SP+'nv/k48/g3/'
+SP='/caminho/do/projeto/';A=SP+'baixa_h/ara/package/assets/';OUT=SP+'nv/k49/g3/'
 def pack(f):
     b=gzip.decompress(open(A+f,'rb').read());n=struct.unpack('<I',b[4:8])[0];j=json.loads(b[8:8+n]);o=b[8+n:];t=dict(Float32Array=np.float32,Uint32Array=np.uint32,Uint16Array=np.uint16,Int16Array=np.int16,Uint8Array=np.uint8);return j['meta'],{a['name']:np.frombuffer(o,t[a['type']],a['length'],a['offset']) for a in j['arrays']}
 BM,BA=pack('base.pack');TM,TA=pack('targets.pack');NV=BM['vertexCount'];BO=[b['name'] for b in BM['bones']]

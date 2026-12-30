@@ -1,12 +1,12 @@
 """som.py — jantar do vampiro: jazz de encontro, queda, fogo, prata e sol"""
 import numpy as np,subprocess,sys,json,os
 os.environ['S2']='.5'
-ARG=sys.argv[:];sys.argv=['x'];sys.path[:0]=['/caminho/do/projeto/nv/k48','/caminho/do/projeto/nv/k29'];import filme as Fm;sys.argv=ARG
+ARG=sys.argv[:];sys.argv=['x'];sys.path[:0]=['/caminho/do/projeto/nv/k49','/caminho/do/projeto/nv/k29'];import filme as Fm;sys.argv=ARG
 from filme import VOZ,K_,FIM,CENAS,ww,v0,fv,fal
 from math import sin as math_sin
 from scipy.signal import butter,sosfilt,fftconvolve
 from scipy.io import wavfile
-B='/caminho/do/projeto/nv/k48/';S='/caminho/do/projeto/nv/k25/sfx/';SR=48000;D=round(Fm.FIM+.12,2);N=int(SR*D);G=np.random.default_rng(3);t=np.arange(N)/SR
+B='/caminho/do/projeto/nv/k49/';S='/caminho/do/projeto/nv/k25/sfx/';SR=48000;D=round(Fm.FIM+.12,2);N=int(SR*D);G=np.random.default_rng(3);t=np.arange(N)/SR
 
 SUS1=FIM;MAPA=[0];C_={f.__name__:a for a,f in CENAS[::-1]};vz=lambda k:VOZ[K_[k]]
 def f(x,c,tp='bandpass',o=2): return sosfilt(butter(o,c,tp,fs=SR,output='sos'),x,axis=0)
@@ -40,7 +40,7 @@ def rms(x): e=np.sqrt(np.convolve(x**2,np.ones(2400)/2400,'same'));return np.sqr
 # ---- vozes
 fala=np.zeros(N);VEL_=Fm.VELS
 for n,a in VOZ.items():
-    w=n[0];p=B+f'v/{n}.mp3';x=f(le(p,1,f'atempo={VEL_[w]}'),90,'highpass');x=x+.24*f(x,[2500,7500]);al,rv=dict(n=(.195,.05),v=(.190,.16),h=(.180,.13),c=(.200,.42))[w]
+    w=n[0];p=B+f'v/{n}.mp3';x=f(le(p,1,f'atempo={VEL_[w]}'),90,'highpass');x=x+.24*f(x,[2500,7500]);al,rv=dict(n=(.195,.05),v=(.190,.16),h=(.180,.13),c=(.205,.24))[w]
     if n[:2]=='h7': x=f(x,[420,3100],o=3);x=np.tanh(x/np.abs(x).max()*3.2)*.5;rv=.03
     x=x*al/rms(x);x=np.tanh(x*1.25)/1.25;poe(V,x,a,1.,0,rv);i=int(a*SR);fala[i:i+len(x)]=1
 k=int(.2*SR);fala=np.convolve(fala,np.ones(k)/k,'same')
@@ -239,6 +239,10 @@ jazz(PO+.05,ME-.05,.17,.8,.8);el=ww('n3','aí');co=ww('n3','comer');poe(E,s(RO,1
 ranger(el+.70,.26,1,.1,.7);ranger(el+1.05,.20,2,.1,.8);poe(E,s(A1+'key_open_01.ogg',1.),el+.45,.20,.1,.3);ding(el+1.0,.05)
 for k in(a+.05,co+.12,el+.30,v0('n4')+.2,v0('h1')+.12,ww('h1','devagar')+.3,ww('h1','ninguém')+.1): zum(k,.09,.38,.2)
 cv=ww('n4','vampiro');zum(cv+.2,.18,.4)
+# estalos da lareira ao fundo do jantar
+_gl=np.random.default_rng(77);_t=21.9
+while _t<48.6:
+    q=q_(.05);z=f(_gl.normal(0,1,len(q)),[900,6500])*np.exp(-q*_gl.uniform(90,260));poe(E,z,_t,.055*_gl.random()**2+.008,.55,.12);_t+=_gl.exponential(.16)
 for k in range(3): x=cv+.42+k*.42;q=q_(1.1);poe(E,sum(np.sin(2*np.pi*fq*q)*w_ for fq,w_ in((174,1.),(261,.5),(523,.25)))*np.exp(-q*5)*np.minimum(1,q/.004)*(1+.4*np.sin(q*70)),x,.16,-.2,.5);baque(x,.14,70)
 en=fv('h1')+.05;[passo(en+k*.36,.16,k) for k in range(3)];lamina(en+.05,.14,1.3);zum(en+.45,.22,.5)
 # ---------- MESA
