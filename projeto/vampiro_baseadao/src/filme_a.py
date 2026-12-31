@@ -11,7 +11,7 @@ from lugar61 import *
 import cine as CI
 FPS=60;VELS=dict(x=1.,n=1.,v=1.,h=1.,c=1.,r=1.,b=1.);K='k61/';CAIO=13;RWD=int(os.environ.get('RW','1080'));RHT=RWD*16//9
 W_=json.load(open(B+K+'w.json'));0
-SEQ=[('n01',.12),('n02',.22),('n03',.40),('n04',.12),('n05',.55),('n06',.15),('v01',.30),('n07',.95),('n08',.25),('n09',.35),('n10',1.2),('n11',.60),('v02',.45),('n12',1.6),('v03',2.1),('n13',1.9),('n14',3.9)]
+SEQ=[('n01',.10),('n02',.12),('n03',.32),('n04',.25),('n05',.30),('n06',1.0),('n07',.12),('v01',.12),('n08',.42),('n09',.12),('n10',.32),('n11',.95),('n12',.30),('v02',.15),('n13',1.15),('v03',.45),('n14',.25),('n15',.70),('n16',.10),('n17',.50),('v04',.22),('n18',1.45),('n19',.12),('v05',1.35)]
 SEQ=[(n+'_f',g) for n,g in SEQ]
 VOZ={};DUR={};_a=0.
 for n,g in SEQ:
@@ -22,7 +22,7 @@ def ww(n,p,x=-.06,k=0): i=[i for i,q in enumerate(W_[K_[n]]) if lp(q[0])==p][k];
 v0=lambda n,x=0.:VOZ[K_[n]]+W_[K_[n]][0][1]+x
 fv=lambda n:VOZ[K_[n]]+DUR[K_[n]]
 pul=lambda t,a,v=5.:0. if t<a else math.exp(-(t-a)*v)
-FIM=round(fv('n14')+.12,3)
+FIM=round(fv('v05')+1.55,3)
 # ---------------- texturas do céu
 def _nuv():
     p=B+'k31/terra/nuv.png'

@@ -328,28 +328,44 @@ def arrulho(a,g=.12,v=1.):
 def espirro(a,g=.4):
     q=q_(.38);z=f(G.normal(0,1,len(q)),[700,3500]);poe(E,z/z.std()*.25*(q/.38)**1.5*(1-(q/.38)**12),a-.42,g*.45,0,.08);q=q_(.42);z=f(G.normal(0,1,len(q)),[900,9000]);h=2*np.pi*np.cumsum(np.interp(q,[0,.08,.42],[620,430,240]))/SR;poe(E,z/z.std()*.40*np.exp(-q*9)+np.tanh(2*np.sin(h)+np.sin(2*h))*.35*np.exp(-q*10),a,g,0,.18);baque(a,g*.35,60)
 def pio(a,g,f0,f1,d,p=0): q=q_(d);poe(E,np.sin(2*np.pi*np.cumsum(f0+(f1-f0)*(q/d)**.8)/SR)*np.sin(np.pi*q/d)**.5,a,g,p,.2)
-A0,B0_,C0_,D0_,E0_,F0_,G0_=[C[k] for k in('A1','B1','C1','D1','E1','F1','G1')];AC_=Fm.AC;PR=Fm.PR;VC=Fm.VC;CHV=Fm.CH_;PG=Fm.PG;F2=Fm.F2;F3=Fm.F3;PO=Fm.PO;DV=Fm.DV;OL=Fm.OL;ES=Fm.ES
-# ---------- A LAJE A 50 GRAUS
-baque(0,.75,46);zum(.05,.20,.4);frita(0,B0_+3.,.060);mar_(0,E0_,.022);aves(.6,B0_+2,.014);samba(.02,v0('n02')-.12,.205);zum(2.36,.10,.4);corta_(v0('n02')-.14);x=v0('n02');drone(x-.05,B0_+.1,55,.035);tambor(ww('n02','vampiro',.0),.42,50);lamina(fv('n02')-.05,.10,1.2);frita(x,B0_,.09)
+SG=lambda k:(v0(k),fv(k))
+def desce(a,b,g=.2,f0=1900,f1=160): q=q_(b-a);u=q/(b-a);poe(E,np.sin(2*np.pi*np.cumsum(f0*(f1/f0)**u)/SR)*np.minimum(1,q/.03)*np.minimum(1,(b-a-q)/.03),a,g,0,.25)
+def jatoS(a,b,g=.3,sob=0.):
+    """motor do foguete"""
+    q=q_(b-a);u=q/(b-a);z=f(G.normal(0,1,len(q)),[45,420]);h=f(G.normal(0,1,len(q)),[700,5200]);poe(E,(z/z.std()*.5+h/h.std()*.17*(1+.5*np.sin(q*170)))*(1+sob*u)*np.minimum(1,q/.12)*np.minimum(1,(b-a-q)/.20),a,g,0,.14)
+def asas(a,b,g=.12):
+    x=a
+    while x<b: pano(x,.09,g,.1);x+=.075
+def aviaoS(a,b,g=.12):
+    q=q_(b-a);u=q/(b-a);fr=230+120*np.sin(q*5.2)+60*np.sin(q*9);z=f(G.normal(0,1,len(q)),[200,1500]);poe(E,(np.tanh(2*np.sin(2*np.pi*np.cumsum(fr)/SR))*.25+z/z.std()*.28)*np.sin(np.pi*u)**.6,a,g,.3,.3)
+def splash(a,g=.5): q=q_(1.0);z=f(G.normal(0,1,len(q)),[350,6500]);poe(E,z/z.std()*.4*np.minimum(1,q/.012)*np.exp(-q*4.6),a,g,0,.2);baque(a,g*.6,58);[gota(a+.12+.07*k,G.uniform(-.6,.6),.06) for k in range(9)]
+def canta_(k,g=.23): a,b=SG(k);corta_(a-.12);samba(a-.02,b+.12,g,tam=1.1);ding(a,.05)
+F_=Fm;vv=v0
+# ---------- A LAJE: ovo frito
+zum(.02,.12,.3);desce(.03,F_.TE,.05,1500,500);baque(F_.TE,.55,50);wet(F_.TE,.35);frita(F_.TE,F_.A2+.1,.17);mar_(0,F_.E0,.022);aves(.6,F_.B0,.012);samba(.45,F_.A3-.04,.20);zum(F_.A2,.12,.4);corta_(F_.A3-.05);x=vv('n02');drone(x-.05,F_.B0+.1,55,.035);tambor(ww('n02','vampiro',.0),.42,50);lamina(fv('n02')-.08,.10,1.2);frita(x,F_.B0,.06)
 # ---------- O SOL ACENDE
-samba(B0_+.05,AC_-.75,.165,cav=.7,sur=.7);sobe(AC_-.95,AC_,.085,300,2200);zum(AC_-.5,.10,.4);labar(AC_-.02,1.25,.40);ding(AC_,.10);baque(AC_,.45,50);fogo(AC_+.2,E0_,.035);samba(AC_+.45,Fm._4-.15,.17,tam=.6);x=Fm._4;zum(x-.2,.10,.4);frita(x-.1,C0_+.8,.15);labar(x+.15,1.0,.20);perseg(x-.05,C0_-.02,.105);[tambor(x+.2+k*.18,.16,60) for k in range(8)]
+x=F_.AC;samba(F_.B0+.05,x-.70,.165,cav=.7,sur=.7);sobe(x-.95,x,.085,300,2200);zum(x-.5,.10,.4);labar(x-.02,1.2,.40);ding(x,.10);baque(x,.45,50);fogo(x+.2,F_.P0,.035);samba(x+.45,F_.B3-.10,.17,tam=.6);x=F_.B3;labar(x+.1,1.0,.30);frita(x,F_.SP,.14);perseg(x-.05,F_.SP-.02,.12)
+# ---------- PISCINA
+x=F_.SP;[passo(F_.P0+.02+k*.09,.2,k) for k in range(2)];desce(F_.P0+.2,x,.055,500,1100);splash(x,.55);tss(x+.06,.45,1.3);samba(x+.40,F_.FV-.06,.12,tam=.4);bolha(F_.FV-.5,F_.C0+.2,.16);agua(F_.FV-.5,F_.C0+.2,.05);corta_(F_.FV-.07);baque(F_.FV,.4,48);sobe(F_.FV-.3,F_.C0,.09,240,2400);tss(F_.C0-.25,.40,1.4)
 # ---------- A SOMBRA QUE SALVA
-x=C0_;trag(x+.15,.13);sopro(x+1.0,.9,.12);corta_(x-.06);viagem(x+.1,Fm._6+.1,.050);samba(x+.95,PR-.02,.150,tam=.5,cav=.8,sur=.8);trag(Fm._6+.15,.09);sopro(Fm._6+1.45,.8,.10)
-corta_(PR-.04);cora(PR,VC+.1,100,150,.36);frita(PR,VC+.15,.20);fogo(PR,VC+.15,.16);sobe(PR+.1,VC,.075,260,1900);trag(VC,.17);tss(VC+.12,.12,.8);x=v0('v01');tambor(x-.05,.32);samba(x+.05,D0_-.02,.17);sopro(fv('v01')-.05,.6,.10)
+x=F_.C0;trag(x+.25,.12);sopro(x+1.0,.9,.10);viagem(x+.1,F_.C2+.1,.050);samba(x+.95,F_.PR-.02,.150,tam=.5,cav=.8,sur=.8);x=F_.PR;corta_(x-.03);cora(x,F_.VC+.1,100,150,.36);frita(x,F_.VC+.15,.20);fogo(x,F_.VC+.15,.16);sobe(x+.1,F_.VC,.075,260,1900);trag(F_.VC-.05,.14);canta_('v01')
 # ---------- CRESCE
-zum(D0_+.1,.26,1.1);amb(D0_,E0_+.3,60,300,.10,.5,1.2,.4,.4);sobe(D0_+.2,v0('n08')-.3,.040,140,700);viagem(D0_,E0_,.055);samba(D0_+.05,v0('n09')-.12,.195);trag(D0_+.02,.09);zum(v0('n08')-.05,.10,.4);x=v0('n08');[pio(x+.35+k*.42,.030,900,520,.10,.3) for k in range(2)];zum(DV,.09,.4);amb(DV,PO,300,3200,.07,.8,.1,.15,.6);ding(DV+.55,.05)
-corta_(PO-.10);x=PO;brisa(x+.05,E0_-.02,.120,.5,.7,None,1.12);[tique(x+.10+k*.2856,.10,.75) for k in range(6)];arrulho(fv('n09')+.05,.16,.92)
+x=F_.D0;zum(x+.1,.26,1.1);amb(x,F_.E0+.3,60,300,.10,.5,1.2,.4,.4);sobe(x+.2,F_.D2-.3,.040,140,700);viagem(x,F_.E0,.050);samba(x+.05,F_.PO-.12,.195);trag(x+.02,.09);zum(F_.D2,.10,.4);[pio(F_.D2+.3+k*.32,.030,900,520,.10,.3) for k in range(2)];zum(F_.DV,.09,.4);amb(F_.DV,F_.PO,300,3200,.06,.8,.1,.15,.6)
+x=F_.PO;corta_(x-.10);[tique(x+.03+k*.13,.09,.8) for k in range(4)];arrulho(x+.05,.10,1.1);asas(x+.45,F_.PT,.20);desce(F_.PT-.35,F_.PT,.06,1500,420);baque(F_.PT,.32,70);boing(F_.PT+.02,.10,1.2);tambor(F_.PT+.02,.25,60);brisa(F_.PT+.2,F_.AV-.03,.10,.5,.6,None,1.12)
+x=F_.AV;corta_(x-.03);zum(x,.12,.4);aviaoS(x-.05,F_.E0+.1,.24);samba(x+.05,F_.E0-.02,.19,cav=1.2);ding(fv('n10')+.05,.05)
 # ---------- PESA E CHOVE
-x=CHV-.42;drone(E0_-.1,x+.3,41,.075);sobe(E0_,x,.060,160,900);trovao(x,.75);[gota(CHV-.30+k*.07,G.uniform(-.7,.7),.05) for k in range(8)];chuva(CHV-.05,F2+.6,.090);agua(CHV,F2+.4,.03);samba(CHV+.15,v0('v02')-.42,.255,tam=1.25,sur=1.2);festa(CHV+.35,v0('v02')-.35,.10);trovao(v0('n11')+2.4,.16);estouro(v0('n11')+1.6,.0)
-x=v0('v02');corta_(x-.42);ding(x+.02,.12);fanfa(fv('v02')+.02,.10);samba(fv('v02')+.45,PG-.42,.13,cav=.6,tam=.5)
+x=F_.CH_-.42;drone(F_.E0-.1,x+.3,41,.035);sobe(F_.E0,x,.022,160,900);trovao(x,.55);[gota(F_.CH_-.30+k*.07,G.uniform(-.7,.7),.05) for k in range(8)];chuva(F_.CH_-.05,F_.S0-.3,.085);agua(F_.CH_,F_.S0-.3,.03);samba(F_.CH_+.15,vv('v02')-.14,.25,tam=1.25,sur=1.2);festa(F_.CH_+.35,vv('v02')-.1,.09);trovao(F_.E3+.25,.16);canta_('v02',.26);fanfa(fv('v02')+.02,.09)
 # ---------- A GOTA
-x=PG;corta_(x-.46);pio(x-.75,.055,2300,820,.72);tss(x,.52,2.2);baque(x,.28,52);x=v0('n12');drone(x-.1,F3-.05,49,.045);tique(x-.2,.12);[tique(F2+.1+k*.42,.11,.8+.04*k) for k in range(4)];espelho(F2,F3+.1,.035);mar_(F2,FIM,.022);sobe(F2+.1,F3-.05,.050,200,1200);[gota(F2+.3+k*.37,.4*(-1)**k,.045) for k in range(8)]
-x=v0('v03');frita(fv('v03')+.05,G0_,.20);cora(fv('v03'),G0_-.05,130,170,.34);labar(G0_-.42,.8,.34);sobe(fv('v03'),G0_,.13,300,2800)
+x=F_.PG;corta_(x-.40);pio(x-.70,.055,2300,820,.68);tss(x,.52,2.0);baque(x,.28,52);x=vv('n13');drone(x+.2,F_.F4,49,.045);trovao(x+1.5,.16);[tique(F_.F3-1.2+k*.40,.09,.8) for k in range(3)];cora(F_.F3,F_.F4,100,120,.22);sobe(F_.F4+.2,F_.G0,.012,200,2600)
+# ---------- RAIO E FOGUETE
+x=F_.G0;corta_(x-.05);trovao(x,1.05);baque(x,.95,40);poe(E,f(s(A1+'explosion.ogg',1.1),4200,'lowpass'),x,.40,0,.35);falha_(x+.03,.35,.14);jatoS(F_.RZ-.12,F_.U0+.05,.23,.4);perseg(F_.RZ+.1,F_.S0-.1,.10);festa(F_.RZ+.1,F_.U0-.2,.07);zum(F_.U0,.24,.6);jatoS(F_.U0-.05,F_.S0+.55,.20,.3);sobe(F_.U0+.3,F_.S0,.06,250,3200);suga(F_.U0,F_.S0,.06,1.)
+# ---------- ACIMA DA NUVEM
+x=F_.S0;baque(x,.6,44);ding(x+.05,.16);viagem(x+.05,F_.S3-.15,.075);vento(x,F_.H0,.035);[falha_(x+.55+k*.22,.10,.10) for k in range(3)];desce(x+.6,x+1.1,.035,420,120);corta_(F_.S3-.06);tambor(F_.S2+.02,.3,48);espelho(F_.S2,F_.S3,.05);x=fv('v04');frita(F_.S3,F_.H0,.08);labar(x-.02,.7,.42);cora(F_.S3,F_.H0,130,170,.12);sobe(x-.2,F_.H0,.13,300,3000)
 # ---------- CINZA
-baque(G0_,.95,38);poe(E,f(s(A1+'explosion.ogg',1.2),3200,'lowpass'),G0_,.34,0,.4);sopro(G0_+.05,1.6,.14);vento(G0_+.2,FIM,.030);[tique(G0_+.55+.13*k,.10,.6) for k in range(2)];x=v0('n13');drone(x-.1,OL-.05,41,.040);tambor(ww('n13','cinza',0),.40,46)
-for k in range(2): boing(OL+.02+k*.40,.07,1.5+.3*k)
-[pio(OL+.62+k*.11,.030,900+80*k,1100+80*k,.07) for k in range(4)];espirro(ES,.40);[tique(ES+.15+k*.07,.03,1.4) for k in range(5)]
-x=ES+.10;brisa(x+.0,v0('n14')-.06,.125,.55,.8,None,1.12);[passo(x-.35+k*.36,.17,k) for k in range(6)];sobe_=v0('n14');zum(sobe_-.40,.12,.4);ding(sobe_-.30,.10);frita(ES+1,FIM,.05);aves(ES+1.,FIM,.014);samba(sobe_-.02,FIM-.0,.205)
+x=F_.H0;baque(x,.95,38);poe(E,f(s(A1+'explosion.ogg',1.3),2800,'lowpass'),x,.30,0,.4);sopro(x+.1,1.4,.12);mar_(x,FIM,.022);vento(x+.3,FIM,.02)
+for q,g,v in((F_.TX,.40,1.),(F_.TX+.22,.18,1.2),(F_.TY,.40,.9),(F_.TY+.22,.18,1.1)): bate(q,g,.9*v);tique(q,.14,.5)
+bate(F_.TB,.55,.6);baque(F_.TB,.25,60);x=vv('n18');drone(x-.1,F_.OL-.05,41,.018);tambor(ww('n19','cinza',0),.40,46);[boing(F_.OL+.02+k*.40,.07,1.5+.3*k) for k in range(2)];[passo(F_.H2+.55+k*.30,.17,k) for k in range(int((F_.J0-F_.H2-1.0)/.30))];brisa(F_.OL+.1,vv('v05')-.14,.11,.55,.8,None,1.12);canta_('v05',.27)
+x=F_.J1;zum(x,.10,.35);tambor(x+.05,.3);trag(x+.35,.15);fogo(x+.2,FIM,.03);sopro(x+.75,.7,.13);samba(x+.02,FIM-.32,.21);ding(FIM-.40,.13);tambor(FIM-.36,.42,55)
 # ---- mistura
 ir=G.normal(0,1,(int(2.4*SR),2))*np.exp(-q_(2.4)*2.6)[:,None];ir=f(f(ir,5200,'lowpass'),160,'highpass');ir/=np.sqrt((ir**2).sum(0));RV=np.stack([fftconvolve(R[:,c],ir[:,c])[:N] for c in(0,1)],1)
 du=(1-.64*fala)[:,None];de=(1-.46*fala)[:,None];sb=np.zeros(N);sw=(1-.34*sb)[:,None]
