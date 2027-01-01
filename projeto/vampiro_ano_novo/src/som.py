@@ -37,10 +37,10 @@ def rms(x): e=np.sqrt(np.convolve(x**2,np.ones(2400)/2400,'same'));return np.sqr
 # ---- vozes
 fala=np.zeros(N);VEL_=Fm.VELS
 for n,a in VOZ.items():
-    w=n[0];p=B+(f'v/{n}.mp3' if n[:3]!='n12' else 'v/n12b.mp3');a=a-(.20 if n[:3]=='n12' else 0);x=f(le(p,1,f'atempo={VEL_[w]}'),90,'highpass');x=x+.24*f(x,[2500,7500]);al,rv=(.212,.15) if n[:3] in('p02','p03','p04','p05','p06','p07','p08','p09') else (.215,.13) if n[:3] in('v02','v03','v04','v05') else dict(p=(.205,.07),x=(.195,.05),n=(.200,.035),v=(.200,.10),h=(.180,.13),c=(.205,.26),r=(.190,.12),b=(.235,.30))[w]
+    w=n[0];p=B+(f'v/{n}.mp3' if n[:3]!='n12' else 'v/n12b.mp3');a=a-(.20 if n[:3]=='n12' else 0);x=f(le(p,1,f'atempo={VEL_[w]}'),90,'highpass');x=x+.24*f(x,[2500,7500]);x=(f(x,130,'highpass')+.95*f(x,[1300,6500])) if w=='n' else x;al,rv=(.212,.15) if n[:3] in('p02','p03','p04','p05','p06','p07','p08','p09') else (.215,.13) if n[:3] in('v02','v03','v04','v05') else dict(p=(.205,.07),x=(.195,.05),n=(.200,.035),v=(.200,.10),h=(.180,.13),c=(.205,.26),r=(.190,.12),b=(.235,.30))[w]
     if n[:3] in('r01','r02','r03','r04','r14'): z=f(x,[350,6500]);m=int(.011*SR);x[m:]+=.32*z[:-m];m=int(.023*SR);x[m:]+=.22*z[:-m];rv=.24
     if w=='b': q=np.arange(len(x))/SR;x=x+.45*f(x,170,'lowpass')*2+.25*x*np.sin(2*np.pi*31*q)
-    al*={'n06':1.25,'n12':1.15,'v06':1.5}.get(n[:3],1.)
+    al*={'n06':1.25,'n12':1.15,'v06':1.6,'n03':1.15}.get(n[:3],1.)
     x=x*al/rms(x);x=np.tanh(x*1.25)/1.25;poe(V,x,a,1.,0,rv);i=int(a*SR);fala[i:i+len(x)]=1
 k=int(.2*SR);fala=np.convolve(fala,np.ones(k)/k,'same')
 # ---- música
@@ -427,9 +427,9 @@ def risada(a,d,g=.10):
         q=q_(d-o);ph=2*np.pi*np.cumsum(f0*(1.15-.3*q/d)*(1+.05*np.sin(2*np.pi*v*q)))/SR;src=sum(np.sin(h*ph)/h**.8 for h in range(1,10));z=f(src,[520,980])+.5*f(src,[1100,1700]);poe(E,z/np.abs(z).max()*np.maximum(0,np.sin(2*np.pi*v*q))**1.2*np.minimum(1,q/.05)*np.minimum(1,(d-o-q)/.3),a+o,g,p,.5)
 def espaco(a,b,g=.16,mel=.7): viagem(a,b,g*.30);brisa(a,b,g,mel=mel,bat=.7)
 # ---- A
-T0=.0;rua(0,F.a6,.9);forro(.0,F.a3-.02,.15,mel=.9);baque(.02,.5,44);estouro(.03,.42,-.3,.1);estouro(.36,.30,.4,.2);estouro(.92,.26,-.5,.3);fogo(0,F.aM,.12)
-x=F.aM;zum(x,.14,.3);motoS(x-.15,1.1,.42,-.9,.9,92);motoS(x+.05,1.35,.26,.9,-.9,118);estouro(x+.05,.24,.2,.3)
-x=F.AL;frita(x-.05,x+.5,.20);fogo(x-.15,F.a3,.14);trag(x,.13);sopro(x+.5,.9,.14);x=F.a3;zum(x,.10,.3);forro(x,F.a6-.02,.20,t0=0);pop(F.a4+.12,.40);tss(F.a4+.14,.10,.9);x=F.a5;[estouro(x+o,g,p,.1) for o,g,p in((.05,.40,-.4),(.27,.38,.5),(.44,.34,-.2))]
+T0=.0;gritaria(0,F.AR,.010);forro(.0,F.a3-.02,.045,mel=.25);estouro(.36,.04,-.3,.8);estouro(1.6,.04,.4,.8);frita(0,F.a2,.05)
+x=F.AL;tique(x,.08,.8);frita(x-.02,x+.5,.13);fogo(x,F.a3,.10);sopro(x+.75,.7,.10);x=F.a3;zum(x,.08,.3);forro(x,F.AR,.07,t0=0)
+x=F.AR;zum(x,.08,.3);forro(x,F.a6-.02,.13,t0=0);gritaria(x,F.a6,.07);motoS(x-.05,1.5,.30,-.8,.8,92);motoS(x+.3,1.5,.18,-.8,.8,118);[estouro(x+o,g,p,.3) for o,g,p in((.0,.28,-.4),(.45,.24,.4),(.95,.16,-.2),(1.35,.14,.5))];rajada(x+.55,5,.10,.7)
 x=F.a6;zum(x,.16,.4);viagem(x,F.B0,.05);abafado(x,F.B0,lambda:(rua(F.a6,F.B0,1.,tiros=False),forro(F.a6,F.B0,.2,t0=0)),420,.5);[passo(x+k*.175,.13,k,1.1) for k in range(int((F.B0-x)/.175))];x=F.ACH;fanfa(x,.14);ding(x,.10);gritaria(x,F.B0,.05)
 # ---- B
 x=F.B0;rua(x,F.BF,.55);forro(x,F.B2-.03,.12,t0=0);zum(x,.10,.3);chia(x,F.BF,.045,.3);[passo(x+k*.19,.08,k) for k in range(4)];x=F.B2;corta_(x-.03);boing(v0('v01')-.06,.07,1.2);x=F.B3;forro(x,F.BF-.5,.11,t0=0);[passo(x+.1+k*.17,.10,k,1.1) for k in range(6)];chia(x,F.BF,.07);sobe(F.BF-.7,F.BF,.06,300,1900)

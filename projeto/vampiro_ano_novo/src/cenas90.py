@@ -39,49 +39,41 @@ def festa9(s,T,quem=(0,1,2,3),par=True,br=0.,**kw):
     if par: casal(s,T,7.0,17.9)
 def ceuF(O,s,Z,T,f=1.,lado=1): O=fogos_ceu(O,s,Z,T,f=f,lado=lado);return tiros(O,s,Z,T) if lado>0 else O
 # ---- A: a laje, o dinheiro queimando e a pedra que deu a volta
-aM=a2-1.12
-PA=planos([[(0,(2.75,LY+1.55,14.9),(3.66,LY+1.08,17.2),-7,960),(aM-.01,(3.75,LY+1.32,15.35),(3.62,LY+1.13,17.2),2,900)],
- [(aM,(5.0,.62,4.9),(1.2,1.5,14.),-9,540),(aM+.55,(4.5,.9,5.0),(2.2,2.3,15.),0,560),(a2-.01,(4.0,2.6,6.2),(3.4,LY+1.2,17.),5,680)],
- [(a2,(2.55,LY+1.55,15.75),(3.62,LY+1.16,17.2),6,900),(a3-.01,(3.05,LY+1.30,15.95),(3.66,LY+1.17,17.2),-3,1020)],
- [(a3,(8.6,LY+1.1,15.4),(7.0,LY+1.15,17.9),-7,760),(a4-.01,(7.2,LY+1.5,15.3),(7.0,LY+1.25,17.9),4,800)],
- [(a4,(5.6,LY+1.45,17.3),(4.7,LY+.85,18.6),-6,760),(a5-.01,(4.9,LY+1.25,17.25),(4.6,LY+.90,18.6),5,860)],
- [(a5,(4.0,LY+.6,16.0),(3.6,LY+9.,36.),-10,540),(a6-.01,(4.2,LY+.9,16.2),(3.4,LY+12.,36.),6,520)],
- [(a6,(3.4,.9,-3.4),(-3.6,.5,2.2),-8,800),(ACH,(3.0,.5,-2.2),(-.3,.35,2.2),0,860),(B0-.01,(3.9,.3,-1.9),(1.7,.35,2.1),6,900)]])
-TX=Pch([a6-.2,ACH,B0+.1],[-6.2,-.1,2.2])
+AR=ww('n03','fogos',-.10);AL=a2+1.75   # AR = motos na rua; AL = a nota encosta na brasa
+PA=planos([[(0,(3.05,LY+1.18,15.25),(3.60,LY+1.20,17.2),-4,1000),(a2-.01,(3.42,LY+1.20,15.55),(3.60,LY+1.17,17.2),0,1160)],
+ [(a2,(2.95,LY+1.36,15.60),(3.86,LY+1.27,17.1),3,1260),(a3-.01,(3.15,LY+1.30,15.70),(3.84,LY+1.24,17.1),-1,1380)],
+ [(a3,(8.0,LY+1.25,15.4),(6.5,LY+1.05,18.1),-4,760),(AR-.01,(7.4,LY+1.35,15.4),(6.4,LY+1.05,18.1),1,800)],
+ [(AR,(1.1,1.0,3.4),(1.9,2.9,15.),-3,700),(a6-.01,(1.4,1.1,3.9),(2.5,3.3,15.),2,720)],
+ [(a6,(1.5,1.1,-4.6),(.9,.9,5.),-5,800),(ACH,(.9,.8,-4.2),(.25,.55,3.),0,840),(B0-.01,(.4,.7,-4.0),(.05,.45,2.),4,860)]])
+TX=Pch([a6-.2,a6+.55,ACH,B0+.1],[5.2,2.1,.0,.0]);TZ=Pch([a6-.2,a6+.55,ACH,B0+.1],[13.,9.,3.1,.9])
 def A1(t,d,T):
     if T>=a6:
-        s=es(T,PA,.03);x=float(TX(T));p=VI(x,.10+.22*abs(math.sin(T*9)),2.);c=T>ACH
-        D,pt=planeta('terra',p,.95,T,yaw=mir(p,cpos6(s))[0],rol=8*math.sin(T*9),giro=T*160,ab=1.05,boca=.35+.25*abs(math.sin(T*9)) if not c else .7,sorri=.5+.5*c,suor=1,sob=.7,am=.06*math.sin(T*18),olha=(.5*(not c),0));s.d+=D;q=(-15.,6.5,17.);s.d+=[(roda(ESF9,T*9,4.2,q),SOLM)]+oculos(q,4.2,*mir(q,cpos6(s)))
-        for z in(1.2,3.4): s.d.append(tubo3([(.1,-2.2,z),(.1,1.75,z)],.05,DENM,9))
-        y=np.linspace(0,1,5)[:,None];z=np.linspace(1.2,3.4,15);w=.05*np.sin(z*5+T*7);P=np.stack([np.tile(.1+w,(5,1)),1.25+.55*np.tile(y,(1,15)),np.tile(z,(5,1))],-1);v=malha(P,np.stack([np.tile((z-1.2)/2.2,(5,1)),np.tile(y,(1,15))],-1),None,so=True);b=v.copy();b[...,3:6]*=-1;s.d+=[(v,CHEG),(b,CHEG)]
-        # fita de chegada no peito
-        u=max(0,x+.95) if T<ACH+.5 else 1.5;zz=np.linspace(-1.1,1.1,21);k=np.exp(-(zz/.75)**2);X=.1+np.minimum(1.6,u)*k*1.0;s.d.append(tubo3(np.stack([X,0*zz-.25,2.3+zz],1),.035,RJV[0],8))
-        def fx(O,Z): O=CI.faiscas(s.cm,Z,T,ACH-.05,(0,.9,2.),(0,.8,0),170,4.2,1.9,FCOR[:4]*.9,O,5,1.8);return lampejo(O,s.cm,VI(*q),.10,(.2,.9,2.4),3.6)
+        s=es(T,PA,.02);c=T>ACH;p=VI(float(TX(T)),.10+.16*abs(math.sin(T*8)),float(TZ(T)))
+        D,pt=planeta('terra',p,.95,T,yaw=mir(p,cpos6(s))[0],rol=6*math.sin(T*8),giro=T*110,ab=1.05,boca=.35+.25*abs(math.sin(T*8)) if not c else .7,sorri=.5+.5*c,suor=1,sob=.7,am=.05*math.sin(T*16));s.d+=D;q=(-2.6,4.6,17.);s.d+=[(roda(ESF9,T*9,2.9,q),SOLM)]+oculos(q,2.9,*mir(q,cpos6(s)))
+        for x in(-1.55,1.55): s.d.append(tubo3([(x,-2.4,3.3),(x,2.35,3.3)],.06,DENM,9))
+        y=np.linspace(0,1,5)[:,None];x=np.linspace(-1.55,1.55,21);w=.05*np.sin(x*5+T*7);P=np.stack([np.tile(x,(5,1)),1.72+.60*np.tile(y,(1,21)),np.tile(3.3+w,(5,1))],-1);v=malha(P,np.stack([np.tile((x+1.55)/3.1,(5,1)),np.tile(y,(1,21))],-1),None,so=True);b=v.copy();b[...,3:6]*=-1;s.d+=[(v,CHEG),(b,CHEG)]
+        u=max(0.,3.3-(p[2]-.95));x=np.linspace(-1.5,1.5,25);k=np.exp(-(x/.8)**2);s.d.append(tubo3(np.stack([x,0*x-.15,3.3-np.minimum(3.,u)*k-.02],1),.035,RJV[0],8))   # fita no peito
+        def fx(O,Z): O=CI.faiscas(s.cm,Z,T,ACH-.05,(0,1.6,3.2),(0,.8,-.1),120,4.0,1.9,FCOR[:4]*.8,O,5,1.8);return lampejo(O,s.cm,VI(*q),.07,(.2,.9,2.4),2.4)
         s.fx.append(fx);return s
-    s=noite9(T,PA,trem=.05+.25*pul(T,0,3.));p=s.pt;P=[];M_=[]
-    if aM<=T<a2:
-        laje8(s,T,quem=(0,1,2));sentado(s,T,VP,0);s.d+=portao(0.)
-        for k,(x0,z,l,v) in enumerate(((-2.6,7.4,1,7.6),(-6.5,9.6,1,11.),(9.,11.6,-1,10.))): M_.append((piloto(s,T,x0+v*l*(T-aM+.12),z,l,k,emp=14*(k==0)*sm(aM,aM+.4,T),q=(5,9,8)[k]),l))
-    elif T<aM: festa9(s,T,(0,1,3));sentado(s,T,VP,0,me=(-330,455,120),md=(330,455,120),cab=(8*math.sin(T*1.2),0,4),ab=.45);beck9(s,T,.62,aceso=1.,dl=(.8,-.05,.6));P=dinheiro(s,T,(3.6,LY+.2,16.6),14,(2.4,.9))
-    elif T<a3:
-        festa9(s,T,(0,1),False);k=sm(AL-.1,AL+.1,T);e_=sm(AL+.35,AL+.8,T);sentado(s,T,VP,0,ab=.42+.1*math.sin(T*2),cab=(-10+14*math.sin((T-a2)*3.2),0,5),boca=.25*pul(T,AL+.6,2.),mau=.2);e=beck9(s,T,.66,aceso=k,dl=(-.85,.05,.55));q=e+VI(-.08,.02,-.02)+VI(-.5,.95,-.3)*(1-sm(a2-.2,AL,T))+VI(.10,-.9,-.2)*max(0,T-AL-.12)**1.5;s.d+=nota9(q,30+T*50,20,35*math.sin(T*2),T,.95,1.);P=[q]+dinheiro(s,T,(3.6,LY+.2,18.4),8,(2.2,.5))
-    elif T<a4: laje8(s,T,quem=(0,1,2),sofa=False);casal(s,T,7.0,17.9)
-    elif T<a5: laje8(s,T,quem=(0,1),sofa=False);s.d+=[(roda(v,0,1.25,(4.95,LY+.765,18.5)),m) for v,m in _bolo]+espumante((4.45,LY+.94,18.42),0,-8,1.25);P=dinheiro(s,T,(4.6,LY+.8,18.4),6,(.9,.4),1.6)
-    else: P=dinheiro(s,T,(3.8,LY+1.,20.),16,(4.,2.),7.,v=1.6,e=1.6)
+    s=noite9(T,PA,f=.16,trem=.03);p=s.pt;M_=[];q=None
+    if T<a2: laje8(s,T,quem=(0,1),sofa=False);sentado(s,T,VP,0,me=(-330,455,120),md=(330,455,120),cab=(-6+5*math.sin(T*1.5),0,4),ab=.50,mau=.15);beck9(s,T,.40,dl=(.85,-.10,.55))
+    elif T<a3:   # uma nota só: desce, encosta na brasa e pega fogo
+        laje8(s,T,quem=(1,),sofa=False);sentado(s,T,VP,0,me=(-330,455,120),md=(330,455,120),cab=(8,0,5),ab=.46+.25*pul(T,AL,2.),boca=.25*pul(T,AL+.7,2.)*(T>AL+.6),sorri=.35*(T>AL));e=beck9(s,T,.40,dl=(.95,-.04,.22));u=T-AL
+        q=e+VI(.10,.06,.0)+(VI(.16,.62,.0)*(1-sm(a2-.15,AL,T))+VI(.05*math.sin(T*5),0,0)*(u<0) if u<0 else VI(.05*math.sin(u*3),.07*u,0));s.d+=nota9(q,10+12*math.sin(T*2.4),72+10*math.sin(T*1.9),12*math.sin(T*3.1),T,1.0-.85*sm(1.1,2.1,u),sm(0,.15,u) if u>0 else 0.)
+    elif T<AR: laje8(s,T,quem=(0,1),sofa=False);casal(s,T,7.0,17.9)
+    else:   # a rua: fogos e as motos passando
+        laje8(s,T,quem=(0,1,2));sentado(s,T,VP,0);s.d+=portao(0.);u=T-AR
+        for k,(x0,z,l,v) in enumerate(((-1.9,8.6,1,4.6),(-5.6,10.4,1,5.6))): M_.append((piloto(s,T,x0+v*l*u,z,l,k,emp=10*(k==0)*sm(AR+.2,AR+.8,T),q=(5,9)[k]),l))
     def fx(O,Z):
-        if T<aM: O=estouro(O,s,Z,T+.06,(.5,LY+12.,36.),9.,4,1.3);O=estouro(O,s,Z,T-.34,(8.,LY+15.,40.),9.,2,1.3);O=estouro(O,s,Z,T-.9,(-3.,LY+16.,40.),9.,0,1.2)
-        if aM<=T<a2:
-            O=estouro(O,s,Z,T-aM+.05,(2.5,17.,34.),9.,0,1.3);O=estouro(O,s,Z,T-aM-.26,(12.,22.,44.),9.,4,1.2);O=ceuF(O,s,Z,T)
-            for m,l in M_: O=pipoco(O,s,Z,T,m,l);O=fum(s,T,Z,O,m,16,.25,.07,(.5,.5,.52),1.3,(-1.6*l,.1,0),.6)
-            return O
-        O=ceuF(O,s,Z,T,1.)
-        if a5<=T: O=estouro(O,s,Z,T-a5,(1.5,LY+15,36.),9.,4,1.5);O=estouro(O,s,Z,T-a5-.25,(9.,LY+19,40.),10.,2,1.5);O=estouro(O,s,Z,T-a5-.42,(-5.,LY+20,42.),9.,3,1.4)
-        if a4<=T<a5: O=CI.faiscas(s.cm,Z,T,a4+.12,(4.50,LY+1.2,18.42),(.1,1,-.1),70,3.,.7,SB([[2.,2.1,2.2],[1.3,1.5,1.7],[.8,.9,1.],[.3,.3,.4]])*.5,O,3,.5)
-        O=queimando(O,s,Z,T,P)
-        if 'pt' in p.get('v',{}) and T<a3: k=1. if T<aM else sm(AL,AL+.15,T);O=rolo(s,T,Z,O,p['v']['pt'],.55*k,1.,1.1,.045)
-        if a2<=T<a3: O=fum(s,T,Z,O,p['v']['boca'],40,.3,.05,(.8,.9,.82),1.3*pul(T,AL+.5,1.6)*(T>AL+.5),(.5,.35,-.1),.8)
+        if T<a2: O=estouro(O,s,Z,T-.30,(1.2,LY+13.,40.),8.,0,.9,2.2);O=estouro(O,s,Z,T-1.55,(7.2,LY+14.,42.),8.,4,.9,2.2)
+        elif T>=AR:
+            for dt,c,x,y in((.0,0,-1.,17.),(.45,4,7.,20.),(.95,2,2.,22.),(1.35,3,10.,17.)): O=estouro(O,s,Z,T-AR-dt+.05,(x,y,42.),9.,c,1.1,2.2)
+            O=tiros(O,s,Z,T)
+            for m,l in M_: O=pipoco(O,s,Z,T,m,l,.24,.35);O=fum(s,T,Z,O,m,14,.25,.07,(.5,.5,.52),1.1,(-1.4*l,.1,0),.6)
+        if q is not None and T>AL: O=queimando(O,s,Z,T,[q],2.2*(1-sm(1.5,2.2,T-AL)))
+        if 'pt' in p.get('v',{}) and T<a3: O=rolo(s,T,Z,O,p['v']['pt'],.40,1.,1.,.04)
         return O
-    s.fx.append(fx);s.p['flash']=.14*pul(T,0,9.)+.06*sum(pul(T,a,10) for a in(aM,a2,a3,a4,a5));return s
+    s.fx.append(fx);s.p['flash']=.03*sum(pul(T,a,10) for a in(a2,a3,AR));return s
 _bolo=[(v,m) for v,m in obj('strawberry_chocolate_cake',(0,0,0),so=True)]
 # ---- B: segura aqui pra mim
 PB=planos([[(B0,(2.0,LY+1.75,14.9),(5.0,LY+1.2,16.9),-7,640),(B1-.01,(2.5,LY+1.5,14.9),(4.35,LY+1.30,16.8),0,800)],
