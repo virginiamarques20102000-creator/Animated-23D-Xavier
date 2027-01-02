@@ -1,0 +1,177 @@
+"""motor.py — 2.5D com luz adiada: cada quadro é pintado duas vezes (cor e profundidade); luz, sombra, neblina e foco saem da profundidade"""
+import sys;sys.path[:0]=['/tmp/claude-0/s/651813703852/scratchpad/k26','/tmp/claude-0/s/651813703852/scratchpad/d8']
+import skia,math,random,numpy as np,cv2,numba as nb
+import tinta,gente,fundo,palco
+from tinta import W,H,C,mistura,pol,cur,oval,tubo,sm,noi
+from palco import capsula
+_mi=mistura
+def mistura(a,b,k): return _mi(a,b,min(1.,max(0.,k)))
+for _m in(tinta,gente,fundo,palco): _m.mistura=mistura
+cv2.setNumThreads(1);B='/tmp/claude-0/s/651813703852/scratchpad/';F0=1150.;ZM=9000.;KP=skia.BlendMode.kPlus
+class M: aux=False;z=1000.;lift=0.;esc=1.;emi=[]
+_tin=tinta.tin
+def tin(cor=None,esp=0,canto=0,blur=0,a=1.,mode=None,ponta=True): return _tin(cor,esp,canto,blur,0. if M.aux else a,mode,ponta)
+def _az(z,gx=.5,gy=.5): return skia.Color4f(min(1,max(0,z/ZM)),gx,gy,1)
+TEX={}
+def tex(nome):
+    if nome not in TEX: im=cv2.imread(B+f'k26/t/{nome}.png',-1);TEX[nome]=skia.Image.fromarray(cv2.cvtColor(im,cv2.COLOR_BGR2RGBA if im.shape[2]==3 else cv2.COLOR_BGRA2RGBA).copy(),skia.kRGBA_8888_ColorType)
+    return TEX[nome]
+SAM=skia.SamplingOptions(skia.FilterMode.kLinear,skia.MipmapMode.kLinear)
+TINTA='#0a0610'
+def forma(c,p,cor,som=(),borda=None,esp=4,canto=9,tx=None,dom=.24,ta=.55,plano=False):
+    """2D: cor chapada, sombra recortada, filete de luz e contorno preto grosso"""
+    if canto:
+        q=skia.Path();_tin(canto=canto).getFillPath(p,q);p=q if not q.isEmpty() else p
+    if M.aux:
+        M.lift+=.4;a=skia.Paint(AntiAlias=True);a.setColor4f(_az(M.z-M.lift*M.esc));c.drawPath(p,a)
+        if borda: a.setStyle(skia.Paint.kStroke_Style);a.setStrokeWidth(max(5.,esp*1.9));c.drawPath(p,a)
+        return
+    b=p.getBounds();m=min(b.width(),b.height())
+    if borda: c.drawPath(p,_tin(TINTA,max(5.,esp*1.9)))
+    c.drawPath(p,_tin(cor));c.save();c.clipPath(p,skia.ClipOp.kIntersect,True)
+    for k in som: c.drawPath(k[0],_tin(k[1],canto=k[2] if len(k)>2 else 12,a=.92*(k[3] if len(k)>3 else 1.)))
+    if borda and m>46:
+        d=min(13.,m*.055);q=skia.Path(p);q.offset(d,d*.8);c.clipPath(q,skia.ClipOp.kDifference,True);c.drawPaint(_tin(mistura(cor,'#ffe9d0',.34),a=.85))
+    c.restore()
+def macio(c,p,cor,a=.8,bl=.16,vol=.5):
+    if not M.aux: c.drawPath(p,_tin(cor,a=a*.62))
+def traco(c,P,cor,e=6,reta=False):
+    if not M.aux and sum(abs(P[i][0]-P[i-1][0])+abs(P[i][1]-P[i-1][1]) for i in range(1,len(P)))>1.: _traco(c,P,cor,e,reta)
+_traco=tinta.traco
+def _nd(c,*a,**k): c.save()
+def rad(c,x,y,r,cor,a=1.,mode=KP,ex=1.):
+    if not M.aux: _rad(c,x,y,r,cor,a,mode,ex)
+_rad=tinta.rad
+def dedo(c,P,w,cor,som,unha=None):
+    k=cat(P,9);forma(c,pol(tubo(k,[w,w*1.04,w*.92,w*.60])),cor,[(pol(tubo(k+[w*.44,w*.16],[w*.42]*3)),som)],1,3,w*.4,'pele',.34,.4)
+    if unha: x,y=k[-1];u=k[-1]-k[-3];u/=np.linalg.norm(u);c.save();c.translate(x-u[0]*8,y-u[1]*8);c.rotate(math.degrees(math.atan2(u[1],u[0])));c.drawPath(oval(0,0,10,w*.24),tin(unha));c.restore()
+def cat(Q,n=9):
+    m=skia.PathMeasure(cur([tuple(map(float,q)) for q in Q],False),False);l=m.getLength();R=[m.getPosTan(l*i/(n-1))[0] for i in range(n)];return np.array([(r.x(),r.y()) for r in R])
+for m in(gente,palco): m.grupo=_nd;m.fecha=lambda c:c.restore()
+for m in(tinta,gente,fundo,palco):
+    for n,f in dict(tin=tin,forma=forma,traco=traco,rad=rad,dedo=dedo).items(): hasattr(m,n) and setattr(m,n,f)
+nada=lambda *a,**k:None
+def emite(c,fn):
+    """guarda um brilho para depois da luz, na posição em que o canvas está agora"""
+    if not M.aux: M.emi.append((c.getTotalMatrix(),fn,M.z))
+def pelos(c,R,D,cor,w=3.,t=0.,vento=0.,curva=.35,a=1.,s=0):
+    """tufos pontudos desenhados, cor chapada"""
+    if M.aux or len(R)==0: return
+    R=R[::4];D=D[::4]*1.12;n=len(R);f=np.sin(t*2.1+R[:,0]*.021+R[:,1]*.013+s);N=np.stack([-D[:,1],D[:,0]],1);L=np.linalg.norm(D,axis=1)[:,None]+1e-6;l=np.minimum(w*3.1,L*.36);k=(f*.10+vento+curva*.3)[:,None];u=N/L*l;m=R+D*.5+N*k*.6;e=R+D+N*k;p=skia.Path()
+    for (x,y),(g,h),(i,j),(q,r) in zip(R.tolist(),u.tolist(),m.tolist(),e.tolist()): p.moveTo(x-g,y-h);p.quadTo(i-g*.6,j-h*.6,q,r);p.quadTo(i+g*.6,j+h*.6,x+g,y+h);p.close()
+    c.drawPath(p,_tin(cor,a=min(1.,a*1.1)))
+_pc={}
+def franja(ch,p,n,l,ang=90.,var=35.,dentro=0.,s=0):
+    """raízes ao longo de um caminho (com cache por chave)"""
+    if ch in _pc: return _pc[ch]
+    r=np.random.default_rng(s);m=skia.PathMeasure(p,False);L=m.getLength();R=np.zeros((n,2));D=np.zeros((n,2))
+    for i in range(n): q=m.getPosTan(L*r.random())[0];R[i]=q.x()+r.normal(0,1+dentro),q.y()+r.normal(0,1+dentro);g=math.radians(ang+r.normal(0,var));D[i]=np.array([math.cos(g),math.sin(g)])*l*r.uniform(.5,1.2)
+    _pc[ch]=(R,D);return _pc[ch]
+# ---------------- câmera 3D
+class Cam3:
+    def __init__(s,x,y,z,yaw=0.,pit=0.,rol=0.,f=F0,foco=None,dof=1.):
+        a,b=math.radians(-yaw),math.radians(-pit);ca,sa,cb,sb=math.cos(a),math.sin(a),math.cos(b),math.sin(b);s.o=np.array([x,y,z],float);s.R=np.array([[ca,0,-sa],[sa*sb,cb,ca*sb],[sa*cb,-sb,ca*cb]]);g=math.radians(rol);s.R=np.array([[math.cos(g),-math.sin(g),0],[math.sin(g),math.cos(g),0],[0,0,1]])@s.R;s.f=f;s.foco=foco;s.dof=dof;s.rol=rol
+    def v(s,P): return s.R@(np.array(P,float)-s.o)
+    def p(s,P): X,Y,Z=s.v(P);Z=max(Z,20.);return 540+s.f*X/Z,960+s.f*Y/Z,Z
+def cam(t,a,b,d,vai=.45,vel=3.5,mao=1.,trem=0.,**k):
+    """a,b=(x,y,z,yaw,pit,rol,f): arranca, freia e segue; câmera na mão"""
+    e=vai*(1-math.exp(-vel*t))+(1-vai)*t/max(d,.01);a=list(a)+[0,0,0,F0][len(a)-3:];b=list(b)+[0,0,0,F0][len(b)-3:];v=[u+(w-u)*e for u,w in zip(a,b)];n=lambda s,q:noi(t*q,s)
+    v[0]+=9*mao*n(1,1.4)+42*trem*n(9,17);v[1]+=9*mao*n(4,1.2)+42*trem*n(12,19);v[3]+=.45*mao*n(2,1.1)+1.6*trem*n(15,16);v[4]+=.40*mao*n(3,1.3)+1.6*trem*n(18,18);v[5]+=.5*mao*n(6,.8)+2.2*trem*n(21,14);return Cam3(*v,**k)
+class Q:
+    """quadro em construção"""
+    def __init__(s,cm): s.cam=cm;s.luz=[];s.fx=[];s.amb=(.09,.11,.19);s.neb=('#060a18',7800.);s.rim=(.16,.24,.42);s.expo=1.25;s.c=None;s.tela=[]
+    def plano(s,tx,O,U,V,w,h,esc=1.,cor=None,a=1.):
+        """retângulo no espaço: canto O, eixos unitários U,V, tamanho w×h; textura repetida"""
+        c=s.c;cm=s.cam;o=cm.v(O);u=cm.R@np.array(U,float);v=cm.R@np.array(V,float);f=cm.f;P=[(0,0),(w,0),(w,h),(0,h)];zf=lambda p:o[2]+u[2]*p[0]+v[2]*p[1];R_=[]
+        for i in range(4):
+            A,B_=P[i],P[(i+1)%4];za,zb=zf(A),zf(B_)
+            if za>70: R_.append(A)
+            if (za>70)!=(zb>70): t=(70-za)/(zb-za);R_.append((A[0]+(B_[0]-A[0])*t,A[1]+(B_[1]-A[1])*t))
+        if len(R_)<3: return
+        r=pol(R_);q=[[f*k[0]+540*k[2],f*k[1]+960*k[2],k[2]] for k in(u,v,o)];mt=skia.Matrix.MakeAll(q[0][0],q[1][0],q[2][0],q[0][1],q[1][1],q[2][1],q[0][2],q[1][2],q[2][2]);r.transform(mt);c.save()
+        if M.aux:
+            n=np.cross(u,v);n=n/np.linalg.norm(n);n=-n if n@(o+u*w/2+v*h/2)>0 else n;g=np.array([u[2],v[2]]);l=np.linalg.norm(g);gx,gy=.5+.5*n[0],.5+.5*n[1]
+            if l<.02: p=skia.Paint();p.setColor4f(_az(o[2]+u[2]*w/2+v[2]*h/2,gx,gy))
+            else:
+                g=g/l;z=[o[2]+u[2]*x+v[2]*y for x,y in((0,0),(w,0),(0,h),(w,h))];z0,z1=max(0,min(z)),min(ZM,max(z));k=lambda zz:tuple(float(i) for i in g*(zz-o[2])/l);cr=lambda zz:skia.Color(int(255*min(1,max(0,zz/ZM))),int(255*gx+.5),int(255*gy+.5));p=skia.Paint(Shader=skia.GradientShader.MakeLinear([k(z0),k(z1)],[cr(z0),cr(z1)],localMatrix=mt))
+            c.drawPath(r,p)
+        else:
+            if tx: im=tex(tx);p=skia.Paint(Shader=im.makeShader(skia.TileMode.kRepeat,skia.TileMode.kRepeat,SAM,skia.Matrix.Concat(mt,skia.Matrix.Scale(esc,esc))));c.drawPath(r,p)
+            if cor: c.drawPath(r,_tin(cor,a=a))
+        c.restore()
+    def bb(s,x,y,z,e,fn,/,rot=0.,ex=1.,**k):
+        """figura de pé no espaço, virada para a câmera"""
+        X,Y,Z=s.cam.p((x,y,z))
+        if s.cam.v((x,y,z))[2]<45: return
+        g=s.cam.f/Z*e;c=s.c;M.z=Z;M.lift=0.;M.esc=e;c.save();c.translate(X,Y);c.rotate(s.cam.rol+rot);c.scale(g*ex,g);fn(c,**k);c.restore()
+    def lz(s,P,cor,i,R,sombra=False,alvo=None,cone=0.):
+        v=s.cam.v(P);k=[int(cor[j:j+2],16)/255 for j in(1,3,5)];d=np.zeros(3)
+        if alvo is not None: d=s.cam.v(alvo)-v;d=d/np.linalg.norm(d)
+        s.luz.append([*v,k[0]*i,k[1]*i,k[2]*i,R,float(sombra),*d,cone])
+@nb.njit(fastmath=True,cache=True)
+def ilumina(D,G,Bz,bx,by,ao,LZ,f,amb,rim,out,sp):
+    h,w=D.shape
+    for y in range(1,h-1):
+        for x in range(1,w-1):
+            z=D[y,x];X=(x*2.-540)*z/f;Y=(y*2.-960)*z/f;gx=G[y,x]*2-1;gy=Bz[y,x]*2-1
+            if gx*gx+gy*gy>.0009: nx,ny=gx,gy;nz=-math.sqrt(max(0.,1-nx*nx-ny*ny));fig=0.
+            elif True: nx=0.;ny=0.;nz=-1.;fig=0.
+            else:
+                k=f/(4*z);nx=(D[y,x+1]-D[y,x-1])*k;ny=(D[y+1,x]-D[y-1,x])*k;q=nx*nx+ny*ny;fig=1.
+                if q>60: nx=0.;ny=0.
+                elif q>6.: q=math.sqrt(6./q);nx*=q;ny*=q
+                nz=-1.
+            nx+=bx[y,x];ny+=by[y,x];q=1/math.sqrt(nx*nx+ny*ny+nz*nz);nx*=q;ny*=q;nz*=q;vl=1/math.sqrt(X*X+Y*Y+z*z);vx=-X*vl;vy=-Y*vl;vz=-z*vl;A=ao[y,x];r=amb[0]*A;g=amb[1]*A;b=amb[2]*A;sr=0.;sg=0.;sb=0.;fr=1-max(0.,nx*vx+ny*vy+nz*vz);fr=fr*fr*fr*fig*(.55-.45*ny);r+=rim[0]*fr;g+=rim[1]*fr;b+=rim[2]*fr
+            for i in range(LZ.shape[0]):
+                lx=LZ[i,0]-X;ly=LZ[i,1]-Y;lz=LZ[i,2]-z;d=math.sqrt(lx*lx+ly*ly+lz*lz)+1e-3
+                if d>LZ[i,6]: continue
+                lx/=d;ly/=d;lz/=d;a=1-(d/LZ[i,6])**2;a=a*a/(.25+2.2*(d/LZ[i,6])**1.5)
+                if LZ[i,11]>0:
+                    cs=-(lx*LZ[i,8]+ly*LZ[i,9]+lz*LZ[i,10]);e=(cs-LZ[i,11])/(1-LZ[i,11])
+                    if e<=0: continue
+                    a*=min(1.,e*2.2)*(.75+.5*e)
+                nl=nx*lx+ny*ly+nz*lz;df=max(0.,(nl+.18)/1.18)
+                if df<=0: continue
+                if LZ[i,7]>0:
+                    j=((x*7+y*13)%9)/9.;oc=0.
+                    for s in range(1,15):
+                        u=(s+j)/15.;u=u*u*.96;px=X+lx*d*u;py=Y+ly*d*u;pz=z+lz*d*u
+                        if pz<30: break
+                        ix=int((px*f/pz+540)*.5);iy=int((py*f/pz+960)*.5)
+                        if ix<0 or iy<0 or ix>=w or iy>=h: break
+                        e=pz-D[iy,ix]
+                        if e>28 and e<520: oc=1.;break
+                    a*=1-.86*oc
+                r+=LZ[i,3]*a*df;g+=LZ[i,4]*a*df;b+=LZ[i,5]*a*df;hx=lx+vx;hy=ly+vy;hz=lz+vz;q=1/math.sqrt(hx*hx+hy*hy+hz*hz);k=max(0.,(nx*hx+ny*hy+nz*hz)*q);k=k**22*a*(.10+.42*fig);sr+=LZ[i,3]*k;sg+=LZ[i,4]*k;sb+=LZ[i,5]*k
+            out[y,x,0]=b;out[y,x,1]=g;out[y,x,2]=r;sp[y,x,0]=sb;sp[y,x,1]=sg;sp[y,x,2]=sr
+INFO=skia.ImageInfo.Make(W//2,H//2,skia.kRGBA_F32_ColorType,skia.kPremul_AlphaType);_vg=np.fromfunction(lambda y,x:1-.62*np.clip((((x-540)/760)**2+((y-930)/1180)**2)-.18,0,1),(H,W)).astype(np.float32)[...,None]
+RUI=[np.random.default_rng(i).normal(0,1,(H//2,W//2)).astype(np.float32) for i in range(5)]
+def revela(q,mundo,k=0,dbg=False):
+    """pinta cor e profundidade, ilumina, põe neblina, foco e os brilhos"""
+    M.aux=False;M.emi=[];s=skia.Surface(W,H);q.c=s.getCanvas();q.c.clear(C(q.neb[0]));n=q.c.getSaveCount();mundo(q);q.c.restoreToCount(n);A=s.makeImageSnapshot().toarray(colorType=skia.kBGRA_8888_ColorType)[...,:3].copy()
+    emi=M.emi;M.aux=True;M.emi=[];lz=q.luz;q.luz=[];fx=q.fx;q.fx=[];a=skia.Surface.MakeRaster(INFO);q.c=a.getCanvas();p=skia.Paint();p.setColor4f(_az(ZM*.98));q.c.drawPaint(p);q.c.scale(.5,.5);n=q.c.getSaveCount();mundo(q);q.c.restoreToCount(n);X=a.makeImageSnapshot().toarray(colorType=skia.kRGBA_F32_ColorType);M.aux=False;q.luz=lz;q.fx=fx
+    D=X[...,0].copy()*ZM;G=X[...,1].copy();Bz=X[...,2].copy();D=cv2.GaussianBlur(D,(3,3),0);D=np.maximum(D,30);m=cv2.resize(A,(W//2,H//2),interpolation=cv2.INTER_AREA);l=m.astype(np.float32).mean(2)/255;l=l-cv2.GaussianBlur(l,(0,0),3);bx=by=np.zeros_like(l)
+    d4=cv2.resize(D,(W//8,H//8),interpolation=cv2.INTER_AREA);ao=np.ones_like(D);o=np.zeros((H//2,W//2,3),np.float32);sp=np.zeros_like(o);LZ=np.array(q.luz,np.float64).reshape(-1,12);ilumina(D,G,Bz,bx,by,ao,LZ,q.cam.f,np.array(q.amb),np.array(q.rim),o,sp);o[0]=o[1];o[-1]=o[-2];o[:,0]=o[:,1];o[:,-1]=o[:,-2]
+    o=cv2.GaussianBlur(o,(0,0),2.2);lm=o.max(2,keepdims=True)+1e-5;v=np.log2(lm+.02)*1.25;v0=np.floor(v);v=v0+np.clip((v-v0-.5)*9+.5,0,1);o=o*((2**(v/1.25)-.02).clip(.004)/lm).astype(np.float32);up=lambda x:cv2.resize(x,(W,H),interpolation=cv2.INTER_LINEAR);I=A.astype(np.float32)/255;I=I**1.25*1.12*up(o);nc=np.array([int(q.neb[0][i:i+2],16)/255 for i in(5,3,1)],np.float32);fz=up(1-np.exp(-(D/q.neb[1])**1.6))[...,None];I=I*(1-fz)+nc*1.2*fz
+    if q.cam.dof>0:
+        f0=q.cam.foco or float(np.median(D[380:560,200:340]));co=np.clip(np.abs(1/D-1/f0)*f0*1.15*q.cam.dof*.55-.16,0,1);co=cv2.GaussianBlur(co,(0,0),4);p=cv2.resize(I,(W//4,H//4),interpolation=cv2.INTER_AREA);p=cv2.GaussianBlur(p,(0,0),3.4);co=up(co)[...,None];I=I*(1-co)+up(p)*co
+    I=1-np.exp(-I*q.expo*1.55);I=np.clip(I*_vg*255,0,255).astype(np.uint8)
+    im=skia.Image.fromarray(np.dstack([I,np.full((H,W),255,np.uint8)]).copy(order='C'),skia.kBGRA_8888_ColorType);s=skia.Surface(W,H);c=s.getCanvas();c.drawImage(im,0,0)
+    g={}
+    for mt,fn,z in emi: g.setdefault(int(z/60),[]).append((mt,fn,z))
+    d2=cv2.resize(D,(W//4,H//4),interpolation=cv2.INTER_AREA)
+    for ch in sorted(g,reverse=True):
+        zz=g[ch][0][2];m=np.clip((d2-(zz-190))/60,0,1);oc=m.min()<.5;p=skia.Paint();p.setBlendMode(KP) if oc else None
+        if oc: c.saveLayer(None,p)
+        for mt,fn,_ in g[ch]: c.save();c.setMatrix(mt);fn(c);c.restore()
+        if oc: v=np.zeros((H//4,W//4,4),np.uint8);v[...,3]=(cv2.GaussianBlur(m,(3,3),0)*255).astype(np.uint8);p=skia.Paint();p.setBlendMode(skia.BlendMode.kDstIn);c.drawImageRect(skia.Image.fromarray(v.copy(),skia.kRGBA_8888_ColorType),skia.Rect.MakeWH(W,H),skia.SamplingOptions(skia.FilterMode.kLinear),p);c.restore()
+    q.c=c;[fn(c) for fn in q.fx];I=s.makeImageSnapshot().toarray(colorType=skia.kBGRA_8888_ColorType)[...,:3].copy();return I
+def fim(I,k,cromo=0.,chic=0.,flash=0.,fade=0.,sat=1.06,bloom=1.,vert=False,cor=(1.,1.,1.)):
+    if chic>.01: n=int(170*chic)|1;I=cv2.blur(I,(1,n) if vert else (n,1))
+    s=cv2.resize(I,(W//4,H//4),interpolation=cv2.INTER_AREA).astype(np.float32);h=s*np.clip((s.max(2,keepdims=True)-140)/100,0,1);g=cv2.GaussianBlur(h,(0,0),5)*.34+cv2.GaussianBlur(h,(0,0),22)*.38+cv2.blur(cv2.blur(h,(101,1)),(61,3))*np.array([.22,.15,.10],np.float32);x=I.astype(np.float32)+cv2.resize(g*bloom,(W,H))
+    r=cv2.resize(RUI[k%5],(W,H),interpolation=cv2.INTER_LINEAR);x+=(r*1.3)[...,None];m=x.mean(2,keepdims=True);x=(m+(x-m)*sat)*np.array(cor,np.float32)
+    if flash>.01: x=x*(1-flash)+np.array([235,240,255],np.float32)*flash
+    if fade>0: x*=1-fade
+    x=np.clip(x,0,255).astype(np.uint8)
+    if cromo>.02: q=int(18*cromo)+1;x=np.dstack([np.roll(x[...,0],-q,1),x[...,1],np.roll(x[...,2],q,1)])
+    return x
