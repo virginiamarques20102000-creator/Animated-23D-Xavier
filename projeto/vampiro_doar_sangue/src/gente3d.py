@@ -253,7 +253,7 @@ def ator(quem,o,T,rumo=0.,rol=0.,arf=0.,yawt=0.,modo='pe',cam=None,olha=None,me=
             if k=='corpo': e=e*np.clip(np.linalg.norm(q-F(A@(H[b['jaw']]+0)+piso),axis=1)/.13,.35,1)
             Y=X.copy();Y[...,:3]=(q+N*e[:,None])[p['t']];out.append((Y,CONV if c.nome=='vampiro' else CON))
     Wd=lambda p:A@np.array(p,float)+piso;hd=Gm[b['head']];Hh=H[b['head']];cabp=lambda p:Wd(hd@(np.array(p,float)-h[b['head']])+Hh)
-    if c.nome=='vampiro' and queim>=3 and MH[queim-3].get('estilo')!='cabelo':   # boné
+    if c.nome=='vampiro' and queim>=3 and MH[queim-3].get('estilo') not in('cabelo','careca'):   # boné
         t_=np.linspace(0,np.pi/2,12);a_=np.linspace(0,2*np.pi,29);T_,A_2=np.meshgrid(t_,a_,indexing='ij');Q_=np.stack([.092*np.cos(T_)*np.sin(A_2),.118*np.sin(T_),.116*np.cos(T_)*np.cos(A_2)],-1)+v3(0,eo[1]+.043,eo[2]-.083);u_=np.linspace(-1,1,15);w_=np.linspace(0,1,6);U_,W_=np.meshgrid(u_,w_);P_=np.stack([.080*U_*(1-.12*W_**2),-.004-.018*W_*(1+U_**2)+.004,.112*np.sqrt(np.clip(1-(U_*.86)**2,0,1))+.085*W_*np.sqrt(np.clip(1-(U_*.9)**2,0,1))],-1)+v3(0,eo[1]+.043,eo[2]-.083);Rc=A@hd;tc_=cabp(v3(0,0,0))
         if MH[queim-3].get('estilo')=='touca': Q_=(Q_-v3(0,eo[1]+.043,eo[2]-.083))*v3(1.06,1.02,1.06)+v3(0,eo[1]+.030,eo[2]-.085)
         for Q2 in((Q_,) if MH[queim-3].get('estilo')=='touca' else (Q_,P_)): v_=grade(Q2);cen=F(v3(0,eo[1]+.0,eo[2]-.083));v_[...,3:6]*=np.sign(((v_[...,:3]-cen)*v_[...,3:6]).sum(-1).mean());v_=afim(v_,Rc,tc_);o_=v_.copy();o_[...,:3]+=o_[...,3:6]*.004;out+=[(v_,CHAP[queim-3]),(o_,CONV)]
